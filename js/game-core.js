@@ -1577,9 +1577,83 @@
       '<button type="button" class="shell-btn shell-btn--primary" data-action="next-mission">Volgende opdracht ' + getUiIconHtml('chevron-right', 18) + '</button>' +
       '</div>' +
       '</aside>' +
-      '<section class="shell-stage" aria-label="Interactieve Microsoft 365 simulator">' +
-      '<div class="feedback-banner" data-role="feedback" data-feedback-type="info" role="status" aria-live="polite">Voer de stappen uit in de simulator hieronder. De controlelijst werkt direct live bij.</div>' +
-      '<div class="simulator-host" data-simulator-engine="' + escapeHtml(mergedLesson.primaryEngine || mergedLesson.onderdeel) + '" data-mission-id=""></div>' +
+      '<section class="shell-stage" aria-label="Interactieve Windows 11 & Microsoft 365 werkplek">' +
+      '<div class="feedback-banner" data-role="feedback" data-feedback-type="info" role="status" aria-live="polite">Voer de stappen uit in de Windows 11 / Microsoft 365 werkomgeving hieronder. De controlelijst werkt direct live bij.</div>' +
+      '<div class="win11-desktop" data-win11-desktop="true">' +
+        '<div class="win11-wallpaper">' +
+          '<div class="win11-desktop-shortcuts" data-win11-role="desktop-shortcuts" hidden>' +
+            '<button type="button" class="win11-shortcut" data-win11-action="restore">' +
+              '<span data-win11-role="shortcut-icon"></span>' +
+              '<span data-win11-role="shortcut-label">Actieve app openen</span>' +
+            '</button>' +
+            '<button type="button" class="win11-shortcut" data-win11-action="restore">' +
+              '<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h7l2.5 3H27a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8z" fill="#F5BA36"/><path d="M3 12h26v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V12z" fill="#FFD66B"/></svg>' +
+              '<span>Verkenner</span>' +
+            '</button>' +
+            '<button type="button" class="win11-shortcut" data-win11-action="restore">' +
+              '<svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect x="8" y="9" width="16" height="19" rx="2" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"/><path d="M6 9h20M12 6h8v3h-8z" stroke="#475569" stroke-width="1.8" fill="none"/><path d="M12 14v9M16 14v9M20 14v9" stroke="#64748B" stroke-width="1.5"/></svg>' +
+              '<span>Prullenbak</span>' +
+            '</button>' +
+            '<div class="win11-shortcut__hint">Het venster is geminimaliseerd naar het Windows 11-bureaublad. Klik op een bureaubladpictogram of op de actieve app in de taakbalk om verder te oefenen.</div>' +
+          '</div>' +
+          '<div class="win11-window" data-win11-role="window">' +
+            '<div class="win11-titlebar">' +
+              '<div class="win11-titlebar__left">' +
+                '<span class="win11-titlebar__icon" data-win11-role="win-icon"></span>' +
+                '<span class="win11-titlebar__title" data-win11-role="win-title">Windows 11 — Microsoft 365</span>' +
+                '<span class="win11-titlebar__badge">Windows 11 Simulatie</span>' +
+              '</div>' +
+              '<div class="win11-titlebar__controls">' +
+                '<button type="button" class="win11-winbtn" data-win11-action="minimize" aria-label="Venster minimaliseren" title="Minimaliseren">─</button>' +
+                '<button type="button" class="win11-winbtn" data-win11-action="maximize" aria-label="Venster maximaliseren" title="Maximaliseren / Herstellen">□</button>' +
+                '<button type="button" class="win11-winbtn win11-winbtn--close" data-win11-action="close" aria-label="Venster sluiten" title="Venster minimaliseren naar bureaublad">✕</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="simulator-host" data-simulator-engine="' + escapeHtml(mergedLesson.primaryEngine || mergedLesson.onderdeel) + '" data-mission-id=""></div>' +
+          '</div>' +
+          '<div class="win11-startmenu" data-win11-role="startmenu" hidden>' +
+            '<div class="win11-startmenu__head">' +
+              '<strong>Windows 11 Start — ROCvA Werkplek</strong>' +
+              '<button type="button" class="shell-btn shell-btn--ghost" data-win11-action="close-start">Sluiten</button>' +
+            '</div>' +
+            '<div class="win11-startmenu__grid">' +
+              '<button type="button" class="win11-start-app" data-win11-startapp="onedrive">' + getAppIconHtml('onedrive-sharepoint', 24) + '<span>Verkenner</span></button>' +
+              '<button type="button" class="win11-start-app" data-win11-startapp="word">' + getAppIconHtml('word', 24) + '<span>Word</span></button>' +
+              '<button type="button" class="win11-start-app" data-win11-startapp="excel">' + getAppIconHtml('excel', 24) + '<span>Excel</span></button>' +
+              '<button type="button" class="win11-start-app" data-win11-startapp="powerpoint">' + getAppIconHtml('powerpoint', 24) + '<span>PowerPoint</span></button>' +
+              '<button type="button" class="win11-start-app" data-win11-startapp="outlook">' + getAppIconHtml('outlook', 24) + '<span>Outlook</span></button>' +
+              '<button type="button" class="win11-start-app" data-win11-startapp="teams">' + getAppIconHtml('teams', 24) + '<span>Teams</span></button>' +
+              '<button type="button" class="win11-start-app" data-win11-startapp="productivity">' + getAppIconHtml('onenote-forms-planner', 24) + '<span>OneNote</span></button>' +
+              '<button type="button" class="win11-start-app" data-win11-startapp="security-ai">' + getAppIconHtml('veilig-ai', 24) + '<span>Beveiliging</span></button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="win11-taskbar" role="toolbar" aria-label="Windows 11 Taakbalk">' +
+          '<div class="win11-taskbar__spacer"></div>' +
+          '<div class="win11-taskbar__apps">' +
+            '<button type="button" class="win11-tb-btn" data-win11-action="toggle-start" aria-label="Startmenu openen" title="Start">' +
+              '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="9" height="9" rx="1.2" fill="#00A4EF"/><rect x="13" y="2" width="9" height="9" rx="1.2" fill="#0078D4"/><rect x="2" y="13" width="9" height="9" rx="1.2" fill="#0078D4"/><rect x="13" y="13" width="9" height="9" rx="1.2" fill="#005A9E"/></svg>' +
+            '</button>' +
+            '<button type="button" class="win11-tb-btn" data-win11-tbapp="onedrive" aria-label="Bestandsverkenner / OneDrive" title="Bestandsverkenner & OneDrive">' +
+              '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6.5A1.5 1.5 0 0 1 3.5 5H9l2 2h9.5A1.5 1.5 0 0 1 22 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5v-12z" fill="#F5BA36"/><path d="M2 9.5h20v9a1.5 1.5 0 0 1-1.5 1.5h-17A1.5 1.5 0 0 1 2 18.5v-9z" fill="#FFD66B"/></svg>' +
+            '</button>' +
+            '<button type="button" class="win11-tb-btn win11-tb-btn--secondary" data-win11-tbapp="word" aria-label="Microsoft Word" title="Microsoft Word">' + getAppIconHtml('word', 22) + '</button>' +
+            '<button type="button" class="win11-tb-btn win11-tb-btn--secondary" data-win11-tbapp="excel" aria-label="Microsoft Excel" title="Microsoft Excel">' + getAppIconHtml('excel', 22) + '</button>' +
+            '<button type="button" class="win11-tb-btn win11-tb-btn--secondary" data-win11-tbapp="powerpoint" aria-label="Microsoft PowerPoint" title="Microsoft PowerPoint">' + getAppIconHtml('powerpoint', 22) + '</button>' +
+            '<button type="button" class="win11-tb-btn win11-tb-btn--secondary" data-win11-tbapp="outlook" aria-label="Microsoft Outlook" title="Microsoft Outlook">' + getAppIconHtml('outlook', 22) + '</button>' +
+            '<button type="button" class="win11-tb-btn win11-tb-btn--secondary" data-win11-tbapp="teams" aria-label="Microsoft Teams" title="Microsoft Teams">' + getAppIconHtml('teams', 22) + '</button>' +
+            '<button type="button" class="win11-tb-btn win11-tb-btn--secondary" data-win11-tbapp="productivity" aria-label="OneNote, Forms & Planner" title="OneNote, Forms & Planner">' + getAppIconHtml('onenote-forms-planner', 22) + '</button>' +
+            '<button type="button" class="win11-tb-btn win11-tb-btn--secondary" data-win11-tbapp="security-ai" aria-label="Beveiliging & Copilot AI" title="Beveiliging & Copilot AI">' + getAppIconHtml('veilig-ai', 22) + '</button>' +
+          '</div>' +
+          '<div class="win11-taskbar__tray">' +
+            '<span class="win11-tray-icons" aria-hidden="true">' +
+              '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M6.5 18h11a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.8 7.5 4 4 0 0 0 6.5 18z" fill="#0078D4"/></svg>' +
+              '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/></svg>' +
+            '</span>' +
+            '<div class="win11-clock"><span data-win11-role="clock-time">10:15</span><span data-win11-role="clock-date">02-12-2026</span></div>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
       '</section>' +
       '</div>' +
 
@@ -1637,6 +1711,16 @@
     const checklistEl = appEl.querySelector('[data-role="checklist"]');
     const feedbackEl = appEl.querySelector('[data-role="feedback"]');
     const simulatorHost = appEl.querySelector('.simulator-host');
+    const winDesktopEl = appEl.querySelector('[data-win11-desktop="true"]');
+    const winWindowEl = appEl.querySelector('[data-win11-role="window"]');
+    const winShortcutsEl = appEl.querySelector('[data-win11-role="desktop-shortcuts"]');
+    const winStartMenuEl = appEl.querySelector('[data-win11-role="startmenu"]');
+    const winIconEl = appEl.querySelector('[data-win11-role="win-icon"]');
+    const winTitleEl = appEl.querySelector('[data-win11-role="win-title"]');
+    const winShortcutIconEl = appEl.querySelector('[data-win11-role="shortcut-icon"]');
+    const winShortcutLabelEl = appEl.querySelector('[data-win11-role="shortcut-label"]');
+    const winClockTimeEl = appEl.querySelector('[data-win11-role="clock-time"]');
+    const winClockDateEl = appEl.querySelector('[data-win11-role="clock-date"]');
     const topbarAppIcon = appEl.querySelector('[data-role="topbar-app-icon"]');
     const retryBanner = appEl.querySelector('[data-panel="retry-banner"]');
     const retryTextEl = appEl.querySelector('[data-role="retry-text"]');
@@ -1841,6 +1925,66 @@
       }
     }
 
+    const WIN11_APP_META = {
+      onedrive: { icon: 'onedrive-sharepoint', title: 'Bestandsverkenner — OneDrive (ROC van Amsterdam)', short: 'Verkenner / OneDrive' },
+      word: { icon: 'word', title: 'Microsoft Word — Werkdocument', short: 'Microsoft Word' },
+      excel: { icon: 'excel', title: 'Microsoft Excel — Werkmap', short: 'Microsoft Excel' },
+      powerpoint: { icon: 'powerpoint', title: 'Microsoft PowerPoint — Presentatie', short: 'Microsoft PowerPoint' },
+      outlook: { icon: 'outlook', title: 'Microsoft Outlook — Postvak IN', short: 'Microsoft Outlook' },
+      teams: { icon: 'teams', title: 'Microsoft Teams — Teamwerkplek', short: 'Microsoft Teams' },
+      productivity: { icon: 'onenote-forms-planner', title: 'Microsoft 365 — OneNote, Forms & Planner', short: 'OneNote / Forms / Planner' },
+      'security-ai': { icon: 'veilig-ai', title: 'Windows-beveiliging & Microsoft 365 Copilot', short: 'Beveiliging & AI' },
+    };
+    let currentWinEngineKey = mergedLesson.primaryEngine || 'onedrive';
+
+    function updateWinClock() {
+      try {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const mo = String(now.getMonth() + 1).padStart(2, '0');
+        const yy = now.getFullYear();
+        if (winClockTimeEl) winClockTimeEl.textContent = hh + ':' + mm;
+        if (winClockDateEl) winClockDateEl.textContent = dd + '-' + mo + '-' + yy;
+      } catch (_err) {}
+    }
+
+    function restoreWinWindow() {
+      if (winWindowEl) winWindowEl.hidden = false;
+      if (winShortcutsEl) winShortcutsEl.hidden = true;
+      if (winStartMenuEl) winStartMenuEl.hidden = true;
+    }
+
+    function syncWin11Desktop(engineKey, rawMission) {
+      currentWinEngineKey = engineKey;
+      const meta = WIN11_APP_META[engineKey] || { icon: engineKey, title: 'Windows 11 — Microsoft 365', short: 'Microsoft 365' };
+      const cfg = (rawMission && rawMission.config) || {};
+      let dynamicTitle = meta.title;
+      if (engineKey === 'word' && cfg.docTitle) dynamicTitle = cfg.docTitle + ' — Microsoft Word';
+      else if (engineKey === 'excel' && cfg.sheetName) dynamicTitle = cfg.sheetName + ' — Microsoft Excel';
+      else if (engineKey === 'powerpoint' && cfg.deckTitle) dynamicTitle = cfg.deckTitle + ' — Microsoft PowerPoint';
+      else if (engineKey === 'teams' && cfg.teamName) dynamicTitle = cfg.teamName + ' — Microsoft Teams';
+
+      if (winIconEl) winIconEl.innerHTML = getAppIconHtml(meta.icon, 20);
+      if (winTitleEl) winTitleEl.textContent = dynamicTitle;
+      if (winShortcutIconEl) winShortcutIconEl.innerHTML = getAppIconHtml(meta.icon, 32);
+      if (winShortcutLabelEl) winShortcutLabelEl.textContent = meta.short;
+
+      const tbBtns = appEl.querySelectorAll('[data-win11-tbapp]');
+      for (let i = 0; i < tbBtns.length; i += 1) {
+        const isCurrent = tbBtns[i].getAttribute('data-win11-tbapp') === engineKey;
+        tbBtns[i].classList.toggle('is-active', isCurrent);
+        tbBtns[i].classList.toggle('win11-tb-btn--secondary', !isCurrent);
+      }
+      const startBtns = appEl.querySelectorAll('[data-win11-startapp]');
+      for (let j = 0; j < startBtns.length; j += 1) {
+        startBtns[j].classList.toggle('is-current', startBtns[j].getAttribute('data-win11-startapp') === engineKey);
+      }
+      restoreWinWindow();
+      updateWinClock();
+    }
+
     function mountMission(index) {
       if (shellDestroyed || !state.missions[index]) {
         return;
@@ -1858,6 +2002,7 @@
       if (topbarAppIcon) {
         topbarAppIcon.innerHTML = getAppIconHtml(engineKey, 26);
       }
+      syncWin11Desktop(engineKey, m.raw);
 
       if (missionTitleEl) {
         missionTitleEl.textContent = m.title;
@@ -1872,7 +2017,7 @@
       if (m.completed) {
         setFeedback(m.summary || 'Opdracht voltooid! Je kunt verder naar de volgende opdracht.', 'success');
       } else {
-        setFeedback('Voer de stappen uit in de simulator hieronder. De controlelijst werkt direct live bij.', 'info');
+        setFeedback('Voer de stappen uit in de Windows 11 / Microsoft 365 werkomgeving hieronder. De controlelijst werkt direct live bij.', 'info');
       }
 
       if (!simulatorHost) {
@@ -2187,12 +2332,66 @@
       });
     }
 
+    // Wire interactive Windows 11 Desktop controls (Minimize, Maximize, Restore, Start Menu, Taskbar)
+    const winActionEls = appEl.querySelectorAll('[data-win11-action]');
+    for (let w = 0; w < winActionEls.length; w += 1) {
+      winActionEls[w].addEventListener('click', function () {
+        const act = this.getAttribute('data-win11-action');
+        if (act === 'minimize' || act === 'close') {
+          if (winWindowEl) winWindowEl.hidden = true;
+          if (winShortcutsEl) winShortcutsEl.hidden = false;
+          if (winStartMenuEl) winStartMenuEl.hidden = true;
+        } else if (act === 'restore') {
+          restoreWinWindow();
+        } else if (act === 'maximize') {
+          if (winDesktopEl) {
+            winDesktopEl.classList.toggle('is-win-maximized');
+          }
+          restoreWinWindow();
+        } else if (act === 'toggle-start') {
+          if (winStartMenuEl) {
+            winStartMenuEl.hidden = !winStartMenuEl.hidden;
+          }
+        } else if (act === 'close-start') {
+          if (winStartMenuEl) winStartMenuEl.hidden = true;
+        }
+      });
+    }
+
+    const winTaskbarApps = appEl.querySelectorAll('[data-win11-tbapp], [data-win11-startapp]');
+    for (let tb = 0; tb < winTaskbarApps.length; tb += 1) {
+      winTaskbarApps[tb].addEventListener('click', function () {
+        const clickedApp = this.getAttribute('data-win11-tbapp') || this.getAttribute('data-win11-startapp');
+        if (winStartMenuEl) winStartMenuEl.hidden = true;
+        if (clickedApp === currentWinEngineKey) {
+          restoreWinWindow();
+        } else {
+          const activeMeta = WIN11_APP_META[currentWinEngineKey];
+          restoreWinWindow();
+          setFeedback(
+            'Voor deze opdracht werk je in ' + (activeMeta ? activeMeta.short : currentWinEngineKey) + '. Het openstaande werkvenster staat voor je klaar!',
+            'info'
+          );
+        }
+      });
+    }
+
     // Document-level Escape & fullscreen listeners (cleaned up on destroy)
     function onDocKeydown(event) {
-      if (!spiekModal || spiekModal.hidden) {
+      if (event.key !== 'Escape') {
         return;
       }
-      if (event.key === 'Escape') {
+      if (winStartMenuEl && !winStartMenuEl.hidden) {
+        event.preventDefault();
+        winStartMenuEl.hidden = true;
+        return;
+      }
+      if (winDesktopEl && winDesktopEl.classList.contains('is-win-maximized')) {
+        event.preventDefault();
+        winDesktopEl.classList.remove('is-win-maximized');
+        return;
+      }
+      if (spiekModal && !spiekModal.hidden) {
         event.preventDefault();
         closeSpiekbriefje();
       }
@@ -2202,6 +2401,8 @@
       document.addEventListener('keydown', onDocKeydown);
       document.addEventListener('fullscreenchange', syncFullscreenState);
     }
+
+    const clockInterval = typeof setInterval === 'function' ? setInterval(updateWinClock, 30000) : null;
 
     // Mount Mission 0 immediately if missions exist
     if (state.missions.length > 0) {
@@ -2219,6 +2420,9 @@
       destroy: function () {
         shellDestroyed = true;
         mountToken += 1;
+        if (clockInterval !== null && typeof clearInterval === 'function') {
+          clearInterval(clockInterval);
+        }
         teardownActiveController();
         if (typeof document !== 'undefined') {
           document.removeEventListener('keydown', onDocKeydown);

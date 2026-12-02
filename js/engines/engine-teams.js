@@ -267,6 +267,30 @@
         mainHtml =
           '<div class="collab-card">' +
             '<strong>Online vergadering — Bediening &amp; Schermdeel-hygiëne</strong>' +
+            '<div class="teams-stage-grid" aria-label="Teams vergaderpodium">' +
+              '<div class="teams-video-tile">' +
+                '<span class="teams-avatar">SB</span>' +
+                '<strong>Stagebegeleider</strong>' +
+                '<span class="collab-badge">Presentator' + (m.lobbyEnabled ? ' · Lobby AAN' : '') + '</span>' +
+              '</div>' +
+              '<div class="teams-video-tile">' +
+                '<span class="teams-avatar" style="background:#0078D4;">JIJ</span>' +
+                '<strong>Jij (' + (m.joined ? 'Verbonden' : 'Wachtkamer') + ')</strong>' +
+                '<span class="collab-badge">' + (m.micMuted ? 'Microfoon gedempt' : 'Microfoon open') + (m.handRaised ? ' · Hand opgestoken' : '') + '</span>' +
+              '</div>' +
+              (m.shareMode === 'window'
+                ? '<div class="teams-video-tile teams-video-tile--sharing">' +
+                    '<strong>Gedeeld app-venster</strong>' +
+                    '<span class="collab-badge collab-badge--ok">AVG-veilig: e-mail &amp; chat verborgen</span>' +
+                  '</div>'
+                : '') +
+              (m.breakoutRoomsCreated
+                ? '<div class="teams-video-tile">' +
+                    '<strong>Breakout rooms actief</strong>' +
+                    '<span class="collab-badge collab-badge--ok">Groep 1 &amp; Groep 2 klaar</span>' +
+                  '</div>'
+                : '') +
+            '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
               '<button type="button" class="collab-btn collab-btn--primary" data-tmact="toggle-join" aria-pressed="' + m.joined + '">' + (m.joined ? 'In vergadering' : 'Deelnemen aan vergadering') + '</button>' +
               '<button type="button" class="collab-btn" data-tmact="toggle-mute" aria-pressed="' + m.micMuted + '">' + (m.micMuted ? 'Microfoon gedempt' : 'Microfoon dempen') + '</button>' +

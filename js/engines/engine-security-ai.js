@@ -211,9 +211,10 @@
             '<span style="font-size:12px;color:var(--roc-slate);">Sterkte: ' + score + '/100 (streef naar ≥80: minimaal 12 tekens, hoofdletter, kleine letter, cijfer en symbool).</span>' +
           '</div>' +
           (state.mfa.pushPromptVisible
-            ? '<div class="collab-card collab-card--subtle" style="border-color:var(--roc-warning);">' +
-                '<strong>2. Onverwachte MFA-melding om 23:14 (MFA-push-moeheid!)</strong>' +
-                '<p style="margin:0;">Je telefoon trilt 5 keer achter elkaar met een inlogverzoek uit een onbekend land terwijl je zelf niet inlogt.</p>' +
+            ? '<div class="sec-phone-card">' +
+                '<div class="sec-phone-card__bar"><span>23:14 · Smartphone</span><span>Microsoft Authenticator</span></div>' +
+                '<strong>Onverwachte aanmeldingsmelding (MFA-push-moeheid!)</strong>' +
+                '<p style="margin:0;font-size:13px;">Je telefoon trilt 5 keer achter elkaar met een inlogverzoek vanuit een onbekende locatie terwijl je zelf niet inlogt.</p>' +
                 '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
                   '<button type="button" class="collab-btn collab-btn--danger" data-sact="push-approve">Goedkeuren (snel van melding af)</button>' +
                   '<button type="button" class="collab-btn collab-btn--success" data-sact="push-deny" aria-pressed="' + (state.mfa.pushDecision === 'denied') + '">Weigeren — Ik was dit niet!</button>' +

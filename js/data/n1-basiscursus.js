@@ -54,16 +54,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Duidelijke mapnamen",
-        "tekst": "Geef elke map een korte, logische naam zoals \"Stage_2026\" of \"Werkbonnen\"."
+        "titel": "Map maken in Windows 11 Verkenner",
+        "tekst": "Klik met de rechtermuisknop op het lege witte vlak → Nieuw ▸ Map (of gebruik \"+ Nieuw ▾ → Map\" of Ctrl+Shift+N). Typ de mapnaam en druk op Enter."
       },
       {
-        "titel": "Bestandsnamen zonder rommel",
-        "tekst": "Vermijd namen als \"Document1_oud\". Gebruik bijv. \"Werkbon_2026_05.docx\"."
+        "titel": "Hernoemen met F2 of rechtermuisknop",
+        "tekst": "Selecteer het bestand en druk op F2, klik op \"✏ Hernoemen\" of kies Rechtermuisknop → Naam wijzigen. Vermijd spaties (bijv. \"Werkbon_2026.docx\")."
       },
       {
-        "titel": "2-tap verplaatsen",
-        "tekst": "Selecteer het bestand, kies de doelmap in het keuzemenu en klik op Verplaatsen (2-tap)."
+        "titel": "Bestand verplaatsen naar een map",
+        "tekst": "Sleep het bestand direct op de gele map, óf gebruik Knippen (Ctrl+X) → dubbelklik map → Plakken (Ctrl+V), óf de knop \"📁 Verplaatsen\"."
       }
     ],
     "docenttips": "Laat Entree-studenten eerst op een groot scherm zien dat dubbelklikken op een map opent en één tik selecteert; wijs bij iPad-gebruikers direct op de 2-tiks verplaatsknop.",
@@ -76,8 +76,8 @@
         "id": "n1-basis-w1-m1",
         "title": "Opdracht 1: Werkmap Stage aanmaken in OneDrive",
         "engine": "onedrive",
-        "briefing": "Bij Distributiecentrum Westpoort staan al je bestanden nog los in Mijn bestanden. Maak in OneDrive een nieuwe map aan met het woord \"Stage\" in de naam (bijv. \"Stage_Westpoort\") en maak daarna een tweede map \"Werkbonnen\" aan.",
-        "hint": "Typ de mapnaam bovenaan naast \"+ Nieuwe map\" en klik op de knop om elke map aan te maken.",
+        "briefing": "Bij Distributiecentrum Westpoort staan al je bestanden nog los in Mijn bestanden. Maak in de Windows 11 Verkenner twee nieuwe mappen aan: één met \"Stage\" in de naam (bijv. \"Stage_Westpoort\") en een tweede map \"Werkbonnen\".",
+        "hint": "Klik met je rechtermuisknop op het lege vlak in Verkenner → Nieuw ▸ Map (of klik linksboven op \"+ Nieuw ▾ → Map\"), typ de naam en druk op Enter.",
         "checklist": [
           {
             "id": "c1",
@@ -122,15 +122,15 @@
               "area": "onedrive"
             }
           },
-          "completionSummary": "Goed begin! Je hebt nu twee duidelijke mappen in OneDrive."
+          "completionSummary": "Goed begin! Je hebt nu twee duidelijke mappen aangemaakt in Windows Verkenner & OneDrive."
         }
       },
       {
         "id": "n1-basis-w1-m2",
         "title": "Opdracht 2: Onduidelijk stagebestand netjes hernoemen",
         "engine": "onedrive",
-        "briefing": "In Mijn bestanden staat het bestand \"doc1_oud_versie.docx\". Hernoem dit bestand zodat het jaartal \"2026\" en het woord \"Werkbon\" in de naam staan en er geen spaties in de bestandsnaam zitten (bijv. \"Werkbon_2026.docx\").",
-        "hint": "Selecteer het bestand, pas de naam aan in het invoerveld en klik op \"Hernoemen\".",
+        "briefing": "In Mijn bestanden staat het bestand \"doc1_oud_versie.docx\". Hernoem dit bestand in Windows Verkenner zodat het jaartal \"2026\" en het woord \"Werkbon\" in de naam staan en er geen spaties in zitten (bijv. \"Werkbon_2026.docx\").",
+        "hint": "Klik met de rechtermuisknop op het bestand → Naam wijzigen (of selecteer het bestand en druk op F2 / \"✏ Hernoemen\"), typ de nieuwe naam en druk op Enter.",
         "checklist": [
           {
             "id": "c1",
@@ -184,8 +184,8 @@
         "id": "n1-basis-w1-m3",
         "title": "Opdracht 3: Bestanden opruimen in de juiste werkmap",
         "engine": "onedrive",
-        "briefing": "Verplaats de binnengekomen pakbon (\"Pakbon_104.pdf\") vanuit Mijn bestanden naar de map \"Werkbonnen\" en verplaats \"Stagecontract_2026.pdf\" naar de map \"Stage\".",
-        "hint": "Klik op een bestand, kies onderaan de juiste doelmap en druk op \"Verplaatsen (2-tap)\".",
+        "briefing": "Verplaats de binnengekomen pakbon (\"Pakbon_104.pdf\") vanuit Mijn bestanden naar de gele map \"Werkbonnen\" en verplaats \"Stagecontract_2026.pdf\" naar de map \"Stage\".",
+        "hint": "Sleep elk bestand direct op de juiste gele map in Verkenner, of gebruik Knippen (Ctrl+X) → map openen → Plakken (Ctrl+V) of \"📁 Verplaatsen\".",
         "checklist": [
           {
             "id": "c1",
@@ -251,7 +251,7 @@
               "folderId": "fl-st"
             }
           },
-          "completionSummary": "Alle bestanden staan netjes op de juiste plek in OneDrive!"
+          "completionSummary": "Alle bestanden staan netjes op de juiste plek in Windows Verkenner & OneDrive!"
         }
       }
     ]

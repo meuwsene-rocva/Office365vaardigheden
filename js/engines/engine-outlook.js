@@ -347,7 +347,7 @@
       const listHtml = folderEmails.length > 0
         ? folderEmails.map(function (e) {
             return (
-              '<button type="button" class="outlook-msg-item' + (sel && sel.id === e.id ? ' is-selected' : '') + '" data-email-id="' + escapeHtml(e.id) + '">' +
+              '<button type="button" class="outlook-msg-item' + (sel && sel.id === e.id ? ' is-selected' : '') + '" draggable="true" data-drag-email="' + escapeHtml(e.id) + '" data-email-id="' + escapeHtml(e.id) + '" title="Sleep naar een map links of klik om te openen">' +
                 '<strong>' + escapeHtml(e.subject) + '</strong>' +
                 '<span>Van: ' + escapeHtml(e.from) + '</span>' +
                 '<span>' +
@@ -407,7 +407,7 @@
 
       const foldersHtml = state.folders.map(function (f) {
         const cnt = state.emails.filter(function (e) { return e.folder.toLowerCase() === f.toLowerCase(); }).length;
-        return '<button type="button" class="outlook-folder-btn' + (state.activeFolder.toLowerCase() === f.toLowerCase() ? ' is-active' : '') + '" data-ofolder="' + escapeHtml(f) + '"><span>' + escapeHtml(f) + '</span><span class="sim-badge">' + cnt + '</span></button>';
+        return '<button type="button" class="outlook-folder-btn' + (state.activeFolder.toLowerCase() === f.toLowerCase() ? ' is-active' : '') + '" data-ofolder="' + escapeHtml(f) + '" data-drop-ofolder="' + escapeHtml(f) + '"><span>' + escapeHtml(f) + '</span><span class="sim-badge">' + cnt + '</span></button>';
       }).join('');
 
       containerEl.innerHTML =
@@ -429,7 +429,7 @@
           '</div>' +
           '<div class="sim-statusbar">' +
             '<span>Map: ' + escapeHtml(state.activeFolder) + '</span>' +
-            '<span>' + (state.signature ? 'Handtekening ingesteld' : 'Tip: controleer altijd afzender en gebruik BCC bij externe groepen') + '</span>' +
+            '<span>' + (state.signature ? 'Handtekening ingesteld' : 'Tip: sleep berichten direct naar een map links of gebruik Verplaatsen (2-tap)') + '</span>' +
           '</div>' +
         '</div>';
 
@@ -454,6 +454,24 @@
           state.selectedEmailId = first ? first.id : null;
           render();
         });
+        fBtns[i].addEventListener('dragover', function (ev) {
+          ev.preventDefault();
+          this.style.outline = '2px dashed #0078D4';
+        });
+        fBtns[i].addEventListener('dragleave', function () {
+          this.style.outline = '';
+        });
+        fBtns[i].addEventListener('drop', function (ev) {
+          ev.preventDefault();
+          this.style.outline = '';
+          const eid = (ev.dataTransfer && ev.dataTransfer.getData('text/plain')) || state.selectedEmailId;
+          const destFolder = this.getAttribute('data-drop-ofolder');
+          const em = state.emails.find(function (e) { return e.id === eid; });
+          if (em && destFolder) {
+            em.folder = destFolder;
+            sync('Bericht "' + em.subject + '" naar map "' + destFolder + '" gesleept.', 'success');
+          }
+        });
       }
 
       const eBtns = containerEl.querySelectorAll('[data-email-id]');
@@ -461,6 +479,14 @@
         eBtns[i].addEventListener('click', function () {
           state.selectedEmailId = this.getAttribute('data-email-id');
           render();
+        });
+        eBtns[i].addEventListener('dragstart', function (ev) {
+          const eid = this.getAttribute('data-drag-email');
+          state.selectedEmailId = eid;
+          if (ev.dataTransfer) {
+            ev.dataTransfer.setData('text/plain', eid);
+            ev.dataTransfer.effectAllowed = 'move';
+          }
         });
       }
 

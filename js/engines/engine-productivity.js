@@ -292,7 +292,7 @@
         const cardsHtml = cards.map(function (c) {
           const doneCnt = (c.checklist || []).filter(function (x) { return x.done; }).length;
           return (
-            '<div class="planner-card' + (selCard && selCard.id === c.id ? ' is-selected' : '') + (c.overdue ? ' planner-card--overdue' : '') + '">' +
+            '<div class="planner-card' + (selCard && selCard.id === c.id ? ' is-selected' : '') + (c.overdue ? ' planner-card--overdue' : '') + '" draggable="true" data-drag-card="' + escapeHtml(c.id) + '" title="Sleep naar een andere bucket of klik om te bewerken">' +
               '<button type="button" class="collab-btn" style="border:none;background:transparent;padding:0;justify-content:flex-start;text-align:left;" data-plcard="' + escapeHtml(c.id) + '"><strong>' + escapeHtml(c.title) + '</strong></button>' +
               '<div style="display:flex;flex-wrap:wrap;gap:4px;">' +
                 (c.assignee ? '<span class="collab-badge collab-badge--ok">' + escapeHtml(c.assignee) + '</span>' : '<span class="collab-badge">Geen eigenaar</span>') +
@@ -303,7 +303,7 @@
             '</div>'
           );
         }).join('');
-        return '<div class="planner-bucket"><strong>' + escapeHtml(b.name) + ' (' + cards.length + ')</strong>' + cardsHtml + '</div>';
+        return '<div class="planner-bucket" data-pldrop-bucket="' + escapeHtml(b.id) + '"><strong>' + escapeHtml(b.name) + ' (' + cards.length + ')</strong>' + cardsHtml + '</div>';
       }).join('');
 
       const cardEditor = selCard
@@ -526,6 +526,42 @@
                 sync('Subtaak op de Planner-kaart afgevinkt.');
               }
             }
+          }
+        });
+      }
+
+      // Real HTML5 Drag-and-Drop for Planner Kanban cards across buckets
+      const dragCards = containerEl.querySelectorAll('[data-drag-card]');
+      for (let dc = 0; dc < dragCards.length; dc += 1) {
+        dragCards[dc].addEventListener('dragstart', function (ev) {
+          const cid = this.getAttribute('data-drag-card');
+          state.planner.selectedCardId = cid;
+          if (ev.dataTransfer) {
+            ev.dataTransfer.setData('text/plain', cid);
+            ev.dataTransfer.effectAllowed = 'move';
+          }
+        });
+      }
+      const dropBuckets = containerEl.querySelectorAll('[data-pldrop-bucket]');
+      for (let db = 0; db < dropBuckets.length; db += 1) {
+        dropBuckets[db].addEventListener('dragover', function (ev) {
+          ev.preventDefault();
+          this.classList.add('is-drop-target');
+        });
+        dropBuckets[db].addEventListener('dragleave', function () {
+          this.classList.remove('is-drop-target');
+        });
+        dropBuckets[db].addEventListener('drop', function (ev) {
+          ev.preventDefault();
+          this.classList.remove('is-drop-target');
+          const cid = (ev.dataTransfer && ev.dataTransfer.getData('text/plain')) || state.planner.selectedCardId;
+          const destBucketId = this.getAttribute('data-pldrop-bucket');
+          const card = state.planner.cards.find(function (c) { return c.id === cid; });
+          const bucket = state.planner.buckets.find(function (b) { return b.id === destBucketId; });
+          if (card && bucket) {
+            card.bucketId = bucket.id;
+            if (card.bucketId !== 'todo' && card.overdue) card.overdue = false;
+            sync('Planner-taak "' + card.title + '" gesleept naar bucket "' + bucket.name + '".', 'success');
           }
         });
       }

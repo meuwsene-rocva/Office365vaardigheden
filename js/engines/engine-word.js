@@ -597,6 +597,9 @@
             '<button type="button" class="sim-btn" data-wact="add-block">+ Nieuwe alinea</button>' +
           '</div>' +
           '<div class="word-workspace">' +
+            '<div style="display:flex;justify-content:space-between;padding:4px 14px;background:#f1f5f9;border:1px solid var(--roc-border);border-radius:4px;font-size:11px;font-weight:700;color:#64748b;user-select:none;" aria-hidden="true">' +
+              '<span>0 cm</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>14</span><span>16 cm</span>' +
+            '</div>' +
             '<div class="word-page' + (state.columns === 2 ? ' word-page--columns-2' : '') + '">' +
               (state.headerText ? '<div class="word-hf-bar"><span>Koptekst: ' + escapeHtml(state.headerText) + '</span></div>' : '') +
               tocHtml +

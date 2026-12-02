@@ -68,7 +68,7 @@
         "title": "Opdracht 1: Logische mappenstructuur aanleggen in OneDrive",
         "engine": "onedrive",
         "briefing": "Bouw een heldere OneDrive-structuur voor je opleiding: maak de hoofdmappen \"01_BPV_Stage\" en \"02_Schoolopdrachten\" aan.",
-        "hint": "Vul elke mapnaam in het invoerveld bovenaan in en klik op \"+ Nieuwe map\".",
+        "hint": "Klik met je rechtermuisknop op het lege vlak → Nieuw ▸ Map (of gebruik \"+ Nieuw ▾ → Map\" / Ctrl+Shift+N), typ de mapnaam en druk op Enter.",
         "checklist": [
           {
             "id": "c1",
@@ -107,7 +107,7 @@
         "title": "Opdracht 2: Archiefmap aanmaken en oud document verplaatsen",
         "engine": "onedrive",
         "briefing": "Maak een map \"03_Archief\" aan en verplaats het verouderde bestand (f1) vanuit Mijn bestanden naar deze archiefmap via 2-tap verplaatsen.",
-        "hint": "Maak eerst \"03_Archief\", klik op het bestand, kies de map en druk op \"Verplaatsen (2-tap)\".",
+        "hint": "Maak eerst \"03_Archief\" via Rechtermuisknop → Nieuw ▸ Map (of + Nieuw ▾) en sleep het bestand daarna op de gele map (of gebruik \"📁 Verplaatsen\").",
         "checklist": [
           {
             "id": "c1",
@@ -158,7 +158,7 @@
         "title": "Opdracht 3: Losse stagebestanden sorteren in de juiste hoofdmappen",
         "engine": "onedrive",
         "briefing": "Zet \"BPV_Logboek_2026.docx\" (f1) in de map \"01_Stage\" en \"Evaluatie_Docent.pdf\" (f2) in de map \"02_Beoordelingen\".",
-        "hint": "Selecteer elk bestand apart, kies de bijbehorende doelmap en klik op \"Verplaatsen (2-tap)\".",
+        "hint": "Sleep elk bestand direct op de juiste gele map in Verkenner, of klik op \"📁 Verplaatsen\" / gebruik Knippen (Ctrl+X) en Plakken (Ctrl+V).",
         "checklist": [
           {
             "id": "c1",
@@ -294,7 +294,7 @@
         "title": "Opdracht 1: Slordige bestandsnaam omzetten naar standaardnaam zonder spaties",
         "engine": "onedrive",
         "briefing": "Hernoem \"verslag def def oud.docx\" (f1) naar een strakke bestandsnaam zonder spaties met \"2026\" en \"Verslag\" erin, zonder het woord \"oud\".",
-        "hint": "Bijvoorbeeld: 2026-06_Verslag_BPV.docx. Klik daarna op \"Hernoemen\".",
+        "hint": "Selecteer het bestand, druk op F2 (of Rechtermuisknop → Naam wijzigen / \"✏ Hernoemen\"), typ bijv. 2026-06_Verslag_BPV.docx en druk op Enter.",
         "checklist": [
           {
             "id": "c1",
@@ -341,7 +341,7 @@
         "title": "Opdracht 2: Factuur hernoemen met klantnaam en naar map Facturen verplaatsen",
         "engine": "onedrive",
         "briefing": "Hernoem \"scan0091.pdf\" (f1) zodat \"Factuur\" zonder spaties in de naam staat en verplaats het bestand naar de map \"Facturen_2026\".",
-        "hint": "Hernoem eerst naar \"Factuur_2026_091.pdf\" en gebruik daarna \"Verplaatsen (2-tap)\".",
+        "hint": "Hernoem eerst via F2 of \"✏ Hernoemen\" naar \"Factuur_2026_091.pdf\" en sleep het bestand daarna naar de gele map Facturen_2026 (of via \"📁 Verplaatsen\").",
         "checklist": [
           {
             "id": "c1",
@@ -587,7 +587,7 @@
         "title": "Opdracht 3: Tijdelijke deellink met vervaldatum instellen",
         "engine": "onedrive",
         "briefing": "Deel het stageverslag (f1) met \"Specifieke personen\" (Alleen weergeven) én stel een vervaldatum in zodat de link na de beoordeling automatisch verloopt.",
-        "hint": "Vul ook het datumveld bij \"Delen & Rechten\" in voordat je opslaat.",
+        "hint": "Selecteer het bestand, klik op \"🔗 Delen\" (of Rechtermuisknop → Delen), kies de rechten + vervaldatum en klik op Deelrechten opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -754,7 +754,7 @@
         "title": "Opdracht 2: Teambestand verplaatsen naar de gedeelde SharePoint-bibliotheek",
         "engine": "onedrive",
         "briefing": "Het gezamenlijke handboek (f1) staat nog privé in jouw Mijn bestanden. Verplaats het naar \"SharePoint — Teamdocumenten\" én deel het binnen de organisatie met bewerkrechten zodat het hele team erin kan werken.",
-        "hint": "Gebruik \"Verplaatsen (2-tap)\" naar SharePoint — Teamdocumenten en sla daarna bij Delen \"Alleen personen binnen organisatie\" + \"Kan bewerken\" op.",
+        "hint": "Sleep f1 naar \"SharePoint — Teamdocumenten\" (of via \"📁 Verplaatsen\") en klik daarna op \"🔗 Delen\" om \"Alleen personen binnen organisatie\" + \"Kan bewerken\" op te slaan.",
         "checklist": [
           {
             "id": "c1",
@@ -800,7 +800,7 @@
         "title": "Opdracht 3: Vorige versie 1.0 terughalen na foutieve bewerking",
         "engine": "onedrive",
         "briefing": "In versie 2.0 van het document (f1) zijn per ongeluk belangrijke regels weggehaald. Herstel versie 1.0 via \"Versie 1.0 herstellen\" en geef het bestand daarna een nette naam zonder \"oud\" en zonder spaties (met \"Definitief\" of \"2026\").",
-        "hint": "Selecteer f1, klik op \"Versie 1.0 herstellen\" en hernoem het bestand daarna bijv. naar \"Werkdocument_2026.docx\".",
+        "hint": "Selecteer f1, klik op \"🕒 Versies\" → \"Versie 1.0 herstellen\" en hernoem f1 daarna met F2 of \"✏ Hernoemen\" (bijv. \"Werkdocument_2026.docx\").",
         "checklist": [
           {
             "id": "c1",
@@ -897,7 +897,7 @@
         "title": "Praktijkproef 1: Projectmap aanmaken, bestand hernoemen en verplaatsen",
         "engine": "onedrive",
         "briefing": "Maak een map \"Project_2026\" aan, hernoem \"concept_oud.docx\" (f1) naar een nette naam met \"2026\" zonder spaties en zonder \"oud\", en verplaats f1 naar de nieuwe map.",
-        "hint": "Eerst \"+ Nieuwe map\", dan f1 hernoemen en daarna met 2-tap verplaatsen.",
+        "hint": "Maak eerst de map via Rechtermuisknop → Nieuw ▸ Map (of + Nieuw ▾), hernoem f1 met F2 / \"✏ Hernoemen\" en sleep het bestand naar de nieuwe map.",
         "checklist": [
           {
             "id": "c1",

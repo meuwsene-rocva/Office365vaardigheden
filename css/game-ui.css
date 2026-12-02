@@ -1369,6 +1369,377 @@ body.is-locked .shell-topbar {
 }
 
 /* --------------------------------------------------------------------------
+   11b. Simulated Windows 11 Desktop, Window Chrome, Start Menu & Taskbar
+   -------------------------------------------------------------------------- */
+.win11-desktop {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid #0f2744;
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22), 0 4px 10px rgba(15, 23, 42, 0.12);
+  background: #0d1f3a;
+}
+
+.win11-desktop.is-win-maximized {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  border-radius: 0;
+  border: 0;
+  height: 100vh;
+  max-height: 100vh;
+}
+
+.win11-desktop.is-win-maximized .win11-wallpaper {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.win11-wallpaper {
+  position: relative;
+  padding: 10px 10px 12px;
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(56, 189, 248, 0.42), transparent 46%),
+    radial-gradient(circle at 78% 26%, rgba(37, 99, 235, 0.48), transparent 52%),
+    radial-gradient(circle at 52% 84%, rgba(14, 165, 233, 0.34), transparent 54%),
+    linear-gradient(145deg, #0b1b34 0%, #103263 45%, #0c4a80 100%);
+}
+
+.win11-desktop-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 12px;
+  padding: 16px;
+  flex: 1 1 auto;
+}
+
+.win11-desktop-shortcuts[hidden] {
+  display: none;
+}
+
+.win11-shortcut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 104px;
+  min-height: 92px;
+  min-width: 44px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.win11-shortcut:hover,
+.win11-shortcut:focus-visible {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.48);
+}
+
+.win11-shortcut__hint {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #e2e8f0;
+  font-size: var(--text-sm);
+}
+
+.win11-window {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  background: #ffffff;
+  border-radius: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.24);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.4) inset;
+  overflow: hidden;
+  flex: 1 1 auto;
+}
+
+.win11-window[hidden] {
+  display: none;
+}
+
+.win11-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding-left: 12px;
+  background: linear-gradient(180deg, #f3f6fb 0%, #e7eef7 100%);
+  border-bottom: 1px solid #d2dbe7;
+  color: #1b1f24;
+  user-select: none;
+}
+
+.win11-titlebar__left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.win11-titlebar__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.win11-titlebar__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1b1f24;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.win11-titlebar__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 120, 212, 0.12);
+  color: #005a9e;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.win11-titlebar__controls {
+  display: flex;
+  align-items: stretch;
+  flex-shrink: 0;
+}
+
+.win11-winbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  color: #1b1f24;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.win11-winbtn:hover {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.win11-winbtn--close:hover {
+  background: #c42b1c;
+  color: #ffffff;
+}
+
+.win11-window .simulator-host {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 360px;
+  flex: 1 1 auto;
+}
+
+.win11-startmenu {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: min(460px, calc(100% - 20px));
+  background: rgba(247, 250, 254, 0.97);
+  border: 1px solid rgba(15, 23, 42, 0.22);
+  border-radius: 12px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  padding: 14px;
+  z-index: 45;
+  color: #1b1f24;
+}
+
+.win11-startmenu[hidden] {
+  display: none;
+}
+
+.win11-startmenu__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.win11-startmenu__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.win11-start-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 68px;
+  min-width: 44px;
+  padding: 8px 4px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: #ffffff;
+  color: #1b1f24;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.win11-start-app:hover {
+  background: #eaf3fc;
+  border-color: #93c5fd;
+}
+
+.win11-start-app.is-current {
+  background: #e0f2fe;
+  border-color: #0284c7;
+}
+
+.win11-taskbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 48px;
+  padding: 2px 10px;
+  background: linear-gradient(180deg, rgba(240, 245, 252, 0.96) 0%, rgba(226, 235, 246, 0.98) 100%);
+  border-top: 1px solid rgba(15, 23, 42, 0.14);
+  color: #1b1f24;
+}
+
+.win11-taskbar__spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.win11-taskbar__apps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.win11-tb-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: #1b1f24;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.win11-tb-btn:hover {
+  background: rgba(255, 255, 255, 0.72);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
+.win11-tb-btn.is-active {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(0, 120, 212, 0.26);
+}
+
+.win11-tb-btn.is-active::after {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 3px;
+  border-radius: 3px;
+  background: #0078d4;
+}
+
+.win11-taskbar__tray {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.win11-tray-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #334155;
+}
+
+.win11-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+@media (max-width: 680px) {
+  .win11-wallpaper {
+    padding: 6px;
+    min-height: 360px;
+  }
+
+  .win11-titlebar__badge,
+  .win11-taskbar__spacer,
+  .win11-tray-icons,
+  .win11-tb-btn--secondary {
+    display: none;
+  }
+
+  .win11-startmenu__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* --------------------------------------------------------------------------
    12. Print Styles (@media print — A4 Portrait Completion Certificate ONLY)
    -------------------------------------------------------------------------- */
 @media print {

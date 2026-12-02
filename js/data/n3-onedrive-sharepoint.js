@@ -68,7 +68,7 @@
         "title": "Opdracht 1: SharePoint-projectmappen inrichten voor het team",
         "engine": "onedrive",
         "briefing": "Open het tabblad \"SharePoint-bibliotheek\" en maak twee gestructureerde teammappen aan: \"01_Offertes\" en \"02_Projectdossiers\".",
-        "hint": "Zorg dat je eerst op tabblad SharePoint-bibliotheek staat voordat je \"+ Nieuwe map\" klikt.",
+        "hint": "Open eerst het tabblad SharePoint-bibliotheek en maak de map aan via Rechtermuisknop → Nieuw ▸ Map of \"+ Nieuw ▾ → Map\".",
         "checklist": [
           {
             "id": "c1",
@@ -101,7 +101,7 @@
         "title": "Opdracht 2: Status-metadata bijwerken en weergave filteren",
         "engine": "onedrive",
         "briefing": "Zet op tabblad SharePoint-bibliotheek de metadata-status van het beleidsstuk (f1) op \"Definitief\" en filter daarna de bibliotheekweergave op \"Definitief\".",
-        "hint": "Selecteer f1 → Status: Definitief → Metadata opslaan; typ daarna \"Definitief\" bij Weergavefilter.",
+        "hint": "Selecteer f1, klik op \"🏷 Metadata\" → Status: Definitief → Metadata opslaan; typ daarna \"Definitief\" bij Weergavefilter.",
         "checklist": [
           {
             "id": "c1",
@@ -431,7 +431,7 @@
         "title": "Opdracht 1: Overschreven offerte herstellen via Versiegeschiedenis",
         "engine": "onedrive",
         "briefing": "Een collega heeft per ongeluk een verkeerde prijstabel over de goedgekeurde offerte (f1) heen gezet (v2.0). Herstel versie 1.0 en zet de status-metadata op \"Definitief\".",
-        "hint": "Selecteer f1 → Versie 1.0 herstellen, kies Status: Definitief → Metadata opslaan.",
+        "hint": "Selecteer f1 → klik \"🕒 Versies\" → Versie 1.0 herstellen; klik daarna \"🏷 Metadata\" → Status: Definitief → Metadata opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -529,7 +529,7 @@
         "title": "Opdracht 3: Per ongeluk verwijderde bijlage terughalen uit de Prullenbak",
         "engine": "onedrive",
         "briefing": "Herstel de verwijderde presentatie (f1) uit de Prullenbak en herstel daarna ook versie 1.0.",
-        "hint": "Prullenbak → Herstellen; selecteer het bestand in SharePoint → Versie 1.0 herstellen.",
+        "hint": "Prullenbak → Herstellen; open daarna SharePoint, selecteer het bestand → \"🕒 Versies\" → Versie 1.0 herstellen.",
         "checklist": [
           {
             "id": "c1",
@@ -637,7 +637,7 @@
         "title": "Opdracht 1: OneDrive-synchronisatieconflict veilig oplossen",
         "engine": "onedrive",
         "briefing": "Er is een synchronisatieconflict ontstaan tussen een offline laptopbestand en de cloudversie. Los eerst het synchronisatieconflict op via de knop bovenaan en herstel daarna de goedgekeurde versie 1.0 van f1 om gegevensverlies te voorkomen.",
-        "hint": "Klik op \"Synchronisatieconflict oplossen\" en gebruik daarna \"Versie 1.0 herstellen\" bij f1.",
+        "hint": "Klik op \"Versies samenvoegen & oplossen\" en selecteer daarna f1 → \"🕒 Versies\" → \"Versie 1.0 herstellen\".",
         "checklist": [
           {
             "id": "c1",
@@ -811,7 +811,7 @@
         "title": "Praktijkproef 1: SharePoint-projectmap opzetten en versie 1.0 herstellen",
         "engine": "onedrive",
         "briefing": "Maak in SharePoint-bibliotheek een map \"Teamproject_N3\" aan, verplaats f1 naar die map en herstel versie 1.0.",
-        "hint": "SharePoint-bibliotheek → + Nieuwe map → verplaats f1 → Versie 1.0 herstellen.",
+        "hint": "Open SharePoint-bibliotheek → \"+ Nieuw ▾ → Map\" → sleep f1 naar de map → open \"🕒 Versies\" → Versie 1.0 herstellen.",
         "checklist": [
           {
             "id": "c1",

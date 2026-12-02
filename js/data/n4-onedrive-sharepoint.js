@@ -69,7 +69,7 @@
         "title": "Opdracht 1: Gescheiden SharePoint-bibliotheken voor Intern & Vertrouwelijk opzetten",
         "engine": "onedrive",
         "briefing": "Ontwerp de afdelingssite op tabblad SharePoint-bibliotheek: maak de gescheiden mappen/bibliotheken \"Intern_Team\" en \"Vertrouwelijk_HR\" aan.",
-        "hint": "Ga naar SharePoint-bibliotheek en maak beide mappen aan via \"+ Nieuwe map\".",
+        "hint": "Open SharePoint-bibliotheek en maak beide mappen aan via Rechtermuisknop → Nieuw ▸ Map of \"+ Nieuw ▾ → Map\".",
         "checklist": [
           {
             "id": "c1",
@@ -280,7 +280,7 @@
         "title": "Opdracht 2: Aangepaste weergave filteren op Definitieve documenten",
         "engine": "onedrive",
         "briefing": "Zet de status van het beleidsplan (f1) op \"Definitief\" en bouw een gefilterde teamweergave op \"Definitief\".",
-        "hint": "Selecteer f1 → Status: Definitief → Metadata opslaan; filter daarna bovenaan op \"Definitief\".",
+        "hint": "Selecteer f1 → klik \"🏷 Metadata\" → Status: Definitief → Metadata opslaan; filter daarna bovenaan op \"Definitief\".",
         "checklist": [
           {
             "id": "c1",
@@ -656,7 +656,7 @@
         "title": "Opdracht 2: Herstelpunt uitvoeren via Prullenbak en Versiegeschiedenis",
         "engine": "onedrive",
         "briefing": "Simuleer een calamiteitenherstel: haal het verwijderde dossier (f1) terug uit de Prullenbak en herstel daarna versie 1.0.",
-        "hint": "Prullenbak → Herstellen; daarna in SharePoint f1 selecteren → Versie 1.0 herstellen.",
+        "hint": "Prullenbak → Herstellen; selecteer daarna f1 in SharePoint → klik \"🕒 Versies\" → Versie 1.0 herstellen.",
         "checklist": [
           {
             "id": "c1",
