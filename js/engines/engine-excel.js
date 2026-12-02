@@ -317,10 +317,17 @@
     let isRendering = false;
     const ui = {
       contextMenu: null,
+      openMenu: null,
       inlineEditCell: null,
       editingSheetTab: false,
       focusCellRef: null,
       focusFormula: false,
+      formulaDraft: null,
+      showFormulaBar: true,
+      showGridlines: true,
+      showHeaders: true,
+      pageOrientation: 'portrait',
+      zoom: 100,
       lastClickCell: null,
       lastClickAt: 0,
       lastSheetClickAt: 0,
@@ -551,74 +558,206 @@
       );
     }
 
+    function ribbonDrop(id, label, menuHtml) {
+      const isOpen = ui.openMenu === id;
+      return (
+        '<div class="ribbon-drop">' +
+          '<button type="button" class="ribbon-drop-btn" data-xdrop="' + id + '" aria-haspopup="menu" aria-expanded="' + isOpen + '">' +
+            '<span>' + label + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
+          '</button>' +
+          (isOpen ? '<div class="ribbon-menu" role="menu" aria-label="' + escapeHtml(label) + '">' + menuHtml + '</div>' : '') +
+        '</div>'
+      );
+    }
+
+    function renderFileMenu() {
+      const isOpen = ui.openMenu === 'file';
+      const menuHtml =
+        '<div class="ribbon-menu__section">Bestand — ' + escapeHtml(state.sheetName) + '.xlsx</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="start-sheet-rename"><span class="ribbon-menu__item-text"><span>Werkblad hernoemen…</span><span class="ribbon-menu__sub">Naam van tabblad onderaan wijzigen</span></span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="protect-sheet"><span class="ribbon-menu__item-text"><span>Werkblad beveiligen</span><span class="ribbon-menu__sub">Vergrendelde cellen beschermen</span></span>' + (state.sheetProtected ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<div class="ribbon-menu__divider"></div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="freeze-top"><span class="ribbon-menu__item-text"><span>Bovenste rij blokkeren</span><span class="ribbon-menu__sub">Koprij zichtbaar houden bij scrollen</span></span>' + (state.frozenTopRow ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+      return (
+        '<div class="ribbon-drop">' +
+          '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-xdrop="file" aria-haspopup="menu" aria-expanded="' + isOpen + '">Bestand <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>' +
+          (isOpen ? '<div class="ribbon-menu" role="menu" aria-label="Bestand menu">' + menuHtml + '</div>' : '') +
+        '</div>'
+      );
+    }
+
     function renderToolbar() {
+      const selCell = state.cells[state.selectedCell] || { format: 'general' };
       switch (state.activeTab) {
-        case 'start':
+        case 'start': {
+          const fmtMenu =
+            '<div class="ribbon-menu__section">Getalnotatie (' + escapeHtml(state.selectedCell) + ')</div>' +
+            '<button type="button" class="ribbon-menu__item' + (selCell.format === 'general' ? ' is-selected' : '') + '" role="menuitem" data-xact="format" data-val="general"><span>Standaard</span>' + (selCell.format === 'general' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item' + (selCell.format === 'currency' ? ' is-selected' : '') + '" role="menuitem" data-xact="format" data-val="currency"><span>€ Valuta (€ 12,50)</span>' + (selCell.format === 'currency' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item' + (selCell.format === 'percent' ? ' is-selected' : '') + '" role="menuitem" data-xact="format" data-val="percent"><span>% Procent (21,0%)</span>' + (selCell.format === 'percent' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item' + (selCell.format === 'integer' ? ' is-selected' : '') + '" role="menuitem" data-xact="format" data-val="integer"><span>Geheel getal (0 decimalen)</span>' + (selCell.format === 'integer' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+          const condMenu =
+            '<div class="ribbon-menu__section">Voorwaardelijke opmaak</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="cond-fmt"><span class="ribbon-menu__item-text"><span>' + (state.conditionalFormat ? 'Regels wissen' : 'Markeringsregels (groen/rood)') + '</span><span class="ribbon-menu__sub">Markeer cellen t.o.v. drempelwaarde</span></span>' + (state.conditionalFormat ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+          const tableMenu =
+            '<div class="ribbon-menu__section">Opmaken als tabel</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="format-table"><span class="ribbon-menu__item-main"><span class="ribbon-swatch" style="background:#107C41;"></span><span class="ribbon-menu__item-text"><span>' + (state.tableFormatted ? 'Tabelopmaak uitschakelen' : 'Tabelstijl Groen (Medium)') + '</span><span class="ribbon-menu__sub">Gevlekte rijen &amp; koprij</span></span></span>' + (state.tableFormatted ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+          const fillMenu =
+            '<div class="ribbon-menu__section">Doorvoeren &amp; Wissen</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="autofill"><span>Omlaag doorvoeren (Vulgreep)</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="clear-active-cell"><span>Celinhoud wissen (Del)</span></button>';
+          const fmtLabel = selCell.format === 'currency' ? 'Valuta' : selCell.format === 'percent' ? 'Procent' : selCell.format === 'integer' ? 'Geheel' : 'Standaard';
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Excel Start-werkbalk">' +
-              '<div class="sim-toolbar-group">' +
-                '<button type="button" class="sim-btn" data-xact="format" data-val="currency">€ Valuta</button>' +
-                '<button type="button" class="sim-btn" data-xact="format" data-val="percent">% Procent</button>' +
-                '<button type="button" class="sim-btn" data-xact="format" data-val="general">Standaard</button>' +
-              '</div>' +
-              '<div class="sim-toolbar-group">' +
-                '<button type="button" class="sim-btn" data-xact="autofill">Doorvoeren (Vulgreep)</button>' +
-                '<button type="button" class="sim-btn" data-xact="format-table" aria-pressed="' + state.tableFormatted + '">Opmaken als tabel</button>' +
-                '<button type="button" class="sim-btn" data-xact="cond-fmt" aria-pressed="' + Boolean(state.conditionalFormat) + '">Voorwaardelijke opmaak</button>' +
-              '</div>' +
-              '<div class="sim-toolbar-group">' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('numfmt', fmtLabel, fmtMenu) +
+                '<button type="button" class="sim-btn" data-xact="format" data-val="currency" aria-label="Valuta">€</button>' +
+                '<button type="button" class="sim-btn" data-xact="format" data-val="percent" aria-label="Procent">%</button>' +
+              '</div><span class="sim-toolbar-group__label">Getal</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('condfmt', 'Voorwaardelijke opmaak', condMenu) +
+                ribbonDrop('fmttbl', 'Opmaken als tabel', tableMenu) +
+              '</div><span class="sim-toolbar-group__label">Stijlen</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('fill', 'Doorvoeren', fillMenu) +
                 '<button type="button" class="sim-btn" data-xact="freeze-top" aria-pressed="' + state.frozenTopRow + '">Bovenste rij blokkeren</button>' +
-              '</div>' +
+              '</div><span class="sim-toolbar-group__label">Bewerken</span></div>' +
             '</div>'
           );
+        }
 
-        case 'invoegen':
+        case 'invoegen': {
+          const pivotMenu =
+            '<div class="ribbon-menu__section">Draaitabel maken</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="pivot" data-val="SUM"><span>Draaitabel — SOM</span>' + (state.pivot && state.pivot.agg === 'SUM' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="pivot" data-val="AVERAGE"><span>Draaitabel — GEMIDDELDE</span>' + (state.pivot && state.pivot.agg === 'AVERAGE' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="pivot" data-val="COUNT"><span>Draaitabel — AANTAL</span>' + (state.pivot && state.pivot.agg === 'COUNT' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+          const chartMenu =
+            '<div class="ribbon-menu__section">Aanbevolen grafieken</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="chart" data-val="bar"><span>Kolomgrafiek (Gegroepeerd)</span>' + (state.chart && state.chart.type === 'bar' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="chart" data-val="line"><span>Lijngrafiek</span>' + (state.chart && state.chart.type === 'line' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="chart" data-val="pie"><span>Cirkelgrafiek</span>' + (state.chart && state.chart.type === 'pie' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Excel Invoegen-werkbalk">' +
-              '<div class="sim-toolbar-group">' +
-                '<button type="button" class="sim-btn sim-btn--primary" data-xact="chart" data-val="bar">Kolomgrafiek</button>' +
-                '<button type="button" class="sim-btn" data-xact="chart" data-val="line">Lijngrafiek</button>' +
-                '<button type="button" class="sim-btn" data-xact="chart" data-val="pie">Cirkelgrafiek</button>' +
-              '</div>' +
-              '<div class="sim-toolbar-group">' +
-                '<button type="button" class="sim-btn" data-xact="pivot" data-val="SUM">Draaitabel (SOM)</button>' +
-                '<button type="button" class="sim-btn" data-xact="pivot" data-val="AVERAGE">Draaitabel (GEMIDDELDE)</button>' +
-                '<button type="button" class="sim-btn" data-xact="pivot" data-val="COUNT">Draaitabel (AANTAL)</button>' +
-              '</div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('pivot', 'Draaitabel', pivotMenu) +
+              '</div><span class="sim-toolbar-group__label">Tabellen</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('charts', 'Grafieken', chartMenu) +
+              '</div><span class="sim-toolbar-group__label">Grafieken</span></div>' +
             '</div>'
           );
+        }
 
-        case 'gegevens':
+        case 'indeling': {
+          const orientMenu =
+            '<div class="ribbon-menu__section">Afdrukstand werkblad</div>' +
+            '<button type="button" class="ribbon-menu__item' + (ui.pageOrientation === 'portrait' ? ' is-selected' : '') + '" role="menuitem" data-xact="page-orient" data-val="portrait"><span>Staand</span>' + (ui.pageOrientation === 'portrait' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item' + (ui.pageOrientation === 'landscape' ? ' is-selected' : '') + '" role="menuitem" data-xact="page-orient" data-val="landscape"><span>Liggend</span>' + (ui.pageOrientation === 'landscape' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+          const sheetOptMenu =
+            '<div class="ribbon-menu__section">Bladopties (Weergeven)</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="toggle-gridlines"><span>Rasterlijnen weergeven</span>' + (ui.showGridlines ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="toggle-headers"><span>Koppen (A,B,C / 1,2,3)</span>' + (ui.showHeaders ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+          return (
+            '<div class="sim-toolbar" role="toolbar" aria-label="Excel Pagina-indeling">' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('orient', 'Afdrukstand', orientMenu) +
+              '</div><span class="sim-toolbar-group__label">Pagina-instelling</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('sheetopts', 'Bladopties', sheetOptMenu) +
+              '</div><span class="sim-toolbar-group__label">Bladopties</span></div>' +
+            '</div>'
+          );
+        }
+
+        case 'formules': {
+          const autoSumMenu =
+            '<div class="ribbon-menu__section">AutoSom (NL-functies)</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=SOM(B2:B4)"><span>Σ SOM</span><span class="office-ctx-kbd">=SOM(B2:B4)</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=GEMIDDELDE(B2:B4)"><span>GEMIDDELDE</span><span class="office-ctx-kbd">=GEMIDDELDE(...)</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=AANTAL(B2:B4)"><span>AANTAL</span><span class="office-ctx-kbd">=AANTAL(...)</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=MAX(B2:B4)"><span>MAX</span><span class="office-ctx-kbd">=MAX(...)</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=MIN(B2:B4)"><span>MIN</span><span class="office-ctx-kbd">=MIN(...)</span></button>';
+          const logicMenu =
+            '<div class="ribbon-menu__section">Logisch &amp; Zoeken</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=ALS(B2>=5,5;&quot;Voldoende&quot;;&quot;Onvoldoende&quot;)"><span>ALS (voorwaarde)</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=X.ZOEKEN(A2;A2:A4;B2:B4)"><span>X.ZOEKEN</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=VERT.ZOEKEN(A2;A2:B4;2;ONWAAR)"><span>VERT.ZOEKEN</span></button>';
+          return (
+            '<div class="sim-toolbar" role="toolbar" aria-label="Excel Formules">' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('autosum', 'Σ AutoSom', autoSumMenu) +
+                ribbonDrop('logic', 'Logisch & Zoeken', logicMenu) +
+              '</div><span class="sim-toolbar-group__label">Functiebibliotheek</span></div>' +
+            '</div>'
+          );
+        }
+
+        case 'gegevens': {
+          const sortMenu =
+            '<div class="ribbon-menu__section">Sorteren op kolom B</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="sort" data-val="B:asc"><span>Oplopend sorteren (A → Z / 0 → 9)</span>' + (state.sortState && state.sortState.dir === 'asc' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="sort" data-val="B:desc"><span>Aflopend sorteren (Z → A / 9 → 0)</span>' + (state.sortState && state.sortState.dir === 'desc' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+          const toolsMenu =
+            '<div class="ribbon-menu__section">Hulpmiddelen voor gegevens</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="data-validation"><span>Gegevensvalidatie (1–100)</span>' + (state.dataValidation ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="goal-seek"><span>Wat-als-analyse: Doelzoeken…</span>' + (state.goalSeek && state.goalSeek.solved ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Excel Gegevens-werkbalk">' +
-              '<div class="sim-toolbar-group">' +
-                '<button type="button" class="sim-btn" data-xact="sort" data-val="B:asc">Sorteer B (A-Z / 0-9)</button>' +
-                '<button type="button" class="sim-btn" data-xact="sort" data-val="B:desc">Sorteer B (Z-A / 9-0)</button>' +
-              '</div>' +
-              '<div class="sim-toolbar-group">' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('sort', 'Sorteren', sortMenu) +
                 '<input type="text" class="sim-input" data-xinput="filter-val" value="' + escapeHtml((state.filterState && state.filterState.value) || '') + '" placeholder="Filter op tekst in A/B..." aria-label="Filterwaarde">' +
-                '<button type="button" class="sim-btn" data-xact="apply-filter">Filter toepassen</button>' +
-                '<button type="button" class="sim-btn" data-xact="clear-filter">Filter wissen</button>' +
-              '</div>' +
-              '<div class="sim-toolbar-group">' +
-                '<button type="button" class="sim-btn" data-xact="data-validation" aria-pressed="' + Boolean(state.dataValidation) + '">Gegevensvalidatie (1–100)</button>' +
-                '<button type="button" class="sim-btn" data-xact="goal-seek">Doelzoeken uitvoeren</button>' +
-              '</div>' +
+                '<button type="button" class="sim-btn" data-xact="apply-filter">Filter</button>' +
+                '<button type="button" class="sim-btn" data-xact="clear-filter">Wissen</button>' +
+              '</div><span class="sim-toolbar-group__label">Sorteren en filteren</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('datatools', 'Hulpmiddelen & Analyse', toolsMenu) +
+              '</div><span class="sim-toolbar-group__label">Hulpmiddelen</span></div>' +
             '</div>'
           );
+        }
 
         case 'controleren':
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Excel Controleren en Werkblad">' +
-              '<div class="sim-toolbar-group">' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-xinput="sheet-name" value="' + escapeHtml(state.sheetName) + '" aria-label="Werkbladnaam">' +
                 '<button type="button" class="sim-btn" data-xact="rename-sheet">Tabblad hernoemen</button>' +
-              '</div>' +
-              '<div class="sim-toolbar-group">' +
+              '</div><span class="sim-toolbar-group__label">Werkblad</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<button type="button" class="sim-btn" data-xact="protect-sheet" aria-pressed="' + state.sheetProtected + '">Blad beveiligen</button>' +
-              '</div>' +
+              '</div><span class="sim-toolbar-group__label">Beveiligen</span></div>' +
             '</div>'
           );
+
+        case 'beeld': {
+          const freezeMenu =
+            '<div class="ribbon-menu__section">Titels blokkeren</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="freeze-top"><span class="ribbon-menu__item-text"><span>Bovenste rij blokkeren</span><span class="ribbon-menu__sub">Rij 1 altijd zichtbaar houden</span></span>' + (state.frozenTopRow ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+          const showMenu =
+            '<div class="ribbon-menu__section">Weergeven in werkblad</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="toggle-formulabar"><span>Formulebalk (fx)</span>' + (ui.showFormulaBar ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="toggle-gridlines"><span>Rasterlijnen</span>' + (ui.showGridlines ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="toggle-headers"><span>Koppen (A,B,C / 1,2,3)</span>' + (ui.showHeaders ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+          const zoomMenu =
+            '<div class="ribbon-menu__section">Zoomniveau</div>' +
+            '<button type="button" class="ribbon-menu__item' + (ui.zoom === 90 ? ' is-selected' : '') + '" role="menuitem" data-xact="zoom" data-val="90"><span>90%</span>' + (ui.zoom === 90 ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item' + (ui.zoom === 100 ? ' is-selected' : '') + '" role="menuitem" data-xact="zoom" data-val="100"><span>100% (Standaard)</span>' + (ui.zoom === 100 ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item' + (ui.zoom === 115 ? ' is-selected' : '') + '" role="menuitem" data-xact="zoom" data-val="115"><span>115%</span>' + (ui.zoom === 115 ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+          return (
+            '<div class="sim-toolbar" role="toolbar" aria-label="Excel Beeld">' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('freeze', 'Titels blokkeren', freezeMenu) +
+              '</div><span class="sim-toolbar-group__label">Venster</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('show', 'Weergeven', showMenu) +
+              '</div><span class="sim-toolbar-group__label">Weergeven</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('zoom', 'Zoomen (' + ui.zoom + '%)', zoomMenu) +
+              '</div><span class="sim-toolbar-group__label">Zoomen</span></div>' +
+            '</div>'
+          );
+        }
 
         default:
           return '';
@@ -636,6 +775,7 @@
       const nextRef = colIdxToLetter(nextCol) + String(nextRow);
       state.selectedCell = nextRef;
       ui.contextMenu = null;
+      ui.openMenu = null;
       ui.inlineEditCell = null;
       ui.focusCellRef = nextRef;
       render();
@@ -691,10 +831,13 @@
       const tabs = [
         { id: 'start', label: 'Start' },
         { id: 'invoegen', label: 'Invoegen' },
+        { id: 'indeling', label: 'Pagina-indeling' },
+        { id: 'formules', label: 'Formules' },
         { id: 'gegevens', label: 'Gegevens' },
-        { id: 'controleren', label: 'Controleren & Blad' },
+        { id: 'controleren', label: 'Controleren' },
+        { id: 'beeld', label: 'Beeld' },
       ];
-      const tabsHtml = tabs.map(function (t) {
+      const tabsHtml = renderFileMenu() + tabs.map(function (t) {
         return '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (state.activeTab === t.id) + '" data-xtab="' + t.id + '">' + t.label + '</button>';
       }).join('');
 
@@ -766,22 +909,40 @@
             '<span>' + escapeHtml(state.sheetName) + '</span>' +
           '</button>';
 
+      const gridClasses = [
+        'excel-grid',
+        !ui.showGridlines ? 'excel-grid--no-gridlines' : '',
+        !ui.showHeaders ? 'excel-grid--no-headers' : '',
+        ui.zoom !== 100 ? 'excel-grid--zoom-' + ui.zoom : '',
+      ].filter(Boolean).join(' ');
+
+      const formulaValue = ui.formulaDraft !== null ? ui.formulaDraft : selCellObj.raw;
+
       containerEl.innerHTML =
         '<div class="sim-app" data-excel-root="true" tabindex="-1" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
           '<div class="sim-titlebar">' +
-            '<span class="sim-titlebar__title">' + DISPLAY_NAME + ' — ' + escapeHtml(state.sheetName) + '.xlsx</span>' +
-            '<span class="sim-titlebar__meta">Ondersteunt NL &amp; EN formules (=SOM / =SUM, ; of ,)' + (state.sheetProtected ? ' · Beveiligd' : '') + '</span>' +
+            '<div class="sim-titlebar__left">' +
+              '<span class="sim-autosave-pill"><span class="sim-autosave-dot" aria-hidden="true"></span>Automatisch opslaan: Aan</span>' +
+              '<span class="sim-titlebar__title">' + escapeHtml(state.sheetName) + '.xlsx — ' + DISPLAY_NAME + '</span>' +
+            '</div>' +
+            '<div class="sim-titlebar__meta">' +
+              '<span class="sim-titlebar__search">NL &amp; EN formules (=SOM / =SUM)</span>' +
+              '<span>' + (ui.pageOrientation === 'landscape' ? 'Liggend' : 'Staand') + (state.sheetProtected ? ' · Beveiligd' : '') + '</span>' +
+              '<span class="sim-profile-badge" aria-hidden="true">MBO</span>' +
+            '</div>' +
           '</div>' +
           '<div class="sim-ribbon-tabs" role="tablist" aria-label="Excel-lint">' + tabsHtml + '</div>' +
           renderToolbar() +
-          '<div class="excel-formulabar">' +
-            '<span class="excel-namebox" aria-label="Geselecteerde cel">' + escapeHtml(state.selectedCell) + '</span>' +
-            '<span class="excel-fx" aria-hidden="true">fx</span>' +
-            '<input type="text" class="sim-input excel-formula-input" data-xinput="formula" value="' + escapeHtml(selCellObj.raw) + '" placeholder="Typ een getal of formule, bijv. =SOM(B2:B4)" aria-label="Formulebalk voor cel ' + escapeHtml(state.selectedCell) + '">' +
-            '<button type="button" class="sim-btn sim-btn--primary" data-xact="commit-formula">Invoeren</button>' +
-          '</div>' +
+          (ui.showFormulaBar
+            ? '<div class="excel-formulabar">' +
+                '<span class="excel-namebox" aria-label="Geselecteerde cel">' + escapeHtml(state.selectedCell) + '</span>' +
+                '<span class="excel-fx" aria-hidden="true">fx</span>' +
+                '<input type="text" class="sim-input excel-formula-input" data-xinput="formula" value="' + escapeHtml(formulaValue) + '" placeholder="Typ een getal of formule, bijv. =SOM(B2:B4)" aria-label="Formulebalk voor cel ' + escapeHtml(state.selectedCell) + '">' +
+                '<button type="button" class="sim-btn sim-btn--primary" data-xact="commit-formula">Invoeren</button>' +
+              '</div>'
+            : '') +
           '<div class="excel-grid-scroll">' +
-            '<table class="excel-grid" role="grid" aria-label="Excel werkblad ' + escapeHtml(state.sheetName) + '">' +
+            '<table class="' + gridClasses + '" role="grid" aria-label="Excel werkblad ' + escapeHtml(state.sheetName) + '">' +
               '<thead><tr>' + headerCols + '</tr></thead>' +
               '<tbody>' + bodyRows + '</tbody>' +
             '</table>' +
@@ -792,18 +953,28 @@
               '<span>Aantal: <strong>' + numCount + '</strong></span>' +
               '<span>Som: <strong>' + escapeHtml(sumDisp) + '</strong></span>' +
               '<span>Gemiddelde: <strong>' + escapeHtml(avgDisp) + '</strong></span>' +
+              '<span>Zoom: <strong>' + ui.zoom + '%</strong></span>' +
             '</div>' +
           '</div>' +
           (extrasHtml ? '<div class="excel-extras">' + extrasHtml + '</div>' : '') +
           renderContextMenu() +
           '<div class="sim-statusbar">' +
             '<span>Tabblad: <strong>' + escapeHtml(state.sheetName) + '</strong>' + (state.frozenTopRow ? ' · Rij 1 geblokkeerd' : '') + (state.dataValidation ? ' · Validatie actief' : '') + '</span>' +
-            '<span>' + (state.goalSeek && state.goalSeek.solved ? 'Doelzoeken opgelost' : 'Pijltjestoetsen navigeren · Dubbelklik/F2 cel of tabblad · Rechtermuisknop voor menu') + '</span>' +
+            '<span>' + (state.goalSeek && state.goalSeek.solved ? 'Doelzoeken opgelost' : 'Lint-dropdowns voor Formules, Gegevens & Beeld · Pijltjestoetsen & rechtermuisknop') + '</span>' +
           '</div>' +
         '</div>';
 
       wireEvents();
-      if (ui.inlineEditCell) {
+      if (ui.focusFormula) {
+        ui.focusFormula = false;
+        ui.formulaDraft = null;
+        const fInp = containerEl.querySelector('[data-xinput="formula"]');
+        if (fInp) {
+          fInp.focus();
+          const len = fInp.value.length;
+          fInp.setSelectionRange(len, len);
+        }
+      } else if (ui.inlineEditCell) {
         const inlineCellInp = containerEl.querySelector('[data-xinput="inline-cell"]');
         if (inlineCellInp) {
           inlineCellInp.focus();
@@ -831,11 +1002,35 @@
     function wireEvents() {
       const rootApp = containerEl.querySelector('[data-excel-root="true"]');
 
+      if (rootApp) {
+        const openMenus = containerEl.querySelectorAll('.ribbon-menu');
+        const appRect = rootApp.getBoundingClientRect();
+        for (let m = 0; m < openMenus.length; m += 1) {
+          const mRect = openMenus[m].getBoundingClientRect();
+          if (mRect.right > appRect.right - 6) {
+            openMenus[m].classList.add('ribbon-menu--right');
+          }
+        }
+      }
+
+      const dropBtns = containerEl.querySelectorAll('[data-xdrop]');
+      for (let i = 0; i < dropBtns.length; i += 1) {
+        dropBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const mid = this.getAttribute('data-xdrop');
+          ui.contextMenu = null;
+          ui.openMenu = ui.openMenu === mid ? null : mid;
+          render();
+        });
+      }
+
       const tabBtns = containerEl.querySelectorAll('[data-xtab]');
       for (let i = 0; i < tabBtns.length; i += 1) {
-        tabBtns[i].addEventListener('click', function () {
+        tabBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
           state.activeTab = this.getAttribute('data-xtab');
           ui.contextMenu = null;
+          ui.openMenu = null;
           render();
         });
       }
@@ -849,6 +1044,7 @@
           ui.lastClickCell = ref;
           ui.lastClickAt = now;
           ui.contextMenu = null;
+          ui.openMenu = null;
           state.selectedCell = ref;
           if (isQuickDbl) {
             ui.inlineEditCell = ref;
@@ -1040,15 +1236,17 @@
 
       if (rootApp) {
         rootApp.addEventListener('click', function () {
-          if (ui.contextMenu) {
+          if (ui.contextMenu || ui.openMenu) {
             ui.contextMenu = null;
+            ui.openMenu = null;
             render();
           }
         });
         rootApp.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Escape' && (ui.contextMenu || ui.inlineEditCell || ui.editingSheetTab)) {
+          if (ev.key === 'Escape' && (ui.contextMenu || ui.openMenu || ui.inlineEditCell || ui.editingSheetTab)) {
             ev.preventDefault();
             ui.contextMenu = null;
+            ui.openMenu = null;
             ui.inlineEditCell = null;
             ui.editingSheetTab = false;
             render();
@@ -1068,12 +1266,40 @@
 
       const actBtns = containerEl.querySelectorAll('[data-xact]');
       for (let i = 0; i < actBtns.length; i += 1) {
-        actBtns[i].addEventListener('click', function () {
+        actBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
           const act = this.getAttribute('data-xact');
           const val = this.getAttribute('data-val');
+          ui.openMenu = null;
+          ui.contextMenu = null;
           if (act === 'commit-formula') {
             const inp = containerEl.querySelector('[data-xinput="formula"]');
             commitCellValue(state.selectedCell, inp ? inp.value : '');
+          } else if (act === 'start-sheet-rename') {
+            ui.editingSheetTab = true;
+            render();
+          } else if (act === 'clear-active-cell') {
+            clearCellValue(state.selectedCell);
+          } else if (act === 'page-orient') {
+            ui.pageOrientation = val === 'landscape' ? 'landscape' : 'portrait';
+            sync('Afdrukstand werkblad ingesteld op ' + (ui.pageOrientation === 'landscape' ? 'Liggend' : 'Staand') + '.');
+          } else if (act === 'toggle-gridlines') {
+            ui.showGridlines = !ui.showGridlines;
+            sync(ui.showGridlines ? 'Rasterlijnen weergegeven.' : 'Rasterlijnen verborgen.');
+          } else if (act === 'toggle-headers') {
+            ui.showHeaders = !ui.showHeaders;
+            sync(ui.showHeaders ? 'Kolom- en rijkoppen weergegeven.' : 'Kolom- en rijkoppen verborgen.');
+          } else if (act === 'toggle-formulabar') {
+            ui.showFormulaBar = !ui.showFormulaBar;
+            sync(ui.showFormulaBar ? 'Formulebalk zichtbaar gemaakt.' : 'Formulebalk verborgen.');
+          } else if (act === 'zoom') {
+            ui.zoom = Number(val) || 100;
+            sync('Zoomniveau ingesteld op ' + ui.zoom + '%.');
+          } else if (act === 'insert-fx') {
+            ui.showFormulaBar = true;
+            ui.formulaDraft = val || '=SOM(B2:B4)';
+            ui.focusFormula = true;
+            render();
           } else if (act === 'format') {
             const cell = state.cells[state.selectedCell] || { raw: '', format: 'general', header: false, locked: false };
             cell.format = val;
@@ -1197,9 +1423,17 @@
         state = createInitialState(cfg);
         completed = false;
         ui.contextMenu = null;
+        ui.openMenu = null;
         ui.inlineEditCell = null;
         ui.editingSheetTab = false;
         ui.focusCellRef = null;
+        ui.focusFormula = false;
+        ui.formulaDraft = null;
+        ui.showFormulaBar = true;
+        ui.showGridlines = true;
+        ui.showHeaders = true;
+        ui.pageOrientation = 'portrait';
+        ui.zoom = 100;
         render();
       },
       destroy: function () {
