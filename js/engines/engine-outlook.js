@@ -207,6 +207,10 @@
     let state = createInitialState(cfg);
     let completed = false;
     let destroyed = false;
+    let isRendering = false;
+    const ui = {
+      contextMenu: null,
+    };
 
     function sync(msg, type) {
       if (destroyed) return;
@@ -393,7 +397,44 @@
       return '<div class="outlook-mail-grid"><div class="outlook-msg-list">' + listHtml + '</div>' + detailHtml + '</div>';
     }
 
+    function renderContextMenu() {
+      if (!ui.contextMenu) return '';
+      const em = state.emails.find(function (e) { return e.id === ui.contextMenu.emailId; });
+      if (!em) return '';
+      const moveTargets = state.folders.filter(function (f) {
+        const fl = f.toLowerCase();
+        return fl !== em.folder.toLowerCase() && fl !== 'verzonden' && fl !== 'ongewenst';
+      }).slice(0, 3);
+      const moveItemsHtml = moveTargets.map(function (f) {
+        return '<button type="button" class="office-ctx-item" role="menuitem" data-octx="move" data-val="' + escapeHtml(f) + '"><span>Verplaatsen naar ' + escapeHtml(f) + '</span></button>';
+      }).join('');
+      return (
+        '<div class="office-ctx-menu" role="menu" aria-label="Outlook berichtmenu" style="left:' + ui.contextMenu.x + 'px;top:' + ui.contextMenu.y + 'px;">' +
+          '<div class="office-ctx-header">Berichtacties</div>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-octx="reply" data-val="reply"><span>Beantwoorden</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-octx="reply" data-val="reply-all"><span>Allen beantwoorden</span></button>' +
+          '<div class="office-ctx-divider"></div>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-octx="flag"><span>' + (em.flagged ? '✓ ' : '') + 'Opvolgvlag</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-octx="category" data-val="Belangrijk"><span>' + (em.category === 'Belangrijk' ? '✓ ' : '') + 'Categorie: Belangrijk</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-octx="headers"><span>' + (em.headersVisible ? '✓ ' : '') + 'Headers inspecteren</span></button>' +
+          (moveItemsHtml ? '<div class="office-ctx-divider"></div>' + moveItemsHtml : '') +
+          '<div class="office-ctx-divider"></div>' +
+          '<button type="button" class="office-ctx-item office-ctx-item--danger" role="menuitem" data-octx="report-phishing"><span>Phishing melden</span></button>' +
+        '</div>'
+      );
+    }
+
     function render() {
+      if (isRendering || destroyed) return;
+      isRendering = true;
+      try {
+        renderInternal();
+      } finally {
+        isRendering = false;
+      }
+    }
+
+    function renderInternal() {
       const views = [
         { id: 'mail', label: 'Postvak' },
         { id: 'compose', label: '+ Nieuw bericht' },
@@ -411,7 +452,7 @@
       }).join('');
 
       containerEl.innerHTML =
-        '<div class="sim-app" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
+        '<div class="sim-app" data-outlook-root="true" tabindex="-1" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
           '<div class="sim-titlebar">' +
             '<span class="sim-titlebar__title">' + DISPLAY_NAME + ' — Zakelijke Mail &amp; Agenda</span>' +
             '<span class="sim-titlebar__meta">Verzonden: ' + state.sentMessages.length + ' · Regels: ' + state.rules.length + ' · Afspraken: ' + state.events.length + '</span>' +
@@ -427,9 +468,10 @@
             '</aside>' +
             '<div class="outlook-main">' + renderMainView() + '</div>' +
           '</div>' +
+          renderContextMenu() +
           '<div class="sim-statusbar">' +
             '<span>Map: ' + escapeHtml(state.activeFolder) + '</span>' +
-            '<span>' + (state.signature ? 'Handtekening ingesteld' : 'Tip: sleep berichten direct naar een map links of gebruik Verplaatsen (2-tap)') + '</span>' +
+            '<span>' + (state.signature ? 'Handtekening ingesteld' : 'Rechtermuisknop op bericht voor actiemenu · Sleep berichten naar een map links') + '</span>' +
           '</div>' +
         '</div>';
 
@@ -437,10 +479,13 @@
     }
 
     function wireEvents() {
+      const rootApp = containerEl.querySelector('[data-outlook-root="true"]');
+
       const vBtns = containerEl.querySelectorAll('[data-oview]');
       for (let i = 0; i < vBtns.length; i += 1) {
         vBtns[i].addEventListener('click', function () {
           state.activeView = this.getAttribute('data-oview');
+          ui.contextMenu = null;
           render();
         });
       }
@@ -452,23 +497,26 @@
           state.activeView = 'mail';
           const first = state.emails.find(function (e) { return e.folder.toLowerCase() === state.activeFolder.toLowerCase(); });
           state.selectedEmailId = first ? first.id : null;
+          ui.contextMenu = null;
           render();
         });
         fBtns[i].addEventListener('dragover', function (ev) {
           ev.preventDefault();
-          this.style.outline = '2px dashed #0078D4';
+          if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move';
+          this.classList.add('is-drop-target');
         });
         fBtns[i].addEventListener('dragleave', function () {
-          this.style.outline = '';
+          this.classList.remove('is-drop-target');
         });
         fBtns[i].addEventListener('drop', function (ev) {
           ev.preventDefault();
-          this.style.outline = '';
+          this.classList.remove('is-drop-target');
           const eid = (ev.dataTransfer && ev.dataTransfer.getData('text/plain')) || state.selectedEmailId;
           const destFolder = this.getAttribute('data-drop-ofolder');
           const em = state.emails.find(function (e) { return e.id === eid; });
           if (em && destFolder) {
             em.folder = destFolder;
+            ui.contextMenu = null;
             sync('Bericht "' + em.subject + '" naar map "' + destFolder + '" gesleept.', 'success');
           }
         });
@@ -478,14 +526,90 @@
       for (let i = 0; i < eBtns.length; i += 1) {
         eBtns[i].addEventListener('click', function () {
           state.selectedEmailId = this.getAttribute('data-email-id');
+          ui.contextMenu = null;
+          render();
+        });
+        eBtns[i].addEventListener('contextmenu', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const eid = this.getAttribute('data-email-id');
+          state.selectedEmailId = eid;
+          const rect = rootApp ? rootApp.getBoundingClientRect() : containerEl.getBoundingClientRect();
+          const relX = Math.max(8, Math.min(ev.clientX - rect.left, Math.max(8, rect.width - 250)));
+          const relY = Math.max(8, Math.min(ev.clientY - rect.top, Math.max(8, rect.height - 290)));
+          ui.contextMenu = { x: Math.round(relX), y: Math.round(relY), emailId: eid };
           render();
         });
         eBtns[i].addEventListener('dragstart', function (ev) {
           const eid = this.getAttribute('data-drag-email');
           state.selectedEmailId = eid;
+          ui.contextMenu = null;
           if (ev.dataTransfer) {
             ev.dataTransfer.setData('text/plain', eid);
             ev.dataTransfer.effectAllowed = 'move';
+          }
+        });
+      }
+
+      const ctxBtns = containerEl.querySelectorAll('[data-octx]');
+      for (let i = 0; i < ctxBtns.length; i += 1) {
+        ctxBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const act = this.getAttribute('data-octx');
+          const val = this.getAttribute('data-val');
+          const eid = (ui.contextMenu && ui.contextMenu.emailId) || state.selectedEmailId;
+          const em = state.emails.find(function (e) { return e.id === eid; });
+          ui.contextMenu = null;
+          if (!em) {
+            render();
+            return;
+          }
+          if (act === 'reply') {
+            if (em.isPhishing) {
+              recordErr('Beantwoord nooit een phishingmail! Meld deze als phishing.');
+              render();
+              return;
+            }
+            em.replied = true;
+            em.replyMode = val;
+            sync(val === 'reply-all' ? 'Allen beantwoord via contextmenu.' : 'Beantwoord via contextmenu.');
+          } else if (act === 'flag') {
+            em.flagged = !em.flagged;
+            sync(em.flagged ? 'Opvolgvlag geplaatst via contextmenu.' : 'Opvolgvlag verwijderd.');
+          } else if (act === 'category') {
+            em.category = val || 'Belangrijk';
+            sync('Kleurcategorie "' + em.category + '" toegepast via contextmenu.');
+          } else if (act === 'headers') {
+            em.headersVisible = !em.headersVisible;
+            sync(em.headersVisible ? 'E-mailheaders geopend: controleer Return-Path en SPF/DKIM.' : 'Headers verborgen.');
+          } else if (act === 'move' && val) {
+            em.folder = val;
+            sync('Bericht verplaatst naar map "' + val + '" via contextmenu.', 'success');
+          } else if (act === 'report-phishing') {
+            if (!em.isPhishing) {
+              recordErr('Dit is een legitieme zakelijke e-mail van ' + em.from + ', geen phishing!');
+              render();
+              return;
+            }
+            em.phishingReported = true;
+            em.folder = 'Ongewenst';
+            sync('Goed gezien! Phishingmail gemeld via contextmenu en verplaatst naar Ongewenst.', 'success');
+          }
+        });
+      }
+
+      if (rootApp) {
+        rootApp.addEventListener('click', function () {
+          if (ui.contextMenu) {
+            ui.contextMenu = null;
+            render();
+          }
+        });
+        rootApp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && ui.contextMenu) {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            render();
           }
         });
       }
@@ -697,6 +821,7 @@
       reset: function () {
         state = createInitialState(cfg);
         completed = false;
+        ui.contextMenu = null;
         render();
       },
       destroy: function () {

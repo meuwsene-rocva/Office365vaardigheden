@@ -314,6 +314,17 @@
     let state = createInitialState(cfg);
     let completed = false;
     let destroyed = false;
+    let isRendering = false;
+    const ui = {
+      contextMenu: null,
+      inlineEditCell: null,
+      editingSheetTab: false,
+      focusCellRef: null,
+      focusFormula: false,
+      lastClickCell: null,
+      lastClickAt: 0,
+      lastSheetClickAt: 0,
+    };
 
     function sync(feedbackMsg, feedbackType) {
       if (destroyed) return;
@@ -614,7 +625,67 @@
       }
     }
 
+    function moveSelection(dRow, dCol) {
+      const m = /^([A-Z]+)(\d+)$/.exec(state.selectedCell);
+      if (!m) return;
+      const colLetter = m[1];
+      const curCol = colLetter.charCodeAt(0) - 65;
+      const curRow = parseInt(m[2], 10);
+      const nextCol = Math.max(0, Math.min(state.cols - 1, curCol + dCol));
+      const nextRow = Math.max(1, Math.min(state.rows, curRow + dRow));
+      const nextRef = colIdxToLetter(nextCol) + String(nextRow);
+      state.selectedCell = nextRef;
+      ui.contextMenu = null;
+      ui.inlineEditCell = null;
+      ui.focusCellRef = nextRef;
+      render();
+    }
+
+    function clearCellValue(ref) {
+      const key = String(ref || state.selectedCell).toUpperCase();
+      if (state.sheetProtected && state.cells[key] && state.cells[key].locked) {
+        recordErr('Deze cel is beveiligd (werkbladbeveiliging actief).');
+        return;
+      }
+      const prev = state.cells[key] || { format: 'general', header: false, locked: false };
+      state.cells[key] = Object.assign({}, prev, { raw: '' });
+      sync('Inhoud van cel ' + key + ' gewist.');
+    }
+
+    function renderContextMenu() {
+      if (!ui.contextMenu) return '';
+      const ref = ui.contextMenu.cellRef || state.selectedCell;
+      const cellObj = state.cells[ref] || { format: 'general' };
+      return (
+        '<div class="office-ctx-menu" role="menu" aria-label="Excel celmenu" style="left:' + ui.contextMenu.x + 'px;top:' + ui.contextMenu.y + 'px;">' +
+          '<div class="office-ctx-header">Cel ' + escapeHtml(ref) + '</div>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-xctx="inline-edit"><span>Cel bewerken</span><span class="office-ctx-kbd">F2</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-xctx="autofill"><span>Doorvoeren naar beneden (Vulgreep)</span></button>' +
+          '<div class="office-ctx-divider"></div>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-xctx="format" data-val="currency"><span>' + (cellObj.format === 'currency' ? '✓ ' : '') + 'Notatie: € Valuta</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-xctx="format" data-val="percent"><span>' + (cellObj.format === 'percent' ? '✓ ' : '') + 'Notatie: % Procent</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-xctx="format" data-val="integer"><span>' + (cellObj.format === 'integer' ? '✓ ' : '') + 'Notatie: Geheel getal</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-xctx="format" data-val="general"><span>' + (cellObj.format === 'general' ? '✓ ' : '') + 'Notatie: Standaard</span></button>' +
+          '<div class="office-ctx-divider"></div>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-xctx="format-table"><span>' + (state.tableFormatted ? '✓ ' : '') + 'Opmaken als tabel</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-xctx="cond-fmt"><span>' + (state.conditionalFormat ? '✓ ' : '') + 'Voorwaardelijke opmaak</span></button>' +
+          '<div class="office-ctx-divider"></div>' +
+          '<button type="button" class="office-ctx-item office-ctx-item--danger" role="menuitem" data-xctx="clear-cell"><span>Celinhoud wissen</span><span class="office-ctx-kbd">Del</span></button>' +
+        '</div>'
+      );
+    }
+
     function render() {
+      if (isRendering || destroyed) return;
+      isRendering = true;
+      try {
+        renderInternal();
+      } finally {
+        isRendering = false;
+      }
+    }
+
+    function renderInternal() {
       const computed = computeSheet(state);
       const selCellObj = state.cells[state.selectedCell] || { raw: '', format: 'general' };
       const tabs = [
@@ -632,6 +703,8 @@
         headerCols += '<th scope="col">' + colIdxToLetter(c) + '</th>';
       }
 
+      let numCount = 0;
+      let numSum = 0;
       let bodyRows = '';
       for (let r = 1; r <= state.rows; r += 1) {
         // Optional row filter (keep row 1 header & totals)
@@ -649,6 +722,10 @@
           const ref = colIdxToLetter(c) + String(r);
           const cellObj = state.cells[ref] || { raw: '', format: 'general', header: false };
           const comp = computed[ref] || { value: '', error: null };
+          if (r > 1 && !cellObj.header && typeof comp.value === 'number' && Number.isFinite(comp.value)) {
+            numCount += 1;
+            numSum += comp.value;
+          }
           const disp = comp.error ? comp.error : formatDisplayValue(comp.value, cellObj.format);
           const classes = ['excel-cell-btn'];
           if (ref === state.selectedCell) classes.push('is-selected');
@@ -661,15 +738,36 @@
             if (comp.value >= thr) classes.push('is-cond-pass');
             else classes.push('is-cond-warn');
           }
-          rowCells += '<td><button type="button" class="' + classes.join(' ') + '" role="gridcell" data-cell-ref="' + ref + '" aria-selected="' + (ref === state.selectedCell) + '">' + escapeHtml(disp) + '</button></td>';
+          if (ui.inlineEditCell === ref) {
+            const initVal = ui.inlineInitialText !== null && ui.inlineInitialText !== undefined ? ui.inlineInitialText : cellObj.raw;
+            rowCells += '<td><input type="text" class="excel-inline-cell-input" data-xinput="inline-cell" data-inline-ref="' + ref + '" value="' + escapeHtml(initVal) + '" aria-label="Cel ' + ref + ' bewerken"></td>';
+          } else {
+            const handleHtml = ref === state.selectedCell
+              ? '<span class="excel-fill-handle" data-xfill-handle="true" role="presentation" title="Vulgreep: klik om formule naar beneden door te voeren"></span>'
+              : '';
+            rowCells += '<td><button type="button" class="' + classes.join(' ') + '" role="gridcell" data-cell-ref="' + ref + '" aria-selected="' + (ref === state.selectedCell) + '" title="Dubbelklik of F2 om te bewerken · Rechtermuisknop voor celmenu">' + escapeHtml(disp) + '</button>' + handleHtml + '</td>';
+          }
         }
         bodyRows += '<tr>' + rowCells + '</tr>';
       }
 
       const extrasHtml = [renderSvgChart(computed), renderPivotCard(computed)].filter(Boolean).join('');
+      const avgDisp = numCount > 0 ? (numSum / numCount).toFixed(1).replace('.', ',') : '—';
+      const sumDisp = numCount > 0 ? (Number.isInteger(numSum) ? String(numSum) : numSum.toFixed(2).replace('.', ',')) : '—';
+
+      const sheetTabHtml = ui.editingSheetTab
+        ? '<div class="excel-sheet-rename-wrap">' +
+            '<input type="text" class="sim-input" data-xinput="sheet-tab-rename" value="' + escapeHtml(state.sheetName) + '" aria-label="Werkbladnaam wijzigen">' +
+            '<button type="button" class="sim-btn sim-btn--primary" data-xact="save-sheet-tab">Opslaan</button>' +
+            '<button type="button" class="sim-btn" data-xact="cancel-sheet-tab">Annuleren</button>' +
+          '</div>'
+        : '<button type="button" class="excel-sheet-tab" data-xsheet-tab="true" title="Dubbelklik of rechtermuisknop om werkblad te hernoemen">' +
+            '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="13" height="12" rx="2" fill="#e6f4ec" stroke="#107C41" stroke-width="1.4"/><line x1="1.5" y1="6" x2="14.5" y2="6" stroke="#107C41" stroke-width="1.2"/><line x1="6.5" y1="6" x2="6.5" y2="14" stroke="#107C41" stroke-width="1.2"/></svg>' +
+            '<span>' + escapeHtml(state.sheetName) + '</span>' +
+          '</button>';
 
       containerEl.innerHTML =
-        '<div class="sim-app" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
+        '<div class="sim-app" data-excel-root="true" tabindex="-1" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
           '<div class="sim-titlebar">' +
             '<span class="sim-titlebar__title">' + DISPLAY_NAME + ' — ' + escapeHtml(state.sheetName) + '.xlsx</span>' +
             '<span class="sim-titlebar__meta">Ondersteunt NL &amp; EN formules (=SOM / =SUM, ; of ,)' + (state.sheetProtected ? ' · Beveiligd' : '') + '</span>' +
@@ -688,21 +786,56 @@
               '<tbody>' + bodyRows + '</tbody>' +
             '</table>' +
           '</div>' +
+          '<div class="excel-sheetbar" aria-label="Werkbladtabbladen en status">' +
+            '<div class="excel-sheet-tabs">' + sheetTabHtml + '</div>' +
+            '<div class="excel-sheet-stats">' +
+              '<span>Aantal: <strong>' + numCount + '</strong></span>' +
+              '<span>Som: <strong>' + escapeHtml(sumDisp) + '</strong></span>' +
+              '<span>Gemiddelde: <strong>' + escapeHtml(avgDisp) + '</strong></span>' +
+            '</div>' +
+          '</div>' +
           (extrasHtml ? '<div class="excel-extras">' + extrasHtml + '</div>' : '') +
+          renderContextMenu() +
           '<div class="sim-statusbar">' +
             '<span>Tabblad: <strong>' + escapeHtml(state.sheetName) + '</strong>' + (state.frozenTopRow ? ' · Rij 1 geblokkeerd' : '') + (state.dataValidation ? ' · Validatie actief' : '') + '</span>' +
-            '<span>' + (state.goalSeek && state.goalSeek.solved ? 'Doelzoeken opgelost' : 'Selecteer een cel en voer een formule in via de formulebalk') + '</span>' +
+            '<span>' + (state.goalSeek && state.goalSeek.solved ? 'Doelzoeken opgelost' : 'Pijltjestoetsen navigeren · Dubbelklik/F2 cel of tabblad · Rechtermuisknop voor menu') + '</span>' +
           '</div>' +
         '</div>';
 
       wireEvents();
+      if (ui.inlineEditCell) {
+        const inlineCellInp = containerEl.querySelector('[data-xinput="inline-cell"]');
+        if (inlineCellInp) {
+          inlineCellInp.focus();
+          if (ui.inlineInitialText !== null && ui.inlineInitialText !== undefined) {
+            const len = inlineCellInp.value.length;
+            inlineCellInp.setSelectionRange(len, len);
+          } else {
+            inlineCellInp.select();
+          }
+        }
+        ui.inlineInitialText = null;
+      } else if (ui.editingSheetTab) {
+        const sheetInp = containerEl.querySelector('[data-xinput="sheet-tab-rename"]');
+        if (sheetInp) {
+          sheetInp.focus();
+          sheetInp.select();
+        }
+      } else if (ui.focusCellRef) {
+        const targetBtn = containerEl.querySelector('[data-cell-ref="' + ui.focusCellRef + '"]');
+        ui.focusCellRef = null;
+        if (targetBtn) targetBtn.focus();
+      }
     }
 
     function wireEvents() {
+      const rootApp = containerEl.querySelector('[data-excel-root="true"]');
+
       const tabBtns = containerEl.querySelectorAll('[data-xtab]');
       for (let i = 0; i < tabBtns.length; i += 1) {
         tabBtns[i].addEventListener('click', function () {
           state.activeTab = this.getAttribute('data-xtab');
+          ui.contextMenu = null;
           render();
         });
       }
@@ -710,10 +843,216 @@
       const cellBtns = containerEl.querySelectorAll('[data-cell-ref]');
       for (let i = 0; i < cellBtns.length; i += 1) {
         cellBtns[i].addEventListener('click', function () {
-          state.selectedCell = this.getAttribute('data-cell-ref');
+          const ref = this.getAttribute('data-cell-ref');
+          const now = Date.now();
+          const isQuickDbl = ui.lastClickCell === ref && (now - ui.lastClickAt) < 450;
+          ui.lastClickCell = ref;
+          ui.lastClickAt = now;
+          ui.contextMenu = null;
+          state.selectedCell = ref;
+          if (isQuickDbl) {
+            ui.inlineEditCell = ref;
+            ui.inlineInitialText = null;
+            ui.lastClickCell = null;
+          } else {
+            ui.inlineEditCell = null;
+            ui.focusCellRef = ref;
+          }
           render();
-          const fInput = containerEl.querySelector('[data-xinput="formula"]');
-          if (fInput) fInput.focus();
+        });
+        cellBtns[i].addEventListener('dblclick', function (ev) {
+          ev.preventDefault();
+          const ref = this.getAttribute('data-cell-ref');
+          state.selectedCell = ref;
+          ui.contextMenu = null;
+          ui.inlineEditCell = ref;
+          ui.inlineInitialText = null;
+          render();
+        });
+        cellBtns[i].addEventListener('contextmenu', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const ref = this.getAttribute('data-cell-ref');
+          state.selectedCell = ref;
+          ui.inlineEditCell = null;
+          const rect = rootApp ? rootApp.getBoundingClientRect() : containerEl.getBoundingClientRect();
+          const relX = Math.max(8, Math.min(ev.clientX - rect.left, Math.max(8, rect.width - 250)));
+          const relY = Math.max(8, Math.min(ev.clientY - rect.top, Math.max(8, rect.height - 300)));
+          ui.contextMenu = { x: Math.round(relX), y: Math.round(relY), cellRef: ref };
+          render();
+        });
+        cellBtns[i].addEventListener('keydown', function (ev) {
+          if (ev.key === 'ArrowDown') {
+            ev.preventDefault();
+            moveSelection(1, 0);
+          } else if (ev.key === 'ArrowUp') {
+            ev.preventDefault();
+            moveSelection(-1, 0);
+          } else if (ev.key === 'ArrowRight') {
+            ev.preventDefault();
+            moveSelection(0, 1);
+          } else if (ev.key === 'ArrowLeft') {
+            ev.preventDefault();
+            moveSelection(0, -1);
+          } else if (ev.key === 'Tab') {
+            ev.preventDefault();
+            moveSelection(0, ev.shiftKey ? -1 : 1);
+          } else if (ev.key === 'F2') {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            ui.inlineEditCell = this.getAttribute('data-cell-ref');
+            ui.inlineInitialText = null;
+            render();
+          } else if (ev.key === 'Delete' || ev.key === 'Backspace') {
+            ev.preventDefault();
+            clearCellValue(this.getAttribute('data-cell-ref'));
+          } else if (ev.key.length === 1 && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+            ev.preventDefault();
+            const ref = this.getAttribute('data-cell-ref');
+            state.selectedCell = ref;
+            ui.contextMenu = null;
+            ui.inlineEditCell = ref;
+            ui.inlineInitialText = ev.key;
+            render();
+          }
+        });
+      }
+
+      // Visual Excel green Fill-Handle
+      const fillHandle = containerEl.querySelector('[data-xfill-handle="true"]');
+      if (fillHandle) {
+        fillHandle.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ui.contextMenu = null;
+          applyAutoFillDown();
+        });
+      }
+
+      // Inline cell editor input
+      const inlineCellInp = containerEl.querySelector('[data-xinput="inline-cell"]');
+      if (inlineCellInp) {
+        inlineCellInp.addEventListener('keydown', function (ev) {
+          const ref = this.getAttribute('data-inline-ref') || state.selectedCell;
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const val = this.value;
+            ui.inlineEditCell = null;
+            ui.focusCellRef = ref;
+            commitCellValue(ref, val);
+          } else if (ev.key === 'Tab') {
+            ev.preventDefault();
+            const val = this.value;
+            ui.inlineEditCell = null;
+            commitCellValue(ref, val);
+            moveSelection(0, ev.shiftKey ? -1 : 1);
+          } else if (ev.key === 'Escape') {
+            ev.preventDefault();
+            ui.inlineEditCell = null;
+            ui.focusCellRef = ref;
+            render();
+          }
+        });
+      }
+
+      // Bottom sheet tab inline rename (double-click or right-click)
+      const sheetTabBtn = containerEl.querySelector('[data-xsheet-tab="true"]');
+      if (sheetTabBtn) {
+        sheetTabBtn.addEventListener('click', function () {
+          const now = Date.now();
+          if ((now - ui.lastSheetClickAt) < 450) {
+            ui.lastSheetClickAt = 0;
+            ui.editingSheetTab = true;
+            ui.contextMenu = null;
+            render();
+          } else {
+            ui.lastSheetClickAt = now;
+          }
+        });
+        sheetTabBtn.addEventListener('dblclick', function (ev) {
+          ev.preventDefault();
+          ui.editingSheetTab = true;
+          ui.contextMenu = null;
+          render();
+        });
+        sheetTabBtn.addEventListener('contextmenu', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          ui.editingSheetTab = true;
+          ui.contextMenu = null;
+          render();
+        });
+      }
+
+      const sheetRenameInp = containerEl.querySelector('[data-xinput="sheet-tab-rename"]');
+      if (sheetRenameInp) {
+        sheetRenameInp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const nm = this.value.trim();
+            if (!nm) {
+              recordErr('Een werkbladnaam mag niet leeg zijn.');
+              return;
+            }
+            ui.editingSheetTab = false;
+            state.sheetName = nm;
+            sync('Werkblad hernoemd naar "' + nm + '" via het tabblad onderaan.');
+          } else if (ev.key === 'Escape') {
+            ev.preventDefault();
+            ui.editingSheetTab = false;
+            render();
+          }
+        });
+      }
+
+      // Right-click context menu buttons
+      const ctxBtns = containerEl.querySelectorAll('[data-xctx]');
+      for (let i = 0; i < ctxBtns.length; i += 1) {
+        ctxBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const act = this.getAttribute('data-xctx');
+          const val = this.getAttribute('data-val');
+          const ref = (ui.contextMenu && ui.contextMenu.cellRef) || state.selectedCell;
+          state.selectedCell = ref;
+          ui.contextMenu = null;
+          if (act === 'inline-edit') {
+            ui.inlineEditCell = ref;
+            ui.inlineInitialText = null;
+            render();
+          } else if (act === 'autofill') {
+            applyAutoFillDown();
+          } else if (act === 'format') {
+            const cell = state.cells[ref] || { raw: '', format: 'general', header: false, locked: false };
+            cell.format = val;
+            state.cells[ref] = cell;
+            sync('Getalnotatie van ' + ref + ' ingesteld op ' + val + ' via contextmenu.');
+          } else if (act === 'format-table') {
+            state.tableFormatted = !state.tableFormatted;
+            sync(state.tableFormatted ? 'Gegevensbereik opgemaakt als officiële Excel-tabel.' : 'Tabelopmaak verwijderd.');
+          } else if (act === 'cond-fmt') {
+            const thr = (cfg.defaultCondThreshold !== undefined) ? Number(cfg.defaultCondThreshold) : 5.5;
+            state.conditionalFormat = state.conditionalFormat ? null : { op: '>=', threshold: thr };
+            sync(state.conditionalFormat ? 'Voorwaardelijke opmaak toegepast (groen bij ≥ ' + thr + ').' : 'Voorwaardelijke opmaak verwijderd.');
+          } else if (act === 'clear-cell') {
+            clearCellValue(ref);
+          }
+        });
+      }
+
+      if (rootApp) {
+        rootApp.addEventListener('click', function () {
+          if (ui.contextMenu) {
+            ui.contextMenu = null;
+            render();
+          }
+        });
+        rootApp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && (ui.contextMenu || ui.inlineEditCell || ui.editingSheetTab)) {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            ui.inlineEditCell = null;
+            ui.editingSheetTab = false;
+            render();
+          }
         });
       }
 
@@ -811,6 +1150,19 @@
             }
             state.sheetName = nm;
             sync('Werkblad hernoemd naar "' + nm + '".');
+          } else if (act === 'save-sheet-tab') {
+            const inp = containerEl.querySelector('[data-xinput="sheet-tab-rename"]');
+            const nm = inp ? inp.value.trim() : '';
+            if (!nm) {
+              recordErr('Een werkbladnaam mag niet leeg zijn.');
+              return;
+            }
+            ui.editingSheetTab = false;
+            state.sheetName = nm;
+            sync('Werkblad hernoemd naar "' + nm + '" via het tabblad onderaan.');
+          } else if (act === 'cancel-sheet-tab') {
+            ui.editingSheetTab = false;
+            render();
           } else if (act === 'protect-sheet') {
             state.sheetProtected = !state.sheetProtected;
             sync(state.sheetProtected ? 'Werkbladbeveiliging ingeschakeld.' : 'Werkbladbeveiliging uitgeschakeld.');
@@ -844,6 +1196,10 @@
       reset: function () {
         state = createInitialState(cfg);
         completed = false;
+        ui.contextMenu = null;
+        ui.inlineEditCell = null;
+        ui.editingSheetTab = false;
+        ui.focusCellRef = null;
         render();
       },
       destroy: function () {

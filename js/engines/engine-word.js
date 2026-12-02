@@ -270,6 +270,12 @@
     let state = createInitialState(cfg);
     let completed = false;
     let destroyed = false;
+    let isRendering = false;
+    const ui = {
+      contextMenu: null,
+      inlineEditBlockId: null,
+      focusFind: false,
+    };
 
     function sync(feedbackMsg, feedbackType) {
       if (destroyed) return;
@@ -444,7 +450,42 @@
       }
     }
 
+    function renderContextMenu() {
+      if (!ui.contextMenu) return '';
+      const target = findBlock(state, ui.contextMenu.blockId) || findBlock(state, state.selectedBlockId) || state.blocks[0];
+      if (!target) return '';
+      return (
+        '<div class="office-ctx-menu" role="menu" aria-label="Word contextmenu" style="left:' + ui.contextMenu.x + 'px;top:' + ui.contextMenu.y + 'px;">' +
+          '<div class="office-ctx-header">Alinea-opmaak</div>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="toggle" data-prop="bold"><span>' + (target.bold ? '✓ ' : '') + 'Vet</span><span class="office-ctx-kbd">Ctrl+B</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="toggle" data-prop="italic"><span>' + (target.italic ? '✓ ' : '') + 'Cursief</span><span class="office-ctx-kbd">Ctrl+I</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="toggle" data-prop="underline"><span>' + (target.underline ? '✓ ' : '') + 'Onderstrepen</span><span class="office-ctx-kbd">Ctrl+U</span></button>' +
+          '<div class="office-ctx-divider"></div>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="style" data-val="title"><span>' + (target.style === 'title' ? '✓ ' : '') + 'Stijl: Titel</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="style" data-val="heading1"><span>' + (target.style === 'heading1' ? '✓ ' : '') + 'Stijl: Kop 1</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="style" data-val="heading2"><span>' + (target.style === 'heading2' ? '✓ ' : '') + 'Stijl: Kop 2</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="style" data-val="normal"><span>' + (target.style === 'normal' ? '✓ ' : '') + 'Stijl: Standaard</span></button>' +
+          '<div class="office-ctx-divider"></div>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="list" data-val="bullet"><span>' + (target.list === 'bullet' ? '✓ ' : '') + 'Opsomming (•)</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="list" data-val="numbered"><span>' + (target.list === 'numbered' ? '✓ ' : '') + 'Nummering (1.)</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="painter"><span>Opmaak kopiëren</span></button>' +
+          '<div class="office-ctx-divider"></div>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="inline-edit"><span>Tekst op pagina bewerken</span><span class="office-ctx-kbd">F2</span></button>' +
+        '</div>'
+      );
+    }
+
     function render() {
+      if (isRendering || destroyed) return;
+      isRendering = true;
+      try {
+        renderInternal();
+      } finally {
+        isRendering = false;
+      }
+    }
+
+    function renderInternal() {
       const sel = findBlock(state, state.selectedBlockId) || state.blocks[0];
       const tabs = [
         { id: 'start', label: 'Start' },
@@ -478,8 +519,20 @@
           b.id === state.selectedBlockId ? 'is-selected' : '',
         ].filter(Boolean).join(' ');
         const tagLabel = b.style === 'heading1' ? 'Kop 1' : b.style === 'heading2' ? 'Kop 2' : b.style === 'title' ? 'Titel' : 'Standaard';
+        if (ui.inlineEditBlockId === b.id) {
+          return (
+            '<div class="' + cls + '" data-block-id="' + escapeHtml(b.id) + '">' +
+              '<span class="word-block__tag">' + tagLabel + '</span>' +
+              '<div class="word-inline-editor">' +
+                '<input type="text" class="word-inline-input" data-winput="inline-block" value="' + escapeHtml(b.text) + '" aria-label="Alineatekst op pagina bewerken">' +
+                '<button type="button" class="sim-btn sim-btn--primary" data-wact="save-inline">Opslaan</button>' +
+                '<button type="button" class="sim-btn" data-wact="cancel-inline">Annuleren</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }
         return (
-          '<div class="' + cls + '" data-block-id="' + escapeHtml(b.id) + '" tabindex="0" role="button" aria-label="Selecteer alinea ' + escapeHtml(b.id) + '">' +
+          '<div class="' + cls + '" data-block-id="' + escapeHtml(b.id) + '" tabindex="0" role="button" aria-label="Selecteer alinea ' + escapeHtml(b.id) + '" title="Dubbelklik om direct te typen · Rechtermuisknop voor opmaakmenu">' +
             '<span class="word-block__tag">' + tagLabel + '</span>' +
             '<span class="word-block__text">' + escapeHtml(b.text) + '</span>' +
           '</div>'
@@ -584,7 +637,7 @@
       const sideHtml = [revisionsCard, commentsCard, inspectorCard, refsCard].filter(Boolean).join('');
 
       containerEl.innerHTML =
-        '<div class="sim-app" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
+        '<div class="sim-app" data-word-root="true" tabindex="-1" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
           '<div class="sim-titlebar">' +
             '<span class="sim-titlebar__title">' + DISPLAY_NAME + ' — ' + escapeHtml(state.protection.savedFileName) + '</span>' +
             '<span class="sim-titlebar__meta">Stijlset: ' + escapeHtml(state.styleSet) + ' · ' + (state.columns === 2 ? '2 kolommen' : '1 kolom') + ' · ' + (state.orientation === 'landscape' ? 'Liggend' : 'Staand') + (state.protection.restrictEditing ? ' · Beveiligd' : '') + '</span>' +
@@ -616,20 +669,35 @@
             '</div>' +
             (sideHtml ? '<div class="word-side-panels">' + sideHtml + '</div>' : '') +
           '</div>' +
+          renderContextMenu() +
           '<div class="sim-statusbar">' +
             '<span>Alinea’s: ' + state.blocks.length + ' · Tabellen: ' + state.tables.length + ' · Afbeeldingen: ' + state.images.length + '</span>' +
-            '<span>' + (state.formatPainter ? 'Opmaak kopiëren ACTIEF — klik op doelalinea' : (state.protection.exportedPdf ? 'PDF geëxporteerd' : 'Klaar voor bewerking')) + '</span>' +
+            '<span>' + (state.formatPainter ? 'Opmaak kopiëren ACTIEF — klik op doelalinea' : (state.protection.exportedPdf ? 'PDF geëxporteerd' : 'Rechtermuisknop op alinea voor opmaakmenu · Dubbelklik om te typen · Ctrl+B/I/U')) + '</span>' +
           '</div>' +
         '</div>';
 
       wireEvents();
+      if (ui.inlineEditBlockId) {
+        const inlineInp = containerEl.querySelector('[data-winput="inline-block"]');
+        if (inlineInp) {
+          inlineInp.focus();
+          inlineInp.select();
+        }
+      } else if (ui.focusFind) {
+        ui.focusFind = false;
+        const findInp = containerEl.querySelector('[data-winput="find"]');
+        if (findInp) findInp.focus();
+      }
     }
 
     function wireEvents() {
+      const rootApp = containerEl.querySelector('[data-word-root="true"]');
+
       const tabBtns = containerEl.querySelectorAll('[data-wtab]');
       for (let i = 0; i < tabBtns.length; i += 1) {
         tabBtns[i].addEventListener('click', function () {
           state.activeTab = this.getAttribute('data-wtab');
+          ui.contextMenu = null;
           render();
         });
       }
@@ -638,6 +706,12 @@
       for (let i = 0; i < blockEls.length; i += 1) {
         const handler = function () {
           const bid = this.getAttribute('data-block-id');
+          if (ui.inlineEditBlockId === bid) return;
+          const now = Date.now();
+          const isQuickDbl = ui.lastClickBlockId === bid && (now - (ui.lastClickBlockAt || 0)) < 450 && !state.formatPainter;
+          ui.lastClickBlockId = bid;
+          ui.lastClickBlockAt = now;
+          ui.contextMenu = null;
           state.selectedBlockId = bid;
           if (state.formatPainter) {
             const target = findBlock(state, bid);
@@ -653,13 +727,138 @@
               return;
             }
           }
+          if (isQuickDbl) {
+            ui.inlineEditBlockId = bid;
+            ui.lastClickBlockId = null;
+          }
           render();
         };
         blockEls[i].addEventListener('click', handler);
+        blockEls[i].addEventListener('dblclick', function (ev) {
+          ev.preventDefault();
+          const bid = this.getAttribute('data-block-id');
+          state.selectedBlockId = bid;
+          ui.contextMenu = null;
+          ui.inlineEditBlockId = bid;
+          render();
+        });
+        blockEls[i].addEventListener('contextmenu', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const bid = this.getAttribute('data-block-id');
+          state.selectedBlockId = bid;
+          ui.inlineEditBlockId = null;
+          const rect = rootApp ? rootApp.getBoundingClientRect() : containerEl.getBoundingClientRect();
+          const relX = Math.max(8, Math.min(ev.clientX - rect.left, Math.max(8, rect.width - 250)));
+          const relY = Math.max(8, Math.min(ev.clientY - rect.top, Math.max(8, rect.height - 290)));
+          ui.contextMenu = { x: Math.round(relX), y: Math.round(relY), blockId: bid };
+          render();
+        });
         blockEls[i].addEventListener('keydown', function (ev) {
+          if (ui.inlineEditBlockId) return;
           if (ev.key === 'Enter' || ev.key === ' ') {
             ev.preventDefault();
             handler.call(this);
+          } else if (ev.key === 'F2') {
+            ev.preventDefault();
+            const bid = this.getAttribute('data-block-id');
+            state.selectedBlockId = bid;
+            ui.inlineEditBlockId = bid;
+            ui.contextMenu = null;
+            render();
+          }
+        });
+      }
+
+      // Context menu actions
+      const ctxBtns = containerEl.querySelectorAll('[data-wctx]');
+      for (let i = 0; i < ctxBtns.length; i += 1) {
+        ctxBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const act = this.getAttribute('data-wctx');
+          const val = this.getAttribute('data-val');
+          const prop = this.getAttribute('data-prop');
+          if (ui.contextMenu && ui.contextMenu.blockId) {
+            state.selectedBlockId = ui.contextMenu.blockId;
+          }
+          ui.contextMenu = null;
+          if (act === 'style') {
+            applyBlockChange(function (b) { b.style = val; }, 'Stijl aangepast naar ' + val + ' via contextmenu.');
+          } else if (act === 'toggle') {
+            applyBlockChange(function (b) { b[prop] = !b[prop]; }, 'Tekenopmaak bijgewerkt via contextmenu.');
+          } else if (act === 'list') {
+            applyBlockChange(function (b) { b.list = b.list === val ? 'none' : val; }, 'Lijstopmaak bijgewerkt via contextmenu.');
+          } else if (act === 'painter') {
+            const cur = findBlock(state, state.selectedBlockId);
+            state.formatPainter = {
+              style: cur.style, bold: cur.bold, italic: cur.italic, underline: cur.underline, align: cur.align,
+            };
+            sync('Opmaak gekopieerd: klik nu op een doelalinea om toe te passen.');
+          } else if (act === 'inline-edit') {
+            ui.inlineEditBlockId = state.selectedBlockId;
+            render();
+          }
+        });
+      }
+
+      // Inline paragraph editor input
+      const inlineInp = containerEl.querySelector('[data-winput="inline-block"]');
+      if (inlineInp) {
+        inlineInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        inlineInp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const val = this.value;
+            ui.inlineEditBlockId = null;
+            applyBlockChange(function (b) { b.text = val; }, 'Alineatekst direct op de pagina bijgewerkt.');
+          } else if (ev.key === 'Escape') {
+            ev.preventDefault();
+            ui.inlineEditBlockId = null;
+            render();
+          }
+        });
+      }
+
+      // Close context menu on background click & handle Word keyboard shortcuts
+      if (rootApp) {
+        rootApp.addEventListener('click', function () {
+          if (ui.contextMenu) {
+            ui.contextMenu = null;
+            render();
+          }
+        });
+        rootApp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape') {
+            if (ui.contextMenu || ui.inlineEditBlockId) {
+              ev.preventDefault();
+              ui.contextMenu = null;
+              ui.inlineEditBlockId = null;
+              render();
+            }
+            return;
+          }
+          const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+          const mod = ev.ctrlKey || ev.metaKey;
+          const k = ev.key.toLowerCase();
+          if (mod && k === 'b') {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            applyBlockChange(function (b) { b.bold = !b.bold; }, 'Sneltoets Ctrl+B: Vet bijgewerkt.');
+          } else if (mod && k === 'i') {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            applyBlockChange(function (b) { b.italic = !b.italic; }, 'Sneltoets Ctrl+I: Cursief bijgewerkt.');
+          } else if (mod && k === 'u') {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            applyBlockChange(function (b) { b.underline = !b.underline; }, 'Sneltoets Ctrl+U: Onderstrepen bijgewerkt.');
+          } else if (mod && k === 'h') {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            state.activeTab = 'start';
+            ui.focusFind = true;
+            render();
           }
         });
       }
@@ -689,10 +888,25 @@
 
       const actBtns = containerEl.querySelectorAll('[data-wact]');
       for (let i = 0; i < actBtns.length; i += 1) {
-        actBtns[i].addEventListener('click', function () {
+        actBtns[i].addEventListener('click', function (ev) {
           const act = this.getAttribute('data-wact');
           const val = this.getAttribute('data-val');
           const prop = this.getAttribute('data-prop');
+          if (act === 'save-inline') {
+            ev.stopPropagation();
+            const inp = containerEl.querySelector('[data-winput="inline-block"]');
+            const txt = inp ? inp.value : '';
+            ui.inlineEditBlockId = null;
+            applyBlockChange(function (b) { b.text = txt; }, 'Alineatekst direct op de pagina bijgewerkt.');
+            return;
+          }
+          if (act === 'cancel-inline') {
+            ev.stopPropagation();
+            ui.inlineEditBlockId = null;
+            render();
+            return;
+          }
+          ui.contextMenu = null;
           if (act === 'style') {
             applyBlockChange(function (b) { b.style = val; }, 'Stijl aangepast naar ' + val + '.');
           } else if (act === 'toggle') {
@@ -965,6 +1179,9 @@
       reset: function () {
         state = createInitialState(cfg);
         completed = false;
+        ui.contextMenu = null;
+        ui.inlineEditBlockId = null;
+        ui.focusFind = false;
         render();
       },
       destroy: function () {

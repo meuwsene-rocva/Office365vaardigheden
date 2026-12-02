@@ -221,6 +221,12 @@
     let state = createInitialState(cfg);
     let completed = false;
     let destroyed = false;
+    let isRendering = false;
+    const ui = {
+      contextMenu: null,
+      dragSlideIdx: null,
+      focusAlt: false,
+    };
 
     function curSlide() {
       return state.slides[state.selectedSlideIndex] || state.slides[0];
@@ -362,7 +368,84 @@
       }
     }
 
+    function addNewSlide() {
+      const sl = curSlide();
+      const n = state.slides.length + 1;
+      state.slides.push({
+        id: 's' + n,
+        title: 'Nieuwe dia ' + n,
+        subtitle: '',
+        layout: 'content',
+        section: sl ? sl.section : 'Inhoud',
+        hidden: false,
+        transition: 'none',
+        notes: '',
+        hyperlinkTarget: '',
+        hasZoom: false,
+        objects: [{ id: 'o' + n + '_1', type: 'text', label: 'Tekstvak', content: 'Kernpunt invullen', altText: '', aligned: false, grouped: false, animation: 'none', zIndex: 1 }],
+      });
+      state.selectedSlideIndex = state.slides.length - 1;
+      state.selectedObjectId = state.slides[state.selectedSlideIndex].objects[0].id;
+      sync('Nieuwe dia toegevoegd.');
+    }
+
+    function duplicateCurrentSlide() {
+      const sl = curSlide();
+      const copy = cloneDeep(sl);
+      copy.id = 's' + (state.slides.length + 1);
+      copy.title = sl.title + ' (kopie)';
+      state.slides.splice(state.selectedSlideIndex + 1, 0, copy);
+      state.selectedSlideIndex += 1;
+      sync('Dia gedupliceerd.');
+    }
+
+    function renderContextMenu() {
+      if (!ui.contextMenu) return '';
+      if (ui.contextMenu.targetType === 'object') {
+        const obj = curObj();
+        if (!obj) return '';
+        return (
+          '<div class="office-ctx-menu" role="menu" aria-label="PowerPoint objectmenu" style="left:' + ui.contextMenu.x + 'px;top:' + ui.contextMenu.y + 'px;">' +
+            '<div class="office-ctx-header">Object: ' + escapeHtml(obj.label) + '</div>' +
+            '<button type="button" class="office-ctx-item" role="menuitem" data-pctx="align-obj"><span>' + (obj.aligned ? '✓ ' : '') + 'Netjes uitlijnen</span></button>' +
+            '<button type="button" class="office-ctx-item" role="menuitem" data-pctx="group-objs"><span>' + (obj.grouped ? '✓ ' : '') + 'Objecten groeperen</span></button>' +
+            '<div class="office-ctx-divider"></div>' +
+            '<button type="button" class="office-ctx-item" role="menuitem" data-pctx="animate" data-val="appear"><span>' + (obj.animation === 'appear' ? '✓ ' : '') + 'Animatie: Verschijnen</span></button>' +
+            '<button type="button" class="office-ctx-item" role="menuitem" data-pctx="animate" data-val="motion-path"><span>' + (obj.animation === 'motion-path' ? '✓ ' : '') + 'Animatie: Bewegingspad</span></button>' +
+            '<div class="office-ctx-divider"></div>' +
+            '<button type="button" class="office-ctx-item" role="menuitem" data-pctx="edit-alt"><span>Alt-tekst bewerken…</span></button>' +
+          '</div>'
+        );
+      }
+      const idx = ui.contextMenu.slideIdx !== undefined ? ui.contextMenu.slideIdx : state.selectedSlideIndex;
+      const sl = state.slides[idx] || curSlide();
+      return (
+        '<div class="office-ctx-menu" role="menu" aria-label="PowerPoint diamenu" style="left:' + ui.contextMenu.x + 'px;top:' + ui.contextMenu.y + 'px;">' +
+          '<div class="office-ctx-header">Dia ' + (idx + 1) + '</div>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-pctx="add-slide"><span>Nieuwe dia</span><span class="office-ctx-kbd">Ctrl+M</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-pctx="dup-slide"><span>Dia dupliceren</span><span class="office-ctx-kbd">Ctrl+D</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-pctx="toggle-hide"><span>' + (sl.hidden ? 'Dia weer tonen' : 'Dia verbergen') + '</span></button>' +
+          '<div class="office-ctx-divider"></div>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-pctx="move-up"' + (idx === 0 ? ' disabled' : '') + '><span>Omhoog verplaatsen</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-pctx="move-down"' + (idx >= state.slides.length - 1 ? ' disabled' : '') + '><span>Omlaag verplaatsen</span></button>' +
+          '<div class="office-ctx-divider"></div>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-pctx="transition" data-val="fade"><span>' + (sl.transition === 'fade' ? '✓ ' : '') + 'Overgang: Vervagen</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-pctx="transition" data-val="morph"><span>' + (sl.transition === 'morph' ? '✓ ' : '') + 'Overgang: Morph</span></button>' +
+        '</div>'
+      );
+    }
+
     function render() {
+      if (isRendering || destroyed) return;
+      isRendering = true;
+      try {
+        renderInternal();
+      } finally {
+        isRendering = false;
+      }
+    }
+
+    function renderInternal() {
       const sl = curSlide();
       const obj = curObj();
       const tabs = [
@@ -378,7 +461,7 @@
 
       const thumbsHtml = state.slides.map(function (s, idx) {
         return (
-          '<button type="button" class="ppt-thumb' + (idx === state.selectedSlideIndex ? ' is-selected' : '') + (s.hidden ? ' is-hidden-slide' : '') + '" data-slide-idx="' + idx + '">' +
+          '<button type="button" class="ppt-thumb' + (idx === state.selectedSlideIndex ? ' is-selected' : '') + (s.hidden ? ' is-hidden-slide' : '') + '" draggable="true" data-slide-idx="' + idx + '" title="Sleep om diavolgorde te wijzigen · Rechtermuisknop voor diamenu">' +
             '<strong>' + (idx + 1) + '. ' + escapeHtml(s.title) + '</strong>' +
             '<span>Sectie: ' + escapeHtml(s.section) + (s.hidden ? ' · Verborgen' : '') + (s.transition !== 'none' ? ' · ' + escapeHtml(s.transition) : '') + '</span>' +
           '</button>'
@@ -389,7 +472,7 @@
       const objsHtml = sl.objects.map(function (o) {
         const isSel = obj && o.id === obj.id;
         return (
-          '<button type="button" class="ppt-obj' + (isSel ? ' is-selected' : '') + (o.grouped ? ' is-grouped' : '') + '" data-obj-id="' + escapeHtml(o.id) + '">' +
+          '<button type="button" class="ppt-obj' + (isSel ? ' is-selected' : '') + (o.grouped ? ' is-grouped' : '') + '" data-obj-id="' + escapeHtml(o.id) + '" title="Klik om te selecteren · Rechtermuisknop voor objectmenu">' +
             '<strong>[' + escapeHtml(o.type.toUpperCase()) + '] ' + escapeHtml(o.label) + '</strong>' +
             '<span>' + escapeHtml(o.content) + '</span>' +
             '<span class="sim-badge ' + (o.altText ? 'sim-badge--ok' : 'sim-badge--warn') + '">' + (o.altText ? 'Alt-tekst OK' : 'Geen alt-tekst') + (o.aligned ? ' · Uitgelijnd' : '') + (o.grouped ? ' · Gegroepeerd' : '') + (o.animation !== 'none' ? ' · Anim: ' + escapeHtml(o.animation) : '') + '</span>' +
@@ -398,7 +481,7 @@
       }).join('');
 
       containerEl.innerHTML =
-        '<div class="sim-app" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
+        '<div class="sim-app" data-ppt-root="true" tabindex="-1" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
           '<div class="sim-titlebar">' +
             '<span class="sim-titlebar__title">' + DISPLAY_NAME + ' — ' + escapeHtml(state.deckTitle) + '</span>' +
             '<span class="sim-titlebar__meta">Dia ' + (state.selectedSlideIndex + 1) + ' van ' + state.slides.length + ' · Indeling: ' + escapeHtml(sl.layout) + (state.master.logoAdded ? ' · Diamodel-logo actief' : '') + '</span>' +
@@ -435,20 +518,32 @@
               '</div>' +
             '</div>' +
           '</div>' +
+          renderContextMenu() +
           '<div class="sim-statusbar">' +
             '<span>Thema: ' + escapeHtml(state.master.theme) + ' · Overgang: ' + escapeHtml(sl.transition) + '</span>' +
-            '<span>' + (state.accessibilityChecked ? 'Toegankelijkheid gecontroleerd' : (state.exportedFormat ? 'Geëxporteerd als ' + escapeHtml(state.exportedFormat.toUpperCase()) : 'Klaar')) + '</span>' +
+            '<span>' + (state.accessibilityChecked ? 'Toegankelijkheid gecontroleerd' : (state.exportedFormat ? 'Geëxporteerd als ' + escapeHtml(state.exportedFormat.toUpperCase()) : 'Sleep dia’s om te herschikken · Rechtermuisknop op dia of object · Ctrl+M nieuwe dia')) + '</span>' +
           '</div>' +
         '</div>';
 
       wireEvents();
+      if (ui.focusAlt) {
+        ui.focusAlt = false;
+        const altInp = containerEl.querySelector('[data-pinput="obj-alt"]');
+        if (altInp) {
+          altInp.focus();
+          altInp.select();
+        }
+      }
     }
 
     function wireEvents() {
+      const rootApp = containerEl.querySelector('[data-ppt-root="true"]');
+
       const tabBtns = containerEl.querySelectorAll('[data-ptab]');
       for (let i = 0; i < tabBtns.length; i += 1) {
         tabBtns[i].addEventListener('click', function () {
           state.activeTab = this.getAttribute('data-ptab');
+          ui.contextMenu = null;
           render();
         });
       }
@@ -459,7 +554,54 @@
           state.selectedSlideIndex = Number(this.getAttribute('data-slide-idx'));
           const sl = curSlide();
           state.selectedObjectId = sl.objects[0] ? sl.objects[0].id : null;
+          ui.contextMenu = null;
           render();
+        });
+        thumbBtns[i].addEventListener('contextmenu', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const idx = Number(this.getAttribute('data-slide-idx'));
+          state.selectedSlideIndex = idx;
+          const sl = curSlide();
+          state.selectedObjectId = sl.objects[0] ? sl.objects[0].id : null;
+          const rect = rootApp ? rootApp.getBoundingClientRect() : containerEl.getBoundingClientRect();
+          const relX = Math.max(8, Math.min(ev.clientX - rect.left, Math.max(8, rect.width - 250)));
+          const relY = Math.max(8, Math.min(ev.clientY - rect.top, Math.max(8, rect.height - 280)));
+          ui.contextMenu = { x: Math.round(relX), y: Math.round(relY), targetType: 'slide', slideIdx: idx };
+          render();
+        });
+        thumbBtns[i].addEventListener('dragstart', function (ev) {
+          const idx = Number(this.getAttribute('data-slide-idx'));
+          ui.dragSlideIdx = idx;
+          ui.contextMenu = null;
+          if (ev.dataTransfer) {
+            ev.dataTransfer.setData('text/plain', String(idx));
+            ev.dataTransfer.effectAllowed = 'move';
+          }
+        });
+        thumbBtns[i].addEventListener('dragover', function (ev) {
+          ev.preventDefault();
+          if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move';
+          this.classList.add('is-drop-target');
+        });
+        thumbBtns[i].addEventListener('dragleave', function () {
+          this.classList.remove('is-drop-target');
+        });
+        thumbBtns[i].addEventListener('drop', function (ev) {
+          ev.preventDefault();
+          this.classList.remove('is-drop-target');
+          const rawFrom = ev.dataTransfer ? ev.dataTransfer.getData('text/plain') : '';
+          const fromIdx = rawFrom !== '' ? Number(rawFrom) : ui.dragSlideIdx;
+          const toIdx = Number(this.getAttribute('data-slide-idx'));
+          ui.dragSlideIdx = null;
+          if (!Number.isFinite(fromIdx) || !Number.isFinite(toIdx) || fromIdx === toIdx) return;
+          if (fromIdx < 0 || fromIdx >= state.slides.length || toIdx < 0 || toIdx >= state.slides.length) return;
+          const moved = state.slides.splice(fromIdx, 1)[0];
+          state.slides.splice(toIdx, 0, moved);
+          state.selectedSlideIndex = toIdx;
+          state.selectedObjectId = moved.objects[0] ? moved.objects[0].id : null;
+          state.reordered = true;
+          sync('Dia ' + (fromIdx + 1) + ' versleept naar positie ' + (toIdx + 1) + '.', 'success');
         });
       }
 
@@ -467,7 +609,106 @@
       for (let i = 0; i < objBtns.length; i += 1) {
         objBtns[i].addEventListener('click', function () {
           state.selectedObjectId = this.getAttribute('data-obj-id');
+          ui.contextMenu = null;
           render();
+        });
+        objBtns[i].addEventListener('contextmenu', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          state.selectedObjectId = this.getAttribute('data-obj-id');
+          const rect = rootApp ? rootApp.getBoundingClientRect() : containerEl.getBoundingClientRect();
+          const relX = Math.max(8, Math.min(ev.clientX - rect.left, Math.max(8, rect.width - 250)));
+          const relY = Math.max(8, Math.min(ev.clientY - rect.top, Math.max(8, rect.height - 260)));
+          ui.contextMenu = { x: Math.round(relX), y: Math.round(relY), targetType: 'object' };
+          render();
+        });
+      }
+
+      // Context menu actions
+      const ctxBtns = containerEl.querySelectorAll('[data-pctx]');
+      for (let i = 0; i < ctxBtns.length; i += 1) {
+        ctxBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const act = this.getAttribute('data-pctx');
+          const val = this.getAttribute('data-val');
+          const sl = curSlide();
+          const obj = curObj();
+          ui.contextMenu = null;
+          if (act === 'add-slide') {
+            addNewSlide();
+          } else if (act === 'dup-slide') {
+            duplicateCurrentSlide();
+          } else if (act === 'toggle-hide') {
+            sl.hidden = !sl.hidden;
+            sync(sl.hidden ? 'Dia verborgen via contextmenu.' : 'Dia weer zichtbaar gemaakt.');
+          } else if (act === 'move-up' && state.selectedSlideIndex > 0) {
+            const tmp = state.slides[state.selectedSlideIndex - 1];
+            state.slides[state.selectedSlideIndex - 1] = sl;
+            state.slides[state.selectedSlideIndex] = tmp;
+            state.selectedSlideIndex -= 1;
+            state.reordered = true;
+            sync('Diavolgorde aangepast (omhoog verplaatst).');
+          } else if (act === 'move-down' && state.selectedSlideIndex < state.slides.length - 1) {
+            const tmp = state.slides[state.selectedSlideIndex + 1];
+            state.slides[state.selectedSlideIndex + 1] = sl;
+            state.slides[state.selectedSlideIndex] = tmp;
+            state.selectedSlideIndex += 1;
+            state.reordered = true;
+            sync('Diavolgorde aangepast (omlaag verplaatst).');
+          } else if (act === 'transition') {
+            sl.transition = val;
+            sync('Dia-overgang "' + val + '" toegepast via contextmenu.');
+          } else if (act === 'align-obj' && obj) {
+            for (let k = 0; k < sl.objects.length; k += 1) {
+              sl.objects[k].aligned = true;
+            }
+            sync('Objecten op deze dia strak uitgelijnd via contextmenu.');
+          } else if (act === 'group-objs') {
+            if (sl.objects.length < 2) {
+              recordErr('Voeg eerst minimaal 2 objecten op deze dia toe voordat je ze kunt groeperen.');
+              return;
+            }
+            for (let k = 0; k < sl.objects.length; k += 1) {
+              sl.objects[k].grouped = true;
+            }
+            sync('Objecten op de dia gegroepeerd via contextmenu.');
+          } else if (act === 'animate' && obj) {
+            obj.animation = val;
+            sync('Animatie "' + val + '" gekoppeld aan ' + obj.label + ' via contextmenu.');
+          } else if (act === 'edit-alt') {
+            ui.focusAlt = true;
+            render();
+          }
+        });
+      }
+
+      if (rootApp) {
+        rootApp.addEventListener('click', function () {
+          if (ui.contextMenu) {
+            ui.contextMenu = null;
+            render();
+          }
+        });
+        rootApp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && ui.contextMenu) {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            render();
+            return;
+          }
+          const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
+          if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+          const mod = ev.ctrlKey || ev.metaKey;
+          const k = ev.key.toLowerCase();
+          if (mod && k === 'm') {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            addNewSlide();
+          } else if (mod && k === 'd') {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            duplicateCurrentSlide();
+          }
         });
       }
 
@@ -504,30 +745,9 @@
           const obj = curObj();
 
           if (act === 'add-slide') {
-            const n = state.slides.length + 1;
-            state.slides.push({
-              id: 's' + n,
-              title: 'Nieuwe dia ' + n,
-              subtitle: '',
-              layout: 'content',
-              section: sl.section,
-              hidden: false,
-              transition: 'none',
-              notes: '',
-              hyperlinkTarget: '',
-              hasZoom: false,
-              objects: [{ id: 'o' + n + '_1', type: 'text', label: 'Tekstvak', content: 'Kernpunt invullen', altText: '', aligned: false, grouped: false, animation: 'none', zIndex: 1 }],
-            });
-            state.selectedSlideIndex = state.slides.length - 1;
-            state.selectedObjectId = state.slides[state.selectedSlideIndex].objects[0].id;
-            sync('Nieuwe dia toegevoegd.');
+            addNewSlide();
           } else if (act === 'dup-slide') {
-            const copy = cloneDeep(sl);
-            copy.id = 's' + (state.slides.length + 1);
-            copy.title = sl.title + ' (kopie)';
-            state.slides.splice(state.selectedSlideIndex + 1, 0, copy);
-            state.selectedSlideIndex += 1;
-            sync('Dia gedupliceerd.');
+            duplicateCurrentSlide();
           } else if (act === 'move-up') {
             if (state.selectedSlideIndex > 0) {
               const tmp = state.slides[state.selectedSlideIndex - 1];
@@ -661,6 +881,9 @@
       reset: function () {
         state = createInitialState(cfg);
         completed = false;
+        ui.contextMenu = null;
+        ui.dragSlideIdx = null;
+        ui.focusAlt = false;
         render();
       },
       destroy: function () {
