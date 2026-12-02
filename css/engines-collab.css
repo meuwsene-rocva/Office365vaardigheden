@@ -1206,3 +1206,151 @@
   border-radius: 50%;
 }
 
+/* OneNote Authentic Digital Notebook Page Sheet */
+.onenote-sheet {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 1.25rem 1.35rem;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.onenote-title-input {
+  width: 100%;
+  min-height: 44px;
+  border: none;
+  border-bottom: 2px solid #cbd5e1;
+  background: transparent;
+  color: var(--roc-anthracite);
+  font: inherit;
+  font-size: 1.3rem;
+  font-weight: 800;
+  padding: 4px 2px 6px;
+  outline: none;
+}
+
+.onenote-title-input:focus {
+  border-bottom-color: var(--app-onenote, #7719AA);
+}
+
+.onenote-datestamp {
+  font-size: 12px;
+  color: var(--roc-slate);
+  font-weight: 600;
+}
+
+.onenote-body-area {
+  width: 100%;
+  min-height: 170px;
+  border: none;
+  background: transparent;
+  color: var(--roc-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.75;
+  padding: 6px 2px;
+  outline: none;
+  resize: vertical;
+  background-image: linear-gradient(to bottom, transparent 27px, #f1f5f9 28px);
+  background-size: 100% 28px;
+}
+
+/* Microsoft Forms Inline Editable Question Title */
+.forms-inline-q {
+  flex: 1 1 200px;
+  min-height: 44px;
+  border: 1px dashed transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--roc-ink);
+  font: inherit;
+  font-weight: 700;
+  padding: 4px 8px;
+  outline: none;
+}
+
+.forms-inline-q:hover {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+}
+
+.forms-inline-q:focus {
+  border-style: solid;
+  border-color: var(--collab-accent, #7719AA);
+  background: #ffffff;
+}
+
+/* Teams Live Co-Authoring Inline Document Sheet */
+.teams-coauthor-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+  background: #f8faff;
+}
+
+.teams-coauthor-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.teams-coauthor-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--roc-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  resize: vertical;
+}
+
+/* Security Password Strength Meter & Copilot Live Prompt Preview */
+.pw-meter-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.pw-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 150ms ease, background-color 150ms ease;
+}
+
+.pw-req-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.copilot-prompt-preview {
+  padding: 10px 12px;
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+  background: #f5f7ff;
+  font-size: var(--text-xs);
+  line-height: 1.55;
+  color: #1e293b;
+}
+
+.copilot-prompt-preview--warn {
+  border-color: #fca5a5;
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+

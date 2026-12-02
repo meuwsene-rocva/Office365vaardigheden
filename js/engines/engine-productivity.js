@@ -272,10 +272,11 @@
               '<button type="button" class="collab-btn" data-pract="on-add-page">+ Pagina</button>' +
             '</div>' +
             (page
-              ? '<div class="collab-card">' +
-                  '<input type="text" class="collab-input" data-prinput="on-title" value="' + escapeHtml(page.title) + '" aria-label="Paginatitel">' +
-                  '<textarea class="collab-textarea" data-prinput="on-content" aria-label="Notities">' + escapeHtml(page.content) + '</textarea>' +
-                  '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+              ? '<div class="onenote-sheet">' +
+                  '<input type="text" class="onenote-title-input" data-prinput="on-title" value="' + escapeHtml(page.title) + '" placeholder="Paginatitel..." aria-label="Paginatitel">' +
+                  '<div class="onenote-datestamp">Sectie: ' + escapeHtml(sec.name) + ' · Automatisch opgeslagen in OneNote' + (page.meetingLinked ? ' · Vergaderdetails gekoppeld' : '') + (page.tags.length ? ' · Tags: ' + escapeHtml(page.tags.join(', ')) : '') + '</div>' +
+                  '<textarea class="onenote-body-area" data-prinput="on-content" placeholder="Klik ergens op het notitieblad en typ direct je aantekeningen..." aria-label="Notities">' + escapeHtml(page.content) + '</textarea>' +
+                  '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
                     '<button type="button" class="collab-btn collab-btn--primary" data-pract="on-save">Notitie opslaan</button>' +
                     '<button type="button" class="collab-btn" data-pract="on-tag" data-val="Taak" aria-pressed="' + (page.tags.indexOf('Taak') !== -1) + '">Tag: Taak</button>' +
                     '<button type="button" class="collab-btn" data-pract="on-tag" data-val="Belangrijk" aria-pressed="' + (page.tags.indexOf('Belangrijk') !== -1) + '">Tag: Belangrijk</button>' +
@@ -293,10 +294,11 @@
       const qHtml = f.questions.map(function (q, idx) {
         return (
           '<div class="collab-row">' +
-            '<div style="flex:1 1 220px;">' +
-              '<strong>Vraag ' + (idx + 1) + ' (' + escapeHtml(q.qType) + '):</strong> ' + escapeHtml(q.text) + ' ' +
-              (q.required ? '<span class="collab-badge collab-badge--ok">Verplicht</span> ' : '') +
-              (q.validation ? '<span class="collab-badge">Validatie: ' + escapeHtml(q.validation) + '</span> ' : '') +
+            '<div style="flex:1 1 240px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
+              '<span class="collab-badge">Vraag ' + (idx + 1) + ' · ' + escapeHtml(q.qType) + '</span>' +
+              '<input type="text" class="forms-inline-q" data-prinput="fm-edit-q" data-qid="' + escapeHtml(q.id) + '" value="' + escapeHtml(q.text) + '" aria-label="Vraag ' + (idx + 1) + ' direct bewerken">' +
+              (q.required ? '<span class="collab-badge collab-badge--ok">Verplicht</span>' : '') +
+              (q.validation ? '<span class="collab-badge">Validatie: ' + escapeHtml(q.validation) + '</span>' : '') +
               (q.branchTo ? '<span class="collab-badge collab-badge--warn">Vertakking → ' + escapeHtml(q.branchTo) + '</span>' : '') +
             '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
@@ -365,7 +367,10 @@
 
       const cardEditor = selCard
         ? '<div class="collab-card collab-card--subtle">' +
-            '<strong>Taakkaart bewerken: ' + escapeHtml(selCard.title) + '</strong>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+              '<strong>Taakkaart:</strong>' +
+              '<input type="text" class="forms-inline-q" data-prinput="pl-title" value="' + escapeHtml(selCard.title) + '" aria-label="Taaktitel bewerken">' +
+            '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
               '<select class="collab-select" data-prinput="pl-move-bucket" aria-label="Verplaats taak naar bucket">' + bucketOpts + '</select>' +
               '<input type="text" class="collab-input" data-prinput="pl-assignee" value="' + escapeHtml(selCard.assignee) + '" placeholder="Toewijzen aan (bijv. Fatima)" aria-label="Taakeigenaar">' +
@@ -392,6 +397,22 @@
           cardEditor +
         '</div>'
       );
+    }
+
+    function evaluateLive() {
+      if (destroyed) return;
+      const res = evaluateMission(state, cfg);
+      if (api && typeof api.updateChecklist === 'function') {
+        api.updateChecklist(res.statusMap);
+      }
+      if (res.allPassed && !completed) {
+        completed = true;
+        if (api && typeof api.completeMission === 'function') {
+          api.completeMission({
+            summary: cfg.completionSummary || 'Goed georganiseerd in OneNote, Forms & Planner! Alle werkstroomonderdelen kloppen.',
+          });
+        }
+      }
     }
 
     function render() {
@@ -431,7 +452,7 @@
           bodyHtml +
           '<div class="collab-status">' +
             '<span>OneNote secties: ' + state.onenote.sections.length + ' · Forms vragen: ' + state.forms.questions.length + ' · Planner taken: ' + state.planner.cards.length + '</span>' +
-            '<span>Gebruik App ▾, Beeld &amp; Indeling ▾ of Acties ▾ in de bovenbalk.</span>' +
+            '<span>Klik direct op het notitieblad of de vragen om te typen · Gebruik App ▾ of Beeld &amp; Indeling ▾.</span>' +
           '</div>' +
         '</div>';
 
@@ -515,6 +536,81 @@
           ui.openMenu = null;
           render();
         });
+      }
+
+      // Live autosave for OneNote sheet title & body
+      const onTitleInp = containerEl.querySelector('[data-prinput="on-title"]');
+      if (onTitleInp) {
+        onTitleInp.addEventListener('input', function () {
+          const sec = state.onenote.sections.find(function (s) { return s.id === state.onenote.selectedSectionId; }) || state.onenote.sections[0];
+          const pg = sec && (sec.pages.find(function (p) { return p.id === state.onenote.selectedPageId; }) || sec.pages[0]);
+          if (pg) {
+            pg.title = this.value;
+            const pgBtn = containerEl.querySelector('[data-onpage="' + pg.id + '"]');
+            if (pgBtn) pgBtn.textContent = this.value || 'Naamloze pagina';
+            evaluateLive();
+          }
+        });
+      }
+      const onContentArea = containerEl.querySelector('[data-prinput="on-content"]');
+      if (onContentArea) {
+        onContentArea.addEventListener('input', function () {
+          const sec = state.onenote.sections.find(function (s) { return s.id === state.onenote.selectedSectionId; }) || state.onenote.sections[0];
+          const pg = sec && (sec.pages.find(function (p) { return p.id === state.onenote.selectedPageId; }) || sec.pages[0]);
+          if (pg) {
+            pg.content = this.value;
+            evaluateLive();
+          }
+        });
+      }
+
+      // Live inline question title editing in Microsoft Forms
+      const fmEditInputs = containerEl.querySelectorAll('[data-prinput="fm-edit-q"]');
+      for (let fq = 0; fq < fmEditInputs.length; fq += 1) {
+        fmEditInputs[fq].addEventListener('input', function () {
+          const qid = this.getAttribute('data-qid');
+          const q = state.forms.questions.find(function (x) { return x.id === qid; });
+          if (q) {
+            q.text = this.value;
+            evaluateLive();
+          }
+        });
+      }
+
+      // Live inline task title editing in Microsoft Planner
+      const plTitleInp = containerEl.querySelector('[data-prinput="pl-title"]');
+      if (plTitleInp) {
+        plTitleInp.addEventListener('input', function () {
+          const card = state.planner.cards.find(function (c) { return c.id === state.planner.selectedCardId; });
+          if (card) {
+            card.title = this.value;
+            const cBtn = containerEl.querySelector('[data-plcard="' + card.id + '"] strong');
+            if (cBtn) cBtn.textContent = this.value || 'Naamloze taak';
+            evaluateLive();
+          }
+        });
+      }
+
+      // Enter key shortcuts across OneNote, Forms & Planner creation inputs
+      const prEnterPairs = [
+        { inp: 'on-new-sec', act: 'on-add-sec' },
+        { inp: 'on-new-page', act: 'on-add-page' },
+        { inp: 'fm-qtext', act: 'fm-add-q' },
+        { inp: 'pl-new-bucket', act: 'pl-add-bucket' },
+        { inp: 'pl-new-card', act: 'pl-add-card' },
+      ];
+      for (let pe = 0; pe < prEnterPairs.length; pe += 1) {
+        const pair = prEnterPairs[pe];
+        const inpEl = containerEl.querySelector('[data-prinput="' + pair.inp + '"]');
+        if (inpEl) {
+          inpEl.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              const btn = containerEl.querySelector('[data-pract="' + pair.act + '"]');
+              if (btn) btn.click();
+            }
+          });
+        }
       }
 
       const actBtns = containerEl.querySelectorAll('[data-pract]');

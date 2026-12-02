@@ -1114,7 +1114,7 @@
         });
       }
 
-      // File selection
+      // File selection (+ double-click opens quick properties/actions like Windows 11)
       const selFileBtns = containerEl.querySelectorAll('[data-odselect]');
       for (let s = 0; s < selFileBtns.length; s += 1) {
         selFileBtns[s].addEventListener('click', function (ev) {
@@ -1123,6 +1123,15 @@
           state.selectedFolderId = null;
           ui.contextMenu = null;
           ui.openMenu = null;
+          render();
+        });
+        selFileBtns[s].addEventListener('dblclick', function (ev) {
+          ev.stopPropagation();
+          state.selectedFileId = this.getAttribute('data-odselect');
+          state.selectedFolderId = null;
+          ui.contextMenu = null;
+          ui.openMenu = null;
+          ui.activeDialog = 'meta';
           render();
         });
       }
@@ -1163,9 +1172,32 @@
         });
       }
 
+      // SharePoint metadata & filter Enter shortcuts
+      const spColInp = containerEl.querySelector('[data-odinput="new-col"]');
+      if (spColInp) {
+        spColInp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const btn = containerEl.querySelector('[data-odact="add-col"]');
+            if (btn) btn.click();
+          }
+        });
+      }
+      const spFilterInp = containerEl.querySelector('[data-odinput="view-filter"]');
+      if (spFilterInp) {
+        spFilterInp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const btn = containerEl.querySelector('[data-odact="apply-view-filter"]');
+            if (btn) btn.click();
+          }
+        });
+      }
+
       // Inline New Folder input (Enter commits, Escape cancels)
       const inlineNewInp = containerEl.querySelector('[data-odinput="inline-new-folder"]');
       if (inlineNewInp) {
+        inlineNewInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
         inlineNewInp.addEventListener('input', function () {
           ui.draftFolderName = this.value;
         });
@@ -1184,6 +1216,7 @@
       // Inline Rename input (Enter commits, Escape cancels)
       const inlineRenInp = containerEl.querySelector('[data-odinput="inline-rename"]');
       if (inlineRenInp) {
+        inlineRenInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
         inlineRenInp.addEventListener('keydown', function (ev) {
           if (ev.key === 'Enter') {
             ev.preventDefault();
@@ -1220,6 +1253,29 @@
         });
 
         canvasWrap.addEventListener('click', function () {
+          if (ui.creatingFolder) {
+            const nf = containerEl.querySelector('[data-odinput="inline-new-folder"]');
+            const nm = nf ? nf.value.trim() : '';
+            if (nm) {
+              commitNewFolder(nm);
+            } else {
+              ui.creatingFolder = false;
+              render();
+            }
+            return;
+          }
+          if (ui.renamingId) {
+            const rn = containerEl.querySelector('[data-odinput="inline-rename"]');
+            const nm = rn ? rn.value.trim() : '';
+            if (nm) {
+              commitInlineRename(nm);
+            } else {
+              ui.renamingType = null;
+              ui.renamingId = null;
+              render();
+            }
+            return;
+          }
           if (ui.contextMenu || ui.openMenu) {
             ui.contextMenu = null;
             ui.openMenu = null;

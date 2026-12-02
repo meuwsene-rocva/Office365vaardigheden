@@ -244,22 +244,28 @@
 
     function renderMainView() {
       if (state.activeView === 'compose') {
+        const sigText = state.signature || 'Met vriendelijke groet, Student — MBO College Westpoort';
         return (
           '<div class="outlook-pane">' +
-            '<h3 style="margin:0;">Nieuw bericht opstellen</h3>' +
-            '<div class="outlook-form-grid">' +
-              '<div class="outlook-field"><label for="ol-to">Aan:</label><input id="ol-to" type="text" class="sim-input" data-oinput="to" value="' + escapeHtml(state.compose.to) + '" placeholder="ontvanger@bedrijf.nl"></div>' +
-              '<div class="outlook-field"><label for="ol-cc">CC:</label><input id="ol-cc" type="text" class="sim-input" data-oinput="cc" value="' + escapeHtml(state.compose.cc) + '" placeholder="collega@bedrijf.nl"></div>' +
-              '<div class="outlook-field"><label for="ol-bcc">BCC (AVG-veilig bij meerdere externe ontvangers):</label><input id="ol-bcc" type="text" class="sim-input" data-oinput="bcc" value="' + escapeHtml(state.compose.bcc) + '" placeholder="externe1@klant.nl; externe2@klant.nl"></div>' +
-              '<div class="outlook-field"><label for="ol-subj">Onderwerp:</label><input id="ol-subj" type="text" class="sim-input" data-oinput="subject" value="' + escapeHtml(state.compose.subject) + '" placeholder="Duidelijk zakelijk onderwerp"></div>' +
-              '<div class="outlook-field"><label for="ol-body">Bericht:</label><textarea id="ol-body" class="sim-textarea" data-oinput="body" placeholder="Geachte...,">' + escapeHtml(state.compose.body) + '</textarea></div>' +
-              '<div class="outlook-field"><label for="ol-sig">Handtekening:</label><input id="ol-sig" type="text" class="sim-input" data-oinput="signature" value="' + escapeHtml(state.signature) + '" placeholder="Met vriendelijke groet, [Naam] — Stagiair MBO Westpoort"></div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">' +
+              '<h3 style="margin:0;">Nieuw bericht</h3>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+                '<button type="button" class="sim-btn" data-oact="attach" aria-pressed="' + Boolean(state.compose.attachment) + '">' + (state.compose.attachment ? '📎 ' + escapeHtml(state.compose.attachment) : '📎 Bijlage toevoegen (Urenformulier.pdf)') + '</button>' +
+                '<button type="button" class="sim-btn" data-oact="toggle-sig" aria-pressed="' + state.compose.useSignature + '">Handtekening invoegen</button>' +
+                '<button type="button" class="sim-btn sim-btn--primary" data-oact="send-mail">Verzenden</button>' +
+              '</div>' +
             '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-              '<button type="button" class="sim-btn" data-oact="attach" aria-pressed="' + Boolean(state.compose.attachment) + '">' + (state.compose.attachment ? 'Bijlage: ' + escapeHtml(state.compose.attachment) : 'Bijlage toevoegen (Urenformulier.pdf)') + '</button>' +
-              '<button type="button" class="sim-btn" data-oact="toggle-sig" aria-pressed="' + state.compose.useSignature + '">Handtekening invoegen</button>' +
-              '<button type="button" class="sim-btn sim-btn--primary" data-oact="send-mail">Verzenden</button>' +
+            '<div class="outlook-compose-sheet">' +
+              '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-to">Aan</label><input id="ol-to" type="text" class="outlook-compose-inline-input" data-oinput="to" value="' + escapeHtml(state.compose.to) + '" placeholder="ontvanger@bedrijf.nl"></div>' +
+              '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-cc">CC</label><input id="ol-cc" type="text" class="outlook-compose-inline-input" data-oinput="cc" value="' + escapeHtml(state.compose.cc) + '" placeholder="collega@bedrijf.nl"></div>' +
+              '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-bcc">BCC</label><input id="ol-bcc" type="text" class="outlook-compose-inline-input" data-oinput="bcc" value="' + escapeHtml(state.compose.bcc) + '" placeholder="AVG-veilig bij meerdere externe ontvangers (externe1@klant.nl; externe2@klant.nl)"></div>' +
+              '<div class="outlook-compose-row"><input id="ol-subj" type="text" class="outlook-compose-inline-input outlook-compose-inline-input--subject" data-oinput="subject" value="' + escapeHtml(state.compose.subject) + '" placeholder="Onderwerp toevoegen" aria-label="Onderwerp"></div>' +
+              '<textarea id="ol-body" class="outlook-compose-body" data-oinput="body" placeholder="Typ hier je zakelijke e-mailbericht (Geachte...,)..." aria-label="Berichttekst">' + escapeHtml(state.compose.body) + '</textarea>' +
+              (state.compose.useSignature
+                ? '<div class="outlook-sig-preview" data-osig-preview="true">--<br>' + escapeHtml(sigText) + '</div>'
+                : '') +
             '</div>' +
+            '<div class="outlook-field"><label for="ol-sig">Handtekening (Instellingen):</label><input id="ol-sig" type="text" class="sim-input" data-oinput="signature" value="' + escapeHtml(state.signature) + '" placeholder="Met vriendelijke groet, [Naam] — Stagiair MBO Westpoort"></div>' +
           '</div>'
         );
       }
@@ -861,10 +867,52 @@
       });
       const sigEl = containerEl.querySelector('[data-oinput="signature"]');
       if (sigEl) {
+        sigEl.addEventListener('input', function () {
+          state.signature = this.value;
+          const prevEl = containerEl.querySelector('[data-osig-preview="true"]');
+          if (prevEl) {
+            prevEl.textContent = '--\n' + (this.value.trim() || 'Met vriendelijke groet, Student — MBO College Westpoort');
+          }
+        });
         sigEl.addEventListener('change', function () {
           state.signature = this.value.trim();
-          sync('E-mailhandtekening opgeslagen.');
+          const res = evaluateMission(state, cfg);
+          if (api && typeof api.updateChecklist === 'function') {
+            api.updateChecklist(res.statusMap);
+          }
+          if (api && typeof api.showFeedback === 'function') {
+            api.showFeedback('E-mailhandtekening opgeslagen.', 'info');
+          }
+          if (res.allPassed && !completed) {
+            completed = true;
+            if (api && typeof api.completeMission === 'function') {
+              api.completeMission({
+                summary: cfg.completionSummary || 'Uitstekend gewerkt in Microsoft Outlook! Alle e-mail-, agenda- en veiligheidstaken zijn afgerond.',
+              });
+            }
+          }
         });
+      }
+
+      const enterMap = [
+        { inp: 'new-folder', act: 'add-folder' },
+        { inp: 'rule-cond', act: 'add-rule' },
+        { inp: 'group-name', act: 'add-group' },
+        { inp: 'task-title', act: 'add-task' },
+        { inp: 'ev-title', act: 'add-event' },
+      ];
+      for (let eIdx = 0; eIdx < enterMap.length; eIdx += 1) {
+        const pair = enterMap[eIdx];
+        const inpEl = containerEl.querySelector('[data-oinput="' + pair.inp + '"]');
+        if (inpEl) {
+          inpEl.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              const targetBtn = containerEl.querySelector('[data-oact="' + pair.act + '"]');
+              if (targetBtn) targetBtn.click();
+            }
+          });
+        }
       }
 
       const actBtns = containerEl.querySelectorAll('[data-oact]');

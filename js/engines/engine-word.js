@@ -277,7 +277,7 @@
     const ui = {
       contextMenu: null,
       openMenu: null,
-      inlineEditBlockId: null,
+      focusCaret: null,
       focusFind: false,
       findBarOpen: hasFindRule,
       showRuler: true,
@@ -291,9 +291,113 @@
       blockColors: {},
     };
 
-    function sync(feedbackMsg, feedbackType) {
+    function countWords() {
+      let total = 0;
+      for (let i = 0; i < state.blocks.length; i += 1) {
+        const txt = String(state.blocks[i].text || '').trim();
+        if (txt) {
+          total += txt.split(/\s+/).length;
+        }
+      }
+      return total;
+    }
+
+    function isProtectedBlockId(blockId) {
+      if (!cfg.checks || typeof cfg.checks !== 'object') return false;
+      const keys = Object.keys(cfg.checks);
+      for (let i = 0; i < keys.length; i += 1) {
+        const rule = cfg.checks[keys[i]];
+        if (rule && rule.blockId === blockId) return true;
+      }
+      return false;
+    }
+
+    function getCaretOffset(el) {
+      if (!el || typeof window === 'undefined' || !window.getSelection) return 0;
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return (el.textContent || '').length;
+      const range = sel.getRangeAt(0);
+      if (!el.contains(range.startContainer)) return (el.textContent || '').length;
+      const pre = range.cloneRange();
+      pre.selectNodeContents(el);
+      pre.setEnd(range.startContainer, range.startOffset);
+      return pre.toString().length;
+    }
+
+    function setCaretOffset(el, offset) {
+      if (!el || typeof window === 'undefined' || !window.getSelection) return;
+      try {
+        el.focus();
+        const sel = window.getSelection();
+        if (!sel) return;
+        const range = document.createRange();
+        const textNode = el.firstChild;
+        if (textNode && textNode.nodeType === 3) {
+          const clamped = Math.max(0, Math.min(offset, textNode.textContent.length));
+          range.setStart(textNode, clamped);
+          range.collapse(true);
+        } else {
+          range.selectNodeContents(el);
+          range.collapse(offset <= 0);
+        }
+        sel.removeAllRanges();
+        sel.addRange(range);
+      } catch (_err) {}
+    }
+
+    function closePopupsInPlace() {
+      if (!ui.openMenu && !ui.contextMenu) return;
+      ui.openMenu = null;
+      ui.contextMenu = null;
+      const menus = containerEl.querySelectorAll('.ribbon-menu, .office-ctx-menu');
+      for (let i = 0; i < menus.length; i += 1) {
+        menus[i].remove();
+      }
+      const exp = containerEl.querySelectorAll('[aria-expanded="true"]');
+      for (let j = 0; j < exp.length; j += 1) {
+        exp[j].setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function updateStatusStatsInPlace() {
+      const statEl = containerEl.querySelector('[data-word-stats="true"]');
+      if (statEl) {
+        statEl.textContent = 'Pagina 1 van 1 · Woorden: ' + countWords() + ' · Alinea’s: ' + state.blocks.length + ' · Tabellen: ' + state.tables.length + ' · Zoom: ' + ui.zoom + '%';
+      }
+    }
+
+    function updateActiveBlockChrome(bid) {
+      state.selectedBlockId = bid;
+      const b = findBlock(state, bid) || state.blocks[0];
+      if (!b) return;
+      const blocks = containerEl.querySelectorAll('.word-block[data-block-id]');
+      for (let i = 0; i < blocks.length; i += 1) {
+        const isCur = blocks[i].getAttribute('data-block-id') === bid;
+        blocks[i].classList.toggle('is-selected', isCur);
+      }
+      const boldBtn = containerEl.querySelector('[data-wact="toggle"][data-prop="bold"]');
+      if (boldBtn) boldBtn.setAttribute('aria-pressed', String(Boolean(b.bold)));
+      const italicBtn = containerEl.querySelector('[data-wact="toggle"][data-prop="italic"]');
+      if (italicBtn) italicBtn.setAttribute('aria-pressed', String(Boolean(b.italic)));
+      const ulBtn = containerEl.querySelector('[data-wact="toggle"][data-prop="underline"]');
+      if (ulBtn) ulBtn.setAttribute('aria-pressed', String(Boolean(b.underline)));
+      const h1Btn = containerEl.querySelector('[data-wact="style"][data-val="heading1"]');
+      if (h1Btn) h1Btn.setAttribute('aria-pressed', String(b.style === 'heading1'));
+      const styleBtnSpan = containerEl.querySelector('[data-wdrop="styles"] > span:first-child');
+      if (styleBtnSpan) {
+        const styleLabel = b.style === 'heading1' ? 'Kop 1' : b.style === 'heading2' ? 'Kop 2' : b.style === 'title' ? 'Titel' : 'Standaard';
+        styleBtnSpan.textContent = 'Stijl: ' + styleLabel;
+      }
+      const colorBar = containerEl.querySelector('[data-wdrop="text-color"] .ribbon-color-bar');
+      if (colorBar) {
+        const selColor = ui.blockColors[b.id] || 'default';
+        colorBar.style.background = selColor === 'blue' ? '#185ABD' : selColor === 'red' ? '#C81E1E' : selColor === 'green' ? '#107C41' : '#1e293b';
+      }
+    }
+
+    function evaluateLive(feedbackMsg, feedbackType) {
       if (destroyed) return;
-      render();
+      updateStatusStatsInPlace();
       const res = evaluateMission(state, cfg);
       if (api && typeof api.updateChecklist === 'function') {
         api.updateChecklist(res.statusMap);
@@ -309,6 +413,12 @@
           });
         }
       }
+    }
+
+    function sync(feedbackMsg, feedbackType) {
+      if (destroyed) return;
+      render();
+      evaluateLive(feedbackMsg, feedbackType);
     }
 
     function recordErr(msg) {
@@ -746,7 +856,7 @@
           '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="list" data-val="numbered"><span>' + (target.list === 'numbered' ? '✓ ' : '') + 'Nummering (1.)</span></button>' +
           '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="painter"><span>Opmaak kopiëren</span></button>' +
           '<div class="office-ctx-divider"></div>' +
-          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="inline-edit"><span>Tekst op pagina bewerken</span><span class="office-ctx-kbd">F2</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="insert-after"><span>Nieuwe alinea hieronder</span><span class="office-ctx-kbd">Enter</span></button>' +
         '</div>'
       );
     }
@@ -794,8 +904,19 @@
           '</div>'
         : '';
 
-      const blocksHtml = state.blocks.map(function (b) {
+      let numberedCounter = 0;
+      const blocksHtml = state.blocks.map(function (b, idx) {
         const bColor = ui.blockColors[b.id] || 'default';
+        if (b.list === 'numbered') {
+          numberedCounter += 1;
+        } else {
+          numberedCounter = 0;
+        }
+        const markerHtml = b.list === 'bullet'
+          ? '<span class="word-block__marker" contenteditable="false" aria-hidden="true">•</span>'
+          : b.list === 'numbered'
+            ? '<span class="word-block__marker" contenteditable="false" aria-hidden="true">' + numberedCounter + '.</span>'
+            : '';
         const cls = [
           'word-block',
           'word-block--' + b.style,
@@ -806,24 +927,14 @@
           b.list !== 'none' ? 'word-block--' + b.list : '',
           bColor !== 'default' ? 'word-block--color-' + bColor : '',
           b.id === state.selectedBlockId ? 'is-selected' : '',
+          state.formatPainter ? 'word-block--painter-ready' : '',
         ].filter(Boolean).join(' ');
         const tagLabel = b.style === 'heading1' ? 'Kop 1' : b.style === 'heading2' ? 'Kop 2' : b.style === 'title' ? 'Titel' : 'Standaard';
-        if (ui.inlineEditBlockId === b.id) {
-          return (
-            '<div class="' + cls + '" data-block-id="' + escapeHtml(b.id) + '">' +
-              '<span class="word-block__tag">' + tagLabel + '</span>' +
-              '<div class="word-inline-editor">' +
-                '<input type="text" class="word-inline-input" data-winput="inline-block" value="' + escapeHtml(b.text) + '" aria-label="Alineatekst op pagina bewerken">' +
-                '<button type="button" class="sim-btn sim-btn--primary" data-wact="save-inline">Opslaan</button>' +
-                '<button type="button" class="sim-btn" data-wact="cancel-inline">Annuleren</button>' +
-              '</div>' +
-            '</div>'
-          );
-        }
         return (
-          '<div class="' + cls + '" data-block-id="' + escapeHtml(b.id) + '" tabindex="0" role="button" aria-label="Selecteer alinea ' + escapeHtml(b.id) + '" title="Dubbelklik om direct te typen · Rechtermuisknop voor opmaakmenu">' +
-            '<span class="word-block__tag">' + tagLabel + '</span>' +
-            '<span class="word-block__text">' + escapeHtml(b.text) + '</span>' +
+          '<div class="' + cls + '" data-block-id="' + escapeHtml(b.id) + '">' +
+            markerHtml +
+            '<div class="word-block__text" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-wedit="' + escapeHtml(b.id) + '" data-placeholder="Typ hier je tekst..." aria-label="Alinea ' + (idx + 1) + ' (' + tagLabel + ') op documentblad">' + escapeHtml(b.text) + '</div>' +
+            '<span class="word-block__tag" aria-hidden="true">' + tagLabel + '</span>' +
           '</div>'
         );
       }).join('');
@@ -979,11 +1090,6 @@
           '<div class="sim-ribbon-tabs" role="tablist" aria-label="Word-lint">' + tabsHtml + '</div>' +
           renderRibbonControls() +
           findBarHtml +
-          '<div class="sim-panel-bar">' +
-            '<label for="word-block-edit" style="font-weight:700;">Geselecteerde alinea bewerken:</label>' +
-            '<input id="word-block-edit" type="text" class="sim-input" style="flex:1 1 240px;" data-winput="block-text" value="' + escapeHtml(sel ? sel.text : '') + '">' +
-            '<button type="button" class="sim-btn" data-wact="add-block">+ Nieuwe alinea</button>' +
-          '</div>' +
           '<div class="word-workspace">' +
             (ui.showRuler
               ? '<div style="display:flex;justify-content:space-between;padding:4px 14px;background:#f1f5f9;border:1px solid var(--roc-border);border-radius:4px;font-size:11px;font-weight:700;color:#64748b;user-select:none;" aria-hidden="true">' +
@@ -992,8 +1098,10 @@
               : '') +
             '<div class="word-stage-row' + (ui.showNavPane ? ' word-stage-row--with-nav' : '') + '">' +
               navPaneHtml +
-              '<div class="' + pageClasses + '"' + pageFontStyle + '>' +
-                (state.headerText ? '<div class="word-hf-bar"><span>Koptekst: ' + escapeHtml(state.headerText) + '</span></div>' : '') +
+              '<div class="' + pageClasses + '" data-word-page="true"' + pageFontStyle + '>' +
+                (state.headerText
+                  ? '<div class="word-hf-bar"><span><strong>Koptekst:</strong></span><span class="word-hf-edit" contenteditable="true" role="textbox" aria-label="Koptekst direct op pagina bewerken" data-wedit-hf="header">' + escapeHtml(state.headerText) + '</span></div>'
+                  : '') +
                 tocHtml +
                 mergeFieldsHtml +
                 blocksHtml +
@@ -1003,7 +1111,7 @@
                 (state.hasSectionBreak ? '<div class="word-hf-bar"><span>--- Sectie-einde (Volgende pagina) ---</span></div>' : '') +
                 (state.hasPageBreak ? '<div class="word-hf-bar"><span>--- Pagina-einde ---</span></div>' : '') +
                 ((state.footerText || state.pageNumbers)
-                  ? '<div class="word-hf-bar"><span>Voettekst: ' + escapeHtml(state.footerText || '—') + '</span><span>' + (state.pageNumbers ? 'Pagina 1 van 2' : '') + '</span></div>'
+                  ? '<div class="word-hf-bar"><span><strong>Voettekst:</strong></span><span class="word-hf-edit" contenteditable="true" role="textbox" aria-label="Voettekst direct op pagina bewerken" data-wedit-hf="footer">' + escapeHtml(state.footerText || '') + '</span><span>' + (state.pageNumbers ? 'Pagina 1 van 2' : '') + '</span></div>'
                   : '') +
               '</div>' +
             '</div>' +
@@ -1011,17 +1119,18 @@
           '</div>' +
           renderContextMenu() +
           '<div class="sim-statusbar">' +
-            '<span>Pagina 1 van 1 · Alinea’s: ' + state.blocks.length + ' · Tabellen: ' + state.tables.length + ' · Zoom: ' + ui.zoom + '%</span>' +
-            '<span>' + (state.formatPainter ? 'Opmaak kopiëren ACTIEF — klik op doelalinea' : (state.protection.exportedPdf ? 'PDF geëxporteerd' : 'Klik op Indeling ▾ of Beeld ▾ in de bovenbalk · Dubbelklik of rechtermuisknop op alinea')) + '</span>' +
+            '<span data-word-stats="true">Pagina 1 van 1 · Woorden: ' + countWords() + ' · Alinea’s: ' + state.blocks.length + ' · Tabellen: ' + state.tables.length + ' · Zoom: ' + ui.zoom + '%</span>' +
+            '<span>' + (state.formatPainter ? 'Opmaak kopiëren ACTIEF — klik op doelalinea' : (state.protection.exportedPdf ? 'PDF geëxporteerd' : 'Klik direct in het document om te typen · Enter = nieuwe alinea · Rechtermuisknop voor opmaak')) + '</span>' +
           '</div>' +
         '</div>';
 
       wireEvents();
-      if (ui.inlineEditBlockId) {
-        const inlineInp = containerEl.querySelector('[data-winput="inline-block"]');
-        if (inlineInp) {
-          inlineInp.focus();
-          inlineInp.select();
+      if (ui.focusCaret) {
+        const targetCare = ui.focusCaret;
+        ui.focusCaret = null;
+        const editEl = containerEl.querySelector('[data-wedit="' + targetCare.blockId + '"]');
+        if (editEl) {
+          setCaretOffset(editEl, targetCare.offset);
         }
       } else if (ui.focusFind) {
         ui.focusFind = false;
@@ -1098,25 +1207,230 @@
       const navBtns = containerEl.querySelectorAll('[data-wnav]');
       for (let i = 0; i < navBtns.length; i += 1) {
         navBtns[i].addEventListener('click', function () {
-          state.selectedBlockId = this.getAttribute('data-wnav');
+          const bid = this.getAttribute('data-wnav');
+          state.selectedBlockId = bid;
+          ui.focusCaret = { blockId: bid, offset: 0 };
           ui.openMenu = null;
           ui.contextMenu = null;
           render();
         });
       }
 
-      const blockEls = containerEl.querySelectorAll('[data-block-id]');
-      for (let i = 0; i < blockEls.length; i += 1) {
-        const handler = function () {
-          const bid = this.getAttribute('data-block-id');
-          if (ui.inlineEditBlockId === bid) return;
-          const now = Date.now();
-          const isQuickDbl = ui.lastClickBlockId === bid && (now - (ui.lastClickBlockAt || 0)) < 450 && !state.formatPainter;
-          ui.lastClickBlockId = bid;
-          ui.lastClickBlockAt = now;
-          ui.contextMenu = null;
-          ui.openMenu = null;
+      // Clicking blank white space at bottom of A4 sheet focuses the last paragraph like real Word
+      const pageEl = containerEl.querySelector('[data-word-page="true"]');
+      if (pageEl) {
+        pageEl.addEventListener('click', function (ev) {
+          if (ev.target === pageEl && state.blocks.length > 0) {
+            closePopupsInPlace();
+            const last = state.blocks[state.blocks.length - 1];
+            updateActiveBlockChrome(last.id);
+            const lastEd = containerEl.querySelector('[data-wedit="' + last.id + '"]');
+            if (lastEd) {
+              setCaretOffset(lastEd, (lastEd.textContent || '').length);
+            }
+          }
+        });
+      }
+
+      // Direct inline header/footer editing on the paper
+      const hfEdits = containerEl.querySelectorAll('[data-wedit-hf]');
+      for (let h = 0; h < hfEdits.length; h += 1) {
+        hfEdits[h].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          closePopupsInPlace();
+        });
+        hfEdits[h].addEventListener('paste', function (ev) {
+          ev.preventDefault();
+          const txt = (ev.clipboardData && ev.clipboardData.getData('text/plain')) || '';
+          const clean = txt.replace(/\r?\n/g, ' ');
+          const cur = this.textContent || '';
+          const pos = getCaretOffset(this);
+          this.textContent = cur.slice(0, pos) + clean + cur.slice(pos);
+          setCaretOffset(this, pos + clean.length);
+          this.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        hfEdits[h].addEventListener('input', function () {
+          const which = this.getAttribute('data-wedit-hf');
+          const plain = (this.textContent || '').replace(/\r?\n/g, ' ');
+          if (which === 'header') state.headerText = plain;
+          else state.footerText = plain;
+          const ribInp = containerEl.querySelector('[data-winput="' + which + '"]');
+          if (ribInp) ribInp.value = plain;
+          evaluateLive();
+        });
+      }
+
+      // Direct rich-text document paragraphs (click & type right on the Word page!)
+      const editEls = containerEl.querySelectorAll('[data-wedit]');
+      for (let i = 0; i < editEls.length; i += 1) {
+        editEls[i].addEventListener('mousedown', function (ev) {
+          const bid = this.getAttribute('data-wedit');
+          if (state.formatPainter) {
+            ev.preventDefault();
+            const target = findBlock(state, bid);
+            if (target) {
+              target.style = state.formatPainter.style;
+              target.bold = state.formatPainter.bold;
+              target.italic = state.formatPainter.italic;
+              target.underline = state.formatPainter.underline;
+              target.align = state.formatPainter.align;
+              state.selectedBlockId = bid;
+              state.formatPainter = null;
+              state.formatPainterUsed = true;
+              sync('Opmaak met Opmaak kopiëren overgenomen op de geselecteerde alinea.');
+            }
+            return;
+          }
+          closePopupsInPlace();
+          updateActiveBlockChrome(bid);
+        });
+        editEls[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+        });
+        editEls[i].addEventListener('focus', function () {
+          const bid = this.getAttribute('data-wedit');
+          updateActiveBlockChrome(bid);
+        });
+        editEls[i].addEventListener('input', function () {
+          const bid = this.getAttribute('data-wedit');
+          const b = findBlock(state, bid);
+          if (!b) return;
+          b.text = (this.textContent || '').replace(/\r?\n/g, ' ');
+          evaluateLive();
+        });
+        editEls[i].addEventListener('paste', function (ev) {
+          ev.preventDefault();
+          const txt = (ev.clipboardData && ev.clipboardData.getData('text/plain')) || '';
+          const clean = txt.replace(/\r?\n/g, ' ');
+          const cur = this.textContent || '';
+          const pos = getCaretOffset(this);
+          const nextText = cur.slice(0, pos) + clean + cur.slice(pos);
+          this.textContent = nextText;
+          setCaretOffset(this, pos + clean.length);
+          const bid = this.getAttribute('data-wedit');
+          const b = findBlock(state, bid);
+          if (b) {
+            b.text = nextText;
+            evaluateLive();
+          }
+        });
+        editEls[i].addEventListener('contextmenu', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const bid = this.getAttribute('data-wedit');
           state.selectedBlockId = bid;
+          ui.openMenu = null;
+          const rect = rootApp ? rootApp.getBoundingClientRect() : containerEl.getBoundingClientRect();
+          const relX = Math.max(8, Math.min(ev.clientX - rect.left, Math.max(8, rect.width - 250)));
+          const relY = Math.max(8, Math.min(ev.clientY - rect.top, Math.max(8, rect.height - 290)));
+          ui.contextMenu = { x: Math.round(relX), y: Math.round(relY), blockId: bid };
+          render();
+        });
+        editEls[i].addEventListener('keydown', function (ev) {
+          const bid = this.getAttribute('data-wedit');
+          const bIdx = state.blocks.findIndex(function (x) { return x.id === bid; });
+          const b = bIdx !== -1 ? state.blocks[bIdx] : null;
+          if (!b) return;
+          const mod = ev.ctrlKey || ev.metaKey;
+          const k = ev.key.toLowerCase();
+
+          if (mod && (k === 'b' || k === 'i' || k === 'u')) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            const pos = getCaretOffset(this);
+            b.text = (this.textContent || '').replace(/\r?\n/g, ' ');
+            if (k === 'b') b.bold = !b.bold;
+            if (k === 'i') b.italic = !b.italic;
+            if (k === 'u') b.underline = !b.underline;
+            ui.focusCaret = { blockId: bid, offset: pos };
+            sync('Tekenopmaak bijgewerkt met sneltoets.');
+            return;
+          }
+
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const plain = (this.textContent || '').replace(/\r?\n/g, ' ');
+            const pos = getCaretOffset(this);
+            if (b.list !== 'none' && plain.trim() === '') {
+              b.list = 'none';
+              ui.focusCaret = { blockId: bid, offset: 0 };
+              sync('Lijst beëindigd.');
+              return;
+            }
+            const beforeText = plain.slice(0, pos);
+            const afterText = plain.slice(pos);
+            b.text = beforeText;
+            const newId = 'b' + (state.blocks.length + 1) + '_' + Date.now().toString(36).slice(-3);
+            const newBlock = {
+              id: newId,
+              text: afterText,
+              style: 'normal',
+              bold: false,
+              italic: false,
+              underline: false,
+              align: b.align,
+              list: b.list !== 'none' ? b.list : 'none',
+            };
+            state.blocks.splice(bIdx + 1, 0, newBlock);
+            state.selectedBlockId = newId;
+            ui.focusCaret = { blockId: newId, offset: 0 };
+            sync();
+            return;
+          }
+
+          if (ev.key === 'Backspace') {
+            const pos = getCaretOffset(this);
+            const selObj = window.getSelection ? window.getSelection() : null;
+            const isCollapsed = !selObj || selObj.isCollapsed;
+            if (pos === 0 && isCollapsed) {
+              if (b.list !== 'none') {
+                ev.preventDefault();
+                b.text = (this.textContent || '').replace(/\r?\n/g, ' ');
+                b.list = 'none';
+                ui.focusCaret = { blockId: bid, offset: 0 };
+                sync();
+                return;
+              }
+              if (bIdx > 0 && !isProtectedBlockId(bid)) {
+                ev.preventDefault();
+                const prev = state.blocks[bIdx - 1];
+                const joinPos = prev.text.length;
+                const curPlain = (this.textContent || '').replace(/\r?\n/g, ' ');
+                prev.text = prev.text + curPlain;
+                state.blocks.splice(bIdx, 1);
+                state.selectedBlockId = prev.id;
+                ui.focusCaret = { blockId: prev.id, offset: joinPos };
+                sync();
+              }
+            }
+            return;
+          }
+
+          if (ev.key === 'ArrowUp' && bIdx > 0 && getCaretOffset(this) === 0) {
+            ev.preventDefault();
+            const prev = state.blocks[bIdx - 1];
+            updateActiveBlockChrome(prev.id);
+            const prevEl = containerEl.querySelector('[data-wedit="' + prev.id + '"]');
+            if (prevEl) setCaretOffset(prevEl, (prevEl.textContent || '').length);
+          } else if (ev.key === 'ArrowDown' && bIdx < state.blocks.length - 1) {
+            const plainLen = (this.textContent || '').length;
+            if (getCaretOffset(this) >= plainLen) {
+              ev.preventDefault();
+              const next = state.blocks[bIdx + 1];
+              updateActiveBlockChrome(next.id);
+              const nextEl = containerEl.querySelector('[data-wedit="' + next.id + '"]');
+              if (nextEl) setCaretOffset(nextEl, 0);
+            }
+          }
+        });
+      }
+
+      // Clicking outer padding of .word-block focuses its editable text cleanly
+      const blockEls = containerEl.querySelectorAll('.word-block[data-block-id]');
+      for (let i = 0; i < blockEls.length; i += 1) {
+        blockEls[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const bid = this.getAttribute('data-block-id');
           if (state.formatPainter) {
             const target = findBlock(state, bid);
             if (target) {
@@ -1125,54 +1439,18 @@
               target.italic = state.formatPainter.italic;
               target.underline = state.formatPainter.underline;
               target.align = state.formatPainter.align;
+              state.selectedBlockId = bid;
               state.formatPainter = null;
               state.formatPainterUsed = true;
               sync('Opmaak met Opmaak kopiëren overgenomen op de geselecteerde alinea.');
               return;
             }
           }
-          if (isQuickDbl) {
-            ui.inlineEditBlockId = bid;
-            ui.lastClickBlockId = null;
-          }
-          render();
-        };
-        blockEls[i].addEventListener('click', handler);
-        blockEls[i].addEventListener('dblclick', function (ev) {
-          ev.preventDefault();
-          const bid = this.getAttribute('data-block-id');
-          state.selectedBlockId = bid;
-          ui.contextMenu = null;
-          ui.openMenu = null;
-          ui.inlineEditBlockId = bid;
-          render();
-        });
-        blockEls[i].addEventListener('contextmenu', function (ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          const bid = this.getAttribute('data-block-id');
-          state.selectedBlockId = bid;
-          ui.inlineEditBlockId = null;
-          ui.openMenu = null;
-          const rect = rootApp ? rootApp.getBoundingClientRect() : containerEl.getBoundingClientRect();
-          const relX = Math.max(8, Math.min(ev.clientX - rect.left, Math.max(8, rect.width - 250)));
-          const relY = Math.max(8, Math.min(ev.clientY - rect.top, Math.max(8, rect.height - 290)));
-          ui.contextMenu = { x: Math.round(relX), y: Math.round(relY), blockId: bid };
-          render();
-        });
-        blockEls[i].addEventListener('keydown', function (ev) {
-          if (ui.inlineEditBlockId) return;
-          if (ev.key === 'Enter' || ev.key === ' ') {
-            ev.preventDefault();
-            handler.call(this);
-          } else if (ev.key === 'F2') {
-            ev.preventDefault();
-            const bid = this.getAttribute('data-block-id');
-            state.selectedBlockId = bid;
-            ui.inlineEditBlockId = bid;
-            ui.contextMenu = null;
-            ui.openMenu = null;
-            render();
+          closePopupsInPlace();
+          updateActiveBlockChrome(bid);
+          const ed = this.querySelector('[data-wedit]');
+          if (ed && ev.target !== ed) {
+            setCaretOffset(ed, (ed.textContent || '').length);
           }
         });
       }
@@ -1201,27 +1479,14 @@
               style: cur.style, bold: cur.bold, italic: cur.italic, underline: cur.underline, align: cur.align,
             };
             sync('Opmaak gekopieerd: klik nu op een doelalinea om toe te passen.');
-          } else if (act === 'inline-edit') {
-            ui.inlineEditBlockId = state.selectedBlockId;
-            render();
-          }
-        });
-      }
-
-      // Inline paragraph editor input
-      const inlineInp = containerEl.querySelector('[data-winput="inline-block"]');
-      if (inlineInp) {
-        inlineInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
-        inlineInp.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Enter') {
-            ev.preventDefault();
-            const val = this.value;
-            ui.inlineEditBlockId = null;
-            applyBlockChange(function (b) { b.text = val; }, 'Alineatekst direct op de pagina bijgewerkt.');
-          } else if (ev.key === 'Escape') {
-            ev.preventDefault();
-            ui.inlineEditBlockId = null;
-            render();
+          } else if (act === 'insert-after') {
+            const idx = state.blocks.findIndex(function (x) { return x.id === state.selectedBlockId; });
+            const newId = 'b' + (state.blocks.length + 1) + '_' + Date.now().toString(36).slice(-3);
+            const insAt = idx !== -1 ? idx + 1 : state.blocks.length;
+            state.blocks.splice(insAt, 0, { id: newId, text: '', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none' });
+            state.selectedBlockId = newId;
+            ui.focusCaret = { blockId: newId, offset: 0 };
+            sync('Nieuwe alinea ingevoegd.');
           }
         });
       }
@@ -1237,11 +1502,10 @@
         });
         rootApp.addEventListener('keydown', function (ev) {
           if (ev.key === 'Escape') {
-            if (ui.contextMenu || ui.openMenu || ui.inlineEditBlockId) {
+            if (ui.contextMenu || ui.openMenu) {
               ev.preventDefault();
               ui.contextMenu = null;
               ui.openMenu = null;
-              ui.inlineEditBlockId = null;
               render();
             }
             return;
@@ -1277,21 +1541,6 @@
         });
       }
 
-      const textInput = containerEl.querySelector('[data-winput="block-text"]');
-      if (textInput) {
-        textInput.addEventListener('change', function () {
-          const val = this.value;
-          applyBlockChange(function (b) { b.text = val; }, 'Alineatekst bijgewerkt.');
-        });
-        textInput.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Enter') {
-            ev.preventDefault();
-            const val = this.value;
-            applyBlockChange(function (b) { b.text = val; }, 'Alineatekst bijgewerkt.');
-          }
-        });
-      }
-
       const styleSel = containerEl.querySelector('[data-winput="styleset"]');
       if (styleSel) {
         styleSel.addEventListener('change', function () {
@@ -1306,20 +1555,6 @@
           const act = this.getAttribute('data-wact');
           const val = this.getAttribute('data-val');
           const prop = this.getAttribute('data-prop');
-          if (act === 'save-inline') {
-            ev.stopPropagation();
-            const inp = containerEl.querySelector('[data-winput="inline-block"]');
-            const txt = inp ? inp.value : '';
-            ui.inlineEditBlockId = null;
-            applyBlockChange(function (b) { b.text = txt; }, 'Alineatekst direct op de pagina bijgewerkt.');
-            return;
-          }
-          if (act === 'cancel-inline') {
-            ev.stopPropagation();
-            ui.inlineEditBlockId = null;
-            render();
-            return;
-          }
           ev.stopPropagation();
           ui.contextMenu = null;
           ui.openMenu = null;
@@ -1375,9 +1610,10 @@
             };
             sync(state.formatPainter ? 'Opmaak gekopieerd: klik nu op een doelalinea om toe te passen.' : 'Opmaak kopiëren geannuleerd.');
           } else if (act === 'add-block') {
-            const nextId = 'b' + (state.blocks.length + 1);
-            state.blocks.push({ id: nextId, text: 'Nieuwe alinea', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none' });
+            const nextId = 'b' + (state.blocks.length + 1) + '_' + Date.now().toString(36).slice(-3);
+            state.blocks.push({ id: nextId, text: '', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none' });
             state.selectedBlockId = nextId;
+            ui.focusCaret = { blockId: nextId, offset: 0 };
             sync('Nieuwe alinea toegevoegd.');
           } else if (act === 'find-replace') {
             const findEl = containerEl.querySelector('[data-winput="find"]');
@@ -1555,27 +1791,35 @@
         });
       }
 
-      // Table edits
+      // Table edits (live without re-rendering so Tab moves cleanly cell-to-cell)
       const headInputs = containerEl.querySelectorAll('[data-table-head]');
       for (let i = 0; i < headInputs.length; i += 1) {
-        headInputs[i].addEventListener('change', function () {
+        headInputs[i].addEventListener('input', function () {
           const parts = this.getAttribute('data-table-head').split(':');
           state.tables[Number(parts[0])].headers[Number(parts[1])] = this.value;
-          sync('Tabelkop bijgewerkt.');
+          evaluateLive();
         });
       }
       const cellInputs = containerEl.querySelectorAll('[data-table-cell]');
       for (let i = 0; i < cellInputs.length; i += 1) {
-        cellInputs[i].addEventListener('change', function () {
+        cellInputs[i].addEventListener('input', function () {
           const parts = this.getAttribute('data-table-cell').split(':');
           state.tables[Number(parts[0])].rows[Number(parts[1])][Number(parts[2])] = this.value;
-          sync('Tabelcel bijgewerkt.');
+          evaluateLive();
         });
       }
 
       // Image alt-text / caption / wrap edits
       const altInputs = containerEl.querySelectorAll('[data-img-alt]');
       for (let i = 0; i < altInputs.length; i += 1) {
+        altInputs[i].addEventListener('input', function () {
+          const idx = Number(this.getAttribute('data-img-alt'));
+          const val = this.value.trim();
+          if (val.length >= 6 || val.length === 0) {
+            state.images[idx].altText = val;
+            evaluateLive();
+          }
+        });
         altInputs[i].addEventListener('change', function () {
           const idx = Number(this.getAttribute('data-img-alt'));
           const val = this.value.trim();
@@ -1584,14 +1828,14 @@
             return;
           }
           state.images[idx].altText = val;
-          sync('Alt-tekst bijgewerkt.');
+          evaluateLive('Alt-tekst bijgewerkt.');
         });
       }
       const capInputs = containerEl.querySelectorAll('[data-img-cap]');
       for (let i = 0; i < capInputs.length; i += 1) {
-        capInputs[i].addEventListener('change', function () {
+        capInputs[i].addEventListener('input', function () {
           state.images[Number(this.getAttribute('data-img-cap'))].caption = this.value.trim();
-          sync('Figuurbijschrift bijgewerkt.');
+          evaluateLive();
         });
       }
       const wrapSelects = containerEl.querySelectorAll('[data-img-wrap]');
@@ -1647,7 +1891,7 @@
         completed = false;
         ui.contextMenu = null;
         ui.openMenu = null;
-        ui.inlineEditBlockId = null;
+        ui.focusCaret = null;
         ui.focusFind = false;
         ui.findBarOpen = hasFindRule;
         ui.showRuler = true;

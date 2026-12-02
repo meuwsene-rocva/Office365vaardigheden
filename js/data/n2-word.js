@@ -132,7 +132,7 @@
         "title": "Opdracht 2: Lopende tekst uitvullen en sluittekst corrigeren",
         "engine": "word",
         "briefing": "Vul alinea 2 netjes uit (\"Uitvullen\") en verbeter in alinea 3 de tekst zodat het woord \"Teamleider\" erin staat.",
-        "hint": "Selecteer alinea 2 en klik op \"Uitvullen\". Selecteer alinea 3, pas de tekst boven het blad aan en druk op Enter.",
+        "hint": "Klik in alinea 2 op het blad en kies \"Uitvullen\". Klik daarna direct in alinea 3 op het documentblad en typ het woord \"Teamleider\" erbij.",
         "checklist": [
           {
             "id": "c1",

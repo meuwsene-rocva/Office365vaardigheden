@@ -319,6 +319,7 @@
       contextMenu: null,
       openMenu: null,
       inlineEditCell: null,
+      inlineDraft: null,
       editingSheetTab: false,
       focusCellRef: null,
       focusFormula: false,
@@ -363,9 +364,10 @@
 
     function commitCellValue(ref, rawInput) {
       const key = String(ref || state.selectedCell).toUpperCase();
+      ui.formulaDraft = null;
       if (state.sheetProtected && state.cells[key] && state.cells[key].locked) {
         recordErr('Deze cel is beveiligd (werkbladbeveiliging actief). Hef eerst de beveiliging op of bewerk een ontgrendelde cel.');
-        return;
+        return false;
       }
       const trimmed = String(rawInput === null || rawInput === undefined ? '' : rawInput).trim();
       // Check data validation if active
@@ -375,7 +377,7 @@
           const num = Number(trimmed.replace(',', '.'));
           if (!Number.isFinite(num) || (dv.min !== undefined && num < dv.min) || (dv.max !== undefined && num > dv.max)) {
             recordErr('Gegevensvalidatie geweigerd: voer een geldig getal in tussen ' + dv.min + ' en ' + dv.max + '.');
-            return;
+            return false;
           }
         }
       }
@@ -392,7 +394,7 @@
           if (trimmed !== '' && !trimmed.startsWith('=')) {
             recordErr('Let op: typ geen los getal over, maar gebruik een echte Excel-formule die begint met "=" (bijvoorbeeld =SOM(...) of =ALS(...)).');
             render();
-            return;
+            return false;
           }
         }
       }
@@ -402,9 +404,10 @@
       if (cellRes && cellRes.error) {
         recordErr('Formulefout in ' + key + ': ' + cellRes.error + '. Controleer je functienaam, celverwijzingen en scheidingstekens (; of ,).');
         render();
-        return;
+        return false;
       }
       sync('Cel ' + key + ' bijgewerkt.');
+      return true;
     }
 
     function applyAutoFillDown() {
@@ -1137,10 +1140,35 @@
         });
       }
 
+      function flushPendingCellDraft() {
+        if (ui.inlineEditCell && ui.inlineDraft && ui.inlineDraft.ref === ui.inlineEditCell) {
+          const dRef = ui.inlineDraft.ref;
+          const dVal = ui.inlineDraft.value;
+          ui.inlineEditCell = null;
+          ui.inlineDraft = null;
+          const prevRaw = state.cells[dRef] ? String(state.cells[dRef].raw === undefined ? '' : state.cells[dRef].raw) : '';
+          if (String(dVal) !== prevRaw) {
+            commitCellValue(dRef, dVal);
+            return true;
+          }
+        } else if (ui.formulaDraft !== null) {
+          const dRef = state.selectedCell;
+          const dVal = ui.formulaDraft;
+          ui.formulaDraft = null;
+          const prevRaw = state.cells[dRef] ? String(state.cells[dRef].raw === undefined ? '' : state.cells[dRef].raw) : '';
+          if (String(dVal) !== prevRaw) {
+            commitCellValue(dRef, dVal);
+            return true;
+          }
+        }
+        return false;
+      }
+
       const cellBtns = containerEl.querySelectorAll('[data-cell-ref]');
       for (let i = 0; i < cellBtns.length; i += 1) {
         cellBtns[i].addEventListener('click', function () {
           const ref = this.getAttribute('data-cell-ref');
+          flushPendingCellDraft();
           const now = Date.now();
           const isQuickDbl = ui.lastClickCell === ref && (now - ui.lastClickAt) < 450;
           ui.lastClickCell = ref;
@@ -1151,9 +1179,11 @@
           if (isQuickDbl) {
             ui.inlineEditCell = ref;
             ui.inlineInitialText = null;
+            ui.inlineDraft = null;
             ui.lastClickCell = null;
           } else {
             ui.inlineEditCell = null;
+            ui.inlineDraft = null;
             ui.focusCellRef = ref;
           }
           render();
@@ -1161,18 +1191,22 @@
         cellBtns[i].addEventListener('dblclick', function (ev) {
           ev.preventDefault();
           const ref = this.getAttribute('data-cell-ref');
+          flushPendingCellDraft();
           state.selectedCell = ref;
           ui.contextMenu = null;
           ui.inlineEditCell = ref;
           ui.inlineInitialText = null;
+          ui.inlineDraft = null;
           render();
         });
         cellBtns[i].addEventListener('contextmenu', function (ev) {
           ev.preventDefault();
           ev.stopPropagation();
           const ref = this.getAttribute('data-cell-ref');
+          flushPendingCellDraft();
           state.selectedCell = ref;
           ui.inlineEditCell = null;
+          ui.inlineDraft = null;
           const rect = rootApp ? rootApp.getBoundingClientRect() : containerEl.getBoundingClientRect();
           const relX = Math.max(8, Math.min(ev.clientX - rect.left, Math.max(8, rect.width - 250)));
           const relY = Math.max(8, Math.min(ev.clientY - rect.top, Math.max(8, rect.height - 300)));
@@ -1200,6 +1234,7 @@
             ui.contextMenu = null;
             ui.inlineEditCell = this.getAttribute('data-cell-ref');
             ui.inlineInitialText = null;
+            ui.inlineDraft = null;
             render();
           } else if (ev.key === 'Delete' || ev.key === 'Backspace') {
             ev.preventDefault();
@@ -1211,6 +1246,7 @@
             ui.contextMenu = null;
             ui.inlineEditCell = ref;
             ui.inlineInitialText = ev.key;
+            ui.inlineDraft = { ref, value: ev.key };
             render();
           }
         });
@@ -1221,31 +1257,45 @@
       if (fillHandle) {
         fillHandle.addEventListener('click', function (ev) {
           ev.stopPropagation();
+          flushPendingCellDraft();
           ui.contextMenu = null;
           applyAutoFillDown();
         });
       }
 
-      // Inline cell editor input
+      // Inline cell editor input (live 2-way sync with formula bar + Excel Enter/Tab/Escape)
       const inlineCellInp = containerEl.querySelector('[data-xinput="inline-cell"]');
       if (inlineCellInp) {
+        inlineCellInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        inlineCellInp.addEventListener('input', function () {
+          const ref = this.getAttribute('data-inline-ref') || state.selectedCell;
+          ui.inlineDraft = { ref, value: this.value };
+          const barInp = containerEl.querySelector('[data-xinput="formula"]');
+          if (barInp) barInp.value = this.value;
+        });
         inlineCellInp.addEventListener('keydown', function (ev) {
           const ref = this.getAttribute('data-inline-ref') || state.selectedCell;
           if (ev.key === 'Enter') {
             ev.preventDefault();
             const val = this.value;
             ui.inlineEditCell = null;
+            ui.inlineDraft = null;
             ui.focusCellRef = ref;
-            commitCellValue(ref, val);
+            const ok = commitCellValue(ref, val);
+            if (ok) {
+              moveSelection(ev.shiftKey ? -1 : 1, 0);
+            }
           } else if (ev.key === 'Tab') {
             ev.preventDefault();
             const val = this.value;
             ui.inlineEditCell = null;
+            ui.inlineDraft = null;
             commitCellValue(ref, val);
             moveSelection(0, ev.shiftKey ? -1 : 1);
           } else if (ev.key === 'Escape') {
             ev.preventDefault();
             ui.inlineEditCell = null;
+            ui.inlineDraft = null;
             ui.focusCellRef = ref;
             render();
           }
@@ -1315,6 +1365,7 @@
           if (act === 'inline-edit') {
             ui.inlineEditCell = ref;
             ui.inlineInitialText = null;
+            ui.inlineDraft = null;
             render();
           } else if (act === 'autofill') {
             applyAutoFillDown();
@@ -1338,6 +1389,15 @@
 
       if (rootApp) {
         rootApp.addEventListener('click', function () {
+          if (ui.inlineEditCell) {
+            const flushed = flushPendingCellDraft();
+            if (!flushed) {
+              ui.inlineEditCell = null;
+              ui.inlineDraft = null;
+              render();
+            }
+            return;
+          }
           if (ui.contextMenu || ui.openMenu) {
             ui.contextMenu = null;
             ui.openMenu = null;
@@ -1350,6 +1410,8 @@
             ui.contextMenu = null;
             ui.openMenu = null;
             ui.inlineEditCell = null;
+            ui.inlineDraft = null;
+            ui.formulaDraft = null;
             ui.editingSheetTab = false;
             render();
           }
@@ -1358,10 +1420,63 @@
 
       const fInput = containerEl.querySelector('[data-xinput="formula"]');
       if (fInput) {
+        fInput.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        fInput.addEventListener('input', function () {
+          ui.formulaDraft = this.value;
+          const activeCellBtn = containerEl.querySelector('[data-cell-ref="' + state.selectedCell + '"]');
+          if (activeCellBtn) {
+            activeCellBtn.textContent = this.value;
+          }
+          const inlineInp = containerEl.querySelector('[data-xinput="inline-cell"]');
+          if (inlineInp) {
+            inlineInp.value = this.value;
+            ui.inlineDraft = { ref: state.selectedCell, value: this.value };
+          }
+        });
         fInput.addEventListener('keydown', function (ev) {
           if (ev.key === 'Enter') {
             ev.preventDefault();
+            ui.inlineEditCell = null;
+            ui.inlineDraft = null;
             commitCellValue(state.selectedCell, this.value);
+          } else if (ev.key === 'Escape') {
+            ev.preventDefault();
+            ui.formulaDraft = null;
+            ui.inlineEditCell = null;
+            ui.inlineDraft = null;
+            render();
+          }
+        });
+      }
+
+      const filterInp = containerEl.querySelector('[data-xinput="filter-val"]');
+      if (filterInp) {
+        filterInp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const fval = this.value.trim();
+            if (!fval) {
+              recordErr('Vul eerst een filterwaarde in voordat je het filter toepast.');
+              return;
+            }
+            state.filterState = { col: 'A', value: fval };
+            sync('Filter toegepast op "' + fval + '".');
+          }
+        });
+      }
+
+      const sheetNameInp = containerEl.querySelector('[data-xinput="sheet-name"]');
+      if (sheetNameInp) {
+        sheetNameInp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const nm = this.value.trim();
+            if (!nm) {
+              recordErr('Een werkbladnaam mag niet leeg zijn.');
+              return;
+            }
+            state.sheetName = nm;
+            sync('Werkblad hernoemd naar "' + nm + '".');
           }
         });
       }
@@ -1372,10 +1487,15 @@
           ev.stopPropagation();
           const act = this.getAttribute('data-xact');
           const val = this.getAttribute('data-val');
+          if (act !== 'commit-formula' && act !== 'cancel-sheet-tab') {
+            flushPendingCellDraft();
+          }
           ui.openMenu = null;
           ui.contextMenu = null;
           if (act === 'commit-formula') {
             const inp = containerEl.querySelector('[data-xinput="formula"]');
+            ui.inlineEditCell = null;
+            ui.inlineDraft = null;
             commitCellValue(state.selectedCell, inp ? inp.value : '');
           } else if (act === 'start-sheet-rename') {
             ui.editingSheetTab = true;
@@ -1506,19 +1626,33 @@
 
       const chartTitleEl = containerEl.querySelector('[data-xinput="chart-title"]');
       if (chartTitleEl) {
-        chartTitleEl.addEventListener('change', function () {
+        chartTitleEl.addEventListener('input', function () {
           if (state.chart) {
             state.chart.title = this.value.trim();
-            sync('Grafiektitel bijgewerkt.');
+            const res = evaluateMission(state, cfg);
+            if (api && typeof api.updateChecklist === 'function') api.updateChecklist(res.statusMap);
+            if (res.allPassed && !completed) {
+              completed = true;
+              if (api && typeof api.completeMission === 'function') {
+                api.completeMission({ summary: cfg.completionSummary || 'Top gedaan in Microsoft Excel! Alle formules en analyses kloppen.' });
+              }
+            }
           }
         });
       }
       const chartAltEl = containerEl.querySelector('[data-xinput="chart-alt"]');
       if (chartAltEl) {
-        chartAltEl.addEventListener('change', function () {
+        chartAltEl.addEventListener('input', function () {
           if (state.chart) {
             state.chart.altText = this.value.trim();
-            sync('Alt-tekst van de grafiek bijgewerkt.');
+            const res = evaluateMission(state, cfg);
+            if (api && typeof api.updateChecklist === 'function') api.updateChecklist(res.statusMap);
+            if (res.allPassed && !completed) {
+              completed = true;
+              if (api && typeof api.completeMission === 'function') {
+                api.completeMission({ summary: cfg.completionSummary || 'Top gedaan in Microsoft Excel! Alle formules en analyses kloppen.' });
+              }
+            }
           }
         });
       }
@@ -1533,6 +1667,7 @@
         ui.contextMenu = null;
         ui.openMenu = null;
         ui.inlineEditCell = null;
+        ui.inlineDraft = null;
         ui.editingSheetTab = false;
         ui.focusCellRef = null;
         ui.focusFormula = false;

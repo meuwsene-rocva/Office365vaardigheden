@@ -229,19 +229,43 @@
       );
     }
 
+    function buildCopilotPromptPreview() {
+      const c = state.copilot;
+      const parts = [
+        c.goal ? 'Doel: ' + c.goal : '',
+        c.context ? 'Context: ' + c.context : '',
+        c.source ? 'Bron: ' + c.source : '',
+        c.expectation ? 'Verwachting: ' + c.expectation : '',
+      ].filter(Boolean);
+      const combined = parts.join(' | ');
+      const hasRisk = /\bbsn\b|\b\d{9}\b|@prive|wachtwoord/i.test(combined);
+      return {
+        text: combined || 'Vul hierboven Doel, Context, Bron en Verwachting in om je Microsoft 365 Copilot-prompt live op te bouwen…',
+        hasRisk,
+      };
+    }
+
     function renderMfa() {
-      const score = scorePassphrase(state.mfa.passphrase);
+      const pw = state.mfa.passphrase;
+      const score = scorePassphrase(pw);
+      const barColor = score >= 80 ? '#16a34a' : score >= 50 ? '#d97706' : '#dc2626';
       return (
         '<div class="collab-body">' +
           '<div class="collab-card">' +
             '<strong>1. Sterke wachtwoordzin &amp; 2FA (Authenticator)</strong>' +
             '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-              '<input type="text" class="collab-input" style="flex:1 1 240px;" data-sinput="passphrase" value="' + escapeHtml(state.mfa.passphrase) + '" placeholder="Bijv. Fiets-Westpoort-2026! (≥12 tekens, hoofdletter, cijfer, teken)" aria-label="Nieuwe wachtwoordzin">' +
+              '<input type="text" class="collab-input" style="flex:1 1 240px;" data-sinput="passphrase" value="' + escapeHtml(pw) + '" placeholder="Bijv. Fiets-Westpoort-2026! (≥12 tekens, hoofdletter, cijfer, teken)" aria-label="Nieuwe wachtwoordzin">' +
               '<button type="button" class="collab-btn collab-btn--primary" data-sact="check-pw">Wachtwoord opslaan</button>' +
               '<button type="button" class="collab-btn" data-sact="toggle-mfa" aria-pressed="' + state.mfa.authenticatorEnabled + '">' + (state.mfa.authenticatorEnabled ? '2FA Authenticator ACTIEF' : '2FA Authenticator inschakelen') + '</button>' +
             '</div>' +
-            '<div class="sec-meter" aria-label="Wachtwoordsterkte ' + score + '%"><div class="sec-meter__fill" style="width:' + score + '%;"></div></div>' +
-            '<span style="font-size:12px;color:var(--roc-slate);">Sterkte: ' + score + '/100 (streef naar ≥80: minimaal 12 tekens, hoofdletter, kleine letter, cijfer en symbool).</span>' +
+            '<div class="pw-meter-track" aria-label="Wachtwoordsterkte ' + score + '%"><div class="pw-meter-fill" data-pw-fill="true" style="width:' + score + '%;background:' + barColor + ';"></div></div>' +
+            '<div class="pw-req-row" data-pw-reqs="true">' +
+              '<span class="collab-badge ' + (pw.length >= 12 ? 'collab-badge--ok' : '') + '">' + (pw.length >= 12 ? '✓ ' : '○ ') + '≥12 tekens</span>' +
+              '<span class="collab-badge ' + (/[A-Z]/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/[A-Z]/.test(pw) ? '✓ ' : '○ ') + 'Hoofdletter</span>' +
+              '<span class="collab-badge ' + (/\d/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/\d/.test(pw) ? '✓ ' : '○ ') + 'Cijfer</span>' +
+              '<span class="collab-badge ' + (/[^A-Za-z0-9]/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/[^A-Za-z0-9]/.test(pw) ? '✓ ' : '○ ') + 'Symbool</span>' +
+            '</div>' +
+            '<span data-pw-label="true" style="font-size:12px;color:var(--roc-slate);">Sterkte: ' + score + '/100 (streef naar ≥80: minimaal 12 tekens, hoofdletter, kleine letter, cijfer en symbool).</span>' +
           '</div>' +
           (state.mfa.pushPromptVisible
             ? '<div class="sec-phone-card">' +
@@ -313,6 +337,7 @@
 
     function renderCopilot() {
       const c = state.copilot;
+      const preview = buildCopilotPromptPreview();
       const outHtml = c.aiOutputs.map(function (o) {
         return (
           '<button type="button" class="sec-span-btn' + (o.flagged ? ' is-flagged' : '') + '" style="text-align:left;" data-sact="toggle-hall" data-aoid="' + escapeHtml(o.id) + '" aria-pressed="' + o.flagged + '">' +
@@ -330,6 +355,9 @@
               '<input type="text" class="collab-input" data-sinput="cp-context" value="' + escapeHtml(c.context) + '" placeholder="Context (bijv. Voor nieuwe MBO-stagiairs)" aria-label="Prompt Context">' +
               '<input type="text" class="collab-input" data-sinput="cp-source" value="' + escapeHtml(c.source) + '" placeholder="Bron (bijv. Handboek Westpoort.docx)" aria-label="Prompt Bron">' +
               '<input type="text" class="collab-input" data-sinput="cp-expect" value="' + escapeHtml(c.expectation) + '" placeholder="Verwachting (bijv. 5 korte bullets op B1-niveau)" aria-label="Prompt Verwachting">' +
+            '</div>' +
+            '<div class="copilot-prompt-preview' + (preview.hasRisk ? ' copilot-prompt-preview--warn' : '') + '" data-cp-preview="true">' +
+              '<strong>Live Copilot-prompt:</strong> ' + escapeHtml(preview.text) +
             '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
               '<button type="button" class="collab-btn" data-sact="cp-scrub" aria-pressed="' + c.piiScrubbed + '">AVG-check: geen persoonsgegevens in prompt</button>' +
@@ -459,7 +487,33 @@
       const pwInp = containerEl.querySelector('[data-sinput="passphrase"]');
       if (pwInp) {
         pwInp.addEventListener('input', function () {
-          state.mfa.passphrase = this.value;
+          const pw = this.value;
+          state.mfa.passphrase = pw;
+          const sc = scorePassphrase(pw);
+          const fill = containerEl.querySelector('[data-pw-fill="true"]');
+          if (fill) {
+            fill.style.width = sc + '%';
+            fill.style.background = sc >= 80 ? '#16a34a' : sc >= 50 ? '#d97706' : '#dc2626';
+          }
+          const lbl = containerEl.querySelector('[data-pw-label="true"]');
+          if (lbl) {
+            lbl.textContent = 'Sterkte: ' + sc + '/100 (streef naar ≥80: minimaal 12 tekens, hoofdletter, kleine letter, cijfer en symbool).';
+          }
+          const reqs = containerEl.querySelector('[data-pw-reqs="true"]');
+          if (reqs) {
+            reqs.innerHTML =
+              '<span class="collab-badge ' + (pw.length >= 12 ? 'collab-badge--ok' : '') + '">' + (pw.length >= 12 ? '✓ ' : '○ ') + '≥12 tekens</span>' +
+              '<span class="collab-badge ' + (/[A-Z]/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/[A-Z]/.test(pw) ? '✓ ' : '○ ') + 'Hoofdletter</span>' +
+              '<span class="collab-badge ' + (/\d/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/\d/.test(pw) ? '✓ ' : '○ ') + 'Cijfer</span>' +
+              '<span class="collab-badge ' + (/[^A-Za-z0-9]/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/[^A-Za-z0-9]/.test(pw) ? '✓ ' : '○ ') + 'Symbool</span>';
+          }
+        });
+        pwInp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const btn = containerEl.querySelector('[data-sact="check-pw"]');
+            if (btn) btn.click();
+          }
         });
       }
 
@@ -469,6 +523,19 @@
           el.addEventListener('input', function () {
             const targetKey = k === 'expect' ? 'expectation' : k;
             state.copilot[targetKey] = this.value;
+            const prevEl = containerEl.querySelector('[data-cp-preview="true"]');
+            if (prevEl) {
+              const p = buildCopilotPromptPreview();
+              prevEl.classList.toggle('copilot-prompt-preview--warn', p.hasRisk);
+              prevEl.innerHTML = '<strong>' + (p.hasRisk ? '⚠ AVG-let op in prompt:' : 'Live Copilot-prompt:') + '</strong> ' + escapeHtml(p.text);
+            }
+          });
+          el.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              const btn = containerEl.querySelector('[data-sact="cp-run"]');
+              if (btn) btn.click();
+            }
           });
         }
       });

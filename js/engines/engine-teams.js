@@ -160,6 +160,8 @@
       openMenu: null,
       presence: 'available', // 'available' | 'busy' | 'dnd'
       showChannels: true,
+      coauthorFileId: null,
+      coauthorDrafts: {},
     };
 
     function sync(msg, type) {
@@ -298,6 +300,7 @@
             '</div>' +
           '</div>';
       } else if (state.activeSection === 'files') {
+        const coFile = ui.coauthorFileId ? state.files.find(function (x) { return x.id === ui.coauthorFileId; }) : null;
         mainHtml =
           '<div class="collab-card">' +
             '<strong>Actieve tabbladen in #' + escapeHtml(ch.name) + ':</strong> ' +
@@ -311,13 +314,22 @@
                       (f.pinnedAsTab ? '<span class="collab-badge collab-badge--ok">Vastgepind als tabblad</span>' : '') +
                     '</span>' +
                     '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-                      '<button type="button" class="collab-btn" data-tmact="edit-file" data-fid="' + escapeHtml(f.id) + '">Samen bewerken</button>' +
+                      '<button type="button" class="collab-btn" data-tmact="edit-file" data-fid="' + escapeHtml(f.id) + '">' + (coFile && coFile.id === f.id ? 'Bewerken actief' : 'Samen bewerken') + '</button>' +
                       '<button type="button" class="collab-btn collab-btn--primary" data-tmact="pin-file" data-fid="' + escapeHtml(f.id) + '">Vastpinnen als tabblad</button>' +
                     '</div>' +
                   '</div>'
                 );
               }).join('') +
             '</div>' +
+            (coFile
+              ? '<div class="teams-coauthor-box">' +
+                  '<div class="teams-coauthor-head">' +
+                    '<strong>📄 Live samenwerken in Teams — ' + escapeHtml(coFile.name) + '</strong>' +
+                    '<span class="collab-badge collab-badge--ok">● Sanne (collega) bewerkt mee · Automatisch opgeslagen</span>' +
+                  '</div>' +
+                  '<textarea class="teams-coauthor-textarea" data-tminput="coauthor-body" aria-label="Samen bewerken in ' + escapeHtml(coFile.name) + '" placeholder="Typ hier direct samen met je team in het bestand...">' + escapeHtml(ui.coauthorDrafts[coFile.id] || 'Projectplanning Week 1 — Gedeelde afspraken:\n• Taakverdeling goedgekeurd door het team.\n• Deadline inleveren: vrijdag 15:00 uur.') + '</textarea>' +
+                '</div>'
+              : '') +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
               '<input type="text" class="collab-input" data-tminput="new-tab" placeholder="App-tab toevoegen (bijv. Planner of OneNote)" aria-label="Nieuw tabblad">' +
               '<button type="button" class="collab-btn" data-tmact="add-tab">+ Tabblad koppelen</button>' +
@@ -404,7 +416,7 @@
           '</div>' +
           '<div class="collab-status">' +
             '<span>Status vergadering: ' + (state.meeting.joined ? 'Actief' : 'Niet gestart') + (state.meeting.micMuted ? ' · Gedempt' : '') + '</span>' +
-            '<span>Tip: gebruik Status ▾, Beeld &amp; Indeling ▾ of Vergadering ▾ in de bovenbalk.</span>' +
+            '<span>Tip: druk op Enter om direct te antwoorden · Gebruik Status ▾ of Beeld &amp; Indeling ▾ in de bovenbalk.</span>' +
           '</div>' +
         '</div>';
 
@@ -470,6 +482,46 @@
         });
       }
 
+      // Live co-authoring document input inside Teams
+      const coArea = containerEl.querySelector('[data-tminput="coauthor-body"]');
+      if (coArea && ui.coauthorFileId) {
+        coArea.addEventListener('input', function () {
+          ui.coauthorDrafts[ui.coauthorFileId] = this.value;
+        });
+      }
+
+      // Enter-to-send for thread replies, new posts, channels, tabs, and scheduled meetings
+      const replyInputs = containerEl.querySelectorAll('[data-tminput^="reply-"]');
+      for (let r = 0; r < replyInputs.length; r += 1) {
+        replyInputs[r].addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const tid = this.getAttribute('data-tminput').slice(6);
+            const btn = containerEl.querySelector('[data-tmact="reply"][data-tid="' + tid + '"]');
+            if (btn) btn.click();
+          }
+        });
+      }
+      const tmEnterPairs = [
+        { inp: 'post-text', act: 'new-post' },
+        { inp: 'new-chan', act: 'add-chan' },
+        { inp: 'new-tab', act: 'add-tab' },
+        { inp: 'sched-title', act: 'schedule-meeting' },
+      ];
+      for (let ep = 0; ep < tmEnterPairs.length; ep += 1) {
+        const pair = tmEnterPairs[ep];
+        const inpEl = containerEl.querySelector('[data-tminput="' + pair.inp + '"]');
+        if (inpEl) {
+          inpEl.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              const btn = containerEl.querySelector('[data-tmact="' + pair.act + '"]');
+              if (btn) btn.click();
+            }
+          });
+        }
+      }
+
       const actBtns = containerEl.querySelectorAll('[data-tmact]');
       for (let i = 0; i < actBtns.length; i += 1) {
         actBtns[i].addEventListener('click', function (ev) {
@@ -531,7 +583,8 @@
             const f = state.files.find(function (x) { return x.id === fid; });
             if (f) {
               f.edited = true;
-              sync('Bestand "' + f.name + '" direct in Teams samen bewerkt.');
+              ui.coauthorFileId = f.id;
+              sync('Bestand "' + f.name + '" geopend om direct in Teams samen te bewerken.');
             }
           } else if (act === 'pin-file') {
             const fid = this.getAttribute('data-fid');
@@ -609,6 +662,8 @@
         ui.openMenu = null;
         ui.presence = 'available';
         ui.showChannels = true;
+        ui.coauthorFileId = null;
+        ui.coauthorDrafts = {};
         render();
       },
       destroy: function () {
