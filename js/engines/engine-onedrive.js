@@ -260,7 +260,7 @@
 
     // Transient Windows 11 Explorer UI states
     let ui = {
-      newMenuOpen: false,
+      openMenu: null, // 'new' | 'sort' | 'view' | 'more' | null
       creatingFolder: false,
       draftFolderName: 'Nieuwe map',
       renamingType: null, // 'file' | 'folder' | null
@@ -268,11 +268,17 @@
       activeDialog: null, // 'share' | 'versions' | 'move' | 'meta' | null
       contextMenu: null, // { x, y, targetType: 'canvas' | 'file' | 'folder', targetId }
       history: [state.currentFolderId],
+      sortBy: 'name', // 'name' | 'type'
+      sortDir: 'asc', // 'asc' | 'desc'
+      iconSize: 'medium', // 'large' | 'medium'
+      compactView: false,
+      showExtensions: true,
+      showNavPane: true,
     };
 
     function resetUi() {
       ui = {
-        newMenuOpen: false,
+        openMenu: null,
         creatingFolder: false,
         draftFolderName: 'Nieuwe map',
         renamingType: null,
@@ -280,6 +286,12 @@
         activeDialog: null,
         contextMenu: null,
         history: [state.currentFolderId],
+        sortBy: 'name',
+        sortDir: 'asc',
+        iconSize: 'medium',
+        compactView: false,
+        showExtensions: true,
+        showNavPane: true,
       };
     }
 
@@ -334,7 +346,7 @@
       const inNewFolder = state.files.find(function (f) { return !f.deleted && f.folderId === fl.id; });
       state.selectedFileId = inNewFolder ? inNewFolder.id : null;
       ui.contextMenu = null;
-      ui.newMenuOpen = false;
+      ui.openMenu = null;
       ui.activeDialog = null;
       ui.renamingType = null;
       ui.renamingId = null;
@@ -350,7 +362,7 @@
         const rootFl = getFolderById('root') || state.folders[0];
         if (rootFl) state.currentFolderId = rootFl.id;
       }
-      ui.newMenuOpen = false;
+      ui.openMenu = null;
       ui.contextMenu = null;
       ui.activeDialog = null;
       ui.renamingType = null;
@@ -359,6 +371,34 @@
       ui.draftFolderName = 'Nieuwe map';
       render();
       focusInlineInput('[data-odinput="inline-new-folder"]');
+    }
+
+    function createQuickFile(ext) {
+      if (state.activeArea !== 'onedrive' && state.activeArea !== 'sharepoint') {
+        state.activeArea = 'onedrive';
+        const rootFl = getFolderById('root') || state.folders[0];
+        if (rootFl) state.currentFolderId = rootFl.id;
+      }
+      const nextNum = state.files.length + 1;
+      const base = ext === 'xlsx' ? 'Nieuwe_Werkmap_' : 'Nieuw_Document_';
+      const newId = 'f_new_' + nextNum + '_' + Date.now().toString(36).slice(-3);
+      const fileName = base + nextNum + '.' + ext;
+      state.files.push({
+        id: newId,
+        name: fileName,
+        folderId: state.currentFolderId,
+        deleted: false,
+        containsPii: false,
+        share: { scope: 'private', role: 'view', expiry: '' },
+        version: '1.0',
+        versions: ['1.0 (Initieel)'],
+        metadata: { afdeling: 'Algemeen', status: 'Concept' },
+      });
+      state.selectedFileId = newId;
+      state.selectedFolderId = null;
+      ui.openMenu = null;
+      ui.contextMenu = null;
+      sync('Nieuw bestand "' + fileName + '" aangemaakt in huidige map.', 'success');
     }
 
     function commitNewFolder(rawName) {
@@ -384,7 +424,7 @@
 
     function startInlineRename(targetType, targetId) {
       ui.contextMenu = null;
-      ui.newMenuOpen = false;
+      ui.openMenu = null;
       ui.creatingFolder = false;
       ui.activeDialog = null;
       ui.renamingType = targetType;
@@ -729,6 +769,9 @@
           if (fl.parentId !== state.currentFolderId) return false;
           if (queryNeedle && fl.name.toLowerCase().indexOf(queryNeedle) === -1) return false;
           return true;
+        }).sort(function (a, b) {
+          const cmp = a.name.localeCompare(b.name, 'nl');
+          return ui.sortDir === 'desc' ? -cmp : cmp;
         });
 
         const visibleFiles = state.files.filter(function (f) {
@@ -741,6 +784,16 @@
             if (metaText.indexOf(needle) === -1) return false;
           }
           return true;
+        }).sort(function (a, b) {
+          let cmp = 0;
+          if (ui.sortBy === 'type') {
+            const ea = (a.name.split('.').pop() || '').toLowerCase();
+            const eb = (b.name.split('.').pop() || '').toLowerCase();
+            cmp = ea.localeCompare(eb, 'nl') || a.name.localeCompare(b.name, 'nl');
+          } else {
+            cmp = a.name.localeCompare(b.name, 'nl');
+          }
+          return ui.sortDir === 'desc' ? -cmp : cmp;
         });
 
         itemCount = childFolders.length + visibleFiles.length;
@@ -764,10 +817,12 @@
             '</div>'
           : '';
 
+        const tileSvgSize = ui.iconSize === 'large' ? 54 : 42;
+
         // Inline New Folder Tile (just like Windows 11 Verkenner!)
         const inlineNewFolderHtml = ui.creatingFolder
           ? '<div class="wex-tile is-selected">' +
-              folderSvg(42, state.activeArea === 'sharepoint') +
+              folderSvg(tileSvgSize, state.activeArea === 'sharepoint') +
               '<div class="wex-inline-edit">' +
                 '<input type="text" class="wex-inline-edit__input" data-odinput="inline-new-folder" value="' + escapeHtml(ui.draftFolderName) + '" aria-label="Naam van nieuwe map">' +
                 '<div class="wex-inline-edit__actions">' +
@@ -798,7 +853,7 @@
           return (
             '<div class="wex-tile' + (isSel ? ' is-selected' : '') + '" data-ctx-type="folder" data-ctx-id="' + escapeHtml(fl.id) + '" data-drop-folder="' + escapeHtml(fl.id) + '">' +
               (isRenaming
-                ? folderSvg(42, fl.area === 'sharepoint') +
+                ? folderSvg(tileSvgSize, fl.area === 'sharepoint') +
                   '<div class="wex-inline-edit">' +
                     '<input type="text" class="wex-inline-edit__input" data-odinput="inline-rename" value="' + escapeHtml(fl.name) + '" aria-label="Mapnaam wijzigen">' +
                     '<div class="wex-inline-edit__actions">' +
@@ -807,7 +862,7 @@
                     '</div>' +
                   '</div>'
                 : '<button type="button" class="wex-tile__btn" data-odselect-folder="' + escapeHtml(fl.id) + '" data-odopen-dbl="' + escapeHtml(fl.id) + '" title="Dubbelklik om map te openen, of sleep een bestand hierop">' +
-                    folderSvg(42, fl.area === 'sharepoint') +
+                    folderSvg(tileSvgSize, fl.area === 'sharepoint') +
                     '<span class="wex-tile__name">' + escapeHtml(fl.name) + '</span>' +
                     '<span class="wex-tile__meta"><span class="collab-badge">' + flCount + ' item(s)</span></span>' +
                   '</button>') +
@@ -820,13 +875,14 @@
           const isSel = state.selectedFileId === f.id;
           const isCut = state.clipboardFileId === f.id;
           const isRenaming = ui.renamingType === 'file' && ui.renamingId === f.id;
+          const dispName = ui.showExtensions ? f.name : f.name.replace(/\.[^.]+$/, '');
 
           if (state.viewMode === 'details') {
             return (
               '<div class="wex-details-row' + (isSel ? ' is-selected' : '') + (isCut ? ' is-cut' : '') + '" draggable="' + (!isRenaming) + '" data-drag-file="' + escapeHtml(f.id) + '" data-ctx-type="file" data-ctx-id="' + escapeHtml(f.id) + '">' +
                 (isRenaming
                   ? '<div class="wex-dialog__row"><input type="text" class="wex-inline-edit__input" data-odinput="inline-rename" value="' + escapeHtml(f.name) + '" aria-label="Bestandsnaam wijzigen"><button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="commit-rename">✓ Opslaan</button><button type="button" class="wex-icon-btn" data-odact="cancel-inline">✕</button></div>'
-                  : '<button type="button" class="wex-icon-btn" data-odselect="' + escapeHtml(f.id) + '">' + fileSvg(f.name, 22) + '<strong>' + escapeHtml(f.name) + '</strong></button>') +
+                  : '<button type="button" class="wex-icon-btn" data-odselect="' + escapeHtml(f.id) + '">' + fileSvg(f.name, 22) + '<strong>' + escapeHtml(dispName) + '</strong></button>') +
                 '<div class="wex-dialog__row">' +
                   '<span class="collab-badge">v' + escapeHtml(f.version) + '</span>' +
                   '<span class="collab-badge">' + escapeHtml((f.metadata && f.metadata.status) || 'Concept') + '</span>' +
@@ -839,7 +895,7 @@
           return (
             '<div class="wex-tile' + (isSel ? ' is-selected' : '') + (isCut ? ' is-cut' : '') + '" draggable="' + (!isRenaming) + '" data-drag-file="' + escapeHtml(f.id) + '" data-ctx-type="file" data-ctx-id="' + escapeHtml(f.id) + '">' +
               (isRenaming
-                ? fileSvg(f.name, 40) +
+                ? fileSvg(f.name, tileSvgSize) +
                   '<div class="wex-inline-edit">' +
                     '<input type="text" class="wex-inline-edit__input" data-odinput="inline-rename" value="' + escapeHtml(f.name) + '" aria-label="Bestandsnaam wijzigen">' +
                     '<div class="wex-inline-edit__actions">' +
@@ -848,8 +904,8 @@
                     '</div>' +
                   '</div>'
                 : '<button type="button" class="wex-tile__btn" data-odselect="' + escapeHtml(f.id) + '" title="Sleep naar een map of klik met rechtermuisknop voor opties">' +
-                    fileSvg(f.name, 40) +
-                    '<span class="wex-tile__name">' + escapeHtml(f.name) + '</span>' +
+                    fileSvg(f.name, tileSvgSize) +
+                    '<span class="wex-tile__name">' + escapeHtml(dispName) + '</span>' +
                     '<span class="wex-tile__meta">' +
                       '<span class="collab-badge">v' + escapeHtml(f.version) + '</span>' +
                       renderScopeBadge(f.share) +
@@ -867,14 +923,14 @@
           : '';
 
         const itemsContainerHtml = state.viewMode === 'details'
-          ? '<div class="wex-details-list" data-ctx-type="canvas">' +
+          ? '<div class="wex-details-list' + (ui.compactView ? ' wex-details-list--compact' : '') + '" data-ctx-type="canvas">' +
               '<div class="wex-details-head"><span>Naam</span><span>Status / Versie</span><span>Delen</span></div>' +
               inlineNewFolderHtml +
               foldersItemsHtml +
               filesItemsHtml +
               emptyHtml +
             '</div>'
-          : '<div class="wex-grid" data-ctx-type="canvas">' +
+          : '<div class="wex-grid' + (ui.iconSize === 'large' ? ' wex-grid--large' : '') + '" data-ctx-type="canvas">' +
               inlineNewFolderHtml +
               foldersItemsHtml +
               filesItemsHtml +
@@ -885,11 +941,48 @@
           syncBanner +
           spMetaBar +
           '<div class="wex-canvas-hint">' +
-            '<span>Werkwijze Windows 11: <strong>Rechtermuisknop</strong> op het lege vlak voor <em>Nieuw ▸ Map</em>, <strong>sleep</strong> bestanden op gele mappen, of gebruik <strong>F2 / Ctrl+X / Ctrl+V</strong>.</span>' +
+            '<span>Windows 11 Verkenner: gebruik <strong>+ Nieuw ▾</strong>, <strong>Sorteren ▾</strong>, <strong>Weergeven ▾</strong> of <strong>••• Meer ▾</strong> (Verplaatsen/Versies/Metadata), <strong>sleep</strong> bestanden op gele mappen of gebruik je <strong>rechtermuisknop</strong>.</span>' +
           '</div>' +
           renderActiveDialog(selFile) +
           itemsContainerHtml;
       }
+
+      const newMenuHtml =
+        '<div class="wex-menu__section">Nieuw item maken</div>' +
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odact="start-new-folder"><span style="display:inline-flex;align-items:center;gap:6px;">' + folderSvg(18, false) + ' Map</span><span class="wex-menu-kbd">Ctrl+Shift+N</span></button>' +
+        '<div class="wex-menu-divider"></div>' +
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odact="create-file" data-ext="docx"><span style="display:inline-flex;align-items:center;gap:6px;">' + fileSvg('Nieuw.docx', 18) + ' Word-document (.docx)</span></button>' +
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odact="create-file" data-ext="xlsx"><span style="display:inline-flex;align-items:center;gap:6px;">' + fileSvg('Nieuw.xlsx', 18) + ' Excel-werkmap (.xlsx)</span></button>';
+
+      const sortMenuHtml =
+        '<div class="wex-menu__section">Sorteren op</div>' +
+        '<button type="button" class="wex-menu-item' + (ui.sortBy === 'name' ? ' is-selected' : '') + '" role="menuitem" data-odact="sort-by" data-val="name"><span>Naam</span>' + (ui.sortBy === 'name' ? '<span class="wex-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="wex-menu-item' + (ui.sortBy === 'type' ? ' is-selected' : '') + '" role="menuitem" data-odact="sort-by" data-val="type"><span>Bestandstype (.docx / .xlsx)</span>' + (ui.sortBy === 'type' ? '<span class="wex-menu__check">✓</span>' : '') + '</button>' +
+        '<div class="wex-menu-divider"></div>' +
+        '<div class="wex-menu__section">Volgorde</div>' +
+        '<button type="button" class="wex-menu-item' + (ui.sortDir === 'asc' ? ' is-selected' : '') + '" role="menuitem" data-odact="sort-dir" data-val="asc"><span>Oplopend (A → Z)</span>' + (ui.sortDir === 'asc' ? '<span class="wex-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="wex-menu-item' + (ui.sortDir === 'desc' ? ' is-selected' : '') + '" role="menuitem" data-odact="sort-dir" data-val="desc"><span>Aflopend (Z → A)</span>' + (ui.sortDir === 'desc' ? '<span class="wex-menu__check">✓</span>' : '') + '</button>';
+
+      const viewMenuHtml =
+        '<div class="wex-menu__section">Indeling</div>' +
+        '<button type="button" class="wex-menu-item' + (state.viewMode === 'tiles' && ui.iconSize === 'large' ? ' is-selected' : '') + '" role="menuitem" data-odact="set-view" data-val="large"><span>Grote pictogrammen</span>' + (state.viewMode === 'tiles' && ui.iconSize === 'large' ? '<span class="wex-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="wex-menu-item' + (state.viewMode === 'tiles' && ui.iconSize === 'medium' ? ' is-selected' : '') + '" role="menuitem" data-odact="set-view" data-val="tiles"><span>Middelgrote tegels</span>' + (state.viewMode === 'tiles' && ui.iconSize === 'medium' ? '<span class="wex-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="wex-menu-item' + (state.viewMode === 'details' && !ui.compactView ? ' is-selected' : '') + '" role="menuitem" data-odact="set-view" data-val="details"><span>Details (Lijstweergave)</span>' + (state.viewMode === 'details' && !ui.compactView ? '<span class="wex-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="wex-menu-item' + (state.viewMode === 'details' && ui.compactView ? ' is-selected' : '') + '" role="menuitem" data-odact="set-view" data-val="compact"><span>Compacte weergave</span>' + (state.viewMode === 'details' && ui.compactView ? '<span class="wex-menu__check">✓</span>' : '') + '</button>' +
+        '<div class="wex-menu-divider"></div>' +
+        '<div class="wex-menu__section">Weergeven</div>' +
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odact="toggle-extensions"><span>Bestandsextensies (.docx/.xlsx)</span>' + (ui.showExtensions ? '<span class="wex-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odact="toggle-navpane"><span>Navigatiedeelvenster links</span>' + (ui.showNavPane ? '<span class="wex-menu__check">✓</span>' : '') + '</button>';
+
+      const moreMenuHtml =
+        '<div class="wex-menu__section">Bestandsopties' + (selFile ? ' (' + escapeHtml(selFile.name) + ')' : '') + '</div>' +
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odact="open-dialog-move"' + (selFile ? '' : ' disabled') + '><span>📁 Verplaatsen naar map…</span></button>' +
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odact="open-dialog-versions"' + (selFile ? '' : ' disabled') + '><span>🕒 Versiegeschiedenis…</span></button>' +
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odact="open-dialog-meta"' + (selFile ? '' : ' disabled') + '><span>🏷 Eigenschappen &amp; Metadata…</span></button>' +
+        '<div class="wex-menu-divider"></div>' +
+        '<div class="wex-menu__section">Locaties</div>' +
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odtab="sharepoint"><span>SharePoint-bibliotheek openen</span></button>' +
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odtab="recycle"><span>Prullenbak openen (' + deletedFiles.length + ')</span></button>';
 
       containerEl.innerHTML =
         '<div class="wex-app" tabindex="-1">' +
@@ -904,27 +997,31 @@
           '</div>' +
           '<div class="wex-commandbar" role="toolbar" aria-label="Bestandsverkenner opdrachtbalk">' +
             '<div class="wex-dropdown-wrap">' +
-              '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="toggle-new-menu" aria-expanded="' + ui.newMenuOpen + '">+ Nieuw ▾</button>' +
-              (ui.newMenuOpen
-                ? '<div class="wex-menu" role="menu">' +
-                    '<button type="button" class="wex-menu-item" data-odact="start-new-folder"><span>' + folderSvg(18, false) + ' Map</span><span class="wex-menu-kbd">Ctrl+Shift+N</span></button>' +
-                  '</div>'
-                : '') +
+              '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-oddrop="new" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'new') + '">+ Nieuw ▾</button>' +
+              (ui.openMenu === 'new' ? '<div class="wex-menu" role="menu" aria-label="Nieuw menu">' + newMenuHtml + '</div>' : '') +
             '</div>' +
             '<span class="wex-cmd-sep" aria-hidden="true"></span>' +
             '<button type="button" class="wex-icon-btn" data-odact="cut-file" title="Knippen (Ctrl+X)"' + (selFile ? '' : ' disabled') + '>✂ Knippen</button>' +
             '<button type="button" class="wex-icon-btn" data-odact="paste-file" title="Plakken in huidige map (Ctrl+V)"' + (state.clipboardFileId ? '' : ' disabled') + '>📋 Plakken</button>' +
             '<button type="button" class="wex-icon-btn" data-odact="start-rename" title="Naam wijzigen (F2)"' + (canRename ? '' : ' disabled') + '>✏ Hernoemen</button>' +
-            '<button type="button" class="wex-icon-btn" data-odact="open-dialog-move" title="Verplaatsen naar map (2-tap)"' + (selFile ? '' : ' disabled') + '>📁 Verplaatsen</button>' +
             '<button type="button" class="wex-icon-btn" data-odact="open-dialog-share" title="OneDrive deelrechten instellen"' + (selFile ? '' : ' disabled') + '>🔗 Delen</button>' +
-            '<button type="button" class="wex-icon-btn" data-odact="open-dialog-versions" title="Versiegeschiedenis"' + (selFile ? '' : ' disabled') + '>🕒 Versies</button>' +
-            '<button type="button" class="wex-icon-btn" data-odact="open-dialog-meta" title="Eigenschappen & Metadata"' + (selFile ? '' : ' disabled') + '>🏷 Metadata</button>' +
             '<button type="button" class="wex-icon-btn wex-icon-btn--danger" data-odact="delete-file" title="Naar Prullenbak (Del)"' + (selFile ? '' : ' disabled') + '>🗑 Verwijderen</button>' +
             '<span class="wex-cmd-sep" aria-hidden="true"></span>' +
-            '<button type="button" class="wex-icon-btn" data-odact="toggle-view" title="Weergave wisselen">' + (state.viewMode === 'tiles' ? '☰ Details' : '⊞ Tegels') + '</button>' +
+            '<div class="wex-dropdown-wrap">' +
+              '<button type="button" class="wex-icon-btn" data-oddrop="sort" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'sort') + '">⇅ Sorteren ▾</button>' +
+              (ui.openMenu === 'sort' ? '<div class="wex-menu" role="menu" aria-label="Sorteren menu">' + sortMenuHtml + '</div>' : '') +
+            '</div>' +
+            '<div class="wex-dropdown-wrap">' +
+              '<button type="button" class="wex-icon-btn" data-oddrop="view" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'view') + '">☰ Weergeven ▾</button>' +
+              (ui.openMenu === 'view' ? '<div class="wex-menu" role="menu" aria-label="Weergeven menu">' + viewMenuHtml + '</div>' : '') +
+            '</div>' +
+            '<div class="wex-dropdown-wrap">' +
+              '<button type="button" class="wex-icon-btn" data-oddrop="more" aria-label="Meer bestandsacties" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'more') + '">••• Meer ▾</button>' +
+              (ui.openMenu === 'more' ? '<div class="wex-menu" role="menu" aria-label="Meer acties menu">' + moreMenuHtml + '</div>' : '') +
+            '</div>' +
           '</div>' +
-          '<div class="wex-body-split">' +
-            '<aside class="wex-sidebar" aria-label="Windows Verkenner navigatiedeelvenster">' + sidebarHtml + '</aside>' +
+          '<div class="wex-body-split' + (!ui.showNavPane ? ' wex-body-split--no-sidebar' : '') + '">' +
+            (ui.showNavPane ? '<aside class="wex-sidebar" aria-label="Windows Verkenner navigatiedeelvenster">' + sidebarHtml + '</aside>' : '') +
             '<div class="wex-canvas-wrap" data-wex-canvas="true">' +
               mainCanvasHtml +
               renderContextMenu() +
@@ -946,14 +1043,57 @@
       const rootApp = containerEl.querySelector('.wex-app');
       const canvasWrap = containerEl.querySelector('[data-wex-canvas="true"]');
 
+      // Clamp any open Windows 11 command-bar dropdown menu inside rootApp on both right & left edges
+      if (rootApp) {
+        const openMenus = containerEl.querySelectorAll('.wex-menu');
+        const appRect = rootApp.getBoundingClientRect();
+        for (let m = 0; m < openMenus.length; m += 1) {
+          const menuEl = openMenus[m];
+          menuEl.classList.remove('wex-menu--right');
+          menuEl.style.left = '';
+          menuEl.style.right = '';
+          const mRect = menuEl.getBoundingClientRect();
+          if (mRect.right > appRect.right - 6) {
+            menuEl.classList.add('wex-menu--right');
+            const rRect = menuEl.getBoundingClientRect();
+            if (rRect.left < appRect.left + 6) {
+              menuEl.classList.remove('wex-menu--right');
+              const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
+              menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
+              menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
+            }
+          }
+        }
+        rootApp.addEventListener('click', function () {
+          if (ui.openMenu || ui.contextMenu) {
+            ui.openMenu = null;
+            ui.contextMenu = null;
+            render();
+          }
+        });
+      }
+
+      // Command-bar dropdown toggles (+ Nieuw, Sorteren, Weergeven, Meer)
+      const dropBtns = containerEl.querySelectorAll('[data-oddrop]');
+      for (let db = 0; db < dropBtns.length; db += 1) {
+        dropBtns[db].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const mid = this.getAttribute('data-oddrop');
+          ui.contextMenu = null;
+          ui.openMenu = ui.openMenu === mid ? null : mid;
+          render();
+        });
+      }
+
       // Tabs
       const tabBtns = containerEl.querySelectorAll('[data-odtab]');
       for (let i = 0; i < tabBtns.length; i += 1) {
-        tabBtns[i].addEventListener('click', function () {
+        tabBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
           const area = this.getAttribute('data-odtab');
           state.activeArea = area;
           ui.contextMenu = null;
-          ui.newMenuOpen = false;
+          ui.openMenu = null;
           ui.activeDialog = null;
           if (area === 'sharepoint') {
             const sp = state.folders.find(function (f) { return f.area === 'sharepoint'; });
@@ -982,7 +1122,7 @@
           state.selectedFileId = this.getAttribute('data-odselect');
           state.selectedFolderId = null;
           ui.contextMenu = null;
-          ui.newMenuOpen = false;
+          ui.openMenu = null;
           render();
         });
       }
@@ -995,7 +1135,7 @@
           state.selectedFolderId = this.getAttribute('data-odselect-folder');
           state.selectedFileId = null;
           ui.contextMenu = null;
-          ui.newMenuOpen = false;
+          ui.openMenu = null;
           render();
         });
         selFolderBtns[sf].addEventListener('dblclick', function (ev) {
@@ -1074,15 +1214,15 @@
           const rect = canvasWrap.getBoundingClientRect();
           const relX = Math.max(8, Math.min(ev.clientX - rect.left, Math.max(8, rect.width - 245)));
           const relY = Math.max(8, Math.min(ev.clientY - rect.top, Math.max(8, rect.height - 190)));
-          ui.newMenuOpen = false;
+          ui.openMenu = null;
           ui.contextMenu = { x: Math.round(relX), y: Math.round(relY), targetType, targetId };
           render();
         });
 
         canvasWrap.addEventListener('click', function () {
-          if (ui.contextMenu || ui.newMenuOpen) {
+          if (ui.contextMenu || ui.openMenu) {
             ui.contextMenu = null;
-            ui.newMenuOpen = false;
+            ui.openMenu = null;
             render();
           }
         });
@@ -1161,7 +1301,7 @@
             }
           } else if (ev.key === 'Escape') {
             ui.contextMenu = null;
-            ui.newMenuOpen = false;
+            ui.openMenu = null;
             ui.activeDialog = null;
             render();
           }
@@ -1174,18 +1314,48 @@
         actBtns[a].addEventListener('click', function (ev) {
           ev.stopPropagation();
           const act = this.getAttribute('data-odact');
+          const valAttr = this.getAttribute('data-val');
           const fidAttr = this.getAttribute('data-fid');
           if (fidAttr && (act.indexOf('open-dialog-') === 0 || act === 'delete-file')) {
             state.selectedFileId = fidAttr;
           }
           const selFile = state.files.find(function (f) { return f.id === state.selectedFileId && !f.deleted; });
+          ui.openMenu = null;
 
-          if (act === 'toggle-new-menu') {
-            ui.newMenuOpen = !ui.newMenuOpen;
+          if (act === 'start-new-folder') {
+            startNewFolderInline();
+          } else if (act === 'create-file') {
+            createQuickFile(this.getAttribute('data-ext') || 'docx');
+          } else if (act === 'sort-by') {
+            ui.sortBy = valAttr === 'type' ? 'type' : 'name';
+            sync('Gesorteerd op ' + (ui.sortBy === 'type' ? 'bestandstype' : 'naam') + '.');
+          } else if (act === 'sort-dir') {
+            ui.sortDir = valAttr === 'desc' ? 'desc' : 'asc';
+            sync('Sorteervolgorde ingesteld op ' + (ui.sortDir === 'desc' ? 'aflopend (Z → A)' : 'oplopend (A → Z)') + '.');
+          } else if (act === 'set-view') {
+            if (valAttr === 'large') {
+              state.viewMode = 'tiles';
+              ui.iconSize = 'large';
+              ui.compactView = false;
+            } else if (valAttr === 'tiles') {
+              state.viewMode = 'tiles';
+              ui.iconSize = 'medium';
+              ui.compactView = false;
+            } else if (valAttr === 'compact') {
+              state.viewMode = 'details';
+              ui.compactView = true;
+            } else {
+              state.viewMode = 'details';
+              ui.compactView = false;
+            }
             ui.contextMenu = null;
             render();
-          } else if (act === 'start-new-folder') {
-            startNewFolderInline();
+          } else if (act === 'toggle-extensions') {
+            ui.showExtensions = !ui.showExtensions;
+            sync(ui.showExtensions ? 'Bestandsextensies (.docx/.xlsx) weergegeven.' : 'Bestandsextensies verborgen.');
+          } else if (act === 'toggle-navpane') {
+            ui.showNavPane = !ui.showNavPane;
+            render();
           } else if (act === 'commit-new-folder') {
             const inp = containerEl.querySelector('[data-odinput="inline-new-folder"]');
             commitNewFolder(inp ? inp.value : ui.draftFolderName);

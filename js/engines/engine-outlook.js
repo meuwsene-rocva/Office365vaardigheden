@@ -415,7 +415,7 @@
     }
 
     function renderFileMenu() {
-      const isOpen = ui.openMenu === 'file';
+      const isOpen = ui.openMenu === 'top-file';
       const menuHtml =
         '<div class="ribbon-menu__section">Bestand — Account &amp; Postvak</div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-oview="compose"><span class="ribbon-menu__item-text"><span>Nieuw bericht opstellen</span><span class="ribbon-menu__sub">E-mail en handtekening instellen</span></span></button>' +
@@ -424,9 +424,50 @@
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-oview="calendar"><span class="ribbon-menu__item-text"><span>Agenda delen &amp; machtigingen</span><span class="ribbon-menu__sub">Bezet/beschikbaar of details</span></span></button>';
       return (
         '<div class="ribbon-drop">' +
-          '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-odrop="file" aria-haspopup="menu" aria-expanded="' + isOpen + '">Bestand <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>' +
-          (isOpen ? '<div class="ribbon-menu" role="menu" aria-label="Bestand menu">' + menuHtml + '</div>' : '') +
+          '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-odrop="top-file" aria-haspopup="menu" aria-expanded="' + isOpen + '">Bestand <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>' +
+          (isOpen ? '<div class="ribbon-menu ribbon-menu--topbar" role="menu" aria-label="Bestand menu">' + menuHtml + '</div>' : '') +
         '</div>'
+      );
+    }
+
+    function renderOutlookTopDropdown(tabId) {
+      const sel = state.emails.find(function (e) { return e.id === state.selectedEmailId; }) || null;
+      if (tabId === 'map') {
+        return (
+          '<div class="ribbon-menu__section">Ga naar e-mailmap</div>' +
+          state.folders.map(function (f) {
+            const isAct = state.activeFolder.toLowerCase() === f.toLowerCase();
+            return '<button type="button" class="ribbon-menu__item' + (isAct ? ' is-selected' : '') + '" role="menuitem" data-ofolder="' + escapeHtml(f) + '"><span>' + escapeHtml(f) + '</span>' + (isAct ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+          }).join('') +
+          '<div class="ribbon-menu__divider"></div>' +
+          '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="focus-new-folder"><span>+ Nieuwe map maken…</span></button>' +
+          '<button type="button" class="ribbon-menu__item" role="menuitem" data-oview="rules"><span>Postvakregels beheren…</span></button>'
+        );
+      }
+      if (tabId === 'beeld') {
+        return (
+          '<div class="ribbon-menu__section">Leesvenster (Indeling)</div>' +
+          '<button type="button" class="ribbon-menu__item' + (ui.readingPane === 'right' ? ' is-selected' : '') + '" role="menuitem" data-oact="reading-pane" data-val="right"><span>Rechts (Standaard)</span>' + (ui.readingPane === 'right' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+          '<button type="button" class="ribbon-menu__item' + (ui.readingPane === 'bottom' ? ' is-selected' : '') + '" role="menuitem" data-oact="reading-pane" data-val="bottom"><span>Onder</span>' + (ui.readingPane === 'bottom' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+          '<button type="button" class="ribbon-menu__item' + (ui.readingPane === 'off' ? ' is-selected' : '') + '" role="menuitem" data-oact="reading-pane" data-val="off"><span>Uit (Alleen berichtenlijst)</span>' + (ui.readingPane === 'off' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+          '<div class="ribbon-menu__divider"></div>' +
+          '<div class="ribbon-menu__section">Vensters &amp; Onderdelen</div>' +
+          '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="toggle-folders"><span>Mappenvenster weergeven</span>' + (ui.showFolders ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+          '<button type="button" class="ribbon-menu__item" role="menuitem" data-oview="calendar"><span>Agenda openen</span>' + (state.activeView === 'calendar' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+          '<button type="button" class="ribbon-menu__item" role="menuitem" data-oview="contacts"><span>Contacten &amp; Taken</span>' + (state.activeView === 'contacts' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>'
+        );
+      }
+      return (
+        '<div class="ribbon-menu__section">Bericht &amp; Reageren</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-oview="compose"><span>+ Nieuwe e-mail opstellen</span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="reply" data-val="reply"><span>Beantwoorden</span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="reply" data-val="reply-all"><span>Allen beantwoorden</span></button>' +
+        '<div class="ribbon-menu__divider"></div>' +
+        '<div class="ribbon-menu__section">Labels &amp; Veiligheid</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="flag"><span>Opvolgvlag</span>' + (sel && sel.flagged ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="category" data-val="Belangrijk"><span>Categorie: Belangrijk</span>' + (sel && sel.category === 'Belangrijk' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="headers"><span>Headers inspecteren</span>' + (sel && sel.headersVisible ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="report-phishing"><span>Phishing melden</span></button>'
       );
     }
 
@@ -552,7 +593,16 @@
         { id: 'beeld', label: 'Beeld' },
       ];
       const ribbonTabsHtml = renderFileMenu() + ribbonTabs.map(function (rt) {
-        return '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (ui.ribbonTab === rt.id) + '" data-ortab="' + rt.id + '">' + rt.label + '</button>';
+        const menuId = 'top-' + rt.id;
+        const isOpen = ui.openMenu === menuId;
+        return (
+          '<div class="ribbon-drop">' +
+            '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (ui.ribbonTab === rt.id) + '" aria-haspopup="menu" aria-expanded="' + isOpen + '" data-ortab="' + rt.id + '">' +
+              '<span>' + rt.label + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
+            '</button>' +
+            (isOpen ? '<div class="ribbon-menu ribbon-menu--topbar" role="menu" aria-label="' + escapeHtml(rt.label) + ' menu">' + renderOutlookTopDropdown(rt.id) + '</div>' : '') +
+          '</div>'
+        );
       }).join('');
 
       const views = [
@@ -600,7 +650,7 @@
           renderContextMenu() +
           '<div class="sim-statusbar">' +
             '<span>Map: ' + escapeHtml(state.activeFolder) + ' · Leesvenster: ' + (ui.readingPane === 'bottom' ? 'Onder' : ui.readingPane === 'off' ? 'Uit' : 'Rechts') + '</span>' +
-            '<span>' + (state.signature ? 'Handtekening ingesteld' : 'Lint-dropdowns voor Verplaatsen, Beveiliging & Beeld · Rechtermuisknop op bericht') + '</span>' +
+            '<span>' + (state.signature ? 'Handtekening ingesteld' : 'Klik op Map ▾ of Beeld ▾ in de bovenbalk · Rechtermuisknop op bericht') + '</span>' +
           '</div>' +
         '</div>';
 
@@ -614,9 +664,20 @@
         const openMenus = containerEl.querySelectorAll('.ribbon-menu');
         const appRect = rootApp.getBoundingClientRect();
         for (let m = 0; m < openMenus.length; m += 1) {
-          const mRect = openMenus[m].getBoundingClientRect();
+          const menuEl = openMenus[m];
+          menuEl.classList.remove('ribbon-menu--right');
+          menuEl.style.left = '';
+          menuEl.style.right = '';
+          const mRect = menuEl.getBoundingClientRect();
           if (mRect.right > appRect.right - 6) {
-            openMenus[m].classList.add('ribbon-menu--right');
+            menuEl.classList.add('ribbon-menu--right');
+            const rRect = menuEl.getBoundingClientRect();
+            if (rRect.left < appRect.left + 6) {
+              menuEl.classList.remove('ribbon-menu--right');
+              const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
+              menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
+              menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
+            }
           }
         }
       }
@@ -636,9 +697,15 @@
       for (let i = 0; i < rTabBtns.length; i += 1) {
         rTabBtns[i].addEventListener('click', function (ev) {
           ev.stopPropagation();
-          ui.ribbonTab = this.getAttribute('data-ortab');
+          const tid = this.getAttribute('data-ortab');
+          const menuId = 'top-' + tid;
           ui.contextMenu = null;
-          ui.openMenu = null;
+          if (ui.ribbonTab === tid && ui.openMenu === menuId) {
+            ui.openMenu = null;
+          } else {
+            ui.ribbonTab = tid;
+            ui.openMenu = menuId;
+          }
           render();
         });
       }
@@ -812,6 +879,7 @@
 
           if (act === 'reading-pane') {
             ui.readingPane = val === 'bottom' || val === 'off' ? val : 'right';
+            state.activeView = 'mail';
             sync('Leesvenster ingesteld op: ' + (ui.readingPane === 'bottom' ? 'Onder' : ui.readingPane === 'off' ? 'Uit' : 'Rechts') + '.');
           } else if (act === 'toggle-folders') {
             ui.showFolders = !ui.showFolders;

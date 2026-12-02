@@ -162,6 +162,11 @@
     let state = createInitialState(cfg);
     let completed = false;
     let destroyed = false;
+    let isRendering = false;
+    const ui = {
+      openMenu: null,
+      showSectionsPane: true,
+    };
 
     function sync(msg, type) {
       if (destroyed) return;
@@ -189,6 +194,56 @@
       }
     }
 
+    function renderMenuBar() {
+      const appMenu =
+        '<div class="collab-menu__section">Microsoft 365 App kiezen</div>' +
+        '<button type="button" class="collab-menu__item' + (state.activeTool === 'onenote' ? ' is-selected' : '') + '" role="menuitem" data-prtool="onenote"><span>Microsoft OneNote</span>' + (state.activeTool === 'onenote' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item' + (state.activeTool === 'forms' ? ' is-selected' : '') + '" role="menuitem" data-prtool="forms"><span>Microsoft Forms</span>' + (state.activeTool === 'forms' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item' + (state.activeTool === 'planner' ? ' is-selected' : '') + '" role="menuitem" data-prtool="planner"><span>Microsoft Planner</span>' + (state.activeTool === 'planner' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+
+      const viewMenu =
+        '<div class="collab-menu__section">Beeld &amp; Indeling</div>' +
+        '<button type="button" class="collab-menu__item" role="menuitem" data-pract="toggle-sections"><span>OneNote sectiepaneel links</span>' + (ui.showSectionsPane ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+
+      let actionsMenu = '';
+      if (state.activeTool === 'onenote') {
+        actionsMenu =
+          '<div class="collab-menu__section">OneNote acties</div>' +
+          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="on-tag" data-val="Taak"><span>Tag: Taak toevoegen/verwijderen</span></button>' +
+          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="on-tag" data-val="Belangrijk"><span>Tag: Belangrijk toevoegen/verwijderen</span></button>' +
+          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="on-link-meeting"><span>Vergaderdetails koppelen</span></button>';
+      } else if (state.activeTool === 'forms') {
+        actionsMenu =
+          '<div class="collab-menu__section">Forms instellingen &amp; koppeling</div>' +
+          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="fm-add-sec"><span>+ Extra sectie toevoegen</span></button>' +
+          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="fm-share-org"><span>Alleen binnen organisatie delen</span>' + (state.forms.shareScope === 'org' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="fm-preview"><span>Voorbeeld testen &amp; indienen</span>' + (state.forms.previewSubmitted ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="fm-link-planner"><span>Resultaten koppelen aan Planner</span>' + (state.forms.linkedToPlanner ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+      } else {
+        actionsMenu =
+          '<div class="collab-menu__section">Planner bordacties</div>' +
+          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="pl-save-card"><span>Geselecteerde taak bijwerken</span></button>' +
+          '<button type="button" class="collab-menu__item" role="menuitem" data-prtool="forms"><span>Koppeling met Forms openen…</span></button>';
+      }
+
+      return (
+        '<div class="collab-menubar" role="toolbar" aria-label="Productiviteitsapps menubalk">' +
+          '<div class="collab-drop">' +
+            '<button type="button" class="collab-drop-btn" data-prdrop="app" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'app') + '"><span>App: ' + escapeHtml(state.activeTool.toUpperCase()) + ' ▾</span></button>' +
+            (ui.openMenu === 'app' ? '<div class="collab-menu" role="menu" aria-label="App menu">' + appMenu + '</div>' : '') +
+          '</div>' +
+          '<div class="collab-drop">' +
+            '<button type="button" class="collab-drop-btn" data-prdrop="view" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'view') + '"><span>Beeld &amp; Indeling ▾</span></button>' +
+            (ui.openMenu === 'view' ? '<div class="collab-menu" role="menu" aria-label="Beeld menu">' + viewMenu + '</div>' : '') +
+          '</div>' +
+          '<div class="collab-drop">' +
+            '<button type="button" class="collab-drop-btn" data-prdrop="actions" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'actions') + '"><span>Acties ▾</span></button>' +
+            (ui.openMenu === 'actions' ? '<div class="collab-menu" role="menu" aria-label="Acties menu">' + actionsMenu + '</div>' : '') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
     function renderOneNote() {
       const sec = state.onenote.sections.find(function (s) { return s.id === state.onenote.selectedSectionId; }) || state.onenote.sections[0];
       const page = (sec.pages || []).find(function (p) { return p.id === state.onenote.selectedPageId; }) || sec.pages[0];
@@ -202,12 +257,14 @@
       }).join('');
 
       return (
-        '<div class="collab-split">' +
-          '<aside class="collab-nav" aria-label="OneNote secties">' +
-            secBtns +
-            '<input type="text" class="collab-input" data-prinput="on-new-sec" placeholder="Nieuwe sectie..." aria-label="Nieuwe OneNote sectie">' +
-            '<button type="button" class="collab-btn" data-pract="on-add-sec">+ Sectie</button>' +
-          '</aside>' +
+        '<div class="collab-split' + (!ui.showSectionsPane ? ' collab-split--no-nav' : '') + '">' +
+          (ui.showSectionsPane
+            ? '<aside class="collab-nav" aria-label="OneNote secties">' +
+                secBtns +
+                '<input type="text" class="collab-input" data-prinput="on-new-sec" placeholder="Nieuwe sectie..." aria-label="Nieuwe OneNote sectie">' +
+                '<button type="button" class="collab-btn" data-pract="on-add-sec">+ Sectie</button>' +
+              '</aside>'
+            : '') +
           '<div class="collab-body">' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
               pageBtns +
@@ -338,6 +395,16 @@
     }
 
     function render() {
+      if (isRendering || destroyed) return;
+      isRendering = true;
+      try {
+        renderInternal();
+      } finally {
+        isRendering = false;
+      }
+    }
+
+    function renderInternal() {
       const tools = [
         { id: 'onenote', label: 'OneNote' },
         { id: 'forms', label: 'Microsoft Forms' },
@@ -354,16 +421,17 @@
           : renderPlanner();
 
       containerEl.innerHTML =
-        '<div class="collab-app" style="--collab-accent: ' + ACCENT_COLOR + ';">' +
+        '<div class="collab-app" data-prod-root="true" style="--collab-accent: ' + ACCENT_COLOR + ';">' +
           '<div class="collab-header">' +
             '<span class="collab-header__title">' + DISPLAY_NAME + ' — Projectwerkruimte</span>' +
             '<span class="collab-header__meta">Actieve app: ' + escapeHtml(state.activeTool.toUpperCase()) + '</span>' +
           '</div>' +
+          renderMenuBar() +
           '<div class="collab-tabs" role="tablist" aria-label="Productiviteitsapps">' + tabsHtml + '</div>' +
           bodyHtml +
           '<div class="collab-status">' +
             '<span>OneNote secties: ' + state.onenote.sections.length + ' · Forms vragen: ' + state.forms.questions.length + ' · Planner taken: ' + state.planner.cards.length + '</span>' +
-            '<span>Schakel tussen OneNote, Forms en Planner via de tabbladen hierboven.</span>' +
+            '<span>Gebruik App ▾, Beeld &amp; Indeling ▾ of Acties ▾ in de bovenbalk.</span>' +
           '</div>' +
         '</div>';
 
@@ -371,10 +439,51 @@
     }
 
     function wireEvents() {
+      const rootApp = containerEl.querySelector('[data-prod-root="true"]');
+      if (rootApp) {
+        const openMenus = containerEl.querySelectorAll('.collab-menu');
+        const appRect = rootApp.getBoundingClientRect();
+        for (let m = 0; m < openMenus.length; m += 1) {
+          const menuEl = openMenus[m];
+          menuEl.classList.remove('collab-menu--right');
+          menuEl.style.left = '';
+          menuEl.style.right = '';
+          const mRect = menuEl.getBoundingClientRect();
+          if (mRect.right > appRect.right - 6) {
+            menuEl.classList.add('collab-menu--right');
+            const rRect = menuEl.getBoundingClientRect();
+            if (rRect.left < appRect.left + 6) {
+              menuEl.classList.remove('collab-menu--right');
+              const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
+              menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
+              menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
+            }
+          }
+        }
+        rootApp.addEventListener('click', function () {
+          if (ui.openMenu) {
+            ui.openMenu = null;
+            render();
+          }
+        });
+      }
+
+      const dropBtns = containerEl.querySelectorAll('[data-prdrop]');
+      for (let i = 0; i < dropBtns.length; i += 1) {
+        dropBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const mid = this.getAttribute('data-prdrop');
+          ui.openMenu = ui.openMenu === mid ? null : mid;
+          render();
+        });
+      }
+
       const toolBtns = containerEl.querySelectorAll('[data-prtool]');
       for (let i = 0; i < toolBtns.length; i += 1) {
-        toolBtns[i].addEventListener('click', function () {
+        toolBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
           state.activeTool = this.getAttribute('data-prtool');
+          ui.openMenu = null;
           render();
         });
       }
@@ -385,6 +494,7 @@
           state.onenote.selectedSectionId = this.getAttribute('data-onsec');
           const s = state.onenote.sections.find(function (x) { return x.id === state.onenote.selectedSectionId; });
           state.onenote.selectedPageId = s && s.pages[0] ? s.pages[0].id : null;
+          ui.openMenu = null;
           render();
         });
       }
@@ -393,6 +503,7 @@
       for (let i = 0; i < pgBtns.length; i += 1) {
         pgBtns[i].addEventListener('click', function () {
           state.onenote.selectedPageId = this.getAttribute('data-onpage');
+          ui.openMenu = null;
           render();
         });
       }
@@ -401,17 +512,23 @@
       for (let i = 0; i < plCards.length; i += 1) {
         plCards[i].addEventListener('click', function () {
           state.planner.selectedCardId = this.getAttribute('data-plcard');
+          ui.openMenu = null;
           render();
         });
       }
 
       const actBtns = containerEl.querySelectorAll('[data-pract]');
       for (let i = 0; i < actBtns.length; i += 1) {
-        actBtns[i].addEventListener('click', function () {
+        actBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
           const act = this.getAttribute('data-pract');
           const val = this.getAttribute('data-val');
+          ui.openMenu = null;
 
-          if (act === 'on-add-sec') {
+          if (act === 'toggle-sections') {
+            ui.showSectionsPane = !ui.showSectionsPane;
+            render();
+          } else if (act === 'on-add-sec') {
             const inp = containerEl.querySelector('[data-prinput="on-new-sec"]');
             const nm = inp ? inp.value.trim() : '';
             if (!nm) { recordErr('Vul een naam in voor de nieuwe OneNote-sectie.'); return; }
@@ -573,6 +690,8 @@
       reset: function () {
         state = createInitialState(cfg);
         completed = false;
+        ui.openMenu = null;
+        ui.showSectionsPane = true;
         render();
       },
       destroy: function () {

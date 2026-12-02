@@ -169,6 +169,11 @@
     let state = createInitialState(cfg);
     let completed = false;
     let destroyed = false;
+    let isRendering = false;
+    const ui = {
+      openMenu: null,
+      showGuideBanner: false,
+    };
 
     function sync(msg, type) {
       if (destroyed) return;
@@ -194,6 +199,34 @@
       if (api && typeof api.recordError === 'function') {
         api.recordError(msg);
       }
+    }
+
+    function renderMenuBar() {
+      const modeMenu =
+        '<div class="collab-menu__section">Werkbank kiezen</div>' +
+        '<button type="button" class="collab-menu__item' + (state.activeMode === 'mfa' ? ' is-selected' : '') + '" role="menuitem" data-smode="mfa"><span>Wachtwoord &amp; MFA</span>' + (state.activeMode === 'mfa' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item' + (state.activeMode === 'avg' ? ' is-selected' : '') + '" role="menuitem" data-smode="avg"><span>AVG &amp; Redactie</span>' + (state.activeMode === 'avg' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item' + (state.activeMode === 'phishing' ? ' is-selected' : '') + '" role="menuitem" data-smode="phishing"><span>Phishing &amp; Fraude</span>' + (state.activeMode === 'phishing' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item' + (state.activeMode === 'copilot' ? ' is-selected' : '') + '" role="menuitem" data-smode="copilot"><span>Copilot AI &amp; Licenties</span>' + (state.activeMode === 'copilot' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+      const auditMenu =
+        '<div class="collab-menu__section">Beeld &amp; Richtlijnen</div>' +
+        '<button type="button" class="collab-menu__item" role="menuitem" data-sact="toggle-guide"><span>MBO Raad 3.1 / AVG-spiekbalk tonen</span>' + (ui.showGuideBanner ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<div class="collab-menu__divider"></div>' +
+        '<div class="collab-menu__section">Snelle veiligheidsacties</div>' +
+        '<button type="button" class="collab-menu__item" role="menuitem" data-sact="toggle-mfa"><span>2FA Authenticator aan/uit</span>' + (state.mfa.authenticatorEnabled ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item" role="menuitem" data-sact="cp-scrub"><span>AVG-check AI-prompt bevestigen</span>' + (state.copilot.piiScrubbed ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+      return (
+        '<div class="collab-menubar" role="toolbar" aria-label="Cyber en AI menubalk">' +
+          '<div class="collab-drop">' +
+            '<button type="button" class="collab-drop-btn" data-sdrop="mode" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'mode') + '"><span>Werkbank ▾</span></button>' +
+            (ui.openMenu === 'mode' ? '<div class="collab-menu" role="menu" aria-label="Werkbank menu">' + modeMenu + '</div>' : '') +
+          '</div>' +
+          '<div class="collab-drop">' +
+            '<button type="button" class="collab-drop-btn" data-sdrop="audit" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'audit') + '"><span>Beeld &amp; AVG-audit ▾</span></button>' +
+            (ui.openMenu === 'audit' ? '<div class="collab-menu" role="menu" aria-label="Beeld en Audit menu">' + auditMenu + '</div>' : '') +
+          '</div>' +
+        '</div>'
+      );
     }
 
     function renderMfa() {
@@ -322,6 +355,16 @@
     }
 
     function render() {
+      if (isRendering || destroyed) return;
+      isRendering = true;
+      try {
+        renderInternal();
+      } finally {
+        isRendering = false;
+      }
+    }
+
+    function renderInternal() {
       const modes = [
         { id: 'mfa', label: 'Wachtwoord & MFA' },
         { id: 'avg', label: 'AVG & Redactie' },
@@ -340,17 +383,23 @@
             ? renderPhishing()
             : renderCopilot();
 
+      const guideHtml = ui.showGuideBanner
+        ? '<div class="collab-toolbar" role="note"><strong>Richtlijn MBO Raad 3.1 / AVG:</strong> Gebruik unieke wachtwoordzinnen (≥12 tekens) + 2FA, anonimiseer altijd BSN/namen vóór AI-gebruik of delen, en factcheck AI-output op bronnen.</div>'
+        : '';
+
       containerEl.innerHTML =
-        '<div class="collab-app" style="--collab-accent: ' + ACCENT_COLOR + ';">' +
+        '<div class="collab-app" data-sec-root="true" style="--collab-accent: ' + ACCENT_COLOR + ';">' +
           '<div class="collab-header">' +
             '<span class="collab-header__title">' + DISPLAY_NAME + ' — Cyber- &amp; AI-Werkplaats</span>' +
             '<span class="collab-header__meta">MBO Raad 3.1 (AVG, Veiligheid &amp; Verantwoorde AI)</span>' +
           '</div>' +
+          renderMenuBar() +
           '<div class="collab-tabs" role="tablist" aria-label="Veiligheid en AI werkbanken">' + tabsHtml + '</div>' +
+          guideHtml +
           bodyHtml +
           '<div class="collab-status">' +
             '<span>Actieve module: ' + escapeHtml(state.activeMode.toUpperCase()) + '</span>' +
-            '<span>Controleer altijd bronnen, privacy en afzenders voordat je deelt.</span>' +
+            '<span>Gebruik Werkbank ▾ of Beeld &amp; AVG-audit ▾ in de bovenbalk.</span>' +
           '</div>' +
         '</div>';
 
@@ -358,10 +407,51 @@
     }
 
     function wireEvents() {
+      const rootApp = containerEl.querySelector('[data-sec-root="true"]');
+      if (rootApp) {
+        const openMenus = containerEl.querySelectorAll('.collab-menu');
+        const appRect = rootApp.getBoundingClientRect();
+        for (let m = 0; m < openMenus.length; m += 1) {
+          const menuEl = openMenus[m];
+          menuEl.classList.remove('collab-menu--right');
+          menuEl.style.left = '';
+          menuEl.style.right = '';
+          const mRect = menuEl.getBoundingClientRect();
+          if (mRect.right > appRect.right - 6) {
+            menuEl.classList.add('collab-menu--right');
+            const rRect = menuEl.getBoundingClientRect();
+            if (rRect.left < appRect.left + 6) {
+              menuEl.classList.remove('collab-menu--right');
+              const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
+              menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
+              menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
+            }
+          }
+        }
+        rootApp.addEventListener('click', function () {
+          if (ui.openMenu) {
+            ui.openMenu = null;
+            render();
+          }
+        });
+      }
+
+      const dropBtns = containerEl.querySelectorAll('[data-sdrop]');
+      for (let i = 0; i < dropBtns.length; i += 1) {
+        dropBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const mid = this.getAttribute('data-sdrop');
+          ui.openMenu = ui.openMenu === mid ? null : mid;
+          render();
+        });
+      }
+
       const modeBtns = containerEl.querySelectorAll('[data-smode]');
       for (let i = 0; i < modeBtns.length; i += 1) {
-        modeBtns[i].addEventListener('click', function () {
+        modeBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
           state.activeMode = this.getAttribute('data-smode');
+          ui.openMenu = null;
           render();
         });
       }
@@ -393,11 +483,16 @@
 
       const actBtns = containerEl.querySelectorAll('[data-sact]');
       for (let i = 0; i < actBtns.length; i += 1) {
-        actBtns[i].addEventListener('click', function () {
+        actBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
           const act = this.getAttribute('data-sact');
           const val = this.getAttribute('data-val');
+          ui.openMenu = null;
 
-          if (act === 'check-pw') {
+          if (act === 'toggle-guide') {
+            ui.showGuideBanner = !ui.showGuideBanner;
+            render();
+          } else if (act === 'check-pw') {
             const inp = containerEl.querySelector('[data-sinput="passphrase"]');
             state.mfa.passphrase = inp ? inp.value : state.mfa.passphrase;
             if (scorePassphrase(state.mfa.passphrase) < 80) {
@@ -502,6 +597,8 @@
       reset: function () {
         state = createInitialState(cfg);
         completed = false;
+        ui.openMenu = null;
+        ui.showGuideBanner = false;
         render();
       },
       destroy: function () {

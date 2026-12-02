@@ -281,7 +281,7 @@
     }
 
     function renderFileMenu() {
-      const isOpen = ui.openMenu === 'file';
+      const isOpen = ui.openMenu === 'top-file';
       const menuHtml =
         '<div class="ribbon-menu__section">Bestand — ' + escapeHtml(state.deckTitle) + '</div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="export" data-val="pdf"><span class="ribbon-menu__item-text"><span>Exporteren als PDF</span><span class="ribbon-menu__sub">Presentatie vastleggen voor delen</span></span>' + (state.exportedFormat === 'pdf' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
@@ -290,8 +290,8 @@
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="check-a11y"><span class="ribbon-menu__item-text"><span>Toegankelijkheid controleren</span><span class="ribbon-menu__sub">Alt-teksten en contrast nalopen</span></span>' + (state.accessibilityChecked ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
       return (
         '<div class="ribbon-drop">' +
-          '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-pdrop="file" aria-haspopup="menu" aria-expanded="' + isOpen + '">Bestand <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>' +
-          (isOpen ? '<div class="ribbon-menu" role="menu" aria-label="Bestand menu">' + menuHtml + '</div>' : '') +
+          '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-pdrop="top-file" aria-haspopup="menu" aria-expanded="' + isOpen + '">Bestand <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>' +
+          (isOpen ? '<div class="ribbon-menu ribbon-menu--topbar" role="menu" aria-label="Bestand menu">' + menuHtml + '</div>' : '') +
         '</div>'
       );
     }
@@ -321,79 +321,151 @@
       }).join('');
     }
 
+    function renderPptMenus(sl, obj) {
+      const newSlideMenu = '<div class="ribbon-menu__section">Nieuwe dia met indeling</div>' + renderLayoutChoices('add-slide-layout', '');
+      const layoutMenu = '<div class="ribbon-menu__section">Indeling huidige dia</div>' + renderLayoutChoices('set-layout', sl.layout);
+      const orderMenu =
+        '<div class="ribbon-menu__section">Diavolgorde &amp; Zichtbaarheid</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="move-up"><span>Dia omhoog verplaatsen</span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="move-down"><span>Dia omlaag verplaatsen</span></button>' +
+        '<div class="ribbon-menu__divider"></div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="toggle-hide"><span>' + (sl.hidden ? 'Dia weer tonen' : 'Dia verbergen') + '</span>' + (sl.hidden ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+      const objMenu =
+        '<div class="ribbon-menu__section">Visueel object invoegen</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-obj" data-val="image"><span>Afbeelding</span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-obj" data-val="smartart"><span>SmartArt-procesdiagram</span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-obj" data-val="table"><span>Gegevenstabel</span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-obj" data-val="chart"><span>Grafiek</span></button>';
+      const arrangeMenu =
+        '<div class="ribbon-menu__section">Objecten schikken</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="align-obj"><span>Netjes uitlijnen</span>' + (obj && obj.aligned ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="group-objs"><span>Objecten groeperen</span>' + (obj && obj.grouped ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+      const zoomMenu =
+        '<div class="ribbon-menu__section">Koppelingen &amp; Zoom</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-zoom"><span class="ribbon-menu__item-text"><span>Overzichtszoom / Dia-hyperlink</span><span class="ribbon-menu__sub">Interactief navigeren tijdens presentatie</span></span>' + (sl.hasZoom ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+      const themes = [
+        { id: 'default', label: 'Standaard', sub: 'Helder wit zakelijk', color: '#ffffff' },
+        { id: 'rocva', label: 'ROCvA Huisstijl', sub: 'Rood accent MBO Westpoort', color: '#E30613' },
+        { id: 'highcontrast', label: 'Hoog Contrast (WCAG)', sub: 'Maximale leesbaarheid', color: '#111111' },
+        { id: 'dark', label: 'Donker Zakelijk', sub: 'Antraciet met lichte tekst', color: '#1e252d' },
+      ];
+      const themeMenu = '<div class="ribbon-menu__section">Presentatiethema (Diamodel)</div>' + themes.map(function (th) {
+        return (
+          '<button type="button" class="ribbon-menu__item' + (state.master.theme === th.id ? ' is-selected' : '') + '" role="menuitem" data-pact="set-theme" data-val="' + th.id + '">' +
+            '<span class="ribbon-menu__item-main"><span class="ribbon-swatch" style="background:' + th.color + ';"></span><span class="ribbon-menu__item-text"><span>' + th.label + '</span><span class="ribbon-menu__sub">' + th.sub + '</span></span></span>' +
+            (state.master.theme === th.id ? '<span class="ribbon-menu__check">✓</span>' : '') +
+          '</button>'
+        );
+      }).join('');
+      const transMenu =
+        '<div class="ribbon-menu__section">Overgang naar deze dia</div>' +
+        '<button type="button" class="ribbon-menu__item' + (sl.transition === 'none' ? ' is-selected' : '') + '" role="menuitem" data-pact="transition" data-val="none"><span>Geen</span>' + (sl.transition === 'none' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (sl.transition === 'fade' ? ' is-selected' : '') + '" role="menuitem" data-pact="transition" data-val="fade"><span>Vervagen (Rustig zakelijk)</span>' + (sl.transition === 'fade' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (sl.transition === 'morph' ? ' is-selected' : '') + '" role="menuitem" data-pact="transition" data-val="morph"><span>Morph (Vloeiende overgang)</span>' + (sl.transition === 'morph' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<div class="ribbon-menu__divider"></div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="transition-all"><span>Overgang op alle dia’s toepassen</span></button>';
+      const animMenu =
+        '<div class="ribbon-menu__section">Objectanimatie</div>' +
+        '<button type="button" class="ribbon-menu__item' + (obj && obj.animation === 'appear' ? ' is-selected' : '') + '" role="menuitem" data-pact="animate" data-val="appear"><span>Verschijnen</span>' + (obj && obj.animation === 'appear' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (obj && obj.animation === 'motion-path' ? ' is-selected' : '') + '" role="menuitem" data-pact="animate" data-val="motion-path"><span>Bewegingspad</span>' + (obj && obj.animation === 'motion-path' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+      const expMenu =
+        '<div class="ribbon-menu__section">Exporteren</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="export" data-val="pdf"><span>Exporteren als PDF</span>' + (state.exportedFormat === 'pdf' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="export" data-val="handout"><span>Hand-out (3 dia’s/pagina)</span>' + (state.exportedFormat === 'handout' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+      const viewMenu =
+        '<div class="ribbon-menu__section">Presentatieweergaven</div>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.viewMode === 'normal' ? ' is-selected' : '') + '" role="menuitem" data-pact="view-mode" data-val="normal"><span class="ribbon-menu__item-text"><span>Normaal</span><span class="ribbon-menu__sub">Filmstrip links + bewerkingsdia</span></span>' + (ui.viewMode === 'normal' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.viewMode === 'sorter' ? ' is-selected' : '') + '" role="menuitem" data-pact="view-mode" data-val="sorter"><span class="ribbon-menu__item-text"><span>Diasorteerder</span><span class="ribbon-menu__sub">Alle dia’s als overzichtskaarten</span></span>' + (ui.viewMode === 'sorter' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+      const masterMenu =
+        '<div class="ribbon-menu__section">Modelweergaven</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="toggle-slidenum"><span>Dianummers in Diamodel</span>' + (state.master.showSlideNumbers ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="toggle-master-logo"><span>ROCvA-logo in Diamodel</span>' + (state.master.logoAdded ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+      const showMenu =
+        '<div class="ribbon-menu__section">Weergeven</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="toggle-guides"><span>Hulplijnen op dia</span>' + (ui.showGuides ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="toggle-notes"><span>Sprekersnotities</span>' + (ui.showNotes ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+      return {
+        newSlideMenu, layoutMenu, orderMenu, objMenu, arrangeMenu, zoomMenu,
+        themeMenu, transMenu, animMenu, expMenu, viewMenu, masterMenu, showMenu,
+      };
+    }
+
+    function renderTopTabDropdown(tabId, sl, obj) {
+      const m = renderPptMenus(sl, obj);
+      switch (tabId) {
+        case 'start':
+          return (
+            '<div class="ribbon-menu__section">Dia’s</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-slide"><span>+ Nieuwe dia</span><span class="office-ctx-kbd">Ctrl+M</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="dup-slide"><span>Dia dupliceren</span><span class="office-ctx-kbd">Ctrl+D</span></button>' +
+            '<div class="ribbon-menu__divider"></div>' +
+            m.layoutMenu
+          );
+        case 'invoegen':
+          return m.objMenu + '<div class="ribbon-menu__divider"></div>' + m.arrangeMenu + '<div class="ribbon-menu__divider"></div>' + m.zoomMenu;
+        case 'diamodel':
+          return m.themeMenu + '<div class="ribbon-menu__divider"></div>' + m.masterMenu;
+        case 'overgangen':
+          return m.transMenu;
+        case 'animaties':
+          return m.animMenu + '<div class="ribbon-menu__divider"></div>' + m.transMenu;
+        case 'presenteren':
+          return (
+            '<div class="ribbon-menu__section">Diavoorstelling &amp; Controle</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="presenter-view"><span>Presentatorweergave starten</span>' + (state.presenterViewOpened ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="check-a11y"><span>Toegankelijkheid controleren</span>' + (state.accessibilityChecked ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<div class="ribbon-menu__divider"></div>' +
+            m.expMenu
+          );
+        case 'beeld':
+          return m.viewMenu + '<div class="ribbon-menu__divider"></div>' + m.showMenu + '<div class="ribbon-menu__divider"></div>' + m.masterMenu;
+        default:
+          return '';
+      }
+    }
+
     function renderToolbar() {
       const sl = curSlide();
       const obj = curObj();
+      const m = renderPptMenus(sl, obj);
       switch (state.activeTab) {
         case 'start': {
-          const newSlideMenu = '<div class="ribbon-menu__section">Nieuwe dia met indeling</div>' + renderLayoutChoices('add-slide-layout', '');
-          const layoutMenu = '<div class="ribbon-menu__section">Indeling huidige dia</div>' + renderLayoutChoices('set-layout', sl.layout);
           const layoutLabel = sl.layout === 'title' ? 'Titeldia' : sl.layout === 'two-column' ? '2 kolommen' : sl.layout === 'comparison' ? 'Vergelijking' : 'Titel & inhoud';
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="PowerPoint Start">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('newslide', '+ Nieuwe dia', newSlideMenu) +
-                ribbonDrop('layout', 'Indeling: ' + layoutLabel, layoutMenu) +
+                ribbonDrop('newslide', '+ Nieuwe dia', m.newSlideMenu) +
+                ribbonDrop('layout', 'Indeling: ' + layoutLabel, m.layoutMenu) +
                 '<button type="button" class="sim-btn" data-pact="dup-slide">Dupliceren</button>' +
-                '<button type="button" class="sim-btn" data-pact="toggle-hide" aria-pressed="' + sl.hidden + '">Dia verbergen</button>' +
+                ribbonDrop('order', 'Volgorde', m.orderMenu) +
               '</div><span class="sim-toolbar-group__label">Dia’s</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn" data-pact="move-up">Omhoog</button>' +
-                '<button type="button" class="sim-btn" data-pact="move-down">Omlaag</button>' +
                 '<input type="text" class="sim-input" data-pinput="section" value="' + escapeHtml(sl.section) + '" placeholder="Sectienaam..." aria-label="Sectienaam">' +
                 '<button type="button" class="sim-btn" data-pact="set-section">Sectie</button>' +
-              '</div><span class="sim-toolbar-group__label">Volgorde &amp; Secties</span></div>' +
+              '</div><span class="sim-toolbar-group__label">Secties</span></div>' +
             '</div>'
           );
         }
 
-        case 'invoegen': {
-          const objMenu =
-            '<div class="ribbon-menu__section">Visueel object invoegen</div>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-obj" data-val="image"><span>Afbeelding</span></button>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-obj" data-val="smartart"><span>SmartArt-procesdiagram</span></button>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-obj" data-val="table"><span>Gegevenstabel</span></button>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-obj" data-val="chart"><span>Grafiek</span></button>';
-          const arrangeMenu =
-            '<div class="ribbon-menu__section">Objecten schikken</div>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="align-obj"><span>Netjes uitlijnen</span>' + (obj && obj.aligned ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="group-objs"><span>Objecten groeperen</span>' + (obj && obj.grouped ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
-          const zoomMenu =
-            '<div class="ribbon-menu__section">Koppelingen &amp; Zoom</div>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-zoom"><span class="ribbon-menu__item-text"><span>Overzichtszoom / Dia-hyperlink</span><span class="ribbon-menu__sub">Interactief navigeren tijdens presentatie</span></span>' + (sl.hasZoom ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+        case 'invoegen':
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="PowerPoint Invoegen">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('insertobj', 'Illustraties & Media', objMenu) +
+                ribbonDrop('insertobj', 'Illustraties &amp; Media', m.objMenu) +
                 '<button type="button" class="sim-btn" data-pact="add-obj" data-val="image">+ Afbeelding</button>' +
               '</div><span class="sim-toolbar-group__label">Afbeeldingen &amp; Objecten</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('arrange', 'Schikken', arrangeMenu) +
-                ribbonDrop('zoomlink', 'Zoom / Koppeling', zoomMenu) +
+                ribbonDrop('arrange', 'Schikken', m.arrangeMenu) +
+                ribbonDrop('zoomlink', 'Zoom / Koppeling', m.zoomMenu) +
               '</div><span class="sim-toolbar-group__label">Schikken &amp; Koppelingen</span></div>' +
             '</div>'
           );
-        }
 
-        case 'diamodel': {
-          const themes = [
-            { id: 'default', label: 'Standaard', sub: 'Helder wit zakelijk', color: '#ffffff' },
-            { id: 'rocva', label: 'ROCvA Huisstijl', sub: 'Rood accent MBO Westpoort', color: '#E30613' },
-            { id: 'highcontrast', label: 'Hoog Contrast (WCAG)', sub: 'Maximale leesbaarheid', color: '#111111' },
-            { id: 'dark', label: 'Donker Zakelijk', sub: 'Antraciet met lichte tekst', color: '#1e252d' },
-          ];
-          const themeMenu = '<div class="ribbon-menu__section">Presentatiethema (Diamodel)</div>' + themes.map(function (th) {
-            return (
-              '<button type="button" class="ribbon-menu__item' + (state.master.theme === th.id ? ' is-selected' : '') + '" role="menuitem" data-pact="set-theme" data-val="' + th.id + '">' +
-                '<span class="ribbon-menu__item-main"><span class="ribbon-swatch" style="background:' + th.color + ';"></span><span class="ribbon-menu__item-text"><span>' + th.label + '</span><span class="ribbon-menu__sub">' + th.sub + '</span></span></span>' +
-                (state.master.theme === th.id ? '<span class="ribbon-menu__check">✓</span>' : '') +
-              '</button>'
-            );
-          }).join('');
+        case 'diamodel':
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Ontwerp en Diamodel">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('themes', 'Thema: ' + state.master.theme, themeMenu) +
+                ribbonDrop('themes', 'Thema: ' + state.master.theme, m.themeMenu) +
               '</div><span class="sim-toolbar-group__label">Thema’s</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-pinput="master-footer" value="' + escapeHtml(state.master.footerText) + '" placeholder="Voettekst op alle dia’s..." aria-label="Diamodel voettekst">' +
@@ -407,52 +479,30 @@
               '</div><span class="sim-toolbar-group__label">Hand-outmodel</span></div>' +
             '</div>'
           );
-        }
 
-        case 'overgangen': {
-          const transMenu =
-            '<div class="ribbon-menu__section">Overgang naar deze dia</div>' +
-            '<button type="button" class="ribbon-menu__item' + (sl.transition === 'none' ? ' is-selected' : '') + '" role="menuitem" data-pact="transition" data-val="none"><span>Geen</span>' + (sl.transition === 'none' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (sl.transition === 'fade' ? ' is-selected' : '') + '" role="menuitem" data-pact="transition" data-val="fade"><span>Vervagen (Rustig zakelijk)</span>' + (sl.transition === 'fade' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (sl.transition === 'morph' ? ' is-selected' : '') + '" role="menuitem" data-pact="transition" data-val="morph"><span>Morph (Vloeiende overgang)</span>' + (sl.transition === 'morph' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+        case 'overgangen':
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="PowerPoint Overgangen">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('trans', 'Overgang: ' + sl.transition, transMenu) +
+                ribbonDrop('trans', 'Overgang: ' + sl.transition, m.transMenu) +
                 '<button type="button" class="sim-btn" data-pact="transition-all">Overal toepassen</button>' +
               '</div><span class="sim-toolbar-group__label">Overgang naar deze dia</span></div>' +
             '</div>'
           );
-        }
 
-        case 'animaties': {
-          const animMenu =
-            '<div class="ribbon-menu__section">Objectanimatie</div>' +
-            '<button type="button" class="ribbon-menu__item' + (obj && obj.animation === 'appear' ? ' is-selected' : '') + '" role="menuitem" data-pact="animate" data-val="appear"><span>Verschijnen</span>' + (obj && obj.animation === 'appear' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (obj && obj.animation === 'motion-path' ? ' is-selected' : '') + '" role="menuitem" data-pact="animate" data-val="motion-path"><span>Bewegingspad</span>' + (obj && obj.animation === 'motion-path' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
-          const transMenu =
-            '<div class="ribbon-menu__section">Dia-overgang</div>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="transition" data-val="fade"><span>Vervagen</span>' + (sl.transition === 'fade' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="transition" data-val="morph"><span>Morph</span>' + (sl.transition === 'morph' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<div class="ribbon-menu__divider"></div>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="transition-all"><span>Overgang op alle dia’s toepassen</span></button>';
+        case 'animaties':
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="PowerPoint Animaties">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('anim', 'Animatie toevoegen', animMenu) +
+                ribbonDrop('anim', 'Animatie toevoegen', m.animMenu) +
               '</div><span class="sim-toolbar-group__label">Animatie</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('anim-trans', 'Overgang: ' + sl.transition, transMenu) +
+                ribbonDrop('anim-trans', 'Overgang: ' + sl.transition, m.transMenu) +
               '</div><span class="sim-toolbar-group__label">Overgangen</span></div>' +
             '</div>'
           );
-        }
 
-        case 'presenteren': {
-          const expMenu =
-            '<div class="ribbon-menu__section">Exporteren</div>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="export" data-val="pdf"><span>Exporteren als PDF</span>' + (state.exportedFormat === 'pdf' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="export" data-val="handout"><span>Hand-out (3 dia’s/pagina)</span>' + (state.exportedFormat === 'handout' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+        case 'presenteren':
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Diavoorstelling en Controle">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
@@ -461,41 +511,25 @@
               '</div><span class="sim-toolbar-group__label">Diavoorstelling</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<button type="button" class="sim-btn" data-pact="check-a11y" aria-pressed="' + state.accessibilityChecked + '">Toegankelijkheid</button>' +
-                ribbonDrop('export', 'Exporteren', expMenu) +
+                ribbonDrop('export', 'Exporteren', m.expMenu) +
               '</div><span class="sim-toolbar-group__label">Controleren &amp; Export</span></div>' +
             '</div>'
           );
-        }
 
-        case 'beeld': {
-          const viewMenu =
-            '<div class="ribbon-menu__section">Presentatieweergaven</div>' +
-            '<button type="button" class="ribbon-menu__item' + (ui.viewMode === 'normal' ? ' is-selected' : '') + '" role="menuitem" data-pact="view-mode" data-val="normal"><span class="ribbon-menu__item-text"><span>Normaal</span><span class="ribbon-menu__sub">Filmstrip links + bewerkingsdia</span></span>' + (ui.viewMode === 'normal' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (ui.viewMode === 'sorter' ? ' is-selected' : '') + '" role="menuitem" data-pact="view-mode" data-val="sorter"><span class="ribbon-menu__item-text"><span>Diasorteerder</span><span class="ribbon-menu__sub">Alle dia’s als overzichtskaarten</span></span>' + (ui.viewMode === 'sorter' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
-          const masterMenu =
-            '<div class="ribbon-menu__section">Modelweergaven</div>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="toggle-slidenum"><span>Dianummers in Diamodel</span>' + (state.master.showSlideNumbers ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="toggle-master-logo"><span>ROCvA-logo in Diamodel</span>' + (state.master.logoAdded ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<div class="ribbon-menu__divider"></div>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-ptab="diamodel"><span>Diamodel-instellingen openen…</span></button>';
-          const showMenu =
-            '<div class="ribbon-menu__section">Weergeven</div>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="toggle-guides"><span>Hulplijnen op dia</span>' + (ui.showGuides ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="toggle-notes"><span>Sprekersnotities</span>' + (ui.showNotes ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+        case 'beeld':
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="PowerPoint Beeld">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('pptview', 'Weergaven: ' + (ui.viewMode === 'sorter' ? 'Diasorteerder' : 'Normaal'), viewMenu) +
+                ribbonDrop('pptview', 'Weergaven: ' + (ui.viewMode === 'sorter' ? 'Diasorteerder' : 'Normaal'), m.viewMenu) +
               '</div><span class="sim-toolbar-group__label">Presentatieweergaven</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('masterview', 'Diamodel', masterMenu) +
+                ribbonDrop('masterview', 'Diamodel', m.masterMenu) +
               '</div><span class="sim-toolbar-group__label">Modelweergaven</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('pptshow', 'Weergeven', showMenu) +
+                ribbonDrop('pptshow', 'Weergeven', m.showMenu) +
               '</div><span class="sim-toolbar-group__label">Weergeven</span></div>' +
             '</div>'
           );
-        }
 
         default:
           return '';
@@ -592,7 +626,16 @@
         { id: 'beeld', label: 'Beeld' },
       ];
       const tabsHtml = renderFileMenu() + tabs.map(function (t) {
-        return '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (state.activeTab === t.id) + '" data-ptab="' + t.id + '">' + t.label + '</button>';
+        const menuId = 'top-' + t.id;
+        const isOpen = ui.openMenu === menuId;
+        return (
+          '<div class="ribbon-drop">' +
+            '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (state.activeTab === t.id) + '" aria-haspopup="menu" aria-expanded="' + isOpen + '" data-ptab="' + t.id + '">' +
+              '<span>' + t.label + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
+            '</button>' +
+            (isOpen ? '<div class="ribbon-menu ribbon-menu--topbar" role="menu" aria-label="' + escapeHtml(t.label) + ' menu">' + renderTopTabDropdown(t.id, sl, obj) + '</div>' : '') +
+          '</div>'
+        );
       }).join('');
 
       const thumbsHtml = state.slides.map(function (s, idx) {
@@ -680,7 +723,7 @@
           renderContextMenu() +
           '<div class="sim-statusbar">' +
             '<span>Dia ' + (state.selectedSlideIndex + 1) + ' van ' + state.slides.length + ' · Thema: ' + escapeHtml(state.master.theme) + ' · Overgang: ' + escapeHtml(sl.transition) + '</span>' +
-            '<span>' + (state.accessibilityChecked ? 'Toegankelijkheid gecontroleerd' : (state.exportedFormat ? 'Geëxporteerd als ' + escapeHtml(state.exportedFormat.toUpperCase()) : 'Lint-dropdowns voor Indeling, Ontwerp & Beeld · Dia’s verslepen · Ctrl+M')) + '</span>' +
+            '<span>' + (state.accessibilityChecked ? 'Toegankelijkheid gecontroleerd' : (state.exportedFormat ? 'Geëxporteerd als ' + escapeHtml(state.exportedFormat.toUpperCase()) : 'Klik op Ontwerpen ▾, Overgangen ▾ of Beeld ▾ in de bovenbalk · Dia’s verslepen · Ctrl+M')) + '</span>' +
           '</div>' +
         '</div>';
 
@@ -702,9 +745,20 @@
         const openMenus = containerEl.querySelectorAll('.ribbon-menu');
         const appRect = rootApp.getBoundingClientRect();
         for (let m = 0; m < openMenus.length; m += 1) {
-          const mRect = openMenus[m].getBoundingClientRect();
+          const menuEl = openMenus[m];
+          menuEl.classList.remove('ribbon-menu--right');
+          menuEl.style.left = '';
+          menuEl.style.right = '';
+          const mRect = menuEl.getBoundingClientRect();
           if (mRect.right > appRect.right - 6) {
-            openMenus[m].classList.add('ribbon-menu--right');
+            menuEl.classList.add('ribbon-menu--right');
+            const rRect = menuEl.getBoundingClientRect();
+            if (rRect.left < appRect.left + 6) {
+              menuEl.classList.remove('ribbon-menu--right');
+              const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
+              menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
+              menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
+            }
           }
         }
       }
@@ -724,9 +778,15 @@
       for (let i = 0; i < tabBtns.length; i += 1) {
         tabBtns[i].addEventListener('click', function (ev) {
           ev.stopPropagation();
-          state.activeTab = this.getAttribute('data-ptab');
+          const tid = this.getAttribute('data-ptab');
+          const menuId = 'top-' + tid;
           ui.contextMenu = null;
-          ui.openMenu = null;
+          if (state.activeTab === tid && ui.openMenu === menuId) {
+            ui.openMenu = null;
+          } else {
+            state.activeTab = tid;
+            ui.openMenu = menuId;
+          }
           render();
         });
       }

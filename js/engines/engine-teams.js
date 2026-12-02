@@ -155,6 +155,12 @@
     let state = createInitialState(cfg);
     let completed = false;
     let destroyed = false;
+    let isRendering = false;
+    const ui = {
+      openMenu: null,
+      presence: 'available', // 'available' | 'busy' | 'dnd'
+      showChannels: true,
+    };
 
     function sync(msg, type) {
       if (destroyed) return;
@@ -186,7 +192,62 @@
       return state.channels.find(function (c) { return c.id === state.activeChannelId; }) || state.channels[0];
     }
 
+    function renderMenuBar() {
+      const m = state.meeting;
+      const presLabel = ui.presence === 'dnd' ? 'Niet storen' : ui.presence === 'busy' ? 'Bezet' : 'Beschikbaar';
+      const presColor = ui.presence === 'dnd' ? '#dc2626' : ui.presence === 'busy' ? '#ea580c' : '#16a34a';
+      const statusMenu =
+        '<div class="collab-menu__section">Aanwezigheidsstatus</div>' +
+        '<button type="button" class="collab-menu__item' + (ui.presence === 'available' ? ' is-selected' : '') + '" role="menuitem" data-tmact="set-presence" data-val="available"><span>Beschikbaar</span>' + (ui.presence === 'available' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item' + (ui.presence === 'busy' ? ' is-selected' : '') + '" role="menuitem" data-tmact="set-presence" data-val="busy"><span>Bezet</span>' + (ui.presence === 'busy' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item' + (ui.presence === 'dnd' ? ' is-selected' : '') + '" role="menuitem" data-tmact="set-presence" data-val="dnd"><span>Niet storen (meldingen uit)</span>' + (ui.presence === 'dnd' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+      const viewMenu =
+        '<div class="collab-menu__section">Onderdelen</div>' +
+        '<button type="button" class="collab-menu__item' + (state.activeSection === 'posts' ? ' is-selected' : '') + '" role="menuitem" data-tmsec="posts"><span>Berichten &amp; Threads</span>' + (state.activeSection === 'posts' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item' + (state.activeSection === 'files' ? ' is-selected' : '') + '" role="menuitem" data-tmsec="files"><span>Bestanden &amp; Tabbladen</span>' + (state.activeSection === 'files' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item' + (state.activeSection === 'meeting' ? ' is-selected' : '') + '" role="menuitem" data-tmsec="meeting"><span>Online vergadering</span>' + (state.activeSection === 'meeting' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item' + (state.activeSection === 'governance' ? ' is-selected' : '') + '" role="menuitem" data-tmsec="governance"><span>Teambeheer &amp; Rollen</span>' + (state.activeSection === 'governance' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<div class="collab-menu__divider"></div>' +
+        '<button type="button" class="collab-menu__item" role="menuitem" data-tmact="toggle-channels"><span>Kanaallijst links tonen</span>' + (ui.showChannels ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+      const meetMenu =
+        '<div class="collab-menu__section">Vergaderacties &amp; AVG</div>' +
+        '<button type="button" class="collab-menu__item" role="menuitem" data-tmact="toggle-join"><span>' + (m.joined ? 'Vergadering verlaten' : 'Deelnemen aan vergadering') + '</span>' + (m.joined ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item" role="menuitem" data-tmact="toggle-mute"><span>Microfoon dempen</span>' + (m.micMuted ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item" role="menuitem" data-tmact="toggle-hand"><span>Hand opsteken</span>' + (m.handRaised ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item" role="menuitem" data-tmact="toggle-lobby"><span>Lobby inschakelen</span>' + (m.lobbyEnabled ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<div class="collab-menu__divider"></div>' +
+        '<button type="button" class="collab-menu__item" role="menuitem" data-tmact="share-window"><span>Alleen app-venster delen (AVG)</span>' + (m.shareMode === 'window' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="collab-menu__item" role="menuitem" data-tmact="ask-consent"><span>Opname-toestemming vragen</span>' + (m.recordingConsentAsked ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+
+      return (
+        '<div class="collab-menubar" role="toolbar" aria-label="Teams menubalk">' +
+          '<div class="collab-drop">' +
+            '<button type="button" class="collab-drop-btn" data-tmdrop="status" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'status') + '"><span class="collab-status-dot" style="background:' + presColor + ';" aria-hidden="true"></span><span>Status: ' + presLabel + ' ▾</span></button>' +
+            (ui.openMenu === 'status' ? '<div class="collab-menu" role="menu" aria-label="Status menu">' + statusMenu + '</div>' : '') +
+          '</div>' +
+          '<div class="collab-drop">' +
+            '<button type="button" class="collab-drop-btn" data-tmdrop="view" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'view') + '"><span>Beeld &amp; Indeling ▾</span></button>' +
+            (ui.openMenu === 'view' ? '<div class="collab-menu" role="menu" aria-label="Beeld menu">' + viewMenu + '</div>' : '') +
+          '</div>' +
+          '<div class="collab-drop">' +
+            '<button type="button" class="collab-drop-btn" data-tmdrop="meet" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'meet') + '"><span>Vergadering ▾</span></button>' +
+            (ui.openMenu === 'meet' ? '<div class="collab-menu" role="menu" aria-label="Vergadering menu">' + meetMenu + '</div>' : '') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
     function render() {
+      if (isRendering || destroyed) return;
+      isRendering = true;
+      try {
+        renderInternal();
+      } finally {
+        isRendering = false;
+      }
+    }
+
+    function renderInternal() {
       const ch = curChannel();
       const tabs = [
         { id: 'posts', label: 'Berichten' },
@@ -321,26 +382,29 @@
       }
 
       containerEl.innerHTML =
-        '<div class="collab-app" style="--collab-accent: ' + ACCENT_COLOR + ';">' +
+        '<div class="collab-app" data-teams-root="true" style="--collab-accent: ' + ACCENT_COLOR + ';">' +
           '<div class="collab-header">' +
             '<span class="collab-header__title">' + DISPLAY_NAME + ' — ' + escapeHtml(state.teamName) + '</span>' +
             '<span class="collab-header__meta">Kanaal: #' + escapeHtml(ch.name) + ' · Kanalen: ' + state.channels.length + '</span>' +
           '</div>' +
+          renderMenuBar() +
           '<div class="collab-tabs" role="tablist" aria-label="Teams secties">' + tabsHtml + '</div>' +
-          '<div class="collab-split">' +
-            '<aside class="collab-nav" aria-label="Teams-kanalen">' +
-              chanList +
-              '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">' +
-                '<input type="text" class="collab-input" data-tminput="new-chan" placeholder="Nieuw kanaal..." aria-label="Nieuwe kanaalnaam">' +
-                '<label style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:12px;"><input type="checkbox" data-tminput="new-chan-priv"> Privékanaal (beperkte toegang)</label>' +
-                '<button type="button" class="collab-btn" data-tmact="add-chan">+ Kanaal toevoegen</button>' +
-              '</div>' +
-            '</aside>' +
+          '<div class="collab-split' + (!ui.showChannels ? ' collab-split--no-nav' : '') + '">' +
+            (ui.showChannels
+              ? '<aside class="collab-nav" aria-label="Teams-kanalen">' +
+                  chanList +
+                  '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">' +
+                    '<input type="text" class="collab-input" data-tminput="new-chan" placeholder="Nieuw kanaal..." aria-label="Nieuwe kanaalnaam">' +
+                    '<label style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:12px;"><input type="checkbox" data-tminput="new-chan-priv"> Privékanaal (beperkte toegang)</label>' +
+                    '<button type="button" class="collab-btn" data-tmact="add-chan">+ Kanaal toevoegen</button>' +
+                  '</div>' +
+                '</aside>'
+              : '') +
             '<div class="collab-body">' + mainHtml + '</div>' +
           '</div>' +
           '<div class="collab-status">' +
             '<span>Status vergadering: ' + (state.meeting.joined ? 'Actief' : 'Niet gestart') + (state.meeting.micMuted ? ' · Gedempt' : '') + '</span>' +
-            '<span>Tip: reageer op bestaande gesprekken via Beantwoorden in de thread.</span>' +
+            '<span>Tip: gebruik Status ▾, Beeld &amp; Indeling ▾ of Vergadering ▾ in de bovenbalk.</span>' +
           '</div>' +
         '</div>';
 
@@ -348,10 +412,51 @@
     }
 
     function wireEvents() {
+      const rootApp = containerEl.querySelector('[data-teams-root="true"]');
+      if (rootApp) {
+        const openMenus = containerEl.querySelectorAll('.collab-menu');
+        const appRect = rootApp.getBoundingClientRect();
+        for (let m = 0; m < openMenus.length; m += 1) {
+          const menuEl = openMenus[m];
+          menuEl.classList.remove('collab-menu--right');
+          menuEl.style.left = '';
+          menuEl.style.right = '';
+          const mRect = menuEl.getBoundingClientRect();
+          if (mRect.right > appRect.right - 6) {
+            menuEl.classList.add('collab-menu--right');
+            const rRect = menuEl.getBoundingClientRect();
+            if (rRect.left < appRect.left + 6) {
+              menuEl.classList.remove('collab-menu--right');
+              const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
+              menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
+              menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
+            }
+          }
+        }
+        rootApp.addEventListener('click', function () {
+          if (ui.openMenu) {
+            ui.openMenu = null;
+            render();
+          }
+        });
+      }
+
+      const dropBtns = containerEl.querySelectorAll('[data-tmdrop]');
+      for (let i = 0; i < dropBtns.length; i += 1) {
+        dropBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const mid = this.getAttribute('data-tmdrop');
+          ui.openMenu = ui.openMenu === mid ? null : mid;
+          render();
+        });
+      }
+
       const secBtns = containerEl.querySelectorAll('[data-tmsec]');
       for (let i = 0; i < secBtns.length; i += 1) {
-        secBtns[i].addEventListener('click', function () {
+        secBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
           state.activeSection = this.getAttribute('data-tmsec');
+          ui.openMenu = null;
           render();
         });
       }
@@ -360,16 +465,26 @@
       for (let i = 0; i < chBtns.length; i += 1) {
         chBtns[i].addEventListener('click', function () {
           state.activeChannelId = this.getAttribute('data-tmch');
+          ui.openMenu = null;
           render();
         });
       }
 
       const actBtns = containerEl.querySelectorAll('[data-tmact]');
       for (let i = 0; i < actBtns.length; i += 1) {
-        actBtns[i].addEventListener('click', function () {
+        actBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
           const act = this.getAttribute('data-tmact');
+          const val = this.getAttribute('data-val');
           const ch = curChannel();
-          if (act === 'add-chan') {
+          ui.openMenu = null;
+          if (act === 'set-presence') {
+            ui.presence = val || 'available';
+            sync('Aanwezigheidsstatus ingesteld op ' + (ui.presence === 'dnd' ? 'Niet storen (meldingen gedempt)' : ui.presence === 'busy' ? 'Bezet' : 'Beschikbaar') + '.');
+          } else if (act === 'toggle-channels') {
+            ui.showChannels = !ui.showChannels;
+            render();
+          } else if (act === 'add-chan') {
             const inp = containerEl.querySelector('[data-tminput="new-chan"]');
             const priv = containerEl.querySelector('[data-tminput="new-chan-priv"]');
             const nm = inp ? inp.value.trim() : '';
@@ -491,6 +606,9 @@
       reset: function () {
         state = createInitialState(cfg);
         completed = false;
+        ui.openMenu = null;
+        ui.presence = 'available';
+        ui.showChannels = true;
         render();
       },
       destroy: function () {

@@ -285,6 +285,10 @@
       showNavPane: false,
       viewMode: 'print', // 'print' | 'read' | 'web'
       zoom: 100,
+      fontFamily: 'aptos',
+      fontSize: 11,
+      lineSpacing: '115',
+      blockColors: {},
     };
 
     function sync(feedbackMsg, feedbackType) {
@@ -320,31 +324,31 @@
       sync(feedbackMsg, 'info');
     }
 
-    function ribbonDrop(id, label, menuHtml, extraCls) {
+    function ribbonDrop(id, labelHtml, ariaLabel, menuHtml, extraCls) {
       const isOpen = ui.openMenu === id;
       return (
         '<div class="ribbon-drop">' +
-          '<button type="button" class="ribbon-drop-btn' + (extraCls ? ' ' + extraCls : '') + '" data-wdrop="' + id + '" aria-haspopup="menu" aria-expanded="' + isOpen + '">' +
-            '<span>' + label + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
+          '<button type="button" class="ribbon-drop-btn' + (extraCls ? ' ' + extraCls : '') + '" data-wdrop="' + id + '" aria-label="' + escapeHtml(ariaLabel) + '" aria-haspopup="menu" aria-expanded="' + isOpen + '">' +
+            '<span>' + labelHtml + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
           '</button>' +
-          (isOpen ? '<div class="ribbon-menu" role="menu" aria-label="' + escapeHtml(label) + '">' + menuHtml + '</div>' : '') +
+          (isOpen ? '<div class="ribbon-menu" role="menu" aria-label="' + escapeHtml(ariaLabel) + '">' + menuHtml + '</div>' : '') +
         '</div>'
       );
     }
 
     function renderFileMenu() {
-      const isOpen = ui.openMenu === 'file';
+      const isOpen = ui.openMenu === 'top-file';
       const menuHtml =
         '<div class="ribbon-menu__section">Bestand — ' + escapeHtml(state.protection.savedFileName) + '</div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="save-dotx"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Opslaan als sjabloon (.dotx)</span><span class="ribbon-menu__sub">Herbruikbaar Word-sjabloon</span></span></span>' + (state.protection.savedAsTemplate ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="export-pdf"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Exporteren als PDF</span><span class="ribbon-menu__sub">Definitieve opmaak delen</span></span></span>' + (state.protection.exportedPdf ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<div class="ribbon-menu__divider"></div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="restrict-editing"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Document beveiligen</span><span class="ribbon-menu__sub">Bewerken beperken aan/uit</span></span></span>' + (state.protection.restrictEditing ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-wtab="verzendlijsten"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Bestandsnaam &amp; Verzendlijsten…</span><span class="ribbon-menu__sub">Bestandsnaam aanpassen</span></span></span></button>';
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-wtab-jump="verzendlijsten"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Bestandsnaam &amp; Verzendlijsten…</span><span class="ribbon-menu__sub">Bestandsnaam aanpassen</span></span></span></button>';
       return (
         '<div class="ribbon-drop">' +
-          '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-wdrop="file" aria-haspopup="menu" aria-expanded="' + isOpen + '">Bestand <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>' +
-          (isOpen ? '<div class="ribbon-menu" role="menu" aria-label="Bestand menu">' + menuHtml + '</div>' : '') +
+          '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-wdrop="top-file" aria-haspopup="menu" aria-expanded="' + isOpen + '">Bestand <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>' +
+          (isOpen ? '<div class="ribbon-menu ribbon-menu--topbar" role="menu" aria-label="Bestand menu">' + menuHtml + '</div>' : '') +
         '</div>'
       );
     }
@@ -366,47 +370,213 @@
       }).join('');
     }
 
+    function renderWordMenus(sel) {
+      const selColor = ui.blockColors[sel.id] || 'default';
+      const fontFamilyMenu =
+        '<div class="ribbon-menu__section">Lettertype</div>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.fontFamily === 'aptos' ? ' is-selected' : '') + '" role="menuitem" data-wact="font-family" data-val="aptos"><span style="font-family:Segoe UI,system-ui,sans-serif;">Aptos (Standaard)</span>' + (ui.fontFamily === 'aptos' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.fontFamily === 'calibri' ? ' is-selected' : '') + '" role="menuitem" data-wact="font-family" data-val="calibri"><span style="font-family:Calibri,Arial,sans-serif;">Calibri</span>' + (ui.fontFamily === 'calibri' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.fontFamily === 'arial' ? ' is-selected' : '') + '" role="menuitem" data-wact="font-family" data-val="arial"><span style="font-family:Arial,sans-serif;">Arial</span>' + (ui.fontFamily === 'arial' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.fontFamily === 'times' ? ' is-selected' : '') + '" role="menuitem" data-wact="font-family" data-val="times"><span style="font-family:Times New Roman,Georgia,serif;">Times New Roman</span>' + (ui.fontFamily === 'times' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+
+      const fontSizeMenu =
+        '<div class="ribbon-menu__section">Tekengrootte (pt)</div>' +
+        [10, 11, 12, 14, 16, 20].map(function (pt) {
+          return '<button type="button" class="ribbon-menu__item' + (ui.fontSize === pt ? ' is-selected' : '') + '" role="menuitem" data-wact="font-size" data-val="' + pt + '"><span>' + pt + ' pt' + (pt === 11 ? ' (Standaard)' : '') + '</span>' + (ui.fontSize === pt ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+        }).join('');
+
+      const colorMenu =
+        '<div class="ribbon-menu__section">Tekstkleur geselecteerde alinea</div>' +
+        '<button type="button" class="ribbon-menu__item' + (selColor === 'default' ? ' is-selected' : '') + '" role="menuitem" data-wact="text-color" data-val="default"><span class="ribbon-menu__item-main"><span class="ribbon-swatch" style="background:#1e293b;"></span><span>Automatisch (Zwart)</span></span>' + (selColor === 'default' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (selColor === 'blue' ? ' is-selected' : '') + '" role="menuitem" data-wact="text-color" data-val="blue"><span class="ribbon-menu__item-main"><span class="ribbon-swatch" style="background:#185ABD;"></span><span>Word Blauw</span></span>' + (selColor === 'blue' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (selColor === 'red' ? ' is-selected' : '') + '" role="menuitem" data-wact="text-color" data-val="red"><span class="ribbon-menu__item-main"><span class="ribbon-swatch" style="background:#C81E1E;"></span><span>ROCvA Rood</span></span>' + (selColor === 'red' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (selColor === 'green' ? ' is-selected' : '') + '" role="menuitem" data-wact="text-color" data-val="green"><span class="ribbon-menu__item-main"><span class="ribbon-swatch" style="background:#107C41;"></span><span>Donkergroen</span></span>' + (selColor === 'green' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+
+      const leadingMenu =
+        '<div class="ribbon-menu__section">Regel- en alinea-afstand</div>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.lineSpacing === '10' ? ' is-selected' : '') + '" role="menuitem" data-wact="line-spacing" data-val="10"><span>1,0 (Compact)</span>' + (ui.lineSpacing === '10' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.lineSpacing === '115' ? ' is-selected' : '') + '" role="menuitem" data-wact="line-spacing" data-val="115"><span>1,15 (Standaard)</span>' + (ui.lineSpacing === '115' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.lineSpacing === '15' ? ' is-selected' : '') + '" role="menuitem" data-wact="line-spacing" data-val="15"><span>1,5 (Verslag / BPV)</span>' + (ui.lineSpacing === '15' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.lineSpacing === '20' ? ' is-selected' : '') + '" role="menuitem" data-wact="line-spacing" data-val="20"><span>2,0 (Dubbele afstand)</span>' + (ui.lineSpacing === '20' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+
+      const styleMenu =
+        '<div class="ribbon-menu__section">Stijlengalerij</div>' +
+        '<button type="button" class="ribbon-menu__item' + (sel.style === 'normal' ? ' is-selected' : '') + '" role="menuitem" data-wact="style" data-val="normal"><span>Standaard</span>' + (sel.style === 'normal' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (sel.style === 'title' ? ' is-selected' : '') + '" role="menuitem" data-wact="style" data-val="title"><span style="font-size:15px;font-weight:800;color:#185ABD;">Titel</span>' + (sel.style === 'title' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (sel.style === 'heading1' ? ' is-selected' : '') + '" role="menuitem" data-wact="style" data-val="heading1"><span style="font-size:14.5px;font-weight:700;color:#185ABD;">Kop 1</span>' + (sel.style === 'heading1' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (sel.style === 'heading2' ? ' is-selected' : '') + '" role="menuitem" data-wact="style" data-val="heading2"><span style="font-size:13px;font-weight:700;color:#2563eb;">Kop 2</span>' + (sel.style === 'heading2' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+
+      const alignMenu =
+        '<div class="ribbon-menu__section">Uitlijning</div>' +
+        '<button type="button" class="ribbon-menu__item' + (sel.align === 'left' ? ' is-selected' : '') + '" role="menuitem" data-wact="align" data-val="left"><span>Links uitlijnen</span>' + (sel.align === 'left' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (sel.align === 'center' ? ' is-selected' : '') + '" role="menuitem" data-wact="align" data-val="center"><span>Centreren</span>' + (sel.align === 'center' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (sel.align === 'right' ? ' is-selected' : '') + '" role="menuitem" data-wact="align" data-val="right"><span>Rechts uitlijnen</span>' + (sel.align === 'right' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (sel.align === 'justify' ? ' is-selected' : '') + '" role="menuitem" data-wact="align" data-val="justify"><span>Uitvullen</span>' + (sel.align === 'justify' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+
+      const listMenu =
+        '<div class="ribbon-menu__section">Lijsten</div>' +
+        '<button type="button" class="ribbon-menu__item' + (sel.list === 'bullet' ? ' is-selected' : '') + '" role="menuitem" data-wact="list" data-val="bullet"><span>• Opsommingstekens</span>' + (sel.list === 'bullet' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (sel.list === 'numbered' ? ' is-selected' : '') + '" role="menuitem" data-wact="list" data-val="numbered"><span>1. Nummering</span>' + (sel.list === 'numbered' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+
+      const marginMenu =
+        '<div class="ribbon-menu__section">Marges</div>' +
+        '<button type="button" class="ribbon-menu__item' + (state.margins === 'normal' ? ' is-selected' : '') + '" role="menuitem" data-wact="margins" data-val="normal">' +
+          '<span class="ribbon-menu__item-main"><svg width="18" height="22" viewBox="0 0 20 24" aria-hidden="true"><rect x="1" y="1" width="18" height="22" rx="2" fill="#fff" stroke="#64748b"/><rect x="5" y="5" width="10" height="14" fill="#dbeafe" stroke="#185ABD" stroke-dasharray="2 1"/></svg><span class="ribbon-menu__item-text"><span>Normaal</span><span class="ribbon-menu__sub">2,54 cm rondom</span></span></span>' +
+          (state.margins === 'normal' ? '<span class="ribbon-menu__check">✓</span>' : '') +
+        '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (state.margins === 'narrow' ? ' is-selected' : '') + '" role="menuitem" data-wact="margins" data-val="narrow">' +
+          '<span class="ribbon-menu__item-main"><svg width="18" height="22" viewBox="0 0 20 24" aria-hidden="true"><rect x="1" y="1" width="18" height="22" rx="2" fill="#fff" stroke="#64748b"/><rect x="3" y="3" width="14" height="18" fill="#dbeafe" stroke="#185ABD" stroke-dasharray="2 1"/></svg><span class="ribbon-menu__item-text"><span>Smal</span><span class="ribbon-menu__sub">1,27 cm rondom</span></span></span>' +
+          (state.margins === 'narrow' ? '<span class="ribbon-menu__check">✓</span>' : '') +
+        '</button>';
+
+      const orientMenu =
+        '<div class="ribbon-menu__section">Afdrukstand</div>' +
+        '<button type="button" class="ribbon-menu__item' + (state.orientation === 'portrait' ? ' is-selected' : '') + '" role="menuitem" data-wact="orientation" data-val="portrait">' +
+          '<span class="ribbon-menu__item-main"><svg width="18" height="22" viewBox="0 0 20 24" aria-hidden="true"><rect x="3" y="1" width="14" height="22" rx="2" fill="#eff6ff" stroke="#185ABD" stroke-width="1.5"/></svg><span>Staand</span></span>' +
+          (state.orientation === 'portrait' ? '<span class="ribbon-menu__check">✓</span>' : '') +
+        '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (state.orientation === 'landscape' ? ' is-selected' : '') + '" role="menuitem" data-wact="orientation" data-val="landscape">' +
+          '<span class="ribbon-menu__item-main"><svg width="22" height="18" viewBox="0 0 24 20" aria-hidden="true"><rect x="1" y="3" width="22" height="14" rx="2" fill="#eff6ff" stroke="#185ABD" stroke-width="1.5"/></svg><span>Liggend</span></span>' +
+          (state.orientation === 'landscape' ? '<span class="ribbon-menu__check">✓</span>' : '') +
+        '</button>';
+
+      const colsMenu =
+        '<div class="ribbon-menu__section">Kolommen</div>' +
+        '<button type="button" class="ribbon-menu__item' + (state.columns === 1 ? ' is-selected' : '') + '" role="menuitem" data-wact="columns" data-val="1">' +
+          '<span class="ribbon-menu__item-main"><svg width="18" height="20" viewBox="0 0 20 22" aria-hidden="true"><rect x="1" y="1" width="18" height="20" rx="2" fill="#fff" stroke="#64748b"/><line x1="4" y1="6" x2="16" y2="6" stroke="#185ABD" stroke-width="2"/><line x1="4" y1="11" x2="16" y2="11" stroke="#185ABD" stroke-width="2"/><line x1="4" y1="16" x2="16" y2="16" stroke="#185ABD" stroke-width="2"/></svg><span>Eén (1 kolom)</span></span>' +
+          (state.columns === 1 ? '<span class="ribbon-menu__check">✓</span>' : '') +
+        '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (state.columns === 2 ? ' is-selected' : '') + '" role="menuitem" data-wact="columns" data-val="2">' +
+          '<span class="ribbon-menu__item-main"><svg width="18" height="20" viewBox="0 0 20 22" aria-hidden="true"><rect x="1" y="1" width="18" height="20" rx="2" fill="#fff" stroke="#64748b"/><line x1="3" y1="6" x2="9" y2="6" stroke="#185ABD" stroke-width="2"/><line x1="11" y1="6" x2="17" y2="6" stroke="#185ABD" stroke-width="2"/><line x1="3" y1="11" x2="9" y2="11" stroke="#185ABD" stroke-width="2"/><line x1="11" y1="11" x2="17" y2="11" stroke="#185ABD" stroke-width="2"/><line x1="3" y1="16" x2="9" y2="16" stroke="#185ABD" stroke-width="2"/><line x1="11" y1="16" x2="17" y2="16" stroke="#185ABD" stroke-width="2"/></svg><span>Twee (2 kolommen)</span></span>' +
+          (state.columns === 2 ? '<span class="ribbon-menu__check">✓</span>' : '') +
+        '</button>';
+
+      const breakMenu =
+        '<div class="ribbon-menu__section">Einden invoegen</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="page-break"><span class="ribbon-menu__item-text"><span>Pagina-einde</span><span class="ribbon-menu__sub">Nieuwe pagina starten</span></span>' + (state.hasPageBreak ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="section-break"><span class="ribbon-menu__item-text"><span>Sectie-einde (Volgende pagina)</span><span class="ribbon-menu__sub">Eigen opmaak voor volgende sectie</span></span>' + (state.hasSectionBreak ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+
+      const viewMenu =
+        '<div class="ribbon-menu__section">Documentweergaven</div>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.viewMode === 'print' ? ' is-selected' : '') + '" role="menuitem" data-wact="view-mode" data-val="print"><span class="ribbon-menu__item-text"><span>Afdrukweergave</span><span class="ribbon-menu__sub">Standaard A4-weergave</span></span>' + (ui.viewMode === 'print' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.viewMode === 'read' ? ' is-selected' : '') + '" role="menuitem" data-wact="view-mode" data-val="read"><span class="ribbon-menu__item-text"><span>Leesmodus</span><span class="ribbon-menu__sub">Rustige achtergrond om na te lezen</span></span>' + (ui.viewMode === 'read' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.viewMode === 'web' ? ' is-selected' : '') + '" role="menuitem" data-wact="view-mode" data-val="web"><span class="ribbon-menu__item-text"><span>Weblay-out</span><span class="ribbon-menu__sub">Volledige schermbreedte</span></span>' + (ui.viewMode === 'web' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+
+      const showMenu =
+        '<div class="ribbon-menu__section">Weergeven in venster</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="toggle-ruler"><span>Liniaal (cm)</span>' + (ui.showRuler ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="toggle-gridlines"><span>Rasterlijnen</span>' + (ui.showGridlines ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="toggle-navpane"><span>Navigatievenster (Koppen)</span>' + (ui.showNavPane ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+
+      const zoomMenu =
+        '<div class="ribbon-menu__section">Zoomniveau</div>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.zoom === 75 ? ' is-selected' : '') + '" role="menuitem" data-wact="zoom" data-val="75"><span>75% (Overzicht)</span>' + (ui.zoom === 75 ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.zoom === 100 ? ' is-selected' : '') + '" role="menuitem" data-wact="zoom" data-val="100"><span>100% (Standaard)</span>' + (ui.zoom === 100 ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (ui.zoom === 125 ? ' is-selected' : '') + '" role="menuitem" data-wact="zoom" data-val="125"><span>125% (Vergroot)</span>' + (ui.zoom === 125 ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+
+      return {
+        fontFamilyMenu, fontSizeMenu, colorMenu, leadingMenu,
+        styleMenu, alignMenu, listMenu, marginMenu, orientMenu, colsMenu, breakMenu,
+        viewMenu, showMenu, zoomMenu,
+      };
+    }
+
+    function renderTopTabDropdown(tabId, sel) {
+      const m = renderWordMenus(sel);
+      switch (tabId) {
+        case 'start':
+          return (
+            '<div class="ribbon-menu__section">Tekenopmaak &amp; Klembord</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="toggle" data-prop="bold"><span>' + (sel.bold ? '✓ ' : '') + 'Vet</span><span class="office-ctx-kbd">Ctrl+B</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="toggle" data-prop="italic"><span>' + (sel.italic ? '✓ ' : '') + 'Cursief</span><span class="office-ctx-kbd">Ctrl+I</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="toggle" data-prop="underline"><span>' + (sel.underline ? '✓ ' : '') + 'Onderstrepen</span><span class="office-ctx-kbd">Ctrl+U</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="painter"><span>Opmaak kopiëren</span>' + (state.formatPainter ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<div class="ribbon-menu__divider"></div>' +
+            m.styleMenu +
+            '<div class="ribbon-menu__divider"></div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="toggle-findbar"><span>Zoeken &amp; vervangen</span><span class="office-ctx-kbd">Ctrl+H</span></button>'
+          );
+        case 'invoegen':
+          return (
+            '<div class="ribbon-menu__section">Tabellen &amp; Illustraties</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="insert-table-size" data-val="3x2"><span>Tabel invoegen (3×2)</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="insert-table-size" data-val="4x3"><span>Tabel invoegen (4×3)</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="insert-image"><span>Afbeelding invoegen</span></button>' +
+            '<div class="ribbon-menu__divider"></div>' +
+            '<div class="ribbon-menu__section">Koptekst, Pagina &amp; Formulieren</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="toggle-pagenum"><span>Paginanummering</span>' + (state.pageNumbers ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="add-formfield"><span>Formulierveld invoegen</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="page-break"><span>Pagina-einde</span>' + (state.hasPageBreak ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>'
+          );
+        case 'ontwerpen':
+          return renderStyleSetMenu() + '<div class="ribbon-menu__divider"></div>' + m.fontFamilyMenu;
+        case 'indeling':
+          return m.marginMenu + '<div class="ribbon-menu__divider"></div>' + m.orientMenu + '<div class="ribbon-menu__divider"></div>' + m.colsMenu + '<div class="ribbon-menu__divider"></div>' + m.breakMenu;
+        case 'verwijzingen':
+          return (
+            '<div class="ribbon-menu__section">Inhoudsopgave &amp; Bronnen</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="insert-toc"><span class="ribbon-menu__item-text"><span>Automatische inhoudsopgave</span><span class="ribbon-menu__sub">Op basis van Kop 1 en Kop 2</span></span>' + (state.hasToc ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="insert-bib"><span class="ribbon-menu__item-text"><span>Bibliografie / Literatuurlijst (APA)</span><span class="ribbon-menu__sub">Verzamel alle APA-bronnen</span></span>' + (state.hasBibliography ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>'
+          );
+        case 'verzendlijsten':
+          return (
+            '<div class="ribbon-menu__section">Samenvoegveld invoegen</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="merge-field" data-val="Voornaam"><span>«Voornaam»</span>' + (state.mailMerge.fieldsInserted.indexOf('Voornaam') !== -1 ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="merge-field" data-val="Bedrijf"><span>«Bedrijf»</span>' + (state.mailMerge.fieldsInserted.indexOf('Bedrijf') !== -1 ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="merge-field" data-val="Startdatum"><span>«Startdatum»</span>' + (state.mailMerge.fieldsInserted.indexOf('Startdatum') !== -1 ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<div class="ribbon-menu__divider"></div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="run-merge"><span>Voltooien en samenvoegen</span>' + (state.mailMerge.merged ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>'
+          );
+        case 'controleren':
+          return (
+            '<div class="ribbon-menu__section">Revisies &amp; Beveiligen</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="toggle-track"><span>Wijzigingen bijhouden (Track Changes)</span>' + (state.trackChangesEnabled ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="restrict-editing"><span>Bewerken beperken</span>' + (state.protection.restrictEditing ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>'
+          );
+        case 'beeld':
+          return m.viewMenu + '<div class="ribbon-menu__divider"></div>' + m.showMenu + '<div class="ribbon-menu__divider"></div>' + m.zoomMenu;
+        default:
+          return '';
+      }
+    }
+
     function renderRibbonControls() {
       const sel = findBlock(state, state.selectedBlockId) || state.blocks[0];
+      const m = renderWordMenus(sel);
       switch (state.activeTab) {
         case 'start': {
-          const styleMenu =
-            '<div class="ribbon-menu__section">Stijlengalerij</div>' +
-            '<button type="button" class="ribbon-menu__item' + (sel.style === 'normal' ? ' is-selected' : '') + '" role="menuitem" data-wact="style" data-val="normal"><span>Standaard</span>' + (sel.style === 'normal' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (sel.style === 'title' ? ' is-selected' : '') + '" role="menuitem" data-wact="style" data-val="title"><span style="font-size:16px;font-weight:800;color:#185ABD;">Titel</span>' + (sel.style === 'title' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (sel.style === 'heading1' ? ' is-selected' : '') + '" role="menuitem" data-wact="style" data-val="heading1"><span style="font-size:15px;font-weight:700;color:#185ABD;">Kop 1</span>' + (sel.style === 'heading1' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (sel.style === 'heading2' ? ' is-selected' : '') + '" role="menuitem" data-wact="style" data-val="heading2"><span style="font-size:13.5px;font-weight:700;color:#2563eb;">Kop 2</span>' + (sel.style === 'heading2' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
-          const alignMenu =
-            '<div class="ribbon-menu__section">Uitlijning</div>' +
-            '<button type="button" class="ribbon-menu__item' + (sel.align === 'left' ? ' is-selected' : '') + '" role="menuitem" data-wact="align" data-val="left"><span>Links uitlijnen</span>' + (sel.align === 'left' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (sel.align === 'center' ? ' is-selected' : '') + '" role="menuitem" data-wact="align" data-val="center"><span>Centreren</span>' + (sel.align === 'center' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (sel.align === 'justify' ? ' is-selected' : '') + '" role="menuitem" data-wact="align" data-val="justify"><span>Uitvullen</span>' + (sel.align === 'justify' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
-          const listMenu =
-            '<div class="ribbon-menu__section">Lijsten</div>' +
-            '<button type="button" class="ribbon-menu__item' + (sel.list === 'bullet' ? ' is-selected' : '') + '" role="menuitem" data-wact="list" data-val="bullet"><span>• Opsommingstekens</span>' + (sel.list === 'bullet' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (sel.list === 'numbered' ? ' is-selected' : '') + '" role="menuitem" data-wact="list" data-val="numbered"><span>1. Nummering</span>' + (sel.list === 'numbered' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
           const styleLabel = sel.style === 'heading1' ? 'Kop 1' : sel.style === 'heading2' ? 'Kop 2' : sel.style === 'title' ? 'Titel' : 'Standaard';
+          const fontLabel = ui.fontFamily === 'calibri' ? 'Calibri' : ui.fontFamily === 'arial' ? 'Arial' : ui.fontFamily === 'times' ? 'Times' : 'Aptos';
+          const selColor = ui.blockColors[sel.id] || 'default';
+          const colorHex = selColor === 'blue' ? '#185ABD' : selColor === 'red' ? '#C81E1E' : selColor === 'green' ? '#107C41' : '#1e293b';
+          const colorLabelHtml = '<span class="ribbon-color-letter">A<span class="ribbon-color-bar" style="background:' + colorHex + ';"></span></span>';
+          const editMenu =
+            '<div class="ribbon-menu__section">Bewerken</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="toggle-findbar"><span>Zoeken &amp; vervangen</span><span class="office-ctx-kbd">Ctrl+H</span></button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="painter"><span>Opmaak kopiëren</span>' + (state.formatPainter ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="add-block"><span>+ Nieuwe alinea</span></button>';
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Start-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn" data-wact="painter" aria-pressed="' + Boolean(state.formatPainter) + '">Opmaak kopiëren</button>' +
-              '</div><span class="sim-toolbar-group__label">Klembord</span></div>' +
-              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('font-family', fontLabel, 'Lettertype kiezen', m.fontFamilyMenu, 'ribbon-drop-btn--font') +
+                ribbonDrop('font-size', String(ui.fontSize), 'Tekengrootte kiezen', m.fontSizeMenu, 'ribbon-drop-btn--size') +
                 '<button type="button" class="sim-btn" data-wact="toggle" data-prop="bold" aria-pressed="' + sel.bold + '" aria-label="Vet"><strong>B</strong></button>' +
                 '<button type="button" class="sim-btn" data-wact="toggle" data-prop="italic" aria-pressed="' + sel.italic + '" aria-label="Cursief"><em>I</em></button>' +
                 '<button type="button" class="sim-btn" data-wact="toggle" data-prop="underline" aria-pressed="' + sel.underline + '" aria-label="Onderstrepen"><u>U</u></button>' +
+                ribbonDrop('text-color', colorLabelHtml, 'Tekstkleur kiezen', m.colorMenu) +
               '</div><span class="sim-toolbar-group__label">Lettertype</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('align', 'Uitlijning', alignMenu) +
-                ribbonDrop('list', 'Lijsten', listMenu) +
+                ribbonDrop('align', 'Uitlijning', 'Uitlijning kiezen', m.alignMenu) +
+                ribbonDrop('list', 'Lijsten', 'Lijst kiezen', m.listMenu) +
+                ribbonDrop('leading', '↕', 'Regelafstand kiezen', m.leadingMenu) +
               '</div><span class="sim-toolbar-group__label">Alinea</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('styles', 'Stijl: ' + styleLabel, styleMenu) +
+                ribbonDrop('styles', 'Stijl: ' + styleLabel, 'Stijl kiezen', m.styleMenu) +
                 '<button type="button" class="sim-btn" data-wact="style" data-val="heading1" aria-pressed="' + (sel.style === 'heading1') + '">Kop 1</button>' +
-                '<button type="button" class="sim-btn" data-wact="style" data-val="heading2" aria-pressed="' + (sel.style === 'heading2') + '">Kop 2</button>' +
               '</div><span class="sim-toolbar-group__label">Stijlen</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn" data-wact="toggle-findbar" aria-pressed="' + ui.findBarOpen + '">Zoeken &amp; vervangen</button>' +
+                '<button type="button" class="sim-btn" data-wact="painter" aria-pressed="' + Boolean(state.formatPainter) + '">Opmaak</button>' +
+                ribbonDrop('edit-tools', 'Zoeken', 'Zoeken en bewerken', editMenu) +
               '</div><span class="sim-toolbar-group__label">Bewerken</span></div>' +
             '</div>'
           );
@@ -425,14 +595,10 @@
             '</div>' +
             '<div class="ribbon-menu__divider"></div>' +
             '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="add-table-row"><span>+ Rij toevoegen aan laatste tabel</span></button>';
-          const breakMenu =
-            '<div class="ribbon-menu__section">Pagina- en sectie-einden</div>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="page-break"><span>Pagina-einde</span>' + (state.hasPageBreak ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="section-break"><span>Sectie-einde (Volgende pagina)</span>' + (state.hasSectionBreak ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Invoegen-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('table', 'Tabel', tableMenu) +
+                ribbonDrop('table', 'Tabel', 'Tabel invoegen', tableMenu) +
                 '<button type="button" class="sim-btn" data-wact="insert-image">Afbeelding</button>' +
               '</div><span class="sim-toolbar-group__label">Tabellen &amp; Illustraties</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
@@ -443,7 +609,7 @@
                 '<button type="button" class="sim-btn" data-wact="toggle-pagenum" aria-pressed="' + state.pageNumbers + '">Paginanummer</button>' +
               '</div><span class="sim-toolbar-group__label">Koptekst en voettekst</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('ins-breaks', 'Einden', breakMenu) +
+                ribbonDrop('ins-breaks', 'Einden', 'Einden invoegen', m.breakMenu) +
                 '<button type="button" class="sim-btn" data-wact="add-formfield">Formulierveld</button>' +
               '</div><span class="sim-toolbar-group__label">Pagina’s &amp; Besturing</span></div>' +
             '</div>'
@@ -454,60 +620,26 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Ontwerpen-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('styleset', 'Stijlset: ' + state.styleSet, renderStyleSetMenu()) +
+                ribbonDrop('styleset', 'Stijlset: ' + state.styleSet, 'Documentstijlset', renderStyleSetMenu()) +
+                ribbonDrop('des-font', 'Lettertypen', 'Documentlettertype', m.fontFamilyMenu) +
               '</div><span class="sim-toolbar-group__label">Documentopmaak</span></div>' +
             '</div>'
           );
 
-        case 'indeling': {
-          const marginMenu =
-            '<div class="ribbon-menu__section">Marges</div>' +
-            '<button type="button" class="ribbon-menu__item' + (state.margins === 'normal' ? ' is-selected' : '') + '" role="menuitem" data-wact="margins" data-val="normal">' +
-              '<span class="ribbon-menu__item-main"><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><rect x="1" y="1" width="18" height="22" rx="2" fill="#fff" stroke="#64748b"/><rect x="5" y="5" width="10" height="14" fill="#dbeafe" stroke="#185ABD" stroke-dasharray="2 1"/></svg><span class="ribbon-menu__item-text"><span>Normaal</span><span class="ribbon-menu__sub">2,54 cm rondom</span></span></span>' +
-              (state.margins === 'normal' ? '<span class="ribbon-menu__check">✓</span>' : '') +
-            '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (state.margins === 'narrow' ? ' is-selected' : '') + '" role="menuitem" data-wact="margins" data-val="narrow">' +
-              '<span class="ribbon-menu__item-main"><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><rect x="1" y="1" width="18" height="22" rx="2" fill="#fff" stroke="#64748b"/><rect x="3" y="3" width="14" height="18" fill="#dbeafe" stroke="#185ABD" stroke-dasharray="2 1"/></svg><span class="ribbon-menu__item-text"><span>Smal</span><span class="ribbon-menu__sub">1,27 cm rondom</span></span></span>' +
-              (state.margins === 'narrow' ? '<span class="ribbon-menu__check">✓</span>' : '') +
-            '</button>';
-          const orientMenu =
-            '<div class="ribbon-menu__section">Afdrukstand</div>' +
-            '<button type="button" class="ribbon-menu__item' + (state.orientation === 'portrait' ? ' is-selected' : '') + '" role="menuitem" data-wact="orientation" data-val="portrait">' +
-              '<span class="ribbon-menu__item-main"><svg width="20" height="24" viewBox="0 0 20 24" aria-hidden="true"><rect x="3" y="1" width="14" height="22" rx="2" fill="#eff6ff" stroke="#185ABD" stroke-width="1.5"/></svg><span>Staand</span></span>' +
-              (state.orientation === 'portrait' ? '<span class="ribbon-menu__check">✓</span>' : '') +
-            '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (state.orientation === 'landscape' ? ' is-selected' : '') + '" role="menuitem" data-wact="orientation" data-val="landscape">' +
-              '<span class="ribbon-menu__item-main"><svg width="24" height="20" viewBox="0 0 24 20" aria-hidden="true"><rect x="1" y="3" width="22" height="14" rx="2" fill="#eff6ff" stroke="#185ABD" stroke-width="1.5"/></svg><span>Liggend</span></span>' +
-              (state.orientation === 'landscape' ? '<span class="ribbon-menu__check">✓</span>' : '') +
-            '</button>';
-          const colsMenu =
-            '<div class="ribbon-menu__section">Kolommen</div>' +
-            '<button type="button" class="ribbon-menu__item' + (state.columns === 1 ? ' is-selected' : '') + '" role="menuitem" data-wact="columns" data-val="1">' +
-              '<span class="ribbon-menu__item-main"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><rect x="1" y="1" width="18" height="20" rx="2" fill="#fff" stroke="#64748b"/><line x1="4" y1="6" x2="16" y2="6" stroke="#185ABD" stroke-width="2"/><line x1="4" y1="11" x2="16" y2="11" stroke="#185ABD" stroke-width="2"/><line x1="4" y1="16" x2="16" y2="16" stroke="#185ABD" stroke-width="2"/></svg><span>Eén (1 kolom)</span></span>' +
-              (state.columns === 1 ? '<span class="ribbon-menu__check">✓</span>' : '') +
-            '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (state.columns === 2 ? ' is-selected' : '') + '" role="menuitem" data-wact="columns" data-val="2">' +
-              '<span class="ribbon-menu__item-main"><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><rect x="1" y="1" width="18" height="20" rx="2" fill="#fff" stroke="#64748b"/><line x1="3" y1="6" x2="9" y2="6" stroke="#185ABD" stroke-width="2"/><line x1="11" y1="6" x2="17" y2="6" stroke="#185ABD" stroke-width="2"/><line x1="3" y1="11" x2="9" y2="11" stroke="#185ABD" stroke-width="2"/><line x1="11" y1="11" x2="17" y2="11" stroke="#185ABD" stroke-width="2"/><line x1="3" y1="16" x2="9" y2="16" stroke="#185ABD" stroke-width="2"/><line x1="11" y1="16" x2="17" y2="16" stroke="#185ABD" stroke-width="2"/></svg><span>Twee (2 kolommen)</span></span>' +
-              (state.columns === 2 ? '<span class="ribbon-menu__check">✓</span>' : '') +
-            '</button>';
-          const breakMenu =
-            '<div class="ribbon-menu__section">Einden invoegen</div>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="page-break"><span class="ribbon-menu__item-text"><span>Pagina-einde</span><span class="ribbon-menu__sub">Nieuwe pagina starten</span></span>' + (state.hasPageBreak ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="section-break"><span class="ribbon-menu__item-text"><span>Sectie-einde (Volgende pagina)</span><span class="ribbon-menu__sub">Eigen opmaak voor volgende sectie</span></span>' + (state.hasSectionBreak ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+        case 'indeling':
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Indeling-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('margins', 'Marges', marginMenu) +
-                ribbonDrop('orientation', 'Afdrukstand', orientMenu) +
-                ribbonDrop('columns', 'Kolommen', colsMenu) +
-                ribbonDrop('breaks', 'Einden', breakMenu) +
+                ribbonDrop('margins', 'Marges', 'Paginamarges', m.marginMenu) +
+                ribbonDrop('orientation', 'Afdrukstand', 'Afdrukstand', m.orientMenu) +
+                ribbonDrop('columns', 'Kolommen', 'Kolommen', m.colsMenu) +
+                ribbonDrop('breaks', 'Einden', 'Einden invoegen', m.breakMenu) +
               '</div><span class="sim-toolbar-group__label">Pagina-instelling</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('ind-styleset', 'Stijlset: ' + state.styleSet, renderStyleSetMenu()) +
+                ribbonDrop('ind-styleset', 'Stijlset: ' + state.styleSet, 'Documentstijlset', renderStyleSetMenu()) +
               '</div><span class="sim-toolbar-group__label">Documentstijl</span></div>' +
             '</div>'
           );
-        }
 
         case 'verwijzingen': {
           const tocMenu =
@@ -519,7 +651,7 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Verwijzingen-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('toc', 'Inhoudsopgave', tocMenu) +
+                ribbonDrop('toc', 'Inhoudsopgave', 'Inhoudsopgave', tocMenu) +
               '</div><span class="sim-toolbar-group__label">Inhoudsopgave</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-winput="footnote" placeholder="Tekst voetnoot..." aria-label="Voetnoottekst">' +
@@ -528,7 +660,7 @@
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-winput="citation" placeholder="Bron (bijv. MBO Raad, 2026)" aria-label="APA bronvermelding">' +
                 '<button type="button" class="sim-btn" data-wact="add-citation">Citaat (APA)</button>' +
-                ribbonDrop('bib', 'Bibliografie', bibMenu) +
+                ribbonDrop('bib', 'Bibliografie', 'Bibliografie', bibMenu) +
               '</div><span class="sim-toolbar-group__label">Citaten en bibliografie</span></div>' +
             '</div>'
           );
@@ -563,47 +695,31 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Verzendlijsten-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('merge-fields', 'Samenvoegveld invoegen', fieldMenu) +
+                ribbonDrop('merge-fields', 'Samenvoegveld', 'Samenvoegveld invoegen', fieldMenu) +
                 '<button type="button" class="sim-btn sim-btn--primary" data-wact="run-merge">Voltooien en samenvoegen</button>' +
               '</div><span class="sim-toolbar-group__label">Afdruk samenvoegen</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-winput="filename" value="' + escapeHtml(state.protection.savedFileName) + '" aria-label="Bestandsnaam">' +
-                ribbonDrop('save-as', 'Opslaan als', saveMenu) +
+                ribbonDrop('save-as', 'Opslaan als', 'Opslaan of exporteren', saveMenu) +
               '</div><span class="sim-toolbar-group__label">Bestand &amp; Export</span></div>' +
             '</div>'
           );
         }
 
-        case 'beeld': {
-          const viewMenu =
-            '<div class="ribbon-menu__section">Documentweergaven</div>' +
-            '<button type="button" class="ribbon-menu__item' + (ui.viewMode === 'print' ? ' is-selected' : '') + '" role="menuitem" data-wact="view-mode" data-val="print"><span class="ribbon-menu__item-text"><span>Afdrukweergave</span><span class="ribbon-menu__sub">Standaard A4-weergave</span></span>' + (ui.viewMode === 'print' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (ui.viewMode === 'read' ? ' is-selected' : '') + '" role="menuitem" data-wact="view-mode" data-val="read"><span class="ribbon-menu__item-text"><span>Leesmodus</span><span class="ribbon-menu__sub">Rustige achtergrond om na te lezen</span></span>' + (ui.viewMode === 'read' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (ui.viewMode === 'web' ? ' is-selected' : '') + '" role="menuitem" data-wact="view-mode" data-val="web"><span class="ribbon-menu__item-text"><span>Weblay-out</span><span class="ribbon-menu__sub">Volledige schermbreedte</span></span>' + (ui.viewMode === 'web' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
-          const showMenu =
-            '<div class="ribbon-menu__section">Weergeven in venster</div>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="toggle-ruler"><span>Liniaal (cm)</span>' + (ui.showRuler ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="toggle-gridlines"><span>Rasterlijnen</span>' + (ui.showGridlines ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="toggle-navpane"><span>Navigatievenster (Koppen)</span>' + (ui.showNavPane ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
-          const zoomMenu =
-            '<div class="ribbon-menu__section">Zoomniveau</div>' +
-            '<button type="button" class="ribbon-menu__item' + (ui.zoom === 75 ? ' is-selected' : '') + '" role="menuitem" data-wact="zoom" data-val="75"><span>75% (Overzicht)</span>' + (ui.zoom === 75 ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (ui.zoom === 100 ? ' is-selected' : '') + '" role="menuitem" data-wact="zoom" data-val="100"><span>100% (Standaard)</span>' + (ui.zoom === 100 ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item' + (ui.zoom === 125 ? ' is-selected' : '') + '" role="menuitem" data-wact="zoom" data-val="125"><span>125% (Vergroot)</span>' + (ui.zoom === 125 ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+        case 'beeld':
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Beeld-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('viewmode', 'Weergaven', viewMenu) +
+                ribbonDrop('viewmode', 'Weergaven', 'Documentweergaven', m.viewMenu) +
               '</div><span class="sim-toolbar-group__label">Weergaven</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('show', 'Weergeven', showMenu) +
+                ribbonDrop('show', 'Weergeven', 'Weergeven in venster', m.showMenu) +
               '</div><span class="sim-toolbar-group__label">Weergeven</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('zoom', 'Zoomen (' + ui.zoom + '%)', zoomMenu) +
+                ribbonDrop('zoom', 'Zoomen (' + ui.zoom + '%)', 'Zoomniveau', m.zoomMenu) +
               '</div><span class="sim-toolbar-group__label">Zoomen</span></div>' +
             '</div>'
           );
-        }
 
         default:
           return '';
@@ -659,7 +775,16 @@
       ];
 
       const tabsHtml = renderFileMenu() + tabs.map(function (t) {
-        return '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (state.activeTab === t.id) + '" data-wtab="' + t.id + '">' + t.label + '</button>';
+        const menuId = 'top-' + t.id;
+        const isOpen = ui.openMenu === menuId;
+        return (
+          '<div class="ribbon-drop">' +
+            '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (state.activeTab === t.id) + '" aria-haspopup="menu" aria-expanded="' + isOpen + '" data-wtab="' + t.id + '">' +
+              '<span>' + t.label + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
+            '</button>' +
+            (isOpen ? '<div class="ribbon-menu ribbon-menu--topbar" role="menu" aria-label="' + escapeHtml(t.label) + ' menu">' + renderTopTabDropdown(t.id, sel) + '</div>' : '') +
+          '</div>'
+        );
       }).join('');
 
       const tocHtml = state.hasToc
@@ -670,6 +795,7 @@
         : '';
 
       const blocksHtml = state.blocks.map(function (b) {
+        const bColor = ui.blockColors[b.id] || 'default';
         const cls = [
           'word-block',
           'word-block--' + b.style,
@@ -678,6 +804,7 @@
           b.underline ? 'word-block--underline' : '',
           b.align !== 'left' ? 'word-block--align-' + b.align : '',
           b.list !== 'none' ? 'word-block--' + b.list : '',
+          bColor !== 'default' ? 'word-block--color-' + bColor : '',
           b.id === state.selectedBlockId ? 'is-selected' : '',
         ].filter(Boolean).join(' ');
         const tagLabel = b.style === 'heading1' ? 'Kop 1' : b.style === 'heading2' ? 'Kop 2' : b.style === 'title' ? 'Titel' : 'Standaard';
@@ -824,6 +951,8 @@
 
       const pageClasses = [
         'word-page',
+        'word-page--font-' + ui.fontFamily,
+        'word-page--leading-' + ui.lineSpacing,
         state.columns === 2 ? 'word-page--columns-2' : '',
         state.margins === 'narrow' ? 'word-page--margins-narrow' : '',
         state.orientation === 'landscape' ? 'word-page--landscape' : '',
@@ -832,6 +961,7 @@
         ui.viewMode === 'web' ? 'word-page--webmode' : '',
         ui.zoom !== 100 ? 'word-page--zoom-' + ui.zoom : '',
       ].filter(Boolean).join(' ');
+      const pageFontStyle = ui.fontSize !== 11 ? ' style="font-size:' + Math.round((ui.fontSize / 11) * 100) + '%;"' : '';
 
       containerEl.innerHTML =
         '<div class="sim-app" data-word-root="true" tabindex="-1" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
@@ -862,7 +992,7 @@
               : '') +
             '<div class="word-stage-row' + (ui.showNavPane ? ' word-stage-row--with-nav' : '') + '">' +
               navPaneHtml +
-              '<div class="' + pageClasses + '">' +
+              '<div class="' + pageClasses + '"' + pageFontStyle + '>' +
                 (state.headerText ? '<div class="word-hf-bar"><span>Koptekst: ' + escapeHtml(state.headerText) + '</span></div>' : '') +
                 tocHtml +
                 mergeFieldsHtml +
@@ -882,7 +1012,7 @@
           renderContextMenu() +
           '<div class="sim-statusbar">' +
             '<span>Pagina 1 van 1 · Alinea’s: ' + state.blocks.length + ' · Tabellen: ' + state.tables.length + ' · Zoom: ' + ui.zoom + '%</span>' +
-            '<span>' + (state.formatPainter ? 'Opmaak kopiëren ACTIEF — klik op doelalinea' : (state.protection.exportedPdf ? 'PDF geëxporteerd' : 'Rechtermuisknop op alinea · Dubbelklik om te typen · Lint-dropdowns voor Indeling & Beeld')) + '</span>' +
+            '<span>' + (state.formatPainter ? 'Opmaak kopiëren ACTIEF — klik op doelalinea' : (state.protection.exportedPdf ? 'PDF geëxporteerd' : 'Klik op Indeling ▾ of Beeld ▾ in de bovenbalk · Dubbelklik of rechtermuisknop op alinea')) + '</span>' +
           '</div>' +
         '</div>';
 
@@ -903,14 +1033,25 @@
     function wireEvents() {
       const rootApp = containerEl.querySelector('[data-word-root="true"]');
 
-      // Right-edge clamp for any open ribbon dropdown menu so zero horizontal overflow occurs
+      // Clamp any open ribbon dropdown menu inside rootApp on both right and left edges
       if (rootApp) {
         const openMenus = containerEl.querySelectorAll('.ribbon-menu');
         const appRect = rootApp.getBoundingClientRect();
         for (let m = 0; m < openMenus.length; m += 1) {
-          const mRect = openMenus[m].getBoundingClientRect();
+          const menuEl = openMenus[m];
+          menuEl.classList.remove('ribbon-menu--right');
+          menuEl.style.left = '';
+          menuEl.style.right = '';
+          const mRect = menuEl.getBoundingClientRect();
           if (mRect.right > appRect.right - 6) {
-            openMenus[m].classList.add('ribbon-menu--right');
+            menuEl.classList.add('ribbon-menu--right');
+            const rRect = menuEl.getBoundingClientRect();
+            if (rRect.left < appRect.left + 6) {
+              menuEl.classList.remove('ribbon-menu--right');
+              const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
+              menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
+              menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
+            }
           }
         }
       }
@@ -930,7 +1071,24 @@
       for (let i = 0; i < tabBtns.length; i += 1) {
         tabBtns[i].addEventListener('click', function (ev) {
           ev.stopPropagation();
-          state.activeTab = this.getAttribute('data-wtab');
+          const tid = this.getAttribute('data-wtab');
+          const menuId = 'top-' + tid;
+          ui.contextMenu = null;
+          if (state.activeTab === tid && ui.openMenu === menuId) {
+            ui.openMenu = null;
+          } else {
+            state.activeTab = tid;
+            ui.openMenu = menuId;
+          }
+          render();
+        });
+      }
+
+      const jumpBtns = containerEl.querySelectorAll('[data-wtab-jump]');
+      for (let i = 0; i < jumpBtns.length; i += 1) {
+        jumpBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          state.activeTab = this.getAttribute('data-wtab-jump');
           ui.contextMenu = null;
           ui.openMenu = null;
           render();
@@ -1189,6 +1347,21 @@
           } else if (act === 'zoom') {
             ui.zoom = Number(val) || 100;
             sync('Zoomniveau ingesteld op ' + ui.zoom + '%.');
+          } else if (act === 'font-family') {
+            ui.fontFamily = val || 'aptos';
+            sync('Lettertype gewijzigd naar ' + (ui.fontFamily === 'times' ? 'Times New Roman' : ui.fontFamily.charAt(0).toUpperCase() + ui.fontFamily.slice(1)) + '.');
+          } else if (act === 'font-size') {
+            ui.fontSize = Number(val) || 11;
+            sync('Tekengrootte ingesteld op ' + ui.fontSize + ' pt.');
+          } else if (act === 'text-color') {
+            const curB = findBlock(state, state.selectedBlockId) || state.blocks[0];
+            if (curB) {
+              ui.blockColors[curB.id] = val || 'default';
+            }
+            sync('Tekstkleur bijgewerkt.');
+          } else if (act === 'line-spacing') {
+            ui.lineSpacing = val || '115';
+            sync('Regelafstand ingesteld op ' + (ui.lineSpacing === '10' ? '1,0' : ui.lineSpacing === '15' ? '1,5' : ui.lineSpacing === '20' ? '2,0' : '1,15') + '.');
           } else if (act === 'toggle') {
             applyBlockChange(function (b) { b[prop] = !b[prop]; }, 'Tekenopmaak bijgewerkt.');
           } else if (act === 'align') {
@@ -1482,6 +1655,10 @@
         ui.showNavPane = false;
         ui.viewMode = 'print';
         ui.zoom = 100;
+        ui.fontFamily = 'aptos';
+        ui.fontSize = 11;
+        ui.lineSpacing = '115';
+        ui.blockColors = {};
         render();
       },
       destroy: function () {
