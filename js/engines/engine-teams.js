@@ -1,0 +1,506 @@
+(function (global) {
+  'use strict';
+
+  const ENGINE_NAME = 'teams';
+  const DISPLAY_NAME = 'Microsoft Teams';
+  const ACCENT_COLOR = '#5B5FC7';
+
+  function escapeHtml(val) {
+    return String(val === null || val === undefined ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function cloneDeep(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function createInitialState(config) {
+    const cfg = config && typeof config === 'object' ? config : {};
+    const defaultChannels = [
+      { id: 'algemeen', name: 'Algemeen', isPrivate: false, tabs: ['Berichten', 'Bestanden'] },
+      { id: 'stage', name: 'BPV & Projecten', isPrivate: false, tabs: ['Berichten', 'Bestanden'] },
+    ];
+    const channels = Array.isArray(cfg.channels) && cfg.channels.length > 0
+      ? cloneDeep(cfg.channels)
+      : defaultChannels;
+
+    const defaultThreads = [
+      {
+        id: 'th1',
+        channelId: channels[0].id,
+        author: 'Stagebegeleider',
+        type: 'post',
+        text: 'Welkom in het team! Plaats vragen over projecten graag als antwoord in deze thread of in het juiste kanaal.',
+        replies: [],
+      },
+    ];
+
+    return {
+      teamName: String(cfg.teamName || 'Team MBO College Westpoort'),
+      activeSection: String(cfg.initialSection || 'posts'), // 'posts' | 'files' | 'meeting' | 'governance'
+      channels,
+      activeChannelId: String(cfg.initialChannelId || channels[0].id),
+      threads: Array.isArray(cfg.threads) && cfg.threads.length > 0 ? cloneDeep(cfg.threads) : defaultThreads,
+      files: Array.isArray(cfg.files) ? cloneDeep(cfg.files) : [
+        { id: 'tf1', channelId: channels[0].id, name: 'Projectplanning_Q3.docx', edited: false, pinnedAsTab: false },
+      ],
+      meeting: {
+        joined: false,
+        micMuted: false,
+        cameraOn: false,
+        handRaised: false,
+        shareMode: 'none', // 'none' | 'window' | 'screen'
+        lobbyEnabled: Boolean(cfg.meeting && cfg.meeting.lobbyEnabled),
+        recordingConsentAsked: false,
+        recordingStarted: false,
+        breakoutRoomsCreated: false,
+        scheduledTitle: '',
+      },
+      governancePolicySaved: false,
+      memberRolesConfigured: false,
+    };
+  }
+
+  function evaluateSingleRule(state, rule) {
+    if (!rule || typeof rule !== 'object') return false;
+    switch (rule.type) {
+      case 'channelCreated': {
+        const needle = String(rule.nameIncludes || '').toLowerCase();
+        return state.channels.some(function (ch) {
+          const privOk = rule.isPrivate === undefined || ch.isPrivate === Boolean(rule.isPrivate);
+          return privOk && ch.name.toLowerCase().indexOf(needle) !== -1;
+        });
+      }
+      case 'threadReply': {
+        const th = rule.threadId
+          ? state.threads.find(function (t) { return t.id === rule.threadId; })
+          : state.threads[0];
+        if (!th || th.replies.length === 0) return false;
+        return th.replies.some(function (rep) {
+          const minOk = rep.text.trim().length >= (Number(rule.minLength) || 5);
+          const mentionOk = !rule.requireMention || rep.text.indexOf('@') !== -1;
+          const incOk = !rule.includes || rep.text.toLowerCase().indexOf(String(rule.includes).toLowerCase()) !== -1;
+          return minOk && mentionOk && incOk;
+        });
+      }
+      case 'postCreated': {
+        return state.threads.some(function (t) {
+          if (t.id === 'th1' && !rule.allowInitial) return false;
+          const chOk = !rule.channelId || t.channelId === rule.channelId;
+          const typeOk = !rule.postType || t.type === rule.postType;
+          const mentionOk = !rule.requireMention || t.text.indexOf('@') !== -1;
+          const minOk = t.text.trim().length >= (Number(rule.minLength) || 8);
+          return chOk && typeOk && mentionOk && minOk;
+        });
+      }
+      case 'fileAction': {
+        const f = rule.fileId
+          ? state.files.find(function (x) { return x.id === rule.fileId; })
+          : state.files[0];
+        if (!f) return false;
+        const edOk = !rule.edited || f.edited === true;
+        const pinOk = !rule.pinnedAsTab || f.pinnedAsTab === true;
+        return edOk && pinOk;
+      }
+      case 'tabPinned': {
+        return state.channels.some(function (ch) {
+          return Array.isArray(ch.tabs) && ch.tabs.some(function (tb) {
+            return tb.toLowerCase().indexOf(String(rule.tabIncludes || '').toLowerCase()) !== -1;
+          });
+        });
+      }
+      case 'meetingState': {
+        const m = state.meeting;
+        const jOk = !rule.joined || m.joined === true;
+        const muteOk = !rule.micMuted || m.micMuted === true;
+        const handOk = !rule.handRaised || m.handRaised === true;
+        const shOk = !rule.shareMode || m.shareMode === rule.shareMode;
+        const lobOk = !rule.lobbyEnabled || m.lobbyEnabled === true;
+        const recOk = !rule.recordingWithConsent || (m.recordingConsentAsked && m.recordingStarted);
+        const brOk = !rule.breakoutRoomsCreated || m.breakoutRoomsCreated === true;
+        const schOk = !rule.scheduledIncludes || m.scheduledTitle.toLowerCase().indexOf(String(rule.scheduledIncludes).toLowerCase()) !== -1;
+        return jOk && muteOk && handOk && shOk && lobOk && recOk && brOk && schOk;
+      }
+      case 'governance': {
+        const pOk = !rule.policySaved || state.governancePolicySaved === true;
+        const rOk = !rule.memberRoles || state.memberRolesConfigured === true;
+        return pOk && rOk;
+      }
+      default:
+        return false;
+    }
+  }
+
+  function evaluateMission(state, config) {
+    const cfg = config && typeof config === 'object' ? config : {};
+    const rules = cfg.checks && typeof cfg.checks === 'object' ? cfg.checks : {};
+    const statusMap = {};
+    const keys = Object.keys(rules);
+    let allPassed = keys.length > 0;
+    for (let i = 0; i < keys.length; i += 1) {
+      const k = keys[i];
+      const ok = evaluateSingleRule(state, rules[k]);
+      statusMap[k] = ok;
+      if (!ok) allPassed = false;
+    }
+    return { statusMap, allPassed };
+  }
+
+  function mount(containerEl, mission, api) {
+    const cfg = (mission && mission.config) || {};
+    let state = createInitialState(cfg);
+    let completed = false;
+    let destroyed = false;
+
+    function sync(msg, type) {
+      if (destroyed) return;
+      render();
+      const res = evaluateMission(state, cfg);
+      if (api && typeof api.updateChecklist === 'function') {
+        api.updateChecklist(res.statusMap);
+      }
+      if (msg && api && typeof api.showFeedback === 'function') {
+        api.showFeedback(msg, type || 'info');
+      }
+      if (res.allPassed && !completed) {
+        completed = true;
+        if (api && typeof api.completeMission === 'function') {
+          api.completeMission({
+            summary: cfg.completionSummary || 'Sterk samengewerkt in Microsoft Teams! Alle kanaal- en vergaderacties zijn geslaagd.',
+          });
+        }
+      }
+    }
+
+    function recordErr(msg) {
+      if (api && typeof api.recordError === 'function') {
+        api.recordError(msg);
+      }
+    }
+
+    function curChannel() {
+      return state.channels.find(function (c) { return c.id === state.activeChannelId; }) || state.channels[0];
+    }
+
+    function render() {
+      const ch = curChannel();
+      const tabs = [
+        { id: 'posts', label: 'Berichten' },
+        { id: 'files', label: 'Bestanden & Tabs' },
+        { id: 'meeting', label: 'Vergadering' },
+        { id: 'governance', label: 'Teambeheer' },
+      ];
+      const tabsHtml = tabs.map(function (t) {
+        return '<button type="button" class="collab-tab" role="tab" aria-selected="' + (state.activeSection === t.id) + '" data-tmsec="' + t.id + '">' + t.label + '</button>';
+      }).join('');
+
+      const chanList = state.channels.map(function (c) {
+        return '<button type="button" class="collab-nav-btn' + (c.id === state.activeChannelId ? ' is-active' : '') + '" data-tmch="' + escapeHtml(c.id) + '"><span># ' + escapeHtml(c.name) + '</span>' + (c.isPrivate ? '<span class="collab-badge">Privé</span>' : '') + '</button>';
+      }).join('');
+
+      let mainHtml = '';
+
+      if (state.activeSection === 'posts') {
+        const chThreads = state.threads.filter(function (t) { return t.channelId === ch.id; });
+        const threadsHtml = chThreads.map(function (t) {
+          const repHtml = (t.replies || []).map(function (r) {
+            return '<div style="margin-left:16px;padding:6px 10px;border-left:3px solid var(--app-teams);background:var(--roc-surface-subtle);border-radius:4px;"><strong>' + escapeHtml(r.author) + ':</strong> ' + escapeHtml(r.text) + '</div>';
+          }).join('');
+          return (
+            '<div class="collab-card">' +
+              '<div>' + (t.type === 'announcement' ? '<span class="collab-badge collab-badge--warn">Aankondiging</span> ' : '') + '<strong>' + escapeHtml(t.author) + '</strong></div>' +
+              '<p style="margin:0;">' + escapeHtml(t.text) + '</p>' +
+              repHtml +
+              '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+                '<input type="text" class="collab-input" style="flex:1 1 200px;" data-tminput="reply-' + escapeHtml(t.id) + '" placeholder="Antwoord in deze thread (gebruik evt. @naam)..." aria-label="Antwoord op thread">' +
+                '<button type="button" class="collab-btn collab-btn--primary" data-tmact="reply" data-tid="' + escapeHtml(t.id) + '">Beantwoorden</button>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        mainHtml =
+          threadsHtml +
+          '<div class="collab-card collab-card--subtle">' +
+            '<strong>Nieuw gesprek of aankondiging starten in #' + escapeHtml(ch.name) + '</strong>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+              '<select class="collab-select" data-tminput="post-type" aria-label="Berichttype">' +
+                '<option value="post">Standaard bericht</option>' +
+                '<option value="announcement">Aankondiging (met banner)</option>' +
+              '</select>' +
+              '<input type="text" class="collab-input" style="flex:1 1 220px;" data-tminput="post-text" placeholder="Typ bericht of @vermelding (bijv. @Team)..." aria-label="Nieuw kanaalbericht">' +
+              '<button type="button" class="collab-btn collab-btn--primary" data-tmact="new-post">Plaatsen</button>' +
+            '</div>' +
+          '</div>';
+      } else if (state.activeSection === 'files') {
+        mainHtml =
+          '<div class="collab-card">' +
+            '<strong>Actieve tabbladen in #' + escapeHtml(ch.name) + ':</strong> ' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + ch.tabs.map(function (tb) { return '<span class="collab-badge collab-badge--ok">' + escapeHtml(tb) + '</span>'; }).join('') + '</div>' +
+            '<div class="collab-list">' +
+              state.files.map(function (f) {
+                return (
+                  '<div class="collab-row">' +
+                    '<span><strong>' + escapeHtml(f.name) + '</strong> ' +
+                      (f.edited ? '<span class="collab-badge collab-badge--ok">Samen bewerkt</span> ' : '') +
+                      (f.pinnedAsTab ? '<span class="collab-badge collab-badge--ok">Vastgepind als tabblad</span>' : '') +
+                    '</span>' +
+                    '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+                      '<button type="button" class="collab-btn" data-tmact="edit-file" data-fid="' + escapeHtml(f.id) + '">Samen bewerken</button>' +
+                      '<button type="button" class="collab-btn collab-btn--primary" data-tmact="pin-file" data-fid="' + escapeHtml(f.id) + '">Vastpinnen als tabblad</button>' +
+                    '</div>' +
+                  '</div>'
+                );
+              }).join('') +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
+              '<input type="text" class="collab-input" data-tminput="new-tab" placeholder="App-tab toevoegen (bijv. Planner of OneNote)" aria-label="Nieuw tabblad">' +
+              '<button type="button" class="collab-btn" data-tmact="add-tab">+ Tabblad koppelen</button>' +
+            '</div>' +
+          '</div>';
+      } else if (state.activeSection === 'meeting') {
+        const m = state.meeting;
+        mainHtml =
+          '<div class="collab-card">' +
+            '<strong>Online vergadering — Bediening &amp; Schermdeel-hygiëne</strong>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+              '<button type="button" class="collab-btn collab-btn--primary" data-tmact="toggle-join" aria-pressed="' + m.joined + '">' + (m.joined ? 'In vergadering' : 'Deelnemen aan vergadering') + '</button>' +
+              '<button type="button" class="collab-btn" data-tmact="toggle-mute" aria-pressed="' + m.micMuted + '">' + (m.micMuted ? 'Microfoon gedempt' : 'Microfoon dempen') + '</button>' +
+              '<button type="button" class="collab-btn" data-tmact="toggle-hand" aria-pressed="' + m.handRaised + '">' + (m.handRaised ? 'Hand opgestoken' : 'Hand opsteken') + '</button>' +
+              '<button type="button" class="collab-btn" data-tmact="toggle-lobby" aria-pressed="' + m.lobbyEnabled + '">Lobby inschakelen</button>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
+              '<button type="button" class="collab-btn collab-btn--success" data-tmact="share-window" aria-pressed="' + (m.shareMode === 'window') + '">Alleen app-venster delen (AVG-veilig)</button>' +
+              '<button type="button" class="collab-btn collab-btn--danger" data-tmact="share-screen">Volledig bureaublad delen (incl. e-mail/chat)</button>' +
+              '<button type="button" class="collab-btn" data-tmact="ask-consent" aria-pressed="' + m.recordingConsentAsked + '">Toestemming opname vragen</button>' +
+              '<button type="button" class="collab-btn" data-tmact="start-rec" aria-pressed="' + m.recordingStarted + '">Opname starten</button>' +
+              '<button type="button" class="collab-btn" data-tmact="breakout" aria-pressed="' + m.breakoutRoomsCreated + '">Breakout rooms aanmaken</button>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
+              '<input type="text" class="collab-input" data-tminput="sched-title" value="' + escapeHtml(m.scheduledTitle) + '" placeholder="Vergadering inplannen (titel)..." aria-label="Titel vergadering">' +
+              '<button type="button" class="collab-btn" data-tmact="schedule-meeting">Vergadering plannen</button>' +
+            '</div>' +
+          '</div>';
+      } else {
+        mainHtml =
+          '<div class="collab-card">' +
+            '<strong>Teambeheer, Rollen &amp; Digitale Identiteit (Governance)</strong>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+              '<button type="button" class="collab-btn" data-tmact="set-roles" aria-pressed="' + state.memberRolesConfigured + '">Rollen &amp; gastmachtigingen beperken (Alleen eigenaren maken kanalen)</button>' +
+              '<button type="button" class="collab-btn collab-btn--primary" data-tmact="save-gov" aria-pressed="' + state.governancePolicySaved + '">Teamafspraken &amp; nettiquette vastleggen</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      containerEl.innerHTML =
+        '<div class="collab-app" style="--collab-accent: ' + ACCENT_COLOR + ';">' +
+          '<div class="collab-header">' +
+            '<span class="collab-header__title">' + DISPLAY_NAME + ' — ' + escapeHtml(state.teamName) + '</span>' +
+            '<span class="collab-header__meta">Kanaal: #' + escapeHtml(ch.name) + ' · Kanalen: ' + state.channels.length + '</span>' +
+          '</div>' +
+          '<div class="collab-tabs" role="tablist" aria-label="Teams secties">' + tabsHtml + '</div>' +
+          '<div class="collab-split">' +
+            '<aside class="collab-nav" aria-label="Teams-kanalen">' +
+              chanList +
+              '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">' +
+                '<input type="text" class="collab-input" data-tminput="new-chan" placeholder="Nieuw kanaal..." aria-label="Nieuwe kanaalnaam">' +
+                '<label style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:12px;"><input type="checkbox" data-tminput="new-chan-priv"> Privékanaal (beperkte toegang)</label>' +
+                '<button type="button" class="collab-btn" data-tmact="add-chan">+ Kanaal toevoegen</button>' +
+              '</div>' +
+            '</aside>' +
+            '<div class="collab-body">' + mainHtml + '</div>' +
+          '</div>' +
+          '<div class="collab-status">' +
+            '<span>Status vergadering: ' + (state.meeting.joined ? 'Actief' : 'Niet gestart') + (state.meeting.micMuted ? ' · Gedempt' : '') + '</span>' +
+            '<span>Tip: reageer op bestaande gesprekken via Beantwoorden in de thread.</span>' +
+          '</div>' +
+        '</div>';
+
+      wireEvents();
+    }
+
+    function wireEvents() {
+      const secBtns = containerEl.querySelectorAll('[data-tmsec]');
+      for (let i = 0; i < secBtns.length; i += 1) {
+        secBtns[i].addEventListener('click', function () {
+          state.activeSection = this.getAttribute('data-tmsec');
+          render();
+        });
+      }
+
+      const chBtns = containerEl.querySelectorAll('[data-tmch]');
+      for (let i = 0; i < chBtns.length; i += 1) {
+        chBtns[i].addEventListener('click', function () {
+          state.activeChannelId = this.getAttribute('data-tmch');
+          render();
+        });
+      }
+
+      const actBtns = containerEl.querySelectorAll('[data-tmact]');
+      for (let i = 0; i < actBtns.length; i += 1) {
+        actBtns[i].addEventListener('click', function () {
+          const act = this.getAttribute('data-tmact');
+          const ch = curChannel();
+          if (act === 'add-chan') {
+            const inp = containerEl.querySelector('[data-tminput="new-chan"]');
+            const priv = containerEl.querySelector('[data-tminput="new-chan-priv"]');
+            const nm = inp ? inp.value.trim() : '';
+            if (!nm) {
+              recordErr('Vul eerst een duidelijke kanaalnaam in.');
+              return;
+            }
+            const id = 'ch_' + (state.channels.length + 1);
+            state.channels.push({ id, name: nm, isPrivate: Boolean(priv && priv.checked), tabs: ['Berichten', 'Bestanden'] });
+            state.activeChannelId = id;
+            sync('Kanaal "#' + nm + '" aangemaakt.');
+          } else if (act === 'reply') {
+            const tid = this.getAttribute('data-tid');
+            const inp = containerEl.querySelector('[data-tminput="reply-' + tid + '"]');
+            const txt = inp ? inp.value.trim() : '';
+            if (txt.length < 3) {
+              recordErr('Typ eerst een duidelijk zakelijk antwoord in de thread.');
+              return;
+            }
+            const th = state.threads.find(function (t) { return t.id === tid; });
+            if (th) {
+              th.replies.push({ author: 'Jij (Student)', text: txt });
+              sync('Antwoord netjes geplaatst in de bestaande thread.', 'success');
+            }
+          } else if (act === 'new-post') {
+            const tSel = containerEl.querySelector('[data-tminput="post-type"]');
+            const inp = containerEl.querySelector('[data-tminput="post-text"]');
+            const txt = inp ? inp.value.trim() : '';
+            if (txt.length < 5) {
+              recordErr('Schrijf een volledig bericht voordat je het in het kanaal plaatst.');
+              return;
+            }
+            state.threads.push({
+              id: 'th_' + (state.threads.length + 1),
+              channelId: ch.id,
+              author: 'Jij (Student)',
+              type: tSel ? tSel.value : 'post',
+              text: txt,
+              replies: [],
+            });
+            sync('Bericht geplaatst in #' + ch.name + '.', 'success');
+          } else if (act === 'edit-file') {
+            const fid = this.getAttribute('data-fid');
+            const f = state.files.find(function (x) { return x.id === fid; });
+            if (f) {
+              f.edited = true;
+              sync('Bestand "' + f.name + '" direct in Teams samen bewerkt.');
+            }
+          } else if (act === 'pin-file') {
+            const fid = this.getAttribute('data-fid');
+            const f = state.files.find(function (x) { return x.id === fid; });
+            if (f) {
+              f.pinnedAsTab = true;
+              if (ch.tabs.indexOf(f.name) === -1) ch.tabs.push(f.name);
+              sync('Bestand "' + f.name + '" vastgepind als tabblad in #' + ch.name + '.', 'success');
+            }
+          } else if (act === 'add-tab') {
+            const inp = containerEl.querySelector('[data-tminput="new-tab"]');
+            const nm = inp ? inp.value.trim() : '';
+            if (!nm) {
+              recordErr('Vul eerst de naam van de app of het tabblad in (bijv. Planner).');
+              return;
+            }
+            ch.tabs.push(nm);
+            sync('Tabblad "' + nm + '" gekoppeld aan #' + ch.name + '.');
+          } else if (act === 'toggle-join') {
+            state.meeting.joined = !state.meeting.joined;
+            sync(state.meeting.joined ? 'Deelgenomen aan de Teams-vergadering.' : 'Vergadering verlaten.');
+          } else if (act === 'toggle-mute') {
+            state.meeting.micMuted = !state.meeting.micMuted;
+            sync(state.meeting.micMuted ? 'Microfoon gedempt (goede vergaderetiquette!).' : 'Microfoon ingeschakeld.');
+          } else if (act === 'toggle-hand') {
+            state.meeting.handRaised = !state.meeting.handRaised;
+            sync(state.meeting.handRaised ? 'Hand opgestoken om het woord te vragen.' : 'Hand omlaag.');
+          } else if (act === 'toggle-lobby') {
+            state.meeting.lobbyEnabled = !state.meeting.lobbyEnabled;
+            sync(state.meeting.lobbyEnabled ? 'Lobby ingeschakeld zodat externen eerst worden toegelaten.' : 'Lobby uitgeschakeld.');
+          } else if (act === 'share-screen') {
+            recordErr('Privacyrisico! Als je je volledige bureaublad deelt kunnen vertrouwelijke e-mails of chatmeldingen in beeld komen. Kies "Alleen app-venster delen"!');
+          } else if (act === 'share-window') {
+            state.meeting.shareMode = 'window';
+            sync('Alleen het specifieke app-venster gedeeld (AVG-veilige schermdeel-hygiëne).', 'success');
+          } else if (act === 'ask-consent') {
+            state.meeting.recordingConsentAsked = true;
+            sync('Alle deelnemers hebben toestemming gegeven voor de opname (AVG).');
+          } else if (act === 'start-rec') {
+            if (!state.meeting.recordingConsentAsked) {
+              recordErr('AVG-regel: vraag eerst expliciet toestemming aan alle deelnemers voordat je een opname start!');
+              return;
+            }
+            state.meeting.recordingStarted = true;
+            sync('Vergaderopname gestart met toestemming van deelnemers.', 'success');
+          } else if (act === 'breakout') {
+            state.meeting.breakoutRoomsCreated = true;
+            sync('Breakout rooms aangemaakt en deelnemers verdeeld.', 'success');
+          } else if (act === 'schedule-meeting') {
+            const inp = containerEl.querySelector('[data-tminput="sched-title"]');
+            const nm = inp ? inp.value.trim() : '';
+            if (!nm) {
+              recordErr('Geef de geplande vergadering een duidelijke titel.');
+              return;
+            }
+            state.meeting.scheduledTitle = nm;
+            sync('Teams-vergadering "' + nm + '" ingepland.');
+          } else if (act === 'set-roles') {
+            state.memberRolesConfigured = true;
+            sync('Kanaal- en gastmachtigingen veilig ingericht.');
+          } else if (act === 'save-gov') {
+            state.governancePolicySaved = true;
+            sync('Teamafspraken voor samenwerking en digitale identiteit vastgelegd.', 'success');
+          }
+        });
+      }
+    }
+
+    render();
+
+    return {
+      reset: function () {
+        state = createInitialState(cfg);
+        completed = false;
+        render();
+      },
+      destroy: function () {
+        destroyed = true;
+        containerEl.innerHTML = '';
+      },
+      getState: function () {
+        return cloneDeep(state);
+      },
+      evaluate: function () {
+        return evaluateMission(state, cfg);
+      },
+    };
+  }
+
+  const TeamsEngine = {
+    name: ENGINE_NAME,
+    displayName: DISPLAY_NAME,
+    accentColor: ACCENT_COLOR,
+    mount,
+    createInitialState,
+    evaluateMission,
+  };
+
+  const ns = (global.O365 = global.O365 || {});
+  ns.TeamsEngine = TeamsEngine;
+  if (typeof ns.registerEngine === 'function') {
+    ns.registerEngine(ENGINE_NAME, TeamsEngine);
+  } else {
+    ns.ENGINES = ns.ENGINES || {};
+    ns.ENGINES[ENGINE_NAME] = TeamsEngine;
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = TeamsEngine;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

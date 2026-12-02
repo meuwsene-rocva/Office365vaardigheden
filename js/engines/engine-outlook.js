@@ -1,0 +1,710 @@
+(function (global) {
+  'use strict';
+
+  const ENGINE_NAME = 'outlook';
+  const DISPLAY_NAME = 'Microsoft Outlook';
+  const ACCENT_COLOR = '#0078D4';
+
+  function escapeHtml(val) {
+    return String(val === null || val === undefined ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function cloneDeep(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function createInitialState(config) {
+    const cfg = config && typeof config === 'object' ? config : {};
+    const defaultEmails = [
+      {
+        id: 'm1',
+        folder: 'inbox',
+        from: 'stagebegeleider@westpoortlogistiek.nl',
+        returnPath: 'stagebegeleider@westpoortlogistiek.nl',
+        subject: 'Welkom en weekplanning stage',
+        body: 'Hoi, fijn dat je start! Kun je vandaag je urenformulier als bijlage terugsturen?',
+        attachment: '',
+        isPhishing: false,
+        phishingReported: false,
+        category: '',
+        flagged: false,
+        replied: false,
+        replyMode: '',
+        headersVisible: false,
+      },
+      {
+        id: 'm2',
+        folder: 'inbox',
+        from: 'support@micr0soft-veiligheid-check.ru',
+        returnPath: 'bounce@evil-login-reset.ru',
+        subject: 'URGENT: Account binnen 1 uur geblokkeerd!',
+        body: 'Klik direct op http://rocva-login.fake-reset.ru en vul je wachtwoord in of je verliest toegang.',
+        attachment: 'Factuur_spoed.exe',
+        isPhishing: true,
+        phishingReported: false,
+        category: '',
+        flagged: false,
+        replied: false,
+        replyMode: '',
+        headersVisible: false,
+      },
+    ];
+
+    const emails = Array.isArray(cfg.emails) && cfg.emails.length > 0
+      ? cfg.emails.map(function (e, idx) {
+          return {
+            id: String(e.id || 'm' + (idx + 1)),
+            folder: String(e.folder || 'inbox'),
+            from: String(e.from || 'collega@rocva.nl'),
+            returnPath: String(e.returnPath || e.from || 'collega@rocva.nl'),
+            subject: String(e.subject || 'Bericht ' + (idx + 1)),
+            body: String(e.body || ''),
+            attachment: String(e.attachment || ''),
+            isPhishing: Boolean(e.isPhishing),
+            phishingReported: Boolean(e.phishingReported),
+            category: String(e.category || ''),
+            flagged: Boolean(e.flagged),
+            replied: Boolean(e.replied),
+            replyMode: String(e.replyMode || ''),
+            headersVisible: Boolean(e.headersVisible),
+          };
+        })
+      : defaultEmails;
+
+    return {
+      activeView: String(cfg.initialView || 'mail'), // 'mail' | 'compose' | 'calendar' | 'rules' | 'contacts'
+      activeFolder: 'inbox',
+      folders: Array.isArray(cfg.folders) && cfg.folders.length > 0
+        ? cfg.folders.slice()
+        : ['inbox', 'Stage', 'Archief', 'Verzonden', 'Ongewenst'],
+      emails,
+      selectedEmailId: emails[0] ? emails[0].id : null,
+      signature: String(cfg.signature || ''),
+      compose: {
+        to: String((cfg.compose && cfg.compose.to) || ''),
+        cc: String((cfg.compose && cfg.compose.cc) || ''),
+        bcc: String((cfg.compose && cfg.compose.bcc) || ''),
+        subject: String((cfg.compose && cfg.compose.subject) || ''),
+        body: String((cfg.compose && cfg.compose.body) || ''),
+        attachment: String((cfg.compose && cfg.compose.attachment) || ''),
+        useSignature: Boolean(cfg.compose && cfg.compose.useSignature),
+      },
+      sentMessages: [],
+      rules: Array.isArray(cfg.rules) ? cloneDeep(cfg.rules) : [],
+      events: Array.isArray(cfg.events) ? cloneDeep(cfg.events) : [
+        { id: 'ev1', title: 'Weekstart team', date: '2026-06-15', time: '09:00', room: 'Lokaal B2.04', teamsLink: false, recurring: false, attendees: 'team@rocva.nl' },
+      ],
+      sharedCalendarAccess: String(cfg.sharedCalendarAccess || ''),
+      contactGroups: Array.isArray(cfg.contactGroups) ? cloneDeep(cfg.contactGroups) : [],
+      tasks: Array.isArray(cfg.tasks) ? cloneDeep(cfg.tasks) : [],
+      escalatedIncidents: [],
+    };
+  }
+
+  function evaluateSingleRule(state, rule) {
+    if (!rule || typeof rule !== 'object') return false;
+    switch (rule.type) {
+      case 'sentMail': {
+        return state.sentMessages.some(function (m) {
+          const toOk = !rule.toIncludes || m.to.toLowerCase().indexOf(String(rule.toIncludes).toLowerCase()) !== -1;
+          const bccOk = !rule.requireBcc || m.bcc.trim().length > 0;
+          const subjOk = !rule.subjectIncludes || m.subject.toLowerCase().indexOf(String(rule.subjectIncludes).toLowerCase()) !== -1;
+          const bodyOk = !rule.bodyMinLength || m.body.trim().length >= Number(rule.bodyMinLength);
+          const attOk = !rule.requireAttachment || Boolean(m.attachment);
+          const sigOk = !rule.requireSignature || (m.useSignature && state.signature.trim().length >= 5);
+          return toOk && bccOk && subjOk && bodyOk && attOk && sigOk;
+        });
+      }
+      case 'signatureConfigured':
+        return state.signature.trim().length >= (Number(rule.minLength) || 8);
+      case 'emailInFolder': {
+        const em = state.emails.find(function (e) { return e.id === rule.emailId; });
+        return Boolean(em && em.folder.toLowerCase() === String(rule.folder || '').toLowerCase());
+      }
+      case 'emailCategorized': {
+        const em = state.emails.find(function (e) { return e.id === rule.emailId; });
+        return Boolean(em && em.category && (!rule.category || em.category.toLowerCase() === String(rule.category).toLowerCase()));
+      }
+      case 'emailFlagged': {
+        const em = state.emails.find(function (e) { return e.id === rule.emailId; });
+        return Boolean(em && em.flagged === true);
+      }
+      case 'emailReplied': {
+        const em = state.emails.find(function (e) { return e.id === rule.emailId; });
+        return Boolean(em && em.replied && (!rule.mode || em.replyMode === rule.mode));
+      }
+      case 'phishingReported': {
+        if (rule.emailId) {
+          const em = state.emails.find(function (e) { return e.id === rule.emailId; });
+          return Boolean(em && em.phishingReported === true);
+        }
+        const phish = state.emails.filter(function (e) { return e.isPhishing; });
+        return phish.length > 0 && phish.every(function (e) { return e.phishingReported === true; });
+      }
+      case 'headersInspected': {
+        const em = rule.emailId
+          ? state.emails.find(function (e) { return e.id === rule.emailId; })
+          : state.emails.find(function (e) { return e.isPhishing; });
+        return Boolean(em && em.headersVisible === true);
+      }
+      case 'incidentEscalated':
+        return state.escalatedIncidents.length >= 1;
+      case 'ruleCreated': {
+        return state.rules.some(function (r) {
+          const cOk = !rule.contains || r.condition.toLowerCase().indexOf(String(rule.contains).toLowerCase()) !== -1;
+          const fOk = !rule.targetFolder || r.targetFolder.toLowerCase() === String(rule.targetFolder).toLowerCase();
+          return cOk && fOk;
+        });
+      }
+      case 'eventScheduled': {
+        return state.events.some(function (ev) {
+          if (ev.id === 'ev1' && !rule.allowExisting) return false;
+          const tOk = !rule.titleIncludes || ev.title.toLowerCase().indexOf(String(rule.titleIncludes).toLowerCase()) !== -1;
+          const rOk = !rule.requireRoom || Boolean(ev.room && ev.room.trim());
+          const tmOk = !rule.requireTeamsLink || ev.teamsLink === true;
+          const recOk = !rule.requireRecurring || ev.recurring === true;
+          const timeOk = !rule.notTime || ev.time !== rule.notTime;
+          return tOk && rOk && tmOk && recOk && timeOk;
+        });
+      }
+      case 'sharedCalendar':
+        return Boolean(state.sharedCalendarAccess && (!rule.level || state.sharedCalendarAccess === rule.level));
+      case 'contactGroupCreated':
+        return state.contactGroups.length >= (Number(rule.minCount) || 1);
+      case 'taskCreated':
+        return state.tasks.length >= (Number(rule.minCount) || 1);
+      case 'folderCreated':
+        return state.folders.some(function (f) {
+          return f.toLowerCase().indexOf(String(rule.nameIncludes || '').toLowerCase()) !== -1;
+        });
+      default:
+        return false;
+    }
+  }
+
+  function evaluateMission(state, config) {
+    const cfg = config && typeof config === 'object' ? config : {};
+    const rules = cfg.checks && typeof cfg.checks === 'object' ? cfg.checks : {};
+    const statusMap = {};
+    const keys = Object.keys(rules);
+    let allPassed = keys.length > 0;
+    for (let i = 0; i < keys.length; i += 1) {
+      const k = keys[i];
+      const ok = evaluateSingleRule(state, rules[k]);
+      statusMap[k] = ok;
+      if (!ok) allPassed = false;
+    }
+    return { statusMap, allPassed };
+  }
+
+  function mount(containerEl, mission, api) {
+    const cfg = (mission && mission.config) || {};
+    let state = createInitialState(cfg);
+    let completed = false;
+    let destroyed = false;
+
+    function sync(msg, type) {
+      if (destroyed) return;
+      render();
+      const res = evaluateMission(state, cfg);
+      if (api && typeof api.updateChecklist === 'function') {
+        api.updateChecklist(res.statusMap);
+      }
+      if (msg && api && typeof api.showFeedback === 'function') {
+        api.showFeedback(msg, type || 'info');
+      }
+      if (res.allPassed && !completed) {
+        completed = true;
+        if (api && typeof api.completeMission === 'function') {
+          api.completeMission({
+            summary: cfg.completionSummary || 'Uitstekend gewerkt in Microsoft Outlook! Alle e-mail-, agenda- en veiligheidstaken zijn afgerond.',
+          });
+        }
+      }
+    }
+
+    function recordErr(msg) {
+      if (api && typeof api.recordError === 'function') {
+        api.recordError(msg);
+      }
+    }
+
+    function renderMainView() {
+      if (state.activeView === 'compose') {
+        return (
+          '<div class="outlook-pane">' +
+            '<h3 style="margin:0;">Nieuw bericht opstellen</h3>' +
+            '<div class="outlook-form-grid">' +
+              '<div class="outlook-field"><label for="ol-to">Aan:</label><input id="ol-to" type="text" class="sim-input" data-oinput="to" value="' + escapeHtml(state.compose.to) + '" placeholder="ontvanger@bedrijf.nl"></div>' +
+              '<div class="outlook-field"><label for="ol-cc">CC:</label><input id="ol-cc" type="text" class="sim-input" data-oinput="cc" value="' + escapeHtml(state.compose.cc) + '" placeholder="collega@bedrijf.nl"></div>' +
+              '<div class="outlook-field"><label for="ol-bcc">BCC (AVG-veilig bij meerdere externe ontvangers):</label><input id="ol-bcc" type="text" class="sim-input" data-oinput="bcc" value="' + escapeHtml(state.compose.bcc) + '" placeholder="externe1@klant.nl; externe2@klant.nl"></div>' +
+              '<div class="outlook-field"><label for="ol-subj">Onderwerp:</label><input id="ol-subj" type="text" class="sim-input" data-oinput="subject" value="' + escapeHtml(state.compose.subject) + '" placeholder="Duidelijk zakelijk onderwerp"></div>' +
+              '<div class="outlook-field"><label for="ol-body">Bericht:</label><textarea id="ol-body" class="sim-textarea" data-oinput="body" placeholder="Geachte...,">' + escapeHtml(state.compose.body) + '</textarea></div>' +
+              '<div class="outlook-field"><label for="ol-sig">Handtekening:</label><input id="ol-sig" type="text" class="sim-input" data-oinput="signature" value="' + escapeHtml(state.signature) + '" placeholder="Met vriendelijke groet, [Naam] — Stagiair MBO Westpoort"></div>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+              '<button type="button" class="sim-btn" data-oact="attach" aria-pressed="' + Boolean(state.compose.attachment) + '">' + (state.compose.attachment ? 'Bijlage: ' + escapeHtml(state.compose.attachment) : 'Bijlage toevoegen (Urenformulier.pdf)') + '</button>' +
+              '<button type="button" class="sim-btn" data-oact="toggle-sig" aria-pressed="' + state.compose.useSignature + '">Handtekening invoegen</button>' +
+              '<button type="button" class="sim-btn sim-btn--primary" data-oact="send-mail">Verzenden</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      if (state.activeView === 'calendar') {
+        const eventsHtml = state.events.map(function (ev) {
+          return (
+            '<div class="outlook-event-card">' +
+              '<strong>' + escapeHtml(ev.title) + '</strong><br>' +
+              '<span>' + escapeHtml(ev.date) + ' om ' + escapeHtml(ev.time) + ' · ' + escapeHtml(ev.room || 'Geen ruimte') + '</span>' +
+              (ev.teamsLink ? ' <span class="sim-badge sim-badge--ok">Teams-link</span>' : '') +
+              (ev.recurring ? ' <span class="sim-badge">Terugkerend</span>' : '') +
+            '</div>'
+          );
+        }).join('');
+
+        return (
+          '<div class="outlook-pane">' +
+            '<h3 style="margin:0;">Agenda &amp; Vergadering plannen</h3>' +
+            '<div class="outlook-calendar-grid">' + eventsHtml + '</div>' +
+            '<div class="outlook-form-grid" style="margin-top:8px;">' +
+              '<div class="outlook-field"><label for="ol-ev-title">Titel afspraak / vergadering:</label><input id="ol-ev-title" type="text" class="sim-input" data-oinput="ev-title" placeholder="Bijv. Voortgangsgesprek BPV"></div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+                '<input type="date" class="sim-input" data-oinput="ev-date" value="2026-06-15" aria-label="Datum">' +
+                '<input type="time" class="sim-input" data-oinput="ev-time" value="10:30" aria-label="Tijd">' +
+                '<select class="sim-select" data-oinput="ev-room" aria-label="Vergaderruimte">' +
+                  '<option value="">Geen fysieke ruimte</option>' +
+                  '<option value="Vergaderruimte IJ">Vergaderruimte IJ</option>' +
+                  '<option value="Lokaal B2.04">Lokaal B2.04</option>' +
+                  '<option value="Online (Teams)">Online (Teams)</option>' +
+                '</select>' +
+              '</div>' +
+              '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+                '<label style="display:inline-flex;align-items:center;gap:6px;min-height:44px;"><input type="checkbox" data-oinput="ev-teams"> Microsoft Teams-vergadering toevoegen</label>' +
+                '<label style="display:inline-flex;align-items:center;gap:6px;min-height:44px;"><input type="checkbox" data-oinput="ev-rec"> Wekelijks herhalen</label>' +
+                '<button type="button" class="sim-btn sim-btn--primary" data-oact="add-event">Afspraak opslaan</button>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:8px;border-top:1px solid var(--roc-border);">' +
+              '<strong>Agenda delen (machtigingen):</strong>' +
+              '<button type="button" class="sim-btn" data-oact="share-cal" data-val="busy" aria-pressed="' + (state.sharedCalendarAccess === 'busy') + '">Alleen bezet/beschikbaar</button>' +
+              '<button type="button" class="sim-btn" data-oact="share-cal" data-val="details" aria-pressed="' + (state.sharedCalendarAccess === 'details') + '">Alle details weergeven</button>' +
+              '<button type="button" class="sim-btn" data-oact="share-cal" data-val="editor" aria-pressed="' + (state.sharedCalendarAccess === 'editor') + '">Bewerker (gedeeld)</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      if (state.activeView === 'rules') {
+        const rulesList = state.rules.map(function (r) {
+          return '<div class="word-inspect-item"><span>Als onderwerp/afzender bevat <strong>"' + escapeHtml(r.condition) + '"</strong> → Verplaats naar <strong>' + escapeHtml(r.targetFolder) + '</strong></span><span class="sim-badge sim-badge--ok">Actief</span></div>';
+        }).join('');
+        const folderOpts = state.folders.map(function (f) {
+          return '<option value="' + escapeHtml(f) + '">' + escapeHtml(f) + '</option>';
+        }).join('');
+        return (
+          '<div class="outlook-pane">' +
+            '<h3 style="margin:0;">Postvakregels (Automatisch ordenen)</h3>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
+              '<input type="text" class="sim-input" data-oinput="rule-cond" placeholder="Trefwoord of afzender (bijv. factuur / stage)" aria-label="Regelvoorwaarde">' +
+              '<select class="sim-select" data-oinput="rule-folder" aria-label="Doelmap voor regel">' + folderOpts + '</select>' +
+              '<button type="button" class="sim-btn sim-btn--primary" data-oact="add-rule">Regel aanmaken &amp; uitvoeren</button>' +
+            '</div>' +
+            (rulesList || '<p style="margin:0;color:var(--roc-slate);">Nog geen actieve postvakregels.</p>') +
+          '</div>'
+        );
+      }
+
+      if (state.activeView === 'contacts') {
+        return (
+          '<div class="outlook-pane">' +
+            '<h3 style="margin:0;">Contactgroepen &amp; Taken</h3>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+              '<input type="text" class="sim-input" data-oinput="group-name" placeholder="Naam contactgroep (bijv. Projectteam Westpoort)" aria-label="Contactgroep">' +
+              '<button type="button" class="sim-btn sim-btn--primary" data-oact="add-group">Contactgroep maken</button>' +
+            '</div>' +
+            '<div><strong>Groepen:</strong> ' + (state.contactGroups.map(escapeHtml).join(', ') || 'Nog geen groepen') + '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
+              '<input type="text" class="sim-input" data-oinput="task-title" placeholder="Nieuwe opvolgtaak..." aria-label="Nieuwe taak">' +
+              '<button type="button" class="sim-btn" data-oact="add-task">Taak toevoegen</button>' +
+            '</div>' +
+            '<div><strong>Taken (' + state.tasks.length + '):</strong> ' + (state.tasks.map(escapeHtml).join(' · ') || 'Nog geen taken') + '</div>' +
+          '</div>'
+        );
+      }
+
+      // Mail view
+      const folderEmails = state.emails.filter(function (e) {
+        return e.folder.toLowerCase() === state.activeFolder.toLowerCase();
+      });
+      const sel = folderEmails.find(function (e) { return e.id === state.selectedEmailId; }) || folderEmails[0] || null;
+
+      const listHtml = folderEmails.length > 0
+        ? folderEmails.map(function (e) {
+            return (
+              '<button type="button" class="outlook-msg-item' + (sel && sel.id === e.id ? ' is-selected' : '') + '" data-email-id="' + escapeHtml(e.id) + '">' +
+                '<strong>' + escapeHtml(e.subject) + '</strong>' +
+                '<span>Van: ' + escapeHtml(e.from) + '</span>' +
+                '<span>' +
+                  (e.category ? '<span class="sim-badge">' + escapeHtml(e.category) + '</span> ' : '') +
+                  (e.flagged ? '<span class="sim-badge sim-badge--warn">Vlag</span> ' : '') +
+                  (e.phishingReported ? '<span class="sim-badge sim-badge--ok">Phishing gemeld</span>' : '') +
+                '</span>' +
+              '</button>'
+            );
+          }).join('')
+        : '<div class="outlook-pane">Geen berichten in map "' + escapeHtml(state.activeFolder) + '".</div>';
+
+      const moveOpts = state.folders.map(function (f) {
+        return '<option value="' + escapeHtml(f) + '">' + escapeHtml(f) + '</option>';
+      }).join('');
+
+      const detailHtml = sel
+        ? '<div class="outlook-pane">' +
+            '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">' +
+              '<div><strong>' + escapeHtml(sel.subject) + '</strong><br><span style="color:var(--roc-slate);">Van: ' + escapeHtml(sel.from) + '</span></div>' +
+              (sel.attachment ? '<button type="button" class="sim-btn sim-btn--danger" data-oact="open-att">Bijlage: ' + escapeHtml(sel.attachment) + '</button>' : '') +
+            '</div>' +
+            (sel.headersVisible
+              ? '<div class="word-hf-bar"><span><strong>E-mailheaders:</strong> Return-Path: ' + escapeHtml(sel.returnPath) + ' · SPF/DKIM: ' + (sel.isPhishing ? 'FAIL (verdacht domein!)' : 'PASS') + '</span></div>'
+              : '') +
+            '<p style="margin:6px 0;white-space:pre-wrap;">' + escapeHtml(sel.body) + '</p>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
+              '<button type="button" class="sim-btn" data-oact="reply" data-val="reply">Beantwoorden</button>' +
+              '<button type="button" class="sim-btn" data-oact="reply" data-val="reply-all">Allen beantwoorden</button>' +
+              '<button type="button" class="sim-btn" data-oact="flag" aria-pressed="' + sel.flagged + '">Opvolgvlag</button>' +
+              '<button type="button" class="sim-btn" data-oact="category" data-val="Belangrijk">Categorie: Belangrijk</button>' +
+              '<button type="button" class="sim-btn" data-oact="headers" aria-pressed="' + sel.headersVisible + '">Headers inspecteren</button>' +
+              '<button type="button" class="sim-btn sim-btn--danger" data-oact="report-phishing">Phishing melden</button>' +
+              '<button type="button" class="sim-btn" data-oact="escalate">Melden bij ICT-beveiliging</button>' +
+            '</div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
+              '<select class="sim-select" data-oinput="move-folder" aria-label="Verplaats bericht naar map">' + moveOpts + '</select>' +
+              '<button type="button" class="sim-btn" data-oact="move-email">Verplaatsen (2-tap)</button>' +
+            '</div>' +
+          '</div>'
+        : '<div class="outlook-pane">Selecteer een bericht om te lezen of klik op "Nieuw bericht".</div>';
+
+      return '<div class="outlook-mail-grid"><div class="outlook-msg-list">' + listHtml + '</div>' + detailHtml + '</div>';
+    }
+
+    function render() {
+      const views = [
+        { id: 'mail', label: 'Postvak' },
+        { id: 'compose', label: '+ Nieuw bericht' },
+        { id: 'calendar', label: 'Agenda' },
+        { id: 'rules', label: 'Regels' },
+        { id: 'contacts', label: 'Contacten & Taken' },
+      ];
+      const viewTabs = views.map(function (v) {
+        return '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (state.activeView === v.id) + '" data-oview="' + v.id + '">' + v.label + '</button>';
+      }).join('');
+
+      const foldersHtml = state.folders.map(function (f) {
+        const cnt = state.emails.filter(function (e) { return e.folder.toLowerCase() === f.toLowerCase(); }).length;
+        return '<button type="button" class="outlook-folder-btn' + (state.activeFolder.toLowerCase() === f.toLowerCase() ? ' is-active' : '') + '" data-ofolder="' + escapeHtml(f) + '"><span>' + escapeHtml(f) + '</span><span class="sim-badge">' + cnt + '</span></button>';
+      }).join('');
+
+      containerEl.innerHTML =
+        '<div class="sim-app" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
+          '<div class="sim-titlebar">' +
+            '<span class="sim-titlebar__title">' + DISPLAY_NAME + ' — Zakelijke Mail &amp; Agenda</span>' +
+            '<span class="sim-titlebar__meta">Verzonden: ' + state.sentMessages.length + ' · Regels: ' + state.rules.length + ' · Afspraken: ' + state.events.length + '</span>' +
+          '</div>' +
+          '<div class="sim-ribbon-tabs" role="tablist" aria-label="Outlook-weergaven">' + viewTabs + '</div>' +
+          '<div class="outlook-shell">' +
+            '<aside class="outlook-folders" aria-label="E-mailmappen">' +
+              foldersHtml +
+              '<div style="margin-top:8px;display:flex;flex-direction:column;gap:4px;">' +
+                '<input type="text" class="sim-input" data-oinput="new-folder" placeholder="Nieuwe map..." aria-label="Nieuwe mapnaam">' +
+                '<button type="button" class="sim-btn" data-oact="add-folder">+ Map maken</button>' +
+              '</div>' +
+            '</aside>' +
+            '<div class="outlook-main">' + renderMainView() + '</div>' +
+          '</div>' +
+          '<div class="sim-statusbar">' +
+            '<span>Map: ' + escapeHtml(state.activeFolder) + '</span>' +
+            '<span>' + (state.signature ? 'Handtekening ingesteld' : 'Tip: controleer altijd afzender en gebruik BCC bij externe groepen') + '</span>' +
+          '</div>' +
+        '</div>';
+
+      wireEvents();
+    }
+
+    function wireEvents() {
+      const vBtns = containerEl.querySelectorAll('[data-oview]');
+      for (let i = 0; i < vBtns.length; i += 1) {
+        vBtns[i].addEventListener('click', function () {
+          state.activeView = this.getAttribute('data-oview');
+          render();
+        });
+      }
+
+      const fBtns = containerEl.querySelectorAll('[data-ofolder]');
+      for (let i = 0; i < fBtns.length; i += 1) {
+        fBtns[i].addEventListener('click', function () {
+          state.activeFolder = this.getAttribute('data-ofolder');
+          state.activeView = 'mail';
+          const first = state.emails.find(function (e) { return e.folder.toLowerCase() === state.activeFolder.toLowerCase(); });
+          state.selectedEmailId = first ? first.id : null;
+          render();
+        });
+      }
+
+      const eBtns = containerEl.querySelectorAll('[data-email-id]');
+      for (let i = 0; i < eBtns.length; i += 1) {
+        eBtns[i].addEventListener('click', function () {
+          state.selectedEmailId = this.getAttribute('data-email-id');
+          render();
+        });
+      }
+
+      // Persist compose field changes
+      const composeFields = ['to', 'cc', 'bcc', 'subject', 'body'];
+      composeFields.forEach(function (field) {
+        const el = containerEl.querySelector('[data-oinput="' + field + '"]');
+        if (el) {
+          el.addEventListener('input', function () {
+            state.compose[field] = this.value;
+          });
+        }
+      });
+      const sigEl = containerEl.querySelector('[data-oinput="signature"]');
+      if (sigEl) {
+        sigEl.addEventListener('change', function () {
+          state.signature = this.value.trim();
+          sync('E-mailhandtekening opgeslagen.');
+        });
+      }
+
+      const actBtns = containerEl.querySelectorAll('[data-oact]');
+      for (let i = 0; i < actBtns.length; i += 1) {
+        actBtns[i].addEventListener('click', function () {
+          const act = this.getAttribute('data-oact');
+          const val = this.getAttribute('data-val');
+          const sel = state.emails.find(function (e) { return e.id === state.selectedEmailId; });
+
+          if (act === 'add-folder') {
+            const inp = containerEl.querySelector('[data-oinput="new-folder"]');
+            const nm = inp ? inp.value.trim() : '';
+            if (!nm) {
+              recordErr('Vul eerst een mapnaam in.');
+              return;
+            }
+            if (state.folders.indexOf(nm) === -1) state.folders.push(nm);
+            sync('Map "' + nm + '" aangemaakt.');
+          } else if (act === 'attach') {
+            state.compose.attachment = state.compose.attachment ? '' : (cfg.defaultAttachment || 'Urenformulier.pdf');
+            sync(state.compose.attachment ? 'Bijlage "' + state.compose.attachment + '" toegevoegd.' : 'Bijlage verwijderd.');
+          } else if (act === 'toggle-sig') {
+            const sigInp = containerEl.querySelector('[data-oinput="signature"]');
+            if (sigInp && sigInp.value.trim()) state.signature = sigInp.value.trim();
+            if (!state.signature) {
+              state.signature = 'Met vriendelijke groet, Student — MBO College Westpoort';
+            }
+            state.compose.useSignature = !state.compose.useSignature;
+            sync(state.compose.useSignature ? 'Zakelijke handtekening ingevoegd.' : 'Handtekening uitgezet.');
+          } else if (act === 'send-mail') {
+            const toVal = state.compose.to.trim();
+            const bccVal = state.compose.bcc.trim();
+            const subjVal = state.compose.subject.trim();
+            const bodyVal = state.compose.body.trim();
+            const sigInp = containerEl.querySelector('[data-oinput="signature"]');
+            if (sigInp && sigInp.value.trim()) state.signature = sigInp.value.trim();
+
+            if (!toVal && !bccVal) {
+              recordErr('Vul minimaal een ontvanger in bij Aan of BCC voordat je verzendt.');
+              return;
+            }
+            if (!subjVal) {
+              recordErr('Een zakelijke e-mail moet altijd een duidelijk onderwerp bevatten.');
+              return;
+            }
+            // AVG bulk check: multiple recipients in Aan/CC when BCC is required
+            const toCount = toVal.split(/[;,]/).filter(function (x) { return x.trim().indexOf('@') !== -1; }).length;
+            if (cfg.enforceBccForExternal && toCount > 1 && !bccVal) {
+              recordErr('AVG-waarschuwing: zet externe ontvangers in het veld BCC zodat e-mailadressen niet voor anderen zichtbaar zijn!');
+              return;
+            }
+            state.sentMessages.push({
+              to: toVal, cc: state.compose.cc.trim(), bcc: bccVal, subject: subjVal,
+              body: bodyVal, attachment: state.compose.attachment, useSignature: state.compose.useSignature,
+            });
+            state.emails.push({
+              id: 'sent_' + state.sentMessages.length,
+              folder: 'Verzonden',
+              from: 'jij@student.rocva.nl',
+              returnPath: 'jij@student.rocva.nl',
+              subject: subjVal,
+              body: bodyVal + (state.compose.useSignature ? '\n\n' + state.signature : ''),
+              attachment: state.compose.attachment,
+              isPhishing: false, phishingReported: false, category: '', flagged: false, replied: false, replyMode: '', headersVisible: false,
+            });
+            state.compose = { to: '', cc: '', bcc: '', subject: '', body: '', attachment: '', useSignature: state.compose.useSignature };
+            state.activeView = 'mail';
+            sync('E-mail succesvol verzonden!', 'success');
+          } else if (act === 'open-att' && sel) {
+            if (sel.isPhishing || /\.(exe|js|bat|scr|zip)$/i.test(sel.attachment)) {
+              recordErr('Gevaarlijk! Open nooit een verdachte bijlage (' + sel.attachment + ') uit een phishingmail. Meld het bericht als phishing!');
+              return;
+            }
+            sync('Veilige bijlage "' + sel.attachment + '" geopend.');
+          } else if (act === 'headers' && sel) {
+            sel.headersVisible = !sel.headersVisible;
+            sync(sel.headersVisible ? 'E-mailheaders geopend: controleer Return-Path en SPF/DKIM.' : 'Headers verborgen.');
+          } else if (act === 'report-phishing' && sel) {
+            if (!sel.isPhishing) {
+              recordErr('Dit is een legitieme zakelijke e-mail van ' + sel.from + ', geen phishing!');
+              return;
+            }
+            sel.phishingReported = true;
+            sel.folder = 'Ongewenst';
+            sync('Goed gezien! Phishingmail gemeld en verplaatst naar Ongewenst.', 'success');
+          } else if (act === 'escalate' && sel) {
+            state.escalatedIncidents.push(sel.id);
+            sync('Beveiligingsincident geëscaleerd naar ICT-beveiliging / FG.', 'success');
+          } else if (act === 'flag' && sel) {
+            sel.flagged = !sel.flagged;
+            sync(sel.flagged ? 'Opvolgvlag geplaatst op dit bericht.' : 'Opvolgvlag verwijderd.');
+          } else if (act === 'category' && sel) {
+            sel.category = val || 'Belangrijk';
+            sync('Kleurcategorie "' + sel.category + '" toegepast.');
+          } else if (act === 'reply' && sel) {
+            if (sel.isPhishing) {
+              recordErr('Beantwoord nooit een phishingmail! Meld deze als phishing.');
+              return;
+            }
+            sel.replied = true;
+            sel.replyMode = val;
+            sync(val === 'reply-all' ? 'Allen beantwoord op dit bericht.' : 'Beantwoord naar alleen de afzender.');
+          } else if (act === 'move-email' && sel) {
+            const selFolder = containerEl.querySelector('[data-oinput="move-folder"]');
+            const dest = selFolder ? selFolder.value : '';
+            if (dest) {
+              sel.folder = dest;
+              sync('Bericht verplaatst naar map "' + dest + '".');
+            }
+          } else if (act === 'add-rule') {
+            const cEl = containerEl.querySelector('[data-oinput="rule-cond"]');
+            const fEl = containerEl.querySelector('[data-oinput="rule-folder"]');
+            const cond = cEl ? cEl.value.trim() : '';
+            const dest = fEl ? fEl.value : 'Stage';
+            if (!cond) {
+              recordErr('Vul eerst een trefwoord of afzender in voor de postvakregel.');
+              return;
+            }
+            state.rules.push({ condition: cond, targetFolder: dest });
+            // Apply immediately to matching inbox messages
+            for (let k = 0; k < state.emails.length; k += 1) {
+              const em = state.emails[k];
+              if (em.folder === 'inbox' && !em.isPhishing) {
+                const hay = (em.subject + ' ' + em.from).toLowerCase();
+                if (hay.indexOf(cond.toLowerCase()) !== -1) {
+                  em.folder = dest;
+                }
+              }
+            }
+            sync('Postvakregel aangemaakt en direct uitgevoerd op Postvak IN.', 'success');
+          } else if (act === 'add-event') {
+            const tEl = containerEl.querySelector('[data-oinput="ev-title"]');
+            const dEl = containerEl.querySelector('[data-oinput="ev-date"]');
+            const tmEl = containerEl.querySelector('[data-oinput="ev-time"]');
+            const rEl = containerEl.querySelector('[data-oinput="ev-room"]');
+            const teamsEl = containerEl.querySelector('[data-oinput="ev-teams"]');
+            const recEl = containerEl.querySelector('[data-oinput="ev-rec"]');
+            const title = tEl ? tEl.value.trim() : '';
+            const date = dEl ? dEl.value : '2026-06-15';
+            const time = tmEl ? tmEl.value : '10:30';
+            if (!title) {
+              recordErr('Geef je afspraak een duidelijke titel.');
+              return;
+            }
+            const conflict = state.events.some(function (e) { return e.date === date && e.time === time; });
+            if (conflict) {
+              recordErr('Agendaconflict! Op ' + date + ' om ' + time + ' staat al een afspraak gepland. Kies een vrij tijdslot.');
+              return;
+            }
+            state.events.push({
+              id: 'ev' + (state.events.length + 1),
+              title,
+              date,
+              time,
+              room: rEl ? rEl.value : '',
+              teamsLink: Boolean(teamsEl && teamsEl.checked),
+              recurring: Boolean(recEl && recEl.checked),
+            });
+            sync('Afspraak "' + title + '" toegevoegd aan de agenda.', 'success');
+          } else if (act === 'share-cal') {
+            state.sharedCalendarAccess = val;
+            sync('Agendamachtiging ingesteld op: ' + val + '.');
+          } else if (act === 'add-group') {
+            const gEl = containerEl.querySelector('[data-oinput="group-name"]');
+            const nm = gEl ? gEl.value.trim() : '';
+            if (!nm) {
+              recordErr('Vul eerst een naam in voor de contactgroep.');
+              return;
+            }
+            state.contactGroups.push(nm);
+            sync('Contactgroep "' + nm + '" aangemaakt.');
+          } else if (act === 'add-task') {
+            const tkEl = containerEl.querySelector('[data-oinput="task-title"]');
+            const nm = tkEl ? tkEl.value.trim() : '';
+            if (!nm) {
+              recordErr('Vul eerst een taakomschrijving in.');
+              return;
+            }
+            state.tasks.push(nm);
+            sync('Opvolgtaak "' + nm + '" toegevoegd.');
+          }
+        });
+      }
+    }
+
+    render();
+
+    return {
+      reset: function () {
+        state = createInitialState(cfg);
+        completed = false;
+        render();
+      },
+      destroy: function () {
+        destroyed = true;
+        containerEl.innerHTML = '';
+      },
+      getState: function () {
+        return cloneDeep(state);
+      },
+      evaluate: function () {
+        return evaluateMission(state, cfg);
+      },
+    };
+  }
+
+  const OutlookEngine = {
+    name: ENGINE_NAME,
+    displayName: DISPLAY_NAME,
+    accentColor: ACCENT_COLOR,
+    mount,
+    createInitialState,
+    evaluateMission,
+  };
+
+  const ns = (global.O365 = global.O365 || {});
+  ns.OutlookEngine = OutlookEngine;
+  if (typeof ns.registerEngine === 'function') {
+    ns.registerEngine(ENGINE_NAME, OutlookEngine);
+  } else {
+    ns.ENGINES = ns.ENGINES || {};
+    ns.ENGINES[ENGINE_NAME] = OutlookEngine;
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = OutlookEngine;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

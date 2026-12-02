@@ -1,0 +1,978 @@
+(function (global) {
+  'use strict';
+
+  const LESSONS = [
+  {
+    "id": "n2-powerpoint-w1",
+    "level": 2,
+    "onderdeel": "powerpoint",
+    "onderdeelLabel": "Microsoft PowerPoint",
+    "week": 1,
+    "isExam": false,
+    "title": "Dia-indelingen kiezen en een heldere presentatiestructuur bouwen",
+    "subtitle": "Een korte kennismakingspresentatie met titel-, inhouds- en tweecolomsdia opzetten voor je BPV-bedrijf",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-310 2.1",
+      "MO-310 3.1"
+    ],
+    "digCompRefs": [
+      "3.1 (Niveau A)",
+      "2.1 (Niveau A)"
+    ],
+    "leerdoelen": [
+      "Kiest passende dia-indelingen (Titeldia, Titel en inhoud, Twee inhoud) voor de opbouw van een presentatie.",
+      "Voegt dia’s toe, wijzigt de diavolgorde en vult de juiste tekstvakken met heldere koppen.",
+      "Bouwt een logische begin-midden-eindstructuur die het publiek in één oogopslag meeneemt."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We bekijken twee korte stage-introducties: één met een duidelijke opbouw en één chaotische stapel losse tekstvakken, en bespreken wat een publiek onthoudt."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent toont hoe vaste dia-indelingen in PowerPoint automatisch voor consistente marges en leesbare titels zorgen en hoe je dia’s in de miniatuurbalk herordent."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten bouwen in de PowerPoint-simulator een kennismakingspresentatie van vier dia’s met passende indelingen, logische volgorde en duidelijke diatitels."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken wanneer je op stage of school een korte presentatie geeft en waarom een sterke openings- en slotdia essentieel zijn."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren hun diastructuur via de checklist en registreren hun voortgang voor Week 1."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Dia-indelingen",
+        "tekst": "Kies voor de eerste dia \"Titeldia\" en voor inhoudsdia’s \"Titel en inhoud\" of \"Twee kolommen\"."
+      }
+    ],
+    "docenttips": "Leer studenten direct om de knop “Indeling” te gebruiken in plaats van steeds handmatig nieuwe tekstvakken op een lege dia te tekenen.",
+    "bpvReflectie": [
+      "Waarom helpt een vaste diavolgorde (introductie → kern → afsluiting) je publiek om je verhaal te volgen?",
+      "Hoeveel kernpunten zet je maximaal op één dia?"
+    ],
+    "missions": [
+      {
+        "id": "n2-powerpoint-w1-m1",
+        "title": "Opdracht 1: Presentatiestructuur met 3 dia’s opzetten",
+        "engine": "powerpoint",
+        "briefing": "Maak de basisstructuur voor je stagepresentatie: geef dia 1 een titel met \"Stage\", voeg een derde dia toe (minimaal 3 dia’s) en kies op dia 2 de indeling \"Twee kolommen\".",
+        "hint": "Pas de diatitel aan, klik op \"+ Nieuwe dia\", selecteer dia 2 en kies bij Indeling \"Twee kolommen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Dia 1 bevat \"Stage\" in de titel"
+          },
+          {
+            "id": "c2",
+            "label": "Presentatie heeft minimaal 3 dia’s"
+          },
+          {
+            "id": "c3",
+            "label": "Dia 2 gebruikt indeling Twee kolommen"
+          }
+        ],
+        "config": {
+          "deckTitle": "Stagepresentatie_N2.pptx",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Concept presentatie",
+              "layout": "title",
+              "section": "Start",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Ondertitel",
+                  "content": "MBO Niveau 2"
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Mijn werkzaamheden",
+              "layout": "content",
+              "section": "Kern",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Taken",
+                  "content": "Balie en magazijn"
+                }
+              ]
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "slideTitleIncludes",
+              "slideIndex": 0,
+              "text": "stage"
+            },
+            "c2": {
+              "type": "minSlides",
+              "count": 3
+            },
+            "c3": {
+              "type": "slideLayout",
+              "slideIndex": 1,
+              "layout": "two-column"
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-powerpoint-w1-m2",
+        "title": "Opdracht 2: Diavolgorde verbeteren en sectie benoemen",
+        "engine": "powerpoint",
+        "briefing": "De slotdia staat per ongeluk te vroeg. Verplaats een dia met \"Omhoog\" of \"Omlaag\" om de volgorde logisch te maken en geef de sectie een naam met \"Afsluiting\".",
+        "hint": "Gebruik de knoppen Omhoog/Omlaag en het sectieveld op tabblad Start & Dia’s.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Diavolgorde aangepast"
+          },
+          {
+            "id": "c2",
+            "label": "Sectie \"Afsluiting\" opgeslagen"
+          }
+        ],
+        "config": {
+          "deckTitle": "Volgorde_N2.pptx",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Welkom",
+              "layout": "title",
+              "section": "Start",
+              "objects": []
+            },
+            {
+              "id": "s2",
+              "title": "Vragen en dankwoord",
+              "layout": "content",
+              "section": "Midden",
+              "objects": []
+            },
+            {
+              "id": "s3",
+              "title": "Belangrijkste leerpunten",
+              "layout": "content",
+              "section": "Midden",
+              "objects": []
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "slideReordered"
+            },
+            "c2": {
+              "type": "sectionExists",
+              "name": "afsluiting"
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-powerpoint-w1-m3",
+        "title": "Opdracht 3: Reserve-dia verbergen voor het publiek",
+        "engine": "powerpoint",
+        "briefing": "Dia 2 bevat extra achtergrondcijfers die je alleen op verzoek laat zien. Selecteer dia 2, klik op \"Dia verbergen\" en schrijf bij dia 1 een korte sprekersnotitie (≥12 tekens) dat de cijfers klaarstaan.",
+        "hint": "Selecteer dia 2 → \"Dia verbergen\", klik daarna op dia 1 en sla een sprekersnotitie op.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Reserve-dia 2 verborgen voor de reguliere diavoorstelling"
+          },
+          {
+            "id": "c2",
+            "label": "Sprekersnotitie (≥12 tekens) toegevoegd aan dia 1"
+          }
+        ],
+        "config": {
+          "deckTitle": "ReserveDia_N2.pptx",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Overzicht stagebedrijf",
+              "layout": "title",
+              "section": "Start",
+              "objects": []
+            },
+            {
+              "id": "s2",
+              "title": "Extra cijferbijlage",
+              "layout": "content",
+              "section": "Bijlage",
+              "objects": []
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "slideHidden",
+              "slideIndex": 1,
+              "value": true
+            },
+            "c2": {
+              "type": "slideNotesMinLength",
+              "slideIndex": 0,
+              "minLength": 12
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n2-powerpoint-w2",
+    "level": 2,
+    "onderdeel": "powerpoint",
+    "onderdeelLabel": "Microsoft PowerPoint",
+    "week": 2,
+    "isExam": false,
+    "title": "Leesbare teksten, contrast en afbeeldingen op dia’s",
+    "subtitle": "Volgepropte tekstdia’s omzetten naar bondige kernpunten met scherpe foto’s en leesbaar contrast bij Wijkteam West",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-310 3.1",
+      "MO-310 3.3"
+    ],
+    "digCompRefs": [
+      "3.2 (Niveau A)",
+      "3.3 (Niveau A)"
+    ],
+    "leerdoelen": [
+      "Kort lange lappen tekst in tot maximaal vijf bondige kernpunten met voldoende lettergrootte voor achter in de zaal.",
+      "Herstelt slecht kleurcontrast tussen tekst en achtergrond zodat elke dia toegankelijk leesbaar blijft.",
+      "Voegt een rechtenvrije, passende afbeelding met korte bronvermelding toe zonder vervorming."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We projecteren een “foute voorbeelddia” van Wijkteam West met 120 woorden in gele letters op een lichte achtergrond en ervaren samen waarom niemand meer luistert."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent legt de 5×5-vuistregel, hoog kleurcontrast en het respecteren van auteursrecht bij afbeeldingen uit aan de hand van praktische voorbeelden."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de PowerPoint-simulator snoeien studenten tekstdia’s terug naar korte bullets, verhogen het contrast en plaatsen scherpe, rechtenvrije beelden op een evenwichtige positie."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Studenten geven elkaar één tip over hoe een beeld het verhaal van een spreker versterkt in plaats van alleen maar opvulling te zijn."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten lopen de contrast- en leesbaarheidschecks na en slaan Week 2 op in hun voortgangspaspoort."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Contrast & leesbaarheid",
+        "tekst": "Kies bij Ontwerp & Diamodel een thema met hoog contrast (zoals ROCvA Huisstijl of Hoog Contrast)."
+      },
+      {
+        "titel": "Alt-tekst bij afbeelding",
+        "tekst": "Elke foto krijgt een korte beschrijving zodat iedereen de dia kan begrijpen."
+      }
+    ],
+    "docenttips": "Wijs op de valkuil “uitrekken aan de zijkant van een foto”; laat zien dat schalen altijd vanuit een hoekpunt gebeurt om vervormde gezichten te voorkomen.",
+    "bpvReflectie": [
+      "Waarom is slecht kleurcontrast (zoals lichtgrijs op wit) vervelend bij een presentatie op een beamer?",
+      "Hoe ondersteunt een goede foto jouw mondelinge uitleg in plaats van af te leiden?"
+    ],
+    "missions": [
+      {
+        "id": "n2-powerpoint-w2-m1",
+        "title": "Opdracht 1: Contrast verbeteren met Hoog Contrast thema",
+        "engine": "powerpoint",
+        "briefing": "De huidige presentatie is slecht leesbaar achterin de zaal. Kies op \"Ontwerp & Diamodel\" het thema \"Hoog Contrast (WCAG)\" en schakel \"Dianummers\" in.",
+        "hint": "Ga naar Ontwerp & Diamodel → Thema: Hoog Contrast (WCAG) + Dianummers.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Thema Hoog Contrast (WCAG) geactiveerd via Diamodel"
+          },
+          {
+            "id": "c2",
+            "label": "Dianummers ingeschakeld voor alle dia’s"
+          }
+        ],
+        "config": {
+          "deckTitle": "Leesbaarheid_N2.pptx",
+          "initialTab": "diamodel",
+          "checks": {
+            "c1": {
+              "type": "masterConfig",
+              "theme": "highcontrast"
+            },
+            "c2": {
+              "type": "masterConfig",
+              "showSlideNumbers": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-powerpoint-w2-m2",
+        "title": "Opdracht 2: Werkplekfoto invoegen en beschrijven met alt-tekst",
+        "engine": "powerpoint",
+        "briefing": "Voeg op tabblad \"Invoegen & Objecten\" een afbeelding in op dia 1 en vul daarna een beschrijvende alt-tekst (≥10 tekens) in via \"Object opslaan\".",
+        "hint": "Klik op \"+ Afbeelding\", typ een alt-tekst in het objectpaneel en klik op \"Object opslaan\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Afbeelding toegevoegd aan de dia"
+          },
+          {
+            "id": "c2",
+            "label": "Alt-tekst van minimaal 10 tekens opgeslagen"
+          }
+        ],
+        "config": {
+          "deckTitle": "FotoDia_N2.pptx",
+          "initialTab": "invoegen",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Mijn werkplek in beeld",
+              "layout": "content",
+              "section": "Start",
+              "objects": []
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "objectTypeExists",
+              "objectType": "image"
+            },
+            "c2": {
+              "type": "objectAltText",
+              "objectType": "image",
+              "minLength": 10
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-powerpoint-w2-m3",
+        "title": "Opdracht 3: Voettekst via het Diamodel toevoegen aan alle dia’s",
+        "engine": "powerpoint",
+        "briefing": "Zet via \"Ontwerp & Diamodel\" een nette voettekst met \"Westpoort\" op alle dia’s en activeer het thema \"ROCvA Huisstijl\".",
+        "hint": "Typ \"ROCvA Westpoort\" in het voettekstveld, klik \"Voettekst toepassen\" en kies het ROCvA-thema.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Thema ROCvA Huisstijl geactiveerd"
+          },
+          {
+            "id": "c2",
+            "label": "Voettekst met \"Westpoort\" op alle dia’s ingesteld"
+          }
+        ],
+        "config": {
+          "deckTitle": "Huisstijl_N2.pptx",
+          "initialTab": "diamodel",
+          "checks": {
+            "c1": {
+              "type": "masterConfig",
+              "theme": "rocva"
+            },
+            "c2": {
+              "type": "masterConfig",
+              "footerIncludes": "westpoort"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n2-powerpoint-w3",
+    "level": 2,
+    "onderdeel": "powerpoint",
+    "onderdeelLabel": "Microsoft PowerPoint",
+    "week": 3,
+    "isExam": false,
+    "title": "Vormen, tabellen en nette uitlijning gebruiken",
+    "subtitle": "Een processtappenplan met uitgelijnde vormen en een overzichtelijke tabel samenstellen voor Facilitair Beheer Campus",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-310 3.4",
+      "MO-310 3.5",
+      "MO-310 4.1"
+    ],
+    "digCompRefs": [
+      "3.1 (Niveau A)",
+      "3.2 (Niveau A)"
+    ],
+    "leerdoelen": [
+      "Bouwt een visueel stappenplan met vormen en pijlen in plaats van alleen platte tekst.",
+      "Lijnt meerdere objecten strak uit met de uitlijnfuncties zodat een dia professioneel oogt.",
+      "Presenteert kerngegevens in een beknopte, rustig opgemaakte PowerPoint-tabel."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Facilitair Beheer Campus wil het nieuwe meldproces voor kapotte apparatuur op één heldere infodia tonen; we bespreken waarom visuele blokken sneller werken dan tekst."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent laat zien hoe je vormen toevoegt, uitlijnt (Boven/Midden uitlijnen, Horizontaal verdelen) en wanneer je een kleine compacte tabel op een dia zet."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten ontwerpen in de PowerPoint-simulator een driestappen-procesdiagram met uitgelijnde vormen en bouwen daarnaast een compacte contacttabel op de vervolgdia."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bekijken twee studentresultaten op het scherm en benoemen waarom strakke uitlijning direct een verzorgde, betrouwbare indruk maakt op opdrachtgevers."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten verifiëren alle vorm-, uitlijn- en tabelchecks en slaan Week 3 op."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Tabellen & Uitlijning",
+        "tekst": "Zet cijfers op een dia liever in een compacte tabel en lijn objecten strak uit met \"Netjes uitlijnen\"."
+      }
+    ],
+    "docenttips": "Laat studenten bewust zien dat de knop “Uitlijnen” sneller en preciezer werkt dan op het oog met de muis schuiven.",
+    "bpvReflectie": [
+      "Waarom oogt een dia met uitgelijnde blokken professioneler dan scheef geplaatste tekstvakken?",
+      "Hoeveel rijen en kolommen houd je maximaal aan in een PowerPoint-tabel?"
+    ],
+    "missions": [
+      {
+        "id": "n2-powerpoint-w3-m1",
+        "title": "Opdracht 1: Compacte overzichtstabel op de dia plaatsen",
+        "engine": "powerpoint",
+        "briefing": "Voeg via \"Invoegen & Objecten\" een Tabel toe op dia 1 en zet de dia-indeling via Start op \"Vergelijking\".",
+        "hint": "Invoegen & Objecten → + Tabel; Start & Dia’s → Indeling: Vergelijking.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Gegevenstabel toegevoegd aan de dia"
+          },
+          {
+            "id": "c2",
+            "label": "Dia-indeling op Vergelijking ingesteld"
+          }
+        ],
+        "config": {
+          "deckTitle": "TabelDia_N2.pptx",
+          "initialTab": "invoegen",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Overzicht winkelacties",
+              "layout": "content",
+              "section": "Inhoud",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Toelichting",
+                  "content": "Vergelijking voorjaar en zomer"
+                }
+              ]
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "objectTypeExists",
+              "objectType": "table"
+            },
+            "c2": {
+              "type": "slideLayout",
+              "slideIndex": 0,
+              "layout": "comparison"
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-powerpoint-w3-m2",
+        "title": "Opdracht 2: Objecten netjes uitlijnen op de dia",
+        "engine": "powerpoint",
+        "briefing": "Op dia 1 staan twee losse elementen. Lijn ze via \"Invoegen & Objecten\" eerst strak uit met \"Netjes uitlijnen\" en groepeer ze daarna met \"Objecten groeperen\" zodat ze samen verplaatsen.",
+        "hint": "Klik op \"Invoegen & Objecten\" op zowel \"Netjes uitlijnen\" als \"Objecten groeperen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Beide dia-objecten netjes uitgelijnd"
+          },
+          {
+            "id": "c2",
+            "label": "Beide dia-objecten samengevoegd met Groeperen"
+          }
+        ],
+        "config": {
+          "deckTitle": "Uitlijning_N2.pptx",
+          "initialTab": "invoegen",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Teamrollen op een rij",
+              "layout": "two-column",
+              "section": "Inhoud",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Blok Links",
+                  "content": "Ontvangst klanten",
+                  "aligned": false
+                },
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Blok Rechts",
+                  "content": "Voorraadbeheer",
+                  "aligned": false
+                }
+              ]
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "objectsAligned",
+              "minCount": 2
+            },
+            "c2": {
+              "type": "objectsGrouped",
+              "minCount": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-powerpoint-w3-m3",
+        "title": "Opdracht 3: Visualisatie met grafiek toevoegen en groeperen",
+        "engine": "powerpoint",
+        "briefing": "Voeg op Invoegen & Objecten een Grafiek toe bij het tekstblok en klik op \"Objecten groeperen\" zodat ze samen één net blok vormen.",
+        "hint": "Klik eerst op \"+ Grafiek\" en daarna op \"Objecten groeperen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Grafiekobject ingevoegd"
+          },
+          {
+            "id": "c2",
+            "label": "Objecten op de dia gegroepeerd"
+          }
+        ],
+        "config": {
+          "deckTitle": "GrafiekGroep_N2.pptx",
+          "initialTab": "invoegen",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Resultaten Q2",
+              "layout": "content",
+              "section": "Resultaat",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Kerncijfer",
+                  "content": "+15% klanttevredenheid"
+                }
+              ]
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "objectTypeExists",
+              "objectType": "chart"
+            },
+            "c2": {
+              "type": "objectsGrouped",
+              "minCount": 2
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n2-powerpoint-w4",
+    "level": 2,
+    "onderdeel": "powerpoint",
+    "onderdeelLabel": "Microsoft PowerPoint",
+    "week": 4,
+    "isExam": false,
+    "title": "Rustige dia-overgangen en sprekersnotities toevoegen",
+    "subtitle": "Professionele overgangen kiezen zonder afleiding en korte spreeknotities schrijven voor een klantpresentatie bij Bakkerij De Molen",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-310 1.3",
+      "MO-310 5.1"
+    ],
+    "digCompRefs": [
+      "2.2 (Niveau A)",
+      "5.2 (Niveau A)"
+    ],
+    "leerdoelen": [
+      "Past één rustige, consistente dia-overgang toe op de presentatie in plaats van drukke kermiseffecten.",
+      "Schrijft korte, ondersteunende sprekersnotities onder elke dia zodat de dia zelf overzichtelijk blijft.",
+      "Controleert de weergave en deelt de presentatie op een nette manier met collega’s."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We bekijken een korte clip met overdreven draaiende en stuiterende overgangen bij Bakkerij De Molen en bespreken waarom zulke effecten het publiek afleiden van de boodschap."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert rustige zakelijke overgangen (Vervagen, Duwen) met “Overal toepassen” en laat zien hoe sprekersnotities je helpen vrij te presenteren zonder voor te lezen."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de PowerPoint-simulator vervangen studenten drukke overgangen door één uniforme zakelijke overgang en schrijven zij kernachtige sprekersnotities bij elke klantdia."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "In tweetallen oefenen studenten één minuut presenteren met gebruik van hun eigen sprekersnotities en bespreken wat dit met hun zelfvertrouwen doet."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten checken de voortgang van Week 4 en bereiden zich voor op de PowerPoint-praktijkproef."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Rustige overgangen",
+        "tekst": "Kies één rustige overgang (zoals Vervagen) en pas deze consequent op alle dia’s toe."
+      },
+      {
+        "titel": "Sprekersnotities",
+        "tekst": "Zet je spreektekst in het notitievak onder de dia, niet voluit op de dia zelf."
+      }
+    ],
+    "docenttips": "Tip voor onzekere sprekers: sprekersnotities mogen korte steekwoorden zijn, geen hele zinnen — zo blijf je oogcontact houden met het publiek.",
+    "bpvReflectie": [
+      "Waarom werken drukke animaties op elke regel averechts tijdens een zakelijke presentatie?",
+      "Hoe helpen korte steekwoorden in je sprekersnotities om rustig en vrij te presenteren?"
+    ],
+    "missions": [
+      {
+        "id": "n2-powerpoint-w4-m1",
+        "title": "Opdracht 1: Rustige overgang Vervagen op alle dia’s instellen",
+        "engine": "powerpoint",
+        "briefing": "Open het tabblad \"Overgangen & Animaties\". Kies de rustige overgang \"Vervagen\" en klik op \"Overgang op alle dia’s\" voor een professionele eenheid.",
+        "hint": "Klik eerst op \"Vervagen\" en daarna op \"Overgang op alle dia’s\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Rustige overgang Vervagen geselecteerd"
+          },
+          {
+            "id": "c2",
+            "label": "Overgang consequent toegepast op alle dia’s"
+          }
+        ],
+        "config": {
+          "deckTitle": "Overgangen_N2.pptx",
+          "initialTab": "animaties",
+          "checks": {
+            "c1": {
+              "type": "transitionApplied",
+              "transition": "fade"
+            },
+            "c2": {
+              "type": "transitionApplied",
+              "allSlides": true,
+              "transition": "fade"
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-powerpoint-w4-m2",
+        "title": "Opdracht 2: Sprekersnotities schrijven voor je presentatie",
+        "engine": "powerpoint",
+        "briefing": "Schrijf in het vak \"Sprekersnotities\" onder dia 1 een duidelijke spreekhint van minimaal 15 tekens, sla deze op en test je notities via tabblad \"Presenteren\" → \"Presentatorweergave testen\".",
+        "hint": "Sla eerst je sprekersnotitie op en klik op tabblad Presenteren op \"Presentatorweergave testen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Sprekersnotities (≥15 tekens) opgeslagen bij dia 1"
+          },
+          {
+            "id": "c2",
+            "label": "Presentatorweergave geopend om sprekersnotities te testen"
+          }
+        ],
+        "config": {
+          "deckTitle": "Notities_N2.pptx",
+          "checks": {
+            "c1": {
+              "type": "slideNotesMinLength",
+              "slideIndex": 0,
+              "minLength": 15
+            },
+            "c2": {
+              "type": "presenterOrExport",
+              "presenterView": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-powerpoint-w4-m3",
+        "title": "Opdracht 3: Presentatie oefenen in Presentatorweergave en exporteren",
+        "engine": "powerpoint",
+        "briefing": "Ga naar \"Presenteren & Export\", test je dia’s met \"Presentatorweergave testen\" en exporteer een versie als PDF voor je docent.",
+        "hint": "Klik op tabblad Presenteren & Export op beide knoppen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Presentatorweergave getest"
+          },
+          {
+            "id": "c2",
+            "label": "Presentatie geëxporteerd als PDF"
+          }
+        ],
+        "config": {
+          "deckTitle": "Presenteren_N2.pptx",
+          "initialTab": "presenteren",
+          "checks": {
+            "c1": {
+              "type": "presenterOrExport",
+              "presenterView": true
+            },
+            "c2": {
+              "type": "presenterOrExport",
+              "exportedFormat": "pdf"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n2-powerpoint-w5",
+    "level": 2,
+    "onderdeel": "powerpoint",
+    "onderdeelLabel": "Microsoft PowerPoint",
+    "week": 5,
+    "isExam": true,
+    "title": "Praktijkproef PowerPoint Niveau 2: Stagepresentatie opleveren",
+    "subtitle": "Een complete vijf-diapresentatie met consistente indeling, tabel, afbeelding, overgang en sprekersnotities opleveren",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-310 2.1",
+      "MO-310 3.5",
+      "MO-310 5.1"
+    ],
+    "digCompRefs": [
+      "3.1 (Niveau B)",
+      "5.4 (Niveau A)"
+    ],
+    "leerdoelen": [
+      "Stelt zelfstandig een vijf-diapresentatie samen met passende indelingen, goed contrast, afbeelding en tabel.",
+      "Past consistente uitlijning, rustige overgang en bruikbare sprekersnotities foutloos toe.",
+      "Behaalt minimaal 80% op de Praktijkproef PowerPoint Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We starten de Praktijkproef PowerPoint Niveau 2 met de eindopdracht: een kant-en-klare BPV-stagepresentatie voor de terugkomdag op school."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent zet de kwaliteitseisen van de Praktijkproef nog één keer naast elkaar en herhaalt dat een score van ≥ 80% het officiële PDF-certificaat vrijspeelt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten voltooien 50 minuten zelfstandig de Praktijkproef in de PowerPoint-simulator: indelingen kiezen, tekst inkorten, beeld en tabel uitlijnen, overgang en sprekersnotities."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Studenten benoemen welk onderdeel van presenteren in PowerPoint zij het sterkst beheersen en waar ze bij een volgende presentatie extra op gaan letten."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Bij een score van ≥ 80% vullen studenten hun naam in, printen of bewaren het A4 PDF-certificaat en leveren het bewijs direct in via Canvas LMS."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Praktijkproef N2 PowerPoint",
+        "tekst": "Zorg voor 3 dia’s, ROCvA-huisstijl, afbeelding met alt-tekst, rustige overgangen, sprekersnotities en PDF-export."
+      }
+    ],
+    "docenttips": "Laat studenten vóór het afronden alle vijf dia’s nog één keer snel doorlopen in de miniatuurbalk om te controleren of titel, contrast en overgang overal kloppen.",
+    "bpvReflectie": [
+      "Wat viel je op toen je jouw stagepresentatie via de Presentatorweergave en toegankelijkheidscontrole naliep?",
+      "Welke tip geef je een klasgenoot voor een sterke 5-minuten stagepresentatie?"
+    ],
+    "missions": [
+      {
+        "id": "n2-powerpoint-w5-m1",
+        "title": "Praktijkproef 1: Stagepresentatie opbouwen met 3 dia’s en ROCvA-thema",
+        "engine": "powerpoint",
+        "briefing": "Geef dia 1 een titel met \"BPV\", voeg een derde dia toe (minimaal 3 dia’s) en kies bij Ontwerp & Diamodel het thema \"ROCvA Huisstijl\" met dianummers.",
+        "hint": "Pas de titel aan, voeg een dia toe en stel bij Ontwerp & Diamodel thema + dianummers in.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Dia 1 titel bevat \"BPV\" en deck heeft minimaal 3 dia’s"
+          },
+          {
+            "id": "c2",
+            "label": "ROCvA Huisstijl en dianummers actief"
+          }
+        ],
+        "config": {
+          "deckTitle": "Stagepresentatie_Eind_N2.pptx",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Mijn presentatie",
+              "layout": "title",
+              "section": "Start",
+              "objects": []
+            },
+            {
+              "id": "s2",
+              "title": "Taken en ervaringen",
+              "layout": "content",
+              "section": "Kern",
+              "objects": []
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "minSlides",
+              "count": 3
+            },
+            "c2": {
+              "type": "masterConfig",
+              "theme": "rocva",
+              "showSlideNumbers": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-powerpoint-w5-m2",
+        "title": "Praktijkproef 2: Tabel, afbeelding met alt-tekst en uitlijning",
+        "engine": "powerpoint",
+        "briefing": "Voeg op Invoegen & Objecten een Tabel toe, voorzie de werkplekfoto op dia 2 van alt-tekst (≥10 tekens) en klik op \"Netjes uitlijnen\".",
+        "hint": "Zet eerst een tabel op dia 1, selecteer de afbeelding op dia 2 voor alt-tekst en lijn uit.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Tabel toegevoegd en objecten uitgelijnd"
+          },
+          {
+            "id": "c2",
+            "label": "Afbeelding voorzien van alt-tekst (≥10 tekens)"
+          }
+        ],
+        "config": {
+          "deckTitle": "Stagepresentatie_Media_N2.pptx",
+          "initialTab": "invoegen",
+          "checks": {
+            "c1": {
+              "type": "objectTypeExists",
+              "objectType": "table"
+            },
+            "c2": {
+              "type": "objectAltText",
+              "objectType": "image",
+              "minLength": 10
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-powerpoint-w5-m3",
+        "title": "Praktijkproef 3: Overgang, sprekersnotities en eind-PDF",
+        "engine": "powerpoint",
+        "briefing": "Pas overgang \"Vervagen\" toe op alle dia’s, schrijf sprekersnotities (≥15 tekens) en exporteer de presentatie als PDF.",
+        "hint": "Overgangen & Animaties → Vervagen op alle dia’s; notities opslaan; Presenteren & Export → PDF.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Vervagen op alle dia’s en sprekersnotities opgeslagen"
+          },
+          {
+            "id": "c2",
+            "label": "Geëxporteerd als PDF"
+          }
+        ],
+        "config": {
+          "deckTitle": "Stagepresentatie_PDF_N2.pptx",
+          "initialTab": "animaties",
+          "checks": {
+            "c1": {
+              "type": "transitionApplied",
+              "allSlides": true,
+              "transition": "fade"
+            },
+            "c2": {
+              "type": "presenterOrExport",
+              "exportedFormat": "pdf"
+            }
+          }
+        }
+      }
+    ]
+  }
+];
+
+  const ns = (global.O365 = global.O365 || {});
+  if (typeof ns.registerLessons === 'function') {
+    ns.registerLessons(LESSONS);
+  } else {
+    ns.LESSONS = ns.LESSONS || {};
+    for (let i = 0; i < LESSONS.length; i += 1) {
+      ns.LESSONS[LESSONS[i].id] = LESSONS[i];
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = LESSONS;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

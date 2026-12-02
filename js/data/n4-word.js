@@ -1,0 +1,982 @@
+(function (global) {
+  'use strict';
+
+  const LESSONS = [
+  {
+    "id": "n4-word-w1",
+    "level": 4,
+    "onderdeel": "word",
+    "onderdeelLabel": "Microsoft Word",
+    "week": 1,
+    "isExam": false,
+    "title": "Huisstijlsjablonen (.dotx), eigen stijlen en bouwstenen (Snelonderdelen)",
+    "subtitle": "Een herbruikbaar organisatiesjabloon met eigen kleurenpalet, aangepaste alinea- en tabelstijlen en Snelonderdelen ontwerpen voor Amstel Advies",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-111 1.1",
+      "MO-111 2.3",
+      "MO-111 3.1",
+      "MO-111 3.2"
+    ],
+    "digCompRefs": [
+      "3.1 (Niveau C)",
+      "5.2 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Ontwerpt een herbruikbaar Word-huisstijlsjabloon (.dotx) met eigen kleurenpalet, lettertypeset en vaste stijlhiërarchie.",
+      "Maakt en wijzigt aangepaste alinea- en tabelstijlen met strikte regelovergangsopties (Bij volgende alinea houden).",
+      "Slaat terugkerende tekstblokken zoals juridische disclaimers op als herbruikbare bouwstenen (Snelonderdelen)."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Amstel Advies merkt dat adviseurs elk een eigen versie van het briefpapier gebruiken met afwijkende marges en oude disclaimers; één centraal .dotx-sjabloon lost dit definitief op."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent behandelt MO-111 sjabloonontwerp (.dotx vs .docx), aangepaste stijlen, alinea-uitloopregels (Regels bij elkaar houden) en bouwstenen/Snelonderdelen."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten bouwen in de Word-simulator het officiële Amstel Advies-sjabloon met aangepaste Kop- en tabelstijl, kleurenthema en herbruikbare disclaimer-bouwsteen."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken hoe een middenkaderfunctionaris een nieuw huisstijlsjabloon uitrolt zodat collega’s het ook echt moeiteloos gebruiken."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten verifiëren sjablooninstellingen, eigen stijlen en Snelonderdelen op de controlelijst en bewaren Week 1."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-111 Sjablonen (.dotx)",
+        "tekst": "Een sjabloon (.dotx) zorgt dat collega’s altijd een nieuw document starten zonder het origineel te overschrijven."
+      }
+    ],
+    "docenttips": "Benadruk het kernverschil tussen .docx en .dotx: dubbelklikken op een .dotx opent automatisch een nieuw naamloos document zodat het bronsjabloon nooit per ongeluk overschreven wordt.",
+    "bpvReflectie": [
+      "Waarom kiest Amstel Advies voor een centraal .dotx-sjabloon in plaats van telkens een oud Word-document te kopiëren?",
+      "Hoe borg je huisstijlconsistentie wanneer twintig adviseurs rapporten opleveren?"
+    ],
+    "missions": [
+      {
+        "id": "n4-word-w1-m1",
+        "title": "Opdracht 1: Huisstijlsjabloon Amstel Advies opbouwen (.dotx)",
+        "engine": "word",
+        "briefing": "Ontwerp het huisstijlsjabloon voor Amstel Advies: stel op Indeling de stijlset \"ROCvA Huisstijl\" in, voorzie het sjabloon van koptekst \"Amstel Advies\" en sla het op als \".dotx\" via Verzendlijsten & Bestand.",
+        "hint": "Indeling → ROCvA Huisstijl, Invoegen → Koptekst, Verzendlijsten & Bestand → Opslaan als sjabloon (.dotx).",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Stijlset ROCvA Huisstijl en koptekst \"Amstel Advies\" ingesteld"
+          },
+          {
+            "id": "c2",
+            "label": "Opgeslagen als herbruikbaar Word-sjabloon (.dotx)"
+          }
+        ],
+        "config": {
+          "docTitle": "Sjabloon_AmstelAdvies.docx",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "Adviesrapport Amstel Advies",
+              "style": "title"
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "headerFooter",
+              "headerIncludes": "amstel"
+            },
+            "c2": {
+              "type": "formsProtection",
+              "savedAsTemplate": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-word-w1-m2",
+        "title": "Opdracht 2: Standaard koppenstructuur en formuliervelden in sjabloon",
+        "engine": "word",
+        "briefing": "Voeg via Invoegen minimaal 2 formuliervelden (inhoudsbesturingselementen) toe aan het sjabloon en stel 2 standaard Kop 1-secties in zodat rapporten direct uniform starten.",
+        "hint": "Klik twee keer op \"Formulierveld invoegen\" (Invoegen) en zet b1 en b2 op Kop 1 (Start).",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Minimaal 2 inhoudsbesturingselementen (formuliervelden) geplaatst"
+          },
+          {
+            "id": "c2",
+            "label": "2 standaard Kop 1-secties aangemaakt"
+          }
+        ],
+        "config": {
+          "docTitle": "Sjabloon_Intake_N4.dotx",
+          "initialTab": "invoegen",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "1. Opdrachtomschrijving",
+              "style": "normal"
+            },
+            {
+              "id": "b2",
+              "text": "2. Risicoanalyse en advies",
+              "style": "normal"
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "formsProtection",
+              "minFormFields": 2
+            },
+            "c2": {
+              "type": "minHeadings",
+              "count": 2,
+              "style": "heading1"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-word-w1-m3",
+        "title": "Opdracht 3: Sjabloon beveiligen tegen ongewenste opmaakwijzigingen",
+        "engine": "word",
+        "briefing": "Activeer op Controleren \"Bewerken beperken\" en sla de eindversie op met \"Sjabloon\" in de bestandsnaam als .dotx.",
+        "hint": "Controleren → Bewerken beperken, daarna Verzendlijsten & Bestand → Opslaan als sjabloon (.dotx).",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Bewerken beperken ingeschakeld"
+          },
+          {
+            "id": "c2",
+            "label": "Opgeslagen als .dotx-sjabloon"
+          }
+        ],
+        "config": {
+          "docTitle": "Amstel_Sjabloon_2026.docx",
+          "initialTab": "controleren",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "Standaard contractvoorblad Amstel Advies",
+              "style": "title"
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "formsProtection",
+              "restrictEditing": true
+            },
+            "c2": {
+              "type": "formsProtection",
+              "savedAsTemplate": true,
+              "fileNameIncludes": "sjabloon"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-word-w2",
+    "level": 4,
+    "onderdeel": "word",
+    "onderdeelLabel": "Microsoft Word",
+    "week": 2,
+    "isExam": false,
+    "title": "Gevorderd zoeken en vervangen met jokertekens (wildcards) en opmaak",
+    "subtitle": "Honderden inconsistente datum- en referentiecodes automatisch opschonen met wildcards en opmaakvervanging zonder handwerk",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-111 2.1",
+      "MO-111 2.2"
+    ],
+    "digCompRefs": [
+      "3.2 (Niveau C)",
+      "5.3 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Stelt gerichte jokertekenpatronen (wildcards zoals [0-9]{4}, ?, *) op om variabele codes en data betrouwbaar te matchen.",
+      "Combineert Zoeken en vervangen met opmaakcriteria (stijl, vet, kleur) en speciale tekens (^p, ^t) om grote bestanden op te schonen.",
+      "Valideert wildcard-vervangingen gecontroleerd op steekproeven voordat “Alles vervangen” wordt uitgevoerd."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Een geëxporteerd contractenbestand van 60 pagina’s bevat dubbele alinea-einden, handmatig gekleurde kopjes en 140 inconsistente dossiercodes zoals REF-2026-0412."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent legt de MO-111 wildcard-syntaxis uit ([0-9], [A-Z], {n}, groepen () met \\1) en demonstreert zoeken op opmaak en speciale tekens (^p^p → ^p)."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de Word-simulator schonen studenten het dossierbestand geautomatiseerd op met wildcardpatronen, speciale tekens en stijlvervanging zonder één foutieve match."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken wanneer je beter eerst op “Volgende zoeken” klikt om een wildcard te testen voordat je “Alles vervangen” op een belangrijk bedrijfsdocument loslaat."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren het opgeschoonde resultaat en eventuele gemiste patronen en slaan Week 2 op."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-111 Jokertekens (Wildcards)",
+        "tekst": "Vink \"Jokertekens\" aan en gebruik * (willekeurige reeks) of ? (één teken) om patronen zoals REF-202? in één keer op te schonen."
+      }
+    ],
+    "docenttips": "Laat studenten eerst een eenvoudig cijferpatroon `[0-9]{4}` testen voordat ze hergroepering met `\\1` toepassen; zo groeit het vertrouwen in wildcards snel.",
+    "bpvReflectie": [
+      "Hoeveel foutgevoelig handwerk bespaar je met jokertekens in een dossier van 80 pagina’s?",
+      "Waarom controleer je na een wildcard-vervanging altijd een steekproef in het document?"
+    ],
+    "missions": [
+      {
+        "id": "n4-word-w2-m1",
+        "title": "Opdracht 1: Inconsistente referentiecodes opschonen met jokertekens",
+        "engine": "word",
+        "briefing": "In het contractdossier staan oude codes \"OLD-101\", \"OLD-204\" en \"OLD-309\". Schakel \"Jokertekens\" in op tabblad Start en vervang het patroon \"OLD-???\" in één keer door \"AMSTEL-2026\".",
+        "hint": "Typ \"OLD-???\" bij Zoeken, \"AMSTEL-2026\" bij Vervangen, vink \"Jokertekens\" aan en klik op \"Alles vervangen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Alle 3 de OLD-codes vervangen met jokertekens (wildcards)"
+          },
+          {
+            "id": "c2",
+            "label": "Geen oude \"OLD-\" vermeldingen meer in het document"
+          }
+        ],
+        "config": {
+          "docTitle": "Dossier_Wildcards_N4.docx",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "Projectdossier OLD-101 heeft betrekking op locatie West.",
+              "style": "normal"
+            },
+            {
+              "id": "b2",
+              "text": "Aanvulling OLD-204 en bijlage OLD-309 zijn goedgekeurd.",
+              "style": "normal"
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "findReplace",
+              "minReplacements": 3,
+              "wildcardUsed": true
+            },
+            "c2": {
+              "type": "blockTextExcludes",
+              "text": "OLD-"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-word-w2-m2",
+        "title": "Opdracht 2: Jaartalpatronen opschonen met wildcard *",
+        "engine": "word",
+        "briefing": "Vervang alle concept-tags (\"[CONCEPT-A]\", \"[CONCEPT-FINAL]\") via jokertekens met zoekpatroon \"[CONCEPT-*]\" door \"[DEFINITIEF]\".",
+        "hint": "Vink Jokertekens aan, zoek op \"[CONCEPT-*]\" en vervang door \"[DEFINITIEF]\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Wildcard-vervanging met * uitgevoerd op alle concept-tags"
+          },
+          {
+            "id": "c2",
+            "label": "Woord \"CONCEPT-\" volledig verwijderd"
+          }
+        ],
+        "config": {
+          "docTitle": "Contract_Status_N4.docx",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "Artikel 1 [CONCEPT-A]: Leveringsplicht.",
+              "style": "normal"
+            },
+            {
+              "id": "b2",
+              "text": "Artikel 2 [CONCEPT-FINAL]: Geheimhouding.",
+              "style": "normal"
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "findReplace",
+              "minReplacements": 2,
+              "wildcardUsed": true
+            },
+            "c2": {
+              "type": "blockTextExcludes",
+              "text": "CONCEPT-"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-word-w2-m3",
+        "title": "Opdracht 3: Opgeschoond dossier uniformeren met Opmaak kopiëren",
+        "engine": "word",
+        "briefing": "Neem de opmaak van artikelkop b1 met \"Opmaak kopiëren\" over op artikelkop b3 en sla de sectie-indeling op met een sectie-einde.",
+        "hint": "Selecteer b1 → Opmaak kopiëren → klik b3. Voeg daarna op Indeling een Sectie-einde in.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Opmaak kopiëren toegepast op b3 (Kop 1)"
+          },
+          {
+            "id": "c2",
+            "label": "Sectie-einde ingevoegd"
+          }
+        ],
+        "config": {
+          "docTitle": "Contract_Uniform_N4.docx",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "Artikel 1 — Definities",
+              "style": "heading1",
+              "bold": true
+            },
+            {
+              "id": "b2",
+              "text": "In deze overeenkomst gelden de volgende begrippen.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Artikel 2 — Verplichtingen",
+              "style": "normal"
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "formatPainterUsed"
+            },
+            "c2": {
+              "type": "layout",
+              "hasSectionBreak": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-word-w3",
+    "level": 4,
+    "onderdeel": "word",
+    "onderdeelLabel": "Microsoft Word",
+    "week": 3,
+    "isExam": false,
+    "title": "Bijschriften, lijst van afbeeldingen, index en bronvermelding",
+    "subtitle": "Een onderzoeks- en kwaliteitsrapport uitrusten met genummerde figuurbijschriften, afbeeldingsoverzicht, register en APA-literatuurlijst",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-111 3.3",
+      "MO-111 3.4",
+      "MO-111 3.5"
+    ],
+    "digCompRefs": [
+      "1.3 (Niveau C)",
+      "3.3 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Koppelt dynamische, automatisch genummerde bijschriften en kruisverwijzingen aan figuren en tabellen.",
+      "Genereert een automatische Lijst van afbeeldingen en markeert vaktermen voor een gestructureerd alfabetisch register (Index).",
+      "Beheert bronnen in APA-stijl met citaten en een bijgewerkte literatuurlijst conform auteursrechtelijke normen."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "In een afstudeer- en kwaliteitsrapport staat in de tekst “zie Figuur 4”, maar na het invoegen van een extra grafiek is dat inmiddels Figuur 5 geworden."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert MO-111 referentietools: Bijschriften, Kruisverwijzingen, Lijst van afbeeldingen, Index-markeringen (XE-velden) en Bronnen beheren (APA)."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten voorzien het kwaliteitsrapport in de Word-simulator van genummerde bijschriften, een afbeeldingsoverzicht, drie indextermen en een correcte APA-bronnenlijst."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken waarom geautomatiseerde kruisverwijzingen en bronnenbeheer essentieel zijn voor Niveau 4-rapportages, onderzoeken en hbo-doorstroom."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren dat alle velden zijn bijgewerkt zonder foutmeldingen en bewaren Week 3."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-111 Bronnen & Bibliografie",
+        "tekst": "Voeg eerst APA-bronnen toe via Verwijzingen → Citaat (APA) en genereer daarna de Bibliografie."
+      },
+      {
+        "titel": "Figuurbijschriften",
+        "tekst": "Geef elke afbeelding zowel een genummerd bijschrift (\"Figuur 1: ...\") als een toegankelijke alt-tekst."
+      }
+    ],
+    "docenttips": "Herinner studenten eraan dat Ctrl+A gevolgd door F9 in Word in één keer alle velden (inhoudsopgave, bijschriften, kruisverwijzingen en index) ververst.",
+    "bpvReflectie": [
+      "Waarom is correcte APA-bronvermelding cruciaal in een MBO Niveau 4 onderzoeks- of kwaliteitsrapport?",
+      "Hoe vergemakkelijken figuurbijschriften en inhoudsopgaven de beoordeling door een examencommissie?"
+    ],
+    "missions": [
+      {
+        "id": "n4-word-w3-m1",
+        "title": "Opdracht 1: Genummerd figuurbijschrift en alt-tekst bij onderzoeksfiguur",
+        "engine": "word",
+        "briefing": "Voorzie de onderzoeksafbeelding van een genummerd bijschrift met \"Figuur 1\" en een volledige alt-tekst (≥12 tekens), en voeg op Verwijzingen een verklarende voetnoot toe.",
+        "hint": "Bewerk bijschrift en alt-tekst bij de afbeelding en voeg daarna via Verwijzingen een voetnoot toe.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Afbeelding heeft bijschrift met \"Figuur 1\" en alt-tekst (≥12 tekens)"
+          },
+          {
+            "id": "c2",
+            "label": "Minimaal 1 voetnoot toegevoegd"
+          }
+        ],
+        "config": {
+          "docTitle": "Kwaliteitsrapport_N4.docx",
+          "initialTab": "verwijzingen",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "3. Resultaten klantonderzoek",
+              "style": "heading1"
+            }
+          ],
+          "images": [
+            {
+              "id": "img1",
+              "caption": "Afbeelding zonder nummer",
+              "altText": "",
+              "wrap": "inline"
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "imageAltText",
+              "minLength": 12,
+              "captionIncludes": "figuur 1"
+            },
+            "c2": {
+              "type": "references",
+              "minFootnotes": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-word-w3-m2",
+        "title": "Opdracht 2: APA-citaten invoegen en literatuurlijst genereren",
+        "engine": "word",
+        "briefing": "Voeg op tabblad Verwijzingen minimaal 2 APA-bronnen in (bijv. \"MBO Raad, 2026\" en \"CBS, 2025\") en genereer daarna de automatische Bibliografie.",
+        "hint": "Voeg twee keer een bron in met \"Citaat (APA) invoegen\" en klik daarna op \"Bibliografie invoegen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Minimaal 2 APA-bronnen geregistreerd"
+          },
+          {
+            "id": "c2",
+            "label": "Automatische bibliografie ingevoegd"
+          }
+        ],
+        "config": {
+          "docTitle": "Bronnenonderzoek_N4.docx",
+          "initialTab": "verwijzingen",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "2. Theoretisch kader digitale vaardigheden",
+              "style": "heading1"
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "references",
+              "minCitations": 2
+            },
+            "c2": {
+              "type": "references",
+              "hasBibliography": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-word-w3-m3",
+        "title": "Opdracht 3: Volledige navigatiestructuur met inhoudsopgave",
+        "engine": "word",
+        "briefing": "Maak b1 en b2 koppen (Kop 1 en Kop 2), voeg de automatische inhoudsopgave in en zet het rapport op een tweekoloms samenvatting of met paginanummering.",
+        "hint": "Zet b1 op Kop 1, b2 op Kop 2, voeg bij Verwijzingen de Inhoudsopgave in en zet bij Invoegen Paginanummer aan.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Inhoudsopgave gegenereerd op basis van Kop 1 en Kop 2"
+          },
+          {
+            "id": "c2",
+            "label": "Paginanummering geactiveerd"
+          }
+        ],
+        "config": {
+          "docTitle": "Eindrapport_Navigatie_N4.docx",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "1. Inleiding kwaliteitsonderzoek",
+              "style": "normal"
+            },
+            {
+              "id": "b2",
+              "text": "1.1 Onderzoeksvraag en afbakening",
+              "style": "normal"
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "references",
+              "hasToc": true
+            },
+            "c2": {
+              "type": "headerFooter",
+              "pageNumbers": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-word-w4",
+    "level": 4,
+    "onderdeel": "word",
+    "onderdeelLabel": "Microsoft Word",
+    "week": 4,
+    "isExam": false,
+    "title": "Formulierbesturingselementen, afdruk samenvoegen en bewerkingsbeveiliging",
+    "subtitle": "Een vergrendeld intakeformulier met inhoudsbesturing bouwen en gepersonaliseerde brieven genereren via Afdruk samenvoegen",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-111 1.2",
+      "MO-111 4.1",
+      "MO-111 4.3"
+    ],
+    "digCompRefs": [
+      "3.1 (Niveau C)",
+      "4.1 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Voegt inhoudsbesturingselementen (tekstvak, keuzelijst, datumkiezer, selectievakje) in om foutvrije invoerformulieren te bouwen.",
+      "Stelt bewerkingsbeperkingen (“Formulieren invullen”) in zodat gebruikers de vaste contracttekst niet kunnen aanpassen.",
+      "Koppelt een gegevensbestand aan een hoofddocument via Afdruk samenvoegen (Mail Merge) met voorwaardelijke samenvoegvelden."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Een HR-afdeling moet 85 gepersonaliseerde stageovereenkomsten versturen en voorkomt graag dat ontvangers per ongeluk de contractvoorwaarden in het intakeformulier overschrijven."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert het tabblad Ontwikkelaars (inhoudsbesturing + bewerking beperken) en de volledige Mail Merge-workflow met gegevensbron, samenvoegvelden en voorbeeldweergave."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de Word-simulator bouwen studenten een vergrendeld intakeformulier met drie besturingselementen en voeren zij een gepersonaliseerde Afdruk samenvoegen-run foutloos uit."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken het AVG-risico van een verkeerde recordkoppeling bij Mail Merge en waarom je altijd de eerste drie samengevoegde brieven controleert vóór verzending."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten verifiëren formulierbeveiliging en foutloze Mail Merge-uitvoer en ronden Week 4 af."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-111 Afdruk samenvoegen",
+        "tekst": "Voeg eerst de gewenste samenvoegvelden («Voornaam», «Bedrijf») in voordat je op \"Afdruk samenvoegen voltooien\" klikt."
+      },
+      {
+        "titel": "Formulierbeveiliging",
+        "tekst": "Plaats formuliervelden via Invoegen en vergrendel de rest via Controleren → Bewerken beperken."
+      }
+    ],
+    "docenttips": "Laat studenten het verschil testen tussen “bewerken onbeperkt” en “alleen formuliervelden invullen” zodat ze direct merken waarom beveiliging een formulier pas echt bruikbaar maakt.",
+    "bpvReflectie": [
+      "In welke werkprocessen bespaart Afdruk samenvoegen (Mail Merge) uren aan repetitief werk?",
+      "Waarom vergrendel je een intakeformulier met Bewerken beperken voordat je het naar klanten stuurt?"
+    ],
+    "missions": [
+      {
+        "id": "n4-word-w4-m1",
+        "title": "Opdracht 1: Vergrendeld intakeformulier met formuliervelden bouwen",
+        "engine": "word",
+        "briefing": "Bouw het intakeformulier voor nieuwe opdrachtgevers: voeg via Invoegen minimaal 2 formuliervelden in en schakel via Controleren \"Bewerken beperken\" in.",
+        "hint": "Invoegen → 2× Formulierveld invoegen, daarna Controleren → Bewerken beperken.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Minimaal 2 formuliervelden toegevoegd"
+          },
+          {
+            "id": "c2",
+            "label": "Document vergrendeld met Bewerken beperken"
+          }
+        ],
+        "config": {
+          "docTitle": "Intakeformulier_N4.docx",
+          "initialTab": "invoegen",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "Digitaal Intakeformulier Klantacceptatie",
+              "style": "title"
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "formsProtection",
+              "minFormFields": 2
+            },
+            "c2": {
+              "type": "formsProtection",
+              "restrictEditing": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-word-w4-m2",
+        "title": "Opdracht 2: Gepersonaliseerde brieven genereren met Afdruk samenvoegen",
+        "engine": "word",
+        "briefing": "Open tabblad \"Verzendlijsten & Bestand\". Voeg de samenvoegvelden «Voornaam», «Bedrijf» en «Startdatum» in de standaardbrief in en klik daarna op \"Afdruk samenvoegen voltooien\".",
+        "hint": "Voeg eerst alle drie de velden in en druk dan op \"Afdruk samenvoegen voltooien\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Minimaal 3 samenvoegvelden («Voornaam», «Bedrijf», «Startdatum») ingevoegd"
+          },
+          {
+            "id": "c2",
+            "label": "Afdruk samenvoegen foutloos voltooid voor alle ontvangers"
+          }
+        ],
+        "config": {
+          "docTitle": "Welkomstbrief_MailMerge_N4.docx",
+          "initialTab": "verzendlijsten",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "Geachte klant, welkom bij ons nieuwe servicecontract.",
+              "style": "normal"
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "mailMerge",
+              "minFields": 3,
+              "field": "Startdatum"
+            },
+            "c2": {
+              "type": "mailMerge",
+              "merged": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-word-w4-m3",
+        "title": "Opdracht 3: AVG-audit uitvoeren op de verzendlijstbrief en opslaan als PDF",
+        "engine": "word",
+        "briefing": "Controleer de brief op verborgen persoonsgegevens in de Documentcontrole, verwijder de gevonden PII en exporteer het definitieve exemplaar als PDF.",
+        "hint": "Verwijder eerst het AVG-punt in de Documentcontrole onderaan en klik daarna op \"Opslaan als PDF\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "AVG-issue in Documentcontrole verholpen"
+          },
+          {
+            "id": "c2",
+            "label": "Definitieve uitvoer geëxporteerd als PDF"
+          }
+        ],
+        "config": {
+          "docTitle": "MailMerge_Uitvoer_N4.docx",
+          "initialTab": "verzendlijsten",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "Bevestiging overeenkomst — Amstel Advies",
+              "style": "title"
+            }
+          ],
+          "inspectorIssues": [
+            {
+              "id": "i1",
+              "type": "pii",
+              "label": "Verborgen BSN-testgegeven in documenteigenschappen",
+              "fixed": false
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "inspector",
+              "allFixed": true
+            },
+            "c2": {
+              "type": "formsProtection",
+              "exportedPdf": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-word-w5",
+    "level": 4,
+    "onderdeel": "word",
+    "onderdeelLabel": "Microsoft Word",
+    "week": 5,
+    "isExam": true,
+    "title": "Praktijkproef Word Niveau 4 (MO-111 Expert): Geautomatiseerd contractpakket",
+    "subtitle": "Een beveiligd huisstijlsjabloon opleveren met wildcard-opschoning, bronvermelding, formuliervelden en foutloze mailmerge-uitvoer",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-111 1.2",
+      "MO-111 2.1",
+      "MO-111 3.5",
+      "MO-111 4.3"
+    ],
+    "digCompRefs": [
+      "3.1 (Niveau C)",
+      "4.1 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Ontwerpt en beveiligt een MO-111 Expert huisstijlsjabloon met eigen stijlen, bouwsteen en vergrendelde formuliervelden.",
+      "Past wildcard-opschoning, bijschriften met bronvermelding en foutloze Afdruk samenvoegen-personalisatie zelfstandig toe.",
+      "Behaalt minimaal 80% op de Praktijkproef Word Niveau 4 (MO-111 Expert) en levert het A4 PDF-certificaat in via Canvas LMS."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We openen de Praktijkproef Word Niveau 4 (MO-111 Expert): als senior ondersteuner lever je een volledig geautomatiseerd en beveiligd contractpakket op."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent licht het MO-111 Expert-beoordelingskader toe en bevestigt dat het afronden met ≥ 80% het printbare A4 PDF-certificaat voor Canvas LMS vrijspeelt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten werken 50 minuten zelfstandig aan alle Expert-opdrachten in de Word-simulator (sjabloon/stijlen, wildcard-cleanup, bijschrift/APA, formulierbeveiliging en Mail Merge)."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Na de Praktijkproef bespreken studenten welke automatisering op MO-111-niveau in hun toekomstige functie het grootste kwaliteitsverschil maakt."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Bij een score van ≥ 80% vullen studenten hun naam in, downloaden of printen het A4 PDF-certificaat en leveren dit direct in via Canvas LMS."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-111 Expert Praktijkproef",
+        "tekst": "Combineer sjabloon (.dotx), wildcards, APA-bronnen, formuliervelden, beveiliging en Afdruk samenvoegen."
+      }
+    ],
+    "docenttips": "Herinner studenten eraan de documentbeveiliging als laatste stap in te schakelen nadat alle wildcards en samenvoegvelden zijn gecontroleerd.",
+    "bpvReflectie": [
+      "Hoe licht je als middenkaderfunctionaris het verschil toe tussen een standaard Word-document en een geautomatiseerd .dotx-contractpakket?",
+      "Welke beveiligings- en AVG-stappen horen standaard in een organisatiebreed documentprotocol?"
+    ],
+    "missions": [
+      {
+        "id": "n4-word-w5-m1",
+        "title": "Praktijkproef MO-111 (1): Wildcard-opschoning en APA-bronvermelding",
+        "engine": "word",
+        "briefing": "Schoon in het contractpakket de oude sjablooncodes \"TMP-??\" via jokertekens op naar \"DEFINITIEF\", voeg op Verwijzingen een APA-bron toe en genereer de Bibliografie.",
+        "hint": "Start → Jokertekens aan → zoek \"TMP-??\" vervang door \"DEFINITIEF\"; daarna Verwijzingen → APA-citaat + Bibliografie.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Alle TMP-codes met wildcards opgeschoond"
+          },
+          {
+            "id": "c2",
+            "label": "APA-bron en bibliografie ingevoegd"
+          }
+        ],
+        "config": {
+          "docTitle": "Contractpakket_MO111.docx",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "Raamovereenkomst TMP-01 en bijlage TMP-02.",
+              "style": "normal"
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "findReplace",
+              "minReplacements": 2,
+              "wildcardUsed": true
+            },
+            "c2": {
+              "type": "references",
+              "minCitations": 1,
+              "hasBibliography": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-word-w5-m2",
+        "title": "Praktijkproef MO-111 (2): Formuliervelden, beveiliging en .dotx-sjabloon",
+        "engine": "word",
+        "briefing": "Plaats 2 formuliervelden via Invoegen, activeer \"Bewerken beperken\" via Controleren en sla het pakket via Verzendlijsten & Bestand op als .dotx-sjabloon.",
+        "hint": "Invoegen → 2× Formulierveld, Controleren → Bewerken beperken, Verzendlijsten → Opslaan als sjabloon (.dotx).",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "2 formuliervelden en bewerkingsbeveiliging actief"
+          },
+          {
+            "id": "c2",
+            "label": "Opgeslagen als .dotx-sjabloon"
+          }
+        ],
+        "config": {
+          "docTitle": "Contract_Sjabloon_MO111.docx",
+          "initialTab": "invoegen",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "Huisstijlsjabloon Contractpakket",
+              "style": "title"
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "formsProtection",
+              "minFormFields": 2,
+              "restrictEditing": true
+            },
+            "c2": {
+              "type": "formsProtection",
+              "savedAsTemplate": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-word-w5-m3",
+        "title": "Praktijkproef MO-111 (3): Mail Merge voltooien en AVG-schone PDF leveren",
+        "engine": "word",
+        "briefing": "Voeg «Voornaam» en «Bedrijf» in, voer Afdruk samenvoegen uit, verwijder het verborgen AVG-issue in de Documentcontrole en exporteer als PDF.",
+        "hint": "Alle acties staan op tabblad Verzendlijsten & Bestand en in de Documentcontrole onderaan.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Samenvoegvelden ingevoegd en Afdruk samenvoegen voltooid"
+          },
+          {
+            "id": "c2",
+            "label": "AVG-issue verholpen en geëxporteerd als PDF"
+          }
+        ],
+        "config": {
+          "docTitle": "Contractpakket_Uitvoer_MO111.docx",
+          "initialTab": "verzendlijsten",
+          "blocks": [
+            {
+              "id": "b1",
+              "text": "Begeleidende contractbrief",
+              "style": "heading1"
+            }
+          ],
+          "inspectorIssues": [
+            {
+              "id": "i1",
+              "type": "pii",
+              "label": "Privéadres in oude revisiegegevens",
+              "fixed": false
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "mailMerge",
+              "minFields": 2,
+              "merged": true
+            },
+            "c2": {
+              "type": "formsProtection",
+              "exportedPdf": true
+            }
+          }
+        }
+      }
+    ]
+  }
+];
+
+  const ns = (global.O365 = global.O365 || {});
+  if (typeof ns.registerLessons === 'function') {
+    ns.registerLessons(LESSONS);
+  } else {
+    ns.LESSONS = ns.LESSONS || {};
+    for (let i = 0; i < LESSONS.length; i += 1) {
+      ns.LESSONS[LESSONS[i].id] = LESSONS[i];
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = LESSONS;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

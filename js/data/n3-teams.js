@@ -1,0 +1,802 @@
+(function (global) {
+  'use strict';
+
+  const LESSONS = [
+  {
+    "id": "n3-teams-w1",
+    "level": 3,
+    "onderdeel": "teams",
+    "onderdeelLabel": "Microsoft Teams",
+    "week": 1,
+    "isExam": false,
+    "title": "Kanalen structureren en aankondigingen met @vermeldingen inzetten",
+    "subtitle": "Projectkanalen overzichtelijk opzetten en belangrijke roosterwijzigingen gericht communiceren met een aankondiging en @kanaal-vermelding",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn Teams Education"
+    ],
+    "digCompRefs": [
+      "2.1 (Niveau B)",
+      "2.4 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Maakt logisch benoemde standaardkanalen aan met duidelijke omschrijving voor een nieuw afdelingsproject.",
+      "Formatteert een belangrijke mededeling als opvallende Aankondiging met koptekst en duidelijke actiepunten.",
+      "Zet @persoon-, @kanaal- en @team-vermeldingen gericht en spaarzaam in zonder onnodige meldingsdrukte."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Een belangrijke wijziging van de veiligheidstraining wordt door de helft van het team gemist omdat hij als kort berichtje zonder kop of vermelding tussen de chat verdween."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert kanaalstructurering, het opstellen van een Teams-aankondiging met onderwerp en het verschil tussen @persoon, @kanaal en @team."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten richten in de Teams-simulator twee nieuwe projectkanalen in en plaatsen een heldere rooster-aankondiging met gerichte @vermeldingen."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken wanneer een @team-vermelding terecht is (echte urgentie voor iedereen) en wanneer je daarmee collega’s onnodig stoort."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren kanaalnamen, aankondigingsopmaak en @vermeldingen en slaan Week 1 op."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Kanalen & Aankondigingen",
+        "tekst": "Maak per projectonderdeel een eigen kanaal en gebruik Aankondigingen met @vermelding voor belangrijke mijlpalen."
+      }
+    ],
+    "docenttips": "Laat studenten het verschil ervaren tussen een plat bericht en een Aankondiging met duidelijke kop; op een drukke werkdag vergroot dat de leesbereidheid enorm.",
+    "bpvReflectie": [
+      "Wanneer gebruik je in Teams een Aankondiging met banner en wanneer een gewoon kanaalbericht?",
+      "Hoe voorkom je meldingsmoeheid door @vermeldingen verstandig in te zetten?"
+    ],
+    "missions": [
+      {
+        "id": "n3-teams-w1-m1",
+        "title": "Opdracht 1: Projectkanaal inrichten en aankondiging met @vermelding plaatsen",
+        "engine": "teams",
+        "briefing": "Maak een nieuw kanaal \"Project_Klantbezoek\" aan en plaats daarin een \"Aankondiging (met banner)\" met een @vermelding (≥15 tekens).",
+        "hint": "Kanaal toevoegen linksonder; daarna onderaan Berichttype: Aankondiging + bericht met @Team.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Kanaal Project_Klantbezoek aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Aankondiging met @vermelding geplaatst"
+          }
+        ],
+        "config": {
+          "checks": {
+            "c1": {
+              "type": "channelCreated",
+              "nameIncludes": "klantbezoek"
+            },
+            "c2": {
+              "type": "postCreated",
+              "postType": "announcement",
+              "requireMention": true,
+              "minLength": 15
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-teams-w1-m2",
+        "title": "Opdracht 2: Feedbackthread overzichtelijk houden met gerichte reactie",
+        "engine": "teams",
+        "briefing": "Reageer op de projectupdate in thread th1 met een concrete actie en @vermelding voor de verantwoordelijke collega.",
+        "hint": "Typ je reactie met @naam direct onder th1 en klik Beantwoorden.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Actiegericht antwoord (≥12 tekens) geplaatst in thread th1"
+          },
+          {
+            "id": "c2",
+            "label": "Verantwoordelijke collega gericht @vermeld"
+          }
+        ],
+        "config": {
+          "checks": {
+            "c1": {
+              "type": "threadReply",
+              "threadId": "th1",
+              "minLength": 12
+            },
+            "c2": {
+              "type": "threadReply",
+              "threadId": "th1",
+              "requireMention": true,
+              "minLength": 5
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-teams-w1-m3",
+        "title": "Opdracht 3: Teamafspraken vastleggen in Teambeheer",
+        "engine": "teams",
+        "briefing": "Ga naar het tabblad \"Teambeheer\", stel de rol- en gastmachtigingen netjes in en leg daarna de teamafspraken & nettiquette voor kanaalgebruik vast.",
+        "hint": "Klik op Teambeheer op beide knoppen: rolrechten configureren én teamafspraken vastleggen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Rol- en kanaalmachtigingen in Teambeheer ingesteld"
+          },
+          {
+            "id": "c2",
+            "label": "Teamafspraken en nettiquette vastgelegd"
+          }
+        ],
+        "config": {
+          "initialSection": "governance",
+          "checks": {
+            "c1": {
+              "type": "governance",
+              "memberRoles": true
+            },
+            "c2": {
+              "type": "governance",
+              "policySaved": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-teams-w2",
+    "level": 3,
+    "onderdeel": "teams",
+    "onderdeelLabel": "Microsoft Teams",
+    "week": 2,
+    "isExam": false,
+    "title": "Samenwerken in gedeelde bestanden en kanaal-tabbladen toevoegen",
+    "subtitle": "Belangrijke werkdocumenten vastpinnen als tabblad en via één centrale versie samenwerken in plaats van losse mailbijlagen",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn Teams Education"
+    ],
+    "digCompRefs": [
+      "2.4 (Niveau B)",
+      "1.3 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Pint veelgebruikte documenten (zoals projectplanning of draaiboek) vast als eigen tabblad bovenaan een Teams-kanaal.",
+      "Start een inhoudelijke documentbespreking direct naast het gedeelde bestand in plaats van losse e-mails te sturen.",
+      "Houdt de bestandenlijst in het kanaal schoon met logische submappen en één actuele werkversie."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Elke maandag vragen vijf collega’s in de chat: “Waar stond die nieuwe planning ook alweer?”; vastpinnen als kanaaltabblad lost dit structureel op."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent toont hoe je een Excel- of Word-bestand uit het tabblad Bestanden als direct tabblad vastpint en hoe co-editing in Teams werkt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de Teams-simulator ordenen studenten het tabblad Bestanden, pinnen zij de projectplanning vast als kanaaltabblad en plaatsen zij een opmerking bij het gezamenlijke draaiboek."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken hoeveel tabbladen per kanaal overzichtelijk blijven (maximaal 4–5) zodat een kanaal geen rommelige balk wordt."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten verifiëren vastgepinde tabbladen en centrale bestandsupdates en ronden Week 2 af."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Tabs & Co-creatie",
+        "tekst": "Koppel Planner of OneNote als kanaaltabblad en pin sleuteldocumenten vast zodat het hele team één centrale plek heeft."
+      }
+    ],
+    "docenttips": "Wijs erop dat het verwijderen van een kanaaltabblad alleen de snelkoppeling weghaalt en niet het onderliggende SharePoint-bestand wist.",
+    "bpvReflectie": [
+      "Hoe vermindert het koppelen van tabs (zoals Planner en belangrijke bestanden) het zoeken in losse vensters?",
+      "Welke apps zou jouw projectteam standaard als tabblad koppelen?"
+    ],
+    "missions": [
+      {
+        "id": "n3-teams-w2-m1",
+        "title": "Opdracht 1: Projectplanning samen bewerken en vastpinnen als tabblad",
+        "engine": "teams",
+        "briefing": "Bewerk op \"Bestanden & Tabs\" het bestand Projectplanning_Q3.docx (tf1) en pin het vast als tabblad in het kanaal.",
+        "hint": "Klik op \"Samen bewerken\" en \"Vastpinnen als tabblad\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Projectplanning_Q3.docx (tf1) samen bewerkt in Teams"
+          },
+          {
+            "id": "c2",
+            "label": "Bestand tf1 vastgepind als kanaaltabblad"
+          }
+        ],
+        "config": {
+          "initialSection": "files",
+          "checks": {
+            "c1": {
+              "type": "fileAction",
+              "fileId": "tf1",
+              "edited": true
+            },
+            "c2": {
+              "type": "fileAction",
+              "fileId": "tf1",
+              "pinnedAsTab": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-teams-w2-m2",
+        "title": "Opdracht 2: Planner en OneNote als kanaal-tabs integreren",
+        "engine": "teams",
+        "briefing": "Koppel op \"Bestanden & Tabs\" twee nieuwe app-tabbladen aan het kanaal: \"Planner\" en \"OneNote\".",
+        "hint": "Typ eerst \"Planner\" → + Tabblad koppelen; daarna \"OneNote\" → + Tabblad koppelen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Tabblad Planner gekoppeld"
+          },
+          {
+            "id": "c2",
+            "label": "Tabblad OneNote gekoppeld"
+          }
+        ],
+        "config": {
+          "initialSection": "files",
+          "checks": {
+            "c1": {
+              "type": "tabPinned",
+              "tabIncludes": "planner"
+            },
+            "c2": {
+              "type": "tabPinned",
+              "tabIncludes": "onenote"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-teams-w2-m3",
+        "title": "Opdracht 3: Team informeren via aankondiging over de nieuwe tabs",
+        "engine": "teams",
+        "briefing": "Koppel tabblad \"Forms\" bij Bestanden & Tabs en plaats daarna op Berichten een aankondiging (≥12 tekens) zodat het team de nieuwe tab weet te vinden.",
+        "hint": "Voeg eerst tabblad Forms toe en plaats daarna een Aankondiging.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Tabblad Forms gekoppeld"
+          },
+          {
+            "id": "c2",
+            "label": "Aankondiging geplaatst over nieuwe kanaalinrichting"
+          }
+        ],
+        "config": {
+          "initialSection": "files",
+          "checks": {
+            "c1": {
+              "type": "tabPinned",
+              "tabIncludes": "forms"
+            },
+            "c2": {
+              "type": "postCreated",
+              "postType": "announcement",
+              "minLength": 12
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-teams-w3",
+    "level": 3,
+    "onderdeel": "teams",
+    "onderdeelLabel": "Microsoft Teams",
+    "week": 3,
+    "isExam": false,
+    "title": "Online vergaderingen organiseren met lobby en opnameregels",
+    "subtitle": "Een klantoverleg plannen, de digitale lobby configureren en AVG-toestemming vragen voordat een opname start",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn Teams Education"
+    ],
+    "digCompRefs": [
+      "4.2 (Niveau B)",
+      "2.2 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Plant een externe Teams-vergadering met een beveiligde digitale lobby zodat gasten niet ongezien binnenkomen.",
+      "Stelt presentator- en deelnemersrechten goed in zodat externe bezoekers geen ongewenste controle over de sessie krijgen.",
+      "Vraagt aantoonbaar vooraf AVG-toestemming aan alle deelnemers voordat een vergaderopname of transcriptie wordt gestart."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Tijdens een vertrouwelijk voorbesprek over een klantofferte stapt de klant vijf minuten te vroeg binnen omdat de lobby openstond; daarna start iemand zonder waarschuwing een opname."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert Vergaderopties in Teams (Wie kan de lobby omzeilen, Wie mag presenteren) en licht de wettelijke AVG-regels rond beeld- en geluidsopnames toe."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten configureren in de Teams-simulator de lobby- en presentatoropties voor een klantgesprek, laten de gast op het juiste moment toe en doorlopen het AVG-opnameprotocol."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken wat je doet als één deelnemer bezwaar maakt tegen het opnemen van een online overleg (niet opnemen, wel korte notulen maken)."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten checken dat zowel lobbybeveiliging als opnametoestemming foutloos staan ingesteld en slaan Week 3 op."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Lobby & AVG-opname",
+        "tekst": "Zet de Lobby aan voor externe gasten en vraag ALTIJD eerst expliciet toestemming vóór je een vergaderopname start!"
+      }
+    ],
+    "docenttips": "Laat studenten onthouden: “Lobby = gesloten spreekkamerdeur”; bij externe klanten zet je “Alleen personen in mijn organisatie” om de lobby te omzeilen.",
+    "bpvReflectie": [
+      "Waarom is het zonder toestemming opnemen van een online klantgesprek in strijd met de AVG?",
+      "Wanneer schakel je de vergaderlobby in bij online overleggen?"
+    ],
+    "missions": [
+      {
+        "id": "n3-teams-w3-m1",
+        "title": "Opdracht 1: Lobby activeren en AVG-conforme opname starten",
+        "engine": "teams",
+        "briefing": "Je organiseert een klantoverleg op tabblad \"Vergadering\". Schakel de Lobby in, neem deel, vraag EERST toestemming voor de opname en start daarna pas de opname.",
+        "hint": "Als je op \"Opname starten\" klikt zonder eerst toestemming te vragen krijg je een AVG-foutmelding!",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Lobby ingeschakeld en deelgenomen aan vergadering"
+          },
+          {
+            "id": "c2",
+            "label": "Toestemming gevraagd én opname gestart volgens AVG"
+          }
+        ],
+        "config": {
+          "initialSection": "meeting",
+          "checks": {
+            "c1": {
+              "type": "meetingState",
+              "joined": true,
+              "lobbyEnabled": true
+            },
+            "c2": {
+              "type": "meetingState",
+              "recordingWithConsent": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-teams-w3-m2",
+        "title": "Opdracht 2: Klantvergadering inplannen en voorbereiden",
+        "engine": "teams",
+        "briefing": "Plan een Teams-vergadering met \"Klantoverleg\" in de titel en zet de Lobby alvast klaar.",
+        "hint": "Tabblad Vergadering → Lobby inschakelen + titel \"Klantoverleg\" plannen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Lobby geactiveerd voor het klantoverleg"
+          },
+          {
+            "id": "c2",
+            "label": "Klantoverleg ingepland in Microsoft Teams"
+          }
+        ],
+        "config": {
+          "initialSection": "meeting",
+          "checks": {
+            "c1": {
+              "type": "meetingState",
+              "lobbyEnabled": true
+            },
+            "c2": {
+              "type": "meetingState",
+              "scheduledIncludes": "klantoverleg"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-teams-w3-m3",
+        "title": "Opdracht 3: Breakout rooms voorbereiden voor groepssessie",
+        "engine": "teams",
+        "briefing": "Neem deel aan de online workshop, activeer de Lobby en maak \"Breakout rooms\" aan voor de deelgroepen.",
+        "hint": "Vergadering → Deelnemen + Lobby + Breakout rooms aanmaken.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Deelgenomen aan de online workshop met actieve Lobby"
+          },
+          {
+            "id": "c2",
+            "label": "Breakout rooms ingericht voor de deelgroepen"
+          }
+        ],
+        "config": {
+          "initialSection": "meeting",
+          "checks": {
+            "c1": {
+              "type": "meetingState",
+              "joined": true,
+              "lobbyEnabled": true
+            },
+            "c2": {
+              "type": "meetingState",
+              "breakoutRoomsCreated": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-teams-w4",
+    "level": 3,
+    "onderdeel": "teams",
+    "onderdeelLabel": "Microsoft Teams",
+    "week": 4,
+    "isExam": false,
+    "title": "Meldingen, statusbeheer en veilig een venster delen",
+    "subtitle": "Je beschikbaarheidsstatus en kanaalmeldingen slim afstemmen en alleen het juiste toepassingsvenster delen zonder privémeldingen te tonen",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn Teams Education"
+    ],
+    "digCompRefs": [
+      "5.2 (Niveau B)",
+      "4.1 (Niveau B)",
+      "2.6 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Stelt beschikbaarheidsstatus (Niet storen bij presenteren) en kanaalmeldingen doelgericht in voor geconcentreerd werken.",
+      "Deelt tijdens een online meeting specifiek één toepassingsvenster in plaats van het volledige bureaublad.",
+      "Voorkomt datalekken en gênante pop-ups door meldingen te dempen en gevoelige tabbladen vooraf te sluiten."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Tijdens een klantpresentatie deelt een medewerker zijn hele scherm en schuift er een chatpop-up met salarisgegevens en een interne opmerking over de klant in beeld."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert het cruciale verschil tussen “Volledig scherm delen” en “Venster delen”, statusbeheer (Niet storen) en het afstemmen van Teams-meldingen."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de Teams-simulator zetten studenten hun status op Niet storen, stellen kanaalmeldingen per prioriteit in en delen uitsluitend het juiste presentatievenster zonder datalek."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Studenten maken een persoonlijke “3-puntencheck vóór scherm delen” die zij op elke online stage- of schoolpresentatie kunnen gebruiken."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren of alle schermdeel- en statuscontroles groen zijn en bereiden zich voor op Week 5."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Schermdeel-hygiëne",
+        "tekst": "Deel nooit je hele bureaublad als er e-mails, klantdata of chats openstaan; kies altijd voor het specifieke app-venster."
+      }
+    ],
+    "docenttips": "Laat de foutfeedback op “Heel scherm delen terwijl mailbox openstaat” bespreken; dit is in de praktijk één van de meest voorkomende privacy-incidenten.",
+    "bpvReflectie": [
+      "Welke voorbereidingen tref je vijf minuten voordat je jouw scherm deelt tijdens een klantdemo?",
+      "Hoe voorkom je dat privé- of collega-pop-ups zichtbaar worden tijdens het presenteren?"
+    ],
+    "missions": [
+      {
+        "id": "n3-teams-w4-m1",
+        "title": "Opdracht 1: Schermdeel-hygiëne toepassen tijdens klantdemo",
+        "engine": "teams",
+        "briefing": "Neem deel aan de demo-vergadering, demp je microfoon wanneer een collega spreekt en kies \"Alleen app-venster delen (AVG-veilig)\" in plaats van het volledige bureaublad.",
+        "hint": "Volledig bureaublad delen geeft een privacy-waarschuwing; kies \"Alleen app-venster delen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Deelgenomen aan de klantdemo met gedempte microfoon"
+          },
+          {
+            "id": "c2",
+            "label": "Alleen app-venster AVG-veilig gedeeld (geen bureaublad)"
+          }
+        ],
+        "config": {
+          "initialSection": "meeting",
+          "checks": {
+            "c1": {
+              "type": "meetingState",
+              "joined": true,
+              "micMuted": true
+            },
+            "c2": {
+              "type": "meetingState",
+              "shareMode": "window"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-teams-w4-m2",
+        "title": "Opdracht 2: Status- en nettiquette-afspraken borgen in Teambeheer",
+        "engine": "teams",
+        "briefing": "Ga naar \"Teambeheer\", beperk de rol- en gastmachtigingen voor een overzichtelijk team en leg de teamafspraken voor bereikbaarheid, meldingen en schermdeel-hygiëne vast.",
+        "hint": "Configureer eerst de rolrechten en sla daarna de teamafspraken op in Teambeheer.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Rol- en gastmachtigingen geconfigureerd"
+          },
+          {
+            "id": "c2",
+            "label": "Teamafspraken voor bereikbaarheid en schermdeel-hygiëne vastgelegd"
+          }
+        ],
+        "config": {
+          "initialSection": "governance",
+          "checks": {
+            "c1": {
+              "type": "governance",
+              "memberRoles": true
+            },
+            "c2": {
+              "type": "governance",
+              "policySaved": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-teams-w4-m3",
+        "title": "Opdracht 3: Collega’s waarschuwen via aankondiging over privacy bij demo’s",
+        "engine": "teams",
+        "briefing": "Plaats op tabblad Berichten een Aankondiging (≥15 tekens) met @Team over veilig venster delen tijdens klantgesprekken.",
+        "hint": "Berichttype: Aankondiging (met banner), tekst met @Team.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Aankondiging (≥15 tekens) over privacy bij demo’s geplaatst"
+          },
+          {
+            "id": "c2",
+            "label": "Hele team gericht @vermeld in de aankondiging"
+          }
+        ],
+        "config": {
+          "checks": {
+            "c1": {
+              "type": "postCreated",
+              "postType": "announcement",
+              "minLength": 15
+            },
+            "c2": {
+              "type": "postCreated",
+              "postType": "announcement",
+              "requireMention": true,
+              "minLength": 8
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-teams-w5",
+    "level": 3,
+    "onderdeel": "teams",
+    "onderdeelLabel": "Microsoft Teams",
+    "week": 5,
+    "isExam": true,
+    "title": "Praktijkproef Teams Niveau 3: Projectkanaal en klantoverleg leiden",
+    "subtitle": "Een nieuw projectkanaal inrichten, een duidelijke aankondiging plaatsen, een bestand vastpinnen en een veilig klantoverleg met lobby leiden",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn Teams Education"
+    ],
+    "digCompRefs": [
+      "2.4 (Niveau B)",
+      "4.2 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Richt zelfstandig een projectkanaal in met duidelijke aankondiging, gerichte @vermelding en vastgepind werktabblad.",
+      "Leidt een veilig klantoverleg met geconfigureerde lobby, AVG-opnametoestemming, status Niet storen en venster-delen.",
+      "Behaalt minimaal 80% op de Praktijkproef Teams Niveau 3 en levert het A4 PDF-certificaat in via Canvas LMS."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We starten de Praktijkproef Teams Niveau 3: als projectcoördinator richt jij het volledige kanaal in en leid je het online klantoverleg professioneel en AVG-veilig."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent herhaalt de beoordelingseisen van de Praktijkproef en wijst op de slaagnorm van ≥ 80% om het printbare A4 PDF-certificaat te ontgrendelen."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten werken 50 minuten zelfstandig alle Praktijkproef-opdrachten af in de Teams-simulator (kanaal, aankondiging, tabblad, lobby, AVG-opname en veilig venster delen)."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Na afloop bespreken we hoe studenten deze professionele Teams-werkwijze inzetten bij projectweken en online overleggen met BPV-opdrachtgevers."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Bij een score van ≥ 80% vullen studenten hun naam in, downloaden of printen het A4 PDF-certificaat en leveren dit in via Canvas LMS."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Praktijkproef N3 Teams",
+        "tekst": "Combineer projectkanaal, aankondiging met @vermelding, gekoppelde tabbladen, lobby, AVG-opname en veilig venster delen."
+      }
+    ],
+    "docenttips": "Controleer of studenten vóór het delen van het venster ook echt de status “Niet storen” hebben aangezet; dat bespaart onnodige foutpunten.",
+    "bpvReflectie": [
+      "Hoe leid je een online klantoverleg professioneel van uitnodiging tot AVG-veilige opname en follow-up?",
+      "Welke drie instellingen controleer je altijd vóórdat je externe deelnemers uit de lobby toelaat?"
+    ],
+    "missions": [
+      {
+        "id": "n3-teams-w5-m1",
+        "title": "Praktijkproef 1: Projectkanaal aanmaken met aankondiging & @vermelding",
+        "engine": "teams",
+        "briefing": "Maak het projectkanaal \"Klantcase_2026\" aan en plaats daar een Aankondiging met @vermelding (≥12 tekens).",
+        "hint": "Nieuw kanaal linksonder → Berichttype: Aankondiging met @naam.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Projectkanaal Klantcase_2026 aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Aankondiging met @vermelding geplaatst"
+          }
+        ],
+        "config": {
+          "checks": {
+            "c1": {
+              "type": "channelCreated",
+              "nameIncludes": "klantcase"
+            },
+            "c2": {
+              "type": "postCreated",
+              "postType": "announcement",
+              "requireMention": true,
+              "minLength": 12
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-teams-w5-m2",
+        "title": "Praktijkproef 2: Projectbestand pinnen en Planner-tab koppelen",
+        "engine": "teams",
+        "briefing": "Bewerk het projectbestand (tf1) samen in Teams, pin het vast als tabblad en koppel daarnaast de app \"Planner\" als tabblad.",
+        "hint": "Bestanden & Tabs → Samen bewerken + Vastpinnen + nieuw tabblad \"Planner\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Bestand samen bewerkt en vastgepind"
+          },
+          {
+            "id": "c2",
+            "label": "Planner-tabblad gekoppeld"
+          }
+        ],
+        "config": {
+          "initialSection": "files",
+          "checks": {
+            "c1": {
+              "type": "fileAction",
+              "fileId": "tf1",
+              "edited": true,
+              "pinnedAsTab": true
+            },
+            "c2": {
+              "type": "tabPinned",
+              "tabIncludes": "planner"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-teams-w5-m3",
+        "title": "Praktijkproef 3: Klantoverleg leiden met lobby, AVG-opname en venster delen",
+        "engine": "teams",
+        "briefing": "Open Vergadering: schakel Lobby in, neem deel, vraag toestemming en start de opname, en deel veilig alleen het app-venster.",
+        "hint": "Zorg dat je eerst toestemming vraagt vóór \"Opname starten\" en kies \"Alleen app-venster delen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Lobby actief en opname gestart met AVG-toestemming"
+          },
+          {
+            "id": "c2",
+            "label": "Alleen app-venster AVG-veilig gedeeld"
+          }
+        ],
+        "config": {
+          "initialSection": "meeting",
+          "checks": {
+            "c1": {
+              "type": "meetingState",
+              "joined": true,
+              "lobbyEnabled": true,
+              "recordingWithConsent": true
+            },
+            "c2": {
+              "type": "meetingState",
+              "shareMode": "window"
+            }
+          }
+        }
+      }
+    ]
+  }
+];
+
+  const ns = (global.O365 = global.O365 || {});
+  if (typeof ns.registerLessons === 'function') {
+    ns.registerLessons(LESSONS);
+  } else {
+    ns.LESSONS = ns.LESSONS || {};
+    for (let i = 0; i < LESSONS.length; i += 1) {
+      ns.LESSONS[LESSONS[i].id] = LESSONS[i];
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = LESSONS;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,934 @@
+(function (global) {
+  'use strict';
+
+  const LESSONS = [
+  {
+    "id": "n4-onedrive-sharepoint-w1",
+    "level": 4,
+    "onderdeel": "onedrive-sharepoint",
+    "onderdeelLabel": "OneDrive & SharePoint",
+    "week": 1,
+    "isExam": false,
+    "title": "SharePoint-teamsites en informatiearchitectuur opzetten",
+    "subtitle": "Een complete afdelingssite met gescheiden bibliotheken voor openbare, interne en vertrouwelijke documenten ontwerpen",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn M365 Collaboration",
+      "MBO Raad 1.3"
+    ],
+    "digCompRefs": [
+      "1.3 (Niveau C)",
+      "2.4 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Ontwerpt een heldere SharePoint-informatiearchitectuur met gescheiden bibliotheken per vertrouwelijkheidsniveau.",
+      "Stelt eigenaarschap, toegangsstructuur en documentbeheerregels vast voor een afdelingssite met meerdere projectgroepen.",
+      "Voorkomt wildgroei aan losse schaduwmappen door een logisch en overdraagbaar bibliotheekontwerp neer te zetten."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Een groeiende organisatie heeft twaalf losse mappen waarin openbare brochures, interne werkafspraken en vertrouwelijke HR-contracten door elkaar staan."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent behandelt SharePoint-teamsites, het scheiden van bibliotheken op vertrouwelijkheidsniveau (Openbaar, Intern, Vertrouwelijk) en beheerrollen (Eigenaren, Leden, Bezoekers)."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten ontwerpen in de OneDrive/SharePoint-simulator een afdelingssite met drie gescheiden bibliotheken, wijzen rolrechten toe en migreren documenten naar de juiste veiligheidszone."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken waarom scheiding op bibliotheekniveau veel veiliger en beheerbaarder is dan honderden losse uitzonderingen op afzonderlijke bestanden."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren de volledige site-architectuur en rolverdeling en bewaren Week 1."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Informatiearchitectuur (MBO Raad 1.3 C)",
+        "tekst": "Scheid openbare, interne en vertrouwelijke documenten in heldere SharePoint-bibliotheken met passende rechten."
+      }
+    ],
+    "docenttips": "Laat Niveau 4-studenten het principe “rechten op bibliotheek- of kanaalniveau, niet op elk los bestand” uitleggen aan een medestudent — dat borgt echt beheerniveau C.",
+    "bpvReflectie": [
+      "Waarom ontwerp je op MBO Niveau 4 een informatiearchitectuur vóórdat het hele team bestanden gaat uploaden?",
+      "Hoe verdeel je vertrouwelijke HR-documenten en algemene sjablonen over bibliotheken?"
+    ],
+    "missions": [
+      {
+        "id": "n4-onedrive-sharepoint-w1-m1",
+        "title": "Opdracht 1: Gescheiden SharePoint-bibliotheken voor Intern & Vertrouwelijk opzetten",
+        "engine": "onedrive",
+        "briefing": "Ontwerp de afdelingssite op tabblad SharePoint-bibliotheek: maak de gescheiden mappen/bibliotheken \"Intern_Team\" en \"Vertrouwelijk_HR\" aan.",
+        "hint": "Ga naar SharePoint-bibliotheek en maak beide mappen aan via \"+ Nieuwe map\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Bibliotheek Intern_Team aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Bibliotheek Vertrouwelijk_HR aangemaakt"
+          }
+        ],
+        "config": {
+          "initialArea": "sharepoint",
+          "initialFolderId": "sp-team",
+          "checks": {
+            "c1": {
+              "type": "folderExists",
+              "nameIncludes": "intern",
+              "area": "sharepoint"
+            },
+            "c2": {
+              "type": "folderExists",
+              "nameIncludes": "vertrouwelijk",
+              "area": "sharepoint"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onedrive-sharepoint-w1-m2",
+        "title": "Opdracht 2: Vertrouwelijk dossier classificeren en afschermen",
+        "engine": "onedrive",
+        "briefing": "Zet de status van het personeelsdossier (f2) op \"Vertrouwelijk\" en beperk de deelrechten tot \"Specifieke personen\" met alleen leesrechten en vervaldatum.",
+        "hint": "Selecteer f2 → Metadata: Vertrouwelijk + Deelrechten: Specifieke personen, Alleen weergeven + datum.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Classificatie Vertrouwelijk opgeslagen"
+          },
+          {
+            "id": "c2",
+            "label": "Toegang beperkt tot Specifieke personen (Lezen + vervaldatum)"
+          }
+        ],
+        "config": {
+          "initialArea": "sharepoint",
+          "initialFolderId": "sp-team",
+          "files": [
+            {
+              "id": "f2",
+              "name": "HR_Beoordeling_2026.xlsx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "containsPii": true,
+              "metadata": {
+                "afdeling": "HR",
+                "status": "Concept"
+              },
+              "share": {
+                "scope": "anyone",
+                "role": "edit",
+                "expiry": ""
+              }
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "fileMetadata",
+              "fileId": "f2",
+              "field": "status",
+              "valueIncludes": "vertrouwelijk"
+            },
+            "c2": {
+              "type": "fileShared",
+              "fileId": "f2",
+              "scope": "specific",
+              "forbidAnyone": true,
+              "role": "view",
+              "requireExpiry": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onedrive-sharepoint-w1-m3",
+        "title": "Opdracht 3: Organisatiebreed databeheerprotocol vastleggen",
+        "engine": "onedrive",
+        "briefing": "Controleer op \"Externe gasten & Beleid\" de oude gasttoegang (trek verlopen gast in) en leg daarna de centrale databeheerprocedure vast zodat alle teamleden dezelfde structuur en bewaarregels volgen.",
+        "hint": "Klik eerst op \"Toegang intrekken\" bij de verlopen gast en druk daarna op \"Databeheerprocedure vastleggen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Verlopen gasttoegang ingetrokken tijdens nulmeting"
+          },
+          {
+            "id": "c2",
+            "label": "Centrale databeheerprocedure vastgelegd"
+          }
+        ],
+        "config": {
+          "initialArea": "guests",
+          "checks": {
+            "c1": {
+              "type": "guestsRevoked"
+            },
+            "c2": {
+              "type": "policySaved"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-onedrive-sharepoint-w2",
+    "level": 4,
+    "onderdeel": "onedrive-sharepoint",
+    "onderdeelLabel": "OneDrive & SharePoint",
+    "week": 2,
+    "isExam": false,
+    "title": "Metadatakolommen, aangepaste weergaven en filters in SharePoint",
+    "subtitle": "Mappenjungle vervangen door metadatakolommen (Klant, Status, Bewaartermijn) en gefilterde teamweergaven voor razendsnel terugvinden",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn M365 Collaboration",
+      "MBO Raad 1.1 & 1.3"
+    ],
+    "digCompRefs": [
+      "1.1 (Niveau C)",
+      "1.3 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Voegt gestructureerde metadatakolommen (Keuze, Datum, Eigenaar) zoals Klant, Status en Bewaartermijn toe aan een SharePoint-bibliotheek.",
+      "Tagt projectdocumenten consequent met metadata zodat bestanden op meerdere invalshoeken tegelijk vindbaar worden.",
+      "Bouwt en bewaart aangepaste gefilterde en gegroepeerde teamweergaven (bijv. “Alleen ter goedkeuring”) voor collega’s."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "In een zeven lagen diepe mappenboom weet niemand of een offerte onder `2026/Klanten/Amstel` of onder `Ter goedkeuring/Q2` staat; metadatakolommen lossen dat dilemma op."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent legt uit hoe SharePoint-metadatakolommen werken als slimme eigenschappenlabels en hoe je opgeslagen weergaven met filters en groeperingen maakt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de simulator voegen studenten de kolommen Klant, Documentstatus en Bewaartermijn toe, labelen zes bestanden en slaan een teamweergave “Openstaande concepten” op."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Studenten vergelijken wanneer een paar hoofdmappen volstaan en wanneer metadatakolommen en weergaven het team structureel sneller laten werken."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten testen hun nieuwe teamweergave met filters en slaan Week 2 op."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Metadatakolommen & Weergaven",
+        "tekst": "Voeg op tabblad SharePoint-bibliotheek eigen metadatakolommen toe (zoals Bewaartermijn of Klant) en filter je weergave."
+      }
+    ],
+    "docenttips": "Gebruik de keuzekolom (dropdown) in plaats van vrije tekst voor “Status”; anders ontstaan er varianten zoals “Klaar”, “Definitief” en “Afgerond” die filters breken.",
+    "bpvReflectie": [
+      "Waarom werken metadatakolommen en gefilterde weergaven beter dan zeven lagen submappen?",
+      "Welke metadatakolommen zou jij invoeren voor een afdeling met 2.000 klantcontracten?"
+    ],
+    "missions": [
+      {
+        "id": "n4-onedrive-sharepoint-w2-m1",
+        "title": "Opdracht 1: Metadatakolommen Klant en Bewaartermijn toevoegen",
+        "engine": "onedrive",
+        "briefing": "Vervang de mappenjungle op tabblad SharePoint-bibliotheek door twee nieuwe metadatakolommen toe te voegen: \"Klant\" en \"Bewaartermijn\".",
+        "hint": "Vul op SharePoint-bibliotheek bij \"+ Kolom toevoegen\" eerst \"Klant\" en daarna \"Bewaartermijn\" in.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Metadatakolom Klant toegevoegd"
+          },
+          {
+            "id": "c2",
+            "label": "Metadatakolom Bewaartermijn toegevoegd"
+          }
+        ],
+        "config": {
+          "initialArea": "sharepoint",
+          "initialFolderId": "sp-team",
+          "checks": {
+            "c1": {
+              "type": "metadataColumnAdded",
+              "nameIncludes": "klant"
+            },
+            "c2": {
+              "type": "metadataColumnAdded",
+              "nameIncludes": "bewaar"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onedrive-sharepoint-w2-m2",
+        "title": "Opdracht 2: Aangepaste weergave filteren op Definitieve documenten",
+        "engine": "onedrive",
+        "briefing": "Zet de status van het beleidsplan (f1) op \"Definitief\" en bouw een gefilterde teamweergave op \"Definitief\".",
+        "hint": "Selecteer f1 → Status: Definitief → Metadata opslaan; filter daarna bovenaan op \"Definitief\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Status f1 bijgewerkt naar Definitief"
+          },
+          {
+            "id": "c2",
+            "label": "Weergavefilter actief op Definitief"
+          }
+        ],
+        "config": {
+          "initialArea": "sharepoint",
+          "initialFolderId": "sp-team",
+          "files": [
+            {
+              "id": "f1",
+              "name": "Beleidsplan_2026.docx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "metadata": {
+                "afdeling": "Staf",
+                "status": "Concept"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "fileMetadata",
+              "fileId": "f1",
+              "field": "status",
+              "valueIncludes": "definitief"
+            },
+            "c2": {
+              "type": "viewFiltered",
+              "valueIncludes": "definitief"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onedrive-sharepoint-w2-m3",
+        "title": "Opdracht 3: Metadatakolom Project toevoegen en documentnaam standaardiseren",
+        "engine": "onedrive",
+        "briefing": "Voeg metadatakolom \"Project\" toe en hernoem \"losse_notitie_oud.docx\" (f1) zonder spaties met \"2026\" en zonder \"oud\".",
+        "hint": "Voeg kolom \"Project\" toe en hernoem f1 naar bijv. \"Projectnotitie_2026.docx\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Metadatakolom Project toegevoegd"
+          },
+          {
+            "id": "c2",
+            "label": "Bestand f1 gestandaardiseerd met \"2026\" zonder \"oud\""
+          }
+        ],
+        "config": {
+          "initialArea": "sharepoint",
+          "initialFolderId": "sp-team",
+          "files": [
+            {
+              "id": "f1",
+              "name": "losse_notitie_oud.docx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "share": {
+                "scope": "org",
+                "role": "edit",
+                "expiry": ""
+              }
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "metadataColumnAdded",
+              "nameIncludes": "project"
+            },
+            "c2": {
+              "type": "fileRenamed",
+              "fileId": "f1",
+              "includes": "2026",
+              "excludes": "oud",
+              "noSpaces": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-onedrive-sharepoint-w3",
+    "level": 4,
+    "onderdeel": "onedrive-sharepoint",
+    "onderdeelLabel": "OneDrive & SharePoint",
+    "week": 3,
+    "isExam": false,
+    "title": "Externe gasttoegang auditen en oversharing herstellen",
+    "subtitle": "Een kwartaalaudit uitvoeren op gedeelde links, verlopen externe gastaccounts intrekken en het least-privilege-principe toepassen",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn M365 Collaboration",
+      "MBO Raad 4.1 & 4.2"
+    ],
+    "digCompRefs": [
+      "4.1 (Niveau C)",
+      "4.2 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Voert een gestructureerde kwartaalaudit uit op alle gedeelde links en externe gastaccounts in een SharePoint-bibliotheek.",
+      "Herkent en herstelt oversharing (zoals anonieme links, te brede bewerkrechten en toegang van vertrokken oud-leveranciers).",
+      "Past het least-privilege-principe met vervaldatums en verplichte verificatie consequent toe op legitieme externe samenwerking."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Bij een interne AVG-controle blijkt een voormalig freelance ontwerper nog steeds toegang te hebben tot de nieuwe aanbestedingsstukken; het is tijd voor een kwartaalaudit."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent bespreekt de risico’s van oversharing (ook in combinatie met AI-zoekfuncties zoals Copilot die leesbare bestanden indexeren!) en doorloopt de gast-auditchecklist."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten auditen in de SharePoint-simulator acht gedeelde documenten, trekken verlopen gastaccounts en anonieme links in en schalen te ruime bewerkrechten terug naar Alleen lezen."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken de cruciale koppeling tussen SharePoint-rechten en Microsoft Copilot: slecht ingestelde rechten zorgen ervoor dat AI gevoelige bestanden zichtbaar maakt voor onbevoegden."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren of het auditrapport nul oversharing-waarschuwingen telt en bewaren Week 3."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Least-Privilege & Kwartaalaudit",
+        "tekst": "Geef gebruikers nooit meer rechten dan nodig en trek verlopen externe gastaccounts direct in."
+      }
+    ],
+    "docenttips": "De relatie “Oversharing in SharePoint = direct datalek bij Copilot-zoekopdrachten” is een actueel en zeer sprekend inzicht voor Niveau 4-studenten.",
+    "bpvReflectie": [
+      "Waarom is een kwartaalaudit op externe gastaccounts essentieel voor AVG-compliance?",
+      "Hoe pas je het least-privilege-principe toe bij een tijdelijk project met een extern adviesbureau?"
+    ],
+    "missions": [
+      {
+        "id": "n4-onedrive-sharepoint-w3-m1",
+        "title": "Opdracht 1: Kwartaalaudit uitvoeren op meerdere externe gastaccounts",
+        "engine": "onedrive",
+        "briefing": "Op tabblad \"Externe gasten & Beleid\" staan twee verlopen externe accounts met nog actieve bewerkrechten. Trek beide gastaccounts direct in en leg het audit-protocol vast.",
+        "hint": "Trek beide externe accounts in en klik op \"Databeheerprocedure vastleggen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Alle verlopen externe gastaccounts ingetrokken"
+          },
+          {
+            "id": "c2",
+            "label": "Kwartaalaudit-protocol vastgelegd"
+          }
+        ],
+        "config": {
+          "initialArea": "guests",
+          "externalGuests": [
+            {
+              "id": "g1",
+              "name": "ex-consultant@extern-advies.nl",
+              "access": "Bewerken (project beëindigd 2025)",
+              "revoked": false
+            },
+            {
+              "id": "g2",
+              "name": "oud-stagiair@prive-mail.nl",
+              "access": "Bewerken (stage afgerond)",
+              "revoked": false
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "guestsRevoked"
+            },
+            "c2": {
+              "type": "policySaved"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onedrive-sharepoint-w3-m2",
+        "title": "Opdracht 2: Anonieme link op gevoelig contract direct omzetten naar Least Privilege",
+        "engine": "onedrive",
+        "briefing": "Het klantcontract (f2) staat open voor \"Iedereen met de link\". Pas Least Privilege toe: \"Specifieke personen\", \"Alleen weergeven\" en stel een vervaldatum in.",
+        "hint": "Selecteer f2 → Specifieke personen + Alleen weergeven + vervaldatum → opslaan.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Anonieme link op f2 omgezet naar Specifieke personen + Alleen weergeven"
+          },
+          {
+            "id": "c2",
+            "label": "Vervaldatum toegevoegd conform Least Privilege"
+          }
+        ],
+        "config": {
+          "initialArea": "onedrive",
+          "checks": {
+            "c1": {
+              "type": "fileShared",
+              "fileId": "f2",
+              "scope": "specific",
+              "forbidAnyone": true,
+              "role": "view"
+            },
+            "c2": {
+              "type": "fileShared",
+              "fileId": "f2",
+              "requireExpiry": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onedrive-sharepoint-w3-m3",
+        "title": "Opdracht 3: Organisatiebreed anti-oversharing beleid vastleggen",
+        "engine": "onedrive",
+        "briefing": "Borg op \"Externe gasten & Beleid\" het anti-oversharing beleid: trek resterende verlopen gastrechten in en leg de centrale databeheerprocedure vast zodat anonieme links geblokkeerd blijven.",
+        "hint": "Klik op \"Toegang intrekken\" en sla het beleid op via \"Databeheerprocedure vastleggen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Externe gastrechten geschoond (nul actieve verlopen gasten)"
+          },
+          {
+            "id": "c2",
+            "label": "Organisatiebreed anti-oversharing beleid vastgelegd"
+          }
+        ],
+        "config": {
+          "initialArea": "guests",
+          "checks": {
+            "c1": {
+              "type": "guestsRevoked"
+            },
+            "c2": {
+              "type": "policySaved"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-onedrive-sharepoint-w4",
+    "level": 4,
+    "onderdeel": "onedrive-sharepoint",
+    "onderdeelLabel": "OneDrive & SharePoint",
+    "week": 4,
+    "isExam": false,
+    "title": "Databeheerprocedures, bewaartermijnen en duurzaam opslagbeleid",
+    "subtitle": "Procedures vaststellen voor archivering, herstelpunten en het periodiek opschonen van overbodige versies ter vermindering van cloud-uitstoot",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MBO Raad 1.3 & 4.4"
+    ],
+    "digCompRefs": [
+      "1.3 (Niveau C)",
+      "4.4 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Stelt een concrete databeheerprocedure op voor levenscyclusbeheer (actief, archief, wettelijke bewaartermijn en vernietiging).",
+      "Past opslag- en versiebeheerregels toe zodat grote overbodige tussentijdse versies en dode archieven gecontroleerd worden opgeschoond.",
+      "Adviseert collega’s hoe bewust databeheer zowel AVG-bewaartermijnen naleeft als de CO2-voetafdruk van cloudopslag verlaagt."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Een organisatie bewaart al negen jaar alle sollicitatiebrieven (AVG-overtreding!) en duizenden verouderde videoversies (onnodige cloud-CO2); we stellen een helder beleid op."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent licht AVG-bewaartermijnen (bijv. sollicitatiegegevens 4 weken, financiële administratie 7 jaar), herstelprocedures en duurzaam databeheer (MBO Raad 1.3 C & 4.4 C) toe."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de simulator labelen studenten bestanden met de juiste bewaartermijn, archiveren afgeronde dossiers, verwijderen verlopen persoonsdata en schonen overbodige megabestanden op."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Studenten berekenen wat het verschil is tussen “alles maar bewaren” en een halfjaarlijkse opschoon- en archiveringsronde voor AVG-compliance én duurzaamheid."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten verifiëren hun bewaartermijnen en duurzaamheidswinst voor Week 4."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Archivering & Duurzaam opslagbeleid (MBO Raad 4.4)",
+        "tekst": "Archiveer verouderde bestanden, herstel foutieve overschrijvingen en voorkom nodeloze cloudopslag van dubbele versies."
+      }
+    ],
+    "docenttips": "Benoem twee concrete wettelijke voorbeelden die direct herkenbaar zijn op stage: sollicitatiebrieven maximaal 4 weken (of 1 jaar met toestemming) vs. facturen 7 jaar bewaren.",
+    "bpvReflectie": [
+      "Wat is de relatie tussen goed informatiebeheer (bewaartermijnen) en duurzaamheid (CO2-uitstoot van datacenters)?",
+      "Hoe stel je een helder herstelplan op als een teammap per ongeluk wordt gewist?"
+    ],
+    "missions": [
+      {
+        "id": "n4-onedrive-sharepoint-w4-m1",
+        "title": "Opdracht 1: Bewaartermijn-kolom toevoegen en oud dossier archiveren",
+        "engine": "onedrive",
+        "briefing": "Voeg op SharePoint-bibliotheek de kolom \"Bewaartermijn\" toe, zet de status van het 2024-rapport (f1) op \"Gearchiveerd\" en filter de weergave op \"Gearchiveerd\".",
+        "hint": "Kolom toevoegen → Status: Gearchiveerd opslaan → Weergavefilter \"Gearchiveerd\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Metadatakolom Bewaartermijn toegevoegd"
+          },
+          {
+            "id": "c2",
+            "label": "Dossier f1 gearchiveerd en gefilterd weergegeven"
+          }
+        ],
+        "config": {
+          "initialArea": "sharepoint",
+          "initialFolderId": "sp-team",
+          "files": [
+            {
+              "id": "f1",
+              "name": "Jaarrapport_2024.pdf",
+              "folderId": "sp-team",
+              "deleted": false,
+              "metadata": {
+                "afdeling": "Finance",
+                "status": "Definitief"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "metadataColumnAdded",
+              "nameIncludes": "bewaar"
+            },
+            "c2": {
+              "type": "viewFiltered",
+              "valueIncludes": "gearchiveerd"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onedrive-sharepoint-w4-m2",
+        "title": "Opdracht 2: Herstelpunt uitvoeren via Prullenbak en Versiegeschiedenis",
+        "engine": "onedrive",
+        "briefing": "Simuleer een calamiteitenherstel: haal het verwijderde dossier (f1) terug uit de Prullenbak en herstel daarna versie 1.0.",
+        "hint": "Prullenbak → Herstellen; daarna in SharePoint f1 selecteren → Versie 1.0 herstellen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Bestand uit Prullenbak hersteld"
+          },
+          {
+            "id": "c2",
+            "label": "Gevalideerde versie 1.0 teruggezet"
+          }
+        ],
+        "config": {
+          "initialArea": "recycle",
+          "files": [
+            {
+              "id": "f1",
+              "name": "Continuiteitsplan_ICT.docx",
+              "folderId": "sp-team",
+              "deleted": true,
+              "version": "2.0",
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "fileRestored",
+              "fileId": "f1"
+            },
+            "c2": {
+              "type": "versionRestored",
+              "fileId": "f1",
+              "version": "1.0"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onedrive-sharepoint-w4-m3",
+        "title": "Opdracht 3: Sync-conflict verhelpen en duurzaam databeleid vaststellen",
+        "engine": "onedrive",
+        "briefing": "Los het synchronisatieconflict op en leg op \"Externe gasten & Beleid\" de duurzame databeheerprocedure vast.",
+        "hint": "Conflict oplossen in de gele balk, daarna op Externe gasten & Beleid het beleid opslaan.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Synchronisatieconflict opgelost"
+          },
+          {
+            "id": "c2",
+            "label": "Databeheerprocedure vastgelegd"
+          }
+        ],
+        "config": {
+          "initialArea": "onedrive",
+          "hasSyncConflict": true,
+          "checks": {
+            "c1": {
+              "type": "syncResolved"
+            },
+            "c2": {
+              "type": "policySaved"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-onedrive-sharepoint-w5",
+    "level": 4,
+    "onderdeel": "onedrive-sharepoint",
+    "onderdeelLabel": "OneDrive & SharePoint",
+    "week": 5,
+    "isExam": true,
+    "title": "Praktijkproef OneDrive & SharePoint Niveau 4: Governance- en AVG-audit",
+    "subtitle": "Een SharePoint-bibliotheek met metadata en weergave inrichten, risicovolle gastrechten intrekken en een databeheerprocedure valideren",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn M365 Collaboration",
+      "MBO Raad 1.3 & 4.2"
+    ],
+    "digCompRefs": [
+      "1.3 (Niveau C)",
+      "4.2 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Richt zelfstandig een SharePoint-bibliotheek in met vertrouwelijkheidsscheiding, metadatakolommen en opgeslagen teamweergave.",
+      "Voert een volledige gast- en oversharing-audit uit en past AVG-bewaartermijnen en duurzaam versiebeheer foutloos toe.",
+      "Behaalt minimaal 80% op de Praktijkproef OneDrive & SharePoint Niveau 4 en levert het A4 PDF-certificaat in via Canvas LMS."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We starten de Praktijkproef OneDrive & SharePoint Niveau 4: als informatiebeheerder lever je een veilige, metadata-gedreven en AVG-geaudite SharePoint-omgeving op."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent herhaalt de vier governance-onderdelen van de Praktijkproef en licht toe dat een eindscore van ≥ 80% het printbare A4 PDF-certificaat vrijspeelt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten werken 50 minuten zelfstandig door alle Praktijkproef-opdrachten in de OneDrive/SharePoint-simulator tot architectuur, metadata, gastaudit en bewaartermijnen slagen."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Na afloop bespreken studenten welke governance-afspraak zij als eerste zouden invoeren bij een klein MKB-bedrijf met rommelige cloudopslag."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Bij een score van ≥ 80% vullen studenten hun naam in, exporteren het A4 PDF-certificaat in ROCvA-huisstijl en leveren dit direct in bij Canvas LMS."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Praktijkproef N4 Governance & AVG-audit",
+        "tekst": "Inrichten van metadata + weergave, AVG-rechten zonder anonieme links, intrekken externe gasten en vastleggen databeleid."
+      }
+    ],
+    "docenttips": "Laat studenten bij de gastaudit in de praktijkproef ook het effect op externe links mét vervaldatum controleren — niet elke externe partner hoeft weg, zolang rechten strikt kloppen.",
+    "bpvReflectie": [
+      "Hoe adviseer je het management op basis van deze audit over de risico’s van onbeheerde SharePoint-sites?",
+      "Welke KPI’s zou je gebruiken om maandelijks de AVG-veiligheid van de cloudomgeving te meten?"
+    ],
+    "missions": [
+      {
+        "id": "n4-onedrive-sharepoint-w5-m1",
+        "title": "Praktijkproef 1: SharePoint-metadata en gefilterde auditweergave bouwen",
+        "engine": "onedrive",
+        "briefing": "Voeg op SharePoint-bibliotheek de metadatakolom \"Classificatie\" toe, zet de status van f1 op \"Vertrouwelijk\" en filter de weergave op \"Vertrouwelijk\".",
+        "hint": "Kolom \"Classificatie\" toevoegen, f1 op Vertrouwelijk zetten en filteren op Vertrouwelijk.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Metadatakolom Classificatie toegevoegd"
+          },
+          {
+            "id": "c2",
+            "label": "Dossier f1 op Vertrouwelijk gezet en gefilterd weergegeven"
+          }
+        ],
+        "config": {
+          "initialArea": "sharepoint",
+          "initialFolderId": "sp-team",
+          "files": [
+            {
+              "id": "f1",
+              "name": "Auditdossier_2026.xlsx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "metadata": {
+                "afdeling": "Directie",
+                "status": "Concept"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "metadataColumnAdded",
+              "nameIncludes": "classificatie"
+            },
+            "c2": {
+              "type": "viewFiltered",
+              "valueIncludes": "vertrouwelijk"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onedrive-sharepoint-w5-m2",
+        "title": "Praktijkproef 2: AVG-lek op klantbestand dichten en versie herstellen",
+        "engine": "onedrive",
+        "briefing": "Zet de deelrechten van het PII-klantbestand (f2) van openbaar naar \"Specifieke personen\" + \"Alleen weergeven\" + vervaldatum, en herstel versie 1.0 van f1.",
+        "hint": "Pas eerst f2 deelrechten aan en herstel daarna versie 1.0 op f1.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Klantbestand f2 AVG-veilig beperkt met vervaldatum"
+          },
+          {
+            "id": "c2",
+            "label": "Versie 1.0 van f1 hersteld"
+          }
+        ],
+        "config": {
+          "initialArea": "onedrive",
+          "checks": {
+            "c1": {
+              "type": "fileShared",
+              "fileId": "f2",
+              "scope": "specific",
+              "forbidAnyone": true,
+              "role": "view",
+              "requireExpiry": true
+            },
+            "c2": {
+              "type": "versionRestored",
+              "fileId": "f1",
+              "version": "1.0"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onedrive-sharepoint-w5-m3",
+        "title": "Praktijkproef 3: Alle externe gasten intrekken en databeheerprocedure borgen",
+        "engine": "onedrive",
+        "briefing": "Rond de governance-audit af op \"Externe gasten & Beleid\": trek alle risicovolle gastaccounts in en leg de databeheerprocedure definitief vast.",
+        "hint": "Externe gasten & Beleid → alle gasten intrekken + Databeheerprocedure vastleggen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Alle externe gastaccounts ingetrokken"
+          },
+          {
+            "id": "c2",
+            "label": "Databeheerprocedure vastgelegd"
+          }
+        ],
+        "config": {
+          "initialArea": "guests",
+          "externalGuests": [
+            {
+              "id": "g1",
+              "name": "leverancier-oud@extern.nl",
+              "access": "Bewerken",
+              "revoked": false
+            },
+            {
+              "id": "g2",
+              "name": "stagiair2025@gmail.com",
+              "access": "Bewerken",
+              "revoked": false
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "guestsRevoked"
+            },
+            "c2": {
+              "type": "policySaved"
+            }
+          }
+        }
+      }
+    ]
+  }
+];
+
+  const ns = (global.O365 = global.O365 || {});
+  if (typeof ns.registerLessons === 'function') {
+    ns.registerLessons(LESSONS);
+  } else {
+    ns.LESSONS = ns.LESSONS || {};
+    for (let i = 0; i < LESSONS.length; i += 1) {
+      ns.LESSONS[LESSONS[i].id] = LESSONS[i];
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = LESSONS;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

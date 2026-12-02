@@ -1,0 +1,871 @@
+(function (global) {
+  'use strict';
+
+  const LESSONS = [
+  {
+    "id": "n3-onenote-forms-planner-w1",
+    "level": 3,
+    "onderdeel": "onenote-forms-planner",
+    "onderdeelLabel": "OneNote, Forms & Planner",
+    "week": 1,
+    "isExam": false,
+    "title": "Vergadernotities structureren en koppelen in OneNote",
+    "subtitle": "Een teamnotitieblok met sectiegroepen, vaste vergadersjablonen en doorzoekbare actiepunt-tags inrichten voor ICT-servicedesk Westpoort",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn M365 Education"
+    ],
+    "digCompRefs": [
+      "1.3 (Niveau B)",
+      "2.4 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Structureert een gedeeld teamnotitieblok met sectiegroepen en subpagina’s voor wekelijkse teamoverleggen.",
+      "Richt een herbruikbaar vergadersjabloon in met vaste onderdelen (Aanwezigen, Besluiten, Actiepunten met eigenaar).",
+      "Labelt besluiten en actiepunten consequent met zoekbare tags zodat elk teamlid openstaande punten in één overzicht ziet."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Bij ICT-servicedesk Westpoort schrijft elke collega vergadernotulen in een los Word-bestand met een andere opmaak, waardoor niemand meer weet wat vorige maand is besloten."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert sectiegroepen, subpagina’s, vergadersjablonen en het tag-overzicht in OneNote als gedeeld teamgeheugen."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten bouwen in de OneNote-werkbank van de simulator een teamnotitieblok met vergadersjabloon, vullen notulen met subpagina’s in en markeren besluiten en actiepunten."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken hoe je notulen kort en actiegericht houdt (wie doet wat vóór wanneer?) in plaats van een woordelijk verslag."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten verifiëren secties, sjabloononderdelen en actie-tags en bewaren Week 1."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Vergadernotulen in OneNote",
+        "tekst": "Koppel vergaderdetails, tag actiepunten en bundel notulen per projectsectie zodat collega’s alles terugvinden."
+      }
+    ],
+    "docenttips": "Laat de “Wie-Wat-Wanneer”-regel terugkomen bij elk actiepunt in OneNote; een actie zonder eigenaar of datum blijft in de praktijk liggen.",
+    "bpvReflectie": [
+      "Waarom werken gekoppelde OneNote-vergadernotulen beter voor een team dan losse Word-bestanden per vergadering?",
+      "Hoe zorg je dat besluiten en actiepunten direct opvallen in jouw notulen?"
+    ],
+    "missions": [
+      {
+        "id": "n3-onenote-forms-planner-w1-m1",
+        "title": "Opdracht 1: Teamnotulen-sectie aanmaken en vergaderdetails koppelen",
+        "engine": "productivity",
+        "briefing": "Maak in OneNote een sectie \"Teamnotulen\" aan, open een pagina en klik op \"Vergaderdetails koppelen\" en \"Tag: Taak\".",
+        "hint": "Maak eerst de sectie Teamnotulen aan en klik daarna op Vergaderdetails koppelen + Tag: Taak.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Sectie Teamnotulen aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Vergaderdetails gekoppeld en gemarkeerd met Tag: Taak"
+          }
+        ],
+        "config": {
+          "initialTool": "onenote",
+          "checks": {
+            "c1": {
+              "type": "onenoteSection",
+              "nameIncludes": "notulen"
+            },
+            "c2": {
+              "type": "onenotePage",
+              "tag": "Taak",
+              "meetingLinked": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-onenote-forms-planner-w1-m2",
+        "title": "Opdracht 2: Besluitenlijst uitschrijven met Belangrijk-tag",
+        "engine": "productivity",
+        "briefing": "Maak een pagina \"Besluiten_Q3\", noteer minimaal 50 tekens aan concrete vergaderbesluiten en markeer met \"Tag: Belangrijk\".",
+        "hint": "Nieuwe pagina \"Besluiten_Q3\" → tekst ≥50 tekens → Tag: Belangrijk.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Pagina Besluiten_Q3 aangemaakt met concrete besluiten (≥50 tekens)"
+          },
+          {
+            "id": "c2",
+            "label": "Besluitenpagina gemarkeerd met Tag: Belangrijk"
+          }
+        ],
+        "config": {
+          "initialTool": "onenote",
+          "checks": {
+            "c1": {
+              "type": "onenotePage",
+              "titleIncludes": "besluiten",
+              "contentMinLength": 50
+            },
+            "c2": {
+              "type": "onenotePage",
+              "titleIncludes": "besluiten",
+              "tag": "Belangrijk"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-onenote-forms-planner-w1-m3",
+        "title": "Opdracht 3: Actiepunten uit OneNote doorzetten naar Planner",
+        "engine": "productivity",
+        "briefing": "Zet eerst \"Tag: Taak\" op je OneNote-pagina en maak daarna op tabblad \"Microsoft Planner\" een nieuwe taak aan (totaal ≥2 kaarten) met eigenaar en einddatum.",
+        "hint": "Begin in OneNote (Tag: Taak) en schakel daarna naar het tabblad Microsoft Planner.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Actiepunt getagd in OneNote"
+          },
+          {
+            "id": "c2",
+            "label": "Opvolgtaak met eigenaar en datum aangemaakt in Planner"
+          }
+        ],
+        "config": {
+          "initialTool": "onenote",
+          "checks": {
+            "c1": {
+              "type": "onenotePage",
+              "tag": "Taak"
+            },
+            "c2": {
+              "type": "plannerCard",
+              "minCards": 2,
+              "requireAssignee": true,
+              "requireDueDate": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-onenote-forms-planner-w2",
+    "level": 3,
+    "onderdeel": "onenote-forms-planner",
+    "onderdeelLabel": "OneNote, Forms & Planner",
+    "week": 2,
+    "isExam": false,
+    "title": "Microsoft Forms bouwen met secties, validatie en organisatie-instellingen",
+    "subtitle": "Een professioneel stage-evaluatieformulier opzetten met getalsvalidatie, verplichte velden en afgeschermde interne toegang",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn M365 Education"
+    ],
+    "digCompRefs": [
+      "3.1 (Niveau B)",
+      "4.2 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Verdeelt een langer Microsoft Forms-formulier in logische, overzichtelijke secties voor een prettige invulervaring.",
+      "Voegt invoervalidatie toe (zoals numerieke grenzen en verplichte keuzes) om foutieve en onvolledige antwoorden te voorkomen.",
+      "Beveiligt een intern evaluatieformulier met organisatie-only toegang en één reactie per persoon (AVG-bewust)."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Een eerdere stage-enquête leverde antwoorden op als “ongeveer tien uur” in een cijferveld en werd per ongeluk ook door buitenstaanders ingevuld."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent laat zien hoe secties een formulier overzichtelijk houden, hoe beperkingen/validatie schone data afdwingen en welke reactie-instellingen bij interne formulieren horen."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de Forms-simulator bouwen studenten een stage-evaluatie in twee secties, stellen getalsvalidatie (1–40 uur) in en vergrendelen het formulier op alleen interne medewerkers."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Studenten bespreken wanneer je “Naam vastleggen” aan- of juist uitzet (anonieme feedback versus officiële aanmelding)."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten testen hun validatieregels en interne toegangsinstelling in de voorbeeldmodus en slaan Week 2 op."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Forms met Secties & Validatie",
+        "tekst": "Deel langere formulieren op met \"+ Sectie\", valideer cijfervelden en beperk interne enquêtes tot \"Alleen binnen organisatie\"."
+      }
+    ],
+    "docenttips": "Laat studenten bij het testen expres een ongeldige waarde (bijv. 99 uur of tekst) invoeren zodat ze zelf zien dat hun validatie echt werkt.",
+    "bpvReflectie": [
+      "Hoe verhoogt het indelen in secties met validatie de kwaliteit van binnengekomen antwoorden?",
+      "Waarom test je een intern formulier altijd eerst zelf via Voorbeeld voordat je de link deelt?"
+    ],
+    "missions": [
+      {
+        "id": "n3-onenote-forms-planner-w2-m1",
+        "title": "Opdracht 1: Intern formulier opdelen in 2 secties met verplichte vragen",
+        "engine": "productivity",
+        "briefing": "Bouw in Microsoft Forms een intern medewerkersonderzoek: voeg een tweede sectie toe (\"+ Sectie\"), voeg een vraag toe (≥2 vragen) en zet alle vragen op \"Verplicht\".",
+        "hint": "Klik op \"+ Sectie\", voeg een vraag toe en zorg dat elke vraag op \"Verplicht\" staat.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Formulier opgedeeld in minimaal 2 secties met ≥2 vragen"
+          },
+          {
+            "id": "c2",
+            "label": "Alle vragen ingesteld op Verplicht"
+          }
+        ],
+        "config": {
+          "initialTool": "forms",
+          "checks": {
+            "c1": {
+              "type": "formsQuestions",
+              "minCount": 2,
+              "minSections": 2
+            },
+            "c2": {
+              "type": "formsQuestions",
+              "minCount": 2,
+              "requireAllRequired": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-onenote-forms-planner-w2-m2",
+        "title": "Opdracht 2: Invoervalidatie en AVG-organisatiedeling configureren",
+        "engine": "productivity",
+        "briefing": "Zet op vraag 1 \"Validatie (1–10)\" aan, beperk delen tot \"Alleen binnen organisatie delen\" en rond de testinzending via Voorbeeld af.",
+        "hint": "Validatie (1–10) + Alleen binnen organisatie delen + Voorbeeld testen & indienen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Validatie (1–10) actief"
+          },
+          {
+            "id": "c2",
+            "label": "Alleen binnen organisatie en Voorbeeld getest"
+          }
+        ],
+        "config": {
+          "initialTool": "forms",
+          "checks": {
+            "c1": {
+              "type": "formsQuestions",
+              "minCount": 1,
+              "requireValidation": true
+            },
+            "c2": {
+              "type": "formsShare",
+              "scope": "org",
+              "previewSubmitted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-onenote-forms-planner-w2-m3",
+        "title": "Opdracht 3: Antwoorden direct koppelen aan Planner-takenbord",
+        "engine": "productivity",
+        "briefing": "Voeg een vervolgvraag toe (≥2 vragen) en activeer \"Resultaten koppelen aan Planner\" zodat inkomende meldingen direct als taak zichtbaar zijn.",
+        "hint": "Voeg een vraag toe en klik onderaan op \"Resultaten koppelen aan Planner\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Vervolgvraag toegevoegd (minimaal 2 vragen in het formulier)"
+          },
+          {
+            "id": "c2",
+            "label": "Forms-resultaten gekoppeld aan Microsoft Planner"
+          }
+        ],
+        "config": {
+          "initialTool": "forms",
+          "checks": {
+            "c1": {
+              "type": "formsQuestions",
+              "minCount": 2
+            },
+            "c2": {
+              "type": "formsShare",
+              "linkedToPlanner": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-onenote-forms-planner-w3",
+    "level": 3,
+    "onderdeel": "onenote-forms-planner",
+    "onderdeelLabel": "OneNote, Forms & Planner",
+    "week": 3,
+    "isExam": false,
+    "title": "Projectplanning opzetten met Planner-buckets, checklists en deadlines",
+    "subtitle": "Een evenementenplanning verdelen in buckets, subtaken en toewijzingen met realistische vervaldatums en voortgangslabels",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn M365 Education"
+    ],
+    "digCompRefs": [
+      "2.4 (Niveau B)",
+      "5.3 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Structureert een teamproject in logische Planner-buckets per fase of discipline (Voorbereiding, Uitvoering, Communicatie).",
+      "Werkt taakkaarten uit met prioriteit, vervaldatum, kleurlabels, eigenaar en concrete checklist-subtaken.",
+      "Gebruikt kaartvoorbeelden en labels slim om een realistisch uitvoeringsplan voor het hele team inzichtelijk te maken."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Een open dag op de campus nadert en alle acties staan in één ongestructureerde lijst zonder prioriteit of deadlines; we brengen overzicht aan met Planner."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert het opzetten van buckets, prioriteiten (Dringend/Belangrijk), kleurlabels en checklists op taakkaarten in Microsoft Planner."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten richten in de Planner-simulator het evenementenbord in met drie buckets, maken vijf complete taakkaarten met deadlines en subtaken en wijzen teamleden toe."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken waarom te grote container-taken (“Evenement regelen”) niet werken en hoe subtaken op een checklist werk behapbaar maken."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren buckets, deadlines, labels en toewijzingen en bewaren Week 3."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Projectplanning in Planner",
+        "tekst": "Maak per projectfase een bucket (bijv. Voorbereiding, Uitvoering, Oplevering) met eigenaren, deadlines en checklists."
+      }
+    ],
+    "docenttips": "Wijs op het verschil tussen één eigenaar per taak en “iedereen toevoegen”: als zes mensen aan één kaart hangen, voelt niemand zich eindverantwoordelijk.",
+    "bpvReflectie": [
+      "Hoe voorkomt een bucket-indeling per projectfase dat taken door elkaar lopen?",
+      "Wanneer splits je één grote taak liever op in checklist-subtaken binnen dezelfde kaart?"
+    ],
+    "missions": [
+      {
+        "id": "n3-onenote-forms-planner-w3-m1",
+        "title": "Opdracht 1: Projectbuckets aanmaken voor Voorbereiding en Oplevering",
+        "engine": "productivity",
+        "briefing": "Richt op Microsoft Planner twee projectbuckets in: \"Voorbereiding\" en \"Oplevering\".",
+        "hint": "Gebruik \"+ Bucket\" twee keer bovenaan het Planner-bord.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Bucket Voorbereiding aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Bucket Oplevering aangemaakt"
+          }
+        ],
+        "config": {
+          "initialTool": "planner",
+          "checks": {
+            "c1": {
+              "type": "plannerBucket",
+              "nameIncludes": "voorbereiding"
+            },
+            "c2": {
+              "type": "plannerBucket",
+              "nameIncludes": "oplevering"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-onenote-forms-planner-w3-m2",
+        "title": "Opdracht 2: Taak inrichten met eigenaar, deadline en afgevinkte checklist",
+        "engine": "productivity",
+        "briefing": "Bewerk taakkaart k1: wijs een eigenaar toe, stel een einddatum in, vink alle checklist-items af en verplaats naar \"Bezig\".",
+        "hint": "Selecteer k1 → vul eigenaar + einddatum + bucket Bezig in → vink checklist af → Taak bijwerken.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Eigenaar én einddatum toegewezen aan taakkaart k1"
+          },
+          {
+            "id": "c2",
+            "label": "Alle checklist-items afgevinkt en k1 verplaatst naar Bezig"
+          }
+        ],
+        "config": {
+          "initialTool": "planner",
+          "checks": {
+            "c1": {
+              "type": "plannerCard",
+              "cardId": "k1",
+              "requireAssignee": true,
+              "requireDueDate": true
+            },
+            "c2": {
+              "type": "plannerCard",
+              "cardId": "k1",
+              "bucketId": "doing",
+              "requireAllChecklistDone": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-onenote-forms-planner-w3-m3",
+        "title": "Opdracht 3: Uitbreiden van de sprint met 2 nieuwe projecttaken",
+        "engine": "productivity",
+        "briefing": "Voeg 2 nieuwe taken toe (minimaal 3 taken totaal) en wijs aan de nieuwste taak direct een eigenaar en einddatum toe.",
+        "hint": "Klik twee keer op \"+ Taak toevoegen\" en werk daarna de geselecteerde taak bij.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Sprint uitgebreid met 2 nieuwe taken (minimaal 3 taken totaal)"
+          },
+          {
+            "id": "c2",
+            "label": "Eigenaar en einddatum toegewezen aan een projecttaak"
+          }
+        ],
+        "config": {
+          "initialTool": "planner",
+          "checks": {
+            "c1": {
+              "type": "plannerCard",
+              "minCards": 3
+            },
+            "c2": {
+              "type": "plannerCard",
+              "requireAssignee": true,
+              "requireDueDate": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-onenote-forms-planner-w4",
+    "level": 3,
+    "onderdeel": "onenote-forms-planner",
+    "onderdeelLabel": "OneNote, Forms & Planner",
+    "week": 4,
+    "isExam": false,
+    "title": "Knelpunten en achterstallige taken opsporen in Planner",
+    "subtitle": "Overbelaste teamleden en verlopen deadlines herkennen op het takenbord en de werkverdeling tijdig bijsturen",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn M365 Education"
+    ],
+    "digCompRefs": [
+      "1.1 (Niveau B)",
+      "5.1 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Filtert en groepeert het Planner-bord op Toegewezen aan, Vervaldatum en Voortgang om knelpunten direct bloot te leggen.",
+      "Identificeert overbelaste teamleden en achterstallige taken met verlopen deadline nog vóór het project vastloopt.",
+      "Herverdeelt taken en actualiseert prioriteiten en vervaldatums zodat de planning weer haalbaar is."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Eén collega blijkt zes urgente taken tegelijk te hebben waarvan er twee al te laat zijn, terwijl een andere collega nog ruimte heeft; via de filterweergave zie je dit in tien seconden."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent laat zien hoe je in Planner schakelt tussen groepering op Bucket, Toegewezen aan en Voortgang en hoe je achterstallige taken filtert en herverdeelt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de Planner-simulator analyseren studenten een scheefgelopen projectbord, filteren achterstallige kaarten, herverdelen twee taken naar een vrij teamlid en passen deadlines aan."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken hoe je op een vakopleiding of stage professioneel en collegiaal bespreekt dat een taak dreigt uit te lopen."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren of de werkbelasting in balans is en er geen onbeheerde verlopen taken meer staan en ronden Week 4 af."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Knelpunten & Verlopen taken",
+        "tekst": "Kaarten met een rode rand zijn verlopen! Pak deze direct op, wijs een eigenaar toe en verplaats ze uit Te doen."
+      }
+    ],
+    "docenttips": "Laat studenten eerst de grafiek-/overzichtsstand bekijken voordat ze schuiven — zo leren ze sturen op feiten in plaats van op gevoel.",
+    "bpvReflectie": [
+      "Hoe herken je in Microsoft Planner snel waar de knelpunten in een team zitten?",
+      "Welke actie onderneem je als één collega vijf verlopen taken tegelijk heeft?"
+    ],
+    "missions": [
+      {
+        "id": "n3-onenote-forms-planner-w4-m1",
+        "title": "Opdracht 1: Verlopen knelpunt-taak direct oppakken en herplannen",
+        "engine": "productivity",
+        "briefing": "Taak k1 staat rood gemarkeerd als \"Verlopen\" in \"Te doen\"! Wijs direct een eigenaar en nieuwe einddatum toe en verplaats k1 naar \"Bezig\" zodat er geen verlopen taken meer stil liggen in Te doen.",
+        "hint": "Selecteer de rode verlopen taak k1, kies eigenaar + nieuwe datum + bucket \"Bezig\" en klik Taak bijwerken.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Geen verlopen taken meer stil in bucket Te doen"
+          },
+          {
+            "id": "c2",
+            "label": "Knelpunt-taak k1 toegewezen en in uitvoering gezet"
+          }
+        ],
+        "config": {
+          "initialTool": "planner",
+          "planner": {
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "SPOED: Klantofferte versturen",
+                "assignee": "",
+                "dueDate": "2026-05-01",
+                "overdue": true,
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Prijzen checken",
+                    "done": false
+                  }
+                ]
+              }
+            ]
+          },
+          "checks": {
+            "c1": {
+              "type": "plannerNoOverdueInTodo"
+            },
+            "c2": {
+              "type": "plannerCard",
+              "cardId": "k1",
+              "bucketId": "doing",
+              "requireAssignee": true,
+              "requireDueDate": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-onenote-forms-planner-w4-m2",
+        "title": "Opdracht 2: Knelpunt volledig afronden met checklistcontrole",
+        "engine": "productivity",
+        "briefing": "Vink de controle-subtaak op de spoedkaart k1 af en verplaats deze naar \"Afgerond\".",
+        "hint": "Checklist-item afvinken en bucket veranderen naar \"Afgerond\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Controle-subtaak op spoedkaart k1 afgevinkt"
+          },
+          {
+            "id": "c2",
+            "label": "Spoedkaart k1 verplaatst naar bucket Afgerond"
+          }
+        ],
+        "config": {
+          "initialTool": "planner",
+          "planner": {
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "Knelpunt: Factuurcorrectie",
+                "assignee": "Sanne",
+                "dueDate": "2026-05-02",
+                "overdue": true,
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Akkoord manager",
+                    "done": false
+                  }
+                ]
+              }
+            ]
+          },
+          "checks": {
+            "c1": {
+              "type": "plannerCard",
+              "cardId": "k1",
+              "requireAllChecklistDone": true
+            },
+            "c2": {
+              "type": "plannerCard",
+              "cardId": "k1",
+              "bucketId": "done"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-onenote-forms-planner-w4-m3",
+        "title": "Opdracht 3: Leerpunten uit knelpuntanalyse vastleggen in OneNote",
+        "engine": "productivity",
+        "briefing": "Schakel naar OneNote, maak een pagina \"Knelpuntanalyse\" aan met minimaal 35 tekens verbetervoorstel en markeer met \"Tag: Belangrijk\".",
+        "hint": "OneNote → + Pagina \"Knelpuntanalyse\" → tekst schrijven → Tag: Belangrijk.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Pagina Knelpuntanalyse aangemaakt met verbetervoorstel (≥35 tekens)"
+          },
+          {
+            "id": "c2",
+            "label": "Knelpuntanalyse gemarkeerd met Tag: Belangrijk"
+          }
+        ],
+        "config": {
+          "initialTool": "onenote",
+          "checks": {
+            "c1": {
+              "type": "onenotePage",
+              "titleIncludes": "knelpunt",
+              "contentMinLength": 35
+            },
+            "c2": {
+              "type": "onenotePage",
+              "titleIncludes": "knelpunt",
+              "tag": "Belangrijk"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-onenote-forms-planner-w5",
+    "level": 3,
+    "onderdeel": "onenote-forms-planner",
+    "onderdeelLabel": "OneNote, Forms & Planner",
+    "week": 5,
+    "isExam": true,
+    "title": "Praktijkproef Productiviteit Niveau 3: Klantproject organiseren",
+    "subtitle": "Een complete projectworkflow opzetten: OneNote-notulen met tags, gevalideerd Forms-intakeformulier en een strak Planner-takenbord",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn M365 Education"
+    ],
+    "digCompRefs": [
+      "2.4 (Niveau B)",
+      "3.1 (Niveau B)",
+      "5.3 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Organiseert een volledig klantproject met gestructureerde OneNote-vergadernotulen en doorzoekbare actiepunt-tags.",
+      "Bouwt een intern gevalideerd Forms-intakeformulier met secties en balanceert het bijbehorende Planner-bord zonder achterstand.",
+      "Behaalt minimaal 80% op de Praktijkproef Productiviteit Niveau 3 en levert het A4 PDF-certificaat in via Canvas LMS."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We starten de Praktijkproef Productiviteit Niveau 3: als projectcoördinator breng je OneNote, Forms en Planner samen voor een nieuw klanttraject."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent herhaalt de samenhang van de drie praktijksimulaties en licht toe dat een eindscore van ≥ 80% het printbare A4 PDF-certificaat vrijspeelt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten voeren 50 minuten zelfstandig de Praktijkproef uit over OneNote (notulensjabloon & tags), Forms (secties, validatie & interne toegang) en Planner (buckets & knelpuntherstel)."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Na de Praktijkproef bespreken studenten hoe zij deze keten van noteren, uitvragen en plannen kunnen inzetten tijdens hun afstudeer- of BPV-project."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Bij een score van ≥ 80% vullen studenten hun naam in, printen of bewaren het A4 PDF-certificaat en leveren dit direct in via Canvas LMS."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Praktijkproef N3 Klantproject",
+        "tekst": "Organiseer het volledige klantproject over OneNote (notulen), Forms (validatie + org-share) en Planner (knelpunt oplossen)."
+      }
+    ],
+    "docenttips": "Wijs studenten op de duidelijke modus-tabs in de productiviteitssimulator zodat ze geen van de drie onderdelen (OneNote, Forms, Planner) overslaan.",
+    "bpvReflectie": [
+      "Hoe houd je als vakspecialist op MBO Niveau 3 overzicht over notulen, klantinput en taakdeadlines?",
+      "Wat werkt het best om collega’s actief te laten meewerken in een gezamenlijk Planner-bord?"
+    ],
+    "missions": [
+      {
+        "id": "n3-onenote-forms-planner-w5-m1",
+        "title": "Praktijkproef 1: Projectnotulen met vergaderdetails en tag in OneNote",
+        "engine": "productivity",
+        "briefing": "Maak in OneNote een sectie \"Klantproject\" aan, koppel vergaderdetails en markeer de pagina met \"Tag: Taak\".",
+        "hint": "OneNote → + Sectie \"Klantproject\" → Vergaderdetails koppelen + Tag: Taak.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Sectie Klantproject aangemaakt in OneNote"
+          },
+          {
+            "id": "c2",
+            "label": "Vergaderdetails gekoppeld en gemarkeerd met Tag: Taak"
+          }
+        ],
+        "config": {
+          "initialTool": "onenote",
+          "checks": {
+            "c1": {
+              "type": "onenoteSection",
+              "nameIncludes": "klantproject"
+            },
+            "c2": {
+              "type": "onenotePage",
+              "tag": "Taak",
+              "meetingLinked": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-onenote-forms-planner-w5-m2",
+        "title": "Praktijkproef 2: Klantintake-formulier met secties, validatie & koppeling",
+        "engine": "productivity",
+        "briefing": "Bouw in Microsoft Forms een formulier met ≥2 secties, ≥2 verplichte vragen, getalvalidatie (1–10), deelbereik organisatie én koppeling aan Planner.",
+        "hint": "Gebruik + Sectie, + Vraag, Verplicht, Validatie, Alleen organisatie en Resultaten koppelen aan Planner.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Forms met 2 secties, verplichte vragen en validatie"
+          },
+          {
+            "id": "c2",
+            "label": "Organisatiedeling en Planner-koppeling actief"
+          }
+        ],
+        "config": {
+          "initialTool": "forms",
+          "checks": {
+            "c1": {
+              "type": "formsQuestions",
+              "minCount": 2,
+              "minSections": 2,
+              "requireValidation": true,
+              "requireAllRequired": true
+            },
+            "c2": {
+              "type": "formsShare",
+              "scope": "org",
+              "linkedToPlanner": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-onenote-forms-planner-w5-m3",
+        "title": "Praktijkproef 3: Knelpunt op Planner-bord oplossen en afronden",
+        "engine": "productivity",
+        "briefing": "Los de verlopen taak k1 op in Planner: wijs eigenaar en datum toe, vink de checklist af en verplaats naar \"Afgerond\".",
+        "hint": "Selecteer k1 → eigenaar + datum + subtaken afvinken + bucket Afgerond → Taak bijwerken.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Verlopen taak uit Te doen gehaald en eigenaar + einddatum toegewezen"
+          },
+          {
+            "id": "c2",
+            "label": "Checklist van k1 afgevinkt en verplaatst naar Afgerond"
+          }
+        ],
+        "config": {
+          "initialTool": "planner",
+          "planner": {
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "Klantpresentatie opleveren",
+                "assignee": "",
+                "dueDate": "",
+                "overdue": true,
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Eindcheck doen",
+                    "done": false
+                  }
+                ]
+              }
+            ]
+          },
+          "checks": {
+            "c1": {
+              "type": "plannerNoOverdueInTodo"
+            },
+            "c2": {
+              "type": "plannerCard",
+              "cardId": "k1",
+              "bucketId": "done",
+              "requireAssignee": true,
+              "requireDueDate": true,
+              "requireAllChecklistDone": true
+            }
+          }
+        }
+      }
+    ]
+  }
+];
+
+  const ns = (global.O365 = global.O365 || {});
+  if (typeof ns.registerLessons === 'function') {
+    ns.registerLessons(LESSONS);
+  } else {
+    ns.LESSONS = ns.LESSONS || {};
+    for (let i = 0; i < LESSONS.length; i += 1) {
+      ns.LESSONS[LESSONS[i].id] = LESSONS[i];
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = LESSONS;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

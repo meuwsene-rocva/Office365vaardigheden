@@ -1,0 +1,352 @@
+/* ==========================================================================
+   Office 365 Studentvaardigheden — Cloud, Collab & AI Simulators (M3)
+   OneDrive (#038387), Teams (#5B5FC7), Productivity (#7719AA), Security/AI (#6B21A8)
+   Zero external URLs · >=44px touch targets · Responsive 375px-4K & Canvas
+   ========================================================================== */
+
+.collab-app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 100%;
+  background: var(--roc-surface);
+  border: 1px solid var(--roc-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  color: var(--roc-ink);
+  font-size: var(--text-sm);
+}
+
+.collab-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0.65rem var(--space-4);
+  background: var(--collab-accent, var(--sim-accent, #038387));
+  color: #ffffff;
+}
+
+.collab-header__title {
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+
+.collab-header__meta {
+  font-size: var(--text-xs);
+  opacity: 0.94;
+}
+
+.collab-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.35rem var(--space-3) 0;
+  background: var(--roc-surface-subtle);
+  border-bottom: 1px solid var(--roc-border);
+}
+
+.collab-tab {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.45rem 0.85rem;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--roc-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.collab-tab[aria-selected="true"] {
+  background: var(--roc-surface);
+  border-bottom-color: var(--collab-accent, var(--sim-accent, #038387));
+  color: var(--collab-accent, var(--sim-accent, #038387));
+}
+
+.collab-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem var(--space-3);
+  background: var(--roc-surface);
+  border-bottom: 1px solid var(--roc-border);
+}
+
+.collab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--roc-border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--roc-surface);
+  color: var(--roc-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.collab-btn:hover {
+  background: var(--roc-surface-subtle);
+}
+
+.collab-btn--primary,
+.collab-btn[aria-pressed="true"] {
+  background: var(--collab-accent, var(--sim-accent, #038387));
+  border-color: var(--collab-accent, var(--sim-accent, #038387));
+  color: #ffffff;
+}
+
+.collab-btn--danger {
+  background: var(--roc-danger-bg);
+  border-color: var(--roc-danger-border);
+  color: var(--roc-danger);
+}
+
+.collab-btn--success {
+  background: var(--roc-success-bg);
+  border-color: var(--roc-success-border);
+  color: var(--roc-success-text);
+}
+
+.collab-input,
+.collab-select,
+.collab-textarea {
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--roc-border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--roc-surface);
+  color: var(--roc-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  max-width: 100%;
+}
+
+.collab-textarea {
+  width: 100%;
+  min-height: 82px;
+  resize: vertical;
+}
+
+.collab-split {
+  display: grid;
+  grid-template-columns: 205px 1fr;
+  min-height: 340px;
+}
+
+@media (max-width: 820px) {
+  .collab-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.collab-nav {
+  background: var(--roc-surface-subtle);
+  border-right: 1px solid var(--roc-border);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.collab-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--roc-ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.collab-nav-btn.is-active {
+  background: var(--roc-surface);
+  border-color: var(--collab-accent, #038387);
+  color: var(--collab-accent, #038387);
+}
+
+.collab-body {
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.collab-card {
+  border: 1px solid var(--roc-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  background: var(--roc-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.collab-card--subtle {
+  background: var(--roc-surface-subtle);
+}
+
+.collab-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.collab-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--roc-border);
+  border-radius: var(--radius-xs);
+  background: var(--roc-surface);
+}
+
+.collab-row.is-selected {
+  border-color: var(--collab-accent, #038387);
+  background: #f1fefe;
+}
+
+.collab-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  background: var(--roc-bg-alt);
+  color: var(--roc-ink);
+}
+
+.collab-badge--ok {
+  background: var(--roc-success-bg);
+  color: var(--roc-success-text);
+}
+
+.collab-badge--warn {
+  background: var(--roc-warning-bg);
+  color: var(--roc-warning-text);
+}
+
+.collab-badge--danger {
+  background: var(--roc-danger-bg);
+  color: var(--roc-danger);
+}
+
+/* ------------------ Planner Kanban ------------------ */
+.planner-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: var(--space-3);
+}
+
+.planner-bucket {
+  background: var(--roc-surface-subtle);
+  border: 1px solid var(--roc-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.planner-card {
+  background: var(--roc-surface);
+  border: 2px solid var(--roc-border);
+  border-radius: var(--radius-xs);
+  padding: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.planner-card.is-selected {
+  border-color: var(--app-productivity);
+}
+
+.planner-card--overdue {
+  border-left: 4px solid var(--roc-danger);
+}
+
+/* ------------------ Security & AI Redaction / Flagging ------------------ */
+.sec-doc-box {
+  padding: var(--space-3);
+  border: 1px solid var(--roc-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--roc-surface);
+  line-height: 1.8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.sec-span-btn {
+  min-height: 44px;
+  padding: 0.35rem 0.65rem;
+  border: 1px dashed var(--roc-border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--roc-surface-subtle);
+  color: var(--roc-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sec-span-btn.is-redacted {
+  background: var(--roc-anthracite);
+  color: #ffffff;
+  border-style: solid;
+  border-color: var(--roc-anthracite);
+}
+
+.sec-span-btn.is-flagged {
+  background: var(--roc-warning-bg);
+  border-color: var(--roc-warning);
+  color: var(--roc-warning-text);
+  font-weight: 700;
+}
+
+.sec-meter {
+  height: 10px;
+  width: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--roc-bg-alt);
+  overflow: hidden;
+}
+
+.sec-meter__fill {
+  height: 100%;
+  background: var(--roc-success);
+  transition: width var(--transition-fast);
+}
+
+.collab-status {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0.45rem var(--space-3);
+  background: var(--roc-surface-subtle);
+  border-top: 1px solid var(--roc-border);
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+}

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="1-klik Canvas LMS iframe embed-code generator voor alle 125 vergrendelde Microsoft 365 (Office 365) praktijklessen van ROC van Amsterdam · MBO College Westpoort.">
+  <title>Canvas LMS Embed-generator — Microsoft 365 (Office 365) | ROC van Amsterdam</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body data-page="embed">
+  <a class="skip-link" href="#main-content">Ga naar hoofdinhoud</a>
+
+  <header class="site-header no-print">
+    <div class="container site-header__inner">
+      <a class="site-brand" href="index.html" aria-label="Microsoft 365 (Office 365) Studentvaardigheden — Startpagina">
+        <span class="site-brand__logo" data-rocva-logo="light">ROC van Amsterdam · MBO College Westpoort</span>
+      </a>
+      <nav class="site-nav" aria-label="Hoofdnavigatie">
+        <ul class="site-nav__list">
+          <li>
+            <a class="site-nav__link" href="index.html">
+              <span class="site-nav__icon" data-ui-icon="home"></span>
+              <span>Keuzeportaal</span>
+            </a>
+          </li>
+          <li>
+            <a class="site-nav__link" href="docent.html">
+              <span class="site-nav__icon" data-ui-icon="teacher"></span>
+              <span>Docentenhandleiding</span>
+            </a>
+          </li>
+          <li>
+            <a class="site-nav__link" href="embed.html" aria-current="page">
+              <span class="site-nav__icon" data-ui-icon="embed"></span>
+              <span>Canvas Embed-generator</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main" tabindex="-1">
+    <section class="page-hero" aria-labelledby="embed-title">
+      <div class="container">
+        <p class="page-hero__eyebrow">Canvas LMS Integratie · ROC van Amsterdam · MBO College Westpoort</p>
+        <h1 id="embed-title">Canvas LMS Embed-generator (1-Klik &lt;iframe&gt;)</h1>
+        <p class="page-hero__lead">
+          Genereer met één klik de juiste Canvas LMS <code>&lt;iframe&gt;</code>-code voor elke wekelijkse praktijkles van 90 minuten. Elke ingesloten les start automatisch in vergrendelde modus (<code>?embed=true</code>) zonder navigatie naar andere oefeningen en levert bij minimaal 80% een printbaar A4 PDF-certificaat op.
+        </p>
+      </div>
+    </section>
+
+    <section class="embed-section" aria-labelledby="embed-config-heading">
+      <div class="container">
+        <h2 id="embed-config-heading" class="sr-only">Instellingen en voorbeeld voor Canvas LMS</h2>
+
+        <div class="embed-workspace">
+          <div class="embed-card">
+            <form id="embed-generator-form" class="embed-form">
+              <div class="embed-form__row">
+                <div class="field-group">
+                  <label for="embed-level" class="form-label">1. MBO-niveau</label>
+                  <select id="embed-level" class="form-control" name="level" data-embed-control="level">
+                    <option value="1">Niveau 1 — Basiscursus (5 weken)</option>
+                    <option value="2">Niveau 2 — Basisberoeps (8 onderdelen)</option>
+                    <option value="3">Niveau 3 — Vakopleiding (8 onderdelen)</option>
+                    <option value="4">Niveau 4 — Middenkader (8 onderdelen)</option>
+                  </select>
+                </div>
+
+                <div class="field-group">
+                  <label for="embed-onderdeel" class="form-label">2. Onderdeel</label>
+                  <select id="embed-onderdeel" class="form-control" name="onderdeel" data-embed-control="onderdeel">
+                    <option value="basis">Basiscursus Microsoft 365 (Office 365)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="embed-week" class="form-label">3. Week (90 min praktijkles)</label>
+                <select id="embed-week" class="form-control" name="week" data-embed-control="week">
+                  <option value="1">Week 1</option>
+                  <option value="2">Week 2</option>
+                  <option value="3">Week 3</option>
+                  <option value="4">Week 4</option>
+                  <option value="5">Week 5 (Praktijkproef)</option>
+                </select>
+              </div>
+
+              <div class="embed-form__row">
+                <div class="field-group">
+                  <label for="embed-height" class="form-label">4. Hoogte (px)</label>
+                  <input
+                    type="number"
+                    id="embed-height"
+                    class="form-control"
+                    name="height"
+                    min="500"
+                    max="1400"
+                    step="20"
+                    value="760"
+                    data-embed-control="height"
+                  >
+                </div>
+
+                <div class="field-group">
+                  <label for="embed-mode" class="form-label">5. Vergrendelingsmodus</label>
+                  <select id="embed-mode" class="form-control" name="mode" data-embed-control="mode">
+                    <option value="standalone" selected>Vergrendelde lespagina (lessen/.../week-W.html?embed=true)</option>
+                    <option value="player">Universele speler (les.html?id=...&amp;embed=true&amp;lock=1)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label for="embed-base-url" class="form-label">6. Basis-URL (leeg = relatief pad, of GitHub Pages / eigen domein)</label>
+                <div class="embed-base-url-row">
+                  <input
+                    type="url"
+                    id="embed-base-url"
+                    class="form-control"
+                    name="baseUrl"
+                    value=""
+                    placeholder="https://meuwsene-rocva.github.io/Office365vaardigheden/"
+                    data-embed-control="baseUrl"
+                  >
+                  <button type="button" class="btn btn--sm btn--secondary" data-action="reset-base-url">GitHub Pages URL</button>
+                </div>
+              </div>
+            </form>
+
+            <div class="embed-output-card">
+              <label for="embed-code-output" class="form-label">Kopieerbare Canvas LMS HTML-code</label>
+              <textarea
+                id="embed-code-output"
+                class="embed-code-textarea"
+                readonly
+                rows="5"
+                spellcheck="false"
+                data-output="embed-code"
+              ></textarea>
+
+              <div class="embed-actions">
+                <button type="button" class="btn btn--primary" data-action="copy-embed">
+                  <span data-ui-icon="copy"></span>
+                  <span>Kopieer embed-code</span>
+                </button>
+                <a class="btn btn--secondary" data-action="open-player" href="les.html?id=n1-basis-w1&amp;embed=true&amp;lock=1" target="_blank" rel="noopener">
+                  Open in les-speler
+                </a>
+              </div>
+              <p class="copy-status" data-role="copy-status" role="status" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="embed-card">
+            <h3 style="margin: 0; font-size: var(--text-lg);">Live Canvas LMS Voorbeeldweergave</h3>
+            <div class="embed-preview-card" data-panel="embed-preview-card"></div>
+
+            <div class="embed-live-controls">
+              <span class="form-hint">Optioneel: test de ingesloten weergave rechtstreeks in een echt <code>&lt;iframe&gt;</code>.</span>
+              <button
+                type="button"
+                class="btn btn--sm btn--secondary"
+                data-action="toggle-live-preview"
+                aria-expanded="false"
+                aria-controls="embed-live-frame-wrap"
+              >
+                Laad live iframe-voorbeeld
+              </button>
+            </div>
+            <div id="embed-live-frame-wrap" class="embed-live-frame-wrap" data-panel="embed-live-frame-wrap" hidden></div>
+          </div>
+        </div>
+
+        <section class="embed-guide" aria-labelledby="canvas-guide-heading">
+          <h2 id="canvas-guide-heading" class="section-heading">Stappenplan: Les insluiten in Canvas LMS</h2>
+          <ol class="embed-guide__steps">
+            <li>Kies hierboven het juiste <strong>MBO-niveau</strong>, <strong>Onderdeel</strong>, <strong>Week</strong> en de gewenste <strong>Hoogte</strong> (standaard <code>760 px</code>, direct passend op laptop en iPad).</li>
+            <li>Klik op <strong>Kopieer embed-code</strong> om de volledige <code>&lt;iframe&gt;</code>-code te kopiëren.</li>
+            <li>Open in <strong>Canvas LMS</strong> een <em>Opdracht</em> of <em>Pagina</em> en klik rechtsonder in de teksteditor op <strong><code>&lt;/&gt;</code> (HTML-editor)</strong>.</li>
+            <li>Plak de code en klik op <strong>Opslaan en publiceren</strong>. De les herkent automatisch het Canvas-iframe (<code>?embed=true</code>) en verbergt de portaalnavigatie zodat studenten in hun opdracht blijven.</li>
+            <li><strong>PDF-certificaat als bewijs (≥ 80%):</strong> Stel bij de Canvas-opdracht inlevertype <strong>Bestandsupload (<code>pdf</code>)</strong> in. Zodra de student de praktijkopdrachten met minimaal 80% afrondt, vult deze zijn naam in en klikt op <strong>Printen / Opslaan als PDF</strong>.</li>
+          </ol>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container site-footer__inner">
+      <div class="site-footer__meta">
+        <p class="site-footer__title">ROC van Amsterdam · MBO College Westpoort — Canvas LMS Embed-generator</p>
+        <p class="site-footer__copy">Geschikt voor GitHub Pages, Canvas LMS iframes en direct offline gebruik zonder externe afhankelijkheden.</p>
+      </div>
+      <div class="site-footer__links">
+        <a class="site-footer__link" href="index.html">Keuzeportaal</a>
+        <a class="site-footer__link" href="docent.html">Docentenhandleiding</a>
+        <a class="site-footer__link" href="embed.html">Canvas Embed-generator</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/storage.js"></script>
+  <script src="assets/rocva-icons.js"></script>
+  <script src="js/curriculum-index.js"></script>
+  <script src="js/portal.js"></script>
+</body>
+</html>

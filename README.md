@@ -1,0 +1,176 @@
+# Microsoft 365 (Office 365) Studentvaardigheden — MBO Niveaus 1–4
+
+**ROC van Amsterdam · MBO College Westpoort**
+
+Een volledige, praktijkgerichte digitale lessenserie voor alle vier de MBO-niveaus (**Niveau 1 t/m 4**) waarin studenten **Microsoft 365** (in Nederland en oudere schoolteksten ook bekend als **Office 365**) leren beheersen door **echt te handelen** in realistische, interactieve HTML-oefengames.
+
+- **Live omgeving (GitHub Pages):** <https://meuwsene-rocva.github.io/Office365vaardigheden/>
+- **Doelgroep:** Studenten en docenten van MBO Niveau 1 (Entree), Niveau 2 (Basisberoepsopleiding), Niveau 3 (Vakopleiding) en Niveau 4 (Middenkaderopleiding).
+- **Zero-build & 100% offline-geschikt:** Pure Vanilla HTML5, CSS3, ES2022 JavaScript en inline SVG — zonder externe CDN's, zonder buildstap en rechtstreeks te openen via GitHub Pages, **Canvas LMS (`<iframe>`)** én lokaal via **`file://`**.
+
+---
+
+## Naamgeving: Microsoft 365 (Office 365)
+
+Microsoft gebruikt tegenwoordig officieel de naam **Microsoft 365**, terwijl de naam **Office 365** nog veel voorkomt in het Nederlandse onderwijs en in de naam van deze repository (`Office365vaardigheden`). In het lesmateriaal en de gebruikersinterface slaan we bewust de brug tussen beide benamingen: **Microsoft 365 (Office 365)**.
+
+---
+
+## Opbouw van de Lessenserie (MBO Niveaus 1–4)
+
+De lessenserie bestaat uit **4 MBO-niveaus, 25 modules en 125 wekelijkse lessen van elk 90 minuten** (187,5 contacturen), met circa **375 unieke praktische HTML-game opdrachten** en **25 Week-5 Praktijkproeven** met printbaar PDF-certificaat.
+
+| MBO-niveau | Opleidingstype | Structuur | Aantal lessen | MBO Raad / DigComp 3.0 | Richtlijn |
+|---|---|---|---:|---|---|
+| **Niveau 1** | Entree | 1× **Basiscursus** (5 weken) | **5 × 90 min** | Niveau A (instap) | Microsoft Digital Literacy & basisvaardigheden |
+| **Niveau 2** | Basisberoepsopleiding | 8 onderdelen × 5 weken | **40 × 90 min** | Niveau A → B | MOS Associate (basis) & dagelijkse werkplek |
+| **Niveau 3** | Vakopleiding | 8 onderdelen × 5 weken | **40 × 90 min** | Niveau B (referentie) | Volledig MOS Associate + kern MOS Expert & Copilot |
+| **Niveau 4** | Middenkaderopleiding | 8 onderdelen × 5 weken | **40 × 90 min** | Niveau B → C | MOS Expert (`MO-111`, `MO-211`), governance & AI-audit |
+| **Totaal** | **Alle 4 MBO-niveaus** | **25 modules** | **125 × 90 min** | **17 actieve competenties** | **100% praktische HTML-games** |
+
+### MBO Niveau 1 — 5-weekse Basiscursus (`basis`)
+
+| Week | Les-ID | Thema | Praktijksimulator(s) |
+|---:|---|---|---|
+| 1 | `n1-basis-w1` | Aan de slag in Microsoft 365 & OneDrive (mappen, hernoemen, opslaan) | OneDrive & SharePoint |
+| 2 | `n1-basis-w2` | Zakelijk Mailen & Veilig Online in Outlook (mail, bijlage, phishing) | Outlook |
+| 3 | `n1-basis-w3` | Eerste Documenten in Word (opmaak, koppen, opsomming, tabel, PDF) | Word |
+| 4 | `n1-basis-w4` | Samenwerken in Teams & Agenda (kanaal, thread-reactie, vergadering) | Teams |
+| 5 | `n1-basis-w5` | Slim Overzicht & **Praktijkproef Basiscursus** (`=SOM`/`=GEMIDDELDE`, dia + certificaat ≥ 80%) | Excel + PowerPoint |
+
+### MBO Niveaus 2, 3 en 4 — De 8 Canonieke Onderdelen (elk 5 weken)
+
+Elk onderdeel doorloopt een vaste 5-weekse opbouw: **Week 1** (basis en oriëntatie) → **Week 2 t/m 4** (toepassen in realistische beroepscasussen) → **Week 5** (**Praktijkproef** met eindbeoordeling en PDF-certificaat bij ≥ 80%).
+
+| # | Onderdeel (`slug`) | Simulator | Niveau 2 (A → B) | Niveau 3 (B — MOS Associate + kern Expert) | Niveau 4 (B → C — MOS Expert & Governance) |
+|---:|---|---|---|---|---|
+| 1 | **Microsoft Word** (`word`) | `word` | Documentopmaak, koppen, lijsten, tabellen, PDF | `MO-110`: stijlen, secties, inhoudsopgave, alt-tekst, opmerkingen, wijzigingen bijhouden, inspectie | `MO-111`: sjablonen, wildcard zoeken/vervangen, formuliervelden, afdruk samenvoegen, bronnen, beveiliging |
+| 2 | **Microsoft Excel** (`excel`) | `excel` | Werkbladen, `SOM`/`GEMIDDELDE`/`MIN`/`MAX`, opmaak, sorteren, grafiek | `MO-210`: tabellen, `$`-verwijzingen, `ALS`/`AANTAL.ALS`/`SOM.ALS`/`VERT.ZOEKEN`, voorwaardelijke opmaak, grafieken | `MO-211`: `X.ZOEKEN`, `INDEX`/`VERGELIJKEN`, geneste `ALS`/`EN`/`OF`, `FILTER`/`SORTEREN`, draaitabellen + slicers, validatie, doelzoeken, beveiliging |
+| 3 | **Microsoft PowerPoint** (`powerpoint`) | `powerpoint` | Basispresentatie, dia-indelingen, afbeeldingen, leesbare dia's | `MO-310`: diamodel, secties, SmartArt/tabellen/grafieken, uitlijnen/groeperen, alt-tekst, overgangen/animaties | `MO-310` gevorderd: maatwerk diamodellen, Zoom/hyperlinks, animatietijdlijn & paden, presentatorweergave, inspectie/export |
+| 4 | **Microsoft Outlook** (`outlook`) | `outlook` | Zakelijke mail, bijlage, handtekening, afspraak plannen, phishing herkennen | `MO-400`: mappen/categorieën/regels, vergaderingen & ruimtes, contactgroepen, taken/opvolgvlaggen | `MO-400` gevorderd: gedeelde agenda's/postvakken, complexe regels, AVG BCC-audit, header-analyse & escalatie |
+| 5 | **OneDrive & SharePoint** (`onedrive-sharepoint`) | `onedrive` | Uploaden, mappenstructuur, bestandsnamen, veilig link delen | Gedeelde bibliotheken, rechtenbeheer lezen/bewerken, versiegeschiedenis, prullenbak | SharePoint-sites, metadatakolommen, weergaven/filters, databeheerprocedures (1.3 C), externe gasten & AVG-audit |
+| 6 | **Microsoft Teams** (`teams`) | `teams` | Team/kanaal kiezen, reageren in thread, deelnemen aan vergadering, bestanden openen | Kanalen structureren, `@vermeldingen`, aankondigingen, samenwerken in bestanden, vergadering + lobby/opname | Privékanalen & rechten, tabbladen/apps, schermdeel-hygiëne, breakout rooms, co-creatie & teambeheer (2.4 C) |
+| 7 | **OneNote, Forms & Planner** (`onenote-forms-planner`) | `productivity` | Notitieblok bijhouden, basisformulier maken, takenbord bijwerken | OneNote secties/tags/vergadernotities, Forms met validatie & secties, Planner buckets/checklists/deadlines | Geïntegreerde projectworkflow: Forms met vertakkingslogica (`branching`), resultaatkoppeling, Planner-knelpunten, OneNote-kennisbank |
+| 8 | **Veilig Werken, AVG & Copilot (AI)** (`veilig-ai`) | `security-ai` | Sterk wachtwoord/2FA, phishing/smishing herkennen, geen persoonsgegevens lekken, AI herkennen | AVG-anonimisering, auteursrecht/licenties, effectieve Copilot-prompts, AI-output controleren & labelen | Organisatiebrede AVG/cyber-casussen (4.1–4.2 C), MFA-push-moeheid, prompt-iteratie & hallucinatie-audit, collega's adviseren |
+
+---
+
+## Vaste Lesopbouw van 90 Minuten
+
+Elke wekelijkse les volgt een heldere, tijdgebonden MBO-didactiek van exact **90 minuten** (`10 + 15 + 50 + 10 + 5 = 90 min`):
+
+| Fase | Duur | Inhoud & werkvorm |
+|---|---:|---|
+| 1. **Start & Beroepscasus** | 10 min | Praktijksituatie uit de beroepspraktijk of BPV en activatie van voorkennis |
+| 2. **Korte Uitleg & Werkplekcontext** | 15 min | Korte demo door de docent, vakbegrippen en koppeling met de Microsoft 365-werkplek |
+| 3. **Praktische HTML-Game Opdrachten** | 50 min | Zelfstandig uitvoeren van 3 oplopende praktijkopdrachten (Week 5 Praktijkproef: 3–4 opdrachten) in de interactieve simulator |
+| 4. **BPV-Reflectie & Bespreking** | 10 min | Nabespreking van veelgemaakte fouten en 2 concrete BPV-reflectievragen |
+| 5. **Afronding & Voortgangsbewijs** | 5 min | Voortgang controleren, paspoort bijwerken en (bij ≥ 80% in de praktijkproef) PDF-certificaat opslaan voor Canvas |
+| **Totaal** | **90 min** | **Volledige wekelijkse MBO-les** |
+
+---
+
+## 100% Praktische HTML-Games (Geen Passieve Meerkeuzequizzen)
+
+Alle opdrachten in deze lessenserie zijn **echte handelingsgerichte HTML-games** — **geen** passieve meerkeuzequizzen of losse theoriepagina's:
+
+- **8 authentieke Microsoft 365-simulatoren:** Studenten voeren daadwerkelijk acties uit op een nagebouwde lint-interface (*Ribbon*), formulebalk, diacanvas, mailbox/agenda, cloudverkenner, Teams-kanalen, OneNote/Forms/Planner-werkbank en AVG/Copilot-auditomgeving.
+- **Nederlandse én Engelse Excel-formules:** De Excel-simulator accepteert zowel Nederlandse (`=SOM(...)`, `=ALS(C2>=5,5;"Voldoende";"Onvoldoende")`, `=VERT.ZOEKEN(...)`, `=X.ZOEKEN(...)`) als Engelse functies (`=SUM(...)`, `=IF(...)`, `=VLOOKUP(...)`, `=XLOOKUP(...)`) en controleert op formule-AST-niveau zodat hardgecodeerde eindgetallen worden herkend en afgekeurd.
+- **Directe onderwijskundige vakfeedback:** Elke foutieve of onveilige actie verhoogt de foutenteller en legt direct in helder MBO-Nederlands uit *waarom* een handeling onjuist of onveilig is (bijvoorbeeld een AVG-datalek via *Allen beantwoorden* of te ruime deelrechten).
+- **Ondersteuning & toegankelijkheid:** Live controlelijst (*checklist*), *Spiekbriefje* met sneltoetsen, knop *Opnieuw*, uitschakelbare Web Audio-feedback, toetsenbord- én iPad/touch-ondersteuning (klikdoelen ≥ 44×44 px, 2-tiks-alternatief voor elke sleepactie, geen essentiële informatie uitsluitend achter hover).
+
+---
+
+## Kaders & Kwaliteitsverantwoording (MOS, MS Learn, DigComp 3.0 & MBO Raad 3.1)
+
+De inhoud is opgebouwd vanuit officiële internationale en Nederlandse MBO-standaarden:
+
+- **Microsoft Office Specialist (MOS):** `MO-110` (Word Associate), `MO-111` (Word Expert), `MO-210` (Excel Associate), `MO-211` (Excel Expert), `MO-310` (PowerPoint Associate) en `MO-400` (Outlook).
+- **Microsoft Learn:** *Productivity & Collaboration Solutions in Microsoft 365*, *Get started with Microsoft Teams for Education*, *Work smarter with Copilot across your Microsoft 365 apps* en *Microsoft Digital Literacy* (instapbasis voor Niveau 1).
+- **DigComp 3.0 (JRC, 5e editie 2025, incl. errata 27 januari 2026) & MBO Raad Servicedocument Digitale vaardigheden 3.1 (mei 2026):**
+  - Verankert de MBO-niveaus **A** (Niveau 1–2), **B** (referentieniveau Niveau 3–4) en **C** (verdieping en regie op Niveau 4).
+  - Dekt alle **17 actieve MBO-competenties** over de 5 competentiegebieden:
+    1. *Informatie- en datageletterdheid:* `1.1`, `1.2`, `1.3`
+    2. *Communicatie en samenwerking:* `2.1`, `2.2`, `2.4`, `2.6`
+    3. *Digitale contentcreatie:* `3.1`, `3.2`, `3.3`
+    4. *Veiligheid:* `4.1`, `4.2`, `4.4`
+    5. *Digitale wendbaarheid:* `5.1`, `5.2`, `5.3`, `5.4`
+  - **Let op (`nvt`-competenties):** Conform *MBO Raad Servicedocument 3.1* zijn de 4 competenties **`2.3`** (*Actief burgerschap*), **`2.5`** (*Digitaal gedrag*, waarbij nettiquette wel is verweven in `2.2`/`2.4`), **`3.4`** (*Computational thinking & programmeren*) en **`4.3`** (*Bevorderen van welzijn*) expliciet **`nvt`** voor het algemene MBO-beroepsprofiel en worden daarom niet als lesdoel opgenomen.
+  - **CC BY 4.0-richtlijn DigComp 3.0:** Op dit aangepaste onderwijsmateriaal wordt conform de JRC-gebruiksvoorwaarden geen EU-embleem geplaatst.
+
+---
+
+## Gebruik: GitHub Pages, Canvas LMS & Offline (`file://`)
+
+### 1. Online via GitHub Pages
+Open het centrale keuzeportaal op:
+<https://meuwsene-rocva.github.io/Office365vaardigheden/>
+
+| Pagina | Functie |
+|---|---|
+| `index.html` | Centraal keuzeportaal voor MBO Niveau 1–4, 25 modules en printbaar 1-pagina A4 **Voortgangspaspoort** |
+| `docent.html` | **Docentenhandleiding** met alle 125 lesplannen van 90 min, BPV-reflectievragen en MOS/MBO Raad DigComp 3.0-matrix |
+| `embed.html` | **Canvas LMS Embed-generator**: kies niveau, onderdeel en week voor een 1-klik kopieerbare `<iframe>`-code + live voorbeeld |
+| `les.html?id=<lessonId>` | Universele les- en gamespeler (ondersteunt `&embed=true`, `&embed=1` en `&lock=1`) |
+| `lessen/niveau-1/week-{1..5}.html` & `lessen/niveau-{2,3,4}/<onderdeel>/week-{1..5}.html` | **125 vergrendelde zelfstandige lesbestanden** zonder navigatielinks naar andere opdrachten |
+
+### 2. Insluiten in Canvas LMS (`<iframe>`) & PDF-certificaat (≥ 80%)
+1. Open `embed.html`, selecteer het gewenste niveau, onderdeel en de week, en kopieer de gegenereerde `<iframe>`-code (verwijst naar `lessen/.../week-N.html?embed=true`).
+2. Plak de code in de HTML-weergave van een Canvas-pagina of -opdracht.
+3. De lespagina herkent automatisch zowel `?embed=true` / `?embed=1` als `window.self !== window.top`, verbergt de portaalnavigatie en vergrendelt de student binnen die ene weekopdracht.
+4. `SafeStorage` (`js/storage.js`) vangt `SecurityError` in streng gesandboxte Canvas-iframes automatisch op met een veilige in-memory fallback.
+5. Zodra een student alle opdrachten afrondt met een score van **≥ 80%**, wordt het **Certificaat / Voortgangsbewijs** (met naamveld en ROC van Amsterdam-huisstijl) vrijgegeven om via **Printen / Opslaan als PDF** in Canvas in te leveren.
+
+### 3. Direct offline gebruiken (`file://`)
+1. Download deze repository als ZIP (of kloon met `git clone`) en pak het archief uit.
+2. Dubbelklik rechtstreeks op `index.html`, `docent.html`, `embed.html` of een willekeurig lesbestand in `lessen/`.
+3. Doordat alle scripts klassieke relatieve `<script src="...">`-paden gebruiken zonder ES-module-imports of `fetch()`-aanroepen, werkt het volledige pakket zonder webserver en zonder internetverbinding.
+
+---
+
+## Projectstructuur & Huisstijl
+
+- **Huisstijl ROC van Amsterdam · MBO College Westpoort:** Primair rood `#ED1A3B`, antraciet `#1B1918`, achtergrond `#F4F5F7`, gecombineerd met herkenbare Microsoft 365 Fluent-accentkleuren per app (inline SVG, geen externe afbeeldingen).
+
+```text
+Office365vaardigheden/
+├── index.html                    # Centraal Keuzeportaal (Niveau 1–4 + A4 Voortgangspaspoort)
+├── les.html                      # Universele 90-min les- en gamespeler
+├── docent.html                   # Docentenhandleiding (125 lesplannen + MOS/DigComp 3.0-matrix)
+├── embed.html                    # 1-klik Canvas LMS <iframe>-embedcodegenerator
+├── css/                          # ROCvA design tokens, portaal, gameschil en simulatorstijlen
+├── assets/                       # Inline SVG ROCvA-logo en Microsoft 365 app-iconen
+├── js/
+│   ├── storage.js                # SafeStorage (localStorage + iframe-veilige fallback)
+│   ├── curriculum-index.js       # Metadata voor alle 4 niveaus, 25 modules en 125 lessen
+│   ├── game-core.js              # Gedeelde 90-min lesschil, score, feedback en PDF-certificaat
+│   ├── portal.js                 # Controllers voor index.html, docent.html en embed.html
+│   ├── engines/                  # 8 interactieve Microsoft 365-simulatoren + NL/EN Excel-parser
+│   └── data/                     # 25 lesdatapakketten (125 lessen, ~375 praktijkopdrachten)
+├── lessen/                       # 125 vergrendelde standalone HTML-lesbestanden (Canvas & file://)
+└── tests/
+    ├── unit/                     # Node unit- en inhoudsintegriteitstests (node --test)
+    └── e2e/                      # Playwright Chromium end-to-end tests (Python 3)
+```
+
+---
+
+## Verificatie & Testcommando's (Ontwikkelomgeving)
+
+Voer de verificatie uit vanuit de hoofdmap van de repository:
+
+```bash
+# 1. Unit- en curriculumintegriteitstests (Node v22+)
+node --test tests/unit/*.mjs
+
+# 2. JavaScript lintcontrole (ESLint v10 zero-dependency flat config)
+eslint js/ assets/ tests/unit/
+
+# 3. End-to-end browsertests met Playwright Chromium (Python 3)
+/opt/pyenv/shims/python3 -m unittest discover -s tests/e2e
+# of, indien aanwezig:
+/opt/pyenv/shims/python3 tests/e2e/run_e2e.py
+```
+
+> **Belangrijke waarschuwing voor Playwright E2E-tests:**
+> Gebruik **NOOIT** `/opt/pipx/bin/pytest` voor de Playwright-tests! De pipx-installatie draait in een geïsoleerde virtual environment (`/opt/pipx/venvs/pytest/bin/python`) zonder `playwright` en faalt met `ModuleNotFoundError: No module named 'playwright'`. Gebruik altijd `/opt/pyenv/shims/python3` (Python 3.12 met vooraf geïnstalleerde `playwright` en Chromium).

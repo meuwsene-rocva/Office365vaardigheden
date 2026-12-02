@@ -1,0 +1,2439 @@
+(function (global) {
+  'use strict';
+
+  const PASS_THRESHOLD = 80;
+  const ERROR_PENALTY = 5;
+  const REQUIRED_LESSON_MINUTES = 90;
+  const AUDIO_MUTE_KEY = 'audio_muted';
+
+  const DUTCH_MONTHS = Object.freeze([
+    'januari',
+    'februari',
+    'maart',
+    'april',
+    'mei',
+    'juni',
+    'juli',
+    'augustus',
+    'september',
+    'oktober',
+    'november',
+    'december',
+  ]);
+
+  const UNSAFE_KEYS = new Set([
+    '__proto__',
+    'constructor',
+    'prototype',
+    'tostring',
+    'valueof',
+    'hasownproperty',
+    'isprototypeof',
+    'propertyisenumerable',
+    'tolocalestring',
+    '__definegetter__',
+    '__definesetter__',
+    '__lookupgetter__',
+    '__lookupsetter__',
+  ]);
+
+  const ENGINE_KEY_RE = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+  const LESSON_ID_RE = /^[a-z0-9][a-z0-9_-]{0,80}$/;
+  const RELATIVE_ASSET_RE = /^(?:js|css|assets)\/(?:[a-z0-9_-]+\/)*[a-z0-9][a-z0-9_-]*\.(?:js|css)$/i;
+
+  const ENGINES = Object.create(null);
+  const LESSONS = Object.create(null);
+  const loadedScriptPromises = new Map();
+  const loadedStylePromises = new Map();
+
+  let activeShellInstance = null;
+
+  function safeString(value, fallback) {
+    const def = typeof fallback === 'string' ? fallback : '';
+    if (typeof value === 'string') {
+      return value;
+    }
+    if (value === null || value === undefined || typeof value === 'symbol') {
+      return def;
+    }
+    try {
+      return String(value);
+    } catch (_err) {
+      return def;
+    }
+  }
+
+  function safeFiniteNumber(value, fallback) {
+    const def = typeof fallback === 'number' && Number.isFinite(fallback) ? fallback : 0;
+    if (
+      value === null ||
+      value === undefined ||
+      typeof value === 'boolean' ||
+      typeof value === 'symbol'
+    ) {
+      return def;
+    }
+    if (typeof value === 'number') {
+      return Number.isFinite(value) ? value : def;
+    }
+    if (typeof value === 'string' && value.trim() === '') {
+      return def;
+    }
+    try {
+      const n = Number(value);
+      return Number.isFinite(n) ? n : def;
+    } catch (_err) {
+      return def;
+    }
+  }
+
+  function isPlainObject(value) {
+    return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+  }
+
+  function isSafeKey(key) {
+    return typeof key === 'string' && key.length > 0 && !UNSAFE_KEYS.has(key.toLowerCase());
+  }
+
+  function normalizeEngineKey(name) {
+    if (typeof name !== 'string') {
+      return '';
+    }
+    const cleaned = name.trim().toLowerCase();
+    if (!isSafeKey(cleaned) || !ENGINE_KEY_RE.test(cleaned)) {
+      return '';
+    }
+    return cleaned;
+  }
+
+  function normalizeLessonKey(id) {
+    if (typeof id !== 'string') {
+      return '';
+    }
+    const cleaned = id.trim().toLowerCase();
+    if (!isSafeKey(cleaned) || !LESSON_ID_RE.test(cleaned)) {
+      return '';
+    }
+    return cleaned;
+  }
+
+  function escapeHtml(value) {
+    const str = safeString(value);
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function sanitizeRoot(rawRoot) {
+    if (typeof rawRoot !== 'string') {
+      return '';
+    }
+    const raw = rawRoot.trim();
+    if (raw === '' || raw === '.' || raw === './') {
+      return '';
+    }
+    if (
+      raw.indexOf(':') !== -1 ||
+      raw.indexOf('//') !== -1 ||
+      raw.indexOf('\\') !== -1 ||
+      raw.indexOf('?') !== -1 ||
+      raw.indexOf('#') !== -1 ||
+      raw.indexOf('%') !== -1 ||
+      raw.indexOf('@') !== -1 ||
+      /\s/.test(raw) ||
+      raw.startsWith('/')
+    ) {
+      return '';
+    }
+    const normalized = raw.endsWith('/') ? raw : raw + '/';
+    if (normalized === '../../' || normalized === '../../../') {
+      return normalized;
+    }
+    return '';
+  }
+
+  function isSafeRelativeAssetPath(assetPath) {
+    if (typeof assetPath !== 'string' || assetPath.length === 0 || assetPath !== assetPath.trim()) {
+      return false;
+    }
+    if (assetPath.indexOf('..') !== -1 || assetPath.indexOf('//') !== -1) {
+      return false;
+    }
+    return RELATIVE_ASSET_RE.test(assetPath);
+  }
+
+  function registerEngine(name, impl) {
+    const key = normalizeEngineKey(name);
+    if (!key || !impl || typeof impl !== 'object' || typeof impl.mount !== 'function') {
+      return false;
+    }
+    ENGINES[key] = impl;
+    return true;
+  }
+
+  function getEngine(name) {
+    const key = normalizeEngineKey(name);
+    if (!key) {
+      return null;
+    }
+    return Object.prototype.hasOwnProperty.call(ENGINES, key) ? ENGINES[key] : null;
+  }
+
+  function registerLessons(lessonArray) {
+    let items;
+    if (Array.isArray(lessonArray)) {
+      items = lessonArray;
+    } else if (isPlainObject(lessonArray)) {
+      items = [lessonArray];
+    } else {
+      return 0;
+    }
+    let count = 0;
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      if (!isPlainObject(item)) {
+        continue;
+      }
+      const key = normalizeLessonKey(item.id);
+      if (!key) {
+        continue;
+      }
+      LESSONS[key] = item;
+      count += 1;
+    }
+    return count;
+  }
+
+  function getLessonDefinition(id) {
+    const key = normalizeLessonKey(id);
+    if (!key) {
+      return null;
+    }
+    return Object.prototype.hasOwnProperty.call(LESSONS, key) ? LESSONS[key] : null;
+  }
+
+  function formatDutchDate(dateInput) {
+    let dateObj = null;
+    if (dateInput instanceof Date) {
+      dateObj = dateInput;
+    } else if (
+      dateInput === undefined ||
+      dateInput === null ||
+      dateInput === '' ||
+      typeof dateInput === 'symbol' ||
+      typeof dateInput === 'boolean'
+    ) {
+      dateObj = new Date();
+    } else {
+      try {
+        dateObj = new Date(dateInput);
+      } catch (_err) {
+        dateObj = new Date();
+      }
+    }
+    try {
+      if (!dateObj || Number.isNaN(dateObj.getTime())) {
+        dateObj = new Date();
+      }
+    } catch (_err) {
+      dateObj = new Date();
+    }
+    try {
+      if (typeof Intl !== 'undefined' && typeof Intl.DateTimeFormat === 'function') {
+        return new Intl.DateTimeFormat('nl-NL', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+        }).format(dateObj);
+      }
+    } catch (_err) {}
+    return (
+      dateObj.getDate() +
+      ' ' +
+      DUTCH_MONTHS[dateObj.getMonth()] +
+      ' ' +
+      dateObj.getFullYear()
+    );
+  }
+
+  function detectModes(env) {
+    const cfg = isPlainObject(env) ? env : {};
+    let search = '';
+    if (typeof cfg.search === 'string') {
+      search = cfg.search;
+    } else if (typeof global.location !== 'undefined' && global.location && typeof global.location.search === 'string') {
+      search = global.location.search;
+    }
+
+    let bodyDataset = {};
+    if (isPlainObject(cfg.bodyDataset)) {
+      bodyDataset = cfg.bodyDataset;
+    } else if (typeof document !== 'undefined' && document.body && document.body.dataset) {
+      bodyDataset = document.body.dataset;
+    }
+
+    let embedVal = '';
+    let lockVal = '';
+    try {
+      const params = new URLSearchParams(search);
+      embedVal = safeString(params.get('embed')).trim().toLowerCase();
+      lockVal = safeString(params.get('lock')).trim().toLowerCase();
+    } catch (_err) {}
+
+    const embedParam = embedVal === 'true' || embedVal === '1';
+    const lockParam = lockVal === 'true' || lockVal === '1';
+
+    const bodyEmbedVal = safeString(bodyDataset.embed).trim().toLowerCase();
+    const bodyLockedVal = safeString(bodyDataset.locked).trim().toLowerCase();
+    const bodyEmbed = bodyEmbedVal === 'true' || bodyEmbedVal === '1';
+    const bodyLocked = bodyLockedVal === 'true' || bodyLockedVal === '1';
+
+    let isInIframe = false;
+    if (typeof cfg.isInIframe === 'boolean') {
+      isInIframe = cfg.isInIframe;
+    } else if (typeof cfg.inIframe === 'boolean') {
+      isInIframe = cfg.inIframe;
+    } else {
+      const winObj = cfg.win !== undefined ? cfg.win : (typeof window !== 'undefined' ? window : null);
+      if (winObj) {
+        try {
+          isInIframe = winObj.self !== winObj.top;
+        } catch (_secErr) {
+          isInIframe = true;
+        }
+      }
+    }
+
+    const isEmbed = Boolean(embedParam || bodyEmbed || isInIframe);
+    const isLocked = Boolean(bodyLocked || lockParam || isEmbed);
+
+    return {
+      isEmbed,
+      isLocked,
+      embed: isEmbed,
+      locked: isLocked,
+      isInIframe,
+      embedParam,
+      lockParam,
+      bodyEmbed,
+      bodyLocked,
+    };
+  }
+
+  function resolveLessonId(env) {
+    const cfg = isPlainObject(env) ? env : {};
+    let bodyDataset = {};
+    if (isPlainObject(cfg.bodyDataset)) {
+      bodyDataset = cfg.bodyDataset;
+    } else if (typeof document !== 'undefined' && document.body && document.body.dataset) {
+      bodyDataset = document.body.dataset;
+    }
+
+    const fromBody = safeString(bodyDataset.lessonId).trim();
+    if (fromBody.length > 0) {
+      const normalizedBody = normalizeLessonKey(fromBody);
+      return {
+        lessonId: normalizedBody,
+        rawId: fromBody.slice(0, 100),
+        source: 'body',
+        isValidKey: normalizedBody.length > 0,
+      };
+    }
+
+    let search = '';
+    if (typeof cfg.search === 'string') {
+      search = cfg.search;
+    } else if (typeof global.location !== 'undefined' && global.location && typeof global.location.search === 'string') {
+      search = global.location.search;
+    }
+
+    let fromQuery = '';
+    try {
+      const params = new URLSearchParams(search);
+      fromQuery = safeString(params.get('id')).trim();
+    } catch (_err) {}
+
+    if (fromQuery.length > 0) {
+      const normalizedQuery = normalizeLessonKey(fromQuery);
+      return {
+        lessonId: normalizedQuery,
+        rawId: fromQuery.slice(0, 100),
+        source: 'query',
+        isValidKey: normalizedQuery.length > 0,
+      };
+    }
+
+    return {
+      lessonId: '',
+      rawId: '',
+      source: 'none',
+      isValidKey: false,
+    };
+  }
+
+  function validateLesopbouw(lesopbouw) {
+    if (!Array.isArray(lesopbouw)) {
+      return { valid: false, totalMinutes: 0, phaseCount: 0, phases: [] };
+    }
+    const phases = [];
+    let totalMinutes = 0;
+    for (let i = 0; i < lesopbouw.length; i += 1) {
+      const p = lesopbouw[i];
+      if (!isPlainObject(p)) {
+        continue;
+      }
+      const mins = safeFiniteNumber(p.minuten, 0);
+      const safeMins = mins > 0 ? Math.round(mins) : 0;
+      totalMinutes += safeMins;
+      phases.push({
+        fase: safeString(p.fase).trim() || 'Fase ' + (i + 1),
+        minuten: safeMins,
+        beschrijving: safeString(p.beschrijving).trim(),
+      });
+    }
+    return {
+      valid: phases.length === 5 && totalMinutes === REQUIRED_LESSON_MINUTES,
+      totalMinutes,
+      phaseCount: phases.length,
+      phases,
+    };
+  }
+
+  function resolveLessonMeta(lessonId, curriculum, lessonsRegistry) {
+    const key = normalizeLessonKey(lessonId);
+    if (!key) {
+      return null;
+    }
+    const reg = lessonsRegistry || LESSONS;
+    const curr = curriculum || (global.O365 && global.O365.CURRICULUM) || null;
+    const def = reg && Object.prototype.hasOwnProperty.call(reg, key) ? reg[key] : null;
+    const meta = curr && typeof curr.getLesson === 'function' ? curr.getLesson(key) : null;
+
+    if (!def && !meta) {
+      return null;
+    }
+
+    const base = meta || {};
+    const full = def || {};
+    const mergedLesopbouw = Array.isArray(full.lesopbouw) && full.lesopbouw.length > 0
+      ? full.lesopbouw.map(function (p) { return Object.assign({}, p); })
+      : Array.isArray(base.lesopbouw)
+        ? base.lesopbouw.map(function (p) { return Object.assign({}, p); })
+        : [];
+
+    const missions = Array.isArray(full.missions) ? full.missions : [];
+    const enginesList = [];
+    const seenEngines = new Set();
+    for (let i = 0; i < missions.length; i += 1) {
+      const eKey = normalizeEngineKey(missions[i] && missions[i].engine);
+      if (eKey && !seenEngines.has(eKey)) {
+        seenEngines.add(eKey);
+        enginesList.push(eKey);
+      }
+    }
+    if (enginesList.length === 0 && Array.isArray(base.engines)) {
+      for (let j = 0; j < base.engines.length; j += 1) {
+        const bKey = normalizeEngineKey(base.engines[j]);
+        if (bKey && !seenEngines.has(bKey)) {
+          seenEngines.add(bKey);
+          enginesList.push(bKey);
+        }
+      }
+    }
+
+    const fullDuration = safeFiniteNumber(full.durationMinutes, 0);
+    const baseDuration = safeFiniteNumber(base.durationMinutes, 0);
+    const resolvedDuration =
+      fullDuration > 0
+        ? Math.round(fullDuration)
+        : baseDuration > 0
+          ? Math.round(baseDuration)
+          : REQUIRED_LESSON_MINUTES;
+
+    return {
+      id: key,
+      level:
+        typeof full.level === 'number' && Number.isFinite(full.level)
+          ? full.level
+          : typeof base.level === 'number' && Number.isFinite(base.level)
+            ? base.level
+            : 1,
+      onderdeel: safeString(full.onderdeel || base.onderdeel || 'basis').trim().toLowerCase(),
+      onderdeelLabel: safeString(full.onderdeelLabel || base.onderdeelLabel || 'Microsoft 365 (Office 365)'),
+      week:
+        typeof full.week === 'number' && Number.isFinite(full.week)
+          ? full.week
+          : typeof base.week === 'number' && Number.isFinite(base.week)
+            ? base.week
+            : 1,
+      isExam: typeof full.isExam === 'boolean' ? full.isExam : Boolean(base.isExam || (full.week === 5) || (base.week === 5)),
+      title: safeString(full.title || base.title || 'Praktijkles Microsoft 365 (Office 365)'),
+      subtitle: safeString(full.subtitle || base.subtitle || ''),
+      durationMinutes: resolvedDuration,
+      accentColor: safeString(full.accentColor || base.accentColor || '#ED1A3B'),
+      engines: enginesList,
+      primaryEngine: enginesList[0] || safeString(base.primaryEngine || ''),
+      mosRefs: Array.isArray(full.mosRefs) ? full.mosRefs.slice() : (Array.isArray(base.mosRefs) ? base.mosRefs.slice() : []),
+      digCompRefs: Array.isArray(full.digCompRefs) ? full.digCompRefs.slice() : (Array.isArray(base.digCompRefs) ? base.digCompRefs.slice() : []),
+      leerdoelen: Array.isArray(full.leerdoelen) ? full.leerdoelen.slice() : (Array.isArray(base.leerdoelen) ? base.leerdoelen.slice() : []),
+      lesopbouw: mergedLesopbouw,
+      spiekbriefje: Array.isArray(full.spiekbriefje) ? full.spiekbriefje.slice() : [],
+      docenttips: safeString(full.docenttips || base.docenttips || ''),
+      bpvReflectie: Array.isArray(full.bpvReflectie) ? full.bpvReflectie.slice() : [],
+      missions,
+      standaloneUrl: safeString(base.standaloneUrl || ''),
+      dataScript: safeString(base.dataScript || ''),
+    };
+  }
+
+  function getRequiredAssetsForLesson(lessonId, curriculum, enginesRegistry, lessonsRegistry) {
+    const key = normalizeLessonKey(lessonId);
+    const empty = {
+      found: false,
+      alreadyReady: false,
+      stylesToLoad: [],
+      scriptsToLoad: [],
+      missingEngines: [],
+      hasData: false,
+    };
+    if (!key) {
+      return empty;
+    }
+
+    const curr = curriculum || (global.O365 && global.O365.CURRICULUM) || null;
+    const engReg = enginesRegistry || ENGINES;
+    const lesReg = lessonsRegistry || LESSONS;
+
+    const hasData = Boolean(lesReg && Object.prototype.hasOwnProperty.call(lesReg, key));
+    const lessonDef = hasData ? lesReg[key] : null;
+    const catalogAssets = curr && typeof curr.getLessonAssets === 'function' ? curr.getLessonAssets(key) : null;
+
+    if (!hasData && !catalogAssets) {
+      return empty;
+    }
+
+    const requiredEngines = [];
+    const seenReq = new Set();
+    if (lessonDef && Array.isArray(lessonDef.missions)) {
+      for (let i = 0; i < lessonDef.missions.length; i += 1) {
+        const ek = normalizeEngineKey(lessonDef.missions[i] && lessonDef.missions[i].engine);
+        if (ek && !seenReq.has(ek)) {
+          seenReq.add(ek);
+          requiredEngines.push(ek);
+        }
+      }
+    }
+    if (requiredEngines.length === 0 && catalogAssets && Array.isArray(catalogAssets.engines)) {
+      for (let j = 0; j < catalogAssets.engines.length; j += 1) {
+        const ck = normalizeEngineKey(catalogAssets.engines[j]);
+        if (ck && !seenReq.has(ck)) {
+          seenReq.add(ck);
+          requiredEngines.push(ck);
+        }
+      }
+    }
+
+    const missingEngines = [];
+    for (let m = 0; m < requiredEngines.length; m += 1) {
+      const ek = requiredEngines[m];
+      if (!engReg || !Object.prototype.hasOwnProperty.call(engReg, ek)) {
+        missingEngines.push(ek);
+      }
+    }
+
+    if (hasData && missingEngines.length === 0) {
+      return {
+        found: true,
+        alreadyReady: true,
+        stylesToLoad: [],
+        scriptsToLoad: [],
+        missingEngines: [],
+        hasData: true,
+      };
+    }
+
+    const scriptsToLoad = [];
+    const seenScripts = new Set();
+    const stylesToLoad = [];
+    const seenStyles = new Set();
+
+    for (let e = 0; e < missingEngines.length; e += 1) {
+      const engineName = missingEngines[e];
+      const engineAssets = curr && typeof curr.getEngineAssets === 'function'
+        ? curr.getEngineAssets(engineName)
+        : null;
+      if (engineAssets) {
+        if (Array.isArray(engineAssets.scripts)) {
+          for (let s = 0; s < engineAssets.scripts.length; s += 1) {
+            const sp = engineAssets.scripts[s];
+            if (isSafeRelativeAssetPath(sp) && !seenScripts.has(sp)) {
+              seenScripts.add(sp);
+              scriptsToLoad.push(sp);
+            }
+          }
+        }
+        if (Array.isArray(engineAssets.styles)) {
+          for (let st = 0; st < engineAssets.styles.length; st += 1) {
+            const stp = engineAssets.styles[st];
+            if (isSafeRelativeAssetPath(stp) && !seenStyles.has(stp)) {
+              seenStyles.add(stp);
+              stylesToLoad.push(stp);
+            }
+          }
+        }
+      }
+    }
+
+    if (!hasData && catalogAssets && isSafeRelativeAssetPath(catalogAssets.dataScript)) {
+      if (!seenScripts.has(catalogAssets.dataScript)) {
+        seenScripts.add(catalogAssets.dataScript);
+        scriptsToLoad.push(catalogAssets.dataScript);
+      }
+    }
+
+    if (catalogAssets && Array.isArray(catalogAssets.engineStyles)) {
+      for (let cs = 0; cs < catalogAssets.engineStyles.length; cs += 1) {
+        const csp = catalogAssets.engineStyles[cs];
+        if (isSafeRelativeAssetPath(csp) && !seenStyles.has(csp)) {
+          seenStyles.add(csp);
+          stylesToLoad.push(csp);
+        }
+      }
+    }
+
+    return {
+      found: true,
+      alreadyReady: false,
+      stylesToLoad,
+      scriptsToLoad,
+      missingEngines,
+      hasData,
+    };
+  }
+
+  function createShellState(lesson) {
+    const src = isPlainObject(lesson) ? lesson : {};
+    const rawMissions = Array.isArray(src.missions) ? src.missions : [];
+    const missions = [];
+
+    for (let i = 0; i < rawMissions.length; i += 1) {
+      const m = rawMissions[i];
+      if (!isPlainObject(m)) {
+        continue;
+      }
+      const missionId = safeString(m.id).trim() || 'mission-' + (i + 1);
+      const rawChecks = Array.isArray(m.checklist) ? m.checklist : [];
+      const checklistOrder = [];
+      const checklistLabels = Object.create(null);
+      const checklist = Object.create(null);
+
+      for (let c = 0; c < rawChecks.length; c += 1) {
+        const chk = rawChecks[c];
+        if (!isPlainObject(chk)) {
+          continue;
+        }
+        const chkId = safeString(chk.id).trim();
+        if (!isSafeKey(chkId) || Object.prototype.hasOwnProperty.call(checklist, chkId)) {
+          continue;
+        }
+        checklistOrder.push(chkId);
+        checklistLabels[chkId] = safeString(chk.label).trim() || chkId;
+        checklist[chkId] = false;
+      }
+
+      missions.push({
+        id: missionId,
+        title: safeString(m.title).trim() || 'Opdracht ' + (i + 1),
+        engine: normalizeEngineKey(m.engine) || '',
+        briefing: safeString(m.briefing),
+        hint: safeString(m.hint),
+        checklistOrder,
+        checklistLabels,
+        checklist,
+        errors: 0,
+        completed: false,
+        summary: '',
+        raw: m,
+      });
+    }
+
+    return {
+      lessonId: normalizeLessonKey(src.id),
+      activeIndex: 0,
+      missions,
+    };
+  }
+
+  function findMissionState(state, missionId) {
+    if (!state || !Array.isArray(state.missions)) {
+      return null;
+    }
+    const target = safeString(missionId).trim();
+    for (let i = 0; i < state.missions.length; i += 1) {
+      if (state.missions[i].id === target) {
+        return state.missions[i];
+      }
+    }
+    return null;
+  }
+
+  function calculateScore(stateOrMetrics, options) {
+    const opts = isPlainObject(options) ? options : {};
+    const rawPenalty = safeFiniteNumber(opts.errorPenalty, ERROR_PENALTY);
+    const penalty = rawPenalty >= 0 ? rawPenalty : ERROR_PENALTY;
+
+    let totalUnits = 0;
+    let completedUnits = 0;
+    let totalErrors = 0;
+    let totalMissions = 0;
+    let completedMissions = 0;
+
+    if (stateOrMetrics && Array.isArray(stateOrMetrics.missions)) {
+      totalMissions = stateOrMetrics.missions.length;
+      for (let i = 0; i < totalMissions; i += 1) {
+        const m = stateOrMetrics.missions[i];
+        if (!m || typeof m !== 'object') {
+          continue;
+        }
+        const rawErrs = safeFiniteNumber(m.errors, 0);
+        const errs = rawErrs > 0 ? Math.round(rawErrs) : 0;
+        totalErrors += errs;
+        if (m.completed === true) {
+          completedMissions += 1;
+        }
+        const order = Array.isArray(m.checklistOrder) ? m.checklistOrder : [];
+        if (order.length > 0) {
+          totalUnits += order.length;
+          if (m.completed === true) {
+            completedUnits += order.length;
+          } else {
+            for (let c = 0; c < order.length; c += 1) {
+              if (m.checklist && m.checklist[order[c]] === true) {
+                completedUnits += 1;
+              }
+            }
+          }
+        } else {
+          totalUnits += 1;
+          if (m.completed === true) {
+            completedUnits += 1;
+          }
+        }
+      }
+    } else if (isPlainObject(stateOrMetrics)) {
+      totalMissions = Math.max(0, Math.round(safeFiniteNumber(stateOrMetrics.totalMissions, 0)));
+      completedMissions = Math.max(
+        0,
+        Math.min(totalMissions, Math.round(safeFiniteNumber(stateOrMetrics.completedMissions, 0)))
+      );
+      const rawErrSource =
+        stateOrMetrics.errors !== undefined && stateOrMetrics.errors !== null
+          ? stateOrMetrics.errors
+          : stateOrMetrics.totalErrors;
+      totalErrors = Math.max(0, Math.round(safeFiniteNumber(rawErrSource, 0)));
+      const rawTotalChecks = Math.max(0, Math.round(safeFiniteNumber(stateOrMetrics.totalChecks, 0)));
+      const rawDoneChecks = Math.max(0, Math.round(safeFiniteNumber(stateOrMetrics.completedChecks, 0)));
+      if (rawTotalChecks > 0) {
+        totalUnits = rawTotalChecks;
+        completedUnits = Math.min(rawTotalChecks, rawDoneChecks);
+      } else {
+        totalUnits = totalMissions;
+        completedUnits = completedMissions;
+      }
+    }
+
+    const allMissionsCompleted = totalMissions > 0 && completedMissions >= totalMissions;
+    const progressPercent = totalUnits > 0 ? (completedUnits / totalUnits) * 100 : 0;
+    const rawScore = progressPercent - totalErrors * penalty;
+    const score = Number.isFinite(rawScore) ? Math.max(0, Math.min(100, Math.round(rawScore))) : 0;
+    const passed = Boolean(allMissionsCompleted && score >= PASS_THRESHOLD);
+
+    return {
+      score,
+      progressPercent: Number.isFinite(progressPercent) ? Math.round(progressPercent) : 0,
+      totalUnits,
+      completedUnits,
+      totalErrors,
+      completedMissions,
+      totalMissions,
+      allMissionsCompleted,
+      passed,
+    };
+  }
+
+  function applyChecklistUpdate(state, missionId, statusMap) {
+    const m = findMissionState(state, missionId);
+    if (!m || m.completed === true || !isPlainObject(statusMap)) {
+      return { changed: false, newlyCheckedCount: 0, metrics: calculateScore(state) };
+    }
+    let changed = false;
+    let newlyCheckedCount = 0;
+    for (let i = 0; i < m.checklistOrder.length; i += 1) {
+      const chkId = m.checklistOrder[i];
+      if (!Object.prototype.hasOwnProperty.call(statusMap, chkId)) {
+        continue;
+      }
+      const nextVal = Boolean(statusMap[chkId]);
+      const prevVal = Boolean(m.checklist[chkId]);
+      if (nextVal !== prevVal) {
+        m.checklist[chkId] = nextVal;
+        changed = true;
+        if (!prevVal && nextVal) {
+          newlyCheckedCount += 1;
+        }
+      }
+    }
+    return {
+      changed,
+      newlyCheckedCount,
+      metrics: calculateScore(state),
+    };
+  }
+
+  function applyMissionError(state, missionId) {
+    const m = findMissionState(state, missionId);
+    if (!m || m.completed === true) {
+      return { recorded: false, metrics: calculateScore(state) };
+    }
+    m.errors += 1;
+    return {
+      recorded: true,
+      metrics: calculateScore(state),
+    };
+  }
+
+  function applyMissionCompletion(state, missionId, summary) {
+    const m = findMissionState(state, missionId);
+    if (!m || m.completed === true) {
+      return { newlyCompleted: false, metrics: calculateScore(state) };
+    }
+    m.completed = true;
+    m.summary = safeString(summary).trim();
+    for (let i = 0; i < m.checklistOrder.length; i += 1) {
+      m.checklist[m.checklistOrder[i]] = true;
+    }
+    return {
+      newlyCompleted: true,
+      metrics: calculateScore(state),
+    };
+  }
+
+  function applyMissionReset(state, missionId) {
+    const m = findMissionState(state, missionId);
+    if (!m) {
+      return { reset: false, metrics: calculateScore(state) };
+    }
+    m.errors = 0;
+    m.completed = false;
+    m.summary = '';
+    for (let i = 0; i < m.checklistOrder.length; i += 1) {
+      m.checklist[m.checklistOrder[i]] = false;
+    }
+    return {
+      reset: true,
+      metrics: calculateScore(state),
+    };
+  }
+
+  function applyLessonReset(state) {
+    if (!state || !Array.isArray(state.missions)) {
+      return { reset: false, metrics: calculateScore(state) };
+    }
+    for (let i = 0; i < state.missions.length; i += 1) {
+      applyMissionReset(state, state.missions[i].id);
+    }
+    state.activeIndex = 0;
+    return {
+      reset: true,
+      metrics: calculateScore(state),
+    };
+  }
+
+  function canUnlockCertificate(stateOrMetrics, options) {
+    let metrics;
+    if (stateOrMetrics && Array.isArray(stateOrMetrics.missions)) {
+      metrics = calculateScore(stateOrMetrics, options);
+    } else if (isPlainObject(stateOrMetrics) && stateOrMetrics.score !== undefined) {
+      const totalM = Math.max(0, Math.round(safeFiniteNumber(stateOrMetrics.totalMissions, 0)));
+      const doneM = Math.max(
+        0,
+        Math.min(totalM, Math.round(safeFiniteNumber(stateOrMetrics.completedMissions, 0)))
+      );
+      const safeScore = safeFiniteNumber(stateOrMetrics.score, 0);
+      const clampedScore = Math.max(0, Math.min(100, Math.round(safeScore)));
+      const rawErrSource =
+        stateOrMetrics.totalErrors !== undefined && stateOrMetrics.totalErrors !== null
+          ? stateOrMetrics.totalErrors
+          : stateOrMetrics.errors;
+      metrics = {
+        score: clampedScore,
+        completedMissions: doneM,
+        totalMissions: totalM,
+        allMissionsCompleted: totalM > 0 && doneM >= totalM,
+        totalErrors: Math.max(0, Math.round(safeFiniteNumber(rawErrSource, 0))),
+      };
+    } else {
+      metrics = calculateScore(stateOrMetrics, options);
+    }
+
+    const reasons = [];
+    if (metrics.totalMissions === 0) {
+      reasons.push('Deze les bevat geen actieve opdrachten.');
+    } else if (!metrics.allMissionsCompleted) {
+      reasons.push(
+        'Rond eerst alle opdrachten af (' +
+          metrics.completedMissions +
+          ' van ' +
+          metrics.totalMissions +
+          ' voltooid).'
+      );
+    }
+    if (metrics.score < PASS_THRESHOLD) {
+      reasons.push(
+        'Je huidige score is ' +
+          metrics.score +
+          '%. Voor het certificaat is minimaal ' +
+          PASS_THRESHOLD +
+          '% nodig.'
+      );
+    }
+
+    const unlocked = Boolean(metrics.allMissionsCompleted && metrics.score >= PASS_THRESHOLD);
+    return {
+      unlocked,
+      score: metrics.score,
+      threshold: PASS_THRESHOLD,
+      allMissionsCompleted: metrics.allMissionsCompleted,
+      completedMissions: metrics.completedMissions,
+      totalMissions: metrics.totalMissions,
+      totalErrors: metrics.totalErrors,
+      reasons,
+    };
+  }
+
+  function validateCertificatePrint(stateOrMetrics, studentName) {
+    let gate;
+    if (isPlainObject(stateOrMetrics) && typeof stateOrMetrics.unlocked === 'boolean') {
+      gate = {
+        unlocked: stateOrMetrics.unlocked,
+        score: Math.max(0, Math.min(100, Math.round(safeFiniteNumber(stateOrMetrics.score, 0)))),
+        reasons: stateOrMetrics.unlocked ? [] : ['Het certificaat is nog vergrendeld (minimaal 80% vereist).'],
+      };
+    } else {
+      gate = canUnlockCertificate(stateOrMetrics);
+    }
+
+    const trimmedName = safeString(studentName).trim().slice(0, 120);
+
+    if (!gate.unlocked) {
+      return {
+        allowed: false,
+        trimmedName,
+        errorMessage:
+          gate.reasons[0] ||
+          'Het certificaat is nog niet vrijgespeeld. Rond alle opdrachten af met minimaal 80%.',
+      };
+    }
+
+    if (trimmedName.length === 0) {
+      return {
+        allowed: false,
+        trimmedName: '',
+        errorMessage: 'Vul eerst je voor- en achternaam in voordat je het PDF-certificaat print of opslaat.',
+      };
+    }
+
+    return {
+      allowed: true,
+      trimmedName,
+      errorMessage: '',
+    };
+  }
+
+  // Headless lesson session controller (testable directly in Node without DOM)
+  function createLessonSession(lessonDef, options) {
+    const opts = isPlainObject(options) ? options : {};
+    const storage = opts.storage || (global.O365 && global.O365.SafeStorage) || null;
+    const printFn = typeof opts.printFn === 'function' ? opts.printFn : null;
+    const state = createShellState(lessonDef);
+    let lastFeedback = { message: '', type: 'info' };
+
+    function persistProgress(metrics) {
+      if (storage && typeof storage.saveLessonResult === 'function' && state.lessonId) {
+        storage.saveLessonResult(state.lessonId, {
+          score: metrics.score,
+          passed: metrics.passed,
+          errors: metrics.totalErrors,
+          completedMissions: metrics.completedMissions,
+          totalMissions: metrics.totalMissions,
+          timestamp: new Date().toISOString(),
+        });
+      }
+    }
+
+    function getActiveMission() {
+      return state.missions[state.activeIndex] || null;
+    }
+
+    function switchMission(index) {
+      if (!Number.isInteger(index) || index < 0 || index >= state.missions.length) {
+        return false;
+      }
+      state.activeIndex = index;
+      return true;
+    }
+
+    function createMissionApi(missionId) {
+      return Object.freeze({
+        updateChecklist: function (statusMap) {
+          return applyChecklistUpdate(state, missionId, statusMap);
+        },
+        showFeedback: function (message, type) {
+          const safeType = type === 'success' || type === 'error' || type === 'warning' ? type : 'info';
+          lastFeedback = { message: safeString(message), type: safeType };
+          return lastFeedback;
+        },
+        recordError: function (vakFeedbackMessage) {
+          const res = applyMissionError(state, missionId);
+          if (res.recorded) {
+            lastFeedback = {
+              message: safeString(vakFeedbackMessage) || 'Onjuiste actie. Probeer het opnieuw.',
+              type: 'error',
+            };
+          }
+          return res;
+        },
+        completeMission: function (payload) {
+          const summary = isPlainObject(payload) ? payload.summary : '';
+          const res = applyMissionCompletion(state, missionId, summary);
+          if (res.newlyCompleted) {
+            if (summary) {
+              lastFeedback = { message: safeString(summary), type: 'success' };
+            }
+            persistProgress(res.metrics);
+          }
+          return res;
+        },
+      });
+    }
+
+    function resetMission(missionId) {
+      const targetId = missionId || (getActiveMission() ? getActiveMission().id : '');
+      return applyMissionReset(state, targetId);
+    }
+
+    function resetLesson() {
+      return applyLessonReset(state);
+    }
+
+    function attemptPrintCertificate(studentName) {
+      const check = validateCertificatePrint(state, studentName);
+      if (!check.allowed) {
+        return { printed: false, errorMessage: check.errorMessage, trimmedName: check.trimmedName };
+      }
+      if (storage && typeof storage.setStudentName === 'function') {
+        storage.setStudentName(check.trimmedName);
+      }
+      if (printFn) {
+        printFn();
+      }
+      return { printed: true, errorMessage: '', trimmedName: check.trimmedName };
+    }
+
+    return {
+      state,
+      getActiveMission,
+      switchMission,
+      createMissionApi,
+      resetMission,
+      resetLesson,
+      getMetrics: function () {
+        return calculateScore(state);
+      },
+      getCertificateStatus: function () {
+        return canUnlockCertificate(state);
+      },
+      getLastFeedback: function () {
+        return Object.assign({}, lastFeedback);
+      },
+      attemptPrintCertificate,
+    };
+  }
+
+  // Mutable Web Audio helper (zero errors in headless or restricted iframes)
+  function createAudioHelper(storage) {
+    let muted = false;
+    let ctx = null;
+
+    if (storage && typeof storage.get === 'function') {
+      muted = Boolean(storage.get(AUDIO_MUTE_KEY, false));
+    }
+
+    function isMuted() {
+      return muted;
+    }
+
+    function setMuted(nextMuted) {
+      muted = Boolean(nextMuted);
+      if (storage && typeof storage.set === 'function') {
+        storage.set(AUDIO_MUTE_KEY, muted);
+      }
+      return muted;
+    }
+
+    function toggle() {
+      return setMuted(!muted);
+    }
+
+    function getContext() {
+      if (ctx) {
+        return ctx;
+      }
+      const Ctor =
+        typeof AudioContext !== 'undefined'
+          ? AudioContext
+          : typeof webkitAudioContext !== 'undefined'
+            ? webkitAudioContext
+            : null;
+      if (!Ctor) {
+        return null;
+      }
+      try {
+        ctx = new Ctor();
+        return ctx;
+      } catch (_err) {
+        return null;
+      }
+    }
+
+    function playTone(kind) {
+      if (muted) {
+        return;
+      }
+      const audio = getContext();
+      if (!audio) {
+        return;
+      }
+      try {
+        if (audio.state === 'suspended' && typeof audio.resume === 'function') {
+          const maybePromise = audio.resume();
+          if (maybePromise && typeof maybePromise.catch === 'function') {
+            maybePromise.catch(function () {});
+          }
+        }
+        const now = audio.currentTime;
+        const notes =
+          kind === 'error'
+            ? [220, 175]
+            : kind === 'complete'
+              ? [523.25, 659.25, 783.99]
+              : kind === 'success'
+                ? [523.25, 659.25]
+                : [587.33];
+
+        for (let i = 0; i < notes.length; i += 1) {
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.type = kind === 'error' ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(notes[i], now + i * 0.08);
+          gain.gain.setValueAtTime(0.001, now + i * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.06, now + i * 0.08 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.16);
+          osc.connect(gain);
+          gain.connect(audio.destination);
+          osc.start(now + i * 0.08);
+          osc.stop(now + i * 0.08 + 0.18);
+        }
+      } catch (_err) {}
+    }
+
+    return { isMuted, setMuted, toggle, playTone };
+  }
+
+  function getUiIconHtml(name, size) {
+    const icons = global.O365 && global.O365.Icons;
+    if (icons && typeof icons.uiIcon === 'function') {
+      return icons.uiIcon(name, { size: size || 18 });
+    }
+    return '';
+  }
+
+  function getAppIconHtml(slugOrEngine, size) {
+    const icons = global.O365 && global.O365.Icons;
+    if (icons && typeof icons.appIcon === 'function') {
+      return icons.appIcon(slugOrEngine, { size: size || 28 });
+    }
+    return '';
+  }
+
+  function getRocvaLogoHtml(opts) {
+    const icons = global.O365 && global.O365.Icons;
+    if (icons && typeof icons.rocvaLogo === 'function') {
+      return icons.rocvaLogo(opts);
+    }
+    return '<span>ROC van Amsterdam · MBO College Westpoort</span>';
+  }
+
+  function getAppColorSafe(slugOrEngine, fallback) {
+    const icons = global.O365 && global.O365.Icons;
+    if (icons && typeof icons.getAppColor === 'function') {
+      return icons.getAppColor(slugOrEngine);
+    }
+    return fallback || '#ED1A3B';
+  }
+
+  function applyModesToDom(appEl, modes) {
+    if (typeof document === 'undefined' || !document.body) {
+      return;
+    }
+    document.body.classList.toggle('is-embed', modes.isEmbed);
+    document.body.classList.toggle('is-locked', modes.isLocked);
+    if (appEl) {
+      appEl.setAttribute('data-embed', modes.isEmbed ? 'true' : 'false');
+      appEl.setAttribute('data-locked', modes.isLocked ? 'true' : 'false');
+    }
+    const hidePortal = modes.isEmbed || modes.isLocked;
+    const portalOnlyNodes = document.querySelectorAll('[data-portal-only]');
+    for (let i = 0; i < portalOnlyNodes.length; i += 1) {
+      portalOnlyNodes[i].hidden = hidePortal;
+    }
+  }
+
+  function hydrateChromeIcons() {
+    if (typeof document === 'undefined') {
+      return;
+    }
+    const logoSlots = document.querySelectorAll('[data-slot="rocva-logo"]');
+    for (let i = 0; i < logoSlots.length; i += 1) {
+      const slot = logoSlots[i];
+      const variant = slot.getAttribute('data-logo-variant') === 'dark' ? 'dark' : 'light';
+      const compact = slot.getAttribute('data-logo-compact') !== 'false';
+      slot.innerHTML = getRocvaLogoHtml({ variant, compact });
+    }
+    const uiSlots = document.querySelectorAll('[data-ui-icon]');
+    for (let j = 0; j < uiSlots.length; j += 1) {
+      const el = uiSlots[j];
+      const name = el.getAttribute('data-ui-icon');
+      const size = Number(el.getAttribute('data-icon-size')) || 18;
+      if (name) {
+        el.innerHTML = getUiIconHtml(name, size);
+      }
+    }
+  }
+
+  function renderLesplanHtml(lesson) {
+    const plan = validateLesopbouw(lesson.lesopbouw);
+    const phasesHtml = plan.phases
+      .map(function (p, idx) {
+        return (
+          '<li class="lesplan-phase">' +
+          '<div class="lesplan-phase__head">' +
+          '<span class="lesplan-phase__title">' + escapeHtml((idx + 1) + '. ' + p.fase) + '</span>' +
+          '<span class="lesplan-phase__min">' + escapeHtml(p.minuten + ' min') + '</span>' +
+          '</div>' +
+          '<p class="lesplan-phase__desc">' + escapeHtml(p.beschrijving) + '</p>' +
+          '</li>'
+        );
+      })
+      .join('');
+
+    const timelineHtml = plan.phases
+      .map(function (p, idx) {
+        return (
+          '<span class="lesplan-timeline__seg lesplan-timeline__seg--' + idx + '" style="flex: ' + p.minuten + ' 1 0;" title="' +
+          escapeHtml(p.fase + ' (' + p.minuten + ' min)') + '"></span>'
+        );
+      })
+      .join('');
+
+    const leerdoelenHtml = (lesson.leerdoelen || [])
+      .map(function (item) {
+        return '<li>' + escapeHtml(item) + '</li>';
+      })
+      .join('');
+
+    const mosHtml = (lesson.mosRefs || [])
+      .map(function (ref) {
+        return '<span class="shell-badge shell-badge--info">' + escapeHtml(ref) + '</span>';
+      })
+      .join('');
+
+    const digCompHtml = (lesson.digCompRefs || [])
+      .map(function (ref) {
+        return '<span class="shell-badge">' + escapeHtml('MBO Raad ' + ref) + '</span>';
+      })
+      .join('');
+
+    const bpvHtml = (lesson.bpvReflectie || []).length > 0
+      ? '<div class="lesplan-box"><h3>BPV-reflectievragen</h3><ul>' +
+        lesson.bpvReflectie.map(function (q) { return '<li>' + escapeHtml(q) + '</li>'; }).join('') +
+        '</ul></div>'
+      : '';
+
+    const docentHtml = lesson.docenttips
+      ? '<div class="docent-tip-box">' + getUiIconHtml('lightbulb', 18) + '<div><strong>Docenttip:</strong> ' + escapeHtml(lesson.docenttips) + '</div></div>'
+      : '';
+
+    return (
+      '<div class="lesplan-panel__header">' +
+      '<h2 class="lesplan-panel__title">Lesopbouw van ' + escapeHtml(plan.totalMinutes || REQUIRED_LESSON_MINUTES) + ' minuten</h2>' +
+      '<span class="shell-badge shell-badge--red">Totaal: ' + escapeHtml(plan.totalMinutes || REQUIRED_LESSON_MINUTES) + ' minuten</span>' +
+      '</div>' +
+      '<div class="lesplan-timeline" aria-hidden="true">' + timelineHtml + '</div>' +
+      '<ol class="lesplan-phases">' + phasesHtml + '</ol>' +
+      '<div class="lesplan-grid">' +
+      '<div class="lesplan-box"><h3>Leerdoelen</h3><ul>' + leerdoelenHtml + '</ul></div>' +
+      '<div class="lesplan-box"><h3>Kaders (MOS / Microsoft Learn / MBO Raad 3.1)</h3><div class="lesplan-refs">' + mosHtml + digCompHtml + '</div></div>' +
+      bpvHtml +
+      '</div>' +
+      docentHtml
+    );
+  }
+
+  function loadClassicScript(url) {
+    if (loadedScriptPromises.has(url)) {
+      return loadedScriptPromises.get(url);
+    }
+    const promise = new Promise(function (resolve, reject) {
+      const script = document.createElement('script');
+      script.src = url;
+      script.async = false;
+      script.onload = function () {
+        resolve(url);
+      };
+      script.onerror = function () {
+        loadedScriptPromises.delete(url);
+        if (script.parentNode) {
+          script.parentNode.removeChild(script);
+        }
+        reject(new Error('Kan script niet laden: ' + url));
+      };
+      document.head.appendChild(script);
+    });
+    loadedScriptPromises.set(url, promise);
+    return promise;
+  }
+
+  function loadStylesheet(url) {
+    if (loadedStylePromises.has(url)) {
+      return loadedStylePromises.get(url);
+    }
+    const promise = new Promise(function (resolve) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = url;
+      link.onload = function () {
+        resolve(true);
+      };
+      link.onerror = function () {
+        resolve(false);
+      };
+      document.head.appendChild(link);
+    });
+    loadedStylePromises.set(url, promise);
+    return promise;
+  }
+
+  function loadScriptsSequentially(urls) {
+    let chain = Promise.resolve();
+    for (let i = 0; i < urls.length; i += 1) {
+      const url = urls[i];
+      chain = chain.then(function () {
+        return loadClassicScript(url);
+      });
+    }
+    return chain;
+  }
+
+  function renderNotFoundFallback(appEl, idInfo, modes, root) {
+    appEl.setAttribute('data-lesson-id', '');
+    appEl.setAttribute('data-level', '');
+    appEl.setAttribute('data-onderdeel', '');
+    appEl.setAttribute('data-week', '');
+    appEl.setAttribute('data-shell-status', 'not-found');
+    applyModesToDom(appEl, modes);
+
+    const heading = idInfo.source === 'none' ? 'Geen les geselecteerd' : 'Les niet gevonden';
+    const explanation =
+      idInfo.source === 'none'
+        ? 'Er is geen les-ID meegegeven in de URL. Kies een les van 90 minuten via het centrale keuzeportaal.'
+        : 'De gevraagde les "' + idInfo.rawId + '" komt niet voor in het curriculum van Microsoft 365 (Office 365) Studentvaardigheden.';
+
+    const portalLinkHtml =
+      !modes.isLocked && !modes.isEmbed
+        ? '<div class="shell-fallback__actions">' +
+          '<a class="shell-btn shell-btn--primary" href="' + escapeHtml(root + 'index.html') + '">' +
+          getUiIconHtml('home', 18) + ' Terug naar het keuzeportaal</a>' +
+          '<a class="shell-btn" href="' + escapeHtml(root + 'docent.html') + '">' +
+          getUiIconHtml('teacher', 18) + ' Bekijk docentenhandleiding</a>' +
+          '</div>'
+        : '';
+
+    appEl.innerHTML =
+      '<section class="shell-fallback" role="region" aria-label="Lesstatus">' +
+      '<div class="shell-topbar__badges"><span class="shell-badge shell-badge--red">ROC van Amsterdam · MBO College Westpoort</span></div>' +
+      '<h1 class="shell-fallback__title">' + escapeHtml(heading) + '</h1>' +
+      '<p class="shell-fallback__text">' + escapeHtml(explanation) + '</p>' +
+      portalLinkHtml +
+      '</section>';
+  }
+
+  function renderPackUnavailableFallback(appEl, lessonMeta, modes, root) {
+    appEl.setAttribute('data-lesson-id', lessonMeta.id);
+    appEl.setAttribute('data-level', String(lessonMeta.level));
+    appEl.setAttribute('data-onderdeel', lessonMeta.onderdeel);
+    appEl.setAttribute('data-week', String(lessonMeta.week));
+    appEl.setAttribute('data-shell-status', 'pack-unavailable');
+    appEl.style.setProperty('--sim-accent', lessonMeta.accentColor || '#ED1A3B');
+    applyModesToDom(appEl, modes);
+
+    const backLinkHtml =
+      !modes.isLocked && !modes.isEmbed
+        ? '<a class="shell-topbar__back" href="' + escapeHtml(root + 'index.html') + '" data-portal-only="true">' +
+          getUiIconHtml('home', 16) + ' Keuzeportaal</a>'
+        : '';
+
+    const examBadge = lessonMeta.isExam
+      ? '<span class="shell-badge shell-badge--red">Week 5 · Praktijkproef</span>'
+      : '<span class="shell-badge">Week ' + escapeHtml(lessonMeta.week) + '</span>';
+
+    appEl.innerHTML =
+      '<section class="shell-topbar" aria-label="Lesinformatie">' +
+      '<div class="shell-topbar__meta">' +
+      '<div class="shell-topbar__badges">' +
+      backLinkHtml +
+      getAppIconHtml(lessonMeta.onderdeel, 26) +
+      '<span class="shell-badge shell-badge--accent">Niveau ' + escapeHtml(lessonMeta.level) + ' · ' + escapeHtml(lessonMeta.onderdeelLabel) + '</span>' +
+      examBadge +
+      '<span class="shell-badge">' + getUiIconHtml('clock', 14) + ' 90 min</span>' +
+      '</div>' +
+      '<h1 class="shell-topbar__title">' + escapeHtml(lessonMeta.title) + '</h1>' +
+      '<p class="shell-topbar__subtitle">' + escapeHtml(lessonMeta.subtitle) + '</p>' +
+      '</div>' +
+      '<div class="shell-hud">' +
+      '<div class="shell-topbar__actions">' +
+      '<button type="button" class="shell-btn" data-action="toggle-lesplan" aria-expanded="true" aria-controls="o365-lesplan-panel">' +
+      getUiIconHtml('clock', 18) + ' Lesplan (90 min)</button>' +
+      '</div></div></section>' +
+      '<div class="feedback-banner" data-role="feedback" data-feedback-type="info" role="status" aria-live="polite">' +
+      getUiIconHtml('info', 18) +
+      '<span>Het interactieve simulatorpakket voor deze les is nog niet geïnstalleerd of kon niet worden geladen. Hieronder kun je wel alvast het volledige 90-minuten lesplan bekijken.</span>' +
+      '</div>' +
+      '<section id="o365-lesplan-panel" class="lesplan-panel" data-panel="lesplan" aria-label="Lesopbouw 90 minuten" style="margin-top: var(--space-4);">' +
+      renderLesplanHtml(lessonMeta) +
+      '</section>';
+
+    const toggleBtn = appEl.querySelector('[data-action="toggle-lesplan"]');
+    const panelEl = appEl.querySelector('[data-panel="lesplan"]');
+    if (toggleBtn && panelEl) {
+      toggleBtn.addEventListener('click', function () {
+        const willShow = panelEl.hidden;
+        panelEl.hidden = !willShow;
+        toggleBtn.setAttribute('aria-expanded', willShow ? 'true' : 'false');
+      });
+    }
+  }
+
+  function mount(appEl, lessonInput, options) {
+    if (!appEl) {
+      return null;
+    }
+    if (activeShellInstance && typeof activeShellInstance.destroy === 'function') {
+      activeShellInstance.destroy();
+      activeShellInstance = null;
+    }
+
+    const opts = isPlainObject(options) ? options : {};
+    const modes = opts.modes || detectModes();
+    const root = sanitizeRoot(opts.root !== undefined ? opts.root : (document.body ? document.body.dataset.root : ''));
+    const storage = opts.storage || (global.O365 && global.O365.SafeStorage) || null;
+    const curriculum = global.O365 && global.O365.CURRICULUM;
+    let overlayLessons = LESSONS;
+    if (isPlainObject(lessonInput)) {
+      const inputKey = normalizeLessonKey(lessonInput.id);
+      if (inputKey) {
+        overlayLessons = Object.create(null);
+        const existing = Object.prototype.hasOwnProperty.call(LESSONS, inputKey) ? LESSONS[inputKey] : null;
+        overlayLessons[inputKey] = existing ? Object.assign({}, existing, lessonInput) : lessonInput;
+      }
+    }
+    const mergedLesson = resolveLessonMeta(lessonInput && lessonInput.id, curriculum, overlayLessons) || lessonInput;
+    const state = createShellState(mergedLesson);
+    const audio = createAudioHelper(storage);
+
+    let shellDestroyed = false;
+    let mountToken = 0;
+    let activeController = null;
+    let lastSpiekTrigger = null;
+
+    appEl.setAttribute('data-lesson-id', safeString(mergedLesson && mergedLesson.id));
+    appEl.setAttribute('data-level', safeString(mergedLesson && mergedLesson.level, '1'));
+    appEl.setAttribute('data-onderdeel', safeString(mergedLesson && mergedLesson.onderdeel, 'basis'));
+    appEl.setAttribute('data-week', safeString(mergedLesson && mergedLesson.week, '1'));
+    appEl.setAttribute('data-shell-status', 'ready');
+    appEl.style.setProperty('--sim-accent', (mergedLesson && mergedLesson.accentColor) || getAppColorSafe(mergedLesson && mergedLesson.onderdeel));
+    applyModesToDom(appEl, modes);
+
+    if (typeof document !== 'undefined' && mergedLesson.title) {
+      document.title = mergedLesson.title + ' — Microsoft 365 (Office 365) | ROC van Amsterdam';
+    }
+
+    const backLinkHtml =
+      !modes.isLocked && !modes.isEmbed
+        ? '<a class="shell-topbar__back" href="' + escapeHtml(root + 'index.html') + '" data-portal-only="true">' +
+          getUiIconHtml('home', 16) + ' Keuzeportaal</a>'
+        : '';
+
+    const examBadge = mergedLesson.isExam
+      ? '<span class="shell-badge shell-badge--red">Week 5 · Praktijkproef</span>'
+      : '<span class="shell-badge">Week ' + escapeHtml(mergedLesson.week) + '</span>';
+
+    const tabsHtml = state.missions
+      .map(function (m, idx) {
+        const selected = idx === 0 ? 'true' : 'false';
+        const tabIndex = idx === 0 ? '0' : '-1';
+        return (
+          '<button type="button" class="mission-tab" role="tab" aria-selected="' + selected + '" tabindex="' + tabIndex + '"' +
+          ' data-mission-tab="' + escapeHtml(m.id) + '" data-mission-index="' + idx + '" data-completed="false">' +
+          '<span class="mission-tab__badge" data-role="tab-badge">' + (idx + 1) + '</span>' +
+          '<span>' + escapeHtml(m.title) + '</span>' +
+          '</button>'
+        );
+      })
+      .join('');
+
+    const certHeading = mergedLesson.isExam
+      ? 'Certificaat Praktijkproef — Microsoft 365 (Office 365)'
+      : 'Bewijs van voltooiing — Microsoft 365 (Office 365)';
+
+    appEl.innerHTML =
+      '<section class="shell-topbar" aria-label="Lesinformatie en voortgang">' +
+      '<div class="shell-topbar__meta">' +
+      '<div class="shell-topbar__badges">' +
+      backLinkHtml +
+      '<span data-role="topbar-app-icon">' + getAppIconHtml(mergedLesson.primaryEngine || mergedLesson.onderdeel, 26) + '</span>' +
+      '<span class="shell-badge shell-badge--accent">Niveau ' + escapeHtml(mergedLesson.level) + ' · ' + escapeHtml(mergedLesson.onderdeelLabel) + '</span>' +
+      examBadge +
+      '<span class="shell-badge">' + getUiIconHtml('clock', 14) + ' ' + escapeHtml(mergedLesson.durationMinutes || 90) + ' min</span>' +
+      '</div>' +
+      '<h1 class="shell-topbar__title">' + escapeHtml(mergedLesson.title) + '</h1>' +
+      '<p class="shell-topbar__subtitle">' + escapeHtml(mergedLesson.subtitle) + '</p>' +
+      '</div>' +
+      '<div class="shell-hud" role="group" aria-label="Score en bediening">' +
+      '<div class="shell-hud__metrics">' +
+      '<div class="shell-metric" data-role="score-wrap">' +
+      '<span class="shell-metric__label">Score</span>' +
+      '<span class="shell-metric__value" data-metric="score" data-score="0" aria-live="polite">0%</span>' +
+      '</div>' +
+      '<div class="shell-metric" data-role="errors-wrap">' +
+      '<span class="shell-metric__label">Fouten</span>' +
+      '<span class="shell-metric__value" data-metric="errors" aria-live="polite">0</span>' +
+      '</div>' +
+      '</div>' +
+      '<div class="shell-topbar__actions">' +
+      '<button type="button" class="shell-btn" data-action="toggle-lesplan" aria-expanded="false" aria-controls="o365-lesplan-panel">' +
+      getUiIconHtml('clock', 18) + ' Lesplan (90 min)</button>' +
+      '<button type="button" class="shell-btn" data-action="toggle-spiekbriefje" aria-haspopup="dialog" aria-expanded="false">' +
+      getUiIconHtml('lightbulb', 18) + ' Spiekbriefje</button>' +
+      '<button type="button" class="shell-btn" data-action="reset-mission">' +
+      getUiIconHtml('reset', 18) + ' Opnieuw</button>' +
+      '<button type="button" class="shell-btn shell-btn--icon" data-action="toggle-audio" aria-pressed="' + (audio.isMuted() ? 'true' : 'false') + '" aria-label="' + (audio.isMuted() ? 'Geluid inschakelen' : 'Geluid dempen') + '" data-muted="' + (audio.isMuted() ? 'true' : 'false') + '">' +
+      getUiIconHtml(audio.isMuted() ? 'sound-off' : 'sound-on', 18) + '</button>' +
+      '<button type="button" class="shell-btn shell-btn--icon" data-action="toggle-fullscreen" aria-pressed="false" aria-label="Volledig scherm">' +
+      getUiIconHtml('fullscreen', 18) + '</button>' +
+      '</div></div></section>' +
+
+      '<section id="o365-lesplan-panel" class="lesplan-panel" data-panel="lesplan" aria-label="Lesopbouw 90 minuten" hidden>' +
+      renderLesplanHtml(mergedLesson) +
+      '</section>' +
+
+      '<section class="shell-modal" data-panel="spiekbriefje" role="region" aria-labelledby="o365-spiekbriefje-title" hidden>' +
+      '<div class="shell-modal__backdrop" data-role="spiekbriefje-backdrop"></div>' +
+      '<div class="shell-modal__dialog" tabindex="-1">' +
+      '<div class="shell-modal__header">' +
+      '<h2 id="o365-spiekbriefje-title">Spiekbriefje &amp; opdrachthint</h2>' +
+      '<button type="button" class="shell-btn shell-btn--ghost" data-action="close-spiekbriefje" aria-label="Sluit spiekbriefje">Sluiten</button>' +
+      '</div>' +
+      '<div class="shell-modal__body" data-role="spiekbriefje-body"></div>' +
+      '</div>' +
+      '</section>' +
+
+      '<div class="mission-tabs" role="tablist" aria-label="Praktische opdrachten">' + tabsHtml + '</div>' +
+
+      '<div class="shell-workspace">' +
+      '<aside class="shell-sidebar" aria-label="Opdrachtbeschrijving en controlelijst">' +
+      '<div class="mission-briefing">' +
+      '<h2 class="mission-briefing__title" data-role="mission-title"></h2>' +
+      '<p class="mission-briefing__text" data-role="mission-briefing"></p>' +
+      '</div>' +
+      '<div class="mission-checklist">' +
+      '<h3 class="mission-checklist__heading">Live controlelijst</h3>' +
+      '<ul class="checklist-list" data-role="checklist"></ul>' +
+      '</div>' +
+      '<div class="mission-next-wrap" data-role="next-mission-wrap" hidden>' +
+      '<button type="button" class="shell-btn shell-btn--primary" data-action="next-mission">Volgende opdracht ' + getUiIconHtml('chevron-right', 18) + '</button>' +
+      '</div>' +
+      '</aside>' +
+      '<section class="shell-stage" aria-label="Interactieve Microsoft 365 simulator">' +
+      '<div class="feedback-banner" data-role="feedback" data-feedback-type="info" role="status" aria-live="polite">Voer de stappen uit in de simulator hieronder. De controlelijst werkt direct live bij.</div>' +
+      '<div class="simulator-host" data-simulator-engine="' + escapeHtml(mergedLesson.primaryEngine || mergedLesson.onderdeel) + '" data-mission-id=""></div>' +
+      '</section>' +
+      '</div>' +
+
+      '<section class="retry-banner" data-panel="retry-banner" role="alert" hidden>' +
+      '<div class="retry-banner__content">' +
+      '<h2 class="retry-banner__title">Nog net onder de slaagnorm van 80%</h2>' +
+      '<p class="retry-banner__text" data-role="retry-text"></p>' +
+      '</div>' +
+      '<button type="button" class="shell-btn shell-btn--primary" data-action="retry-lesson">' + getUiIconHtml('reset', 18) + ' Hele les opnieuw proberen</button>' +
+      '</section>' +
+
+      '<section class="certificate-panel" data-panel="certificate" data-unlocked="false" data-cert-state="locked" aria-label="Voltooiingscertificaat" hidden>' +
+      '<div class="certificate-card">' +
+      '<div class="certificate-card__header">' +
+      '<div class="certificate-card__logo">' + getRocvaLogoHtml({ variant: 'light', compact: false }) + '</div>' +
+      '<span class="certificate-card__badge">' + getUiIconHtml('award', 16) + ' Behaald · ≥ 80%</span>' +
+      '</div>' +
+      '<h2 class="certificate-card__title">' + escapeHtml(certHeading) + '</h2>' +
+      '<p class="certificate-card__student-print">Uitgereikt aan: <strong class="certificate-card__student-name" data-role="cert-name-display"></strong></p>' +
+      '<dl class="certificate-card__meta">' +
+      '<div><dt>Les</dt><dd data-role="cert-lesson-title">' + escapeHtml(mergedLesson.title) + '</dd></div>' +
+      '<div><dt>Niveau &amp; Onderdeel</dt><dd data-role="cert-track">' + escapeHtml('MBO Niveau ' + mergedLesson.level + ' · ' + mergedLesson.onderdeelLabel + ' (Week ' + mergedLesson.week + ')') + '</dd></div>' +
+      '<div><dt>Eindscore</dt><dd data-role="cert-score">0%</dd></div>' +
+      '<div><dt>Datum</dt><dd data-role="cert-date">' + escapeHtml(formatDutchDate()) + '</dd></div>' +
+      '</dl>' +
+      '<div class="certificate-card__form">' +
+      '<label class="certificate-card__label" for="cert-student-name-input">Volledige naam student (voor Canvas PDF-certificaat)</label>' +
+      '<input id="cert-student-name-input" class="certificate-card__input" type="text" maxlength="120" autocomplete="name" placeholder="Voor- en achternaam" data-input="cert-student-name">' +
+      '<p class="certificate-card__error" data-role="cert-error" role="alert" hidden></p>' +
+      '<div class="certificate-card__actions">' +
+      '<button type="button" class="shell-btn shell-btn--primary" data-action="print-certificate" disabled>' + getUiIconHtml('printer', 18) + ' Printen / Opslaan als PDF</button>' +
+      '</div></div>' +
+      '<p class="certificate-card__footer">ROC van Amsterdam · MBO College Westpoort — Microsoft 365 (Office 365) Studentvaardigheden (90 min praktijkles, slaagnorm ≥ 80%).</p>' +
+      '</div>' +
+      '</section>';
+
+    const scoreEl = appEl.querySelector('[data-metric="score"]');
+    const scoreWrapEl = appEl.querySelector('[data-role="score-wrap"]');
+    const errorsEl = appEl.querySelector('[data-metric="errors"]');
+    const errorsWrapEl = appEl.querySelector('[data-role="errors-wrap"]');
+    const lesplanBtn = appEl.querySelector('[data-action="toggle-lesplan"]');
+    const lesplanPanel = appEl.querySelector('[data-panel="lesplan"]');
+    const spiekBtn = appEl.querySelector('[data-action="toggle-spiekbriefje"]');
+    const spiekModal = appEl.querySelector('[data-panel="spiekbriefje"]');
+    const spiekDialog = spiekModal ? spiekModal.querySelector('.shell-modal__dialog') : null;
+    const spiekBody = appEl.querySelector('[data-role="spiekbriefje-body"]');
+    const resetMissionBtn = appEl.querySelector('[data-action="reset-mission"]');
+    const retryLessonBtn = appEl.querySelector('[data-action="retry-lesson"]');
+    const audioBtn = appEl.querySelector('[data-action="toggle-audio"]');
+    const fullscreenBtn = appEl.querySelector('[data-action="toggle-fullscreen"]');
+    const nextMissionWrap = appEl.querySelector('[data-role="next-mission-wrap"]');
+    const nextMissionBtn = appEl.querySelector('[data-action="next-mission"]');
+    const missionTitleEl = appEl.querySelector('[data-role="mission-title"]');
+    const missionBriefingEl = appEl.querySelector('[data-role="mission-briefing"]');
+    const checklistEl = appEl.querySelector('[data-role="checklist"]');
+    const feedbackEl = appEl.querySelector('[data-role="feedback"]');
+    const simulatorHost = appEl.querySelector('.simulator-host');
+    const topbarAppIcon = appEl.querySelector('[data-role="topbar-app-icon"]');
+    const retryBanner = appEl.querySelector('[data-panel="retry-banner"]');
+    const retryTextEl = appEl.querySelector('[data-role="retry-text"]');
+    const certPanel = appEl.querySelector('[data-panel="certificate"]');
+    const certNameInput = appEl.querySelector('[data-input="cert-student-name"]');
+    const certNameDisplay = appEl.querySelector('[data-role="cert-name-display"]');
+    const certScoreEl = appEl.querySelector('[data-role="cert-score"]');
+    const certDateEl = appEl.querySelector('[data-role="cert-date"]');
+    const certErrorEl = appEl.querySelector('[data-role="cert-error"]');
+    const printCertBtn = appEl.querySelector('[data-action="print-certificate"]');
+
+    // Initialize student name from SafeStorage
+    const savedName = storage && typeof storage.getStudentName === 'function' ? storage.getStudentName() : '';
+    if (certNameInput) {
+      certNameInput.value = savedName;
+    }
+    if (certNameDisplay) {
+      certNameDisplay.textContent = savedName || 'Nog niet ingevuld';
+    }
+
+    function setFeedback(message, type) {
+      if (!feedbackEl) {
+        return;
+      }
+      const safeType = type === 'success' || type === 'error' || type === 'warning' ? type : 'info';
+      feedbackEl.setAttribute('data-feedback-type', safeType);
+      feedbackEl.setAttribute('role', safeType === 'error' ? 'alert' : 'status');
+      feedbackEl.textContent = safeString(message);
+    }
+
+    function renderSpiekbriefjeContent() {
+      if (!spiekBody) {
+        return;
+      }
+      const m = state.missions[state.activeIndex];
+      const parts = [];
+      if (m && m.hint) {
+        parts.push(
+          '<div class="spiek-hint-card"><strong>Hint voor ' + escapeHtml(m.title) + ':</strong><p style="margin: 6px 0 0;">' +
+          escapeHtml(m.hint) + '</p></div>'
+        );
+      }
+      const tips = Array.isArray(mergedLesson.spiekbriefje) ? mergedLesson.spiekbriefje : [];
+      if (tips.length > 0) {
+        parts.push(
+          '<ul class="spiek-tip-list">' +
+          tips
+            .map(function (t) {
+              return (
+                '<li class="spiek-tip-item"><strong>' +
+                escapeHtml(t && t.titel ? t.titel : 'Tip') +
+                '</strong><span>' +
+                escapeHtml(t && t.tekst ? t.tekst : '') +
+                '</span></li>'
+              );
+            })
+            .join('') +
+          '</ul>'
+        );
+      } else {
+        parts.push(
+          '<p>Werk stap voor stap de controlelijst aan de linkerkant af. Elke voltooide handeling wordt direct groen afgevinkt.</p>'
+        );
+      }
+      spiekBody.innerHTML = parts.join('');
+    }
+
+    function updateMissionTabsDom() {
+      const tabEls = appEl.querySelectorAll('[data-mission-tab]');
+      for (let i = 0; i < tabEls.length; i += 1) {
+        const btn = tabEls[i];
+        const m = state.missions[i];
+        if (!m) {
+          continue;
+        }
+        const isActive = i === state.activeIndex;
+        btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        btn.setAttribute('tabindex', isActive ? '0' : '-1');
+        btn.setAttribute('data-completed', m.completed ? 'true' : 'false');
+        const badge = btn.querySelector('[data-role="tab-badge"]');
+        if (badge) {
+          badge.innerHTML = m.completed ? getUiIconHtml('check', 14) + ' Behaald' : String(i + 1);
+        }
+      }
+    }
+
+    function updateChecklistDom(missionState) {
+      if (!checklistEl || !missionState) {
+        return;
+      }
+      const items = checklistEl.querySelectorAll('[data-check-id]');
+      for (let i = 0; i < items.length; i += 1) {
+        const li = items[i];
+        const chkId = li.getAttribute('data-check-id');
+        const isDone = Boolean(chkId && missionState.checklist[chkId] === true);
+        li.setAttribute('data-done', isDone ? 'true' : 'false');
+        const stateLabel = li.querySelector('[data-role="check-state"]');
+        if (stateLabel) {
+          stateLabel.textContent = isDone ? 'Voltooid' : 'Open';
+        }
+      }
+    }
+
+    function renderChecklistForMission(missionState) {
+      if (!checklistEl || !missionState) {
+        return;
+      }
+      if (missionState.checklistOrder.length === 0) {
+        checklistEl.innerHTML = '<li class="checklist-item"><span>Voltooi de praktijkopdracht in de simulator.</span></li>';
+        return;
+      }
+      checklistEl.innerHTML = missionState.checklistOrder
+        .map(function (chkId) {
+          const isDone = missionState.checklist[chkId] === true;
+          return (
+            '<li class="checklist-item" data-check-id="' + escapeHtml(chkId) + '" data-done="' + (isDone ? 'true' : 'false') + '">' +
+            '<span class="checklist-item__icon" aria-hidden="true">' + getUiIconHtml('check', 14) + '</span>' +
+            '<div class="checklist-item__body">' +
+            '<span class="checklist-item__label">' + escapeHtml(missionState.checklistLabels[chkId]) + '</span>' +
+            '<span class="checklist-item__state" data-role="check-state">' + (isDone ? 'Voltooid' : 'Open') + '</span>' +
+            '</div></li>'
+          );
+        })
+        .join('');
+    }
+
+    function updateHudAndCertificate() {
+      const metrics = calculateScore(state);
+      const gate = canUnlockCertificate(state);
+      const currentMission = state.missions[state.activeIndex];
+
+      if (scoreEl) {
+        scoreEl.textContent = metrics.score + '%';
+        scoreEl.setAttribute('data-score', String(metrics.score));
+      }
+      if (scoreWrapEl) {
+        scoreWrapEl.classList.toggle('shell-metric--passing', metrics.score >= PASS_THRESHOLD && metrics.completedUnits > 0);
+      }
+      if (errorsEl) {
+        errorsEl.textContent = String(metrics.totalErrors);
+      }
+      if (errorsWrapEl) {
+        errorsWrapEl.classList.toggle('shell-metric--errors', metrics.totalErrors > 0);
+      }
+
+      if (nextMissionWrap) {
+        const hasNext = Boolean(
+          currentMission &&
+          currentMission.completed &&
+          state.activeIndex < state.missions.length - 1
+        );
+        nextMissionWrap.hidden = !hasNext;
+      }
+
+      if (retryBanner && retryTextEl) {
+        const showRetry = Boolean(metrics.allMissionsCompleted && metrics.score < PASS_THRESHOLD);
+        retryBanner.hidden = !showRetry;
+        if (showRetry) {
+          retryTextEl.textContent =
+            'Je hebt alle ' +
+            metrics.totalMissions +
+            ' opdrachten afgerond met een score van ' +
+            metrics.score +
+            '% (' +
+            metrics.totalErrors +
+            ' fouten). Voor het PDF-certificaat heb je minimaal 80% nodig. Reset een opdracht via "Opnieuw" of start de hele les opnieuw voor een hogere score.';
+        }
+      }
+
+      if (certPanel) {
+        certPanel.setAttribute('data-unlocked', gate.unlocked ? 'true' : 'false');
+        certPanel.setAttribute('data-cert-state', gate.unlocked ? 'unlocked' : 'locked');
+        certPanel.hidden = !gate.unlocked;
+      }
+      if (printCertBtn) {
+        printCertBtn.disabled = !gate.unlocked;
+      }
+      if (certScoreEl) {
+        certScoreEl.textContent = metrics.score + '% (' + metrics.totalErrors + ' fouten)';
+      }
+      if (certDateEl) {
+        certDateEl.textContent = formatDutchDate();
+      }
+      if (!gate.unlocked && certErrorEl) {
+        certErrorEl.hidden = true;
+        certErrorEl.textContent = '';
+      }
+
+      updateMissionTabsDom();
+      return { metrics, gate };
+    }
+
+    function teardownActiveController() {
+      if (activeController && typeof activeController.destroy === 'function') {
+        try {
+          activeController.destroy();
+        } catch (_err) {}
+      }
+      activeController = null;
+      if (simulatorHost) {
+        simulatorHost.innerHTML = '';
+      }
+    }
+
+    function mountMission(index) {
+      if (shellDestroyed || !state.missions[index]) {
+        return;
+      }
+      state.activeIndex = index;
+      mountToken += 1;
+      const token = mountToken;
+      const m = state.missions[index];
+
+      teardownActiveController();
+
+      const engineKey = m.engine || mergedLesson.primaryEngine || mergedLesson.onderdeel;
+      const engineAccent = getAppColorSafe(engineKey, mergedLesson.accentColor);
+      appEl.style.setProperty('--sim-accent', engineAccent);
+      if (topbarAppIcon) {
+        topbarAppIcon.innerHTML = getAppIconHtml(engineKey, 26);
+      }
+
+      if (missionTitleEl) {
+        missionTitleEl.textContent = m.title;
+      }
+      if (missionBriefingEl) {
+        missionBriefingEl.textContent = m.briefing;
+      }
+      renderChecklistForMission(m);
+      renderSpiekbriefjeContent();
+      updateHudAndCertificate();
+
+      if (m.completed) {
+        setFeedback(m.summary || 'Opdracht voltooid! Je kunt verder naar de volgende opdracht.', 'success');
+      } else {
+        setFeedback('Voer de stappen uit in de simulator hieronder. De controlelijst werkt direct live bij.', 'info');
+      }
+
+      if (!simulatorHost) {
+        return;
+      }
+      simulatorHost.setAttribute('data-simulator-engine', engineKey);
+      simulatorHost.setAttribute('data-mission-id', m.id);
+
+      const engineImpl = getEngine(engineKey);
+      if (!engineImpl) {
+        simulatorHost.innerHTML =
+          '<div class="shell-fallback" style="margin: var(--space-4);">' +
+          '<h3>Simulator niet beschikbaar</h3>' +
+          '<p>De simulator "' + escapeHtml(engineKey) + '" is niet geladen voor deze opdracht.</p>' +
+          '</div>';
+        return;
+      }
+
+      const missionApi = Object.freeze({
+        updateChecklist: function (statusMap) {
+          if (shellDestroyed || token !== mountToken) {
+            return;
+          }
+          const res = applyChecklistUpdate(state, m.id, statusMap);
+          if (res.changed) {
+            updateChecklistDom(m);
+            updateHudAndCertificate();
+          }
+          if (res.newlyCheckedCount > 0) {
+            audio.playTone('tick');
+          }
+        },
+        showFeedback: function (message, type) {
+          if (shellDestroyed || token !== mountToken) {
+            return;
+          }
+          setFeedback(message, type);
+        },
+        recordError: function (vakFeedbackMessage) {
+          if (shellDestroyed || token !== mountToken) {
+            return;
+          }
+          const res = applyMissionError(state, m.id);
+          if (res.recorded) {
+            updateHudAndCertificate();
+            setFeedback(vakFeedbackMessage || 'Let op: deze actie klopt nog niet helemaal. Probeer het opnieuw.', 'error');
+            audio.playTone('error');
+          }
+        },
+        completeMission: function (payload) {
+          if (shellDestroyed || token !== mountToken) {
+            return;
+          }
+          const summary = isPlainObject(payload) ? payload.summary : '';
+          const res = applyMissionCompletion(state, m.id, summary);
+          if (!res.newlyCompleted) {
+            return;
+          }
+          updateChecklistDom(m);
+          const status = updateHudAndCertificate();
+          setFeedback(
+            summary || 'Uitstekend! Je hebt "' + m.title + '" volledig afgerond.',
+            'success'
+          );
+          if (storage && typeof storage.saveLessonResult === 'function' && mergedLesson.id) {
+            storage.saveLessonResult(mergedLesson.id, {
+              score: status.metrics.score,
+              passed: status.metrics.passed,
+              errors: status.metrics.totalErrors,
+              completedMissions: status.metrics.completedMissions,
+              totalMissions: status.metrics.totalMissions,
+              timestamp: new Date().toISOString(),
+            });
+          }
+          audio.playTone(status.gate.unlocked ? 'complete' : 'success');
+        },
+        getMissionState: function () {
+          return {
+            id: m.id,
+            completed: m.completed,
+            errors: m.errors,
+            checklist: Object.assign({}, m.checklist),
+          };
+        },
+        getLessonMeta: function () {
+          return {
+            id: mergedLesson.id,
+            level: mergedLesson.level,
+            onderdeel: mergedLesson.onderdeel,
+            week: mergedLesson.week,
+            isExam: mergedLesson.isExam,
+            title: mergedLesson.title,
+          };
+        },
+      });
+
+      try {
+        const ctrl = engineImpl.mount(simulatorHost, m.raw, missionApi);
+        activeController = ctrl && typeof ctrl === 'object' ? ctrl : null;
+      } catch (_err) {
+        setFeedback('Er trad een fout op bij het starten van de simulator. Klik op "Opnieuw" om opnieuw te laden.', 'error');
+      }
+    }
+
+    function openSpiekbriefje(triggerEl) {
+      if (!spiekModal) {
+        return;
+      }
+      lastSpiekTrigger = triggerEl || spiekBtn;
+      renderSpiekbriefjeContent();
+      spiekModal.hidden = false;
+      if (spiekBtn) {
+        spiekBtn.setAttribute('aria-expanded', 'true');
+      }
+      if (spiekDialog && typeof spiekDialog.focus === 'function') {
+        spiekDialog.focus();
+      }
+    }
+
+    function closeSpiekbriefje() {
+      if (!spiekModal || spiekModal.hidden) {
+        return;
+      }
+      spiekModal.hidden = true;
+      if (spiekBtn) {
+        spiekBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (lastSpiekTrigger && typeof lastSpiekTrigger.focus === 'function') {
+        lastSpiekTrigger.focus();
+      }
+    }
+
+    // Wire Lesplan toggle
+    if (lesplanBtn && lesplanPanel) {
+      lesplanBtn.addEventListener('click', function () {
+        const willOpen = lesplanPanel.hidden;
+        lesplanPanel.hidden = !willOpen;
+        lesplanBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      });
+    }
+
+    // Wire Spiekbriefje modal
+    if (spiekBtn) {
+      spiekBtn.addEventListener('click', function () {
+        if (spiekModal && spiekModal.hidden) {
+          openSpiekbriefje(spiekBtn);
+        } else {
+          closeSpiekbriefje();
+        }
+      });
+    }
+    const closeSpiekEls = appEl.querySelectorAll('[data-action="close-spiekbriefje"], [data-role="spiekbriefje-backdrop"]');
+    for (let c = 0; c < closeSpiekEls.length; c += 1) {
+      closeSpiekEls[c].addEventListener('click', closeSpiekbriefje);
+    }
+
+    // Wire Mission tabs (click + keyboard APG navigation)
+    const tabButtons = appEl.querySelectorAll('[data-mission-tab]');
+    for (let t = 0; t < tabButtons.length; t += 1) {
+      const idx = t;
+      tabButtons[t].addEventListener('click', function () {
+        if (idx !== state.activeIndex) {
+          mountMission(idx);
+        }
+      });
+      tabButtons[t].addEventListener('keydown', function (event) {
+        const total = tabButtons.length;
+        if (total <= 1) {
+          return;
+        }
+        let targetIdx = -1;
+        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+          targetIdx = (idx + 1) % total;
+        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+          targetIdx = (idx - 1 + total) % total;
+        } else if (event.key === 'Home') {
+          targetIdx = 0;
+        } else if (event.key === 'End') {
+          targetIdx = total - 1;
+        }
+        if (targetIdx !== -1) {
+          event.preventDefault();
+          mountMission(targetIdx);
+          tabButtons[targetIdx].focus();
+        }
+      });
+    }
+
+    // Wire Next Mission button
+    if (nextMissionBtn) {
+      nextMissionBtn.addEventListener('click', function () {
+        if (state.activeIndex < state.missions.length - 1) {
+          mountMission(state.activeIndex + 1);
+        }
+      });
+    }
+
+    // Wire Reset Mission button (always remounts via mountMission so mountToken invalidates stale callbacks)
+    if (resetMissionBtn) {
+      resetMissionBtn.addEventListener('click', function () {
+        const current = state.missions[state.activeIndex];
+        if (!current) {
+          return;
+        }
+        applyMissionReset(state, current.id);
+        mountMission(state.activeIndex);
+        setFeedback('Opdracht gereset. Je kunt nu opnieuw beginnen met 0 fouten.', 'info');
+      });
+    }
+
+    // Wire Full Lesson Retry button
+    if (retryLessonBtn) {
+      retryLessonBtn.addEventListener('click', function () {
+        applyLessonReset(state);
+        mountMission(0);
+        setFeedback('Alle opdrachten zijn gereset. Start opnieuw vanaf Opdracht 1 voor een score van minimaal 80%.', 'info');
+      });
+    }
+
+    // Wire Mutable Web Audio button
+    if (audioBtn) {
+      audioBtn.addEventListener('click', function () {
+        const isNowMuted = audio.toggle();
+        audioBtn.setAttribute('aria-pressed', isNowMuted ? 'true' : 'false');
+        audioBtn.setAttribute('data-muted', isNowMuted ? 'true' : 'false');
+        audioBtn.setAttribute('aria-label', isNowMuted ? 'Geluid inschakelen' : 'Geluid dempen');
+        audioBtn.innerHTML = getUiIconHtml(isNowMuted ? 'sound-off' : 'sound-on', 18);
+      });
+    }
+
+    // Wire Fullscreen toggle
+    function syncFullscreenState() {
+      if (!fullscreenBtn || typeof document === 'undefined') {
+        return;
+      }
+      const isFs = Boolean(document.fullscreenElement);
+      fullscreenBtn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+      fullscreenBtn.setAttribute('aria-label', isFs ? 'Volledig scherm verlaten' : 'Volledig scherm');
+    }
+
+    if (fullscreenBtn) {
+      fullscreenBtn.addEventListener('click', function () {
+        try {
+          if (document.fullscreenElement) {
+            if (typeof document.exitFullscreen === 'function') {
+              const exitP = document.exitFullscreen();
+              if (exitP && typeof exitP.catch === 'function') {
+                exitP.catch(function () {});
+              }
+            }
+          } else if (appEl && typeof appEl.requestFullscreen === 'function') {
+            const reqP = appEl.requestFullscreen();
+            if (reqP && typeof reqP.catch === 'function') {
+              reqP.catch(function () {});
+            }
+          }
+        } catch (_err) {}
+      });
+    }
+
+    // Wire Certificate name input & print gate
+    if (certNameInput) {
+      certNameInput.addEventListener('input', function () {
+        const val = certNameInput.value;
+        if (storage && typeof storage.setStudentName === 'function') {
+          storage.setStudentName(val);
+        }
+        const trimmed = val.trim();
+        if (certNameDisplay) {
+          certNameDisplay.textContent = trimmed || 'Nog niet ingevuld';
+        }
+        if (trimmed.length > 0) {
+          certNameInput.setAttribute('aria-invalid', 'false');
+          if (certErrorEl) {
+            certErrorEl.hidden = true;
+            certErrorEl.textContent = '';
+          }
+        }
+      });
+    }
+
+    if (printCertBtn) {
+      printCertBtn.addEventListener('click', function () {
+        const unlock = canUnlockCertificate(state);
+        if (!unlock.unlocked) {
+          if (certErrorEl) {
+            certErrorEl.textContent = 'Het certificaat wordt pas vrijgegeven bij minimaal ' + PASS_THRESHOLD + '% en alle opdrachten voltooid.';
+            certErrorEl.hidden = false;
+          }
+          return;
+        }
+        const rawName = certNameInput ? certNameInput.value : '';
+        const trimmed = safeString(rawName).trim().slice(0, 120);
+        if (certErrorEl) {
+          certErrorEl.hidden = true;
+          certErrorEl.textContent = '';
+        }
+        if (certNameInput) {
+          certNameInput.setAttribute('aria-invalid', 'false');
+        }
+        if (trimmed.length > 0 && storage && typeof storage.setStudentName === 'function') {
+          storage.setStudentName(trimmed);
+        }
+        if (certNameDisplay) {
+          certNameDisplay.textContent = trimmed || 'Naam student: ________________________';
+        }
+        try {
+          if (typeof window !== 'undefined' && typeof window.print === 'function') {
+            window.print();
+          }
+        } catch (_err) {}
+      });
+    }
+
+    // Document-level Escape & fullscreen listeners (cleaned up on destroy)
+    function onDocKeydown(event) {
+      if (!spiekModal || spiekModal.hidden) {
+        return;
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeSpiekbriefje();
+      }
+    }
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('keydown', onDocKeydown);
+      document.addEventListener('fullscreenchange', syncFullscreenState);
+    }
+
+    // Mount Mission 0 immediately if missions exist
+    if (state.missions.length > 0) {
+      mountMission(0);
+    } else {
+      updateHudAndCertificate();
+    }
+
+    const shellHandle = {
+      state,
+      mountMission,
+      getMetrics: function () {
+        return calculateScore(state);
+      },
+      destroy: function () {
+        shellDestroyed = true;
+        mountToken += 1;
+        teardownActiveController();
+        if (typeof document !== 'undefined') {
+          document.removeEventListener('keydown', onDocKeydown);
+          document.removeEventListener('fullscreenchange', syncFullscreenState);
+        }
+      },
+    };
+
+    activeShellInstance = shellHandle;
+    return shellHandle;
+  }
+
+  function boot() {
+    if (typeof document === 'undefined' || !document.body) {
+      return Promise.resolve(null);
+    }
+    const appEl = document.getElementById('app');
+    if (!appEl) {
+      return Promise.resolve(null);
+    }
+
+    const modes = detectModes();
+    applyModesToDom(appEl, modes);
+    hydrateChromeIcons();
+
+    const root = sanitizeRoot(document.body.dataset.root);
+    const idInfo = resolveLessonId();
+    const curriculum = global.O365 && global.O365.CURRICULUM;
+
+    // Case (a): Missing or completely unknown lesson ID -> zero script/link injection (0 404s)
+    const assetPlan = idInfo.isValidKey
+      ? getRequiredAssetsForLesson(idInfo.lessonId, curriculum, ENGINES, LESSONS)
+      : { found: false, alreadyReady: false, stylesToLoad: [], scriptsToLoad: [], missingEngines: [], hasData: false };
+
+    if (!idInfo.isValidKey || !assetPlan.found) {
+      renderNotFoundFallback(appEl, idInfo, modes, root);
+      return Promise.resolve(null);
+    }
+
+    // Case (b): Lesson definition AND all required mission engines already registered in memory -> instant mount, 0 network requests
+    if (assetPlan.alreadyReady) {
+      const readyLesson = resolveLessonMeta(idInfo.lessonId, curriculum, LESSONS);
+      return Promise.resolve(mount(appEl, readyLesson, { modes, root }));
+    }
+
+    // Case (c): Dynamically inject missing classic scripts first, then styles
+    const catalogMeta = resolveLessonMeta(idInfo.lessonId, curriculum, LESSONS);
+    appEl.setAttribute('data-lesson-id', idInfo.lessonId);
+    if (catalogMeta) {
+      appEl.setAttribute('data-level', String(catalogMeta.level));
+      appEl.setAttribute('data-onderdeel', catalogMeta.onderdeel);
+      appEl.setAttribute('data-week', String(catalogMeta.week));
+    }
+    appEl.setAttribute('data-shell-status', 'loading');
+    appEl.innerHTML =
+      '<section class="shell-loading" role="status" aria-live="polite">' +
+      '<h1>Les wordt geladen…</h1>' +
+      '<p>' + escapeHtml(catalogMeta ? catalogMeta.title : idInfo.lessonId) + '</p>' +
+      '</section>';
+
+    const scriptUrls = assetPlan.scriptsToLoad.map(function (rel) {
+      return root + rel;
+    });
+    const styleUrls = assetPlan.stylesToLoad.map(function (rel) {
+      return root + rel;
+    });
+
+    return loadScriptsSequentially(scriptUrls)
+      .then(function () {
+        // Second-pass check in case loaded lesson declares an additional engine
+        const postPlan = getRequiredAssetsForLesson(idInfo.lessonId, curriculum, ENGINES, LESSONS);
+        if (!postPlan.hasData) {
+          throw new Error('Lesdata niet geregistreerd na laden.');
+        }
+        const extraScripts = postPlan.scriptsToLoad.map(function (rel) {
+          return root + rel;
+        });
+        const extraStyles = postPlan.stylesToLoad.map(function (rel) {
+          return root + rel;
+        });
+        const allStyles = styleUrls.concat(extraStyles);
+        return loadScriptsSequentially(extraScripts).then(function () {
+          return Promise.all(allStyles.map(loadStylesheet));
+        });
+      })
+      .then(function () {
+        const finalPlan = getRequiredAssetsForLesson(idInfo.lessonId, curriculum, ENGINES, LESSONS);
+        const finalLesson = resolveLessonMeta(idInfo.lessonId, curriculum, LESSONS);
+        if (!finalPlan.alreadyReady || !finalLesson || finalLesson.missions.length === 0) {
+          if (catalogMeta) {
+            renderPackUnavailableFallback(appEl, catalogMeta, modes, root);
+          } else {
+            renderNotFoundFallback(appEl, idInfo, modes, root);
+          }
+          return null;
+        }
+        return mount(appEl, finalLesson, { modes, root });
+      })
+      .catch(function () {
+        if (catalogMeta) {
+          renderPackUnavailableFallback(appEl, catalogMeta, modes, root);
+        } else {
+          renderNotFoundFallback(appEl, idInfo, modes, root);
+        }
+        return null;
+      });
+  }
+
+  // Migrate any pre-existing plain window.O365.ENGINES / LESSONS entries cleanly
+  const ns = (global.O365 = global.O365 || {});
+  if (isPlainObject(ns.ENGINES)) {
+    const preEngineKeys = Object.keys(ns.ENGINES);
+    for (let i = 0; i < preEngineKeys.length; i += 1) {
+      registerEngine(preEngineKeys[i], ns.ENGINES[preEngineKeys[i]]);
+    }
+  }
+  if (isPlainObject(ns.LESSONS)) {
+    const preLessonKeys = Object.keys(ns.LESSONS);
+    const preLessons = [];
+    for (let j = 0; j < preLessonKeys.length; j += 1) {
+      const k = preLessonKeys[j];
+      const val = ns.LESSONS[k];
+      if (isPlainObject(val)) {
+        preLessons.push(val.id ? val : Object.assign({ id: k }, val));
+      }
+    }
+    registerLessons(preLessons);
+  }
+
+  const GameShell = Object.freeze({
+    PASS_THRESHOLD,
+    ERROR_PENALTY,
+    REQUIRED_LESSON_MINUTES,
+    ENGINES,
+    LESSONS,
+    registerEngine,
+    getEngine,
+    registerLessons,
+    getLessonDefinition,
+    escapeHtml,
+    sanitizeRoot,
+    sanitizeRootPath: sanitizeRoot,
+    isSafeRelativeAssetPath,
+    detectModes,
+    resolveLessonId,
+    resolveLessonMeta,
+    validateLesopbouw,
+    getRequiredAssetsForLesson,
+    createShellState,
+    applyChecklistUpdate,
+    applyMissionError,
+    applyMissionCompletion,
+    applyMissionReset,
+    applyLessonReset,
+    calculateScore,
+    canUnlockCertificate,
+    validateCertificatePrint,
+    createLessonSession,
+    formatDutchDate,
+    mount,
+    boot,
+  });
+
+  ns.ENGINES = ENGINES;
+  ns.LESSONS = LESSONS;
+  ns.registerEngine = registerEngine;
+  ns.registerLessons = registerLessons;
+  ns.GameShell = GameShell;
+
+  // Apply embed/locked classes immediately when DOM is ready and auto-boot on lesson pages
+  if (typeof document !== 'undefined') {
+    const runBoot = function () {
+      if (document.getElementById('app')) {
+        boot();
+      }
+    };
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', runBoot);
+    } else {
+      runBoot();
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = {
+      GameShell,
+      ENGINES,
+      LESSONS,
+      registerEngine,
+      getEngine,
+      registerLessons,
+      getLessonDefinition,
+      PASS_THRESHOLD,
+      ERROR_PENALTY,
+      REQUIRED_LESSON_MINUTES,
+      escapeHtml,
+      sanitizeRoot,
+      sanitizeRootPath: sanitizeRoot,
+      isSafeRelativeAssetPath,
+      detectModes,
+      resolveLessonId,
+      resolveLessonMeta,
+      validateLesopbouw,
+      getRequiredAssetsForLesson,
+      createShellState,
+      applyChecklistUpdate,
+      applyMissionError,
+      applyMissionCompletion,
+      applyMissionReset,
+      applyLessonReset,
+      calculateScore,
+      canUnlockCertificate,
+      validateCertificatePrint,
+      createLessonSession,
+      formatDutchDate,
+    };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

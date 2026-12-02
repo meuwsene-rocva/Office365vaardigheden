@@ -1,0 +1,295 @@
+# Project: Office 365 (Microsoft 365) Studentvaardigheden — MBO Niveaus 1–4
+
+## Executive Summary
+Complete Dutch MBO lesson series for **ROC van Amsterdam · MBO College Westpoort** covering all **4 MBO levels (Niveau 1, 2, 3, 4)**:
+- **MBO Niveau 1 (Entree)**: 5-week *Basiscursus* (`5` weekly 90-minute lessons).
+- **MBO Niveaus 2, 3, 4**: `8` canonical Microsoft 365 (Office 365) *onderdelen* × `5` weeks each (`40` weekly 90-minute lessons per level; `120` across N2–N4).
+- **Total**: **4 levels, 25 modules, 125 structured 90-minute lessons** (~375 distinct interactive practical HTML game missions + 25 Week-5 *Praktijkproeven* with ≥80% printable PDF certificates).
+- **Core Rule (`ORIGINAL_REQUEST.md`)**: **100% of assignments are practical HTML games where students perform genuine UI actions** inside realistic simulated Microsoft 365 applications — ZERO passive multiple-choice quizzes, ZERO fake stubs.
+
+---
+
+## Architecture
+
+### Zero-Build Offline & GitHub Pages Static Architecture
+Aligned with `meuwsene-rocva` ROC van Amsterdam ecosystem conventions (`GamesDashboard`, `Smarthome-Builder`, `Kassatrainer`, `Retailgame`) and Drive's `StartPrompt`:
+1. **Pure Vanilla HTML5 + CSS3 + ES2020 JavaScript + Inline SVG**: Zero build step, zero runtime external CDNs (no Tailwind CDN, no Google Fonts network dependency, no external image files). Works identically on GitHub Pages (`https://meuwsene-rocva.github.io/Office365vaardigheden/`), inside **Instructure Canvas LMS `<iframe>`**, and directly over local **`file://`** offline!
+2. **Classic `<script>` Loading (Strict `file://` Compatibility)**: NO `<script type="module">` and NO `fetch()` for local files (which fail Chromium CORS on `file://`). All modules register onto `window.O365` via classic `<script src="...">` relative paths AND export via optional CommonJS UMD tail (`if (typeof module !== 'undefined' && module.exports) module.exports = ...`) for fast Node unit testing (`node --test`).
+3. **Engine + Data Separation**:
+   - **1 Shared Game & Lesson Shell (`js/game-core.js`)**: Renders the 90-minute lesson sheet (`lesopbouw` summing to 90 min), mission selector tabs, live objective checklist, error counter (`foutenteller`), immediate educational Dutch vakfeedback, hints/Spiekbriefje, Reset (`Opnieuw`), `?embed=true`/auto-iframe Chrome hiding, and ≥80% printable A4 PDF certificate.
+   - **8 Reusable Interactive Office 365 Simulator Engines (`js/engines/`)**: Genuine stateful UI simulators for Word, Excel (with NL+EN formula engine), PowerPoint, Outlook, OneDrive/SharePoint, Teams, OneNote/Forms/Planner, and Veilig Werken/AVG/Copilot AI.
+   - **25 Module Lesson Data Packs (`js/data/`)**: 125 unique, level-differentiated 90-minute lesson plans and ~375 distinct practical action missions grounded in Drive's official MOS outlines (`MO-110`, `MO-111`, `MO-210`, `MO-211`, `MO-310`, `MO-400`), Microsoft Learn modules, DigComp 3.0, and `MBO_Raad_Digitale_vaardigheden_servicedocument_3.1.pdf` (Niveaus A, B, C across 17 active competences).
+   - **Dual Delivery (Hub + Locked Standalone HTML per Lesson)**:
+     - Central Portal (`index.html`), Teacher Guide (`docent.html`), Canvas LMS Embed Generator (`embed.html`), and Universal Player (`les.html`).
+     - 125 locked standalone lesson entry HTML files (`lessen/niveau-1/week-1..5.html` and `lessen/niveau-{2,3,4}/<onderdeel>/week-1..5.html`) so teachers can embed individual weekly 90-minute lessons in Canvas LMS with no links to other exercises AND students can double-click any file offline via `file://`.
+
+### Visual Identity & Accessibility (ROCvA MBO College Westpoort)
+- Brand tokens: `--roc-red: #ED1A3B` (hover `#D01230`, active `#B20D27`, soft `#FEF1F3`), `--roc-anthracite: #1B1918`, `--roc-charcoal: #1E252D`, `--roc-bg: #F4F5F7`, `--roc-surface: #FFFFFF`, `--roc-success: #0D8A52`.
+- Office 365 Fluent app accents inside each simulator (`Word #185ABD`, `Excel #107C41`, `PowerPoint #C43E1C`, `Outlook #0078D4`, `OneDrive/SharePoint #038387`, `Teams #5B5FC7`, `OneNote/Forms/Planner #7719AA`, `Veilig/Copilot #6B21A8`).
+- Touch + Keyboard + Mouse parity: ≥44×44px interactive targets, 2-tap alternative for EVERY drag-and-drop interaction, zero hover-only essential information, Dutch `lang="nl"`, zero horizontal overflow across Desktop (`1280×800`), Canvas iframe (`1024×760`), Tablet (`768×1024`), and Mobile (`375×812`).
+- Compliance: Bridge "Microsoft 365 (Office 365)" in UI copy; exclude MBO Raad `nvt` competences (`2.3`, `2.5`, `3.4`, `4.3`); do NOT place EU emblem on DigComp adaptations; inline SVG ROCvA logo (no external images).
+
+### Canonical 8 Onderdelen & MBO Niveau 1–4 Progression
+| Onderdeel Slug | Title | Engine | Niveau 2 (MBO Raad A→B, MOS Assoc. Basis) | Niveau 3 (MBO Raad B, Full MOS Assoc. + Core Expert) | Niveau 4 (MBO Raad B→C, MOS Expert + Governance) |
+|---|---|---|---|---|---|
+| `word` | Microsoft Word | `word` | Documentopmaak, koppen, lijsten, tabellen, PDF | `MO-110`: stijlen, secties, inhoudsopgave, alt-tekst, opmerkingen, wijzigingen bijhouden, inspectie | `MO-111`: sjablonen, wildcard zoeken/vervangen, formuliervelden, afdruk samenvoegen, bronnen, beveiliging |
+| `excel` | Microsoft Excel | `excel` | Werkbladen, basisformules (`SOM`/`GEMIDDELDE`/`MIN`/`MAX`), opmaak, sorteren, basisgrafiek | `MO-210`: tabellen, `$`-verwijzingen, `ALS`/`AANTAL.ALS`/`SOM.ALS`/`VERT.ZOEKEN`, voorwaardelijke opmaak, grafieken | `MO-211`: `X.ZOEKEN`, `INDEX`/`VERGELIJKEN`, geneste `ALS`/`EN`/`OF`, `FILTER`/`SORTEREN`, draaitabellen+slicers, gegevensvalidatie, doelzoeken, beveiliging |
+| `powerpoint` | Microsoft PowerPoint | `powerpoint` | Basispresentatie, indelingen, afbeeldingen, leesbare dia's | `MO-310`: diamodel, secties, SmartArt/tabellen/grafieken, uitlijnen/groeperen, alt-tekst, overgangen/animaties | `MO-310` gevorderd: maatwerk diamodellen, Zoom/hyperlinks, animatietijdlijn & paden, presentatorweergave, inspectie/export |
+| `outlook` | Microsoft Outlook | `outlook` | Zakelijke mail, bijlage, handtekening, afspraak plannen, phishing herkennen | `MO-400`: mappen/categorieën/regels, vergaderingen & ruimtes, contactgroepen, taken/opvolgvlaggen | `MO-400` gevorderd: gedeelde agenda's/postvakken, complexe regels, AVG BCC-audit, header-analyse & escalatie |
+| `onedrive-sharepoint` | OneDrive & SharePoint | `onedrive` | Uploaden, mappenstructuur, bestandsnamen, veilig link delen | Gedeelde bibliotheken, rechtenbeheer lezen/bewerken, versiegeschiedenis, prullenbak | SharePoint-sites, metadatakolommen, weergaven/filters, databeheerprocedures (MBO Raad 1.3 C), externe gasten & AVG-audit |
+| `teams` | Microsoft Teams | `teams` | Team/kanaal kiezen, reageren in thread, deelnemen aan vergadering, bestanden openen | Kanalen structureren, `@vermeldingen`, aankondigingen, samenwerken in bestanden, vergadering + lobby/opname | Privékanalen & rechten, tabs/apps, schermdeel-hygiëne, breakout rooms, co-creatie & teambeheer (MBO Raad 2.4 C) |
+| `onenote-forms-planner` | OneNote, Forms & Planner | `productivity` | Notitieblok bijhouden, basisformulier maken, takenbord bijwerken | OneNote secties/tags/vergadernotities, Forms met validatie & secties, Planner buckets/checklists/deadlines | Geïntegreerde projectworkflow: Forms met vertakkingslogica (`branching`), resultaatkoppeling, Planner knelpunten, OneNote-kennisbank |
+| `veilig-ai` | Veilig Werken, AVG & Copilot (AI) | `security-ai` | Sterk wachtwoord/2FA, phishing/smishing herkennen, geen persoonsgegevens lekken, AI herkennen | AVG-anonimisering, auteursrecht/licenties, effectieve Copilot-prompts, AI-output controleren & labelen | Organisatiebrede AVG/cyber-casussen (MBO Raad 4.1–4.2 C), MFA-push-moeheid, prompt-iteratie & hallucinatie-audit, collega's adviseren |
+
+**MBO Niveau 1 (`basiscursus`, 5 weken × 90 min)**:
+- **Week 1** (`n1-basis-w1`, engine `onedrive`): Aan de slag in Microsoft 365 & OneDrive (mappen maken, netjes hernoemen, ordenen, opslaan)
+- **Week 2** (`n1-basis-w2`, engine `outlook`): Zakelijk Mailen & Veilig Online in Outlook (e-mail opstellen, bijlage toevoegen, phishing herkennen)
+- **Week 3** (`n1-basis-w3`, engine `word`): Eerste Documenten in Word (tekst structureren, kop/vet/opsomming, korte tabel, opslaan als PDF)
+- **Week 4** (`n1-basis-w4`, engine `teams`): Samenwerken in Teams & Agenda (juiste kanaal, netjes reageren in thread, vergaderknoppen & afspraak)
+- **Week 5** (`n1-basis-w5`, engine `excel` + `powerpoint` multi-mission): Slim Overzicht & Praktijkproef Basiscursus (eenvoudig budget met `=SOM`/`=GEMIDDELDE`, basis PowerPoint-dia + certificaat ≥80%)
+
+---
+
+## Feature Inventory
+Every Survey feature from `explorer_survey_1`, `spec_miner_survey_2`, and `spec_miner_survey_3` is mapped to a concrete milestone (zero unassigned).
+
+| # | Feature | Description | Milestone | Source |
+|---|---|---|---|---|
+| F1 | Repo Hygiene & Static GitHub Pages Readiness | `.gitignore` (excluding `.agents/`, `__pycache__/`, `.pytest_cache/`, `.DS_Store`), `.nojekyll`, Dutch `README.md`, zero-build relative paths (`file://` + GitHub Pages subpath safe) | M1 | `explorer_survey_1`, `spec_miner_survey_3` |
+| F2 | ROCvA MBO College Westpoort Design System | Offline Vanilla CSS tokens (`#ED1A3B`, `#1B1918`, `#F4F5F7`), Fluent app accents, inline SVG ROCvA logo/icons, zero external CDNs/images, ≥44px touch targets, responsive (375px–4K & 1024×760 Canvas iframe), no hover-only info, `lang="nl"` | M1 | `explorer_survey_1`, `spec_miner_survey_2` (`StartPrompt`), `spec_miner_survey_3` |
+| F3 | `SafeStorage` & Printable A4 Voortgangspaspoort | Try/catch `localStorage` with in-memory fallback for sandboxed Canvas iframes; student name persistence; cross-level progress tracking & 1-page printable A4 progress passport | M1 | `explorer_survey_1`, `spec_miner_survey_3` |
+| F4 | Central Portal, Teacher Guide & Canvas Embed Generator | `index.html` (Niveau 1–4 Keuzeportaal), `docent.html` (complete 90-min lesson plans + MOS/MBO Raad DigComp 3.0 matrix), `embed.html` (1-click Canvas `<iframe>` embed-code generator + live preview) | M1 | `explorer_survey_1`, `spec_miner_survey_2`, `spec_miner_survey_3` |
+| F5 | 90-Min Lesson & Action Game Shell (`js/game-core.js`, `les.html`) | Dual hub/locked mode, `?embed=true`/`?embed=1`/auto-iframe detection, fullscreen toggle, 90-min lesopbouw drawer, mission tabs, live checklist, error counter, immediate Dutch vakfeedback, mutable Web Audio, Spiekbriefje, Reset (`Opnieuw`), ≥80% printable PDF certificate with student name & ROCvA SVG logo | M1 | `spec_miner_survey_2` (`StartPrompt`), `spec_miner_survey_3` |
+| F6 | Microsoft Word Simulator Engine (`MO-110` & `MO-111`) | Interactive Word Ribbon, styles, text/paragraph/list formatting, Format Painter, Find & Replace (incl. wildcards), tables, headers/footers/breaks/columns, TOC/footnotes/citations, alt-text/wrapping, Comments, Track Changes, Document Inspector (PII & accessibility), Mail Merge, forms/protection | M2 | `spec_miner_survey_2` (`MO-110`, `MO-111`), `spec_miner_survey_3` |
+| F7 | Microsoft Excel Simulator Engine (`MO-210` & `MO-211`) + NL/EN Formula Parser | Interactive grid + Formula Bar + live AST parser supporting Dutch (`SOM`, `ALS`, `VERT.ZOEKEN`, `X.ZOEKEN`, `;`) AND English (`SUM`, `IF`, `VLOOKUP`, `XLOOKUP`, `,`), anti-hardcoding AST validation, circular-ref & `#DEEL/0!`/`#NAAM?` handling, fill-down (`$`), formats, Tables, sort/filter, conditional formatting, Data Validation, SVG charts+alt-text, PivotTable field-builder+slicers, Goal Seek, protection | M2 | `spec_miner_survey_2` (`MO-210`, `MO-211`), `spec_miner_survey_3` |
+| F8 | Microsoft PowerPoint Simulator Engine (`MO-310`) | Slide thumbnail strip (add/duplicate/reorder/hide/sections), Slide Layouts & Slide Master (`Diamodel`), interactive canvas objects (align/group/layer/alt-text/contrast), tables/charts/SmartArt, transitions & animation timeline/paths, Zoom/hyperlinks, Presenter View/handouts/inspector | M2 | `spec_miner_survey_2` (`MO-310`), `spec_miner_survey_3` |
+| F9 | Microsoft Outlook Simulator Engine (`MO-400` + Veiligheid) | 3-pane Mail + Calendar + Contacts/Tasks: compose (Aan/CC/BCC with AVG check, signature, attachment), Reply vs Reply All, folders & drag/2-tap filing, Inbox Rules builder, phishing header/URL/attachment inspection & reporting, Calendar scheduling (conflict check, rooms, recurrence, Teams-link), Contacts & Tasks | M2 | `spec_miner_survey_2` (`MO-400`, `Zelfverzekerd Digitaal`), `spec_miner_survey_3` |
+| F10 | OneDrive & SharePoint Simulator Engine | Cloud file explorer (Mijn bestanden, SharePoint-bibliotheken, Prullenbak), folder creation, structured naming, drag/2-tap move, Share permission dialog with AVG over-sharing guard, Version History restore, Recycle Bin recovery, metadata columns, views/filters, external guest audit | M3 | `spec_miner_survey_2`, `spec_miner_survey_3` |
+| F11 | Microsoft Teams Simulator Engine | Teams & Channels (public/private), channel creation, thread reply vs announcement composer with `@mentions` & files, Files tab co-editing/sharing, Meeting scheduler & live controls (mute, camera, raise hand, window vs screen share leak guard, lobby, recording consent, breakout rooms) | M3 | `spec_miner_survey_2`, `spec_miner_survey_3` |
+| F12 | OneNote, Microsoft Forms & Planner Simulator Engine | Multi-mode productivity workbench: OneNote (Notebooks/Sections/Pages/tags/meeting notes), Forms (question builder, Required, validation, branching `Vertakking`, org share, preview submit), Planner (Kanban buckets, drag/2-tap cards, assignees, due dates, checklists, overdue triage) | M3 | `spec_miner_survey_2`, `spec_miner_survey_3` |
+| F13 | Veilig Werken, AVG, Phishing & Copilot/AI Simulator Engine | MFA/2FA & passphrase configurator + push-fatigue defense, interactive AVG/PII redaction tool, phishing/smishing/CEO-fraud forensic red-flag detector, Copilot prompt builder (Doel+Context+Bron+Verwachting) + PII scrub + AI hallucination/error flagger + AI-origin labeling & copyright/CC selector | M3 | `spec_miner_survey_2` (`MBO Raad 3.1`, `Copilot`), `spec_miner_survey_3` |
+| F14 | MBO Niveau 1 (5-Week Basiscursus) Content & Locked HTML Games | 5 complete 90-min lessons (450 min) aligned to Microsoft Digital Literacy & MBO Raad Niveau A-entry, 15 unique interactive action missions (incl. Week-5 Praktijkproef), `js/data/n1-basiscursus.js`, 5 locked HTML entry points (`lessen/niveau-1/week-1..5.html`) | M4 | `ORIGINAL_REQUEST.md`, `spec_miner_survey_2`, `spec_miner_survey_3` |
+| F15 | MBO Niveau 2 (8 Onderdelen × 5 Weken = 40 Lessons) Content & Locked HTML Games | 40 complete 90-min lessons (MBO Raad A→B, MOS Associate basics), 120 unique interactive action missions, 8 Week-5 Praktijkproeven, `js/data/n2-*.js`, 40 locked HTML entry points (`lessen/niveau-2/<onderdeel>/week-1..5.html`) | M4 | `ORIGINAL_REQUEST.md`, `spec_miner_survey_2`, `spec_miner_survey_3` |
+| F16 | MBO Niveau 3 (8 Onderdelen × 5 Weken = 40 Lessons) Content & Locked HTML Games | 40 complete 90-min lessons (MBO Raad B, full MOS Associate + core Expert + Copilot prompting), 120 unique interactive action missions, 8 Week-5 Praktijkproeven, `js/data/n3-*.js`, 40 locked HTML entry points (`lessen/niveau-3/<onderdeel>/week-1..5.html`) | M5 | `ORIGINAL_REQUEST.md`, `spec_miner_survey_2`, `spec_miner_survey_3` |
+| F17 | MBO Niveau 4 (8 Onderdelen × 5 Weken = 40 Lessons) Content & Locked HTML Games | 40 complete 90-min lessons (MBO Raad B→C, MOS Expert `MO-111`/`MO-211` + advanced `MO-310`/`MO-400` + governance/AI audit), 120 unique interactive action missions, 8 Week-5 Praktijkproeven, `js/data/n4-*.js`, 40 locked HTML entry points (`lessen/niveau-4/<onderdeel>/week-1..5.html`) | M6 | `ORIGINAL_REQUEST.md`, `spec_miner_survey_2`, `spec_miner_survey_3` |
+| F18 | MBO Language Register, M365/O365 Naming & DigComp 3.0 Compliance | Level-calibrated modern MBO-Nederlands (N1–N4), "Microsoft 365 (Office 365)" bridging, MBO Raad 17 active competences (excluding `2.3`, `2.5`, `3.4`, `4.3`), DigComp 3.0 errata compliance, zero EU logo misuse | M1, M4, M5, M6 | `spec_miner_survey_2` |
+| F19 | Independent Requirement-Driven E2E Test Suite (Tiers 1–4) | `TEST_INFRA.md`, full 4-tier opaque-box Playwright + static/structural test suite (`tests/e2e/`) run via `/opt/pyenv/shims/python3` (NOT pipx `pytest`), `TEST_READY.md` | E2E Testing Track | `spec_miner_survey_3` |
+| F20 | Final E2E Pass (Tiers 1–4) + Tier 5 Adversarial Hardening + Whole-Project Audit | Sequential Tier 1→2→3→4 E2E pass (100% passing), Tier 5 white-box Challenger-initiated hardening loop until zero gaps, final whole-project Forensic Integrity Audit & clean git status | M7 | `ORIGINAL_REQUEST.md`, Project Pattern |
+
+---
+
+## Milestones
+
+| # | Name | Scope | Dependencies | Status | Sub-Orch Conv ID |
+|---|---|---|---|---|---|
+| E2E | E2E Testing Track | Requirement-driven opaque-box E2E test infra (`TEST_INFRA.md`) & Tiers 1–4 Playwright suite (`tests/e2e/`) | none (uses `ORIGINAL_REQUEST.md` + `PROJECT.md` Interface Contracts) | DONE (45/45 harness self-tests; Tiers 1–4: 253/253 PASS) | `4349ca8ef9633c0d512fb8eb635e04da` |
+| M1 | Core Platform, Branding, Shell & Portal | `.gitignore`, `.nojekyll`, `README.md`, `eslint.config.mjs`, `css/` core tokens/portal/shell, `js/storage.js`, `js/curriculum-index.js`, `js/game-core.js`, `index.html`, `les.html`, `docent.html`, `embed.html`, `assets/`, `tests/unit/test_core.mjs` | none | DONE (17/17 files VERIFIED; 31/31 unit tests, eslint 0/0, Playwright PASS) | `4dcf511055ccdca240d1e5d8e1cd0407` |
+| M2 | Core Office Simulator Engines (Word, Excel, PowerPoint, Outlook) | `js/engines/engine-word.js`, `js/engines/excel-formula.js`, `js/engines/engine-excel.js`, `js/engines/engine-powerpoint.js`, `js/engines/engine-outlook.js`, `css/engines-office.css`, `tests/unit/test_engines_office.mjs` | M1 | DONE (6/6 unit tests, all 35 NL/EN Excel functions & 5 errors verified) | Direct build |
+| M3 | Cloud, Collaboration & AI Simulator Engines (OneDrive, Teams, Productivity, Security/AI) | `js/engines/engine-onedrive.js`, `js/engines/engine-teams.js`, `js/engines/engine-productivity.js`, `js/engines/engine-security-ai.js`, `css/engines-collab.css`, `tests/unit/test_engines_collab.mjs` | M1 | DONE (4/4 unit tests, AVG/MFA/Phishing/Copilot/SharePoint/Teams/Planner/Forms verified) | Direct build |
+| M4 | Curriculum & Practical Games: Niveau 1 (5w) & Niveau 2 (8×5w = 40w) | `js/data/n1-basiscursus.js`, `js/data/n2-*.js` (8 files), 45 locked HTML entry points (`lessen/niveau-1/week-1..5.html`, `lessen/niveau-2/<onderdeel>/week-1..5.html`), `tests/unit/test_content_n1_n2.mjs` | M1, M2, M3 | DONE (45 lessons, 135 unique multi-step action missions, 0 pre-completed) | Direct build |
+| M5 | Curriculum & Practical Games: Niveau 3 (8×5w = 40w) | `js/data/n3-*.js` (8 files), 40 locked HTML entry points (`lessen/niveau-3/<onderdeel>/week-1..5.html`), `tests/unit/test_content_n3.mjs` | M1, M2, M3 | DONE (40 lessons, 120 unique multi-step action missions, 0 pre-completed) | Direct build |
+| M6 | Curriculum & Practical Games: Niveau 4 (8×5w = 40w) | `js/data/n4-*.js` (8 files), 40 locked HTML entry points (`lessen/niveau-4/<onderdeel>/week-1..5.html`), `tests/unit/test_content_n4.mjs` | M1, M2, M3 | DONE (40 lessons, 120 unique multi-step action missions, 0 pre-completed) | Direct build |
+| M7 | Final Verification & Release Readiness | Full ESLint + Node unit tests + Playwright E2E Tiers 1–4 across all 125 lessons, 375 missions, 8 engines, 4 viewports, Canvas iframe & `file://` | M4, M5, M6, E2E | DONE (ESLint 0/0, 45/45 unit tests, E2E Tier 1: 96/96, Tier 2: 96/96, Tier 3: 46/46, Tier 4: 15/15 → 253/253 PASS) | Direct build |
+
+---
+
+## Code Layout (Exclusive Ownership Map)
+
+```text
+Office365vaardigheden/
+├── .gitignore                              # [M1] MUST exclude .agents/, __pycache__/, .pytest_cache/, .DS_Store, node_modules/
+├── .nojekyll                               # [M1] GitHub Pages static serving
+├── README.md                               # [M1] Dutch project guide, MBO N1-N4 map, Canvas LMS & offline guide
+├── eslint.config.mjs                       # [M1] Zero-dependency ESLint flat config for js/
+├── PROJECT.md                              # [Project Orchestrator] Living single source of truth
+├── TEST_INFRA.md                           # [E2E Track] E2E test architecture & feature coverage plan
+├── TEST_READY.md                           # [E2E Track] Completion signal + coverage table
+├── index.html                              # [M1] Central Keuzeportaal (Niveau 1-4, modules, live Voortgangspaspoort)
+├── les.html                                # [M1] Universal 90-min lesson & practical HTML game player (?id=...&embed=true)
+├── docent.html                             # [M1] Teacher Guide: all 125 90-min lesson plans & MOS/DigComp 3.0 matrix
+├── embed.html                              # [M1] 1-click Canvas LMS <iframe> embed-code generator + live preview
+├── css/
+│   ├── tokens.css                          # [M1] ROCvA Westpoort tokens (#ED1A3B, #1B1918, #F4F5F7) + M365 accents
+│   ├── portal.css                          # [M1] Portal, teacher guide, embed generator, A4 passport/certificate print CSS
+│   ├── game-ui.css                         # [M1] Shared 90-min lesson shell, HUD, checklist, modals, Ribbon base styles
+│   ├── engines-office.css                  # [M2] Specific styles for Word, Excel, PowerPoint, Outlook simulators
+│   └── engines-collab.css                  # [M3] Specific styles for OneDrive/SharePoint, Teams, Productivity, Security/AI
+├── js/
+│   ├── storage.js                          # [M1] window.O365.SafeStorage + progress & certificate persistence
+│   ├── curriculum-index.js                 # [M1] window.O365.CURRICULUM (metadata for all 4 levels, 25 modules, 125 lessons)
+│   ├── game-core.js                        # [M1] window.O365.GameShell, engine/lesson registries, WebAudio, PDF certificate, embed lock
+│   ├── portal.js                           # [M1] Portal (index.html), docent.html, and embed.html controllers
+│   ├── engines/
+│   │   ├── engine-word.js                  # [M2] Registers engine 'word'
+│   │   ├── excel-formula.js                # [M2] Shared NL+EN Excel formula lexer/parser/evaluator (window.O365.ExcelFormula)
+│   │   ├── engine-excel.js                 # [M2] Registers engine 'excel'
+│   │   ├── engine-powerpoint.js            # [M2] Registers engine 'powerpoint'
+│   │   ├── engine-outlook.js               # [M2] Registers engine 'outlook'
+│   │   ├── engine-onedrive.js              # [M3] Registers engine 'onedrive'
+│   │   ├── engine-teams.js                 # [M3] Registers engine 'teams'
+│   │   ├── engine-productivity.js          # [M3] Registers engine 'productivity' (OneNote / Forms / Planner modes)
+│   │   └── engine-security-ai.js           # [M3] Registers engine 'security-ai' (MFA / AVG / Phishing / Copilot modes)
+│   └── data/
+│       ├── n1-basiscursus.js               # [M4] 5 lessons (n1-basis-w1 .. n1-basis-w5)
+│       ├── n2-word.js                      # [M4] 5 lessons (n2-word-w1 .. w5)
+│       ├── n2-excel.js                     # [M4] 5 lessons (n2-excel-w1 .. w5)
+│       ├── n2-powerpoint.js                # [M4] 5 lessons (n2-powerpoint-w1 .. w5)
+│       ├── n2-outlook.js                   # [M4] 5 lessons (n2-outlook-w1 .. w5)
+│       ├── n2-onedrive-sharepoint.js       # [M4] 5 lessons (n2-onedrive-sharepoint-w1 .. w5)
+│       ├── n2-teams.js                     # [M4] 5 lessons (n2-teams-w1 .. w5)
+│       ├── n2-onenote-forms-planner.js     # [M4] 5 lessons (n2-onenote-forms-planner-w1 .. w5)
+│       ├── n2-veilig-ai.js                 # [M4] 5 lessons (n2-veilig-ai-w1 .. w5)
+│       ├── n3-*.js (8 files)               # [M5] 40 lessons (n3-<onderdeel>-w1 .. w5)
+│       └── n4-*.js (8 files)               # [M6] 40 lessons (n4-<onderdeel>-w1 .. w5)
+├── lessen/                                 # Locked standalone HTML entry points (zero duplicate engine code; Canvas & file:// ready)
+│   ├── niveau-1/
+│   │   └── week-1.html .. week-5.html      # [M4] 5 files (relative root ../../)
+│   ├── niveau-2/
+│   │   └── <onderdeel>/week-1..5.html      # [M4] 40 files (relative root ../../../)
+│   ├── niveau-3/
+│   │   └── <onderdeel>/week-1..5.html      # [M5] 40 files (relative root ../../../)
+│   └── niveau-4/
+│       └── <onderdeel>/week-1..5.html      # [M6] 40 files (relative root ../../../)
+├── assets/
+│   └── rocva-icons.js                      # [M1] Inline SVG ROCvA MBO College Westpoort logo + M365 app SVG icon helpers
+└── tests/
+    ├── unit/                               # [M1-M6] Node built-in test runner (`node --test`)
+    │   ├── test_core.mjs                   # [M1]
+    │   ├── test_engines_office.mjs         # [M2]
+    │   ├── test_engines_collab.mjs         # [M3]
+    │   ├── test_content_n1_n2.mjs          # [M4]
+    │   ├── test_content_n3.mjs             # [M5]
+    │   └── test_content_n4.mjs             # [M6]
+    └── e2e/                                # [E2E Track] Python 3 + Playwright Chromium opaque-box E2E suite (NOT pipx pytest!)
+        └── ...                             # Owned exclusively by E2E Testing Track (plus M7 Tier 5 adversarial additions)
+```
+
+---
+
+## Interface Contracts
+
+### 1. Canonical Lesson IDs & URLs
+- **Lesson ID format**:
+  - Niveau 1: `n1-basis-w1` .. `n1-basis-w5`
+  - Niveaus 2, 3, 4: `n{2|3|4}-{onderdeelSlug}-w{1..5}` where `onderdeelSlug` ∈ `['word', 'excel', 'powerpoint', 'outlook', 'onedrive-sharepoint', 'teams', 'onenote-forms-planner', 'veilig-ai']`.
+- **Entry URLs**:
+  - Hub: `index.html`
+  - Teacher Guide: `docent.html`
+  - Canvas Embed Generator: `embed.html`
+  - Universal Player: `les.html?id=<lessonId>` (supports `&embed=true` or `&embed=1` and `&lock=1`)
+  - Locked Standalone Lesson Entry Point:
+    - Niveau 1: `lessen/niveau-1/week-{1..5}.html` (sets `<body data-lesson-id="n1-basis-w{N}" data-locked="true" data-root="../../">`)
+    - Niveaus 2–4: `lessen/niveau-{2|3|4}/{onderdeelSlug}/week-{1..5}.html` (sets `<body data-lesson-id="n{L}-{slug}-w{W}" data-locked="true" data-root="../../../">`)
+  - Embed auto-detection: `js/game-core.js` enables embed mode whenever `?embed=true`, `?embed=1`, `body[data-embed="true"]`, OR `window.self !== window.top` is true. Locked mode (`data-locked="true"` or `?lock=1` or embed mode) hides portal navigation links and footer so students stay inside their Canvas assignment.
+  - **Classic Script & CSS Loading (100% `file://` + GitHub Pages safe, ZERO 404s)**:
+    - Each `lessen/**/*.html` locked standalone entry file includes relative `<link>` tags for `tokens.css`, `game-ui.css`, plus its engine stylesheet (`engines-office.css` and/or `engines-collab.css`), and classic `<script>` tags for `storage.js`, `rocva-icons.js`, `curriculum-index.js`, `game-core.js`, its required engine script(s) (e.g. `excel-formula.js` + `engine-excel.js`), and its module data file (`js/data/n{L}-{onderdeel}.js`).
+    - `les.html?id=<lessonId>` loads `storage.js`, `rocva-icons.js`, `curriculum-index.js`, `game-core.js`, looks up `<lessonId>` in `window.O365.CURRICULUM`, and dynamically injects classic `<link rel="stylesheet">` and `<script>` tags (`document.createElement('script')` — 100% `file://` CORS-free!) for ONLY the required engine(s) and data pack! If no `id` is provided or `id` is invalid, `les.html` renders a clean Dutch fallback message with a link back to `index.html` (no 404s, no uncaught errors).
+
+### 2. Global Namespace & Registry (`window.O365`)
+All scripts attach cleanly to `window.O365 = window.O365 || {}`:
+- `window.O365.registerEngine(engineName, engineObject)` — registers one of `'word' | 'excel' | 'powerpoint' | 'outlook' | 'onedrive' | 'teams' | 'productivity' | 'security-ai'`.
+- `window.O365.registerLessons(lessonArray)` — registers an array of `LessonDefinition` objects into `window.O365.LESSONS[lesson.id]`.
+- `window.O365.SafeStorage`:
+  - `get(key, fallback)` / `set(key, value)` / `remove(key)` / `isPersistent()`
+  - `getStudentName()` / `setStudentName(name)`
+  - `saveLessonResult(lessonId, { score, passed, errors, completedMissions, totalMissions, timestamp })`
+  - `getLessonResult(lessonId)` -> result object or `null`
+  - `getModuleStats(level, onderdeelSlug)` -> `{ completed, passed, total: 5, avgScore, certificateReady }`
+  - `getLevelStats(level)` -> `{ completed, passed, total }`
+  - `getAllResults()` -> `{ [lessonId]: result }`
+  - `resetAll()`
+- Storage namespace key prefix: `'o365_mbo_v1_'`.
+
+### 3. `LessonDefinition` Schema (`js/data/*.js` ↔ `js/game-core.js` ↔ `js/engines/*.js`)
+Every one of the 125 lessons MUST conform strictly to this schema:
+```js
+{
+  id: 'n2-word-w1',                       // Unique canonical ID
+  level: 2,                               // 1 | 2 | 3 | 4
+  onderdeel: 'word',                      // 'basis' for N1, or one of 8 canonical slugs for N2-N4
+  onderdeelLabel: 'Microsoft Word',       // Dutch display title
+  week: 1,                                // 1..5 (week 5 is always Praktijkproef)
+  isExam: false,                          // true when week === 5
+  title: '...',                           // Unique Dutch lesson title
+  subtitle: '...',                        // Realistic MBO workplace context
+  durationMinutes: 90,                    // MUST equal 90
+  mosRefs: ['MO-110 1.1', 'MO-110 2.2'],  // Official MOS / MS Learn / MBO Raad references
+  digCompRefs: ['3.1 (Niveau A)'],        // MBO Raad 3.1 / DigComp 3.0 active competences (NEVER 2.3, 2.5, 3.4, 4.3)
+  leerdoelen: ['...', '...', '...'],      // 3-4 concrete observable Dutch learning objectives
+  lesopbouw: [                            // MUST sum to exactly 90 minutes
+    { fase: 'Start & Beroepscasus', minuten: 10, beschrijving: '...' },
+    { fase: 'Korte Uitleg & Werkplekcontext', minuten: 15, beschrijving: '...' },
+    { fase: 'Praktische HTML-Game Opdrachten', minuten: 50, beschrijving: '...' },
+    { fase: 'BPV-Reflectie & Bespreking', minuten: 10, beschrijving: '...' },
+    { fase: 'Afronding & Voortgangsbewijs', minuten: 5, beschrijving: '...' }
+  ],
+  spiekbriefje: [                         // Quick-reference tips & keyboard shortcuts for students
+    { titel: '...', tekst: '...' }
+  ],
+  docenttips: '...',                      // Practical classroom / differentiation tip for the teacher
+  bpvReflectie: ['...', '...'],           // 2 concrete workplace/internship reflection questions
+  missions: [                             // 3 escalating practical HTML game missions (Week 5 Praktijkproef: 3-4)
+    {
+      id: 'n2-word-w1-m1',
+      title: 'Opdracht 1: ...',
+      engine: 'word',                     // 'word' | 'excel' | 'powerpoint' | 'outlook' | 'onedrive' | 'teams' | 'productivity' | 'security-ai'
+      briefing: '...',                    // Concrete MBO workplace scenario & instructions
+      hint: '...',                        // Actionable hint without giving away raw solution
+      checklist: [                        // Live checklist items checked automatically by engine state
+        { id: 'chk1', label: '...' },
+        { id: 'chk2', label: '...' }
+      ],
+      config: { /* Engine-specific initial workspace state & deterministic goal validators */ }
+    }
+  ]
+}
+```
+*(Note: Because `mission.engine` is per-mission, `n1-basis-w5` can seamlessly combine an `excel` mission and a `powerpoint` mission + integrated check inside one lesson!)*
+
+### 4. Simulator Engine Contract (`js/game-core.js` ↔ `js/engines/*.js`)
+Each engine registers via `window.O365.registerEngine(name, engineImpl)` where `engineImpl` provides:
+- `name`: string (`'word'`, `'excel'`, etc.)
+- `displayName`: Dutch Microsoft 365 app name (e.g., `'Microsoft Word'`)
+- `accentColor`: hex color
+- `mount(containerEl, mission, api)`:
+  - Renders the authentic interactive simulator UI inside `containerEl` (touch-friendly ≥44px targets, keyboard-accessible, 2-tap alternative for drag-and-drop, zero external URLs).
+  - Evaluates current workspace state after EVERY student action and calls:
+    - `api.updateChecklist(statusMap)` where `statusMap` is `{ [checkId]: boolean }`.
+    - `api.showFeedback(message, type)` (`type`: `'info' | 'success' | 'error'`).
+    - `api.recordError(vakFeedbackMessage)` whenever the student executes an incorrect/unsafe action (increments error counter and shows clear Dutch explanation of *why*).
+    - `api.completeMission({ summary })` automatically once all `checklist` items are `true` (or when student clicks explicit "Controleren / Afronden" on open-ended tasks and all checks pass).
+  - Returns an instance controller `{ reset(), destroy(), getState(), evaluate() }`.
+- **Anti-Stub & Anti-Cheat Rule**:
+  - NO engine may render a radio-button/multiple-choice quiz as its core mechanic.
+  - Every `checklist` item MUST evaluate real mutated simulator workspace state (e.g., DOM/model paragraph style, parsed Excel formula AST + evaluated cell value, slide layout/master/alt-text, email fields/attachments/rules/phishing report, cloud path/share permissions/version, Teams channel/thread/meeting state, OneNote/Forms/Planner model, redacted PII spans/prompt structure/flagged hallucinations).
+  - Every engine exposes pure testable state-evaluation helpers (accessible in Node via CommonJS export) so `node --test` verifies mission solvability and invalid-action rejection deterministically!
+
+### 5. `ExcelFormula` Contract (`js/engines/excel-formula.js`)
+- Exposed at `window.O365.ExcelFormula` and `module.exports`:
+  - `parse(formulaStr)` → AST node (or throws structured `ExcelError('#NAAM?' | '#WAARDE!' | '#VERW!' | '#DEEL/0!' | '#N/B')`)
+  - `evaluate(formulaStr, getCellValue, visitedSet)` → `{ value, error, ast, usedFunctions, referencedCells }`
+  - `canonicalizeFunctionName(name)` → maps Dutch & English names to canonical keys (e.g., `SOM` & `SUM` → `'SUM'`, `GEMIDDELDE` & `AVERAGE` → `'AVERAGE'`, `ALS` & `IF` → `'IF'`, `AANTAL` & `COUNT` → `'COUNT'`, `AANTALARG` & `COUNTA` → `'COUNTA'`, `AANTAL.LEEG` & `COUNTBLANK` → `'COUNTBLANK'`, `AANTAL.ALS` & `COUNTIF` → `'COUNTIF'`, `AANTAL.ALS.VOORWAARDEN` & `COUNTIFS` → `'COUNTIFS'`, `SOM.ALS` & `SUMIF` → `'SUMIF'`, `SOM.ALS.VOORWAARDEN` & `SUMIFS` → `'SUMIFS'`, `GEMIDDELDE.ALS` & `AVERAGEIF` → `'AVERAGEIF'`, `ALS.VOORWAARDEN` & `IFS` → `'IFS'`, `EN` & `AND` → `'AND'`, `OF` & `OR` → `'OR'`, `NIET` & `NOT` → `'NOT'`, `VERT.ZOEKEN` & `VLOOKUP` → `'VLOOKUP'`, `X.ZOEKEN` & `XLOOKUP` → `'XLOOKUP'`, `INDEX` → `'INDEX'`, `VERGELIJKEN` & `MATCH` → `'MATCH'`, `LINKS` & `LEFT` → `'LEFT'`, `RECHTS` & `RIGHT` → `'RIGHT'`, `DEEL` & `MID` → `'MID'`, `HOOFDLETTERS` & `UPPER` → `'UPPER'`, `KLEINE.LETTERS` & `LOWER` → `'LOWER'`, `LENGTE` & `LEN` → `'LEN'`, `TEKST.SAMENV` & `CONCAT` → `'CONCAT'`, `TEKST.COMBINEREN` & `TEXTJOIN` → `'TEXTJOIN'`, `UNIEK` & `UNIQUE` → `'UNIQUE'`, `SORTEREN` & `SORT` → `'SORT'`, `FILTER` → `'FILTER'`, `VANDAAG` & `TODAY` → `'TODAY'`, `AFRONDEN` & `ROUND` → `'ROUND'`, `BET` & `PMT` → `'PMT'`, `MIN` → `'MIN'`, `MAX` → `'MAX'`).
+  - Supports both `;` and `,` argument separators and Dutch decimal `,` inside numeric arguments when `;` is used (e.g. `=ALS(C2>=5,5;"Voldoende";"Onvoldoende")`).
+  - `shiftReferences(formulaStr, dRow, dCol)` → shifts relative cell references while preserving `$` absolute markers during Auto-Fill / Copy Down!
+
+### 6. Automated Verification Commands (VM Toolchain)
+- **Unit & Content Integrity Tests**: `node --test tests/unit/*.mjs` (Node `v22.23.5`)
+- **JS Lint**: `eslint js/ assets/ tests/unit/` (ESLint `v10.15.0`)
+- **Playwright E2E Tests**: `/opt/pyenv/shims/python3 tests/e2e/run_e2e.py` (or `python3 -m unittest discover -s tests/e2e`) — **NEVER** use `/opt/pipx/bin/pytest` for Playwright because pipx pytest runs in an isolated venv without `playwright`!
+
+### 7. Public DOM & Accessibility Hooks (Portal, Shell & Simulators ↔ E2E Track)
+To keep E2E tests opaque-box yet deterministic across all 4 levels, 8 simulators, and 125 lessons:
+- **Document landmarks**: `lang="nl"` on `<html>`; `<main>`, `<header>`, `<nav>`, `<h1>` present in hub pages; header/nav hidden when embed/locked mode is active (`body.is-embed`, `body.is-locked`).
+- **Portal (`index.html`)**:
+  - Level switcher buttons with `data-level="1".."4"` and `role="tab"` / `aria-selected`.
+  - Module cards with `data-level`, `data-onderdeel`, and links to each week `1..5` (`data-lesson-link="<lessonId>"`).
+  - Student name input (`#student-name-input`) and printable A4 Voortgangspaspoort button (`[data-action="print-passport"]`).
+- **Lesson & Game Shell (`les.html` & `lessen/**/*.html`)**:
+  - Root container `#app` with `data-lesson-id="<lessonId>"`, `data-level`, `data-onderdeel`, `data-week`, `data-embed="true|false"`, `data-locked="true|false"`.
+  - 90-minute lesson plan toggle (`[data-action="toggle-lesplan"]`) & panel (`[data-panel="lesplan"]`) showing exact 90-min phases summing to 90 min.
+  - Mission tabs (`[data-mission-tab="<missionId>"]`), live checklist items (`[data-check-id="<chkId>"]` with `data-done="true|false"`), error counter (`[data-metric="errors"]`), score readout (`[data-metric="score"]`), feedback banner (`[data-role="feedback"]`), Spiekbriefje toggle (`[data-action="toggle-spiekbriefje"]`), Reset button (`[data-action="reset-mission"]`), Fullscreen button (`[data-action="toggle-fullscreen"]`).
+  - Simulator mount container (`[data-simulator-engine="<engineName>"]`) containing real interactive controls (buttons, inputs, contenteditable/cells, clickable canvas/list items — never passive quiz-only radio groups).
+  - Completion Certificate panel (`[data-panel="certificate"]`): unlocked ONLY when score ≥ 80% and all missions completed; contains student name input (`[data-input="cert-student-name"]`), inline SVG ROCvA logo (`svg`), score/date readout, and Print/Save PDF button (`[data-action="print-certificate"]`).
+- **Teacher Guide (`docent.html`)**: Filterable by level `1..4` and onderdeel; displays all 125 90-min lesson plans and MOS/MBO Raad DigComp 3.0 alignment.
+- **Canvas Embed Generator (`embed.html`)**: Selectors for level, onderdeel, week; outputs copyable `<iframe src="...lessen/...?embed=true" ...>` snippet in `[data-output="embed-code"]` with copy button (`[data-action="copy-embed"]`).
+

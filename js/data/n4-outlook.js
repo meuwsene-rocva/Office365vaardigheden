@@ -1,0 +1,871 @@
+(function (global) {
+  'use strict';
+
+  const LESSONS = [
+  {
+    "id": "n4-outlook-w1",
+    "level": 4,
+    "onderdeel": "outlook",
+    "onderdeelLabel": "Microsoft Outlook",
+    "week": 1,
+    "isExam": false,
+    "title": "Gedeelde postvakken en teamagenda’s beheren met machtigingen",
+    "subtitle": "Een afdelingspostvak en teamagenda inrichten met juiste gedelegeerde rechten en heldere overdrachtsafspraken bij HR-servicedesk West",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-400 1.1",
+      "MO-400 3.3"
+    ],
+    "digCompRefs": [
+      "2.4 (Niveau C)",
+      "4.2 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Configureert gedelegeerde agenda- en postvakmachtigingen (Alleen vrij/bezet, Lezer, Redacteur) passend bij elke functie.",
+      "Organiseert een gedeeld afdelingspostvak met categorie-eigenaren zodat geen klantmail dubbel of niet beantwoord wordt.",
+      "Beschermt vertrouwelijke HR-afspraken door privémarkeringen en minimaal noodzakelijke inzage-rechten correct in te stellen."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Bij HR-servicedesk West krijgen sollicitanten soms twee verschillende antwoorden uit `hr@bedrijf.nl` en ziet de hele afdeling per ongeluk vertrouwelijke verzuimgesprekken in de agenda."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent behandelt gedeelde postvakken, agendamachtigingsniveaus (Vrij/bezet vs Details vs Redacteur), Privé-markering en eigenaarschap via kleurcategorieën."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten stellen in de Outlook-simulator de exacte machtigingen in voor teamleden en directiesecretariaat, markeren gevoelige HR-afspraken als Privé en verdelen inkomende tickets."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken welke werkafspraken een team nodig heeft om met vier mensen soepel uit één gedeeld postvak te werken."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten verifiëren machtigingen, privémarkeringen en ticketverdeling en bewaren Week 1."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Gedeelde agenda & Machtigingen",
+        "tekst": "Stel voor een gedeeld afdelingspostvak op tabblad Agenda het juiste machtigingsniveau (\"Bewerker (gedeeld)\" of \"Alle details\") in."
+      }
+    ],
+    "docenttips": "Leg uit dat de standaardinstelling voor een organisatie-agenda “Alleen vrij/bezet” hoort te zijn, en dat alleen gemachtigde collega’s details of bewerkrechten krijgen.",
+    "bpvReflectie": [
+      "Welke afspraken maak je bij HR-servicedesk West als vijf collega’s samen in één gedeeld postvak werken?",
+      "Wanneer geef je een collega Bewerker-rechten op een teamagenda en wanneer juist niet?"
+    ],
+    "missions": [
+      {
+        "id": "n4-outlook-w1-m1",
+        "title": "Opdracht 1: Gedeelde teamagenda inrichten voor HR-servicedesk West",
+        "engine": "outlook",
+        "briefing": "Stel op tabblad Agenda de machtiging in op \"Bewerker (gedeeld)\" voor het HR-team en plan een wekelijks terugkerend \"HR-overdracht\" overleg met vergaderruimte en Teams-link.",
+        "hint": "Tabblad Agenda → Bewerker (gedeeld) + wekelijkse vergadering \"HR-overdracht\" met ruimte en Teams-link.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Teamagenda gedeeld met Bewerker-rechten"
+          },
+          {
+            "id": "c2",
+            "label": "Wekelijkse HR-overdracht met ruimte en Teams-link ingepland"
+          }
+        ],
+        "config": {
+          "initialView": "calendar",
+          "checks": {
+            "c1": {
+              "type": "sharedCalendar",
+              "level": "editor"
+            },
+            "c2": {
+              "type": "eventScheduled",
+              "titleIncludes": "hr",
+              "requireRoom": true,
+              "requireTeamsLink": true,
+              "requireRecurring": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-outlook-w1-m2",
+        "title": "Opdracht 2: Overdrachtsstructuur met mappen en kleurcategorieën opzetten",
+        "engine": "outlook",
+        "briefing": "Maak links een afdelingsmap \"In_Behandeling\" aan, geef de HR-aanvraag (m1) de categorie \"Belangrijk\" en verplaats deze naar \"In_Behandeling\".",
+        "hint": "Maak de map linksonder aan, klik op Categorie: Belangrijk en verplaats m1 met 2-tap.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Map In_Behandeling aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Bericht m1 gecategoriseerd en verplaatst naar In_Behandeling"
+          }
+        ],
+        "config": {
+          "initialView": "mail",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "medewerker@westpoort.nl",
+              "subject": "Aanvraag contractuitbreiding",
+              "body": "Graag verwerken vóór 1 juli.",
+              "isPhishing": false
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "folderCreated",
+              "nameIncludes": "in_behandeling"
+            },
+            "c2": {
+              "type": "emailInFolder",
+              "emailId": "m1",
+              "folder": "In_Behandeling"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-outlook-w1-m3",
+        "title": "Opdracht 3: Contactgroep HR-servicedesk en overdrachtstaken vastleggen",
+        "engine": "outlook",
+        "briefing": "Maak op \"Contacten & Taken\" een contactgroep voor de HR-servicedesk aan en leg 2 overdrachtstaken vast voor de vrijdagdienst.",
+        "hint": "Contacten & Taken → 1 contactgroep + 2 taken aanmaken.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Contactgroep voor HR-team aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Minimaal 2 overdrachtstaken geregistreerd"
+          }
+        ],
+        "config": {
+          "initialView": "contacts",
+          "checks": {
+            "c1": {
+              "type": "contactGroupCreated",
+              "minCount": 1
+            },
+            "c2": {
+              "type": "taskCreated",
+              "minCount": 2
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-outlook-w2",
+    "level": 4,
+    "onderdeel": "outlook",
+    "onderdeelLabel": "Microsoft Outlook",
+    "week": 2,
+    "isExam": false,
+    "title": "Complexe postvakregels en geautomatiseerde mailroutering bouwen",
+    "subtitle": "Regels met meerdere voorwaarden, uitzonderingen en automatische categorisering ontwerpen voor een druk klantcontactcentrum",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-400 1.3",
+      "MO-400 2.3"
+    ],
+    "digCompRefs": [
+      "5.2 (Niveau C)",
+      "5.3 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Ontwerpt multi-conditie Outlook-regels met uitzonderingen (“behalve als…”) en de optie “Geen regels meer verwerken”.",
+      "Richt automatische mailroutering en prioriteitscategorisering in voor urgente storings- en VIP-klantberichten.",
+      "Test regelvolgorde en herstelt conflicterende postvakregels die berichten verkeerd sorteren."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "In het klantcontactcentrum verdwijnen urgente storingsmails van VIP-klanten in de gewone factuurmap omdat twee Outlook-regels met elkaar botsen."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent legt de uitvoeringsvolgorde van Outlook-regels, uitzonderingsclausules en het vinkje “Geen regels meer verwerken” uit aan de hand van een beslisboom."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de Outlook-simulator bouwen studenten een geprioriteerde regelketen met voorwaarden, uitzonderingen en automatische categorisering en testen zij deze op zes proefmails."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken wanneer automatische doorstuurregels naar externe adressen om veiligheidsredenen verboden zijn binnen bedrijven."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten checken dat elke proefmail in exact de juiste map met juiste categorie landt en slaan Week 2 op."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Geautomatiseerde mailroutering",
+        "tekst": "Combineer speciale mappen met meerdere postvakregels zodat elk klantticket automatisch op de juiste afdeling landt."
+      }
+    ],
+    "docenttips": "Laat studenten regelvolgorde zien als een zeef van fijn naar grof: de meest specifieke uitzonderingsregel (bijv. VIP + Spoed) staat altijd bovenaan met “Stop met verwerken”.",
+    "bpvReflectie": [
+      "Hoe voorkom je dat twee postvakregels elkaar tegenwerken in een druk klantcontactcentrum?",
+      "Wanneer test je een nieuwe routeringsregel eerst op een kleine set e-mails?"
+    ],
+    "missions": [
+      {
+        "id": "n4-outlook-w2-m1",
+        "title": "Opdracht 1: Routeringsmappen en automatische klachtenregel bouwen",
+        "engine": "outlook",
+        "briefing": "Maak een map \"Klachten_Prio1\" aan en bouw op tabblad Regels een regel die alle berichten met \"klacht\" automatisch naar \"Klachten_Prio1\" routeert.",
+        "hint": "Maak eerst de map aan, kies daarna op tabblad Regels trefwoord \"klacht\" → doelmap \"Klachten_Prio1\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Map Klachten_Prio1 aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Automatische regel routeert m1 naar Klachten_Prio1"
+          }
+        ],
+        "config": {
+          "initialView": "rules",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "klant@bedrijf.nl",
+              "subject": "Klacht over dubbele facturering",
+              "body": "Graag spoedige terugkoppeling.",
+              "isPhishing": false
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "folderCreated",
+              "nameIncludes": "klachten"
+            },
+            "c2": {
+              "type": "emailInFolder",
+              "emailId": "m1",
+              "folder": "Klachten_Prio1"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-outlook-w2-m2",
+        "title": "Opdracht 2: Tweede routeringsregel voor facturatie instellen",
+        "engine": "outlook",
+        "briefing": "Maak een map \"Crediteuren\" en voeg een regel toe die berichten met \"factuur\" direct naar \"Crediteuren\" stuurt.",
+        "hint": "Map Crediteuren aanmaken + regel voor \"factuur\" op tabblad Regels.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Nieuwe map \"Crediteuren\" aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Routeringsregel voor \"factuur\" → Crediteuren geactiveerd"
+          }
+        ],
+        "config": {
+          "initialView": "rules",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "billing@partner.nl",
+              "subject": "Factuur mei 2026",
+              "body": "Zie bijlage.",
+              "isPhishing": false
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "folderCreated",
+              "nameIncludes": "crediteuren"
+            },
+            "c2": {
+              "type": "ruleCreated",
+              "contains": "factuur",
+              "targetFolder": "Crediteuren"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-outlook-w2-m3",
+        "title": "Opdracht 3: Klantticket opvolgen met vlag, categorie en taak",
+        "engine": "outlook",
+        "briefing": "Open Postvak IN, zet een opvolgvlag en categorie \"Belangrijk\" op bericht m1 en maak op Contacten & Taken een bijbehorende SLA-opvolgtaak aan.",
+        "hint": "Postvak → m1 → Opvolgvlag + Categorie; daarna Contacten & Taken → Taak toevoegen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Bericht m1 gevlagd en gecategoriseerd"
+          },
+          {
+            "id": "c2",
+            "label": "SLA-taak toegevoegd"
+          }
+        ],
+        "config": {
+          "initialView": "mail",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "keyaccount@partner.nl",
+              "subject": "SLA-verzoek integratie",
+              "body": "Graag binnen 24 uur reactie.",
+              "isPhishing": false
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "emailFlagged",
+              "emailId": "m1"
+            },
+            "c2": {
+              "type": "taskCreated",
+              "minCount": 1
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-outlook-w3",
+    "level": 4,
+    "onderdeel": "outlook",
+    "onderdeelLabel": "Microsoft Outlook",
+    "week": 3,
+    "isExam": false,
+    "title": "AVG-audit op uitgaande mail, BCC-beleid en datalekpreventie",
+    "subtitle": "Uitgaande bulkcommunicatie en gevoelige bijlagen toetsen op AVG-risico’s, foutieve Reply-All-ketens stoppen en mailprotocollen opstellen",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-400 2.1",
+      "MBO Raad 4.2"
+    ],
+    "digCompRefs": [
+      "4.2 (Niveau C)",
+      "2.2 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Voert een systematische AVG-audit uit op uitgaande conceptmails (BCC-controle, ontvangersdomeinen, verborgen bijlagedata).",
+      "Kiest een veilig alternatief (beveiligde SharePoint-link met beperkte rechten) in plaats van gevoelige bestanden als open e-mailbijlage te mailen.",
+      "Stopt risicovolle Reply-All-ketens met interne opmerkingen en formuleert een helder uitgaand mailprotocol voor collega’s."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Uit jaarcijfers van de Autoriteit Persoonsgegevens blijkt dat “e-mail aan verkeerde ontvanger of zonder BCC” het meest gemelde datalek in Nederland is."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent bespreekt DLP-principes (Data Loss Prevention), veilig delen via SharePoint in plaats van Excel-bijlagen met klantdata en het afbreken van besmette mailketens."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten auditen in de Outlook-simulator vijf uitgaande conceptmails, herstellen BCC- en bijlagefouten, schrappen gelekte mailhistorie en vervangen een gevoelige bijlage door een veilige link."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Studenten bespreken wat je binnen 72 uur moet doen als een collega tóch een bestand met persoonsgegevens naar de verkeerde klant heeft gestuurd (direct intern datalekloket melden)."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten verifiëren dat alle uitgaande mails 100% AVG-compliant zijn en ronden Week 3 af."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "AVG-audit uitgaande mail",
+        "tekst": "Bij externe bulkcommunicatie altijd BCC verplicht; controleer Reply vs Reply All om datalekken te voorkomen."
+      }
+    ],
+    "docenttips": "Attendeer Niveau 4-studenten vooral op oude mailhistorie onderaan een doorgestuurde thread — daar zitten vaak ongemerkt gevoelige interne opmerkingen verstopt.",
+    "bpvReflectie": [
+      "Waarom valt het per ongeluk zichtbaar mailen van 50 klantadressen in het Aan-veld onder een meldplichtig AVG-datalek?",
+      "Welk protocol spreek je met collega’s af voordat gevoelige bijlagen per e-mail worden verstuurd?"
+    ],
+    "missions": [
+      {
+        "id": "n4-outlook-w3-m1",
+        "title": "Opdracht 1: Externe bulkcommunicatie AVG-compliant via BCC versturen",
+        "engine": "outlook",
+        "briefing": "Je verzendt een uitnodiging aan een groep externe cursisten. Stuur de mail via \"+ Nieuw bericht\" met alle externe adressen in BCC, onderwerp \"AVG-veilige uitnodiging\" en zakelijke handtekening.",
+        "hint": "Zet meerdere ontvangers NOOIT in Aan (dat blokkeert de AVG-guard); gebruik BCC!",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Externe uitnodiging AVG-compliant via BCC verzonden"
+          },
+          {
+            "id": "c2",
+            "label": "Zakelijke handtekening meegestuurd in de mailing"
+          }
+        ],
+        "config": {
+          "initialView": "compose",
+          "enforceBccForExternal": true,
+          "signature": "Met vriendelijke groet, Coördinator Westpoort",
+          "checks": {
+            "c1": {
+              "type": "sentMail",
+              "requireBcc": true,
+              "subjectIncludes": "uitnodiging"
+            },
+            "c2": {
+              "type": "sentMail",
+              "requireSignature": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-outlook-w3-m2",
+        "title": "Opdracht 2: Foutieve Reply-All-keten stoppen met enkelvoudig Beantwoorden",
+        "engine": "outlook",
+        "briefing": "Een medewerker mailde per ongeluk een vertrouwelijke vraag naar de hele organisatie. Reageer uitsluitend op de afzender (m1) met \"Beantwoorden\" (NIET Allen beantwoorden!) en markeer het bericht met een opvolgvlag.",
+        "hint": "Klik bij m1 op \"Beantwoorden\" (enkelvoudig) en klik op \"Opvolgvlag\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Vertrouwelijk bericht m1 enkelvoudig beantwoord (Beantwoorden)"
+          },
+          {
+            "id": "c2",
+            "label": "Opvolgvlag op m1 geplaatst voor nacontrole"
+          }
+        ],
+        "config": {
+          "initialView": "mail",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "collega@westpoort.nl",
+              "subject": "Persoonlijke verlofaanvraag (per ongeluk aan allen)",
+              "body": "Ik wil graag medisch verlof aanvragen voor volgende week.",
+              "isPhishing": false
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "emailReplied",
+              "emailId": "m1",
+              "mode": "reply"
+            },
+            "c2": {
+              "type": "emailFlagged",
+              "emailId": "m1"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-outlook-w3-m3",
+        "title": "Opdracht 3: Datalek-risico escaleren en agendaprivacy aanscherpen",
+        "engine": "outlook",
+        "briefing": "Escaleer het incident via \"Melden bij ICT-beveiliging\" in Postvak IN en beperk daarna in Agenda de zichtbaarheid voor derden tot \"Alleen bezet/beschikbaar\".",
+        "hint": "Postvak → Melden bij ICT-beveiliging; Agenda → Alleen bezet/beschikbaar.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Incident geëscaleerd bij ICT/FG"
+          },
+          {
+            "id": "c2",
+            "label": "Agendaprivacy op Alleen bezet/beschikbaar gezet"
+          }
+        ],
+        "config": {
+          "initialView": "mail",
+          "checks": {
+            "c1": {
+              "type": "incidentEscalated"
+            },
+            "c2": {
+              "type": "sharedCalendar",
+              "level": "busy"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-outlook-w4",
+    "level": 4,
+    "onderdeel": "outlook",
+    "onderdeelLabel": "Microsoft Outlook",
+    "week": 4,
+    "isExam": false,
+    "title": "Forensische e-mailheader-analyse en CEO-fraude escaleren",
+    "subtitle": "Spoofing in afzenderheaders, verkorte URL’s en urgente CEO-betaalverzoeken analyseren en correct escaleren naar de ICT-servicedesk",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "Zelfverzekerd Digitaal",
+      "MBO Raad 4.1"
+    ],
+    "digCompRefs": [
+      "1.2 (Niveau C)",
+      "4.1 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Leest kernvelden in een e-mailheader (From, Return-Path, Reply-To, SPF/DKIM-status) om domeinspoofing aan te tonen.",
+      "Ontmaskert geraffineerde CEO-fraude (BEC) en factuurvervalsing met veranderde IBAN-nummers en kunstmatige geheimhouding.",
+      "Escaleert verdachte incidenten compleet (met header-bewijs) naar ICT-security en verifieert betaalverzoeken out-of-band."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "De financiële administratie ontvangt een ogenschijnlijk echte mail van de directeur: “Ik zit in overleg, maak vandaag € 14.800 over naar dit nieuwe rekeningnummer, bel me niet.”"
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent toont hoe je e-mailheaders leest (From vs Reply-To vs Return-Path, SPF/DKIM-fail), hoe CEO-fraude psychologisch werkt en hoe out-of-band verificatie werkt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de Outlook-simulator inspecteren studenten de technische headers van verdachte directie- en leveranciersmails, markeren het spoofing-bewijs en escaleren de melding naar ICT."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken waarom je bij een verdacht verzoek nooit terugbelt op het telefoonnummer dat in de verdachte mail zelf staat, maar altijd op het bekende interne nummer."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten checken hun forensische detectie- en escalatiescore voor Week 4."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Forensische header-analyse",
+        "tekst": "Vergelijk altijd het zichtbare Van-adres met Return-Path en SPF/DKIM in de e-mailheaders om CEO-fraude te ontmaskeren."
+      }
+    ],
+    "docenttips": "Focus bij headers op de drie direct herkenbare signalen voor MBO 4: afwijkend `Reply-To`, `SPF: FAIL` / `DKIM: FAIL`, en een lookalike-domein zoals `bedrijff.nl`.",
+    "bpvReflectie": [
+      "Waarom is CEO-fraude (spoofing van een directeur) zo gevaarlijk voor financiële en administratieve afdelingen?",
+      "Welke stappen doorloop je binnen 5 minuten na het ontdekken van een gespoofde spoedbetaling?"
+    ],
+    "missions": [
+      {
+        "id": "n4-outlook-w4-m1",
+        "title": "Opdracht 1: CEO-fraude via e-mailheaders ontmaskeren en escaleren",
+        "engine": "outlook",
+        "briefing": "Er komt een urgente betaalopdracht binnen die van de directeur lijkt te komen (m1). Inspecteer de headers om Return-Path en SPF/DKIM FAIL te zien, meld bij ICT-beveiliging en rapporteer als phishing.",
+        "hint": "Selecteer m1 → Headers inspecteren → Melden bij ICT-beveiliging → Phishing melden.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Headers geïnspecteerd (SPF/DKIM FAIL vastgesteld)"
+          },
+          {
+            "id": "c2",
+            "label": "CEO-fraude geëscaleerd bij ICT-beveiliging en gemeld als phishing"
+          }
+        ],
+        "config": {
+          "initialView": "mail",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "directeur@westpoort-betalingen.co",
+              "returnPath": "spoof@external-attack.ru",
+              "subject": "VERTROUWELIJK: Direct € 14.500 overmaken (Overname)",
+              "body": "Ik zit in een vergadering en kan niet bellen. Maak dit nu direct over naar NL00FAKE999.",
+              "attachment": "Betaalinstructie.exe",
+              "isPhishing": true
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "headersInspected",
+              "emailId": "m1"
+            },
+            "c2": {
+              "type": "phishingReported",
+              "emailId": "m1"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-outlook-w4-m2",
+        "title": "Opdracht 2: Waarschuwingsmail naar financiële administratie sturen",
+        "engine": "outlook",
+        "briefing": "Stuur via \"+ Nieuw bericht\" een korte waarschuwing naar \"administratie@westpoort.nl\" met onderwerp \"Waarschuwing CEO-fraude\" (≥30 tekens) en je handtekening.",
+        "hint": "Gebruik \"+ Nieuw bericht\", vul Aan, Onderwerp, duidelijke waarschuwing en voeg je handtekening in.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Waarschuwing CEO-fraude (≥30 tekens) verzonden aan administratie"
+          },
+          {
+            "id": "c2",
+            "label": "Zakelijke handtekening meegestuurd in de waarschuwing"
+          }
+        ],
+        "config": {
+          "initialView": "compose",
+          "signature": "Met vriendelijke groet, Security-aanspreekpunt Westpoort",
+          "checks": {
+            "c1": {
+              "type": "sentMail",
+              "toIncludes": "administratie",
+              "subjectIncludes": "fraude",
+              "bodyMinLength": 30
+            },
+            "c2": {
+              "type": "sentMail",
+              "requireSignature": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-outlook-w4-m3",
+        "title": "Opdracht 3: Incident-evaluatie inplannen met ICT-servicedesk",
+        "engine": "outlook",
+        "briefing": "Plan op tabblad Agenda een \"Incidentevaluatie ICT\" in met Teams-link en vergaderruimte op een vrij tijdslot.",
+        "hint": "Agenda → titel \"Incidentevaluatie ICT\", kies ruimte + Teams-link → opslaan.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Incidentevaluatie met ICT ingepland met vergaderruimte"
+          },
+          {
+            "id": "c2",
+            "label": "Microsoft Teams-link toegevoegd aan de incidentevaluatie"
+          }
+        ],
+        "config": {
+          "initialView": "calendar",
+          "checks": {
+            "c1": {
+              "type": "eventScheduled",
+              "titleIncludes": "incident",
+              "requireRoom": true
+            },
+            "c2": {
+              "type": "eventScheduled",
+              "titleIncludes": "incident",
+              "requireTeamsLink": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-outlook-w5",
+    "level": 4,
+    "onderdeel": "outlook",
+    "onderdeelLabel": "Microsoft Outlook",
+    "week": 5,
+    "isExam": true,
+    "title": "Praktijkproef Outlook Niveau 4 (MO-400 Gevorderd): Servicedesk en incidentregie",
+    "subtitle": "Een volledig afdelingspostvak aansturen: gedeelde agenda beheren, multi-conditieregel bouwen, AVG-fout onderscheppen en CEO-fraude escaleren",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-400 1.3",
+      "MO-400 3.3",
+      "MBO Raad 4.1–4.2"
+    ],
+    "digCompRefs": [
+      "2.1 (Niveau C)",
+      "4.1 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Beheert een gedeeld afdelingspostvak en teamagenda met passende rolrechten en een foutloze multi-conditie regelketen.",
+      "Onderschept een AVG-datalek in uitgaande bulkmail en analyseert en escaleert een CEO-fraude-aanval met header-bewijs.",
+      "Behaalt minimaal 80% op de Praktijkproef Outlook Niveau 4 (MO-400 Gevorderd) en levert het A4 PDF-certificaat in via Canvas LMS."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We starten de Praktijkproef Outlook Niveau 4 (MO-400 Gevorderd): als servicedesk-coördinator neem je de volledige regie over rechten, routering, AVG en incidentafhandeling."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent overloopt het gevorderde beoordelingskader en bevestigt dat het afronden met ≥ 80% het officiële A4 PDF-certificaat voor Canvas LMS vrijspeelt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten werken 50 minuten zelfstandig aan alle Praktijkproef-opdrachten in de Outlook-simulator (gedeelde rechten, regelvolgorde, AVG-audit en CEO-fraude-escalatie)."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Na de proef bespreken studenten hoe zij als toekomstig middenkaderfunctionaris collega’s alert houden op mailprivacy en betaalfraude."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Bij een score van ≥ 80% op de gevorderde MO-400 Outlook-praktijkproef vullen studenten hun naam in, printen of bewaren het A4 PDF-certificaat en leveren dit direct in bij Canvas LMS."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-400 Gevorderd Praktijkproef",
+        "tekst": "Combineer gedeelde agenda, routeringsregel, AVG-veilige BCC-mail en forensische CEO-fraude-escalatie."
+      }
+    ],
+    "docenttips": "Wijs studenten erop dat het negeren van een `SPF: FAIL` of een afwijkend `Reply-To`-adres in de praktijkproef zwaar meetelt op de veiligheidsscore.",
+    "bpvReflectie": [
+      "Hoe borg je op MBO Niveau 4 dat zowel een gedeeld postvak als incident-escalatie vlekkeloos werken?",
+      "Welke controle geef je nieuwe collega’s mee om CEO-fraude altijd voor te blijven?"
+    ],
+    "missions": [
+      {
+        "id": "n4-outlook-w5-m1",
+        "title": "Praktijkproef MO-400 Gevorderd (1): CEO-fraude ontmaskeren & escaleren",
+        "engine": "outlook",
+        "briefing": "Inspecteer de headers van het gespoofde directiebericht (m2), escaleer naar ICT-beveiliging en meld het bericht als phishing.",
+        "hint": "Postvak → m2 → Headers inspecteren → Melden bij ICT-beveiliging → Phishing melden.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Headers gecontroleerd en incident geëscaleerd bij ICT"
+          },
+          {
+            "id": "c2",
+            "label": "CEO-fraude gemeld als phishing"
+          }
+        ],
+        "config": {
+          "initialView": "mail",
+          "checks": {
+            "c1": {
+              "type": "incidentEscalated"
+            },
+            "c2": {
+              "type": "phishingReported",
+              "emailId": "m2"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-outlook-w5-m2",
+        "title": "Praktijkproef MO-400 Gevorderd (2): Routeringsregel & gedeelde teamagenda",
+        "engine": "outlook",
+        "briefing": "Maak een postvakregel die \"stage\" automatisch naar map \"Stage\" routeert en stel op Agenda de teammachtiging in op \"Bewerker (gedeeld)\" met een terugkerend \"Servicedesk-overleg\".",
+        "hint": "Regels → \"stage\" naar Stage; Agenda → Bewerker (gedeeld) + terugkerend overleg.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Routeringsregel actief"
+          },
+          {
+            "id": "c2",
+            "label": "Gedeelde agenda en terugkerend Servicedesk-overleg ingericht"
+          }
+        ],
+        "config": {
+          "initialView": "rules",
+          "checks": {
+            "c1": {
+              "type": "ruleCreated",
+              "contains": "stage",
+              "targetFolder": "Stage"
+            },
+            "c2": {
+              "type": "sharedCalendar",
+              "level": "editor"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-outlook-w5-m3",
+        "title": "Praktijkproef MO-400 Gevorderd (3): AVG-veilige communicatie via BCC",
+        "engine": "outlook",
+        "briefing": "Stuur via \"+ Nieuw bericht\" een externe update met onderwerp \"Serviceprotocol\", gebruik BCC voor alle externe ontvangers, voeg een bijlage toe en sluit af met een zakelijke handtekening.",
+        "hint": "Vul BCC, Onderwerp, Bijlage en Handtekening in en klik op Verzenden.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Serviceprotocol AVG-veilig via BCC verzonden"
+          },
+          {
+            "id": "c2",
+            "label": "Bijlage én zakelijke handtekening meegestuurd"
+          }
+        ],
+        "config": {
+          "initialView": "compose",
+          "enforceBccForExternal": true,
+          "signature": "Met vriendelijke groet, Servicedesk-coördinator Westpoort",
+          "checks": {
+            "c1": {
+              "type": "sentMail",
+              "requireBcc": true,
+              "subjectIncludes": "service"
+            },
+            "c2": {
+              "type": "sentMail",
+              "requireAttachment": true,
+              "requireSignature": true
+            }
+          }
+        }
+      }
+    ]
+  }
+];
+
+  const ns = (global.O365 = global.O365 || {});
+  if (typeof ns.registerLessons === 'function') {
+    ns.registerLessons(LESSONS);
+  } else {
+    ns.LESSONS = ns.LESSONS || {};
+    for (let i = 0; i < LESSONS.length; i += 1) {
+      ns.LESSONS[LESSONS[i].id] = LESSONS[i];
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = LESSONS;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

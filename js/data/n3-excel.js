@@ -1,0 +1,1643 @@
+(function (global) {
+  'use strict';
+
+  const LESSONS = [
+  {
+    "id": "n3-excel-w1",
+    "level": 3,
+    "onderdeel": "excel",
+    "onderdeelLabel": "Microsoft Excel",
+    "week": 1,
+    "isExam": false,
+    "title": "Excel-tabellen, totaalrijen en blokkeren van titels",
+    "subtitle": "Een verkoopexport omzetten in een officiële Excel-tabel met stijlopties, totaalrij, benoemd bereik en vastgezette koprij",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-210 1.4",
+      "MO-210 2.3",
+      "MO-210 3.1",
+      "MO-210 3.2"
+    ],
+    "digCompRefs": [
+      "1.3 (Niveau B)",
+      "3.1 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Zet een ruwe verkoopexport om in een officiële Excel-tabel met een zinvolle tabelnaam en gestreepte rijen.",
+      "Activeert de automatische Totaalrij en wijst een benoemd bereik toe aan een vaste parameterscel.",
+      "Blokkeert de bovenste koprij (Titels blokkeren) zodat kolomkoppen tijdens het scrollen zichtbaar blijven."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We openen een lange verkoopexport met 80 rijen zonder kopfixatie en zien hoe snel medewerkers bedragen in de verkeerde kolom intypen tijdens het scrollen."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent legt de voordelen van officiële Excel-tabellen uit (MO-210 3.1: automatisch meegroeien, filterknoppen, Totaalrij) naast benoemde bereiken en Titels blokkeren."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten converteren in de Excel-simulator de export naar een officiële tabel, activeren de Totaalrij, definiëren een benoemd bereik en blokkeren de koprij."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken waarom professionele bedrijven vrijwel altijd in Excel-tabellen werken in plaats van losse gekleurde celbereiken."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten verifiëren alle tabel-, naam- en weergavecontroles en bewaren Week 1 in hun paspoort."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-210 Excel-tabellen",
+        "tekst": "Gebruik \"Opmaken als tabel\" en \"Bovenste rij blokkeren\" voor professionele gegevenslijsten."
+      }
+    ],
+    "docenttips": "Laat zien dat een Excel-tabel automatisch nieuwe rijen opneemt in bestaande SOM-formules — dat overtuigt elke student direct.",
+    "bpvReflectie": [
+      "Welke voordelen biedt een officiële Excel-tabel bij grote bestellijsten ten opzichte van losse cellen?",
+      "Waarom hernoem je werkbladen altijd met duidelijke namen zoals \"Orders_Q1\" in plaats van \"Blad1\"?"
+    ],
+    "missions": [
+      {
+        "id": "n3-excel-w1-m1",
+        "title": "Opdracht 1: Gegevensbereik omzetten naar Excel-tabel met totaalrij (MO-210)",
+        "engine": "excel",
+        "briefing": "Zet de orderlijst op tabblad Start om met \"Opmaken als tabel\", blokkeer de bovenste koprij en bereken het subtotaal in B6 met =SOM(B2:B5).",
+        "hint": "Start → Opmaken als tabel + Bovenste rij blokkeren, daarna =SOM(B2:B5) in B6.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Bereik opgemaakt als officiële Excel-tabel"
+          },
+          {
+            "id": "c2",
+            "label": "Bovenste koprij geblokkeerd"
+          },
+          {
+            "id": "c3",
+            "label": "Totaalrij in B6 met =SOM(B2:B5) (uitkomst 1500)"
+          }
+        ],
+        "config": {
+          "sheetName": "Orders",
+          "rows": 6,
+          "cols": 3,
+          "selectedCell": "B6",
+          "cells": {
+            "A1": {
+              "raw": "Ordernummer",
+              "header": true
+            },
+            "B1": {
+              "raw": "Bedrag",
+              "header": true
+            },
+            "C1": {
+              "raw": "Status",
+              "header": true
+            },
+            "A2": {
+              "raw": "ORD-101"
+            },
+            "B2": {
+              "raw": 350,
+              "format": "currency"
+            },
+            "C2": {
+              "raw": "Betaald"
+            },
+            "A3": {
+              "raw": "ORD-102"
+            },
+            "B3": {
+              "raw": 450,
+              "format": "currency"
+            },
+            "C3": {
+              "raw": "Open"
+            },
+            "A4": {
+              "raw": "ORD-103"
+            },
+            "B4": {
+              "raw": 300,
+              "format": "currency"
+            },
+            "C4": {
+              "raw": "Betaald"
+            },
+            "A5": {
+              "raw": "ORD-104"
+            },
+            "B5": {
+              "raw": 400,
+              "format": "currency"
+            },
+            "C5": {
+              "raw": "Betaald"
+            },
+            "A6": {
+              "raw": "Totaal",
+              "header": true
+            },
+            "B6": {
+              "raw": "",
+              "format": "currency"
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "tableFormatted"
+            },
+            "c2": {
+              "type": "frozenTopRow"
+            },
+            "c3": {
+              "type": "cellFormula",
+              "cell": "B6",
+              "requiredFunctions": [
+                "SUM"
+              ],
+              "expectedValue": 1500
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-excel-w1-m2",
+        "title": "Opdracht 2: AANTALARG en AANTAL.LEEG inzetten voor datakwaliteit",
+        "engine": "excel",
+        "briefing": "Controleer de volledigheid van de klantkolom: tel in B6 alle gevulde cellen met =AANTALARG(B2:B5) en in C6 de lege cellen met =AANTAL.LEEG(B2:B5).",
+        "hint": "Engelse namen =COUNTA(B2:B5) en =COUNTBLANK(B2:B5) werken ook!",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Gevulde cellen in B6 via =AANTALARG(B2:B5) (uitkomst 3)"
+          },
+          {
+            "id": "c2",
+            "label": "Lege cellen in C6 via =AANTAL.LEEG(B2:B5) (uitkomst 1)"
+          }
+        ],
+        "config": {
+          "sheetName": "Datakwaliteit",
+          "rows": 6,
+          "cols": 3,
+          "selectedCell": "B6",
+          "cells": {
+            "A1": {
+              "raw": "Klant",
+              "header": true
+            },
+            "B1": {
+              "raw": "Contactpersoon",
+              "header": true
+            },
+            "C1": {
+              "raw": "Leeg",
+              "header": true
+            },
+            "A2": {
+              "raw": "Bakkerij IJ"
+            },
+            "B2": {
+              "raw": "K. Smit"
+            },
+            "A3": {
+              "raw": "Hotel West"
+            },
+            "B3": {
+              "raw": ""
+            },
+            "A4": {
+              "raw": "Zorg Noord"
+            },
+            "B4": {
+              "raw": "S. de Boer"
+            },
+            "A5": {
+              "raw": "Bouw Zuid"
+            },
+            "B5": {
+              "raw": "R. Yilmaz"
+            },
+            "A6": {
+              "raw": "Controle",
+              "header": true
+            },
+            "B6": {
+              "raw": ""
+            },
+            "C6": {
+              "raw": ""
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "cellFormula",
+              "cell": "B6",
+              "requiredFunctions": [
+                "COUNTA"
+              ],
+              "expectedValue": 3
+            },
+            "c2": {
+              "type": "cellFormula",
+              "cell": "C6",
+              "requiredFunctions": [
+                "COUNTBLANK"
+              ],
+              "expectedValue": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-excel-w1-m3",
+        "title": "Opdracht 3: Tabel filteren op openstaande posten en tabblad hernoemen",
+        "engine": "excel",
+        "briefing": "Filter de tabel op \"Open\" via Gegevens en hernoem het werkblad via Controleren & Blad naar \"Debiteuren_Q1\".",
+        "hint": "Typ \"Open\" bij Filter toepassen en hernoem het blad naar Debiteuren_Q1.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Tabel gefilterd op status \"Open\""
+          },
+          {
+            "id": "c2",
+            "label": "Werkblad hernoemd met \"Debiteuren\""
+          }
+        ],
+        "config": {
+          "sheetName": "Blad1",
+          "initialTab": "gegevens",
+          "rows": 5,
+          "cols": 3,
+          "selectedCell": "C2",
+          "cells": {
+            "A1": {
+              "raw": "Factuur",
+              "header": true
+            },
+            "B1": {
+              "raw": "Bedrag",
+              "header": true
+            },
+            "C1": {
+              "raw": "Status",
+              "header": true
+            },
+            "A2": {
+              "raw": "F-201"
+            },
+            "B2": {
+              "raw": 720
+            },
+            "C2": {
+              "raw": "Open"
+            },
+            "A3": {
+              "raw": "F-202"
+            },
+            "B3": {
+              "raw": 410
+            },
+            "C3": {
+              "raw": "Betaald"
+            },
+            "A4": {
+              "raw": "F-203"
+            },
+            "B4": {
+              "raw": 295
+            },
+            "C4": {
+              "raw": "Open"
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "filtered",
+              "value": "open"
+            },
+            "c2": {
+              "type": "sheetRenamed",
+              "includes": "debiteuren"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-excel-w2",
+    "level": 3,
+    "onderdeel": "excel",
+    "onderdeelLabel": "Microsoft Excel",
+    "week": 2,
+    "isExam": false,
+    "title": "Absolute $-verwijzingen en voorwaardelijke functies met ALS",
+    "subtitle": "BTW-berekeningen met $-vastzetting en automatische statuslabels met ALS en AANTAL bouwen voor Groothandel Vers & Co",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-210 4.1",
+      "MO-210 4.2"
+    ],
+    "digCompRefs": [
+      "3.1 (Niveau B)",
+      "5.1 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Past absolute celverwijzingen ($B$2) correct toe zodat BTW- en kortingspercentages bij doorvoeren vast blijven staan.",
+      "Bouwt werkende =ALS- (of =IF-) formules met drempelwaarden en tekstuitkomsten in zowel NL- als EN-notatie.",
+      "Combineert =AANTAL / =AANTALARG om automatisch gevulde rijen en ontbrekende invoer te tellen."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Bij Groothandel Vers & Co schuift het 21%-BTW-tarief naar lege cellen zodra een medewerker de formule naar beneden trekt; studenten ontdekken waarom de uitkomsten ineens € 0 zijn."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert het dollarteken ($) voor absolute verwijzingen en bouwt stap voor stap een =ALS(voorwaarde; waar; onwaar)-formule met Nederlandse puntkomma’s."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de Excel-simulator zetten studenten het BTW-percentage vast met $, voeren de kolom foutloos door en schrijven =ALS-formules voor automatische voorraad- en statuslabels."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We vergelijken een hardgecodeerd getal “*0,21” met “*$B$2” en bespreken waarom centrale parametercellen cruciaal zijn als een tarief ooit verandert."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten checken in de formulebalk dat alle $-tekens en ALS-logica correct werken en ronden Week 2 af."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Absolute $-verwijzing (MO-210)",
+        "tekst": "Zet een cel vast met $ (bijv. $D$1) zodat die niet meeschuift bij Doorvoeren!"
+      },
+      {
+        "titel": "ALS-functie (NL & EN)",
+        "tekst": "=ALS(B2>=5,5;\"Voldoende\";\"Onvoldoende\") of =IF(B2>=5.5,\"Voldoende\",\"Onvoldoende\")."
+      }
+    ],
+    "docenttips": "Herinner studenten aan de sneltoets F4 in Excel om snel dollartekens toe te voegen, en wijs op het gebruik van puntkomma `;` bij Nederlandse decimaalkomma’s.",
+    "bpvReflectie": [
+      "Wat gaat er mis als je een btw-tarief zonder $-tekens doorvoert naar tien onderliggende factuurregels?",
+      "Waar kun je de ALS-functie inzetten in de administratie van jouw BPV-bedrijf?"
+    ],
+    "missions": [
+      {
+        "id": "n3-excel-w2-m1",
+        "title": "Opdracht 1: BTW berekenen met absolute verwijzing $D$1 en Vulgreep",
+        "engine": "excel",
+        "briefing": "In cel D1 staat het vaste btw-tarief (0,21). Schrijf in C2 de formule =B2*$D$1 met $-tekens en voer deze met \"Doorvoeren (Vulgreep)\" door naar C3 en C4.",
+        "hint": "Zonder $D$1 schuift D1 door naar D2 en D3! Gebruik =B2*$D$1 in C2 en klik op Doorvoeren.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Cel C2 gebruikt absolute $-verwijzing ($D$1) (uitkomst 21)"
+          },
+          {
+            "id": "c2",
+            "label": "Doorgevoerd naar C4 met behoud van $D$1 (uitkomst 42)"
+          }
+        ],
+        "config": {
+          "sheetName": "BTW_Berekening",
+          "rows": 5,
+          "cols": 4,
+          "selectedCell": "C2",
+          "cells": {
+            "A1": {
+              "raw": "Dienst",
+              "header": true
+            },
+            "B1": {
+              "raw": "Excl. BTW",
+              "header": true
+            },
+            "C1": {
+              "raw": "BTW",
+              "header": true
+            },
+            "D1": {
+              "raw": 0.21,
+              "format": "percent"
+            },
+            "A2": {
+              "raw": "Consult"
+            },
+            "B2": {
+              "raw": 100
+            },
+            "C2": {
+              "raw": ""
+            },
+            "A3": {
+              "raw": "Onderhoud"
+            },
+            "B3": {
+              "raw": 150
+            },
+            "C3": {
+              "raw": ""
+            },
+            "A4": {
+              "raw": "Training"
+            },
+            "B4": {
+              "raw": 200
+            },
+            "C4": {
+              "raw": ""
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "cellFormula",
+              "cell": "C2",
+              "requireAbsoluteRef": true,
+              "expectedValue": 21
+            },
+            "c2": {
+              "type": "cellFormula",
+              "cell": "C4",
+              "requireAbsoluteRef": true,
+              "expectedValue": 42
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-excel-w2-m2",
+        "title": "Opdracht 2: Automatische beoordeling met =ALS(B2>=5,5;...)",
+        "engine": "excel",
+        "briefing": "Beoordeel de toetscijfers in kolom B: schrijf in C2 =ALS(B2>=5,5;\"Voldoende\";\"Onvoldoende\") (of Engels =IF(...)) en voer door naar C3 en C4.",
+        "hint": "Let op: bij puntkomma (;) gebruik je 5,5; bij komma (,) gebruik je 5.5.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "ALS-formule in C2 geeft \"Voldoende\""
+          },
+          {
+            "id": "c2",
+            "label": "Doorgevoerd naar C3 (\"Onvoldoende\") en C4 (\"Voldoende\")"
+          }
+        ],
+        "config": {
+          "sheetName": "Beoordeling",
+          "rows": 5,
+          "cols": 3,
+          "selectedCell": "C2",
+          "cells": {
+            "A1": {
+              "raw": "Student",
+              "header": true
+            },
+            "B1": {
+              "raw": "Cijfer",
+              "header": true
+            },
+            "C1": {
+              "raw": "Uitslag",
+              "header": true
+            },
+            "A2": {
+              "raw": "Amira"
+            },
+            "B2": {
+              "raw": 7.2
+            },
+            "C2": {
+              "raw": ""
+            },
+            "A3": {
+              "raw": "Lars"
+            },
+            "B3": {
+              "raw": 5.2
+            },
+            "C3": {
+              "raw": ""
+            },
+            "A4": {
+              "raw": "Noa"
+            },
+            "B4": {
+              "raw": 5.5
+            },
+            "C4": {
+              "raw": ""
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "cellFormula",
+              "cell": "C2",
+              "requiredFunctions": [
+                "IF"
+              ],
+              "expectedValue": "Voldoende"
+            },
+            "c2": {
+              "type": "cellFormula",
+              "cell": "C3",
+              "requiredFunctions": [
+                "IF"
+              ],
+              "expectedValue": "Onvoldoende"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-excel-w2-m3",
+        "title": "Opdracht 3: Voorraadstatus bepalen met ALS en afronden met AFRONDEN",
+        "engine": "excel",
+        "briefing": "Zet in C2 een ALS-formule die \"Bijbestellen\" geeft als B2<10 en anders \"Op voorraad\" (=ALS(B2<10;\"Bijbestellen\";\"Op voorraad\")). Rond in D2 het getal 14,678 af op 2 decimalen met =AFRONDEN(14,678;2).",
+        "hint": "Gebruik =ALS(B2<10;\"Bijbestellen\";\"Op voorraad\") in C2 en =AFRONDEN(14,678;2) in D2.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Voorraadmelding in C2 via =ALS (\"Bijbestellen\")"
+          },
+          {
+            "id": "c2",
+            "label": "Afronding in D2 via =AFRONDEN (uitkomst 14,68)"
+          }
+        ],
+        "config": {
+          "sheetName": "Voorraad_ALS",
+          "rows": 5,
+          "cols": 4,
+          "selectedCell": "C2",
+          "cells": {
+            "A1": {
+              "raw": "Artikel",
+              "header": true
+            },
+            "B1": {
+              "raw": "Voorraad",
+              "header": true
+            },
+            "C1": {
+              "raw": "Actie",
+              "header": true
+            },
+            "D1": {
+              "raw": "Afgerond",
+              "header": true
+            },
+            "A2": {
+              "raw": "Toner zwart"
+            },
+            "B2": {
+              "raw": 4
+            },
+            "C2": {
+              "raw": ""
+            },
+            "D2": {
+              "raw": ""
+            },
+            "A3": {
+              "raw": "Printpapier"
+            },
+            "B3": {
+              "raw": 28
+            },
+            "C3": {
+              "raw": ""
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "cellFormula",
+              "cell": "C2",
+              "requiredFunctions": [
+                "IF"
+              ],
+              "expectedValue": "Bijbestellen"
+            },
+            "c2": {
+              "type": "cellFormula",
+              "cell": "D2",
+              "requiredFunctions": [
+                "ROUND"
+              ],
+              "expectedValue": 14.68
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-excel-w3",
+    "level": 3,
+    "onderdeel": "excel",
+    "onderdeelLabel": "Microsoft Excel",
+    "week": 3,
+    "isExam": false,
+    "title": "Gegevens tellen, optellen en opzoeken met AANTAL.ALS, SOM.ALS en VERT.ZOEKEN",
+    "subtitle": "Klantkortingen opzoeken uit een prijstabel met VERT.ZOEKEN en omzet per vestiging optellen met SOM.ALS en tekstfuncties",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-210 4.3",
+      "MO-211 3.1",
+      "MO-211 3.2"
+    ],
+    "digCompRefs": [
+      "1.1 (Niveau B)",
+      "5.3 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Telt en sommeert gegevens op basis van een criterium met =AANTAL.ALS (COUNTIF) en =SOM.ALS (SUMIF).",
+      "Haalt gegevens foutloos op uit een referentietabel met =VERT.ZOEKEN (VLOOKUP) met exacte overeenkomst (ONWAAR/0).",
+      "Schoont en combineert klantcodes met tekstfuncties zoals =LINKS, =RECHTS of =TEKST.SAMENV."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Een verkoopmedewerker typt voor 120 orders handmatig het kortingspercentage over uit een aparte prijstabel; we berekenen hoeveel fouten en tijd dat kost."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent ontleedt de argumenten van SOM.ALS, AANTAL.ALS en VERT.ZOEKEN (zoekwaarde, tabelmatrix met $, kolomindex, ONWAAR) en toont kort een tekstfunctie."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten koppelen in de Excel-simulator automatisch klantkortingen met VERT.ZOEKEN, berekenen vestigingsomzetten met SOM.ALS/AANTAL.ALS en formatteren artikelcodes."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken waarom het vierde argument ONWAAR (0) bij VERT.ZOEKEN essentieel is om verkeerde benaderingsmatches bij klantcodes te voorkomen."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren alle opzoek- en criteriaformules op #N/B-fouten en slaan Week 3 op."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "AANTAL.ALS & SOM.ALS",
+        "tekst": "=AANTAL.ALS(B2:B5;\"Noord\") telt rijen; =SOM.ALS(B2:B5;\"Noord\";C2:C5) telt de bedragen op."
+      },
+      {
+        "titel": "VERT.ZOEKEN (MO-210)",
+        "tekst": "=VERT.ZOEKEN(\"P02\";A2:C4;3;0) zoekt exact in de eerste kolom en geeft kolom 3 terug."
+      }
+    ],
+    "docenttips": "Laat studenten bij VERT.ZOEKEN altijd eerst de tabelmatrix vastzetten met `$` voordat ze doorvoeren — dat voorkomt 90% van alle #N/B-fouten.",
+    "bpvReflectie": [
+      "Waarom zet je bij VERT.ZOEKEN bijna altijd 0 of ONWAAR als vierde argument?",
+      "Hoe vervangt SOM.ALS handmatig filteren en optellen per filiaal?"
+    ],
+    "missions": [
+      {
+        "id": "n3-excel-w3-m1",
+        "title": "Opdracht 1: Regio-orders tellen en optellen met AANTAL.ALS en SOM.ALS",
+        "engine": "excel",
+        "briefing": "Tel in cel C6 het aantal orders uit regio \"Noord\" met =AANTAL.ALS(B2:B5;\"Noord\") en bereken in C7 de totale omzet van \"Noord\" met =SOM.ALS(B2:B5;\"Noord\";C2:C5).",
+        "hint": "Engelse varianten =COUNTIF(...) en =SUMIF(...) zijn ook toegestaan.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Aantal orders Noord in C6 via AANTAL.ALS (uitkomst 2)"
+          },
+          {
+            "id": "c2",
+            "label": "Totale omzet Noord in C7 via SOM.ALS (uitkomst 850)"
+          }
+        ],
+        "config": {
+          "sheetName": "RegioAnalyse",
+          "rows": 7,
+          "cols": 3,
+          "selectedCell": "C6",
+          "cells": {
+            "A1": {
+              "raw": "Order",
+              "header": true
+            },
+            "B1": {
+              "raw": "Regio",
+              "header": true
+            },
+            "C1": {
+              "raw": "Omzet",
+              "header": true
+            },
+            "A2": {
+              "raw": "O-1"
+            },
+            "B2": {
+              "raw": "Noord"
+            },
+            "C2": {
+              "raw": 500
+            },
+            "A3": {
+              "raw": "O-2"
+            },
+            "B3": {
+              "raw": "West"
+            },
+            "C3": {
+              "raw": 420
+            },
+            "A4": {
+              "raw": "O-3"
+            },
+            "B4": {
+              "raw": "Noord"
+            },
+            "C4": {
+              "raw": 350
+            },
+            "A5": {
+              "raw": "O-4"
+            },
+            "B5": {
+              "raw": "Zuid"
+            },
+            "C5": {
+              "raw": 290
+            },
+            "A6": {
+              "raw": "Aantal Noord",
+              "header": true
+            },
+            "C6": {
+              "raw": ""
+            },
+            "A7": {
+              "raw": "Omzet Noord",
+              "header": true
+            },
+            "C7": {
+              "raw": ""
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "cellFormula",
+              "cell": "C6",
+              "requiredFunctions": [
+                "COUNTIF"
+              ],
+              "expectedValue": 2
+            },
+            "c2": {
+              "type": "cellFormula",
+              "cell": "C7",
+              "requiredFunctions": [
+                "SUMIF"
+              ],
+              "expectedValue": 850
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-excel-w3-m2",
+        "title": "Opdracht 2: Artikelprijs opzoeken met VERT.ZOEKEN (exacte match)",
+        "engine": "excel",
+        "briefing": "Zoek in cel E2 de prijs op van artikelcode \"P02\" uit de prijstabel A2:C4 met =VERT.ZOEKEN(\"P02\";A2:C4;3;0) (of =VLOOKUP(\"P02\",A2:C4,3,FALSE)).",
+        "hint": "De prijs staat in de 3e kolom van A2:C4; gebruik 0 of ONWAAR voor exact zoeken.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Dynamische opzoekformule met VERT.ZOEKEN / VLOOKUP ingevoerd in E2"
+          },
+          {
+            "id": "c2",
+            "label": "Juiste artikelprijs van P02 (320) berekend zonder foutcode"
+          }
+        ],
+        "config": {
+          "sheetName": "Prijslijst",
+          "rows": 5,
+          "cols": 5,
+          "selectedCell": "E2",
+          "cells": {
+            "A1": {
+              "raw": "Code",
+              "header": true
+            },
+            "B1": {
+              "raw": "Product",
+              "header": true
+            },
+            "C1": {
+              "raw": "Prijs",
+              "header": true
+            },
+            "D1": {
+              "raw": "Zoekcode",
+              "header": true
+            },
+            "E1": {
+              "raw": "Gevonden prijs",
+              "header": true
+            },
+            "A2": {
+              "raw": "P01"
+            },
+            "B2": {
+              "raw": "Laptop"
+            },
+            "C2": {
+              "raw": 650
+            },
+            "D2": {
+              "raw": "P02"
+            },
+            "E2": {
+              "raw": ""
+            },
+            "A3": {
+              "raw": "P02"
+            },
+            "B3": {
+              "raw": "Monitor"
+            },
+            "C3": {
+              "raw": 320
+            },
+            "A4": {
+              "raw": "P03"
+            },
+            "B4": {
+              "raw": "Dock"
+            },
+            "C4": {
+              "raw": 140
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "cellFormula",
+              "cell": "E2",
+              "requiredFunctions": [
+                "VLOOKUP"
+              ]
+            },
+            "c2": {
+              "type": "cellFormula",
+              "cell": "E2",
+              "requiredFunctions": [
+                "VLOOKUP"
+              ],
+              "expectedValue": 320
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-excel-w3-m3",
+        "title": "Opdracht 3: Tekstfuncties LINKS en TEKST.SAMENV gebruiken voor klantcodes",
+        "engine": "excel",
+        "briefing": "Haal in cel C2 de eerste 3 letters van de afdeling in A2 op met =LINKS(A2;3) en voeg in D2 de code samen met =TEKST.SAMENV(C2;\"-\";B2) (of =CONCAT(...)).",
+        "hint": "=LINKS(A2;3) geeft \"LOG\"; daarna =TEKST.SAMENV(C2;\"-\";B2) geeft \"LOG-2026\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Eerste 3 tekens in C2 via =LINKS(A2;3) (\"Log\")"
+          },
+          {
+            "id": "c2",
+            "label": "Samengevoegde code in D2 via TEKST.SAMENV (\"Log-2026\")"
+          }
+        ],
+        "config": {
+          "sheetName": "Klantcodes",
+          "rows": 4,
+          "cols": 4,
+          "selectedCell": "C2",
+          "cells": {
+            "A1": {
+              "raw": "Afdeling",
+              "header": true
+            },
+            "B1": {
+              "raw": "Jaar",
+              "header": true
+            },
+            "C1": {
+              "raw": "Prefix",
+              "header": true
+            },
+            "D1": {
+              "raw": "Code",
+              "header": true
+            },
+            "A2": {
+              "raw": "Logistiek"
+            },
+            "B2": {
+              "raw": 2026
+            },
+            "C2": {
+              "raw": ""
+            },
+            "D2": {
+              "raw": ""
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "cellFormula",
+              "cell": "C2",
+              "requiredFunctions": [
+                "LEFT"
+              ],
+              "expectedValue": "Log"
+            },
+            "c2": {
+              "type": "cellFormula",
+              "cell": "D2",
+              "requiredFunctions": [
+                "CONCAT"
+              ],
+              "expectedValue": "Log-2026"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-excel-w4",
+    "level": 3,
+    "onderdeel": "excel",
+    "onderdeelLabel": "Microsoft Excel",
+    "week": 4,
+    "isExam": false,
+    "title": "Voorwaardelijke opmaak, sparklines en toegankelijke grafieken",
+    "subtitle": "Voorraadtekorten automatisch rood markeren, sparklines plaatsen en een overzichtsgrafiek met alt-tekst en afdrukbereik inrichten",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-210 1.5",
+      "MO-210 2.4",
+      "MO-210 5.2",
+      "MO-210 5.3"
+    ],
+    "digCompRefs": [
+      "3.1 (Niveau B)",
+      "4.4 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Past voorwaardelijke opmaakregels toe zodat voorraadtekorten en uitschieters direct visueel opvallen.",
+      "Voegt sparklines in voor snelle trendherkenning per productregel naast de cijfers.",
+      "Richt een grafiek met duidelijke titel, gegevenslabels en alt-tekst in en stelt een zuinig afdrukbereik (Passend op 1 pagina) in."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We bekijken een rapportage van vier pagina’s waarbij één losse kolom op pagina 4 terechtkomt en niemand ziet welke drie producten bijna op zijn."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert Voorwaardelijke opmaak (Markeringsregels, Gegevensbalken), Sparklines, toegankelijke grafiektitels met alt-tekst en Passend op 1 pagina voor duurzaam printen."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de Excel-simulator markeren studenten kritieke voorraden automatisch, plaatsen sparklines, werken een grafiek met alt-tekst af en configureren het afdrukbereik."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Studenten bespreken hoe je met duidelijke kleur- én tekstsignalen ook voor kleurenblinde collega’s een helder overzicht maakt en papierverspilling voorkomt."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten lopen alle opmaak-, grafiek- en afdrukcontroles door en bereiden zich voor op de MO-210-praktijkproef."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Voorwaardelijke opmaak",
+        "tekst": "Markeer automatisch uitschieters en tekorten via Start → Voorwaardelijke opmaak."
+      },
+      {
+        "titel": "Toegankelijke grafiek",
+        "tekst": "Vul naast een duidelijke grafiektitel ook een alt-tekst in voor schermlezers (MO-210)."
+      }
+    ],
+    "docenttips": "Laat altijd zien dat voorwaardelijke opmaak dynamisch blijft: zodra een voorraad weer wordt aangevuld, verdwijnt de rode markering automatisch.",
+    "bpvReflectie": [
+      "Hoe helpt voorwaardelijke opmaak een manager om direct afwijkingen in een KPI-overzicht te zien?",
+      "Waarom is een grafiek zonder duidelijke titel en alt-tekst niet compleet?"
+    ],
+    "missions": [
+      {
+        "id": "n3-excel-w4-m1",
+        "title": "Opdracht 1: Voorwaardelijke opmaak toepassen op KPI-scores",
+        "engine": "excel",
+        "briefing": "Activeer op tabblad Start \"Voorwaardelijke opmaak\" op het KPI-overzicht (groen bij ≥7,0) en bereken het gemiddelde van alle afdelingen in B6 met =GEMIDDELDE(B2:B5).",
+        "hint": "Klik op Start op \"Voorwaardelijke opmaak\" en voer in B6 =GEMIDDELDE(B2:B5) in.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Voorwaardelijke opmaak geactiveerd"
+          },
+          {
+            "id": "c2",
+            "label": "Gemiddelde KPI in B6 via =GEMIDDELDE(B2:B5) (uitkomst 7,5)"
+          }
+        ],
+        "config": {
+          "sheetName": "KPI_Scores",
+          "defaultCondThreshold": 7,
+          "rows": 6,
+          "cols": 2,
+          "selectedCell": "B6",
+          "cells": {
+            "A1": {
+              "raw": "Afdeling",
+              "header": true
+            },
+            "B1": {
+              "raw": "Score",
+              "header": true
+            },
+            "A2": {
+              "raw": "Balie"
+            },
+            "B2": {
+              "raw": 8.2
+            },
+            "A3": {
+              "raw": "Logistiek"
+            },
+            "B3": {
+              "raw": 6.4
+            },
+            "A4": {
+              "raw": "Verkoop"
+            },
+            "B4": {
+              "raw": 7.8
+            },
+            "A5": {
+              "raw": "Service"
+            },
+            "B5": {
+              "raw": 7.6
+            },
+            "A6": {
+              "raw": "Gemiddelde",
+              "header": true
+            },
+            "B6": {
+              "raw": ""
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "conditionalFormat"
+            },
+            "c2": {
+              "type": "cellFormula",
+              "cell": "B6",
+              "requiredFunctions": [
+                "AVERAGE"
+              ],
+              "expectedValue": 7.5
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-excel-w4-m2",
+        "title": "Opdracht 2: Toegankelijke lijngrafiek met titel en alt-tekst",
+        "engine": "excel",
+        "briefing": "Voeg op tabblad Invoegen een \"Lijngrafiek\" in voor de kwartaalontwikkeling, geef deze een titel met \"Kwartaal\" en vul een alt-tekst van minimaal 12 tekens in.",
+        "hint": "Invoegen → Lijngrafiek; vul daarna beide invoervelden onder de grafiek in.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Lijngrafiek ingevoegd met \"Kwartaal\" in de titel"
+          },
+          {
+            "id": "c2",
+            "label": "Beschrijvende alt-tekst (≥12 tekens) voor toegankelijkheid ingevuld"
+          }
+        ],
+        "config": {
+          "sheetName": "Kwartaaltrend",
+          "initialTab": "invoegen",
+          "rows": 5,
+          "cols": 2,
+          "selectedCell": "A1",
+          "cells": {
+            "A1": {
+              "raw": "Kwartaal",
+              "header": true
+            },
+            "B1": {
+              "raw": "Omzet",
+              "header": true
+            },
+            "A2": {
+              "raw": "Q1"
+            },
+            "B2": {
+              "raw": 14000
+            },
+            "A3": {
+              "raw": "Q2"
+            },
+            "B3": {
+              "raw": 16500
+            },
+            "A4": {
+              "raw": "Q3"
+            },
+            "B4": {
+              "raw": 18200
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "chart",
+              "chartType": "line",
+              "titleIncludes": "kwartaal"
+            },
+            "c2": {
+              "type": "chart",
+              "altTextMinLength": 12
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-excel-w4-m3",
+        "title": "Opdracht 3: GEMIDDELDE.ALS berekenen per afdeling",
+        "engine": "excel",
+        "briefing": "Bereken in cel C6 de gemiddelde orderwaarde van afdeling \"Service\" met =GEMIDDELDE.ALS(B2:B5;\"Service\";C2:C5).",
+        "hint": "Ook de Engelse functie =AVERAGEIF(B2:B5,\"Service\",C2:C5) werkt direct.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Functie GEMIDDELDE.ALS / AVERAGEIF gebruikt in cel C6"
+          },
+          {
+            "id": "c2",
+            "label": "Gemiddelde orderwaarde van Service (250) dynamisch berekend"
+          }
+        ],
+        "config": {
+          "sheetName": "ServiceGemiddelde",
+          "rows": 6,
+          "cols": 3,
+          "selectedCell": "C6",
+          "cells": {
+            "A1": {
+              "raw": "Ticket",
+              "header": true
+            },
+            "B1": {
+              "raw": "Afdeling",
+              "header": true
+            },
+            "C1": {
+              "raw": "Bedrag",
+              "header": true
+            },
+            "A2": {
+              "raw": "T1"
+            },
+            "B2": {
+              "raw": "Service"
+            },
+            "C2": {
+              "raw": 200
+            },
+            "A3": {
+              "raw": "T2"
+            },
+            "B3": {
+              "raw": "Verkoop"
+            },
+            "C3": {
+              "raw": 500
+            },
+            "A4": {
+              "raw": "T3"
+            },
+            "B4": {
+              "raw": "Service"
+            },
+            "C4": {
+              "raw": 300
+            },
+            "A5": {
+              "raw": "T4"
+            },
+            "B5": {
+              "raw": "Verkoop"
+            },
+            "C5": {
+              "raw": 400
+            },
+            "A6": {
+              "raw": "Gem. Service",
+              "header": true
+            },
+            "C6": {
+              "raw": ""
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "cellFormula",
+              "cell": "C6",
+              "requiredFunctions": [
+                "AVERAGEIF"
+              ]
+            },
+            "c2": {
+              "type": "cellFormula",
+              "cell": "C6",
+              "requiredFunctions": [
+                "AVERAGEIF"
+              ],
+              "expectedValue": 250
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-excel-w5",
+    "level": 3,
+    "onderdeel": "excel",
+    "onderdeelLabel": "Microsoft Excel",
+    "week": 5,
+    "isExam": true,
+    "title": "Praktijkproef Excel Niveau 3 (MO-210): Kwartaalrapportage verkoop",
+    "subtitle": "Een volledige kwartaalspreadsheet opbouwen met Excel-tabel, $-formules, ALS, SOM.ALS, VERT.ZOEKEN, voorwaardelijke opmaak en grafiek",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-210 3.1",
+      "MO-210 4.1",
+      "MO-210 4.2",
+      "MO-210 5.3"
+    ],
+    "digCompRefs": [
+      "3.1 (Niveau B)",
+      "5.1 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Bouwt zelfstandig een kwartaalrapportage met officiële Excel-tabel, absolute $-verwijzingen, ALS, SOM.ALS en VERT.ZOEKEN.",
+      "Past voorwaardelijke opmaak en een toegankelijke grafiek met titel en alt-tekst foutloos toe zonder hardgecodeerde waarden.",
+      "Behaalt minimaal 80% op de Praktijkproef Excel Niveau 3 (MO-210) en levert het A4 PDF-certificaat in via Canvas LMS."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We starten de Praktijkproef Excel Niveau 3 (MO-210): de verkoopmanager vraagt een betrouwbare kwartaalrapportage waarin alle kernfuncties van Excel Associate samenkomen."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent licht het beoordelingsmodel van de Praktijkproef toe: elke cel wordt op echte formule-AST én uitkomst getoetst, met ≥ 80% als slaagnorm voor het PDF-certificaat."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten werken 50 minuten zelfstandig aan alle Praktijkproef-opdrachten in de Excel-simulator (tabel, $, ALS, SOM.ALS, VERT.ZOEKEN, voorwaardelijke opmaak en grafiek)."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Na afloop bespreken we welke formule de meeste uitdaging gaf en hoe studenten met de formule-audit zelfstandig fouten opsporen."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Bij een score van ≥ 80% op de MO-210 Excel-praktijkproef vullen studenten hun naam in, exporteren het A4 PDF-certificaat in ROCvA-huisstijl en uploaden dit direct in Canvas LMS."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-210 Praktijkproef",
+        "tekst": "Combineer tabelopmaak, $-verwijzing, ALS, SOM.ALS, VERT.ZOEKEN, voorwaardelijke opmaak en toegankelijke grafiek."
+      }
+    ],
+    "docenttips": "Herinner studenten eraan dat zowel Nederlandse als Engelse functienamen worden goedgekeurd, zolang ze de bijbehorende scheidingstekens consequent gebruiken.",
+    "bpvReflectie": [
+      "Welke MO-210 functies geven je het meeste vertrouwen bij een echt Excel-examen of op de werkvloer?",
+      "Hoe voorkom je formulefouten als een collega jouw kwartaalrapportage volgend kwartaal opnieuw gebruikt?"
+    ],
+    "missions": [
+      {
+        "id": "n3-excel-w5-m1",
+        "title": "Praktijkproef MO-210 (1): Commissie met $E$1 en targetcheck met ALS",
+        "engine": "excel",
+        "briefing": "In E1 staat de provisie (0,10). Bereken in C2 de commissie met =B2*$E$1, voer door naar C3 en C4, en zet in D2 =ALS(B2>=1000;\"Target\";\"Onder\") (doorvoeren naar D4).",
+        "hint": "Gebruik $E$1 in C2 en =ALS(B2>=1000;\"Target\";\"Onder\") in D2; gebruik daarna Doorvoeren.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Commissie in C2 t/m C4 met absolute $-verwijzing (C4 = 80)"
+          },
+          {
+            "id": "c2",
+            "label": "Targetstatus in D2 via ALS (\"Target\")"
+          }
+        ],
+        "config": {
+          "sheetName": "Kwartaal_MO210",
+          "rows": 5,
+          "cols": 5,
+          "selectedCell": "C2",
+          "cells": {
+            "A1": {
+              "raw": "Verkoper",
+              "header": true
+            },
+            "B1": {
+              "raw": "Omzet",
+              "header": true
+            },
+            "C1": {
+              "raw": "Commissie",
+              "header": true
+            },
+            "D1": {
+              "raw": "Status",
+              "header": true
+            },
+            "E1": {
+              "raw": 0.1,
+              "format": "percent"
+            },
+            "A2": {
+              "raw": "Sanne"
+            },
+            "B2": {
+              "raw": 1200
+            },
+            "C2": {
+              "raw": ""
+            },
+            "D2": {
+              "raw": ""
+            },
+            "A3": {
+              "raw": "Bilal"
+            },
+            "B3": {
+              "raw": 1500
+            },
+            "C3": {
+              "raw": ""
+            },
+            "D3": {
+              "raw": ""
+            },
+            "A4": {
+              "raw": "Eva"
+            },
+            "B4": {
+              "raw": 800
+            },
+            "C4": {
+              "raw": ""
+            },
+            "D4": {
+              "raw": ""
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "cellFormula",
+              "cell": "C4",
+              "requireAbsoluteRef": true,
+              "expectedValue": 80
+            },
+            "c2": {
+              "type": "cellFormula",
+              "cell": "D2",
+              "requiredFunctions": [
+                "IF"
+              ],
+              "expectedValue": "Target"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-excel-w5-m2",
+        "title": "Praktijkproef MO-210 (2): SOM.ALS en VERT.ZOEKEN combineren",
+        "engine": "excel",
+        "briefing": "Bereken in cel C6 de totale omzet van \"West\" met =SOM.ALS(B2:B4;\"West\";C2:C4) en zoek in E2 de omzet van code \"K02\" op met =VERT.ZOEKEN(\"K02\";A2:C4;3;0).",
+        "hint": "Let op exact zoeken (0) bij VERT.ZOEKEN.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Omzet regio West in C6 via SOM.ALS (uitkomst 1900)"
+          },
+          {
+            "id": "c2",
+            "label": "Omzet K02 in E2 via VERT.ZOEKEN (uitkomst 900)"
+          }
+        ],
+        "config": {
+          "sheetName": "RegioLookup_MO210",
+          "rows": 6,
+          "cols": 5,
+          "selectedCell": "C6",
+          "cells": {
+            "A1": {
+              "raw": "Code",
+              "header": true
+            },
+            "B1": {
+              "raw": "Regio",
+              "header": true
+            },
+            "C1": {
+              "raw": "Omzet",
+              "header": true
+            },
+            "D1": {
+              "raw": "Zoek",
+              "header": true
+            },
+            "E1": {
+              "raw": "Resultaat",
+              "header": true
+            },
+            "A2": {
+              "raw": "K01"
+            },
+            "B2": {
+              "raw": "West"
+            },
+            "C2": {
+              "raw": 1100
+            },
+            "D2": {
+              "raw": "K02"
+            },
+            "E2": {
+              "raw": ""
+            },
+            "A3": {
+              "raw": "K02"
+            },
+            "B3": {
+              "raw": "Noord"
+            },
+            "C3": {
+              "raw": 900
+            },
+            "A4": {
+              "raw": "K03"
+            },
+            "B4": {
+              "raw": "West"
+            },
+            "C4": {
+              "raw": 800
+            },
+            "A6": {
+              "raw": "Totaal West",
+              "header": true
+            },
+            "C6": {
+              "raw": ""
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "cellFormula",
+              "cell": "C6",
+              "requiredFunctions": [
+                "SUMIF"
+              ],
+              "expectedValue": 1900
+            },
+            "c2": {
+              "type": "cellFormula",
+              "cell": "E2",
+              "requiredFunctions": [
+                "VLOOKUP"
+              ],
+              "expectedValue": 900
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-excel-w5-m3",
+        "title": "Praktijkproef MO-210 (3): Tabelopmaak, voorwaardelijke opmaak en toegankelijke grafiek",
+        "engine": "excel",
+        "briefing": "Rond de kwartaalrapportage af: maak het bereik op als Excel-tabel, activeer Voorwaardelijke opmaak en voeg een kolomgrafiek met titel \"Kwartaal\" én alt-tekst (≥10 tekens) toe.",
+        "hint": "Start → Opmaken als tabel + Voorwaardelijke opmaak; Invoegen → Kolomgrafiek + titel & alt-tekst.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Excel-tabel en voorwaardelijke opmaak actief"
+          },
+          {
+            "id": "c2",
+            "label": "Kolomgrafiek met titel \"Kwartaal\" en alt-tekst"
+          }
+        ],
+        "config": {
+          "sheetName": "Presentatie_MO210",
+          "rows": 5,
+          "cols": 2,
+          "selectedCell": "A1",
+          "cells": {
+            "A1": {
+              "raw": "Regio",
+              "header": true
+            },
+            "B1": {
+              "raw": "Omzet",
+              "header": true
+            },
+            "A2": {
+              "raw": "West"
+            },
+            "B2": {
+              "raw": 1900
+            },
+            "A3": {
+              "raw": "Noord"
+            },
+            "B3": {
+              "raw": 1400
+            },
+            "A4": {
+              "raw": "Zuid"
+            },
+            "B4": {
+              "raw": 1100
+            }
+          },
+          "checks": {
+            "c1": {
+              "type": "tableFormatted"
+            },
+            "c2": {
+              "type": "chart",
+              "chartType": "bar",
+              "titleIncludes": "kwartaal",
+              "altTextMinLength": 10
+            }
+          }
+        }
+      }
+    ]
+  }
+];
+
+  const ns = (global.O365 = global.O365 || {});
+  if (typeof ns.registerLessons === 'function') {
+    ns.registerLessons(LESSONS);
+  } else {
+    ns.LESSONS = ns.LESSONS || {};
+    for (let i = 0; i < LESSONS.length; i += 1) {
+      ns.LESSONS[LESSONS[i].id] = LESSONS[i];
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = LESSONS;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

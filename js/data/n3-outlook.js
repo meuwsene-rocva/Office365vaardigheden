@@ -1,0 +1,837 @@
+(function (global) {
+  'use strict';
+
+  const LESSONS = [
+  {
+    "id": "n3-outlook-w1",
+    "level": 3,
+    "onderdeel": "outlook",
+    "onderdeelLabel": "Microsoft Outlook",
+    "week": 1,
+    "isExam": false,
+    "title": "Inbox-regels, kleurcategorieën en slim zoeken in Outlook",
+    "subtitle": "Automatische postvakregels maken voor facturen en meldingen, e-mails labelen met categorieën en gericht zoeken in een druk postvak",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-400 1.3",
+      "MO-400 2.3"
+    ],
+    "digCompRefs": [
+      "1.1 (Niveau B)",
+      "5.2 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Bouwt automatische Outlook-regels waarmee facturen en systeemmeldingen direct naar de juiste map verplaatst worden.",
+      "Labelt berichten consequent met kleurcategorieën (bijv. Urgent, Project, Facturatie) voor direct overzicht.",
+      "Gebruikt gerichte zoekfilters op afzender, bijlage en trefwoord om in seconden een specifieke mail terug te vinden."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Op een druk kantoor komen dagelijks 80 e-mails binnen waaronder automatische bestelbonnen; we laten zien hoe regels en categorieën rust terugbrengen."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert het aanmaken van een postvakregel (Als voorwaarde → Dan actie), het toekennen van kleurcategorieën en gericht zoeken met zoekfilters."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten richten in de Outlook-simulator twee automatische inboxregels in, kennen categorieën toe aan openstaande projectmails en zoeken met filters een oud contract terug."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken welke terugkerende mails op een BPV-werkplek ideaal zijn om automatisch te laten sorteren en waar je altijd handmatig wilt blijven controleren."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten testen of hun nieuwe inboxregel nieuwe berichten correct verplaatst en bewaren Week 1."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-400 Postvakregels",
+        "tekst": "Op tabblad Regels maak je automatische regels zodat facturen of stageberichten direct in de juiste map belanden."
+      }
+    ],
+    "docenttips": "Waarschuw studenten om geen al te brede regel op één algemeen woord (zoals “factuur”) te maken zonder te checken of belangrijke klachtenmails dan niet per ongeluk uit beeld verdwijnen.",
+    "bpvReflectie": [
+      "Hoeveel tijd besparen automatische inboxregels en kleurcategorieën op een drukke kantoorafdeling?",
+      "Welke e-mails zou je zelf automatisch naar een aparte map laten verplaatsen?"
+    ],
+    "missions": [
+      {
+        "id": "n3-outlook-w1-m1",
+        "title": "Opdracht 1: Automatische inboxregel bouwen voor factuurmail (MO-400)",
+        "engine": "outlook",
+        "briefing": "Maak eerst links een map \"Facturen\" aan en stel daarna op tabblad \"Regels\" een regel in die berichten met \"factuur\" automatisch naar \"Facturen\" verplaatst.",
+        "hint": "Eerst \"+ Map maken\" met naam \"Facturen\", dan op tabblad Regels trefwoord \"factuur\" → doelmap \"Facturen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Map Facturen aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Automatische regel voor \"factuur\" → Facturen actief"
+          }
+        ],
+        "config": {
+          "initialView": "rules",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "finance@leverancier.nl",
+              "subject": "Factuur 2026-4410 Westpoort",
+              "body": "Bijgevoegd de maandfactuur.",
+              "isPhishing": false
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "folderCreated",
+              "nameIncludes": "facturen"
+            },
+            "c2": {
+              "type": "ruleCreated",
+              "contains": "factuur",
+              "targetFolder": "Facturen"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-outlook-w1-m2",
+        "title": "Opdracht 2: Berichten categoriseren en opvolgvlag instellen",
+        "engine": "outlook",
+        "briefing": "Open Postvak IN, geef het klantcontract (m1) de categorie \"Belangrijk\" en plaats een \"Opvolgvlag\" zodat het direct in je takenlijst terugkomt.",
+        "hint": "Selecteer m1 en klik op \"Categorie: Belangrijk\" en \"Opvolgvlag\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Klantcontract m1 gecategoriseerd als Belangrijk"
+          },
+          {
+            "id": "c2",
+            "label": "Opvolgvlag ingesteld op klantcontract m1"
+          }
+        ],
+        "config": {
+          "initialView": "mail",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "directie@klantbedrijf.nl",
+              "subject": "Contractverlenging 2026",
+              "body": "Graag deze week bevestigen.",
+              "isPhishing": false
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "emailCategorized",
+              "emailId": "m1",
+              "category": "Belangrijk"
+            },
+            "c2": {
+              "type": "emailFlagged",
+              "emailId": "m1"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-outlook-w1-m3",
+        "title": "Opdracht 3: Automatische archiveringsregel voor stage-updates",
+        "engine": "outlook",
+        "briefing": "Maak op tabblad Regels een regel die berichten met \"stage\" automatisch verplaatst naar map \"Stage\".",
+        "hint": "Tabblad Regels → voorwaarde \"stage\", doelmap \"Stage\" → Regel aanmaken & uitvoeren.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Postvakregel \"stage\" → Stage actief"
+          },
+          {
+            "id": "c2",
+            "label": "Bestaande stagemail (m1) automatisch verplaatst naar map Stage"
+          }
+        ],
+        "config": {
+          "initialView": "rules",
+          "checks": {
+            "c1": {
+              "type": "ruleCreated",
+              "contains": "stage",
+              "targetFolder": "Stage"
+            },
+            "c2": {
+              "type": "emailInFolder",
+              "emailId": "m1",
+              "folder": "Stage"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-outlook-w2",
+    "level": 3,
+    "onderdeel": "outlook",
+    "onderdeelLabel": "Microsoft Outlook",
+    "week": 2,
+    "isExam": false,
+    "title": "Vergaderingen plannen met beschikbaarheid, ruimtes en herhaling",
+    "subtitle": "Een tweewekelijks projectoverleg plannen met Planningassistent, vergaderruimte en Teams-koppeling zonder dubbele boekingen",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-400 3.1",
+      "MO-400 3.2"
+    ],
+    "digCompRefs": [
+      "2.1 (Niveau B)",
+      "2.4 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Leest de beschikbaarheid van meerdere deelnemers af in de Planningassistent en kiest een conflictvrij tijdslot.",
+      "Boekt een beschikbare vergaderruimte én activeert een Microsoft Teams-vergaderlink voor hybride deelnemers.",
+      "Configureert een terugkerende vergaderreeks met heldere agenda, vereiste versus optionele deelnemers en einddatum."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Drie collega’s staan voor een dubbel geboekte spreekkamer en één thuiswerker mist de online link; we bespreken wat er bij het uitnodigen is vergeten."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent toont het verschil tussen een persoonlijke afspraak en een vergaderverzoek (MO-400 3.2), de Planningassistent, ruimteboekingen en herhalingspatronen."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de Outlook-simulator plannen studenten een tweewekelijks projectoverleg op een vrij slot voor alle vereiste collega’s, reserveren zaal Westpoort B en voegen de Teams-link toe."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken nette vergaderetiquette: op tijd reageren met Accepteren/Voorlopig/Weigeren en een korte agenda in de uitnodiging zetten."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren op conflictmeldingen in de agenda en slaan Week 2 op."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-400 Vergaderingen & Herhaling",
+        "tekst": "Vink op tabblad Agenda zowel een vergaderruimte, Teams-link als \"Wekelijks herhalen\" aan voor vaste teamoverleggen."
+      }
+    ],
+    "docenttips": "Leg het verschil tussen “Vereist” en “Optioneel” uit met een echt voorbeeld: de projectleider moet aanwezig zijn, een meelezende stagiair kan optioneel aansluiten.",
+    "bpvReflectie": [
+      "Waarom is het boeken van een vergaderruimte via Outlook handiger dan losse afspraken op de gang?",
+      "Wanneer kies je voor \"Alleen bezet/beschikbaar\" bij het delen van je agenda met collega’s?"
+    ],
+    "missions": [
+      {
+        "id": "n3-outlook-w2-m1",
+        "title": "Opdracht 1: Terugkerende hybride teamvergadering plannen (MO-400)",
+        "engine": "outlook",
+        "briefing": "Plan op tabblad Agenda een wekelijks terugkerend \"Projectoverleg\" op een vrij tijdstip (niet 09:00), met fysieke ruimte (bijv. Vergaderruimte IJ) én Teams-link.",
+        "hint": "Zet titel \"Projectoverleg\", tijd 13:30, kies vergaderruimte, vink zowel Teams-vergadering als Wekelijks herhalen aan.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Terugkerend Projectoverleg conflict-vrij (niet 09:00) ingepland"
+          },
+          {
+            "id": "c2",
+            "label": "Vergaderruimte én Microsoft Teams-link toegevoegd"
+          }
+        ],
+        "config": {
+          "initialView": "calendar",
+          "checks": {
+            "c1": {
+              "type": "eventScheduled",
+              "titleIncludes": "projectoverleg",
+              "requireRecurring": true,
+              "notTime": "09:00"
+            },
+            "c2": {
+              "type": "eventScheduled",
+              "titleIncludes": "projectoverleg",
+              "requireRoom": true,
+              "requireTeamsLink": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-outlook-w2-m2",
+        "title": "Opdracht 2: Agendamachtigingen AVG-bewust delen",
+        "engine": "outlook",
+        "briefing": "Collega’s hoeven alleen te zien wanneer je vrij bent, niet de vertrouwelijke onderwerpen van klantgesprekken. Stel op tabblad Agenda eerst het deelniveau in op \"Alleen bezet/beschikbaar\" en plan daarna een vertrouwelijk \"Klantgesprek\" op een vrij tijdstip.",
+        "hint": "Kies bij Agendamachtigingen \"Alleen bezet/beschikbaar\" en plan daarna een afspraak met \"Klantgesprek\" in de titel.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Agendatoegang AVG-bewust ingesteld op Alleen bezet/beschikbaar"
+          },
+          {
+            "id": "c2",
+            "label": "Vertrouwelijk Klantgesprek op een vrij tijdstip ingepland"
+          }
+        ],
+        "config": {
+          "initialView": "calendar",
+          "checks": {
+            "c1": {
+              "type": "sharedCalendar",
+              "level": "busy"
+            },
+            "c2": {
+              "type": "eventScheduled",
+              "titleIncludes": "klantgesprek",
+              "notTime": "09:00"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-outlook-w2-m3",
+        "title": "Opdracht 3: Bevestigingsmail met vergaderagenda versturen",
+        "engine": "outlook",
+        "briefing": "Verstuur via \"+ Nieuw bericht\" de vergaderagenda naar \"projectteam@westpoort.nl\" met onderwerp \"Agenda projectoverleg\" en bijlage.",
+        "hint": "Vergeet de bijlage niet toe te voegen voordat je verzendt.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Vergaderagenda verzonden aan projectteam@ met \"Agenda\" in onderwerp"
+          },
+          {
+            "id": "c2",
+            "label": "Bijlage daadwerkelijk toegevoegd aan het bericht"
+          }
+        ],
+        "config": {
+          "initialView": "compose",
+          "defaultAttachment": "Agenda_Projectoverleg.pdf",
+          "checks": {
+            "c1": {
+              "type": "sentMail",
+              "toIncludes": "projectteam",
+              "subjectIncludes": "agenda"
+            },
+            "c2": {
+              "type": "sentMail",
+              "requireAttachment": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-outlook-w3",
+    "level": 3,
+    "onderdeel": "outlook",
+    "onderdeelLabel": "Microsoft Outlook",
+    "week": 3,
+    "isExam": false,
+    "title": "Contactgroepen, opvolgvlaggen en taken beheren",
+    "subtitle": "Een distributielijst voor het projectteam aanmaken en dringende klantmails omzetten in taken met deadline en opvolgvlag",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-400 4.1",
+      "MO-400 4.2"
+    ],
+    "digCompRefs": [
+      "1.3 (Niveau B)",
+      "2.1 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Maakt en onderhoudt een contactgroep (distributielijst) zodat het hele projectteam in één keer foutloos gemaild wordt.",
+      "Markeert actie-e-mails met opvolgvlaggen en concrete vervaldatums zodat geen enkele klantbelofte wegzakt.",
+      "Beheert openstaande en voltooide taken overzichtelijk binnen het Taken-overzicht van Outlook."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Een medewerker vergeet een nieuw teamlid steeds handmatig toe te voegen aan projectmails en laat een belangrijke klantvraag drie dagen ongelezen onderaan de inbox staan."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert Contactgroepen in Personen (MO-400 4.1) en laat zien hoe één klik op een opvolgvlag een mail automatisch als taak met deadline zichtbaar maakt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten bouwen in de Outlook-simulator een contactgroep voor Project West, vlaggen urgente klantmails met realistische deadlines en handelen twee taken netjes af."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken hoe opvolgvlaggen en het takenlijstje helpen om je hoofd leeg te houden op drukke BPV-dagen zonder afspraken te vergeten."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten verifiëren hun contactgroep en takenlijst op de checklist en slaan Week 3 op."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-400 Contactgroepen & Taken",
+        "tekst": "Op tabblad Contacten & Taken maak je verzendlijsten (contactgroepen) en koppel je opvolgtaken aan je planning."
+      }
+    ],
+    "docenttips": "Laat studenten merken hoe snel je fouten voorkomt met een contactgroep: geen verkeerde naamgenoot meer uit de auto-aanvullijst kiezen.",
+    "bpvReflectie": [
+      "Hoe voorkomt een contactgroep dat je bij interne aankondigingen telkens één collega vergeet?",
+      "Hoe gebruik je opvolgvlaggen en taken samen zodat geen enkel verzoek blijft liggen?"
+    ],
+    "missions": [
+      {
+        "id": "n3-outlook-w3-m1",
+        "title": "Opdracht 1: Contactgroep aanmaken voor het afdelingsteam",
+        "engine": "outlook",
+        "briefing": "Open het tabblad \"Contacten & Taken\". Maak eerst een nieuwe contactgroep aan (bijv. \"Afdeling Administratie\") en leg daarna direct een opvolgtaak aan voor de weekacties.",
+        "hint": "Gebruik op \"Contacten & Taken\" zowel \"+ Contactgroep toevoegen\" als \"+ Taak toevoegen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Minimaal 1 afdelingscontactgroep aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Opvolgtaak toegevoegd op het tabblad Contacten & Taken"
+          }
+        ],
+        "config": {
+          "initialView": "contacts",
+          "checks": {
+            "c1": {
+              "type": "contactGroupCreated",
+              "minCount": 1
+            },
+            "c2": {
+              "type": "taskCreated",
+              "minCount": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-outlook-w3-m2",
+        "title": "Opdracht 2: Opvolgtaken aanmaken vanuit inkomende verzoeken",
+        "engine": "outlook",
+        "briefing": "Plaats eerst een opvolgvlag op bericht m1 in Postvak IN en maak daarna op \"Contacten & Taken\" minimaal 2 concrete opvolgtaken aan.",
+        "hint": "Postvak → m1 → Opvolgvlag; daarna Contacten & Taken → 2× Taak toevoegen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Opvolgvlag op bericht m1 gezet"
+          },
+          {
+            "id": "c2",
+            "label": "Minimaal 2 opvolgtaken toegevoegd"
+          }
+        ],
+        "config": {
+          "initialView": "mail",
+          "checks": {
+            "c1": {
+              "type": "emailFlagged",
+              "emailId": "m1"
+            },
+            "c2": {
+              "type": "taskCreated",
+              "minCount": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-outlook-w3-m3",
+        "title": "Opdracht 3: Zakelijke statusupdate met handtekening verzenden",
+        "engine": "outlook",
+        "briefing": "Stel een zakelijke handtekening (≥12 tekens) in en stuur een statusupdate met onderwerp \"Voortgang\" naar \"manager@westpoort.nl\".",
+        "hint": "Tabblad \"+ Nieuw bericht\" → handtekening invullen & invoegen → verzenden.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Zakelijke handtekening (≥12 tekens) geconfigureerd"
+          },
+          {
+            "id": "c2",
+            "label": "Statusupdate \"Voortgang\" met handtekening verzonden aan manager"
+          }
+        ],
+        "config": {
+          "initialView": "compose",
+          "checks": {
+            "c1": {
+              "type": "signatureConfigured",
+              "minLength": 12
+            },
+            "c2": {
+              "type": "sentMail",
+              "toIncludes": "manager",
+              "subjectIncludes": "voortgang",
+              "requireSignature": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-outlook-w4",
+    "level": 3,
+    "onderdeel": "outlook",
+    "onderdeelLabel": "Microsoft Outlook",
+    "week": 4,
+    "isExam": false,
+    "title": "Zakelijke escalatiemail en verdachte bijlagen beoordelen",
+    "subtitle": "Een professionele klachtenreactie schrijven, afzenderdomeinen en links inspecteren en verdachte macro-bijlagen veilig blokkeren",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-400 2.1",
+      "Zelfverzekerd Digitaal"
+    ],
+    "digCompRefs": [
+      "1.2 (Niveau B)",
+      "4.1 (Niveau B)",
+      "2.6 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Stelt een rustige, oplossingsgerichte zakelijke reactie op bij een geëscaleerde klantklacht met behoud van professionele toon.",
+      "Beoordeelt gevaarlijke bestandsextensies (zoals .docm, .xlsm, .zip, .exe) en dubbele extensies in inkomende mailbijlagen.",
+      "Inspecteert domeinafwijkingen in afzender en reply-to-adres en blokkeert en rapporteert kwaadaardige berichten correct."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "In de inbox staan tegelijk een boze klantmail over een te late levering en een ogenschijnlijk officiële “pakbon_spoed.pdf.exe”; studenten bepalen de veilige aanpak."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent bespreekt professioneel de-escalerend mailen (erkennen, feiten, concrete oplossing) en de risico’s van macro-documenten en dubbele extensies."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de Outlook-simulator formuleren studenten een professionele klachtenreactie en blokkeren en melden zij gevaarlijke bijlagen en vervalste reply-to-berichten."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken waarom je een boze mail nooit direct vanuit emotie verstuurt en hoe je bij twijfel over een bijlage telefonisch verifieert bij de echte afzender."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten checken hun foutenteller bij de bijlage- en tooncontroles en ronden Week 4 af."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Verdachte bijlagen & Escalatie",
+        "tekst": "Open nooit .exe/.zip/.scr-bestanden uit onbekende mails; inspecteer eerst de headers en meld bij ICT-beveiliging."
+      }
+    ],
+    "docenttips": "Wijs specifiek op het verschil tussen een veilige `.docx`/`.pdf` en een macro-enabled `.docm`/`.xlsm` van een onbekende afzender.",
+    "bpvReflectie": [
+      "Wat doe je als een collega per ongeluk toch op een verdachte link in een e-mail heeft geklikt?",
+      "Waarom is een neutrale, feitelijke toon zo belangrijk bij een zakelijke escalatiemail?"
+    ],
+    "missions": [
+      {
+        "id": "n3-outlook-w4-m1",
+        "title": "Opdracht 1: Verdachte bijlage inspecteren, phishing melden en escaleren",
+        "engine": "outlook",
+        "briefing": "In Postvak IN staat een dreigmail met een verdachte bijlage (m2). Open de bijlage NIET, maar inspecteer de headers, meld het bericht als phishing én klik op \"Melden bij ICT-beveiliging\".",
+        "hint": "Selecteer m2 → Headers inspecteren → Melden bij ICT-beveiliging → Phishing melden.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "E-mailheaders van m2 geïnspecteerd"
+          },
+          {
+            "id": "c2",
+            "label": "Phishing gemeld en geëscaleerd bij ICT-beveiliging"
+          }
+        ],
+        "config": {
+          "initialView": "mail",
+          "checks": {
+            "c1": {
+              "type": "headersInspected",
+              "emailId": "m2"
+            },
+            "c2": {
+              "type": "incidentEscalated"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-outlook-w4-m2",
+        "title": "Opdracht 2: Zakelijke escalatiemail schrijven naar leverancier",
+        "engine": "outlook",
+        "briefing": "Een zending is drie dagen te laat. Schrijf een nette, zakelijke escalatiemail aan \"service@leverancier.nl\" met \"Escalatie\" of \"Levering\" in het onderwerp (≥35 tekens tekst) en je handtekening.",
+        "hint": "Zorg voor een feitelijke toon zonder emotie en vergeet je handtekening niet.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Feitelijke escalatiemail (≥35 tekens) verzonden aan leverancier"
+          },
+          {
+            "id": "c2",
+            "label": "Zakelijke handtekening meegestuurd in de escalatiemail"
+          }
+        ],
+        "config": {
+          "initialView": "compose",
+          "signature": "Met vriendelijke groet, Afdeling Inkoop — Westpoort",
+          "checks": {
+            "c1": {
+              "type": "sentMail",
+              "toIncludes": "leverancier",
+              "subjectIncludes": "levering",
+              "bodyMinLength": 35
+            },
+            "c2": {
+              "type": "sentMail",
+              "requireSignature": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-outlook-w4-m3",
+        "title": "Opdracht 3: Spoedoverleg met teamleider plannen over leveringsprobleem",
+        "engine": "outlook",
+        "briefing": "Plan op tabblad Agenda een \"Spoedoverleg levering\" in met Teams-link op een vrij tijdstip (niet 09:00).",
+        "hint": "Agenda → titel \"Spoedoverleg levering\", vrij tijdslot, Teams-link aan → opslaan.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Spoedoverleg levering conflict-vrij (niet 09:00) ingepland"
+          },
+          {
+            "id": "c2",
+            "label": "Microsoft Teams-link toegevoegd aan het spoedoverleg"
+          }
+        ],
+        "config": {
+          "initialView": "calendar",
+          "checks": {
+            "c1": {
+              "type": "eventScheduled",
+              "titleIncludes": "spoedoverleg",
+              "notTime": "09:00"
+            },
+            "c2": {
+              "type": "eventScheduled",
+              "titleIncludes": "spoedoverleg",
+              "requireTeamsLink": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-outlook-w5",
+    "level": 3,
+    "onderdeel": "outlook",
+    "onderdeelLabel": "Microsoft Outlook",
+    "week": 5,
+    "isExam": true,
+    "title": "Praktijkproef Outlook Niveau 3 (MO-400): Volledig kantoorbeheer",
+    "subtitle": "Een drukke werkdag beheersen: inboxregels instellen, terugkerende vergadering met ruimte boeken, taken plannen en phishing afvangen",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-400 1.3",
+      "MO-400 3.2",
+      "MO-400 4.2"
+    ],
+    "digCompRefs": [
+      "2.1 (Niveau B)",
+      "4.1 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Configureert automatische inboxregels, kleurcategorieën, contactgroep en taken met opvolgvlag voor een druk kantoorpostvak.",
+      "Plant een conflictvrije terugkerende vergadering met ruimte en Teams-link en weert verdachte macro- en phishingmails.",
+      "Behaalt minimaal 80% op de Praktijkproef Outlook Niveau 3 (MO-400) en levert het A4 PDF-certificaat in via Canvas LMS."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We openen de Praktijkproef Outlook Niveau 3 (MO-400): jij neemt vandaag het volledige mail- en agendabeheer van een drukke afdeling over."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent zet de MO-400-beoordelingscriteria op een rij en benadrukt dat veilig afhandelen zonder agendaconflict of phishingfout bij ≥ 80% het PDF-certificaat oplevert."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten werken 50 minuten zelfstandig aan alle Praktijkproef-missies in de Outlook-simulator (regels, categorieën, terugkerende vergadering, contactgroep, taken en bijlagecheck)."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Na afloop bespreken we welke Outlook-automatisering studenten direct de meeste tijdwinst oplevert tijdens hun vakopleiding en BPV."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Bij een score van ≥ 80% vullen studenten hun naam in, downloaden of printen het A4 PDF-certificaat en uploaden dit in Canvas LMS."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-400 Praktijkproef",
+        "tekst": "Combineer postvakregel, phishingmelding, terugkerende vergadering, contactgroep en AVG-veilige uitgaande mail."
+      }
+    ],
+    "docenttips": "Laat studenten eerst de verdachte berichten melden en wegwerken voordat ze inboxregels testen — zo werken ze met een veilige, schone inbox.",
+    "bpvReflectie": [
+      "Welke Outlook-functie uit MO-400 heeft jouw eigen werkstroom het meest versneld?",
+      "Hoe waarborg je zowel snelheid als veiligheid in een druk kantoorpostvak?"
+    ],
+    "missions": [
+      {
+        "id": "n3-outlook-w5-m1",
+        "title": "Praktijkproef MO-400 (1): Inboxregel bouwen en phishing elimineren",
+        "engine": "outlook",
+        "briefing": "Stel een postvakregel in die \"stage\" automatisch naar map \"Stage\" verplaatst en rapporteer de phishingmail (m2) in Postvak IN.",
+        "hint": "Regels → \"stage\" naar Stage; Postvak → m2 → Phishing melden.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Postvakregel \"stage\" → Stage actief"
+          },
+          {
+            "id": "c2",
+            "label": "Phishingmail m2 gemeld"
+          }
+        ],
+        "config": {
+          "initialView": "rules",
+          "checks": {
+            "c1": {
+              "type": "ruleCreated",
+              "contains": "stage",
+              "targetFolder": "Stage"
+            },
+            "c2": {
+              "type": "phishingReported",
+              "emailId": "m2"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-outlook-w5-m2",
+        "title": "Praktijkproef MO-400 (2): Terugkerend overleg + contactgroep & taak",
+        "engine": "outlook",
+        "briefing": "Plan een wekelijks terugkerend \"Afdelingsoverleg\" met ruimte en Teams-link in de Agenda en maak op Contacten & Taken een contactgroep én een opvolgtaak aan.",
+        "hint": "Agenda (terugkerend + ruimte + Teams) en Contacten & Taken (groep + taak).",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Terugkerend Afdelingsoverleg met ruimte en Teams-link gepland"
+          },
+          {
+            "id": "c2",
+            "label": "Contactgroep en opvolgtaak aangemaakt"
+          }
+        ],
+        "config": {
+          "initialView": "calendar",
+          "checks": {
+            "c1": {
+              "type": "eventScheduled",
+              "titleIncludes": "afdelingsoverleg",
+              "requireRoom": true,
+              "requireTeamsLink": true,
+              "requireRecurring": true
+            },
+            "c2": {
+              "type": "contactGroupCreated",
+              "minCount": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-outlook-w5-m3",
+        "title": "Praktijkproef MO-400 (3): AVG-veilige BCC-mail met bijlage en handtekening",
+        "engine": "outlook",
+        "briefing": "Verstuur een externe mailing met onderwerp \"Kwartaalbericht\" via BCC, met bijlage en zakelijke handtekening.",
+        "hint": "Gebruik \"+ Nieuw bericht\", vul BCC, voeg bijlage en handtekening toe en verzend.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Kwartaalbericht AVG-veilig via BCC verzonden"
+          },
+          {
+            "id": "c2",
+            "label": "Bijlage én zakelijke handtekening meegestuurd"
+          }
+        ],
+        "config": {
+          "initialView": "compose",
+          "enforceBccForExternal": true,
+          "signature": "Met vriendelijke groet, Kantoorbeheer Westpoort",
+          "checks": {
+            "c1": {
+              "type": "sentMail",
+              "requireBcc": true,
+              "subjectIncludes": "kwartaal"
+            },
+            "c2": {
+              "type": "sentMail",
+              "requireAttachment": true,
+              "requireSignature": true
+            }
+          }
+        }
+      }
+    ]
+  }
+];
+
+  const ns = (global.O365 = global.O365 || {});
+  if (typeof ns.registerLessons === 'function') {
+    ns.registerLessons(LESSONS);
+  } else {
+    ns.LESSONS = ns.LESSONS || {};
+    for (let i = 0; i < LESSONS.length; i += 1) {
+      ns.LESSONS[LESSONS[i].id] = LESSONS[i];
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = LESSONS;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

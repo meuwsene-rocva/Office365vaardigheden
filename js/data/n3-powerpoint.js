@@ -1,0 +1,854 @@
+(function (global) {
+  'use strict';
+
+  const LESSONS = [
+  {
+    "id": "n3-powerpoint-w1",
+    "level": 3,
+    "onderdeel": "powerpoint",
+    "onderdeelLabel": "Microsoft PowerPoint",
+    "week": 1,
+    "isExam": false,
+    "title": "Het diamodel (Slide Master) aanpassen en secties ordenen",
+    "subtitle": "Huisstijlkleuren, voettekst en vaste indelingen centraal instellen via het Diamodel en een projectpitch opdelen in secties",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-310 1.1",
+      "MO-310 2.3"
+    ],
+    "digCompRefs": [
+      "3.1 (Niveau B)",
+      "5.2 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Past lettertype, huisstijlkleuren, voettekst en logo centraal aan in het Diamodel (Slide Master) voor alle dia’s tegelijk.",
+      "Verdeelt een grotere presentatie in logische, benoemde secties om overzicht en volgorde strak te beheren.",
+      "Voorkomt handmatig knip- en plakwerk op losse dia’s door lay-outwijzigingen altijd op masterniveau door te voeren."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Een team heeft 24 losse dia’s waarin het logo op elke dia net ergens anders staat; we laten zien waarom het Diamodel dit in één minuut voor alle dia’s oplost."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert het verschil tussen de bovenste hoofddia in het Diamodel en de onderliggende indelingen, en toont hoe je secties toevoegt en hernoemt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten passen in de PowerPoint-simulator het Diamodel aan (huisstijlkleur, vaste voettekst en logo) en structureren de projectpitch in drie overzichtelijke secties."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken wanneer een vaste huisstijl in een bedrijfspresentatie verplicht is en hoeveel tijd het Diamodel bij grote projectpitches bespaart."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren op elke dia of de masterinstellingen doorwerken en bewaren Week 1."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-310 Diamodel (Slide Master)",
+        "tekst": "Zet logo, voettekst, thema en dianummers één keer in het Diamodel zodat elke dia automatisch klopt."
+      }
+    ],
+    "docenttips": "Waarschuw studenten om na het bewerken van het Diamodel eerst op “Modelweergave sluiten” te klikken voordat ze normale dia-inhoud typen.",
+    "bpvReflectie": [
+      "Waarom bespaart het aanpassen van het Diamodel enorm veel tijd bij een presentatie van 25 dia’s?",
+      "Hoe helpen secties in PowerPoint om een teampresentatie netjes te verdelen?"
+    ],
+    "missions": [
+      {
+        "id": "n3-powerpoint-w1-m1",
+        "title": "Opdracht 1: Huisstijl centraal instellen in het Diamodel (MO-310)",
+        "engine": "powerpoint",
+        "briefing": "Richt op \"Ontwerp & Diamodel\" de bedrijfshuisstijl in: activeer \"Logo in Diamodel\", kies thema \"ROCvA Huisstijl\", zet \"Dianummers\" aan en voeg voettekst \"MBO Westpoort\" toe.",
+        "hint": "Alle vier de instellingen staan op het tabblad Ontwerp & Diamodel.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Logo en ROCvA-thema in Diamodel actief"
+          },
+          {
+            "id": "c2",
+            "label": "Voettekst \"Westpoort\" en dianummers op alle dia’s"
+          }
+        ],
+        "config": {
+          "deckTitle": "Diamodel_MO310.pptx",
+          "initialTab": "diamodel",
+          "checks": {
+            "c1": {
+              "type": "masterConfig",
+              "theme": "rocva",
+              "logoAdded": true
+            },
+            "c2": {
+              "type": "masterConfig",
+              "footerIncludes": "westpoort",
+              "showSlideNumbers": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-powerpoint-w1-m2",
+        "title": "Opdracht 2: Presentatie indelen in duidelijke secties",
+        "engine": "powerpoint",
+        "briefing": "Dupliceer dia 2 voor een extra inhoudsdia en organiseer de presentatie door een sectie met \"Advies\" in de naam aan te maken.",
+        "hint": "Gebruik op Start & Dia’s \"Dupliceren\" en sla daarna de sectienaam \"Advies\" op.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Presentatie uitgebreid naar minimaal 3 dia’s"
+          },
+          {
+            "id": "c2",
+            "label": "Sectie \"Advies\" aangemaakt"
+          }
+        ],
+        "config": {
+          "deckTitle": "Secties_MO310.pptx",
+          "checks": {
+            "c1": {
+              "type": "minSlides",
+              "count": 3
+            },
+            "c2": {
+              "type": "sectionExists",
+              "name": "advies"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-powerpoint-w1-m3",
+        "title": "Opdracht 3: Vergelijkingsindeling en sprekersnotities per sectie",
+        "engine": "powerpoint",
+        "briefing": "Zet dia 2 op indeling \"Vergelijking\" en noteer in de sprekersnotities (≥20 tekens) de kernboodschap voor de spreker.",
+        "hint": "Selecteer dia 2, kies Indeling: Vergelijking en sla je sprekersnotities op.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Dia 2 gebruikt indeling Vergelijking"
+          },
+          {
+            "id": "c2",
+            "label": "Sprekersnotities (≥20 tekens) opgeslagen"
+          }
+        ],
+        "config": {
+          "deckTitle": "SectieNotities_MO310.pptx",
+          "checks": {
+            "c1": {
+              "type": "slideLayout",
+              "slideIndex": 1,
+              "layout": "comparison"
+            },
+            "c2": {
+              "type": "slideNotesMinLength",
+              "minLength": 20
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-powerpoint-w2",
+    "level": 3,
+    "onderdeel": "powerpoint",
+    "onderdeelLabel": "Microsoft PowerPoint",
+    "week": 2,
+    "isExam": false,
+    "title": "SmartArt, tabellen en grafieken professioneel integreren",
+    "subtitle": "Een lange opsomming omzetten in een SmartArt-procesdiagram en verkoopcijfers direct in een dia-grafiek visualiseren",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-310 4.1",
+      "MO-310 4.2",
+      "MO-310 4.3"
+    ],
+    "digCompRefs": [
+      "3.2 (Niveau B)",
+      "3.1 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Zet droge opsommingstekst om in een helder SmartArt-diagram dat de relatie tussen stappen direct zichtbaar maakt.",
+      "Integreert een compacte tabel en een overzichtelijke kolom- of cirkelgrafiek met duidelijke gegevenslabels.",
+      "Kiest per boodschap het meest effectieve visuele middel (SmartArt, tabel of grafiek) zonder de dia te overladen."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We vergelijken een saaie opsommingsdia met tien regels tekst naast een strakke SmartArt- en grafiekdia met exact dezelfde inhoud en meten wat het publiek sneller begrijpt."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent laat zien hoe je bestaande tekst omzet naar SmartArt, een datagrafiek met nette legenda invoegt en tabelstijlen rustig op de huisstijl afstemt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de PowerPoint-simulator converteren studenten een projectfasering naar SmartArt, bouwen een grafiek op basis van kwartaalcijfers en optimaliseren een KPI-tabel."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Studenten bespreken waarom te veel cijfers in een PowerPoint-tabel slecht werken op een beamer en hoe je hoofdlijnen van details scheidt."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren SmartArt, tabel en grafieklabels op de checklist en ronden Week 2 af."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-310 SmartArt & Grafieken",
+        "tekst": "Zet processen om naar SmartArt en onderbouw cijfers met een tabel of grafiek."
+      }
+    ],
+    "docenttips": "Leer studenten om een SmartArt-type te kiezen op basis van de relatie (proces = pijlen, hiërarchie = organigram, cyclus = herhaling) in plaats van willekeurig op uiterlijk.",
+    "bpvReflectie": [
+      "Wanneer werkt een SmartArt-procesdiagram beter dan een standaard lijst met bullets?",
+      "Hoe zorg je dat een grafiek in PowerPoint ook zonder mondelinge uitleg begrijpelijk blijft?"
+    ],
+    "missions": [
+      {
+        "id": "n3-powerpoint-w2-m1",
+        "title": "Opdracht 1: Werkproces visualiseren met SmartArt",
+        "engine": "powerpoint",
+        "briefing": "Vervang droge tekst door een visueel proces: voeg op \"Invoegen & Objecten\" een \"SmartArt\" toe en schrijf er een duidelijke alt-tekst (≥10 tekens) bij.",
+        "hint": "Klik op \"+ SmartArt\", vul de alt-tekst in en klik op \"Object opslaan\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "SmartArt-diagram toegevoegd"
+          },
+          {
+            "id": "c2",
+            "label": "Alt-tekst (≥10 tekens) opgeslagen bij SmartArt"
+          }
+        ],
+        "config": {
+          "deckTitle": "SmartArt_MO310.pptx",
+          "initialTab": "invoegen",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Klantproces in 3 stappen",
+              "layout": "content",
+              "section": "Proces",
+              "objects": []
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "objectTypeExists",
+              "objectType": "smartart"
+            },
+            "c2": {
+              "type": "objectAltText",
+              "objectType": "smartart",
+              "minLength": 10
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-powerpoint-w2-m2",
+        "title": "Opdracht 2: Gegevenstabel en grafiek integreren op een resultatendia",
+        "engine": "powerpoint",
+        "briefing": "Combineer op dia 1 zowel een \"Tabel\" als een \"Grafiek\" via \"Invoegen & Objecten\" en lijn de elementen strak uit.",
+        "hint": "Voeg + Tabel en + Grafiek toe en klik op \"Netjes uitlijnen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Zowel Tabel als Grafiek op de dia geplaatst"
+          },
+          {
+            "id": "c2",
+            "label": "Objecten uitgelijnd"
+          }
+        ],
+        "config": {
+          "deckTitle": "DataVisual_MO310.pptx",
+          "initialTab": "invoegen",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Kwartaalresultaten en prognose",
+              "layout": "two-column",
+              "section": "Cijfers",
+              "objects": []
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "objectTypeExists",
+              "objectType": "chart"
+            },
+            "c2": {
+              "type": "objectsAligned",
+              "minCount": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-powerpoint-w2-m3",
+        "title": "Opdracht 3: Hand-outmodel voorbereiden voor vergaderdeelnemers",
+        "engine": "powerpoint",
+        "briefing": "Stel bij \"Ontwerp & Diamodel\" een hand-out koptekst met \"Projectteam\" in en exporteer via \"Presenteren & Export\" als Hand-out.",
+        "hint": "Vul bij Ontwerp & Diamodel de Hand-out koptekst in en klik bij Presenteren & Export op \"Hand-out (3 dia’s/pagina)\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Hand-outmodel koptekst \"Projectteam\" opgeslagen"
+          },
+          {
+            "id": "c2",
+            "label": "Geëxporteerd als Hand-out"
+          }
+        ],
+        "config": {
+          "deckTitle": "Handout_MO310.pptx",
+          "initialTab": "diamodel",
+          "checks": {
+            "c1": {
+              "type": "masterConfig",
+              "handoutHeaderIncludes": "projectteam"
+            },
+            "c2": {
+              "type": "presenterOrExport",
+              "exportedFormat": "handout"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-powerpoint-w3",
+    "level": 3,
+    "onderdeel": "powerpoint",
+    "onderdeelLabel": "Microsoft PowerPoint",
+    "week": 3,
+    "isExam": false,
+    "title": "Objecten uitlijnen, groeperen, laagvolgorde en alt-tekst",
+    "subtitle": "Een complexe infographic op een dia strak uitlijnen, groeperen, op de juiste laag zetten en toegankelijk maken met alt-tekst",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-310 3.4",
+      "MO-310 3.5"
+    ],
+    "digCompRefs": [
+      "3.1 (Niveau B)",
+      "2.2 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Lijnt meerdere vormen en iconen nauwkeurig uit, verdeelt ze gelijkmatig en groepeert ze tot één verplaatsbaar geheel.",
+      "Beheert de laagvolgorde (Naar voorgrond / Naar achtergrond) zodat tekst en afbeeldingen elkaar nooit ongewenst bedekken.",
+      "Voorziet alle visuele objecten en grafieken van duidelijke alt-tekst voor toegankelijk delen."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Op een rommelige infographic-dia staat een achtergrondblok vóór de tekst en staan vier kaarten scheef; we zien hoe snel een nette opmaak hersteld wordt met objectbeheer."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert Uitlijnen, Verdelen, Groeperen, het Selectiedeelvenster voor laagvolgorde en het invullen van toegankelijke alt-tekst."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten repareren in de PowerPoint-simulator de infographic-dia: lagen ordenen, blokken uitlijnen en verdelen, samenhangende iconen groeperen en alt-tekst toevoegen."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken waarom groeperen onmisbaar is zodra je een samengesteld diagram wilt verschuiven of kopiëren naar een andere dia."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten verifiëren uitlijning, groepering, laagvolgorde en alt-tekst en slaan Week 3 op."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-310 Uitlijnen & Groeperen",
+        "tekst": "Groepeer bij elkaar horende objecten zodat je ze samen kunt verplaatsen of animeren."
+      }
+    ],
+    "docenttips": "Wijs erop dat decoratieve vormen gemarkeerd kunnen worden als decoratief, terwijl informatieve beelden altijd een beknopte alt-tekst nodig hebben.",
+    "bpvReflectie": [
+      "Waarom is het groeperen van iconen en bijschriften zo handig als een dia later wordt aangepast?",
+      "Hoe voorkomt de Toegankelijkheidscontrole dat afbeeldingen zonder alt-tekst in de eindversie belanden?"
+    ],
+    "missions": [
+      {
+        "id": "n3-powerpoint-w3-m1",
+        "title": "Opdracht 1: Dia-objecten uitlijnen en groeperen tot één blok",
+        "engine": "powerpoint",
+        "briefing": "Op dia 1 staan twee losse blokken. Lijn ze via \"Invoegen & Objecten\" uit met \"Netjes uitlijnen\" en groepeer ze daarna met \"Objecten groeperen\".",
+        "hint": "Gebruik \"Netjes uitlijnen\" en \"Objecten groeperen\" op tabblad Invoegen & Objecten.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Objecten uitgelijnd"
+          },
+          {
+            "id": "c2",
+            "label": "Objecten gegroepeerd tot één geheel"
+          }
+        ],
+        "config": {
+          "deckTitle": "Groeperen_MO310.pptx",
+          "initialTab": "invoegen",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Organogram afdeling",
+              "layout": "content",
+              "section": "Team",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Teamleider",
+                  "content": "Aansturing en planning"
+                },
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Coördinator",
+                  "content": "Kwaliteit en roosters"
+                }
+              ]
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "objectsAligned",
+              "minCount": 2
+            },
+            "c2": {
+              "type": "objectsGrouped",
+              "minCount": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-powerpoint-w3-m2",
+        "title": "Opdracht 2: Toegankelijkheidscontrole laten slagen met volledige alt-tekst",
+        "engine": "powerpoint",
+        "briefing": "De werkplekfoto op dia 2 mist alt-tekst. Vul eerst een duidelijke alt-tekst (≥12 tekens) in bij de afbeelding en voer daarna op \"Presenteren & Export\" de \"Toegankelijkheid controleren\" uit.",
+        "hint": "Als je de controle draait zonder alt-tekst krijg je een foutmelding. Vul eerst de alt-tekst op dia 2 in!",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Afbeelding op dia 2 heeft alt-tekst (≥12 tekens)"
+          },
+          {
+            "id": "c2",
+            "label": "Toegankelijkheidscontrole foutloos geslaagd"
+          }
+        ],
+        "config": {
+          "deckTitle": "Toegankelijkheid_MO310.pptx",
+          "checks": {
+            "c1": {
+              "type": "objectAltText",
+              "objectType": "image",
+              "minLength": 12
+            },
+            "c2": {
+              "type": "presenterOrExport",
+              "accessibilityChecked": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-powerpoint-w3-m3",
+        "title": "Opdracht 3: Donker zakelijk thema en gestructureerde tekstblokken",
+        "engine": "powerpoint",
+        "briefing": "Kies bij Ontwerp & Diamodel het thema \"Donker Zakelijk\" en voeg via Invoegen & Objecten een SmartArt-procesblok toe.",
+        "hint": "Ontwerp & Diamodel → Donker Zakelijk; Invoegen & Objecten → + SmartArt.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Thema Donker Zakelijk actief"
+          },
+          {
+            "id": "c2",
+            "label": "SmartArt toegevoegd"
+          }
+        ],
+        "config": {
+          "deckTitle": "Stijl_MO310.pptx",
+          "initialTab": "diamodel",
+          "checks": {
+            "c1": {
+              "type": "masterConfig",
+              "theme": "dark"
+            },
+            "c2": {
+              "type": "objectTypeExists",
+              "objectType": "smartart"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-powerpoint-w4",
+    "level": 3,
+    "onderdeel": "powerpoint",
+    "onderdeelLabel": "Microsoft PowerPoint",
+    "week": 4,
+    "isExam": false,
+    "title": "Gerichte animaties, overgangen en presentatiecontrole uitvoeren",
+    "subtitle": "Stapsgewijze animaties in de juiste volgorde zetten, timing instellen, opmerkingen verwerken en een verborgen back-updia maken",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-310 1.5",
+      "MO-310 2.2",
+      "MO-310 5.1",
+      "MO-310 5.2"
+    ],
+    "digCompRefs": [
+      "2.4 (Niveau B)",
+      "5.1 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Bouwt functionele, stapsgewijze animaties op in logische volgorde met passende startopties (Bij klikken / Na vorige).",
+      "Verwerkt revisie-opmerkingen van collega’s en verbergt een gedetailleerde back-updia voor eventuele vragen na afloop.",
+      "Voert een eindcontrole uit op toegankelijkheid, spelling en opmerkingen voordat de presentatie gedeeld wordt."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Tijdens een pitch komen de grafieklabels pas ná de conclusie in beeld en verschijnt er nog een interne opmerking “cijfer checken!” op het grote scherm."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert het Animatiedeelvenster (volgorde en timing), Dia verbergen voor Q&A-slides en het afhandelen van presentatie-opmerkingen."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de PowerPoint-simulator corrigeren studenten de animatievolgorde, stellen vloeiende timing in, verwerken collega-opmerkingen en verbergen de detailbijlage netjes."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Studenten bespreken hoe een verborgen back-updia met extra cijfers je tijdens een examen- of directiepitch direct professioneel laat reageren op kritische vragen."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren animatievolgorde, verborgen dia en opmerkingenvrije eindstatus voor Week 4."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-310 Morph & Gerichte animaties",
+        "tekst": "Gebruik \"Morph\" of \"Vervagen\" voor vloeiende overgangen en \"Verschijnen\" om punten stap voor stap te tonen."
+      }
+    ],
+    "docenttips": "Geef als richtlijn: gebruik animatie alleen om het publiek stap voor stap door een verhaal te leiden, nooit om elke regel op elke dia te laten binnenvliegen.",
+    "bpvReflectie": [
+      "Hoe voorkomt het stapsgewijs laten verschijnen van punten dat het publiek al vooruit leest?",
+      "Waar let je op bij een laatste presentatiecontrole vóór een klantpitch?"
+    ],
+    "missions": [
+      {
+        "id": "n3-powerpoint-w4-m1",
+        "title": "Opdracht 1: Morph-overgang en gerichte animatie Verschijnen instellen",
+        "engine": "powerpoint",
+        "briefing": "Stel op \"Overgangen & Animaties\" de overgang \"Morph\" in op alle dia’s en koppel de animatie \"Verschijnen\" aan het geselecteerde object op dia 1.",
+        "hint": "Klik op \"Morph\", dan \"Overgang op alle dia’s\" en daarna op \"Animatie: Verschijnen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Morph-overgang op alle dia’s toegepast"
+          },
+          {
+            "id": "c2",
+            "label": "Animatie Verschijnen gekoppeld aan object"
+          }
+        ],
+        "config": {
+          "deckTitle": "Animaties_MO310.pptx",
+          "initialTab": "animaties",
+          "checks": {
+            "c1": {
+              "type": "transitionApplied",
+              "allSlides": true,
+              "transition": "morph"
+            },
+            "c2": {
+              "type": "animationApplied",
+              "animation": "appear"
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-powerpoint-w4-m2",
+        "title": "Opdracht 2: Presentatorweergave testen met sprekersnotities",
+        "engine": "powerpoint",
+        "briefing": "Vul onder dia 1 sprekersnotities (≥20 tekens) in en test de presentatie via \"Presenteren & Export\" → \"Presentatorweergave testen\".",
+        "hint": "Sla eerst de notities op en klik daarna bij Presenteren & Export op Presentatorweergave testen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Sprekersnotities (≥20 tekens) ingevuld"
+          },
+          {
+            "id": "c2",
+            "label": "Presentatorweergave getest"
+          }
+        ],
+        "config": {
+          "deckTitle": "Oefenen_MO310.pptx",
+          "checks": {
+            "c1": {
+              "type": "slideNotesMinLength",
+              "minLength": 20
+            },
+            "c2": {
+              "type": "presenterOrExport",
+              "presenterView": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-powerpoint-w4-m3",
+        "title": "Opdracht 3: Presentatie controleren en als PDF delen",
+        "engine": "powerpoint",
+        "briefing": "Voorzie de afbeelding op dia 2 van alt-tekst (≥10 tekens), draai \"Toegankelijkheid controleren\" en exporteer de eindversie als PDF.",
+        "hint": "Zonder alt-tekst op de afbeelding geeft de toegankelijkheidscontrole een waarschuwing.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Toegankelijkheidscontrole geslaagd"
+          },
+          {
+            "id": "c2",
+            "label": "Geëxporteerd als PDF"
+          }
+        ],
+        "config": {
+          "deckTitle": "Controle_MO310.pptx",
+          "checks": {
+            "c1": {
+              "type": "presenterOrExport",
+              "accessibilityChecked": true
+            },
+            "c2": {
+              "type": "presenterOrExport",
+              "exportedFormat": "pdf"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n3-powerpoint-w5",
+    "level": 3,
+    "onderdeel": "powerpoint",
+    "onderdeelLabel": "Microsoft PowerPoint",
+    "week": 5,
+    "isExam": true,
+    "title": "Praktijkproef PowerPoint Niveau 3 (MO-310): Projectpitch voor de directie",
+    "subtitle": "Een complete huisstijl-presentatie bouwen vanuit het Diamodel met secties, SmartArt, grafiek, uitgelijnde objecten, alt-tekst en animaties",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MO-310 1.1",
+      "MO-310 3.5",
+      "MO-310 4.3",
+      "MO-310 5.2"
+    ],
+    "digCompRefs": [
+      "3.1 (Niveau B)",
+      "2.2 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Levert zelfstandig een huisstijlconforme directiepitch op vanuit het Diamodel met secties, SmartArt en datagrafiek.",
+      "Past objectuitlijning, groepering, toegankelijke alt-tekst, logische animatievolgorde en back-updia foutloos toe.",
+      "Behaalt minimaal 80% op de Praktijkproef PowerPoint Niveau 3 (MO-310) en levert het A4 PDF-certificaat in via Canvas LMS."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We openen de Praktijkproef PowerPoint Niveau 3 (MO-310): de directie verwacht een strakke, toegankelijke projectpitch die op alle punten aan de huisstijl voldoet."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent zet de MO-310-eisen van de Praktijkproef op een rij en benadrukt dat een volledige score van ≥ 80% het printbare A4 PDF-certificaat vrijspeelt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten werken 50 minuten zelfstandig door alle Praktijkproef-missies in de PowerPoint-simulator (Diamodel, secties, SmartArt, grafiek, uitlijnen/alt-tekst en animaties)."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Na afloop vergelijken studenten welke stap in de praktijkproef het meeste kwaliteit opleverde voor het eindresultaat van de presentatie."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Bij een score van ≥ 80% op de MO-310 PowerPoint-praktijkproef vullen studenten hun naam in, printen of bewaren het A4 PDF-certificaat en leveren dit direct in bij Canvas LMS."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "MO-310 Praktijkproef",
+        "tekst": "Combineer Diamodel (logo + voettekst + dianummers), SmartArt/grafiek, uitlijnen, alt-tekst, overgangen en toegankelijkheidscontrole."
+      }
+    ],
+    "docenttips": "Tip studenten om altijd met het Diamodel en de secties te starten voordat ze losse dia-objecten uitlijnen; anders moeten ze later dubbel werk doen.",
+    "bpvReflectie": [
+      "Welke onderdelen uit het Diamodel maken jouw directiepitch direct herkenbaar als één geheel?",
+      "Hoe toets je in 2 minuten of een presentatie klaar is voor de directie?"
+    ],
+    "missions": [
+      {
+        "id": "n3-powerpoint-w5-m1",
+        "title": "Praktijkproef MO-310 (1): Diamodel en secties voor directiepitch",
+        "engine": "powerpoint",
+        "briefing": "Configureer het Diamodel: thema \"ROCvA Huisstijl\", Logo in Diamodel aan, voettekst \"Directiepitch\" en dianummers aan; voeg een derde dia toe.",
+        "hint": "Ontwerp & Diamodel voor huisstijl + Start & Dia’s voor de extra dia.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Diamodel compleet (ROCvA, logo, voettekst, dianummers)"
+          },
+          {
+            "id": "c2",
+            "label": "Minimaal 3 dia’s in de pitch"
+          }
+        ],
+        "config": {
+          "deckTitle": "Directiepitch_MO310.pptx",
+          "initialTab": "diamodel",
+          "checks": {
+            "c1": {
+              "type": "masterConfig",
+              "theme": "rocva",
+              "logoAdded": true,
+              "footerIncludes": "directiepitch",
+              "showSlideNumbers": true
+            },
+            "c2": {
+              "type": "minSlides",
+              "count": 3
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-powerpoint-w5-m2",
+        "title": "Praktijkproef MO-310 (2): SmartArt, uitlijnen en groeperen",
+        "engine": "powerpoint",
+        "briefing": "Voeg op dia 1 een SmartArt-object toe, lijn alle objecten uit en groepeer ze tot één strak blok.",
+        "hint": "Invoegen & Objecten → + SmartArt → Netjes uitlijnen → Objecten groeperen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "SmartArt toegevoegd en objecten uitgelijnd"
+          },
+          {
+            "id": "c2",
+            "label": "Objecten gegroepeerd"
+          }
+        ],
+        "config": {
+          "deckTitle": "Directiepitch_Visual_MO310.pptx",
+          "initialTab": "invoegen",
+          "checks": {
+            "c1": {
+              "type": "objectTypeExists",
+              "objectType": "smartart"
+            },
+            "c2": {
+              "type": "objectsGrouped",
+              "minCount": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "n3-powerpoint-w5-m3",
+        "title": "Praktijkproef MO-310 (3): Overgang, alt-tekst, controle en PDF-export",
+        "engine": "powerpoint",
+        "briefing": "Zet overgang \"Vervagen\" op alle dia’s, voorzie de afbeelding op dia 2 van alt-tekst (≥10 tekens), draai \"Toegankelijkheid controleren\" en exporteer als PDF.",
+        "hint": "Vergeet niet de alt-tekst op dia 2 in te vullen vóór de toegankelijkheidscontrole.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Overgang op alle dia’s en toegankelijkheidscontrole geslaagd"
+          },
+          {
+            "id": "c2",
+            "label": "Directiepitch opgeslagen als PDF"
+          }
+        ],
+        "config": {
+          "deckTitle": "Directiepitch_Eind_MO310.pptx",
+          "initialTab": "animaties",
+          "checks": {
+            "c1": {
+              "type": "presenterOrExport",
+              "accessibilityChecked": true
+            },
+            "c2": {
+              "type": "presenterOrExport",
+              "exportedFormat": "pdf"
+            }
+          }
+        }
+      }
+    ]
+  }
+];
+
+  const ns = (global.O365 = global.O365 || {});
+  if (typeof ns.registerLessons === 'function') {
+    ns.registerLessons(LESSONS);
+  } else {
+    ns.LESSONS = ns.LESSONS || {};
+    for (let i = 0; i < LESSONS.length; i += 1) {
+      ns.LESSONS[LESSONS[i].id] = LESSONS[i];
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = LESSONS;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,1448 @@
+/* ==========================================================================
+   Microsoft 365 (Office 365) Studentvaardigheden — Shared Lesson & Game Shell
+   ROC van Amsterdam · MBO College Westpoort
+   Loaded by les.html & 125 standalone HTML files under lessen/ (zero external URLs)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Dynamic App & Engine Accent Inheritance (incl. dual-engine n1-basis-w5)
+   -------------------------------------------------------------------------- */
+#app {
+  --app-accent: var(--roc-red);
+  --app-accent-surface: var(--roc-red-hover);
+  --app-accent-soft: var(--roc-red-soft);
+}
+
+#app[data-onderdeel="basis"] {
+  --app-accent: var(--app-basis);
+  --app-accent-surface: var(--roc-red-hover);
+  --app-accent-soft: var(--app-basis-soft);
+}
+#app[data-onderdeel="word"],
+[data-simulator-engine="word"] {
+  --app-accent: var(--app-word);
+  --app-accent-surface: var(--app-accent);
+  --app-accent-soft: var(--app-word-soft);
+}
+#app[data-onderdeel="excel"],
+[data-simulator-engine="excel"] {
+  --app-accent: var(--app-excel);
+  --app-accent-surface: var(--app-accent);
+  --app-accent-soft: var(--app-excel-soft);
+}
+#app[data-onderdeel="powerpoint"],
+[data-simulator-engine="powerpoint"] {
+  --app-accent: var(--app-powerpoint);
+  --app-accent-surface: var(--app-accent);
+  --app-accent-soft: var(--app-powerpoint-soft);
+}
+#app[data-onderdeel="outlook"],
+[data-simulator-engine="outlook"] {
+  --app-accent: var(--app-outlook);
+  --app-accent-surface: var(--app-accent);
+  --app-accent-soft: var(--app-outlook-soft);
+}
+#app[data-onderdeel="onedrive-sharepoint"],
+[data-simulator-engine="onedrive"] {
+  --app-accent: var(--app-onedrive);
+  --app-accent-surface: var(--app-accent);
+  --app-accent-soft: var(--app-onedrive-soft);
+}
+#app[data-onderdeel="teams"],
+[data-simulator-engine="teams"] {
+  --app-accent: var(--app-teams);
+  --app-accent-surface: var(--app-accent);
+  --app-accent-soft: var(--app-teams-soft);
+}
+#app[data-onderdeel="onenote-forms-planner"],
+[data-simulator-engine="productivity"] {
+  --app-accent: var(--app-productivity);
+  --app-accent-surface: var(--app-accent);
+  --app-accent-soft: var(--app-productivity-soft);
+}
+#app[data-onderdeel="veilig-ai"],
+[data-simulator-engine="security-ai"] {
+  --app-accent: var(--app-security);
+  --app-accent-surface: var(--app-accent);
+  --app-accent-soft: var(--app-security-soft);
+}
+
+/* --------------------------------------------------------------------------
+   2. Outer Hub Chrome (Hidden automatically in Embed & Locked Modes)
+   -------------------------------------------------------------------------- */
+.shell-container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  background-color: var(--roc-surface);
+  border-top: 4px solid var(--roc-red);
+  border-bottom: 1px solid var(--roc-border);
+  box-shadow: var(--shadow-xs);
+}
+
+.site-header__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 60px;
+  padding-block: var(--space-2);
+}
+
+.site-brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  text-decoration: none;
+  color: var(--roc-anthracite);
+  font-weight: 700;
+  max-width: 100%;
+}
+
+.site-nav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.site-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--roc-ink);
+  text-decoration: none;
+}
+
+.site-nav__link:hover {
+  background-color: var(--roc-surface-subtle);
+  border-color: var(--roc-border);
+  color: var(--roc-anthracite);
+}
+
+.site-footer {
+  margin-top: var(--space-8);
+  background-color: var(--roc-charcoal);
+  color: #D1D8E0;
+  border-top: 4px solid var(--roc-red);
+  padding-block: var(--space-5);
+  font-size: var(--text-sm);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.site-footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  color: var(--roc-surface);
+  font-weight: 600;
+}
+
+/* Embed & Locked Mode Chrome Suppression */
+body.is-embed .site-header,
+body.is-embed .site-nav,
+body.is-embed .site-footer,
+body.is-embed [data-portal-only],
+body.is-locked .site-header,
+body.is-locked .site-nav,
+body.is-locked .site-footer,
+body.is-locked [data-portal-only] {
+  display: none !important;
+}
+
+.lesson-main {
+  padding-block: var(--space-4) var(--space-8);
+}
+
+.lesson-main:focus {
+  outline: none;
+}
+
+.lesson-shell {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+body.is-embed .lesson-main,
+body.is-locked .lesson-main {
+  padding-block: var(--space-2) var(--space-4);
+}
+
+body.is-embed .lesson-shell,
+body.is-locked .lesson-shell {
+  max-width: 100%;
+  padding-inline: var(--space-3);
+}
+
+#app:fullscreen,
+#app:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  overflow-y: auto;
+  overflow-x: clip;
+  background-color: var(--roc-bg);
+  padding: var(--space-4);
+}
+
+#app::backdrop {
+  background-color: var(--roc-bg);
+}
+
+/* --------------------------------------------------------------------------
+   3. Shell Buttons & Badges (WCAG AA + >= 44px Touch Targets)
+   -------------------------------------------------------------------------- */
+.shell-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--roc-border-strong);
+  background-color: var(--roc-surface);
+  color: var(--roc-anthracite);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.shell-btn:hover:not(:disabled) {
+  background-color: var(--roc-surface-subtle);
+  border-color: var(--roc-slate);
+}
+
+.shell-btn[aria-expanded="true"],
+.shell-btn[aria-pressed="true"] {
+  background-color: var(--roc-red-soft);
+  color: var(--roc-red-text);
+  border-color: var(--roc-red-border);
+}
+
+.shell-btn--primary {
+  background-color: var(--roc-red-hover);
+  color: var(--roc-surface);
+  border-color: var(--roc-red-hover);
+}
+
+.shell-btn--primary:hover:not(:disabled) {
+  background-color: var(--roc-red-active);
+  border-color: var(--roc-red-active);
+}
+
+.shell-btn--ghost {
+  background-color: transparent;
+  border-color: var(--roc-border);
+  color: var(--roc-ink);
+}
+
+.shell-btn--ghost:hover:not(:disabled) {
+  background-color: var(--roc-bg-alt);
+}
+
+.shell-btn--icon {
+  padding-inline: var(--space-2);
+}
+
+.shell-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--roc-border);
+  background-color: var(--roc-bg-alt);
+  color: var(--roc-slate);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+.shell-badge--red {
+  background-color: var(--roc-red-soft);
+  color: var(--roc-red-text);
+  border-color: var(--roc-red-border);
+}
+
+.shell-badge--success {
+  background-color: var(--roc-success-bg);
+  color: var(--roc-success-text);
+  border-color: var(--roc-success-border);
+}
+
+.shell-badge--info {
+  background-color: var(--roc-info-bg);
+  color: var(--roc-info);
+  border-color: var(--roc-info-border);
+}
+
+.shell-badge--accent {
+  background-color: var(--app-accent-soft, var(--roc-red-soft));
+  color: var(--roc-anthracite);
+  border-color: var(--roc-border-strong);
+}
+
+/* --------------------------------------------------------------------------
+   4. Topbar & Game HUD
+   -------------------------------------------------------------------------- */
+.shell-topbar {
+  background-color: var(--roc-surface);
+  border: 1px solid var(--roc-border);
+  border-top: 4px solid var(--sim-accent, var(--app-accent, var(--roc-red)));
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  box-shadow: var(--shadow-xs);
+  margin-bottom: var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+body.is-embed .shell-topbar,
+body.is-locked .shell-topbar {
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.shell-topbar__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 320px;
+}
+
+.shell-topbar__badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.shell-topbar__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--roc-border);
+  background-color: var(--roc-surface-subtle);
+  color: var(--roc-anthracite);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.shell-topbar__back:hover {
+  border-color: var(--roc-red);
+  background-color: var(--roc-red-soft);
+  color: var(--roc-red-text);
+}
+
+.shell-topbar__title {
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  margin: 0;
+  color: var(--roc-anthracite);
+  overflow-wrap: break-word;
+}
+
+.shell-topbar__subtitle {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--roc-slate);
+  overflow-wrap: break-word;
+}
+
+.shell-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.shell-hud__metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.shell-metric {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch-min);
+  padding: 4px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--roc-border);
+  background-color: var(--roc-surface-subtle);
+}
+
+.shell-metric__label {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--roc-slate);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.shell-metric__value {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--roc-anthracite);
+  font-variant-numeric: tabular-nums;
+}
+
+.shell-metric--passing {
+  background-color: var(--roc-success-bg);
+  border-color: var(--roc-success-border);
+}
+
+.shell-metric--passing .shell-metric__value,
+.shell-metric--passing .shell-metric__label {
+  color: var(--roc-success-text);
+}
+
+.shell-metric--errors {
+  background-color: var(--roc-warning-bg);
+  border-color: var(--roc-warning-border);
+}
+
+.shell-metric--errors .shell-metric__value,
+.shell-metric--errors .shell-metric__label {
+  color: var(--roc-warning-text);
+}
+
+.shell-topbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------
+   5. 90-Minute Lesplan Drawer ([data-panel="lesplan"])
+   -------------------------------------------------------------------------- */
+.lesplan-panel {
+  background-color: var(--roc-surface);
+  border: 1px solid var(--roc-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  margin-bottom: var(--space-4);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.lesplan-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.lesplan-panel__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.lesplan-timeline {
+  display: flex;
+  width: 100%;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  gap: 2px;
+  background-color: var(--roc-bg-alt);
+}
+
+.lesplan-timeline__seg {
+  height: 100%;
+}
+
+.lesplan-timeline__seg--0 {
+  background-color: #4A5A6B;
+}
+.lesplan-timeline__seg--1 {
+  background-color: #0369A1;
+}
+.lesplan-timeline__seg--2 {
+  background-color: #ED1A3B;
+}
+.lesplan-timeline__seg--3 {
+  background-color: #0D8A52;
+}
+.lesplan-timeline__seg--4 {
+  background-color: #7719AA;
+}
+
+.lesplan-phases {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+}
+
+.lesplan-phase {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--roc-border);
+  background-color: var(--roc-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lesplan-phase__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.lesplan-phase__title {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--roc-anthracite);
+}
+
+.lesplan-phase__min {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--roc-red-text);
+  background-color: var(--roc-red-soft);
+  border: 1px solid var(--roc-red-border);
+  border-radius: var(--radius-pill);
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+
+.lesplan-phase__desc {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--roc-ink);
+  line-height: 1.45;
+}
+
+.lesplan-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.lesplan-box {
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--roc-surface-subtle);
+  border: 1px solid var(--roc-border);
+  min-width: 0;
+}
+
+.lesplan-box h3 {
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-2);
+}
+
+.lesplan-box ul {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lesplan-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.docent-tip-box {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--roc-info-bg);
+  border-left: 4px solid var(--roc-info);
+  color: var(--roc-anthracite);
+  font-size: var(--text-sm);
+}
+
+/* --------------------------------------------------------------------------
+   6. Mission Tabs ([data-mission-tab])
+   -------------------------------------------------------------------------- */
+.mission-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.mission-tab {
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--roc-border);
+  background-color: var(--roc-surface);
+  color: var(--roc-ink);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  text-align: left;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.mission-tab:hover {
+  border-color: var(--roc-slate);
+  background-color: var(--roc-surface-subtle);
+}
+
+.mission-tab[aria-selected="true"] {
+  background-color: var(--app-accent-soft, var(--roc-red-soft));
+  border-color: var(--sim-accent, var(--app-accent, var(--roc-red)));
+  color: var(--roc-anthracite);
+  box-shadow: inset 0 -3px 0 var(--sim-accent, var(--app-accent, var(--roc-red)));
+}
+
+.mission-tab[data-completed="true"] {
+  border-color: var(--roc-success-border);
+}
+
+.mission-tab__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  background-color: var(--roc-bg-alt);
+  color: var(--roc-slate);
+}
+
+.mission-tab[data-completed="true"] .mission-tab__badge {
+  background-color: var(--roc-success-text);
+  color: var(--roc-surface);
+}
+
+/* --------------------------------------------------------------------------
+   7. Main 2-Column Workspace (Sidebar + Simulator Stage)
+   -------------------------------------------------------------------------- */
+.shell-workspace {
+  display: grid;
+  grid-template-columns: minmax(300px, 350px) minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.shell-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.mission-briefing,
+.mission-checklist {
+  background-color: var(--roc-surface);
+  border: 1px solid var(--roc-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-xs);
+  min-width: 0;
+}
+
+.mission-briefing__title {
+  font-size: var(--text-base);
+  margin-bottom: var(--space-2);
+}
+
+.mission-briefing__text {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--roc-ink);
+  line-height: 1.5;
+}
+
+.mission-checklist__heading {
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--roc-slate);
+  margin-bottom: var(--space-3);
+}
+
+.checklist-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.checklist-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--roc-border);
+  background-color: var(--roc-surface-subtle);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.checklist-item__icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--roc-border-strong);
+  background-color: var(--roc-surface);
+  color: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.checklist-item__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.checklist-item__label {
+  color: var(--roc-ink);
+  overflow-wrap: break-word;
+}
+
+.checklist-item__state {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--roc-slate);
+}
+
+.checklist-item[data-done="true"] {
+  background-color: var(--roc-success-bg);
+  border-color: var(--roc-success-border);
+}
+
+.checklist-item[data-done="true"] .checklist-item__icon {
+  background-color: var(--roc-success-text);
+  border-color: var(--roc-success-text);
+  color: var(--roc-surface);
+}
+
+.checklist-item[data-done="true"] .checklist-item__label {
+  color: var(--roc-success-text);
+  font-weight: 600;
+}
+
+.checklist-item[data-done="true"] .checklist-item__state {
+  color: var(--roc-success-text);
+}
+
+.mission-next-wrap .shell-btn {
+  width: 100%;
+}
+
+.shell-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.feedback-banner {
+  min-height: 52px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--roc-info-border);
+  background-color: var(--roc-info-bg);
+  color: var(--roc-anthracite);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.45;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.feedback-banner[data-feedback-type="success"] {
+  background-color: var(--roc-success-bg);
+  border-color: var(--roc-success-border);
+  color: var(--roc-success-text);
+}
+
+.feedback-banner[data-feedback-type="error"] {
+  background-color: var(--roc-danger-bg);
+  border-color: var(--roc-danger-border);
+  color: var(--roc-danger);
+}
+
+.feedback-banner[data-feedback-type="warning"] {
+  background-color: var(--roc-warning-bg);
+  border-color: var(--roc-warning-border);
+  color: var(--roc-warning-text);
+}
+
+.simulator-host {
+  width: 100%;
+  min-width: 0;
+  min-height: 360px;
+  background-color: var(--roc-surface);
+  border: 1px solid var(--roc-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   8. Shared Microsoft 365 Fluent Ribbon Primitives (Ready for M2 & M3)
+   -------------------------------------------------------------------------- */
+.o365-app-frame {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  background-color: var(--roc-surface);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.o365-titlebar {
+  background-color: var(--app-accent-surface, var(--roc-red-hover));
+  color: var(--roc-surface);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.o365-ribbon {
+  background-color: var(--roc-surface-subtle);
+  border-bottom: 1px solid var(--roc-border);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.o365-ribbon-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3) 0;
+  background-color: var(--roc-surface);
+  border-bottom: 1px solid var(--roc-border);
+}
+
+.o365-ribbon-tab {
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  background-color: transparent;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  color: var(--roc-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.o365-ribbon-tab[aria-selected="true"],
+.o365-ribbon-tab.is-active {
+  color: var(--roc-anthracite);
+  border-bottom-color: var(--app-accent, var(--roc-red));
+  background-color: var(--app-accent-soft, var(--roc-red-soft));
+}
+
+.o365-ribbon-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.o365-ribbon-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding-right: var(--space-3);
+  border-right: 1px solid var(--roc-border);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.o365-ribbon-group:last-child {
+  border-right: 0;
+  padding-right: 0;
+}
+
+.o365-ribbon-group-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.o365-ribbon-group-label {
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+  text-align: center;
+  line-height: 1.2;
+}
+
+.o365-tool-btn {
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--roc-border);
+  background-color: var(--roc-surface);
+  color: var(--roc-anthracite);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.o365-tool-btn:hover:not(:disabled):not(.is-active):not([aria-pressed="true"]) {
+  background-color: var(--app-accent-soft, var(--roc-red-soft));
+  border-color: var(--app-accent, var(--roc-red));
+}
+
+.o365-tool-btn[aria-pressed="true"],
+.o365-tool-btn.is-active {
+  background-color: var(--app-accent-surface, var(--roc-red-hover));
+  color: var(--roc-surface);
+  border-color: var(--app-accent-surface, var(--roc-red-hover));
+}
+
+.o365-tool-btn.is-active:hover:not(:disabled),
+.o365-tool-btn[aria-pressed="true"]:hover:not(:disabled) {
+  background-color: var(--app-accent-surface, var(--roc-red-hover));
+  color: var(--roc-surface);
+  border-color: var(--roc-anthracite);
+  box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.14);
+}
+
+.o365-workspace {
+  padding: var(--space-4);
+  background-color: var(--roc-bg);
+  min-height: 320px;
+  min-width: 0;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.o365-statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--roc-surface);
+  border-top: 1px solid var(--roc-border);
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+}
+
+/* --------------------------------------------------------------------------
+   9. Retry Banner & >=80% Completion Certificate Panel
+   -------------------------------------------------------------------------- */
+.retry-banner {
+  margin-top: var(--space-5);
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  background-color: var(--roc-warning-bg);
+  border: 1.5px solid var(--roc-warning-border);
+  color: var(--roc-warning-text);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.retry-banner__content {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.retry-banner__title {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-lg);
+  color: var(--roc-warning-text);
+}
+
+.retry-banner__text {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--roc-anthracite);
+}
+
+.certificate-panel {
+  margin-top: var(--space-5);
+}
+
+.certificate-card {
+  max-width: 780px;
+  margin-inline: auto;
+  background-color: var(--roc-surface);
+  border: 2px solid var(--roc-anthracite);
+  border-top: 8px solid var(--roc-red);
+  border-radius: var(--radius-md);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.certificate-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--roc-border);
+}
+
+.certificate-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--roc-success-text);
+  color: var(--roc-surface);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.certificate-card__title {
+  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+  margin: 0;
+  color: var(--roc-anthracite);
+}
+
+.certificate-card__student-print {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--roc-ink);
+}
+
+.certificate-card__student-name {
+  display: inline-block;
+  font-size: var(--text-xl);
+  color: var(--roc-anthracite);
+}
+
+.certificate-card__meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4);
+  background-color: var(--roc-surface-subtle);
+  border: 1px solid var(--roc-border);
+  border-radius: var(--radius-sm);
+}
+
+.certificate-card__meta dt {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--roc-slate);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.certificate-card__meta dd {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--roc-anthracite);
+  overflow-wrap: break-word;
+}
+
+.certificate-card__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--roc-border);
+}
+
+.certificate-card__label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--roc-anthracite);
+}
+
+.certificate-card__input {
+  width: 100%;
+  max-width: 420px;
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px solid var(--roc-border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--roc-surface);
+  color: var(--roc-anthracite);
+  font-size: var(--text-base);
+}
+
+.certificate-card__input[aria-invalid="true"] {
+  border-color: var(--roc-danger);
+  background-color: var(--roc-danger-bg);
+}
+
+.certificate-card__error {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xs);
+  background-color: var(--roc-danger-bg);
+  border: 1px solid var(--roc-danger-border);
+  color: var(--roc-danger);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.certificate-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.certificate-card__footer {
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+   10. Spiekbriefje Collapsible Drawer & Fallback / Loading Cards
+   -------------------------------------------------------------------------- */
+.shell-modal {
+  position: relative;
+  z-index: var(--z-drawer);
+  margin-bottom: var(--space-4);
+}
+
+.shell-modal__backdrop {
+  display: none;
+}
+
+.shell-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background-color: var(--roc-surface);
+  border: 1px solid var(--roc-border);
+  border-top: 4px solid var(--roc-red);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.shell-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--roc-border);
+}
+
+.shell-modal__header h2 {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.shell-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.spiek-hint-card {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--roc-info-bg);
+  border: 1px solid var(--roc-info-border);
+  color: var(--roc-anthracite);
+}
+
+.spiek-tip-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.spiek-tip-item {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--roc-border);
+  background-color: var(--roc-surface-subtle);
+}
+
+.spiek-tip-item strong {
+  display: block;
+  color: var(--roc-anthracite);
+  margin-bottom: 2px;
+}
+
+.shell-modal kbd {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: var(--roc-bg-alt);
+  border: 1px solid var(--roc-border-strong);
+  color: var(--roc-anthracite);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.shell-fallback,
+.shell-loading {
+  max-width: 720px;
+  margin: var(--space-6) auto;
+  padding: var(--space-6);
+  background-color: var(--roc-surface);
+  border: 1px solid var(--roc-border);
+  border-top: 4px solid var(--roc-red);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.shell-fallback__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+.shell-fallback__text {
+  margin: 0;
+  color: var(--roc-ink);
+}
+
+.shell-fallback__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* --------------------------------------------------------------------------
+   11. Responsive Breakpoints (1280, 1024, 768, 375)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1199px) {
+  .shell-workspace {
+    grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}
+
+@media (max-width: 1023px) {
+  .shell-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+@media (max-width: 768px) {
+  .lesplan-grid,
+  .certificate-card__meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .lesson-shell,
+  .shell-container {
+    padding-inline: var(--space-3);
+  }
+
+  .shell-topbar,
+  .lesplan-panel,
+  .certificate-card,
+  .shell-fallback {
+    padding: var(--space-4);
+  }
+
+  .o365-ribbon-group {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid var(--roc-border);
+    padding: 0 0 var(--space-2);
+  }
+
+  .o365-ribbon-group:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .o365-workspace {
+    padding: var(--space-3);
+    min-height: 260px;
+  }
+
+  .site-brand .rocva-logo {
+    max-width: 220px;
+    height: auto;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   12. Print Styles (@media print — A4 Portrait Completion Certificate ONLY)
+   -------------------------------------------------------------------------- */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm;
+  }
+
+  body {
+    background-color: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .skip-link,
+  .site-header,
+  .site-nav,
+  .site-footer,
+  .shell-topbar,
+  [data-panel="lesplan"],
+  .mission-tabs,
+  .shell-workspace,
+  .retry-banner,
+  [data-panel="spiekbriefje"],
+  .shell-fallback,
+  .shell-loading,
+  .certificate-card__form,
+  [data-input="cert-student-name"],
+  [data-role="cert-error"],
+  [data-action="print-certificate"],
+  [data-panel="certificate"][data-unlocked="false"],
+  .no-print {
+    display: none !important;
+  }
+
+  [data-panel="certificate"][data-unlocked="true"] {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .lesson-main,
+  .lesson-shell {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .certificate-card {
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 16mm 14mm !important;
+    border: 2pt solid #1B1918 !important;
+    border-top: 8pt solid #ED1A3B !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .certificate-card__badge {
+    background-color: #ECFDF3 !important;
+    color: #09693E !important;
+    border: 1pt solid #09693E !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .certificate-card__student-name {
+    display: block !important;
+    font-size: 20pt !important;
+    border-bottom: 1.5pt solid #1B1918;
+    padding-bottom: 3mm;
+    margin-block: 4mm;
+  }
+}

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Microsoft 365 (Office 365) Studentvaardigheden voor MBO Niveaus 1 t/m 4 — 125 praktische HTML-oefengames van 90 minuten voor ROC van Amsterdam · MBO College Westpoort.">
+  <title>Microsoft 365 (Office 365) Studentvaardigheden — MBO Niveaus 1–4 | ROC van Amsterdam</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/portal.css">
+</head>
+<body data-page="portal">
+  <a class="skip-link" href="#main-content">Ga naar hoofdinhoud</a>
+
+  <header class="site-header no-print">
+    <div class="container site-header__inner">
+      <a class="site-brand" href="index.html" aria-label="Microsoft 365 (Office 365) Studentvaardigheden — Startpagina">
+        <span class="site-brand__logo" data-rocva-logo="light">ROC van Amsterdam · MBO College Westpoort</span>
+      </a>
+      <nav class="site-nav" aria-label="Hoofdnavigatie">
+        <ul class="site-nav__list">
+          <li>
+            <a class="site-nav__link" href="index.html" aria-current="page">
+              <span class="site-nav__icon" data-ui-icon="home"></span>
+              <span>Keuzeportaal</span>
+            </a>
+          </li>
+          <li>
+            <a class="site-nav__link" href="docent.html">
+              <span class="site-nav__icon" data-ui-icon="teacher"></span>
+              <span>Docentenhandleiding</span>
+            </a>
+          </li>
+          <li>
+            <a class="site-nav__link" href="embed.html">
+              <span class="site-nav__icon" data-ui-icon="embed"></span>
+              <span>Canvas Embed-generator</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main" tabindex="-1">
+    <section class="portal-hero no-print" aria-labelledby="portal-title">
+      <div class="container">
+        <p class="portal-hero__eyebrow">ROC van Amsterdam · MBO College Westpoort</p>
+        <h1 id="portal-title">Microsoft 365 (Office 365) Studentvaardigheden</h1>
+        <p class="portal-hero__lead">
+          Volledige praktijklijn voor MBO Niveaus 1 t/m 4: een 5-weekse basiscursus op Niveau 1 en 8 Microsoft 365-onderdelen van elk 5 weken op Niveaus 2, 3 en 4. Elke wekelijkse les duurt 90 minuten en bestaat uit echte praktische HTML-oefengames waarin je zelf handelingen uitvoert — inclusief directe vakfeedback, live controlelijst en printbaar A4 PDF-certificaat vanaf 80%.
+        </p>
+        <dl class="kpi-grid">
+          <div class="kpi-card">
+            <dt>MBO-niveaus</dt>
+            <dd>4<span class="kpi-card__sub">Niveau 1 t/m 4 (Entree – Middenkader)</span></dd>
+          </div>
+          <div class="kpi-card">
+            <dt>Modules &amp; Lessen</dt>
+            <dd>25 · 125<span class="kpi-card__sub">5 + 40 + 40 + 40 lessen × 90 min</span></dd>
+          </div>
+          <div class="kpi-card">
+            <dt>Afgeronde lessen</dt>
+            <dd><span data-stat="overall-completed">0</span> / 125<span class="kpi-card__sub">Opgeslagen op dit apparaat</span></dd>
+          </div>
+          <div class="kpi-card">
+            <dt>Behaalde certificaten</dt>
+            <dd><span data-stat="overall-certs">0</span> / 25<span class="kpi-card__sub">Week 5 Praktijkproef ≥ 80%</span></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="student-bar no-print" aria-labelledby="student-bar-heading">
+      <div class="container">
+        <div class="student-bar__card">
+          <h2 id="student-bar-heading" class="sr-only">Studentgegevens en voortgangsbeheer</h2>
+          <div class="student-bar__row">
+            <div class="field-group student-bar__field">
+              <label for="student-name-input" class="form-label">Naam student (voor Voortgangspaspoort &amp; PDF-certificaat)</label>
+              <input
+                type="text"
+                id="student-name-input"
+                class="form-control"
+                name="studentName"
+                maxlength="120"
+                autocomplete="name"
+                placeholder="Bijv. Samira El Amrani"
+              >
+            </div>
+            <div class="student-bar__actions">
+              <button type="button" class="btn btn--primary" data-action="print-passport">
+                <span data-ui-icon="printer"></span>
+                <span>Print / PDF Voortgangspaspoort</span>
+              </button>
+              <button
+                type="button"
+                class="btn btn--ghost-danger"
+                data-action="reset-progress-open"
+                aria-expanded="false"
+                aria-controls="reset-confirm-panel"
+              >
+                <span data-ui-icon="reset"></span>
+                <span>Voortgang wissen</span>
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="reset-confirm-panel"
+            class="inline-confirm"
+            data-panel="reset-confirm"
+            role="region"
+            aria-label="Bevestig voortgang wissen"
+            hidden
+          >
+            <p class="inline-confirm__text">
+              Weet je zeker dat je al je opgeslagen voortgang en je studentnaam op dit apparaat wilt wissen?
+            </p>
+            <div class="inline-confirm__actions">
+              <button type="button" class="btn btn--danger" data-action="reset-progress-confirm">Ja, alles wissen</button>
+              <button type="button" class="btn btn--secondary" data-action="reset-progress-cancel">Annuleren</button>
+            </div>
+          </div>
+
+          <div class="notice notice--warning" data-role="storage-notice" role="status" hidden>
+            <span data-ui-icon="warning"></span>
+            <div>
+              <strong>Let op (tijdelijke opslag actief):</strong> Je browser of Canvas-omgeving blokkeert permanente opslag. Je voortgang blijft tijdens deze sessie bewaard — sla je Voortgangspaspoort of certificaat direct op als PDF voordat je het venster sluit.
+            </div>
+          </div>
+
+          <p class="sr-only" data-role="portal-status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="level-section no-print" aria-labelledby="levels-heading">
+      <div class="container">
+        <h2 id="levels-heading" class="section-heading">Kies je MBO-niveau en Microsoft 365-onderdeel</h2>
+        <p class="section-intro">
+          Selecteer jouw MBO-niveau om alle modules en wekelijkse 90-minuten praktijklessen te openen. Week 5 is per onderdeel altijd de afsluitende Praktijkproef met officieel certificaat vanaf 80%.
+        </p>
+
+        <div class="level-tabs" role="tablist" aria-label="MBO-niveaus">
+          <button
+            type="button"
+            id="tab-level-1"
+            class="level-tab"
+            role="tab"
+            data-level="1"
+            aria-controls="level-panel-1"
+            aria-selected="true"
+            tabindex="0"
+          >
+            <span class="level-tab__top">
+              <span class="level-tab__title">Niveau 1</span>
+              <span class="level-tab__stat" data-level-stat="1">0/5</span>
+            </span>
+            <span class="level-tab__sub">Entree · 5-weken Basiscursus</span>
+          </button>
+
+          <button
+            type="button"
+            id="tab-level-2"
+            class="level-tab"
+            role="tab"
+            data-level="2"
+            aria-controls="level-panel-2"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            <span class="level-tab__top">
+              <span class="level-tab__title">Niveau 2</span>
+              <span class="level-tab__stat" data-level-stat="2">0/40</span>
+            </span>
+            <span class="level-tab__sub">Basisberoeps · 8 onderdelen</span>
+          </button>
+
+          <button
+            type="button"
+            id="tab-level-3"
+            class="level-tab"
+            role="tab"
+            data-level="3"
+            aria-controls="level-panel-3"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            <span class="level-tab__top">
+              <span class="level-tab__title">Niveau 3</span>
+              <span class="level-tab__stat" data-level-stat="3">0/40</span>
+            </span>
+            <span class="level-tab__sub">Vakopleiding · 8 onderdelen</span>
+          </button>
+
+          <button
+            type="button"
+            id="tab-level-4"
+            class="level-tab"
+            role="tab"
+            data-level="4"
+            aria-controls="level-panel-4"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            <span class="level-tab__top">
+              <span class="level-tab__title">Niveau 4</span>
+              <span class="level-tab__stat" data-level-stat="4">0/40</span>
+            </span>
+            <span class="level-tab__sub">Middenkader · 8 onderdelen</span>
+          </button>
+        </div>
+
+        <div id="level-panels">
+          <noscript>
+            <div class="notice notice--warning">
+              Schakel JavaScript in om het interactieve keuzeportaal en de 125 praktijklessen te laden.
+            </div>
+          </noscript>
+        </div>
+      </div>
+    </section>
+
+    <section id="voortgangspaspoort" class="passport-section" aria-labelledby="passport-heading">
+      <div class="container">
+        <div class="passport-sheet">
+          <div class="passport-sheet__header">
+            <div>
+              <h2 id="passport-heading" class="passport-sheet__title">Voortgangspaspoort — Microsoft 365 (Office 365)</h2>
+              <p class="passport-sheet__sub">ROC van Amsterdam · MBO College Westpoort — Overzicht alle 4 MBO-niveaus (25 modules · 125 lessen)</p>
+            </div>
+            <span data-rocva-logo="light">ROC van Amsterdam · MBO College Westpoort</span>
+          </div>
+
+          <div class="passport-sheet__meta">
+            <div class="passport-sheet__meta-item">
+              <span class="passport-sheet__meta-label">Student</span>
+              <span class="passport-sheet__meta-value" data-passport-field="student-name">Niet ingevuld</span>
+            </div>
+            <div class="passport-sheet__meta-item">
+              <span class="passport-sheet__meta-label">Datum</span>
+              <span class="passport-sheet__meta-value" data-passport-field="date">—</span>
+            </div>
+            <div class="passport-sheet__meta-item">
+              <span class="passport-sheet__meta-label">Totale voortgang</span>
+              <span class="passport-sheet__meta-value" data-passport-field="summary">0 / 125 lessen voltooid · 0 / 25 certificaten (≥ 80%)</span>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="passport-table">
+              <thead>
+                <tr>
+                  <th scope="col">Niveau</th>
+                  <th scope="col">Onderdeel</th>
+                  <th scope="col">Voltooid</th>
+                  <th scope="col">Gem. score</th>
+                  <th scope="col">Praktijkproef (≥ 80%)</th>
+                </tr>
+              </thead>
+              <tbody id="passport-table-body"></tbody>
+            </table>
+          </div>
+
+          <p class="passport-sheet__footer">
+            Officieel voortgangsoverzicht voor BPV-dossier en Canvas LMS — op basis van praktische Microsoft 365 (Office 365) HTML-oefengames (90 min/week, slaagnorm ≥ 80%).
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container site-footer__inner">
+      <div class="site-footer__meta">
+        <p class="site-footer__title">ROC van Amsterdam · MBO College Westpoort — Microsoft 365 (Office 365) Studentvaardigheden</p>
+        <p class="site-footer__copy">
+          Opgebouwd volgens MOS (MO-110, MO-111, MO-210, MO-211, MO-310, MO-400), Microsoft Learn, DigComp 3.0 en MBO Raad Servicedocument 3.1 (17 actieve competenties; geen EU-embleem conform CC BY 4.0).
+        </p>
+      </div>
+      <div class="site-footer__links">
+        <a class="site-footer__link" href="index.html">Keuzeportaal</a>
+        <a class="site-footer__link" href="docent.html">Docentenhandleiding</a>
+        <a class="site-footer__link" href="embed.html">Canvas Embed-generator</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/storage.js"></script>
+  <script src="assets/rocva-icons.js"></script>
+  <script src="js/curriculum-index.js"></script>
+  <script src="js/portal.js"></script>
+</body>
+</html>

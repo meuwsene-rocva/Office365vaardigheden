@@ -1,0 +1,881 @@
+(function (global) {
+  'use strict';
+
+  const LESSONS = [
+  {
+    "id": "n4-onenote-forms-planner-w1",
+    "level": 4,
+    "onderdeel": "onenote-forms-planner",
+    "onderdeelLabel": "OneNote, Forms & Planner",
+    "week": 1,
+    "isExam": false,
+    "title": "Microsoft Forms ontwerpen met vertakkingslogica (branching)",
+    "subtitle": "Een dynamisch meldings- en intakeformulier bouwen waarbij antwoorden automatisch naar de juiste vervolgsectie leiden zonder dode paden",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn M365 Education",
+      "MBO Raad 3.1 & 5.3"
+    ],
+    "digCompRefs": [
+      "3.1 (Niveau C)",
+      "5.3 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Ontwerpt een beslisboom voor een dynamisch Microsoft Forms-formulier met meerdere doelgroepen of meldingstypen.",
+      "Configureert voorwaardelijke vertakkingslogica (Branching) tussen vragen en secties, inclusief correcte eindpunten (“Einde van formulier”).",
+      "Test alle mogelijke antwoordpaden systematisch om lussen, overgeslagen verplichte velden en dode paden uit te sluiten."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Een facilitair meldingsformulier stelt 28 vragen waarvan er 20 niet relevant zijn voor een simpele sleutelaanvraag, waardoor medewerkers halverwege afhaken."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent tekent een vertakkingsschema op het bord en demonstreert Vertakking toevoegen in Microsoft Forms inclusief het juiste eindpunt per sectie."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten bouwen in de Forms-simulator een intakeformulier met drie takken (Storing, Aanvraag, Klacht), koppelen de vertakkingsregels en testen elk pad in de voorbeeldmodus."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken waarom je na de laatste vraag van een tak expliciet “Einde van formulier” kiest — anders ziet de invuller alsnog de volgende irrelevante sectie!"
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten verifiëren dat alle drie paden foutloos zonder lus naar het einde lopen en bewaren Week 1."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Forms Vertakkingslogica (Branching)",
+        "tekst": "Stel per vraag \"Vertakking instellen\" in en verdeel vervolgvragen over meerdere secties zodat gebruikers alleen relevante vragen zien."
+      }
+    ],
+    "docenttips": "Laat studenten eerst de vertakking op papier als simpel stroomdiagram schetsen (3 minuten); dat halveert de foutkans tijdens het bouwen in Forms.",
+    "bpvReflectie": [
+      "Waarom leidt vertakkingslogica (branching) tot hogere invulpercentages en minder foutieve meldingen?",
+      "Hoe voorkom je zogenoemde \"dode paden\" als je een vertakt formulier test?"
+    ],
+    "missions": [
+      {
+        "id": "n4-onenote-forms-planner-w1-m1",
+        "title": "Opdracht 1: Dynamisch intakeformulier met vertakkingslogica bouwen",
+        "engine": "productivity",
+        "briefing": "Bouw in Microsoft Forms een dynamisch meldingsformulier: voeg een tweede sectie toe, maak minimaal 2 verplichte vragen aan en activeer \"Vertakking instellen\" op vraag 1.",
+        "hint": "+ Sectie → + Vraag toevoegen → zet vragen op Verplicht → klik \"Vertakking instellen\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Minimaal 2 secties en ≥2 verplichte vragen ingericht"
+          },
+          {
+            "id": "c2",
+            "label": "Vertakkingslogica (Branching) geactiveerd op vraag 1"
+          }
+        ],
+        "config": {
+          "initialTool": "forms",
+          "checks": {
+            "c1": {
+              "type": "formsQuestions",
+              "minCount": 2,
+              "minSections": 2,
+              "requireAllRequired": true
+            },
+            "c2": {
+              "type": "formsQuestions",
+              "minCount": 1,
+              "requireBranching": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onenote-forms-planner-w1-m2",
+        "title": "Opdracht 2: Branching-paden testen en AVG-deling beperken",
+        "engine": "productivity",
+        "briefing": "Stel getalvalidatie (1–10) in, zet het formulier op \"Alleen binnen organisatie delen\" en doorloop de testinzending via \"Voorbeeld testen & indienen\".",
+        "hint": "Validatie + Alleen binnen organisatie + Voorbeeld testen & indienen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Getalvalidatie (1–10) ingesteld en AVG-deling beperkt tot organisatie"
+          },
+          {
+            "id": "c2",
+            "label": "Branching-paden getest via Voorbeeld testen & indienen"
+          }
+        ],
+        "config": {
+          "initialTool": "forms",
+          "checks": {
+            "c1": {
+              "type": "formsQuestions",
+              "minCount": 1,
+              "requireValidation": true
+            },
+            "c2": {
+              "type": "formsShare",
+              "scope": "org",
+              "previewSubmitted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onenote-forms-planner-w1-m3",
+        "title": "Opdracht 3: Vertakte meldingen doorzetten naar Planner-keten",
+        "engine": "productivity",
+        "briefing": "Activeer zowel vertakkingslogica als \"Resultaten koppelen aan Planner\" zodat spoedmeldingen direct een taak triggeren.",
+        "hint": "Zet Vertakking aan op een vraag en klik op \"Resultaten koppelen aan Planner\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Vertakkingslogica actief"
+          },
+          {
+            "id": "c2",
+            "label": "Koppeling met Microsoft Planner geactiveerd"
+          }
+        ],
+        "config": {
+          "initialTool": "forms",
+          "checks": {
+            "c1": {
+              "type": "formsQuestions",
+              "minCount": 1,
+              "requireBranching": true
+            },
+            "c2": {
+              "type": "formsShare",
+              "linkedToPlanner": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-onenote-forms-planner-w2",
+    "level": 4,
+    "onderdeel": "onenote-forms-planner",
+    "onderdeelLabel": "OneNote, Forms & Planner",
+    "week": 2,
+    "isExam": false,
+    "title": "Forms-resultaten vertalen naar gestructureerde Planner-acties",
+    "subtitle": "Inkomende formuliermeldingen analyseren, prioriteren en omzetten naar opvolgtaken met SLA-deadlines en eigenaren op het Planner-bord",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn M365 Education",
+      "MBO Raad 1.3 & 2.4"
+    ],
+    "digCompRefs": [
+      "1.3 (Niveau C)",
+      "2.4 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Analyseert gestructureerde Microsoft Forms-inzendingen op urgentie, categorie en benodigde expertise.",
+      "Vertaalt binnengekomen meldingen naar eenduidige Planner-taken met SLA-vervaldatum, prioriteit, label en verantwoordelijke eigenaar.",
+      "Borgt een sluitende keten zodat geen enkele ingediende melding tussen formulier en uitvoering blijft liggen."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Het nieuwe Forms-meldingsformulier werkt prima, maar de 40 inzendingen blijven ongelezen in een resultatenoverzicht staan zonder dat iemand actie onderneemt."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent legt de ketengedachte uit (Intake via Forms → Triage op SLA → Uitvoering op Planner) en toont hoe je prioriteiten en doorlooptijden consistent vertaalt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de productiviteitssimulator beoordelen studenten zes binnengekomen Forms-meldingen, prioriteren urgente SLA-incidenten en maken volledige Planner-actiekaarten met eigenaar en checklist aan."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken hoe organisaties deze handmatige koppeling in Microsoft 365 desgewenst verder automatiseren (bijv. via Power Automate) zodra het proces eenmaal helder is ontworpen."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren of alle meldingen met correcte SLA-deadline op het Planner-bord staan en slaan Week 2 op."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Forms → Planner SLA-stroom",
+        "tekst": "Koppel inkomende Forms-meldingen aan Planner-buckets met SLA-deadlines en duidelijke eigenaren."
+      }
+    ],
+    "docenttips": "Benadruk dat automatisering een rommelig proces alleen maar sneller rommelig maakt: eerst moet de menselijke triage- en SLA-logica 100% kloppen.",
+    "bpvReflectie": [
+      "Hoe bewaak je SLA-afspraken (bijv. reactie binnen 24 uur) met een gekoppeld Planner-bord?",
+      "Welke rolverdeling spreek je af voor het dagelijks triageren van nieuwe meldingen?"
+    ],
+    "missions": [
+      {
+        "id": "n4-onenote-forms-planner-w2-m1",
+        "title": "Opdracht 1: SLA-bucket inrichten en inkomende melding prioriteren",
+        "engine": "productivity",
+        "briefing": "Maak in Planner een bucket \"SLA_Prio1\" aan, wijs taak k1 toe aan een eigenaar met deadline en verplaats deze naar de nieuwe SLA-bucket.",
+        "hint": "+ Bucket \"SLA_Prio1\", selecteer k1, kies bucket SLA_Prio1 + eigenaar + datum → Taak bijwerken.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Bucket SLA_Prio1 aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Taak k1 toegewezen, gedateerd en in SLA_Prio1 geplaatst"
+          }
+        ],
+        "config": {
+          "initialTool": "planner",
+          "checks": {
+            "c1": {
+              "type": "plannerBucket",
+              "nameIncludes": "sla"
+            },
+            "c2": {
+              "type": "plannerCard",
+              "cardId": "k1",
+              "bucketNameIncludes": "sla",
+              "requireAssignee": true,
+              "requireDueDate": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onenote-forms-planner-w2-m2",
+        "title": "Opdracht 2: Forms-koppeling en testinzending valideren",
+        "engine": "productivity",
+        "briefing": "Schakel naar Microsoft Forms, koppel de resultaten aan Planner en verifieer de stroom met \"Voorbeeld testen & indienen\".",
+        "hint": "Microsoft Forms → Resultaten koppelen aan Planner + Voorbeeld testen & indienen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Microsoft Forms-resultaten gekoppeld aan Planner"
+          },
+          {
+            "id": "c2",
+            "label": "Keten getest met een proefinzending via Voorbeeld"
+          }
+        ],
+        "config": {
+          "initialTool": "forms",
+          "checks": {
+            "c1": {
+              "type": "formsShare",
+              "linkedToPlanner": true
+            },
+            "c2": {
+              "type": "formsShare",
+              "previewSubmitted": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onenote-forms-planner-w2-m3",
+        "title": "Opdracht 3: Verlopen SLA-melding wegwerken zonder achterstand",
+        "engine": "productivity",
+        "briefing": "Werk op het Planner-bord de verlopen SLA-melding k1 direct weg: wijs eigenaar + datum toe, vink de subtaken af en verplaats naar \"Afgerond\".",
+        "hint": "Zorg dat er geen verlopen taken meer in Te doen staan en k1 in Afgerond staat.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Geen verlopen SLA-meldingen meer in Te doen (eigenaar + datum ingesteld)"
+          },
+          {
+            "id": "c2",
+            "label": "Alle subtaken van k1 afgevinkt en verplaatst naar Afgerond"
+          }
+        ],
+        "config": {
+          "initialTool": "planner",
+          "planner": {
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "SLA-Incident: Levering vertraagd",
+                "assignee": "",
+                "dueDate": "",
+                "overdue": true,
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Klant gebeld",
+                    "done": false
+                  }
+                ]
+              }
+            ]
+          },
+          "checks": {
+            "c1": {
+              "type": "plannerNoOverdueInTodo"
+            },
+            "c2": {
+              "type": "plannerCard",
+              "cardId": "k1",
+              "bucketId": "done",
+              "requireAssignee": true,
+              "requireDueDate": true,
+              "requireAllChecklistDone": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-onenote-forms-planner-w3",
+    "level": 4,
+    "onderdeel": "onenote-forms-planner",
+    "onderdeelLabel": "OneNote, Forms & Planner",
+    "week": 3,
+    "isExam": false,
+    "title": "Een overdraagbare OneNote-kennisbank opbouwen voor teams",
+    "subtitle": "Een gestandaardiseerde afdelingswiki met werkinstructies, zoektags en overdrachtsprotocollen inrichten voor nieuwe medewerkers",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn M365 Education",
+      "MBO Raad 1.3 & 3.2"
+    ],
+    "digCompRefs": [
+      "1.3 (Niveau C)",
+      "3.2 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Ontwerpt een gestandaardiseerde OneNote-kennisbank met vaste sectiestructuur, inhoudspagina en interne paginakoppelingen.",
+      "Integreert bestaande losse werkinstructies en FAQ’s tot eenduidige, doorzoekbare procedures met datum en eigenaar.",
+      "Richt een helder overdrachtsprotocol in zodat nieuwe collega’s en stagiairs zichzelf snel kunnen inwerken."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Zodra een ervaren medewerker een andere baan krijgt, verdwijnt alle kennis over terugkerende klantaanvragen en storingen uit het team."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert het opbouwen van een OneNote-afdelingswiki: startpagina met interne links, vaste pagina-opbouw (Doel, Stappen, Uitzonderingen, Eigenaar/Herzieningsdatum) en tags."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten bouwen in de OneNote-simulator een overdraagbare kennisbank met startindex, drie gestandaardiseerde werkinstructies, interne koppelingen en revisiedata."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Studenten bespreken hoe je voorkomt dat een kennisbank veroudert (vaste eigenaar per pagina en halfjaarlijkse reviewdatum)."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten testen de interne navigatielinks en zoektags van hun kennisbank en bewaren Week 3."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Overdraagbare OneNote-kennisbank",
+        "tekst": "Structureer werkinstructies in standaardsecties (Werkinstructies, Overdracht, FAQ) met zoektags."
+      }
+    ],
+    "docenttips": "Laat elke werkinstructiepagina eindigen met “Laatst gecontroleerd door … op …”; dat simpele veld houdt een teamwiki jarenlang betrouwbaar.",
+    "bpvReflectie": [
+      "Wat maakt een OneNote-kennisbank echt overdraagbaar als een sleutelmedewerker plotseling uitvalt?",
+      "Hoe houd je een afdelingswiki actueel zonder dat pagina’s verouderen?"
+    ],
+    "missions": [
+      {
+        "id": "n4-onenote-forms-planner-w3-m1",
+        "title": "Opdracht 1: Afdelingswiki opzetten met secties Werkinstructies & Overdracht",
+        "engine": "productivity",
+        "briefing": "Bouw in OneNote een gestandaardiseerde kennisbank: maak de secties \"Werkinstructies\" en \"Overdracht\" aan.",
+        "hint": "Voeg links in OneNote beide secties toe via \"+ Sectie\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Sectie Werkinstructies aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Sectie Overdracht aangemaakt"
+          }
+        ],
+        "config": {
+          "initialTool": "onenote",
+          "checks": {
+            "c1": {
+              "type": "onenoteSection",
+              "nameIncludes": "werkinstructies"
+            },
+            "c2": {
+              "type": "onenoteSection",
+              "nameIncludes": "overdracht"
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onenote-forms-planner-w3-m2",
+        "title": "Opdracht 2: Standaard overdrachtsprotocol schrijven met zoektags",
+        "engine": "productivity",
+        "briefing": "Maak een pagina \"Protocol_Overdracht\", schrijf een heldere overdrachtsprocedure (≥50 tekens) en voeg zowel \"Tag: Belangrijk\" als \"Vergaderdetails koppelen\" toe.",
+        "hint": "Nieuwe pagina → tekst ≥50 tekens → Tag: Belangrijk + Vergaderdetails koppelen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Pagina Protocol_Overdracht geschreven (≥50 tekens)"
+          },
+          {
+            "id": "c2",
+            "label": "Tag: Belangrijk én Vergaderdetails gekoppeld"
+          }
+        ],
+        "config": {
+          "initialTool": "onenote",
+          "checks": {
+            "c1": {
+              "type": "onenotePage",
+              "titleIncludes": "protocol",
+              "contentMinLength": 50
+            },
+            "c2": {
+              "type": "onenotePage",
+              "titleIncludes": "protocol",
+              "tag": "Belangrijk",
+              "meetingLinked": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onenote-forms-planner-w3-m3",
+        "title": "Opdracht 3: Onderhoudsactie voor kennisbank inplannen",
+        "engine": "productivity",
+        "briefing": "Tag je kennisbankpagina met \"Tag: Taak\" en zet op tabblad Microsoft Planner een controle-taak klaar met eigenaar en einddatum.",
+        "hint": "OneNote (Tag: Taak) + Microsoft Planner (+ Taak toevoegen met eigenaar en einddatum).",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Kennisbank getagd met Taak"
+          },
+          {
+            "id": "c2",
+            "label": "Periodieke controle-taak in Planner ingepland"
+          }
+        ],
+        "config": {
+          "initialTool": "onenote",
+          "checks": {
+            "c1": {
+              "type": "onenotePage",
+              "tag": "Taak"
+            },
+            "c2": {
+              "type": "plannerCard",
+              "minCards": 2,
+              "requireAssignee": true,
+              "requireDueDate": true
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-onenote-forms-planner-w4",
+    "level": 4,
+    "onderdeel": "onenote-forms-planner",
+    "onderdeelLabel": "OneNote, Forms & Planner",
+    "week": 4,
+    "isExam": false,
+    "title": "Knelpuntanalyse en procesverbetering over OneNote, Forms en Planner",
+    "subtitle": "Vertragingen, dubbele registraties en kapotte formuliervertakkingen opsporen en het hele ketenproces optimaliseren",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn M365 Education",
+      "MBO Raad 5.1 & 5.3"
+    ],
+    "digCompRefs": [
+      "5.1 (Niveau C)",
+      "5.3 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Spoort systeem- en procesfouten op over een volledige keten (kapotte Forms-vertakking, dubbele Planner-taken, verouderde OneNote-procedure).",
+      "Analyseert doorlooptijden en werkbelasting om structurele oorzaken van vertraging aan te pakken in plaats van symptomen.",
+      "Herstelt en optimaliseert alle drie tools zodanig dat een aanvraag zonder dubbel werk of vertraging wordt afgehandeld."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Klanten klagen dat klachtenformulieren nergens uitkomen, twee collega’s hetzelfde werk dubbel doen en de handleiding in OneNote nog de oude werkwijze beschrijft."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert keten-debugging over Forms, Planner en OneNote: fouten lokaliseren, dubbele registratie schrappen en documentatie synchroon houden met het proces."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de productiviteitssimulator voeren studenten een volledige ketenaudit uit: kapotte vertakking repareren, dubbele/achterstallige Planner-kaarten saneren en de OneNote-procedure updaten."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken hoe Niveau 4-professionals met korte procesverbeteringen het werk voor een hele afdeling merkbaar rustiger en foutlozer maken."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren dat alle drie ketenschakels foutloos op elkaar aansluiten en ronden Week 4 af."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Procesoptimalisatie over de keten",
+        "tekst": "Herstel kapotte formuliervertakkingen, werk verlopen Planner-taken weg en documenteer de verbeterde werkwijze in OneNote."
+      }
+    ],
+    "docenttips": "Moedig studenten aan om de keten als één klantreis door te lopen van begin (invullen Form) tot eind (afvinken taak volgens bijgewerkte OneNote-instructie).",
+    "bpvReflectie": [
+      "Hoe spoor je dubbele registraties op tussen e-mail, Forms, Planner en OneNote?",
+      "Welke procesverbetering levert in jouw organisatie de grootste tijdwinst op?"
+    ],
+    "missions": [
+      {
+        "id": "n4-onenote-forms-planner-w4-m1",
+        "title": "Opdracht 1: Kapotte formuliervertakking en validatie repareren",
+        "engine": "productivity",
+        "briefing": "In het klachtenformulier ontbreken validatie en vertakking, waardoor meldingen vastlopen. Schakel in Forms \"Vertakking instellen\", \"Validatie (1–10)\" en \"Resultaten koppelen aan Planner\" in.",
+        "hint": "Zet op vraag 1 zowel Validatie als Vertakking aan en klik op Resultaten koppelen aan Planner.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Vertakking en validatie op Forms hersteld"
+          },
+          {
+            "id": "c2",
+            "label": "Planner-koppeling actief"
+          }
+        ],
+        "config": {
+          "initialTool": "forms",
+          "checks": {
+            "c1": {
+              "type": "formsQuestions",
+              "minCount": 1,
+              "requireValidation": true,
+              "requireBranching": true
+            },
+            "c2": {
+              "type": "formsShare",
+              "linkedToPlanner": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onenote-forms-planner-w4-m2",
+        "title": "Opdracht 2: Achterstallige taken op Planner-bord herverdelen",
+        "engine": "productivity",
+        "briefing": "Er staat een verlopen blokkade (k1) in Te doen. Maak een bucket \"Verbeteracties\" aan, wijs k1 toe aan een collega met datum en verplaats de kaart uit Te doen.",
+        "hint": "Maak bucket \"Verbeteracties\" aan en verplaats k1 met eigenaar + datum daarheen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Geen achterstallige taken meer in Te doen"
+          },
+          {
+            "id": "c2",
+            "label": "Taak k1 toegewezen in bucket Verbeteracties"
+          }
+        ],
+        "config": {
+          "initialTool": "planner",
+          "planner": {
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "Procesknelpunt: dubbele invoer",
+                "assignee": "",
+                "dueDate": "",
+                "overdue": true,
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Analyse",
+                    "done": false
+                  }
+                ]
+              }
+            ]
+          },
+          "checks": {
+            "c1": {
+              "type": "plannerNoOverdueInTodo"
+            },
+            "c2": {
+              "type": "plannerCard",
+              "cardId": "k1",
+              "bucketNameIncludes": "verbeter",
+              "requireAssignee": true,
+              "requireDueDate": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onenote-forms-planner-w4-m3",
+        "title": "Opdracht 3: Geoptimaliseerd ketenproces borgen in OneNote",
+        "engine": "productivity",
+        "briefing": "Documenteer het verbeterde proces op een nieuwe OneNote-pagina \"Procesverbetering\" (≥45 tekens) met \"Tag: Belangrijk\".",
+        "hint": "OneNote → + Pagina \"Procesverbetering\" → ≥45 tekens tekst → Tag: Belangrijk.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Pagina Procesverbetering met onderbouwing (≥45 tekens) opgeslagen"
+          },
+          {
+            "id": "c2",
+            "label": "Procesverbetering gemarkeerd met Tag: Belangrijk"
+          }
+        ],
+        "config": {
+          "initialTool": "onenote",
+          "checks": {
+            "c1": {
+              "type": "onenotePage",
+              "titleIncludes": "proces",
+              "contentMinLength": 45
+            },
+            "c2": {
+              "type": "onenotePage",
+              "titleIncludes": "proces",
+              "tag": "Belangrijk"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n4-onenote-forms-planner-w5",
+    "level": 4,
+    "onderdeel": "onenote-forms-planner",
+    "onderdeelLabel": "OneNote, Forms & Planner",
+    "week": 5,
+    "isExam": true,
+    "title": "Praktijkproef Productiviteit Niveau 4: End-to-end projectketen inrichten",
+    "subtitle": "Een volledige werkstroom opleveren: foutloos vertakt Forms-formulier, gebalanceerd Planner-bord zonder achterstand en overdraagbare OneNote-kennisbank",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn M365 Education",
+      "MBO Raad 2.4 & 5.3"
+    ],
+    "digCompRefs": [
+      "2.4 (Niveau C)",
+      "5.3 (Niveau C)"
+    ],
+    "leerdoelen": [
+      "Levert een sluitende end-to-end projectketen op met foutloze Forms-vertakkingslogica zonder dode paden.",
+      "Vertaalt meldingen naar een gebalanceerd SLA-Planner-bord zonder knelpunten en koppelt een actuele OneNote-kennisbank.",
+      "Behaalt minimaal 80% op de Praktijkproef Productiviteit Niveau 4 en levert het A4 PDF-certificaat in via Canvas LMS."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We openen de Praktijkproef Productiviteit Niveau 4: als procesontwerper lever je een complete, foutloze werkstroom over Forms, Planner en OneNote op."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent herhaalt de geïntegreerde eisen van de Praktijkproef en bevestigt de slaagnorm van ≥ 80% waarmee het printbare A4 PDF-certificaat beschikbaar komt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten werken 50 minuten zelfstandig door alle ketenmissies in de productiviteitssimulator (vertakt formulier, SLA-triage op Planner, kennisbank-update en ketenvalidatie)."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Na afloop bespreken studenten hoe zij een vergelijkbare digitale keten kunnen voorstellen als verbeteropdracht tijdens hun BPV of afstudeerstage."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Bij een score van ≥ 80% op de Niveau 4 Productiviteit-praktijkproef vullen studenten hun naam in, bewaren of printen het A4 PDF-certificaat en uploaden dit direct in Canvas LMS."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Praktijkproef N4 End-to-End Projectketen",
+        "tekst": "Lever een volledig vertakt Forms-formulier, een gebalanceerd Planner-bord zonder achterstand en een overdraagbare OneNote-kennisbank op."
+      }
+    ],
+    "docenttips": "Laat studenten bij de Forms-vertakking echt alle antwoordopties één keer in de testmodus doorlopen voordat ze de praktijkproef afronden.",
+    "bpvReflectie": [
+      "Hoe presenteer je deze geïntegreerde M365-projectketen als advies aan het management?",
+      "Welke controle bouw je in zodat de keten ook over een jaar nog foutloos draait?"
+    ],
+    "missions": [
+      {
+        "id": "n4-onenote-forms-planner-w5-m1",
+        "title": "Praktijkproef 1: Vertakt Forms-formulier met Planner-koppeling opleveren",
+        "engine": "productivity",
+        "briefing": "Configureer in Microsoft Forms ≥2 secties, ≥2 verplichte vragen, validatie, vertakkingslogica, organisatiedeling, testinzending én koppeling aan Planner.",
+        "hint": "Doorloop alle instellingen op het tabblad Microsoft Forms.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Vertakt en gevalideerd formulier (≥2 secties, alle verplicht)"
+          },
+          {
+            "id": "c2",
+            "label": "Intern gedeeld, getest en gekoppeld aan Planner"
+          }
+        ],
+        "config": {
+          "initialTool": "forms",
+          "checks": {
+            "c1": {
+              "type": "formsQuestions",
+              "minCount": 2,
+              "minSections": 2,
+              "requireAllRequired": true,
+              "requireValidation": true,
+              "requireBranching": true
+            },
+            "c2": {
+              "type": "formsShare",
+              "scope": "org",
+              "previewSubmitted": true,
+              "linkedToPlanner": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onenote-forms-planner-w5-m2",
+        "title": "Praktijkproef 2: Gebalanceerd Planner-bord zonder achterstand",
+        "engine": "productivity",
+        "briefing": "Werk op Microsoft Planner de verlopen taak k1 volledig weg (eigenaar + datum + subtaken afgevinkt + naar Afgerond) en maak een bucket \"Evaluatie\" aan.",
+        "hint": "Bucket Evaluatie aanmaken en k1 volledig afhandelen naar Afgerond.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Bucket Evaluatie aangemaakt en nul achterstand in Te doen"
+          },
+          {
+            "id": "c2",
+            "label": "Taak k1 volledig afgerond"
+          }
+        ],
+        "config": {
+          "initialTool": "planner",
+          "planner": {
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "Eindoplevering ketenproject",
+                "assignee": "",
+                "dueDate": "",
+                "overdue": true,
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Goedkeuring",
+                    "done": false
+                  }
+                ]
+              }
+            ]
+          },
+          "checks": {
+            "c1": {
+              "type": "plannerNoOverdueInTodo"
+            },
+            "c2": {
+              "type": "plannerCard",
+              "cardId": "k1",
+              "bucketId": "done",
+              "requireAssignee": true,
+              "requireDueDate": true,
+              "requireAllChecklistDone": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n4-onenote-forms-planner-w5-m3",
+        "title": "Praktijkproef 3: Overdraagbare OneNote-kennisbank finaliseren",
+        "engine": "productivity",
+        "briefing": "Maak in OneNote een sectie \"Kennisbank_Eind\" aan, voeg een overdrachtspagina (≥45 tekens) toe met \"Tag: Belangrijk\" en koppel vergaderdetails.",
+        "hint": "OneNote → + Sectie \"Kennisbank_Eind\" → tekst ≥45 tekens → Tag: Belangrijk + Vergaderdetails koppelen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Sectie Kennisbank aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Overdrachtsdocument compleet met tag en vergaderkoppeling"
+          }
+        ],
+        "config": {
+          "initialTool": "onenote",
+          "checks": {
+            "c1": {
+              "type": "onenoteSection",
+              "nameIncludes": "kennisbank"
+            },
+            "c2": {
+              "type": "onenotePage",
+              "contentMinLength": 45,
+              "tag": "Belangrijk",
+              "meetingLinked": true
+            }
+          }
+        }
+      }
+    ]
+  }
+];
+
+  const ns = (global.O365 = global.O365 || {});
+  if (typeof ns.registerLessons === 'function') {
+    ns.registerLessons(LESSONS);
+  } else {
+    ns.LESSONS = ns.LESSONS || {};
+    for (let i = 0; i < LESSONS.length; i += 1) {
+      ns.LESSONS[LESSONS[i].id] = LESSONS[i];
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = LESSONS;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

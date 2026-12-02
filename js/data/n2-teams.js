@@ -1,0 +1,832 @@
+(function (global) {
+  'use strict';
+
+  const LESSONS = [
+  {
+    "id": "n2-teams-w1",
+    "level": 2,
+    "onderdeel": "teams",
+    "onderdeelLabel": "Microsoft Teams",
+    "week": 1,
+    "isExam": false,
+    "title": "De juiste teams en kanalen kiezen op de werkvloer",
+    "subtitle": "Vragen en meldingen plaatsen in het passende kanaal in plaats van alles in Algemeen te zetten bij Havenlogistiek Westpoort",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn Teams Education"
+    ],
+    "digCompRefs": [
+      "2.1 (Niveau A)",
+      "1.1 (Niveau A)"
+    ],
+    "leerdoelen": [
+      "Navigeert doelgericht tussen meerdere teams en kanalen op basis van onderwerp en doelgroep.",
+      "Zoekt eerdere werkafspraken gericht terug binnen het juiste kanaal zonder collega’s dubbel te vragen.",
+      "Plaatst een concrete, duidelijke werkmelding in het passende subkanaal in plaats van in Algemeen."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Bij Havenlogistiek Westpoort raken urgente storingen kwijt omdat iedereen verjaardagen, roostervragen en schademeldingen door elkaar in Algemeen zet."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent legt de structuur Team → Kanaal → Gesprek uit en laat zien wanneer je een 1-op-1-chat kiest en wanneer een openbaar teamkanaal."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten zoeken in de Teams-simulator een eerder roosterbericht op en plaatsen drie verschillende werkmeldingen elk in het exact passende teamkanaal."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken welke kanalen studenten in hun eigen opleiding of stagebedrijf kennen en hoe je voorkomt dat belangrijke berichten ondergesneeuwd raken."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren hun kanaalkeuzes op de live checklist en bewaren Week 1 in het voortgangsoverzicht."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Juiste kanaal kiezen",
+        "tekst": "Plaats berichten niet altijd in #Algemeen, maar in het kanaal dat bij het onderwerp hoort."
+      }
+    ],
+    "docenttips": "Vraag studenten bij elke casus hardop: “Wie moet dit lezen, en wie hoeft hier juist niet door gestoord te worden?”",
+    "bpvReflectie": [
+      "Waarom wordt het kanaal #Algemeen snel onoverzichtelijk als iedereen daar losse vragen plaatst?",
+      "Welke kanalen heeft het Teams-team van jouw klas of stagebedrijf?"
+    ],
+    "missions": [
+      {
+        "id": "n2-teams-w1-m1",
+        "title": "Opdracht 1: Het juiste projectkanaal kiezen voor een werkupdate",
+        "engine": "teams",
+        "briefing": "Kies links het kanaal \"# BPV & Projecten\" (niet #Algemeen!) en plaats daar een korte zakelijke update (≥10 tekens) met een @vermelding voor je begeleider (bijv. \"@Begeleider\").",
+        "hint": "Klik links op \"# BPV & Projecten\", typ je update met @Begeleider en druk op Plaatsen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Werkupdate (≥10 tekens) geplaatst in kanaal # BPV & Projecten"
+          },
+          {
+            "id": "c2",
+            "label": "Collega of begeleider gericht @vermeld in het bericht"
+          }
+        ],
+        "config": {
+          "teamName": "Afdeling Retail & Logistiek — N2",
+          "checks": {
+            "c1": {
+              "type": "postCreated",
+              "channelId": "stage",
+              "minLength": 10
+            },
+            "c2": {
+              "type": "postCreated",
+              "channelId": "stage",
+              "requireMention": true,
+              "minLength": 8
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-teams-w1-m2",
+        "title": "Opdracht 2: Nieuw werkkanaal aanmaken voor de planning",
+        "engine": "teams",
+        "briefing": "Maak links onderaan een nieuw openbaar kanaal aan met \"Planning\" in de naam en plaats daarna direct een kort welkomstbericht (≥10 tekens) voor je team.",
+        "hint": "Typ \"Planning\" bij + Kanaal aanmaken (laat Privékanaal uitgevinkt) en plaats daarna een eerste bericht.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Openbaar kanaal \"Planning\" aangemaakt"
+          },
+          {
+            "id": "c2",
+            "label": "Eerste welkomstbericht (≥10 tekens) geplaatst in Teams"
+          }
+        ],
+        "config": {
+          "teamName": "Afdeling Retail & Logistiek — N2",
+          "checks": {
+            "c1": {
+              "type": "channelCreated",
+              "nameIncludes": "planning",
+              "isPrivate": false
+            },
+            "c2": {
+              "type": "postCreated",
+              "minLength": 10
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-teams-w1-m3",
+        "title": "Opdracht 3: Duidelijke aankondiging plaatsen voor het team",
+        "engine": "teams",
+        "briefing": "Plaats een bericht van het type \"Aankondiging (met banner)\" (≥12 tekens) met een @vermelding (bijv. \"@Team\") zodat iedereen de aangepaste leveringstijd direct opmerkt.",
+        "hint": "Kies berichttype \"Aankondiging (met banner)\", gebruik @Team in de tekst en klik op Plaatsen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Aankondiging met banner (≥12 tekens) geplaatst"
+          },
+          {
+            "id": "c2",
+            "label": "Gerichte @vermelding opgenomen in de aankondiging"
+          }
+        ],
+        "config": {
+          "teamName": "Afdeling Retail & Logistiek — N2",
+          "checks": {
+            "c1": {
+              "type": "postCreated",
+              "postType": "announcement",
+              "minLength": 12
+            },
+            "c2": {
+              "type": "postCreated",
+              "postType": "announcement",
+              "requireMention": true,
+              "minLength": 8
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n2-teams-w2",
+    "level": 2,
+    "onderdeel": "teams",
+    "onderdeelLabel": "Microsoft Teams",
+    "week": 2,
+    "isExam": false,
+    "title": "Reageren binnen een gespreksthread en zakelijke chatetiquette",
+    "subtitle": "Netjes antwoorden in de lopende thread in plaats van losse berichten starten en professioneel chatten met collega’s",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn Teams Education"
+    ],
+    "digCompRefs": [
+      "2.4 (Niveau A)",
+      "2.2 (Niveau A)"
+    ],
+    "leerdoelen": [
+      "Reageert consequent via de knop Beantwoorden binnen de bestaande gespreksthread.",
+      "Schrijft duidelijke, beleefde en volledige chatberichten in plaats van tien losse “hoi”-meldingen achter elkaar.",
+      "Gebruikt reacties (zoals duimpje of vinkje) slim om een bericht te bevestigen zonder een kanaal te vervuilen."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We laten een screenshot zien van een Teams-kanaal vol losse reacties zoals “oké”, “ik kom eraan” en “welke zaal?” zonder enige samenhang."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent demonstreert het verschil tussen “Nieuw bericht starten” en “Beantwoorden” en bespreekt drie gouden regels van zakelijke chatetiquette."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de Teams-simulator beantwoorden studenten lopende teamvragen in de juiste thread, bundelen zij een vraag netjes in één bericht en geven zij een bevestigingsreactie."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Klassikaal bespreken we waarom het sturen van één los bericht “Hoi” gevolgd door minuten stilte op de werkvloer onrust geeft bij drukke collega’s."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten checken hun foutenteller voor per ongeluk gestarte losse berichten en slaan Week 2 op."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Reageren in thread",
+        "tekst": "Klik altijd op \"Beantwoorden\" onder een bericht in plaats van een nieuw gesprek te openen."
+      },
+      {
+        "titel": "@vermeldingen",
+        "tekst": "Gebruik @naam alleen als die collega echt actie moet ondernemen."
+      }
+    ],
+    "docenttips": "Laat de bekende “No Hello”-regel kort terugkomen: groet én stel je vraag direct in één helder bericht.",
+    "bpvReflectie": [
+      "Waarom leidt een los nieuw gesprek in plaats van \"Beantwoorden\" tot verwarring op de werkvloer?",
+      "Wat valt er onder zakelijke chatetiquette in Microsoft Teams?"
+    ],
+    "missions": [
+      {
+        "id": "n2-teams-w2-m1",
+        "title": "Opdracht 1: Netjes antwoorden binnen een bestaande gespreksthread",
+        "engine": "teams",
+        "briefing": "Je begeleider vraagt wie morgen de ochtendlevering ontvangt. Antwoord direct in de bestaande thread (th1) met een beleefd bericht (≥12 tekens) waarin het woord \"morgen\" staat.",
+        "hint": "Reageer onder thread th1 met een volledige zin, bijv. \"Ik vang morgen om 08:30 uur de levering op.\"",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Antwoord (≥12 tekens) geplaatst in de bestaande thread th1"
+          },
+          {
+            "id": "c2",
+            "label": "Concreet gereageerd met \"morgen\" in het threadantwoord"
+          }
+        ],
+        "config": {
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Teamleider",
+              "type": "post",
+              "text": "Wie kan morgen om 08:30 de ochtendlevering aannemen?",
+              "replies": []
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "threadReply",
+              "threadId": "th1",
+              "minLength": 12
+            },
+            "c2": {
+              "type": "threadReply",
+              "threadId": "th1",
+              "includes": "morgen",
+              "minLength": 5
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-teams-w2-m2",
+        "title": "Opdracht 2: Gericht een collega @vermelden in een threadantwoord",
+        "engine": "teams",
+        "briefing": "Reageer in thread th1 en gebruik een gerichte @vermelding (bijv. \"@Teamleider\") zodat je begeleider direct een melding ontvangt.",
+        "hint": "Zet \"@\" voor de naam in je antwoord in de thread.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Antwoord (≥10 tekens) geplaatst in thread th1"
+          },
+          {
+            "id": "c2",
+            "label": "Gerichte @vermelding (bijv. @Teamleider) gebruikt"
+          }
+        ],
+        "config": {
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Teamleider",
+              "type": "post",
+              "text": "Laat even weten zodra de voorraadlijst is bijgewerkt.",
+              "replies": []
+            }
+          ],
+          "checks": {
+            "c1": {
+              "type": "threadReply",
+              "threadId": "th1",
+              "minLength": 10
+            },
+            "c2": {
+              "type": "threadReply",
+              "threadId": "th1",
+              "requireMention": true,
+              "minLength": 5
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-teams-w2-m3",
+        "title": "Opdracht 3: Duidelijke overdrachtsupdate plaatsen in projectkanaal",
+        "engine": "teams",
+        "briefing": "Schakel naar \"# BPV & Projecten\" en plaats daar een zakelijke overdracht (≥15 tekens) met een @vermelding voor je collega.",
+        "hint": "Klik links op \"# BPV & Projecten\" en plaats onderaan een bericht met @naam.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Overdrachtsupdate (≥15 tekens) geplaatst in # BPV & Projecten"
+          },
+          {
+            "id": "c2",
+            "label": "Collega met @vermelding op de hoogte gebracht"
+          }
+        ],
+        "config": {
+          "checks": {
+            "c1": {
+              "type": "postCreated",
+              "channelId": "stage",
+              "minLength": 15
+            },
+            "c2": {
+              "type": "postCreated",
+              "channelId": "stage",
+              "requireMention": true,
+              "minLength": 8
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n2-teams-w3",
+    "level": 2,
+    "onderdeel": "teams",
+    "onderdeelLabel": "Microsoft Teams",
+    "week": 3,
+    "isExam": false,
+    "title": "Bestanden openen en samenwerken in het tabblad Bestanden",
+    "subtitle": "Een gedeeld dienstenoverzicht vinden in het kanaaltabblad Bestanden zonder losse kopieën rond te mailen",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn Teams Education"
+    ],
+    "digCompRefs": [
+      "2.4 (Niveau A)",
+      "1.3 (Niveau A)"
+    ],
+    "leerdoelen": [
+      "Vindt en opent gedeelde teamdocumenten via het tabblad Bestanden binnen het juiste Teams-kanaal.",
+      "Koppelt een gedeeld bestand uit het kanaal aan een bericht in plaats van losse dubbele bijlagen te uploaden.",
+      "Werkt een gezamenlijke taaklijst bij in één centrale versie zodat alle collega’s dezelfde stand zien."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "Drie collega’s hebben elk hun eigen gedownloade kopie van het dienstenrooster aangepast en rondgemaild; we zien direct hoe versiechaos ontstaat."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent legt uit dat het tabblad Bestanden in Teams direct gekoppeld is aan SharePoint en laat zien hoe je in één centrale versie samenwerkt."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten openen in de Teams-simulator het tabblad Bestanden, werken het gedeelde overzicht bij en verwijzen collega’s in de thread naar dat ene centrale bestand."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "We bespreken hoeveel tijd en misverstanden samenwerken in één cloudbestand scheelt tijdens drukke stageprojecten."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten controleren alle vinkjes voor bestanden en samenwerking en ronden Week 3 af."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Tabblad Bestanden",
+        "tekst": "Bewerk teambestanden direct in Teams via het tabblad Bestanden & Tabs zodat iedereen altijd in dezelfde actuele versie werkt."
+      }
+    ],
+    "docenttips": "Benadruk dat “Downloaden en opnieuw mailen” in Teams bijna altijd een stap terug is; werken in het tabblad Bestanden houdt één waarheid in stand.",
+    "bpvReflectie": [
+      "Waarom is direct samenwerken in het tabblad Bestanden beter dan een Word-bestand telkens heen en weer te mailen?",
+      "Welk belangrijk document zou jij bovenaan een Teams-kanaal vastpinnen als tabblad?"
+    ],
+    "missions": [
+      {
+        "id": "n2-teams-w3-m1",
+        "title": "Opdracht 1: Gezamenlijk planningsbestand direct in Teams bewerken",
+        "engine": "teams",
+        "briefing": "Open het tabblad \"Bestanden & Tabs\", klik bij \"Projectplanning_Q3.docx\" op \"Samen bewerken\" en voeg bovenaan ook het app-tabblad \"Planner\" toe voor je team.",
+        "hint": "Klik op \"Samen bewerken\" bij tf1 en voeg daarna het app-tabblad \"Planner\" toe.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Bestand Projectplanning_Q3.docx samen bewerkt in Teams"
+          },
+          {
+            "id": "c2",
+            "label": "App-tabblad Planner toegevoegd aan het teamkanaal"
+          }
+        ],
+        "config": {
+          "initialSection": "files",
+          "checks": {
+            "c1": {
+              "type": "fileAction",
+              "fileId": "tf1",
+              "edited": true
+            },
+            "c2": {
+              "type": "tabPinned",
+              "tabIncludes": "planner"
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-teams-w3-m2",
+        "title": "Opdracht 2: Belangrijk werkbestand vastpinnen als kanaaltabblad",
+        "engine": "teams",
+        "briefing": "Pin het teamdocument (tf1) vast als tabblad zodat elke collega het direct bovenaan het kanaal ziet staan, én bewerk het document samen in de cloud zodat niemand op oude versies werkt.",
+        "hint": "Klik bij Projectplanning_Q3.docx op \"Vastpinnen als tabblad\" én op \"Samen bewerken\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Werkbestand tf1 vastgepind als kanaaltabblad"
+          },
+          {
+            "id": "c2",
+            "label": "Werkbestand tf1 rechtstreeks samen bewerkt in Teams"
+          }
+        ],
+        "config": {
+          "initialSection": "files",
+          "checks": {
+            "c1": {
+              "type": "fileAction",
+              "fileId": "tf1",
+              "pinnedAsTab": true
+            },
+            "c2": {
+              "type": "fileAction",
+              "fileId": "tf1",
+              "edited": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-teams-w3-m3",
+        "title": "Opdracht 3: Collega’s in de thread melden dat het bestand klaar staat",
+        "engine": "teams",
+        "briefing": "Bewerk eerst het bestand op \"Bestanden & Tabs\" en laat daarna in het tabblad \"Berichten\" via een antwoord in thread th1 weten dat het bestand is bijgewerkt.",
+        "hint": "Bestanden & Tabs → Samen bewerken; Berichten → Beantwoorden in thread th1.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Bestand samen bewerkt"
+          },
+          {
+            "id": "c2",
+            "label": "Update geplaatst in thread th1"
+          }
+        ],
+        "config": {
+          "initialSection": "files",
+          "checks": {
+            "c1": {
+              "type": "fileAction",
+              "fileId": "tf1",
+              "edited": true
+            },
+            "c2": {
+              "type": "threadReply",
+              "threadId": "th1",
+              "minLength": 8
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n2-teams-w4",
+    "level": 2,
+    "onderdeel": "teams",
+    "onderdeelLabel": "Microsoft Teams",
+    "week": 4,
+    "isExam": false,
+    "title": "Professioneel deelnemen aan een Teams-vergadering",
+    "subtitle": "Op tijd toetreden, microfoon dempen, hand opsteken en de juiste schermweergave kiezen tijdens een digitaal werkoverleg",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn Teams Education"
+    ],
+    "digCompRefs": [
+      "2.1 (Niveau A)",
+      "2.6 (Niveau A)"
+    ],
+    "leerdoelen": [
+      "Controleert audio-, camera- en achtergrondinstellingen nog vóór het deelnemen aan een online vergadering.",
+      "Dempt de microfoon bij niet-spreken, gebruikt Hand opsteken bij vragen en zet de vergaderchat gepast in.",
+      "Presenteert zich verzorgd en professioneel zodat de eigen digitale uitstraling past bij de beroepspraktijk."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We bespreken een herkenbare online meeting met galmende microfoons, storende achtergronden en mensen die door elkaar praten."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent loopt het voorbereidingsscherm (pre-join) en de belangrijkste vergaderknoppen in Teams langs (Dempen, Camera, Hand opsteken, Chat, Verlaten)."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "In de Teams-simulator doorlopen studenten een volledig online werkoverleg: gedempt binnenkomen, achtergrond vervagen, hand opsteken, vraag stellen en netjes afsluiten."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Studenten bespreken waarom camera aan bij een klein stagegesprek vertrouwen wekt en wat je doet als je internetverbinding wegvalt."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Studenten verifiëren alle vergaderhandelingen en slaan Week 4 op als opstap naar de praktijkproef."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Online vergaderen",
+        "tekst": "Demp je microfoon, steek je hand op om het woord te vragen en deel bij schermdelen altijd alleen het benodigde app-venster!"
+      }
+    ],
+    "docenttips": "Laat studenten het belang van “microfoon uit zodra je niet praat” koppelen aan eigen ervaring met achtergrondgeluid in de klas of op kantoor.",
+    "bpvReflectie": [
+      "Wat kan er misgaan als je tijdens een vergadering je volledige bureaublad deelt in plaats van één venster?",
+      "Waarom is het netjes om je hand op te steken in plaats van door een spreker heen te praten?"
+    ],
+    "missions": [
+      {
+        "id": "n2-teams-w4-m1",
+        "title": "Opdracht 1: Deelnemen aan online overleg met nette vergaderetiquette",
+        "engine": "teams",
+        "briefing": "Open het tabblad \"Vergadering\". Neem deel aan de vergadering, demp je microfoon en steek je hand op.",
+        "hint": "Klik op Deelnemen aan vergadering, Microfoon dempen en Hand opsteken.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Deelgenomen aan de vergadering"
+          },
+          {
+            "id": "c2",
+            "label": "Microfoon gedempt en hand opgestoken"
+          }
+        ],
+        "config": {
+          "initialSection": "meeting",
+          "checks": {
+            "c1": {
+              "type": "meetingState",
+              "joined": true
+            },
+            "c2": {
+              "type": "meetingState",
+              "micMuted": true,
+              "handRaised": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-teams-w4-m2",
+        "title": "Opdracht 2: AVG-veilig een app-venster delen in plaats van bureaublad",
+        "engine": "teams",
+        "briefing": "Neem eerst deel aan de vergadering en deel daarna uitsluitend het app-venster (\"Alleen app-venster delen\") zodat collega’s je privéberichten en openstaande e-mail niet zien.",
+        "hint": "Klik op \"Deelnemen aan vergadering\" en kies daarna \"Alleen app-venster delen (AVG-veilig)\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Deelgenomen aan de Teams-vergadering"
+          },
+          {
+            "id": "c2",
+            "label": "Alleen app-venster AVG-veilig gedeeld (geen volledig bureaublad)"
+          }
+        ],
+        "config": {
+          "initialSection": "meeting",
+          "checks": {
+            "c1": {
+              "type": "meetingState",
+              "joined": true
+            },
+            "c2": {
+              "type": "meetingState",
+              "shareMode": "window"
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-teams-w4-m3",
+        "title": "Opdracht 3: Afspraak voor stage-overleg inplannen in Teams",
+        "engine": "teams",
+        "briefing": "Zet op tabblad Vergadering eerst de \"Lobby inschakelen\" aan zodat externen netjes wachten, en plan onderaan een nieuwe Teams-vergadering in met \"Stage\" in de titel.",
+        "hint": "Activeer de Lobby-schakelaar en vul daarna een vergadertitel met \"Stage\" in → Vergadering inplannen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Lobby ingeschakeld voor veilige toegang"
+          },
+          {
+            "id": "c2",
+            "label": "Teams-vergadering met \"Stage\" in de titel ingepland"
+          }
+        ],
+        "config": {
+          "initialSection": "meeting",
+          "checks": {
+            "c1": {
+              "type": "meetingState",
+              "lobbyEnabled": true
+            },
+            "c2": {
+              "type": "meetingState",
+              "scheduledIncludes": "stage"
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "n2-teams-w5",
+    "level": 2,
+    "onderdeel": "teams",
+    "onderdeelLabel": "Microsoft Teams",
+    "week": 5,
+    "isExam": true,
+    "title": "Praktijkproef Teams Niveau 2: Samenwerken in een teamdienst",
+    "subtitle": "Een complete teamcommunicatieronde uitvoeren: juiste kanaal, thread-reactie, gedeeld bestand bijwerken en vergaderknoppen goed bedienen",
+    "durationMinutes": 90,
+    "mosRefs": [
+      "MS Learn Teams Education"
+    ],
+    "digCompRefs": [
+      "2.4 (Niveau B)",
+      "2.1 (Niveau B)"
+    ],
+    "leerdoelen": [
+      "Combineert kanaalkeuze, thread-reactie en zakelijke chatetiquette foutloos tijdens een drukke teamdienst.",
+      "Werkt een centraal bestand bij in het tabblad Bestanden en neemt professioneel deel aan de afsluitende online briefing.",
+      "Behaalt minimaal 80% op de Praktijkproef Teams Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS."
+    ],
+    "lesopbouw": [
+      {
+        "fase": "Start & Beroepscasus",
+        "minuten": 10,
+        "beschrijving": "We openen de Praktijkproef Teams Niveau 2 met een volledige werkdag in het teamkanaal: van ochtendmelding en bestandswijziging tot online middagbriefing."
+      },
+      {
+        "fase": "Korte Uitleg & Werkplekcontext",
+        "minuten": 15,
+        "beschrijving": "De docent benoemt de kernregels van de Praktijkproef (juiste kanaal, altijd in de thread reageren, niet downloaden/rondmailen, nette vergaderbediening) en de ≥ 80% norm."
+      },
+      {
+        "fase": "Praktische HTML-Game Opdrachten",
+        "minuten": 50,
+        "beschrijving": "Studenten werken 50 minuten zelfstandig alle Praktijkproef-missies in de Teams-simulator af tot elke teamtaak foutloos is voltooid."
+      },
+      {
+        "fase": "BPV-Reflectie & Bespreking",
+        "minuten": 10,
+        "beschrijving": "Na afloop bespreken we welke Teams-gewoonte studenten direct morgen in hun school- of BPV-team gaan toepassen."
+      },
+      {
+        "fase": "Afronding & Voortgangsbewijs",
+        "minuten": 5,
+        "beschrijving": "Bij een score van ≥ 80% vullen studenten hun naam in, exporteren het A4 PDF-certificaat met ROCvA-logo en leveren dit in via Canvas LMS."
+      }
+    ],
+    "spiekbriefje": [
+      {
+        "titel": "Praktijkproef N2 Teams",
+        "tekst": "Combineer kanaalcommunicatie in thread, samenwerken in bestanden en professioneel deelnemen aan een online vergadering."
+      }
+    ],
+    "docenttips": "Check bij studenten met een foutmelding vooral of ze niet per ongeluk een nieuw gesprek zijn gestart in plaats van in de thread te antwoorden.",
+    "bpvReflectie": [
+      "Hoe zorgen duidelijke Teams-afspraken ervoor dat een teamdienst soepeler verloopt?",
+      "Welke vaardigheid in Teams gebruik je straks direct op je stageplek?"
+    ],
+    "missions": [
+      {
+        "id": "n2-teams-w5-m1",
+        "title": "Praktijkproef 1: Kanaal kiezen en reageren met @vermelding",
+        "engine": "teams",
+        "briefing": "Reageer in thread th1 met een beleefde statusupdate en een @vermelding (≥12 tekens), en maak een nieuw kanaal \"Dienstoverdracht\" aan.",
+        "hint": "Beantwoord th1 met @naam en maak links een nieuw kanaal \"Dienstoverdracht\" aan.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Threadantwoord met @vermelding geplaatst"
+          },
+          {
+            "id": "c2",
+            "label": "Kanaal Dienstoverdracht aangemaakt"
+          }
+        ],
+        "config": {
+          "checks": {
+            "c1": {
+              "type": "threadReply",
+              "threadId": "th1",
+              "requireMention": true,
+              "minLength": 12
+            },
+            "c2": {
+              "type": "channelCreated",
+              "nameIncludes": "dienst"
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-teams-w5-m2",
+        "title": "Praktijkproef 2: Teamdocument bijwerken en vastpinnen",
+        "engine": "teams",
+        "briefing": "Open \"Bestanden & Tabs\", bewerk het dienstbestand (tf1) samen in Teams en pin het vast als kanaaltabblad.",
+        "hint": "Klik op \"Samen bewerken\" en \"Vastpinnen als tabblad\".",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Dienstbestand tf1 samen bewerkt in Microsoft Teams"
+          },
+          {
+            "id": "c2",
+            "label": "Dienstbestand tf1 vastgepind als kanaaltabblad"
+          }
+        ],
+        "config": {
+          "initialSection": "files",
+          "checks": {
+            "c1": {
+              "type": "fileAction",
+              "fileId": "tf1",
+              "edited": true
+            },
+            "c2": {
+              "type": "fileAction",
+              "fileId": "tf1",
+              "pinnedAsTab": true
+            }
+          }
+        }
+      },
+      {
+        "id": "n2-teams-w5-m3",
+        "title": "Praktijkproef 3: Online teamoverleg met AVG-veilig venster delen",
+        "engine": "teams",
+        "briefing": "Neem deel aan de vergadering, demp je microfoon en deel veilig alleen het benodigde app-venster.",
+        "hint": "Tabblad Vergadering → Deelnemen → Microfoon dempen → Alleen app-venster delen.",
+        "checklist": [
+          {
+            "id": "c1",
+            "label": "Deelgenomen aan het overleg en microfoon gedempt"
+          },
+          {
+            "id": "c2",
+            "label": "AVG-veilig alleen het app-venster gedeeld"
+          }
+        ],
+        "config": {
+          "initialSection": "meeting",
+          "checks": {
+            "c1": {
+              "type": "meetingState",
+              "joined": true,
+              "micMuted": true
+            },
+            "c2": {
+              "type": "meetingState",
+              "shareMode": "window"
+            }
+          }
+        }
+      }
+    ]
+  }
+];
+
+  const ns = (global.O365 = global.O365 || {});
+  if (typeof ns.registerLessons === 'function') {
+    ns.registerLessons(LESSONS);
+  } else {
+    ns.LESSONS = ns.LESSONS || {};
+    for (let i = 0; i < LESSONS.length; i += 1) {
+      ns.LESSONS[LESSONS[i].id] = LESSONS[i];
+    }
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = LESSONS;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

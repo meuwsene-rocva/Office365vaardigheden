@@ -1,0 +1,982 @@
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..', '..');
+const require = createRequire(import.meta.url);
+
+const { STORAGE_PREFIX, createStorage } = require(path.join(ROOT_DIR, 'js', 'storage.js'));
+const Icons = require(path.join(ROOT_DIR, 'assets', 'rocva-icons.js'));
+const CURRICULUM = require(path.join(ROOT_DIR, 'js', 'curriculum-index.js'));
+const GameCore = require(path.join(ROOT_DIR, 'js', 'game-core.js'));
+const PortalApp = require(path.join(ROOT_DIR, 'js', 'portal.js'));
+
+function createMockBackend(initialEntries) {
+  const store = new Map(initialEntries || []);
+  return {
+    get length() {
+      return store.size;
+    },
+    key(index) {
+      return Array.from(store.keys())[index] || null;
+    },
+    getItem(k) {
+      return store.has(k) ? store.get(k) : null;
+    },
+    setItem(k, v) {
+      store.set(k, String(v));
+    },
+    removeItem(k) {
+      store.delete(k);
+    },
+    _raw: store,
+  };
+}
+
+// =============================================================================
+// 1. SafeStorage (js/storage.js)
+// =============================================================================
+describe('SafeStorage (js/storage.js)', () => {
+  it('uses canonical prefix o365_mbo_v1_ and round-trips values cleanly', () => {
+    assert.equal(STORAGE_PREFIX, 'o365_mbo_v1_');
+    const backend = createMockBackend();
+    const st = createStorage(backend);
+    assert.equal(st.isPersistent(), true);
+
+    assert.equal(st.set('custom_obj', { a: 1, tags: ['word', 'excel'] }), true);
+    assert.deepEqual(st.get('custom_obj'), { a: 1, tags: ['word', 'excel'] });
+    assert.equal(backend._raw.has('o365_mbo_v1_custom_obj'), true);
+
+    st.remove('custom_obj');
+    assert.equal(st.get('custom_obj', 'fallback'), 'fallback');
+  });
+
+  it('falls back cleanly to in-memory storage when localStorage throws SecurityError', () => {
+    const throwingBackend = {
+      getItem() {
+        throw new Error('SecurityError: sandboxed iframe');
+      },
+      setItem() {
+        throw new Error('SecurityError: sandboxed iframe');
+      },
+      removeItem() {
+        throw new Error('SecurityError: sandboxed iframe');
+      },
+    };
+    const st = createStorage(throwingBackend);
+    assert.equal(st.isPersistent(), false);
+    assert.equal(st.setStudentName('  Fatima Benali  '), 'Fatima Benali');
+    assert.equal(st.getStudentName(), 'Fatima Benali');
+    st.saveLessonResult('n1-basis-w1', { score: 90, passed: true, errors: 1, completedMissions: 3, totalMissions: 3 });
+    assert.equal(st.getLessonResult('n1-basis-w1').score, 90);
+  });
+
+  it('hydrates prior data losslessly into memory on mid-session QuotaExceededError', () => {
+    const backend = createMockBackend();
+    let failWrites = false;
+    const flakyBackend = {
+      get length() {
+        return backend.length;
+      },
+      key(i) {
+        return backend.key(i);
+      },
+      getItem(k) {
+        return backend.getItem(k);
+      },
+      setItem(k, v) {
+        if (failWrites) {
+          throw new Error('QuotaExceededError');
+        }
+        backend.setItem(k, v);
+      },
+      removeItem(k) {
+        backend.removeItem(k);
+      },
+    };
+    const st = createStorage(flakyBackend);
+    assert.equal(st.isPersistent(), true);
+    st.setStudentName('Kevin de Groot');
+    st.saveLessonResult('n2-word-w1', { score: 85, passed: true, errors: 1, completedMissions: 3, totalMissions: 3 });
+
+    failWrites = true;
+    st.saveLessonResult('n2-word-w2', { score: 95, passed: true, errors: 0, completedMissions: 3, totalMissions: 3 });
+    assert.equal(st.isPersistent(), false);
+    assert.equal(st.getStudentName(), 'Kevin de Groot');
+    assert.equal(st.getLessonResult('n2-word-w1').score, 85);
+    assert.equal(st.getLessonResult('n2-word-w2').score, 95);
+  });
+
+  it('resetAll removes only o365_mbo_v1_* keys and preserves unrelated Canvas keys', () => {
+    const backend = createMockBackend([['canvas_lms_token', 'keep-me']]);
+    const st = createStorage(backend);
+    st.setStudentName('Nadia');
+    st.saveLessonResult('n1-basis-w1', { score: 100, passed: true, errors: 0, completedMissions: 3, totalMissions: 3 });
+    st.resetAll();
+
+    assert.equal(st.getStudentName(), '');
+    assert.equal(st.getLessonResult('n1-basis-w1'), null);
+    assert.equal(backend.getItem('canvas_lms_token'), 'keep-me');
+  });
+
+  it('trims, caps student names at 120 chars, and survives Symbol/null/undefined', () => {
+    const st = createStorage(null);
+    assert.equal(st.setStudentName('   ' + 'A'.repeat(160) + '   '), 'A'.repeat(120));
+    assert.equal(st.getStudentName().length, 120);
+    assert.equal(st.setStudentName(null), '');
+    assert.equal(st.setStudentName(undefined), '');
+    assert.doesNotThrow(() => st.setStudentName(Symbol('x')));
+    assert.equal(st.setStudentName({ toString() { throw new Error('hostile'); } }), '');
+  });
+
+  it('clamps scores, tracks attempts, preserves passing results, and calculates module/level stats accurately', () => {
+    const st = createStorage(null);
+
+    const low = st.saveLessonResult('n2-excel-w5', { score: -50, passed: false, errors: 10, completedMissions: 3, totalMissions: 3 });
+    assert.equal(low.score, 0);
+    assert.equal(low.attempts, 1);
+
+    const near = st.saveLessonResult('n2-excel-w5', { score: 79, passed: false, errors: 4, completedMissions: 3, totalMissions: 3 });
+    assert.equal(near.score, 79);
+    assert.equal(near.passed, false);
+    assert.equal(st.getModuleStats(2, 'excel').certificateReady, false);
+
+    const high = st.saveLessonResult('n2-excel-w5', { score: 140, passed: true, errors: 0, completedMissions: 3, totalMissions: 3 });
+    assert.equal(high.score, 100);
+    assert.equal(high.passed, true);
+    assert.equal(high.attempts, 3);
+    assert.equal(st.getModuleStats(2, 'excel').certificateReady, true);
+
+    // Subsequent explicit save updates stored result while preserving bestScore & attempts
+    const afterFail = st.saveLessonResult('n2-excel-w5', { score: 60, passed: false, errors: 8, completedMissions: 3, totalMissions: 3 });
+    assert.equal(afterFail.score, 60);
+    assert.equal(afterFail.passed, false);
+    assert.equal(afterFail.bestScore, 100);
+    assert.equal(afterFail.attempts, 4);
+
+    // Re-saving passing result restores passed status
+    const restored = st.saveLessonResult('n2-excel-w5', { score: 90, passed: true, errors: 1, completedMissions: 3, totalMissions: 3 });
+    assert.equal(restored.score, 90);
+    assert.equal(restored.passed, true);
+    assert.equal(restored.bestScore, 100);
+    assert.equal(restored.attempts, 5);
+
+    assert.equal(st.getLevelStats(1).total, 5);
+    assert.equal(st.getLevelStats(2).total, 40);
+    assert.equal(st.getLevelStats(2).passed, 1);
+  });
+
+  it('blocks prototype pollution keys cleanly', () => {
+    const st = createStorage(null);
+    assert.equal(st.saveLessonResult('__proto__', { score: 100, passed: true }), null);
+    assert.equal(st.saveLessonResult('constructor', { score: 100, passed: true }), null);
+    assert.equal(st.saveLessonResult('toString', { score: 100, passed: true }), null);
+    assert.equal(({}).polluted, undefined);
+  });
+});
+
+// =============================================================================
+// 2. CURRICULUM (js/curriculum-index.js)
+// =============================================================================
+describe('CURRICULUM (js/curriculum-index.js)', () => {
+  it('enforces exact 4 levels / 25 modules / 125 lessons / 90-minute structure', () => {
+    assert.equal(CURRICULUM.LEVELS.length, 4);
+    assert.equal(CURRICULUM.CANONICAL_SLUGS.length, 8);
+    assert.equal(CURRICULUM.ONDERDELEN.length, 9);
+    assert.equal(CURRICULUM.MODULES.length, 25);
+    assert.equal(CURRICULUM.LESSONS.length, 125);
+
+    assert.equal(CURRICULUM.getLessonsByLevel(1).length, 5);
+    assert.equal(CURRICULUM.getLessonsByLevel(2).length, 40);
+    assert.equal(CURRICULUM.getLessonsByLevel(3).length, 40);
+    assert.equal(CURRICULUM.getLessonsByLevel(4).length, 40);
+
+    const ids = new Set();
+    const titles = new Set();
+    const subtitles = new Set();
+    const leerdoelen = new Set();
+
+    for (const lesson of CURRICULUM.LESSONS) {
+      ids.add(lesson.id);
+      titles.add(lesson.title);
+      subtitles.add(lesson.subtitle);
+      assert.equal(lesson.durationMinutes, 90);
+      assert.equal(lesson.lesopbouw.length, 5);
+      const mins = lesson.lesopbouw.map((p) => p.minuten);
+      assert.deepEqual(mins, [10, 15, 50, 10, 5]);
+      assert.equal(mins.reduce((a, b) => a + b, 0), 90);
+      assert.equal(lesson.isExam, lesson.week === 5);
+      assert.ok(!/\b(?:TODO|TBD|Lorem ipsum|placeholder)\b/i.test(lesson.title + ' ' + lesson.subtitle));
+      for (const ld of lesson.leerdoelen) {
+        leerdoelen.add(ld);
+      }
+    }
+
+    assert.equal(ids.size, 125);
+    assert.equal(titles.size, 125);
+    assert.equal(subtitles.size, 125);
+    assert.equal(leerdoelen.size, 375);
+  });
+
+  it('verifies dual-engine assets for n1-basis-w5', () => {
+    const w5 = CURRICULUM.getLesson('n1-basis-w5');
+    assert.ok(w5);
+    assert.equal(w5.isExam, true);
+    assert.deepEqual(w5.engines, ['excel', 'powerpoint']);
+    assert.deepEqual(w5.engineScripts, [
+      'js/engines/excel-formula.js',
+      'js/engines/engine-excel.js',
+      'js/engines/engine-powerpoint.js',
+    ]);
+    assert.deepEqual(w5.engineStyles, ['css/engines-office.css']);
+    assert.equal(w5.standaloneUrl, 'lessen/niveau-1/week-5.html');
+  });
+
+  it('enforces MBO Raad 3.1 / DigComp 3.0 compliance (17 active, 0 forbidden, no EU emblem)', () => {
+    const forbidden = ['2.3', '2.5', '3.4', '4.3'];
+    assert.equal(CURRICULUM.DIGCOMP_MATRIX.activeCount, 17);
+    assert.equal(CURRICULUM.DIGCOMP_MATRIX.competences.length, 17);
+    assert.equal(CURRICULUM.DIGCOMP_MATRIX.euEmblemAllowed, false);
+
+    for (const code of forbidden) {
+      assert.equal(CURRICULUM.DIGCOMP_MATRIX.activeCodes.includes(code), false);
+      assert.equal(CURRICULUM.getCompetence(code), null);
+    }
+
+    const usedCodes = new Set();
+    for (const lesson of CURRICULUM.LESSONS) {
+      for (const ref of lesson.digCompRefs) {
+        const code = ref.split(' ')[0];
+        assert.equal(forbidden.includes(code), false, `Forbidden DigComp code ${code} found in ${lesson.id}`);
+        usedCodes.add(code);
+      }
+    }
+    assert.equal(usedCodes.size, 17);
+  });
+
+  it('filters lessons accurately and safely handles hostile inputs', () => {
+    assert.equal(CURRICULUM.filterLessons({ level: 'alle', onderdeel: 'alle', week: 'alle' }).length, 125);
+    assert.equal(CURRICULUM.filterLessons({ level: 3, onderdeel: 'excel' }).length, 5);
+    assert.equal(CURRICULUM.filterLessons({ examOnly: true }).length, 25);
+    assert.ok(CURRICULUM.filterLessons({ query: 'VERT.ZOEKEN' }).length >= 1);
+    assert.deepEqual(CURRICULUM.filterLessons({ level: 99 }), []);
+    assert.equal(CURRICULUM.getLesson('__proto__'), null);
+  });
+});
+
+// =============================================================================
+// 3. Icons & Offline Static Hygiene
+// =============================================================================
+describe('Icons & Offline Static Hygiene', () => {
+  it('renders ROCvA inline SVG logos, all app icons, and all 19 UI icons safely', () => {
+    const lightLogo = Icons.rocvaLogo({ variant: 'light', compact: false });
+    const darkCompact = Icons.rocvaLogo({ variant: 'dark', compact: true });
+    assert.ok(lightLogo.startsWith('<svg') && lightLogo.endsWith('</svg>'));
+    assert.ok(lightLogo.includes('ROC van Amsterdam') && lightLogo.includes('MBO College Westpoort'));
+    assert.ok(lightLogo.includes('role="img"') && lightLogo.includes('aria-label='));
+    assert.ok(!/eu-emblem|european union/i.test(lightLogo));
+    assert.ok(darkCompact.startsWith('<svg') && darkCompact.includes('rocva-logo--compact'));
+
+    const appAliases = [
+      'basis',
+      'basiscursus',
+      'word',
+      'excel',
+      'powerpoint',
+      'outlook',
+      'onedrive-sharepoint',
+      'onedrive',
+      'sharepoint',
+      'teams',
+      'onenote-forms-planner',
+      'productivity',
+      'veilig-ai',
+      'security-ai',
+    ];
+    for (const alias of appAliases) {
+      const svg = Icons.appIcon(alias, { size: 32 });
+      assert.ok(svg.startsWith('<svg') && svg.includes('aria-hidden="true"'), `Invalid app icon for ${alias}`);
+    }
+
+    assert.equal(Icons.UI_ICON_NAMES.length, 19);
+    const uiSvgs = new Set(Icons.UI_ICON_NAMES.map((name) => Icons.uiIcon(name, { size: 20 })));
+    assert.equal(uiSvgs.size, 19);
+
+    // Hostile coercion safety
+    const throwingObj = { valueOf() { throw new Error('boom'); } };
+    assert.ok(Icons.appIcon(Symbol('bad'), { size: throwingObj }).startsWith('<svg'));
+    assert.ok(Icons.uiIcon('__proto__', { size: Symbol('bad') }).startsWith('<svg'));
+  });
+
+  it('maintains exact hex parity across Icons, css/tokens.css, and CURRICULUM', () => {
+    const tokensCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'tokens.css'), 'utf8');
+    const tokenPairs = [
+      ['basis', '--app-basis'],
+      ['word', '--app-word'],
+      ['excel', '--app-excel'],
+      ['powerpoint', '--app-powerpoint'],
+      ['outlook', '--app-outlook'],
+      ['onedrive-sharepoint', '--app-onedrive'],
+      ['teams', '--app-teams'],
+      ['onenote-forms-planner', '--app-productivity'],
+      ['veilig-ai', '--app-security'],
+    ];
+    for (const [slug, cssVar] of tokenPairs) {
+      const expectedHex = Icons.APP_COLORS[slug];
+      assert.equal(CURRICULUM.ONDERDELEN_BY_SLUG[slug].accentColor, expectedHex);
+      assert.ok(tokensCss.includes(`${cssVar}: ${expectedHex};`), `Mismatch for ${cssVar}`);
+    }
+  });
+
+  it('enforces zero external URLs, zero @import/url(, zero fetch/XHR, and zero eslint-disable on disk', () => {
+    const cssFiles = ['css/tokens.css', 'css/portal.css', 'css/game-ui.css'];
+    for (const rel of cssFiles) {
+      const content = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
+      assert.equal(/https?:\/\//i.test(content), false, `External URL found in ${rel}`);
+      assert.equal(/@import\b/i.test(content), false, `@import found in ${rel}`);
+      assert.equal(/\burl\s*\(/i.test(content), false, `url() found in ${rel}`);
+    }
+
+    const htmlFiles = ['index.html', 'les.html', 'docent.html', 'embed.html'];
+    for (const rel of htmlFiles) {
+      const content = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
+      assert.ok(content.includes('<html lang="nl">'), `Missing lang="nl" in ${rel}`);
+      assert.equal(/type=["']module["']/i.test(content), false, `ES module script found in ${rel}`);
+      assert.equal(/<(?:script|link|img)[^>]+(?:src|href)=["']https?:\/\//i.test(content), false, `External asset in ${rel}`);
+    }
+
+    const jsFiles = ['js/storage.js', 'js/curriculum-index.js', 'js/game-core.js', 'js/portal.js', 'assets/rocva-icons.js'];
+    for (const rel of jsFiles) {
+      const content = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
+      assert.equal(/\bfetch\s*\(/i.test(content), false, `fetch() found in ${rel}`);
+      assert.equal(/\bXMLHttpRequest\b/.test(content), false, `XMLHttpRequest found in ${rel}`);
+      assert.equal(/eslint-disable/.test(content), false, `eslint-disable found in ${rel}`);
+    }
+  });
+
+  it('enforces CSS comment hygiene across all css/*.css files (no premature */, nested /*, or **/* globs)', () => {
+    function auditCssComments(cssText) {
+      const issues = [];
+      let inComment = false;
+      let commentStartLine = 0;
+      let quote = null;
+      let line = 1;
+      let braceDepth = 0;
+      let stripped = '';
+
+      for (let i = 0; i < cssText.length; i += 1) {
+        const ch = cssText[i];
+        const next = cssText[i + 1];
+
+        if (ch === '\n') {
+          line += 1;
+        }
+
+        if (inComment) {
+          if (ch === '/' && next === '*') {
+            issues.push(`line ${line}: nested /* inside CSS block comment (opened at line ${commentStartLine})`);
+            i += 1;
+            continue;
+          }
+          if (ch === '*' && next === '/') {
+            inComment = false;
+            commentStartLine = 0;
+            i += 1;
+            continue;
+          }
+          continue;
+        }
+
+        if (quote) {
+          stripped += ch;
+          if (ch === '\\' && i + 1 < cssText.length) {
+            if (next === '\n') {
+              line += 1;
+            }
+            stripped += next;
+            i += 1;
+            continue;
+          }
+          if (ch === quote) {
+            quote = null;
+          }
+          continue;
+        }
+
+        if (ch === '"' || ch === "'") {
+          quote = ch;
+          stripped += ch;
+          continue;
+        }
+
+        if (ch === '/' && next === '*') {
+          inComment = true;
+          commentStartLine = line;
+          i += 1;
+          continue;
+        }
+
+        if (ch === '*' && next === '/') {
+          issues.push(`line ${line}: unmatched closing */ outside CSS block comment`);
+          i += 1;
+          continue;
+        }
+
+        if (ch === '{') {
+          braceDepth += 1;
+        } else if (ch === '}') {
+          braceDepth -= 1;
+          if (braceDepth < 0) {
+            issues.push(`line ${line}: unexpected closing brace }`);
+          }
+        }
+        stripped += ch;
+      }
+
+      if (inComment) {
+        issues.push(`line ${commentStartLine}: unclosed /* CSS block comment at EOF`);
+      }
+      if (quote) {
+        issues.push(`line ${line}: unclosed CSS string literal ${quote}`);
+      }
+      if (braceDepth !== 0) {
+        issues.push(`unbalanced CSS braces (final depth ${braceDepth})`);
+      }
+      if (/\*\*\s*\/\*/.test(cssText) || /\*\*\//.test(cssText)) {
+        issues.push('glob sequence (**/* or **/) found in CSS source');
+      }
+
+      return { issues, stripped };
+    }
+
+    // Self-check detector against synthetic defects & safe quoted strings
+    assert.ok(auditCssComments('/* Loaded by lessen/**/*.html */\n#app { color: red; }').issues.length >= 2);
+    assert.ok(auditCssComments('/* outer /* nested */\nbody {}').issues.length >= 1);
+    assert.ok(auditCssComments('/* premature */ trailing */\nbody {}').issues.length >= 1);
+    assert.ok(auditCssComments('/* unclosed comment\nbody {}').issues.length >= 1);
+    assert.deepEqual(auditCssComments('/* valid */\n.a::before { content: "/* */"; }').issues, []);
+
+    const cssDir = path.join(ROOT_DIR, 'css');
+    const diskCssFiles = fs
+      .readdirSync(cssDir)
+      .filter((name) => name.endsWith('.css'))
+      .sort()
+      .map((name) => `css/${name}`);
+    for (const requiredFile of ['css/tokens.css', 'css/portal.css', 'css/game-ui.css']) {
+      assert.ok(diskCssFiles.includes(requiredFile), `Missing required stylesheet ${requiredFile}`);
+    }
+
+    for (const rel of diskCssFiles) {
+      const content = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
+      const result = auditCssComments(content);
+      assert.deepEqual(result.issues, [], `CSS comment/syntax issues in ${rel}: ${result.issues.join('; ')}`);
+      if (rel === 'css/game-ui.css') {
+        assert.ok(
+          result.stripped.trimStart().startsWith('#app {'),
+          'css/game-ui.css must preserve #app default accent rule as its first parsed rule'
+        );
+      }
+    }
+  });
+});
+
+// =============================================================================
+// 4. GameShell (js/game-core.js)
+// =============================================================================
+describe('GameShell (js/game-core.js)', () => {
+  it('validates registerEngine & registerLessons and rejects prototype pollution and non-string keys', () => {
+    assert.equal(GameCore.registerEngine('__proto__', { mount() {} }), false);
+    assert.equal(GameCore.registerEngine('constructor', { mount() {} }), false);
+    assert.equal(GameCore.registerEngine('toString', { mount() {} }), false);
+    assert.equal(GameCore.registerEngine(123, { mount() {} }), false);
+    assert.equal(GameCore.registerEngine(Symbol('eng'), { mount() {} }), false);
+    assert.equal(GameCore.registerEngine({ toString() { return 'word'; } }, { mount() {} }), false);
+    assert.equal(GameCore.registerEngine('missing-mount', {}), false);
+    assert.equal(GameCore.registerEngine('unit-test-eng', { mount() {} }), true);
+    assert.ok(GameCore.getEngine('unit-test-eng'));
+    assert.equal(GameCore.getEngine(123), null);
+
+    assert.equal(
+      GameCore.registerLessons([
+        { id: '__proto__' },
+        { id: 'constructor' },
+        { id: 123, missions: [] },
+        { id: Symbol('l'), missions: [] },
+        { id: 'unit-test-l1', missions: [] },
+      ]),
+      1
+    );
+    assert.ok(GameCore.getLessonDefinition('unit-test-l1'));
+    assert.equal(GameCore.getLessonDefinition('__proto__'), null);
+    assert.equal(GameCore.getLessonDefinition(123), null);
+  });
+
+  it('sanitizes relative roots and asset paths strictly against injection, over-depth traversal, whitespace & dotfiles', () => {
+    assert.equal(GameCore.sanitizeRoot(''), '');
+    assert.equal(GameCore.sanitizeRoot('./'), '');
+    assert.equal(GameCore.sanitizeRoot('../..'), '../../');
+    assert.equal(GameCore.sanitizeRoot('../../'), '../../');
+    assert.equal(GameCore.sanitizeRoot('../../..'), '../../../');
+    assert.equal(GameCore.sanitizeRoot('../../../'), '../../../');
+
+    // Reject single-hop and over-depth traversal (only "", "../../", "../../../" allowed)
+    assert.equal(GameCore.sanitizeRoot('..'), '');
+    assert.equal(GameCore.sanitizeRoot('../'), '');
+    assert.equal(GameCore.sanitizeRoot('../../../../'), '');
+    assert.equal(GameCore.sanitizeRoot('../../../../../'), '');
+    assert.equal(GameCore.sanitizeRoot(123), '');
+    assert.equal(GameCore.sanitizeRoot(Symbol('root')), '');
+
+    // Reject schemes, absolute paths, backslashes, mixed traversal
+    assert.equal(GameCore.sanitizeRoot('http://evil.example/'), '');
+    assert.equal(GameCore.sanitizeRoot('https://evil.example/'), '');
+    assert.equal(GameCore.sanitizeRoot('//evil.example/'), '');
+    assert.equal(GameCore.sanitizeRoot('javascript:alert(1)'), '');
+    assert.equal(GameCore.sanitizeRoot('/absolute/path/'), '');
+    assert.equal(GameCore.sanitizeRoot('..\\..\\'), '');
+    assert.equal(GameCore.sanitizeRoot('../../evil/'), '');
+
+    // Asset paths: allow exact canonical relative JS/CSS paths; reject padded whitespace, newlines, dotfiles, double slashes
+    assert.equal(GameCore.isSafeRelativeAssetPath('js/engines/engine-word.js'), true);
+    assert.equal(GameCore.isSafeRelativeAssetPath('css/engines-office.css'), true);
+    assert.equal(GameCore.isSafeRelativeAssetPath('assets/rocva-icons.js'), true);
+    assert.equal(GameCore.isSafeRelativeAssetPath('https://cdn.example/x.js'), false);
+    assert.equal(GameCore.isSafeRelativeAssetPath('js/../secret.js'), false);
+    assert.equal(GameCore.isSafeRelativeAssetPath('js/a/.js'), false);
+    assert.equal(GameCore.isSafeRelativeAssetPath('js/.hidden.js'), false);
+    assert.equal(GameCore.isSafeRelativeAssetPath('js/engines//engine-word.js'), false);
+    assert.equal(GameCore.isSafeRelativeAssetPath('  js/engines/engine-word.js  '), false);
+    assert.equal(GameCore.isSafeRelativeAssetPath('js/engines/engine-word.js\n'), false);
+    assert.equal(GameCore.isSafeRelativeAssetPath('js/engines/evil.html'), false);
+    assert.equal(GameCore.isSafeRelativeAssetPath(123), false);
+  });
+
+  it('detects embed/locked modes including iframe auto-detection and SecurityError window.top', () => {
+    assert.deepEqual(
+      { e: GameCore.detectModes({ search: '', bodyDataset: {}, isInIframe: false }).isEmbed, l: GameCore.detectModes({ search: '', bodyDataset: {}, isInIframe: false }).isLocked },
+      { e: false, l: false }
+    );
+    assert.equal(GameCore.detectModes({ search: '?embed=true', bodyDataset: {}, isInIframe: false }).isEmbed, true);
+    assert.equal(GameCore.detectModes({ search: '?embed=1', bodyDataset: {}, isInIframe: false }).isLocked, true);
+    assert.equal(GameCore.detectModes({ search: '?embed=false&lock=0', bodyDataset: {}, isInIframe: false }).isEmbed, false);
+    assert.equal(GameCore.detectModes({ search: '?lock=1', bodyDataset: {}, isInIframe: false }).isLocked, true);
+    assert.equal(GameCore.detectModes({ search: '', bodyDataset: { locked: 'true' }, isInIframe: false }).isLocked, true);
+    assert.equal(GameCore.detectModes({ search: '', bodyDataset: {}, isInIframe: true }).isEmbed, true);
+
+    const crossOriginWin = {
+      self: {},
+      get top() {
+        throw new Error('SecurityError: Blocked a frame with origin');
+      },
+    };
+    const crossModes = GameCore.detectModes({ search: '', bodyDataset: {}, win: crossOriginWin });
+    assert.equal(crossModes.isInIframe, true);
+    assert.equal(crossModes.isEmbed, true);
+    assert.equal(crossModes.isLocked, true);
+  });
+
+  it('enforces body[data-lesson-id] precedence over ?id= to block locked lesson hijacking', () => {
+    const lockedRes = GameCore.resolveLessonId({
+      bodyDataset: { lessonId: 'n2-word-w1' },
+      search: '?id=n4-excel-w5',
+    });
+    assert.equal(lockedRes.lessonId, 'n2-word-w1');
+    assert.equal(lockedRes.source, 'body');
+
+    const queryRes = GameCore.resolveLessonId({
+      bodyDataset: {},
+      search: '?id=n3-excel-w2',
+    });
+    assert.equal(queryRes.lessonId, 'n3-excel-w2');
+    assert.equal(queryRes.source, 'query');
+
+    const emptyRes = GameCore.resolveLessonId({ bodyDataset: {}, search: '' });
+    assert.equal(emptyRes.source, 'none');
+    assert.equal(emptyRes.isValidKey, false);
+  });
+
+  it('plans dynamic assets cleanly (0 scripts when pre-registered; exact dual-engine order for n1-basis-w5)', () => {
+    const mockEngines = Object.assign(Object.create(null), { mockeng: { mount() {} } });
+    const mockLessons = Object.assign(Object.create(null), {
+      'mock-ready': { id: 'mock-ready', missions: [{ id: 'm1', engine: 'mockeng' }] },
+    });
+    const readyPlan = GameCore.getRequiredAssetsForLesson('mock-ready', CURRICULUM, mockEngines, mockLessons);
+    assert.equal(readyPlan.found, true);
+    assert.equal(readyPlan.alreadyReady, true);
+    assert.deepEqual(readyPlan.scriptsToLoad, []);
+    assert.deepEqual(readyPlan.stylesToLoad, []);
+
+    const n1w5Plan = GameCore.getRequiredAssetsForLesson('n1-basis-w5', CURRICULUM, Object.create(null), Object.create(null));
+    assert.equal(n1w5Plan.found, true);
+    assert.equal(n1w5Plan.alreadyReady, false);
+    assert.deepEqual(n1w5Plan.scriptsToLoad, [
+      'js/engines/excel-formula.js',
+      'js/engines/engine-excel.js',
+      'js/engines/engine-powerpoint.js',
+      'js/data/n1-basiscursus.js',
+    ]);
+    assert.deepEqual(n1w5Plan.stylesToLoad, ['css/engines-office.css']);
+  });
+
+  it('enforces deterministic scoring, 0-floor, 79% vs 80% boundary, and certificate print validation', () => {
+    const sampleLesson = {
+      id: 'n2-word-w5',
+      missions: [
+        { id: 'm1', engine: 'word', checklist: [{ id: 'c1', label: 'Stap 1' }, { id: 'c2', label: 'Stap 2' }] },
+        { id: 'm2', engine: 'word', checklist: [{ id: 'c3', label: 'Stap 3' }, { id: 'c4', label: 'Stap 4' }] },
+      ],
+    };
+
+    const st = GameCore.createShellState(sampleLesson);
+    assert.equal(GameCore.calculateScore(st).score, 0);
+    assert.equal(GameCore.canUnlockCertificate(st).unlocked, false);
+
+    // 50 errors clamp strictly at 0 (never negative)
+    for (let i = 0; i < 50; i += 1) {
+      GameCore.applyMissionError(st, 'm1');
+    }
+    assert.equal(GameCore.calculateScore(st).score, 0);
+
+    // Reset and test exact 79% vs 80% boundary
+    GameCore.applyLessonReset(st);
+    GameCore.applyMissionCompletion(st, 'm1', 'Klaar 1');
+    // Partial multi-mission (50%, only 1/2 complete) -> locked
+    assert.equal(GameCore.canUnlockCertificate(st).unlocked, false);
+    assert.equal(GameCore.canUnlockCertificate({ score: 90, completedMissions: 1, totalMissions: 2 }).unlocked, false);
+    assert.equal(GameCore.canUnlockCertificate({ score: 79, completedMissions: 2, totalMissions: 2 }).unlocked, false);
+    assert.equal(GameCore.canUnlockCertificate({ score: 80, completedMissions: 2, totalMissions: 2 }).unlocked, true);
+    assert.equal(GameCore.canUnlockCertificate({ score: 100, completedMissions: 0, totalMissions: 0 }).unlocked, false);
+
+    // Complete m2 with 4 errors -> 100 - 20 = 80% -> unlocked
+    for (let e = 0; e < 4; e += 1) {
+      GameCore.applyMissionError(st, 'm2');
+    }
+    const comp1 = GameCore.applyMissionCompletion(st, 'm2', 'Klaar 2');
+    assert.equal(comp1.newlyCompleted, true);
+    assert.equal(comp1.metrics.score, 80);
+    assert.equal(GameCore.canUnlockCertificate(st).unlocked, true);
+
+    // Idempotent double-completion
+    const comp2 = GameCore.applyMissionCompletion(st, 'm2', 'Dubbel');
+    assert.equal(comp2.newlyCompleted, false);
+
+    // Certificate print validation blocks empty/whitespace name, allows valid name
+    assert.equal(GameCore.validateCertificatePrint(st, '').allowed, false);
+    assert.equal(GameCore.validateCertificatePrint(st, '   ').allowed, false);
+    const okPrint = GameCore.validateCertificatePrint(st, '  Daan Vermeulen  ');
+    assert.equal(okPrint.allowed, true);
+    assert.equal(okPrint.trimmedName, 'Daan Vermeulen');
+  });
+
+  it('runs a full headless multi-mission session: fail (<80%) -> reset -> pass (100%) -> print gate -> SafeStorage', () => {
+    const isolatedStorage = createStorage(null);
+    let printCount = 0;
+    const lessonDef = {
+      id: 'n2-word-w5',
+      missions: [
+        { id: 'm1', engine: 'word', checklist: [{ id: 'a1', label: 'Kop 1' }, { id: 'a2', label: 'Opslaan' }] },
+        { id: 'm2', engine: 'word', checklist: [{ id: 'b1', label: 'Tabel' }] },
+      ],
+    };
+
+    const session = GameCore.createLessonSession(lessonDef, {
+      storage: isolatedStorage,
+      printFn: () => {
+        printCount += 1;
+      },
+    });
+
+    const api1 = session.createMissionApi('m1');
+    const api2 = session.createMissionApi('m2');
+
+    // Trigger 5 errors -> 75% (< 80%)
+    for (let i = 0; i < 5; i += 1) {
+      api1.recordError('Fout ' + (i + 1));
+    }
+    api1.updateChecklist({ a1: true, a2: true, __proto__: true });
+    api1.completeMission({ summary: 'Opdracht 1 afgerond' });
+    api2.updateChecklist({ b1: true });
+    api2.completeMission({ summary: 'Opdracht 2 afgerond' });
+
+    assert.equal(session.getMetrics().score, 75);
+    assert.equal(session.getCertificateStatus().unlocked, false);
+    assert.equal(session.attemptPrintCertificate('Samira').printed, false);
+    assert.equal(printCount, 0);
+
+    // Reset mission 1 and complete cleanly -> 100%
+    session.resetMission('m1');
+    api1.updateChecklist({ a1: true, a2: true });
+    api1.completeMission({ summary: 'Foutloos opgelost!' });
+
+    assert.equal(session.getMetrics().score, 100);
+    assert.equal(session.getCertificateStatus().unlocked, true);
+
+    // Empty name still blocks print
+    assert.equal(session.attemptPrintCertificate('   ').printed, false);
+    assert.equal(printCount, 0);
+
+    // Valid name prints once and persists student name + passing result
+    const res = session.attemptPrintCertificate('Samira El Amrani');
+    assert.equal(res.printed, true);
+    assert.equal(printCount, 1);
+    assert.equal(isolatedStorage.getStudentName(), 'Samira El Amrani');
+    const stored = isolatedStorage.getLessonResult('n2-word-w5');
+    assert.equal(stored.score, 100);
+    assert.equal(stored.passed, true);
+  });
+
+  it('escapes XSS payloads and survives hostile coercion in escapeHtml', () => {
+    assert.equal(
+      GameCore.escapeHtml('<script>alert("x"&\'y\')</script>'),
+      '&lt;script&gt;alert(&quot;x&quot;&amp;&#39;y&#39;)&lt;/script&gt;'
+    );
+    assert.equal(GameCore.escapeHtml(Symbol('hostile')), '');
+    assert.equal(GameCore.escapeHtml({ toString() { throw new Error('boom'); } }), '');
+  });
+
+  it('protects completed missions from post-completion applyChecklistUpdate corruption', () => {
+    const lessonDef = {
+      id: 'n2-word-w1',
+      missions: [
+        { id: 'm1', engine: 'word', checklist: [{ id: 'c1', label: 'Stap 1' }, { id: 'c2', label: 'Stap 2' }] },
+        { id: 'm2', engine: 'word', checklist: [{ id: 'c3', label: 'Stap 3' }, { id: 'c4', label: 'Stap 4' }] },
+      ],
+    };
+    const st = GameCore.createShellState(lessonDef);
+    GameCore.applyChecklistUpdate(st, 'm1', { c1: true, c2: true });
+    GameCore.applyMissionCompletion(st, 'm1', 'Opdracht 1 voltooid');
+    GameCore.applyChecklistUpdate(st, 'm2', { c3: true, c4: true });
+    GameCore.applyMissionCompletion(st, 'm2', 'Opdracht 2 voltooid');
+
+    assert.equal(GameCore.calculateScore(st).score, 100);
+    assert.equal(GameCore.canUnlockCertificate(st).unlocked, true);
+
+    // Post-completion checklist update MUST be ignored
+    const postRes = GameCore.applyChecklistUpdate(st, 'm1', { c1: false, c2: false });
+    assert.equal(postRes.changed, false);
+    assert.equal(st.missions[0].checklist.c1, true);
+    assert.equal(st.missions[0].checklist.c2, true);
+    assert.equal(postRes.metrics.score, 100);
+    assert.equal(GameCore.canUnlockCertificate(st).unlocked, true);
+
+    // Defense-in-depth: even if checklist flags were directly mutated on a completed mission, calculateScore holds full credit
+    st.missions[0].checklist.c1 = false;
+    assert.equal(GameCore.calculateScore(st).score, 100);
+    assert.equal(GameCore.canUnlockCertificate(st).unlocked, true);
+  });
+
+  it('blocks Infinity/NaN certificate bypasses and prevents NaN score corruption', () => {
+    const infGate = GameCore.canUnlockCertificate({ score: Infinity, completedMissions: 3, totalMissions: 3 });
+    assert.equal(infGate.unlocked, false);
+    assert.equal(infGate.score, 0);
+    assert.ok(infGate.reasons.length > 0);
+
+    const negInfGate = GameCore.canUnlockCertificate({ score: -Infinity, completedMissions: 3, totalMissions: 3 });
+    assert.equal(negInfGate.unlocked, false);
+    assert.equal(negInfGate.score, 0);
+    assert.ok(negInfGate.reasons.length > 0);
+
+    const nanGate = GameCore.canUnlockCertificate({ score: NaN, completedMissions: 3, totalMissions: 3 });
+    assert.equal(nanGate.unlocked, false);
+    assert.equal(nanGate.score, 0);
+    assert.ok(nanGate.reasons.length > 0);
+
+    const infErrScore = GameCore.calculateScore(
+      { totalMissions: 1, completedMissions: 1, errors: Infinity },
+      { errorPenalty: 0 }
+    );
+    assert.equal(Number.isFinite(infErrScore.score), true);
+    assert.equal(Number.isNaN(infErrScore.score), false);
+    assert.equal(infErrScore.totalErrors, 0);
+
+    const nanInputs = GameCore.calculateScore({
+      totalMissions: NaN,
+      completedMissions: Infinity,
+      errors: NaN,
+      totalChecks: Infinity,
+      completedChecks: NaN,
+    });
+    assert.equal(nanInputs.score, 0);
+    assert.equal(nanInputs.totalMissions, 0);
+    assert.equal(nanInputs.completedMissions, 0);
+    assert.equal(nanInputs.totalErrors, 0);
+  });
+
+  it('survives Symbol() and throwing toPrimitive/toString/valueOf across all GameShell APIs', () => {
+    const hostile = {
+      toString() {
+        throw new Error('boom-toString');
+      },
+      valueOf() {
+        throw new Error('boom-valueOf');
+      },
+      [Symbol.toPrimitive]() {
+        throw new Error('boom-toPrimitive');
+      },
+    };
+    const sym = Symbol('hostile');
+
+    const scoreHostile = GameCore.calculateScore(
+      {
+        totalMissions: hostile,
+        completedMissions: sym,
+        errors: hostile,
+        totalChecks: sym,
+        completedChecks: hostile,
+      },
+      { errorPenalty: hostile }
+    );
+    assert.equal(scoreHostile.score, 0);
+
+    const certHostile = GameCore.canUnlockCertificate({
+      score: hostile,
+      completedMissions: sym,
+      totalMissions: 3,
+      errors: hostile,
+    });
+    assert.equal(certHostile.unlocked, false);
+    assert.equal(certHostile.score, 0);
+    assert.ok(certHostile.reasons.length > 0);
+
+    const certSymScore = GameCore.canUnlockCertificate({
+      score: sym,
+      completedMissions: 3,
+      totalMissions: 3,
+    });
+    assert.equal(certSymScore.unlocked, false);
+    assert.equal(certSymScore.score, 0);
+
+    const planHostile = GameCore.validateLesopbouw([
+      { fase: hostile, minuten: hostile, beschrijving: sym },
+      { fase: sym, minuten: sym, beschrijving: hostile },
+    ]);
+    assert.equal(planHostile.valid, false);
+    assert.equal(planHostile.totalMinutes, 0);
+
+    const regWithHostile = Object.assign(Object.create(null), {
+      'n1-basis-w1': { id: 'n1-basis-w1', durationMinutes: hostile, level: sym, week: hostile, missions: [] },
+    });
+    const metaHostile = GameCore.resolveLessonMeta('n1-basis-w1', CURRICULUM, regWithHostile);
+    assert.equal(metaHostile.durationMinutes, 90);
+    assert.equal(metaHostile.level, 1);
+    assert.equal(metaHostile.week, 1);
+
+    const dateSym = GameCore.formatDutchDate(sym);
+    const dateHostile = GameCore.formatDutchDate(hostile);
+    assert.equal(typeof dateSym, 'string');
+    assert.ok(dateSym.length > 4);
+    assert.equal(typeof dateHostile, 'string');
+    assert.ok(dateHostile.length > 4);
+  });
+});
+
+// =============================================================================
+// 5. PortalApp (js/portal.js)
+// =============================================================================
+describe('PortalApp (js/portal.js)', () => {
+  it('neutralizes XSS in escapeHtml and escapeAttr', () => {
+    assert.equal(PortalApp.escapeHtml('<img src=x onerror="alert(1)">'), '&lt;img src=x onerror=&quot;alert(1)&quot;&gt;');
+    assert.equal(PortalApp.escapeAttr('a`b\nc"d'), 'a&#96;b c&quot;d');
+    assert.equal(PortalApp.escapeHtml(Symbol('s')), '');
+  });
+
+  it('normalizes base URLs and rejects javascript:, data:, and file: schemes', () => {
+    assert.equal(
+      PortalApp.normalizeBaseUrl('https://meuwsene-rocva.github.io/Office365vaardigheden/embed.html'),
+      'https://meuwsene-rocva.github.io/Office365vaardigheden/'
+    );
+    assert.equal(
+      PortalApp.normalizeBaseUrl('http://127.0.0.1:8080/embed.html?foo=1#bar'),
+      'http://127.0.0.1:8080/'
+    );
+    assert.equal(PortalApp.normalizeBaseUrl('javascript:alert(1)'), PortalApp.DEFAULT_BASE_URL);
+    assert.equal(PortalApp.normalizeBaseUrl('data:text/html,<script>alert(1)</script>'), PortalApp.DEFAULT_BASE_URL);
+    assert.equal(PortalApp.normalizeBaseUrl('file:///home/user/embed.html'), PortalApp.DEFAULT_BASE_URL);
+    assert.equal(PortalApp.getDefaultBaseUrl({ protocol: 'file:', href: 'file:///tmp/embed.html' }), PortalApp.DEFAULT_BASE_URL);
+  });
+
+  it('returns exact onderdelen per level (1 for N1, 8 for N2-N4, 0 for invalid)', () => {
+    assert.deepEqual(PortalApp.getOnderdelenForLevel(1, CURRICULUM).map((o) => o.slug), ['basis']);
+    assert.deepEqual(PortalApp.getOnderdelenForLevel(2, CURRICULUM).map((o) => o.slug), CURRICULUM.CANONICAL_SLUGS);
+    assert.deepEqual(PortalApp.getOnderdelenForLevel(3, CURRICULUM).map((o) => o.slug), CURRICULUM.CANONICAL_SLUGS);
+    assert.deepEqual(PortalApp.getOnderdelenForLevel(4, CURRICULUM).map((o) => o.slug), CURRICULUM.CANONICAL_SLUGS);
+    assert.deepEqual(PortalApp.getOnderdelenForLevel(9, CURRICULUM), []);
+  });
+
+  it('builds canonical standalone & player Canvas embed URLs and sanitized iframe snippets', () => {
+    const n1Url = PortalApp.buildLessonEmbedUrl({ level: 1, onderdeel: 'basis', week: 3 });
+    assert.equal(n1Url, 'https://meuwsene-rocva.github.io/Office365vaardigheden/lessen/niveau-1/week-3.html?embed=true');
+
+    const n3Url = PortalApp.buildLessonEmbedUrl({ level: 3, onderdeel: 'excel', week: 5 });
+    assert.equal(n3Url, 'https://meuwsene-rocva.github.io/Office365vaardigheden/lessen/niveau-3/excel/week-5.html?embed=true');
+
+    const playerUrl = PortalApp.buildLessonEmbedUrl({ level: 3, onderdeel: 'excel', week: 5 }, undefined, 'player');
+    assert.equal(playerUrl, 'https://meuwsene-rocva.github.io/Office365vaardigheden/les.html?id=n3-excel-w5&embed=true&lock=1');
+
+    assert.equal(PortalApp.buildLessonEmbedUrl({ level: 1, onderdeel: 'excel', week: 1 }), '');
+    assert.equal(PortalApp.buildLessonEmbedUrl({ level: 2, onderdeel: 'basis', week: 1 }), '');
+
+    const snippet = PortalApp.buildEmbedSnippet({
+      level: 3,
+      onderdeel: 'excel',
+      week: 5,
+      height: 9999,
+      title: 'Test " onload="alert(1)',
+      baseUrl: 'javascript:alert(1)',
+    });
+    assert.match(snippet, /^<iframe src="https:\/\/meuwsene-rocva\.github\.io\/Office365vaardigheden\/lessen\/niveau-3\/excel\/week-5\.html\?embed=true"/);
+    assert.ok(snippet.includes('height="1400"'));
+    assert.ok(snippet.includes('&quot; onload=&quot;alert(1)'));
+    assert.equal(snippet.includes('javascript:'), false);
+
+    const lowClamp = PortalApp.buildEmbedSnippet({ level: 1, onderdeel: 'basis', week: 1, height: 100 });
+    assert.ok(lowClamp.includes('height="500"'));
+  });
+
+  it('computes cross-level stats, parses initial level safely, and formats Dutch dates', () => {
+    const st = createStorage(null);
+    st.saveLessonResult('n1-basis-w1', { score: 90, passed: true, errors: 1, completedMissions: 3, totalMissions: 3 });
+    st.saveLessonResult('n1-basis-w5', { score: 85, passed: true, errors: 1, completedMissions: 3, totalMissions: 3 });
+    st.saveLessonResult('n2-word-w5', { score: 75, passed: false, errors: 5, completedMissions: 3, totalMissions: 3 });
+
+    const overall = PortalApp.computeOverallStats(st, CURRICULUM);
+    assert.equal(overall.totalLessons, 125);
+    assert.equal(overall.totalModules, 25);
+    assert.equal(overall.completedLessons, 3);
+    assert.equal(overall.passedLessons, 2);
+    assert.equal(overall.certificatesReady, 1);
+
+    assert.equal(PortalApp.parseInitialLevel('?level=3', ''), 3);
+    assert.equal(PortalApp.parseInitialLevel('', '#niveau-2'), 2);
+    assert.equal(PortalApp.parseInitialLevel('', '#level-4'), 4);
+    assert.equal(PortalApp.parseInitialLevel('?level=99', ''), 1);
+    assert.equal(PortalApp.parseInitialLevel('?level=__proto__', ''), 1);
+
+    const dateStr = PortalApp.formatDutchDate(new Date(Date.UTC(2026, 11, 1, 12, 0, 0)));
+    assert.ok(dateStr.includes('2026') && dateStr.includes('december'));
+
+    // Hostile coercion safety for PortalApp.formatDutchDate
+    const hostileDate = {
+      toString() {
+        throw new Error('boom-toString');
+      },
+      valueOf() {
+        throw new Error('boom-valueOf');
+      },
+      [Symbol.toPrimitive]() {
+        throw new Error('boom-toPrimitive');
+      },
+    };
+    const dateFromSym = PortalApp.formatDutchDate(Symbol('hostile'));
+    const dateFromHostile = PortalApp.formatDutchDate(hostileDate);
+    assert.equal(typeof dateFromSym, 'string');
+    assert.ok(dateFromSym.length > 4);
+    assert.equal(typeof dateFromHostile, 'string');
+    assert.ok(dateFromHostile.length > 4);
+  });
+});

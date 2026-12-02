@@ -1,0 +1,36 @@
+# Agent teamwork metadata (never commit)
+.agents/
+
+# Python caches & E2E bytecode
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+*.pyd
+.mypy_cache/
+.ruff_cache/
+
+# Node dependencies (zero-build static project)
+node_modules/
+
+# Playwright ad-hoc artifacts (keep tests/e2e/ tracked)
+playwright-report/
+test-results/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor swap, backup & IDE files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Environment & log files
+.env
+.env.local
+.env.*.local
+*.log
