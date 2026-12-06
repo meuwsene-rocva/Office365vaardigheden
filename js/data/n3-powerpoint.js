@@ -68,8 +68,8 @@
         "id": "n3-powerpoint-w1-m1",
         "title": "Opdracht 1: Huisstijl centraal instellen in het Diamodel (MO-310)",
         "engine": "powerpoint",
-        "briefing": "Richt op \"Ontwerp & Diamodel\" de bedrijfshuisstijl in: activeer \"Logo in Diamodel\", kies thema \"ROCvA Huisstijl\", zet \"Dianummers\" aan en voeg voettekst \"MBO Westpoort\" toe.",
-        "hint": "Alle vier de instellingen staan op het tabblad Ontwerp & Diamodel.",
+        "briefing": "Richt op \"Ontwerpen\" de bedrijfshuisstijl in: activeer \"Logo in Diamodel\", kies thema \"ROCvA Huisstijl\", zet \"Dianummers\" aan en voeg voettekst \"MBO Westpoort\" toe.",
+        "hint": "Alle vier de instellingen staan op het tabblad Ontwerpen.",
         "checklist": [
           {
             "id": "c1",
@@ -102,7 +102,7 @@
         "title": "Opdracht 2: Presentatie indelen in duidelijke secties",
         "engine": "powerpoint",
         "briefing": "Dupliceer dia 2 voor een extra inhoudsdia en organiseer de presentatie door een sectie met \"Advies\" in de naam aan te maken.",
-        "hint": "Gebruik op Start & Dia’s \"Dupliceren\" en sla daarna de sectienaam \"Advies\" op.",
+        "hint": "Gebruik op Start \"Dupliceren\" en sla daarna de sectienaam \"Advies\" op.",
         "checklist": [
           {
             "id": "c1",
@@ -227,8 +227,8 @@
         "id": "n3-powerpoint-w2-m1",
         "title": "Opdracht 1: Werkproces visualiseren met SmartArt",
         "engine": "powerpoint",
-        "briefing": "Vervang droge tekst door een visueel proces: voeg op \"Invoegen & Objecten\" een \"SmartArt\" toe en schrijf er een duidelijke alt-tekst (≥10 tekens) bij.",
-        "hint": "Klik op \"+ SmartArt\", vul de alt-tekst in en klik op \"Object opslaan\".",
+        "briefing": "Vervang droge tekst door een visueel proces: voeg op \"Invoegen\" een \"SmartArt\" toe en schrijf er een duidelijke alt-tekst (≥10 tekens) bij.",
+        "hint": "Klik op \"+ SmartArt\", vul de alt-tekst in en klik op \"Alt-tekst opslaan\".",
         "checklist": [
           {
             "id": "c1",
@@ -268,7 +268,7 @@
         "id": "n3-powerpoint-w2-m2",
         "title": "Opdracht 2: Gegevenstabel en grafiek integreren op een resultatendia",
         "engine": "powerpoint",
-        "briefing": "Combineer op dia 1 zowel een \"Tabel\" als een \"Grafiek\" via \"Invoegen & Objecten\" en lijn de elementen strak uit.",
+        "briefing": "Combineer op dia 1 zowel een \"Tabel\" als een \"Grafiek\" via \"Invoegen\" en lijn de elementen strak uit.",
         "hint": "Voeg + Tabel en + Grafiek toe en klik op \"Netjes uitlijnen\".",
         "checklist": [
           {
@@ -308,8 +308,8 @@
         "id": "n3-powerpoint-w2-m3",
         "title": "Opdracht 3: Hand-outmodel voorbereiden voor vergaderdeelnemers",
         "engine": "powerpoint",
-        "briefing": "Stel bij \"Ontwerp & Diamodel\" een hand-out koptekst met \"Projectteam\" in en exporteer via \"Presenteren & Export\" als Hand-out.",
-        "hint": "Vul bij Ontwerp & Diamodel de Hand-out koptekst in en klik bij Presenteren & Export op \"Hand-out (3 dia’s/pagina)\".",
+        "briefing": "Stel bij \"Ontwerpen\" een hand-out koptekst met \"Projectteam\" in en exporteer via \"Diavoorstelling\" als Hand-out.",
+        "hint": "Vul bij Ontwerpen de Hand-out koptekst in en klik bij Diavoorstelling op \"Hand-out (3 dia’s/pagina)\".",
         "checklist": [
           {
             "id": "c1",
@@ -403,8 +403,8 @@
         "id": "n3-powerpoint-w3-m1",
         "title": "Opdracht 1: Dia-objecten uitlijnen en groeperen tot één blok",
         "engine": "powerpoint",
-        "briefing": "Op dia 1 staan twee losse blokken. Lijn ze via \"Invoegen & Objecten\" uit met \"Netjes uitlijnen\" en groepeer ze daarna met \"Objecten groeperen\".",
-        "hint": "Gebruik \"Netjes uitlijnen\" en \"Objecten groeperen\" op tabblad Invoegen & Objecten.",
+        "briefing": "Op dia 1 staan twee losse blokken. Lijn ze via \"Invoegen\" uit met \"Netjes uitlijnen\" en groepeer ze daarna met \"Objecten groeperen\".",
+        "hint": "Gebruik \"Netjes uitlijnen\" en \"Objecten groeperen\" op tabblad Invoegen.",
         "checklist": [
           {
             "id": "c1",
@@ -456,7 +456,7 @@
         "id": "n3-powerpoint-w3-m2",
         "title": "Opdracht 2: Toegankelijkheidscontrole laten slagen met volledige alt-tekst",
         "engine": "powerpoint",
-        "briefing": "De werkplekfoto op dia 2 mist alt-tekst. Vul eerst een duidelijke alt-tekst (≥12 tekens) in bij de afbeelding en voer daarna op \"Presenteren & Export\" de \"Toegankelijkheid controleren\" uit.",
+        "briefing": "De werkplekfoto op dia 2 mist alt-tekst. Vul eerst een duidelijke alt-tekst (≥12 tekens) in bij de afbeelding en voer daarna op \"Diavoorstelling\" de \"Toegankelijkheid controleren\" uit.",
         "hint": "Als je de controle draait zonder alt-tekst krijg je een foutmelding. Vul eerst de alt-tekst op dia 2 in!",
         "checklist": [
           {
@@ -487,8 +487,8 @@
         "id": "n3-powerpoint-w3-m3",
         "title": "Opdracht 3: Donker zakelijk thema en gestructureerde tekstblokken",
         "engine": "powerpoint",
-        "briefing": "Kies bij Ontwerp & Diamodel het thema \"Donker Zakelijk\" en voeg via Invoegen & Objecten een SmartArt-procesblok toe.",
-        "hint": "Ontwerp & Diamodel → Donker Zakelijk; Invoegen & Objecten → + SmartArt.",
+        "briefing": "Kies bij Ontwerpen het thema \"Donker Zakelijk\" en voeg via Invoegen een SmartArt-procesblok toe.",
+        "hint": "Ontwerpen → Donker Zakelijk; Invoegen → + SmartArt.",
         "checklist": [
           {
             "id": "c1",
@@ -584,8 +584,8 @@
         "id": "n3-powerpoint-w4-m1",
         "title": "Opdracht 1: Morph-overgang en gerichte animatie Verschijnen instellen",
         "engine": "powerpoint",
-        "briefing": "Stel op \"Overgangen & Animaties\" de overgang \"Morph\" in op alle dia’s en koppel de animatie \"Verschijnen\" aan het geselecteerde object op dia 1.",
-        "hint": "Klik op \"Morph\", dan \"Overgang op alle dia’s\" en daarna op \"Animatie: Verschijnen\".",
+        "briefing": "Stel op \"Overgangen / Animaties\" de overgang \"Morph\" in op alle dia’s en koppel de animatie \"Verschijnen\" aan het geselecteerde object op dia 1.",
+        "hint": "Klik op \"Morph\", dan \"Overal toepassen\" en daarna op \"Animatie: Verschijnen\".",
         "checklist": [
           {
             "id": "c1",
@@ -616,8 +616,8 @@
         "id": "n3-powerpoint-w4-m2",
         "title": "Opdracht 2: Presentatorweergave testen met sprekersnotities",
         "engine": "powerpoint",
-        "briefing": "Vul onder dia 1 sprekersnotities (≥20 tekens) in en test de presentatie via \"Presenteren & Export\" → \"Presentatorweergave testen\".",
-        "hint": "Sla eerst de notities op en klik daarna bij Presenteren & Export op Presentatorweergave testen.",
+        "briefing": "Vul onder dia 1 sprekersnotities (≥20 tekens) in en test de presentatie via \"Diavoorstelling\" → \"Presentatorweergave\".",
+        "hint": "Sla eerst de notities op en klik daarna bij Diavoorstelling op Presentatorweergave.",
         "checklist": [
           {
             "id": "c1",
@@ -743,7 +743,7 @@
         "title": "Praktijkproef MO-310 (1): Diamodel en secties voor directiepitch",
         "engine": "powerpoint",
         "briefing": "Configureer het Diamodel: thema \"ROCvA Huisstijl\", Logo in Diamodel aan, voettekst \"Directiepitch\" en dianummers aan; voeg een derde dia toe.",
-        "hint": "Ontwerp & Diamodel voor huisstijl + Start & Dia’s voor de extra dia.",
+        "hint": "Ontwerpen voor huisstijl + Start voor de extra dia.",
         "checklist": [
           {
             "id": "c1",
@@ -777,7 +777,7 @@
         "title": "Praktijkproef MO-310 (2): SmartArt, uitlijnen en groeperen",
         "engine": "powerpoint",
         "briefing": "Voeg op dia 1 een SmartArt-object toe, lijn alle objecten uit en groepeer ze tot één strak blok.",
-        "hint": "Invoegen & Objecten → + SmartArt → Netjes uitlijnen → Objecten groeperen.",
+        "hint": "Invoegen → + SmartArt → Netjes uitlijnen → Objecten groeperen.",
         "checklist": [
           {
             "id": "c1",
@@ -812,7 +812,7 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Overgang op alle dia’s en toegankelijkheidscontrole geslaagd"
+            "label": "Overal toepassen en toegankelijkheidscontrole geslaagd"
           },
           {
             "id": "c2",

@@ -287,12 +287,12 @@
         "id": "n4-teams-w2-m3",
         "title": "Opdracht 3: Co-creatie-afstemming in thread met @vermelding",
         "engine": "teams",
-        "briefing": "Stem de taakverdeling voor het vastgepinde document af in thread th1 met een gerichte @vermelding (≥15 tekens).",
-        "hint": "Beantwoord direct in thread th1 op tabblad Berichten.",
+        "briefing": "Stem de taakverdeling voor het vastgepinde document af in de bestaande thread met een gerichte @vermelding (≥15 tekens).",
+        "hint": "Beantwoord direct in de bestaande thread op tabblad Berichten.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Taakverdeling (≥15 tekens) afgestemd in thread th1"
+            "label": "Taakverdeling (≥15 tekens) afgestemd in de bestaande thread"
           },
           {
             "id": "c2",
@@ -567,12 +567,12 @@
         "id": "n4-teams-w4-m2",
         "title": "Opdracht 2: Stagiair coachen in een feedbackthread met @vermelding",
         "engine": "teams",
-        "briefing": "Geef de nieuwe stagiair in thread th1 opbouwende feedback over professioneel reageren in Teams met een @vermelding (≥20 tekens).",
-        "hint": "Reageer positief en concreet in thread th1 op tabblad Berichten.",
+        "briefing": "Geef de nieuwe stagiair in de bestaande thread opbouwende feedback over professioneel reageren in Teams met een @vermelding (≥20 tekens).",
+        "hint": "Reageer positief en concreet in de bestaande thread op tabblad Berichten.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Opbouwende coachende feedback (≥20 tekens) geplaatst in thread th1"
+            "label": "Opbouwende coachende feedback (≥20 tekens) geplaatst in de bestaande thread"
           },
           {
             "id": "c2",

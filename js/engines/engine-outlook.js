@@ -214,6 +214,7 @@
       ribbonTab: 'start', // 'start' | 'map' | 'beeld'
       readingPane: 'right', // 'right' | 'bottom' | 'off'
       showFolders: true,
+      replyDraft: null, // null | { emailId, mode, to, subject, body }
     };
 
     function sync(msg, type) {
@@ -281,11 +282,18 @@
             '</div>'
           );
         }).join('');
+        const busyChipsHtml = state.events.map(function (ev) {
+          return '<span class="outlook-slot-chip">Bezet: ' + escapeHtml(ev.date) + ' · ' + escapeHtml(ev.time) + '</span>';
+        }).join('');
 
         return (
           '<div class="outlook-pane">' +
             '<h3 style="margin:0;">Agenda &amp; Vergadering plannen</h3>' +
             '<div class="outlook-calendar-grid">' + eventsHtml + '</div>' +
+            '<div class="outlook-slot-row" aria-label="Bezette tijdsloten">' +
+              '<strong style="font-size:12px;">Bezette tijdsloten (vermijd dubbel boeken):</strong>' +
+              busyChipsHtml +
+            '</div>' +
             '<div class="outlook-form-grid" style="margin-top:8px;">' +
               '<div class="outlook-field"><label for="ol-ev-title">Titel afspraak / vergadering:</label><input id="ol-ev-title" type="text" class="sim-input" data-oinput="ev-title" placeholder="Bijv. Voortgangsgesprek BPV"></div>' +
               '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
@@ -378,6 +386,19 @@
         return '<option value="' + escapeHtml(f) + '">' + escapeHtml(f) + '</option>';
       }).join('');
 
+      const replyDraftHtml = (ui.replyDraft && sel && ui.replyDraft.emailId === sel.id)
+        ? '<div class="outlook-reply-banner" role="region" aria-label="Inline antwoorden">' +
+            '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-bottom:6px;">' +
+              '<span><strong>' + (ui.replyDraft.mode === 'reply-all' ? 'Allen beantwoorden' : 'Beantwoorden') + '</strong> aan: ' + escapeHtml(ui.replyDraft.to) + ' · <em>' + escapeHtml(ui.replyDraft.subject) + '</em></span>' +
+            '</div>' +
+            '<textarea class="outlook-compose-body" style="min-height:84px;border:1px solid #bfdbfe;border-radius:6px;margin-bottom:6px;" data-oinput="reply-body" placeholder="Typ hier je antwoordbericht..." aria-label="Antwoordtekst">' + escapeHtml(ui.replyDraft.body) + '</textarea>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+              '<button type="button" class="sim-btn sim-btn--primary" data-oact="send-reply">Antwoord verzenden</button>' +
+              '<button type="button" class="sim-btn" data-oact="cancel-reply">Sluiten</button>' +
+            '</div>' +
+          '</div>'
+        : '';
+
       const detailHtml = sel
         ? '<div class="outlook-pane">' +
             '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">' +
@@ -388,6 +409,7 @@
               ? '<div class="word-hf-bar"><span><strong>E-mailheaders:</strong> Return-Path: ' + escapeHtml(sel.returnPath) + ' · SPF/DKIM: ' + (sel.isPhishing ? 'FAIL (verdacht domein!)' : 'PASS') + '</span></div>'
               : '') +
             '<p style="margin:6px 0;white-space:pre-wrap;">' + escapeHtml(sel.body) + '</p>' +
+            replyDraftHtml +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
               '<button type="button" class="sim-btn" data-oact="reply" data-val="reply">Beantwoorden</button>' +
               '<button type="button" class="sim-btn" data-oact="reply" data-val="reply-all">Allen beantwoorden</button>' +
@@ -399,7 +421,7 @@
             '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
               '<select class="sim-select" data-oinput="move-folder" aria-label="Verplaats bericht naar map">' + moveOpts + '</select>' +
-              '<button type="button" class="sim-btn" data-oact="move-email">Verplaatsen (2-tap)</button>' +
+              '<button type="button" class="sim-btn" data-oact="move-email">Verplaatsen naar map</button>' +
             '</div>' +
           '</div>'
         : '<div class="outlook-pane">Selecteer een bericht om te lezen of klik op "Nieuw bericht".</div>';
@@ -737,6 +759,7 @@
           state.selectedEmailId = first ? first.id : null;
           ui.contextMenu = null;
           ui.openMenu = null;
+          ui.replyDraft = null;
           render();
         });
         fBtns[i].addEventListener('dragover', function (ev) {
@@ -766,6 +789,7 @@
         eBtns[i].addEventListener('click', function () {
           state.selectedEmailId = this.getAttribute('data-email-id');
           ui.contextMenu = null;
+          ui.replyDraft = null;
           render();
         });
         eBtns[i].addEventListener('contextmenu', function (ev) {
@@ -811,6 +835,14 @@
             }
             em.replied = true;
             em.replyMode = val;
+            ui.replyDraft = {
+              emailId: em.id,
+              mode: val || 'reply',
+              to: val === 'reply-all' ? em.from + '; team@rocva.nl' : em.from,
+              subject: em.subject.indexOf('Re:') === 0 ? em.subject : 'Re: ' + em.subject,
+              body: '',
+            };
+            state.activeView = 'mail';
             sync(val === 'reply-all' ? 'Allen beantwoord via contextmenu.' : 'Beantwoord via contextmenu.');
           } else if (act === 'flag') {
             em.flagged = !em.flagged;
@@ -865,6 +897,12 @@
           });
         }
       });
+      const replyBodyEl = containerEl.querySelector('[data-oinput="reply-body"]');
+      if (replyBodyEl && ui.replyDraft) {
+        replyBodyEl.addEventListener('input', function () {
+          if (ui.replyDraft) ui.replyDraft.body = this.value;
+        });
+      }
       const sigEl = containerEl.querySelector('[data-oinput="signature"]');
       if (sigEl) {
         sigEl.addEventListener('input', function () {
@@ -1032,7 +1070,37 @@
             }
             sel.replied = true;
             sel.replyMode = val;
-            sync(val === 'reply-all' ? 'Allen beantwoord op dit bericht.' : 'Beantwoord naar alleen de afzender.');
+            ui.replyDraft = {
+              emailId: sel.id,
+              mode: val || 'reply',
+              to: val === 'reply-all' ? sel.from + '; team@rocva.nl' : sel.from,
+              subject: sel.subject.indexOf('Re:') === 0 ? sel.subject : 'Re: ' + sel.subject,
+              body: '',
+            };
+            state.activeView = 'mail';
+            sync(val === 'reply-all' ? 'Allen beantwoorden geopend op dit bericht.' : 'Antwoordconcept geopend voor alleen de afzender.');
+          } else if (act === 'send-reply' && ui.replyDraft) {
+            const draft = ui.replyDraft;
+            const bodyTxt = draft.body.trim() || 'Bedankt voor je bericht, ik pak dit direct op.';
+            state.sentMessages.push({
+              to: draft.to, cc: '', bcc: '', subject: draft.subject,
+              body: bodyTxt, attachment: '', useSignature: false,
+            });
+            state.emails.push({
+              id: 'sent_rep_' + state.sentMessages.length,
+              folder: 'Verzonden',
+              from: 'jij@student.rocva.nl',
+              returnPath: 'jij@student.rocva.nl',
+              subject: draft.subject,
+              body: bodyTxt,
+              attachment: '',
+              isPhishing: false, phishingReported: false, category: '', flagged: false, replied: false, replyMode: '', headersVisible: false,
+            });
+            ui.replyDraft = null;
+            sync('Antwoord verzonden en opgeslagen in Verzonden.', 'success');
+          } else if (act === 'cancel-reply') {
+            ui.replyDraft = null;
+            render();
           } else if (act === 'move-email' && sel) {
             const selFolder = containerEl.querySelector('[data-oinput="move-folder"]');
             const dest = selFolder ? selFolder.value : '';
@@ -1127,6 +1195,7 @@
         ui.ribbonTab = 'start';
         ui.readingPane = 'right';
         ui.showFolders = true;
+        ui.replyDraft = null;
         render();
       },
       destroy: function () {

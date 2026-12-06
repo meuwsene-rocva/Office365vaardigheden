@@ -101,8 +101,8 @@
         "id": "n4-outlook-w1-m2",
         "title": "Opdracht 2: Overdrachtsstructuur met mappen en kleurcategorieën opzetten",
         "engine": "outlook",
-        "briefing": "Maak links een afdelingsmap \"In_Behandeling\" aan, geef de HR-aanvraag (m1) de categorie \"Belangrijk\" en verplaats deze naar \"In_Behandeling\".",
-        "hint": "Maak de map linksonder aan, klik op Categorie: Belangrijk en verplaats m1 met 2-tap.",
+        "briefing": "Maak links een afdelingsmap \"In_Behandeling\" aan, geef de HR-aanvraag de categorie \"Belangrijk\" en verplaats deze naar \"In_Behandeling\".",
+        "hint": "Maak de map linksonder aan, klik op Categorie: Belangrijk en verplaats het bericht met \"Verplaatsen naar map\" (of sleep het).",
         "checklist": [
           {
             "id": "c1",
@@ -110,7 +110,7 @@
           },
           {
             "id": "c2",
-            "label": "Bericht m1 gecategoriseerd en verplaatst naar In_Behandeling"
+            "label": "Het bericht gecategoriseerd en verplaatst naar In_Behandeling"
           }
         ],
         "config": {
@@ -245,7 +245,7 @@
           },
           {
             "id": "c2",
-            "label": "Automatische regel routeert m1 naar Klachten_Prio1"
+            "label": "Automatische regel routeert het bericht naar Klachten_Prio1"
           }
         ],
         "config": {
@@ -318,12 +318,12 @@
         "id": "n4-outlook-w2-m3",
         "title": "Opdracht 3: Klantticket opvolgen met vlag, categorie en taak",
         "engine": "outlook",
-        "briefing": "Open Postvak IN, zet een opvolgvlag en categorie \"Belangrijk\" op bericht m1 en maak op Contacten & Taken een bijbehorende SLA-opvolgtaak aan.",
-        "hint": "Postvak → m1 → Opvolgvlag + Categorie; daarna Contacten & Taken → Taak toevoegen.",
+        "briefing": "Open Postvak IN, zet een opvolgvlag en categorie \"Belangrijk\" op het bericht en maak op Contacten & Taken een bijbehorende SLA-opvolgtaak aan.",
+        "hint": "Postvak → bericht → Opvolgvlag + Categorie; daarna Contacten & Taken → Taak toevoegen.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Bericht m1 gevlagd en gecategoriseerd"
+            "label": "Het bericht gevlagd en gecategoriseerd"
           },
           {
             "id": "c2",
@@ -455,16 +455,16 @@
         "id": "n4-outlook-w3-m2",
         "title": "Opdracht 2: Foutieve Reply-All-keten stoppen met enkelvoudig Beantwoorden",
         "engine": "outlook",
-        "briefing": "Een medewerker mailde per ongeluk een vertrouwelijke vraag naar de hele organisatie. Reageer uitsluitend op de afzender (m1) met \"Beantwoorden\" (NIET Allen beantwoorden!) en markeer het bericht met een opvolgvlag.",
-        "hint": "Klik bij m1 op \"Beantwoorden\" (enkelvoudig) en klik op \"Opvolgvlag\".",
+        "briefing": "Een medewerker mailde per ongeluk een vertrouwelijke vraag naar de hele organisatie. Reageer uitsluitend op de afzender met \"Beantwoorden\" (NIET Allen beantwoorden!) en markeer het bericht met een opvolgvlag.",
+        "hint": "Klik bij het bericht op \"Beantwoorden\" (enkelvoudig) en klik op \"Opvolgvlag\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Vertrouwelijk bericht m1 enkelvoudig beantwoord (Beantwoorden)"
+            "label": "Vertrouwelijk bericht enkelvoudig beantwoord (Beantwoorden)"
           },
           {
             "id": "c2",
-            "label": "Opvolgvlag op m1 geplaatst voor nacontrole"
+            "label": "Opvolgvlag op het bericht geplaatst voor nacontrole"
           }
         ],
         "config": {
@@ -589,8 +589,8 @@
         "id": "n4-outlook-w4-m1",
         "title": "Opdracht 1: CEO-fraude via e-mailheaders ontmaskeren en escaleren",
         "engine": "outlook",
-        "briefing": "Er komt een urgente betaalopdracht binnen die van de directeur lijkt te komen (m1). Inspecteer de headers om Return-Path en SPF/DKIM FAIL te zien, meld bij ICT-beveiliging en rapporteer als phishing.",
-        "hint": "Selecteer m1 → Headers inspecteren → Melden bij ICT-beveiliging → Phishing melden.",
+        "briefing": "Er komt een urgente betaalopdracht binnen die van de directeur lijkt te komen. Inspecteer de headers om Return-Path en SPF/DKIM FAIL te zien, meld bij ICT-beveiliging en rapporteer als phishing.",
+        "hint": "Selecteer het bericht → Headers inspecteren → Melden bij ICT-beveiliging → Phishing melden.",
         "checklist": [
           {
             "id": "c1",
@@ -761,8 +761,8 @@
         "id": "n4-outlook-w5-m1",
         "title": "Praktijkproef MO-400 Gevorderd (1): CEO-fraude ontmaskeren & escaleren",
         "engine": "outlook",
-        "briefing": "Inspecteer de headers van het gespoofde directiebericht (m2), escaleer naar ICT-beveiliging en meld het bericht als phishing.",
-        "hint": "Postvak → m2 → Headers inspecteren → Melden bij ICT-beveiliging → Phishing melden.",
+        "briefing": "Inspecteer de headers van het gespoofde directiebericht, escaleer naar ICT-beveiliging en meld het bericht als phishing.",
+        "hint": "Postvak → verdachte bericht → Headers inspecteren → Melden bij ICT-beveiliging → Phishing melden.",
         "checklist": [
           {
             "id": "c1",

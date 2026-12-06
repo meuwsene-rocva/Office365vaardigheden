@@ -264,7 +264,7 @@
         "id": "n3-excel-w1-m3",
         "title": "Opdracht 3: Tabel filteren op openstaande posten en tabblad hernoemen",
         "engine": "excel",
-        "briefing": "Filter de tabel op \"Open\" via Gegevens en hernoem het werkblad via Controleren & Blad naar \"Debiteuren_Q1\".",
+        "briefing": "Filter de tabel op \"Open\" via Gegevens en hernoem het werkblad via het bladtabblad onderaan (of Controleren) naar \"Debiteuren_Q1\".",
         "hint": "Typ \"Open\" bij Filter toepassen en hernoem het blad naar Debiteuren_Q1.",
         "checklist": [
           {

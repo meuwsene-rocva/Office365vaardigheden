@@ -412,16 +412,16 @@
         "id": "n3-onenote-forms-planner-w3-m2",
         "title": "Opdracht 2: Taak inrichten met eigenaar, deadline en afgevinkte checklist",
         "engine": "productivity",
-        "briefing": "Bewerk taakkaart k1: wijs een eigenaar toe, stel een einddatum in, vink alle checklist-items af en verplaats naar \"Bezig\".",
-        "hint": "Selecteer k1 → vul eigenaar + einddatum + bucket Bezig in → vink checklist af → Taak bijwerken.",
+        "briefing": "Bewerk de taakkaart: wijs een eigenaar toe, stel een einddatum in, vink alle checklist-items af en verplaats naar \"Bezig\".",
+        "hint": "Selecteer de taakkaart → vul eigenaar + einddatum + bucket Bezig in → vink checklist af → Taak opslaan.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Eigenaar én einddatum toegewezen aan taakkaart k1"
+            "label": "Eigenaar én einddatum toegewezen aan de taakkaart"
           },
           {
             "id": "c2",
-            "label": "Alle checklist-items afgevinkt en k1 verplaatst naar Bezig"
+            "label": "Alle checklist-items afgevinkt en de taakkaart verplaatst naar Bezig"
           }
         ],
         "config": {
@@ -540,8 +540,8 @@
         "id": "n3-onenote-forms-planner-w4-m1",
         "title": "Opdracht 1: Verlopen knelpunt-taak direct oppakken en herplannen",
         "engine": "productivity",
-        "briefing": "Taak k1 staat rood gemarkeerd als \"Verlopen\" in \"Te doen\"! Wijs direct een eigenaar en nieuwe einddatum toe en verplaats k1 naar \"Bezig\" zodat er geen verlopen taken meer stil liggen in Te doen.",
-        "hint": "Selecteer de rode verlopen taak k1, kies eigenaar + nieuwe datum + bucket \"Bezig\" en klik Taak bijwerken.",
+        "briefing": "De taakkaart staat rood gemarkeerd als \"Verlopen\" in \"Te doen\"! Wijs direct een eigenaar en nieuwe einddatum toe en verplaats de taakkaart naar \"Bezig\" zodat er geen verlopen taken meer stil liggen in Te doen.",
+        "hint": "Selecteer de rode verlopen taak, kies eigenaar + nieuwe datum + bucket \"Bezig\" en klik Taak opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -549,7 +549,7 @@
           },
           {
             "id": "c2",
-            "label": "Knelpunt-taak k1 toegewezen en in uitvoering gezet"
+            "label": "De knelpunt-taak toegewezen en in uitvoering gezet"
           }
         ],
         "config": {
@@ -591,16 +591,16 @@
         "id": "n3-onenote-forms-planner-w4-m2",
         "title": "Opdracht 2: Knelpunt volledig afronden met checklistcontrole",
         "engine": "productivity",
-        "briefing": "Vink de controle-subtaak op de spoedkaart k1 af en verplaats deze naar \"Afgerond\".",
+        "briefing": "Vink de controle-subtaak op de spoedkaart af en verplaats deze naar \"Afgerond\".",
         "hint": "Checklist-item afvinken en bucket veranderen naar \"Afgerond\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Controle-subtaak op spoedkaart k1 afgevinkt"
+            "label": "Controle-subtaak op de spoedkaart afgevinkt"
           },
           {
             "id": "c2",
-            "label": "Spoedkaart k1 verplaatst naar bucket Afgerond"
+            "label": "De spoedkaart verplaatst naar bucket Afgerond"
           }
         ],
         "config": {
@@ -803,8 +803,8 @@
         "id": "n3-onenote-forms-planner-w5-m3",
         "title": "Praktijkproef 3: Knelpunt op Planner-bord oplossen en afronden",
         "engine": "productivity",
-        "briefing": "Los de verlopen taak k1 op in Planner: wijs eigenaar en datum toe, vink de checklist af en verplaats naar \"Afgerond\".",
-        "hint": "Selecteer k1 → eigenaar + datum + subtaken afvinken + bucket Afgerond → Taak bijwerken.",
+        "briefing": "Los de verlopen taak op in Planner: wijs eigenaar en datum toe, vink de checklist af en verplaats naar \"Afgerond\".",
+        "hint": "Selecteer de taakkaart → eigenaar + datum + subtaken afvinken + bucket Afgerond → Taak opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -812,7 +812,7 @@
           },
           {
             "id": "c2",
-            "label": "Checklist van k1 afgevinkt en verplaatst naar Afgerond"
+            "label": "Checklist van de taakkaart afgevinkt en verplaatst naar Afgerond"
           }
         ],
         "config": {

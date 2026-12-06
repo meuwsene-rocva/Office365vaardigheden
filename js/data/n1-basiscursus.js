@@ -63,10 +63,10 @@
       },
       {
         "titel": "Bestand verplaatsen naar een map",
-        "tekst": "Sleep het bestand direct op de gele map, óf gebruik Knippen (Ctrl+X) → dubbelklik map → Plakken (Ctrl+V), óf de knop \"📁 Verplaatsen\"."
+        "tekst": "Sleep het bestand direct op de gele map, óf gebruik Knippen (Ctrl+X) → dubbelklik map → Plakken (Ctrl+V), óf kies \"••• Meer ▾ → Verplaatsen naar map…\"."
       }
     ],
-    "docenttips": "Laat Entree-studenten eerst op een groot scherm zien dat dubbelklikken op een map opent en één tik selecteert; wijs bij iPad-gebruikers direct op de 2-tiks verplaatsknop.",
+    "docenttips": "Laat Entree-studenten eerst op een groot scherm zien dat dubbelklikken op een map opent en één tik selecteert; wijs bij iPad-gebruikers direct op het menu \"••• Meer ▾ → Verplaatsen naar map…\".",
     "bpvReflectie": [
       "Welke mappen gebruikt jouw stagebedrijf om werkbonnen, roosters en formulieren overzichtelijk te bewaren?",
       "Waarom kost een bestand met de naam \"Nieuw document (3)\" op de werkvloer extra tijd voor jou en je collega’s?"
@@ -185,7 +185,7 @@
         "title": "Opdracht 3: Bestanden opruimen in de juiste werkmap",
         "engine": "onedrive",
         "briefing": "Verplaats de binnengekomen pakbon (\"Pakbon_104.pdf\") vanuit Mijn bestanden naar de gele map \"Werkbonnen\" en verplaats \"Stagecontract_2026.pdf\" naar de map \"Stage\".",
-        "hint": "Sleep elk bestand direct op de juiste gele map in Verkenner, of gebruik Knippen (Ctrl+X) → map openen → Plakken (Ctrl+V) of \"📁 Verplaatsen\".",
+        "hint": "Sleep elk bestand direct op de juiste gele map in Verkenner, of gebruik Knippen (Ctrl+X) → map openen → Plakken (Ctrl+V) of \"••• Meer ▾ → Verplaatsen naar map…\".",
         "checklist": [
           {
             "id": "c1",
@@ -507,7 +507,7 @@
       },
       {
         "titel": "Opslaan als PDF",
-        "tekst": "Ga naar het tabblad \"Verzendlijsten & Bestand\" en klik op \"Opslaan als PDF\"."
+        "tekst": "Ga naar het tabblad \"Bestand\" en klik op \"Exporteren als PDF\"."
       }
     ],
     "docenttips": "Laat snelle leerlingen extra aandacht besteden aan rustige regelafstand en spelling; herinner langzamere typers eraan dat ze eerst de bestaande tekst kunnen selecteren en opmaken.",
@@ -581,7 +581,7 @@
         "title": "Opdracht 2: Korte weekplanning als tabel invoegen",
         "engine": "word",
         "briefing": "Voeg op het tabblad \"Invoegen\" een overzichtelijke tabel toe voor je stagedagen en voeg een koptekst toe met het woord \"Westpoort\".",
-        "hint": "Open het lint-tabblad \"Invoegen\", klik op \"Tabel (3×3) invoegen\" en sla de koptekst op.",
+        "hint": "Open het lint-tabblad \"Invoegen\", klik op \"Tabel ▾ → 3×3\" en sla de koptekst op.",
         "checklist": [
           {
             "id": "c1",
@@ -619,8 +619,8 @@
         "id": "n1-basis-w3-m3",
         "title": "Opdracht 3: Document controleren en opslaan als PDF",
         "engine": "word",
-        "briefing": "Voeg paginanummering toe via \"Invoegen\" en sla het document daarna via \"Verzendlijsten & Bestand\" op als PDF met \"Voorstellen\" in de bestandsnaam.",
-        "hint": "Schakel eerst \"Paginanummer\" in bij Invoegen en klik bij Verzendlijsten & Bestand op \"Opslaan als PDF\".",
+        "briefing": "Voeg paginanummering toe via \"Invoegen\" en sla het document daarna via \"Bestand\" op als PDF met \"Voorstellen\" in de bestandsnaam.",
+        "hint": "Schakel eerst \"Paginanummer\" in bij Invoegen en klik bij Bestand op \"Exporteren als PDF\".",
         "checklist": [
           {
             "id": "c1",
@@ -1104,8 +1104,8 @@
         "id": "n1-basis-w5-m3",
         "title": "Praktijkproef 3 (PowerPoint): Korte voorsteldia bouwen",
         "engine": "powerpoint",
-        "briefing": "Maak je korte presentatie af: geef dia 1 een titel met het woord \"Stage\" of \"Lunch\", voeg een extra dia toe (minimaal 2 dia’s) en kies het thema \"ROCvA Huisstijl\" bij Ontwerp & Diamodel.",
-        "hint": "Pas de diatitel aan, klik op \"+ Nieuwe dia\" en selecteer bij \"Ontwerp & Diamodel\" het ROCvA-thema.",
+        "briefing": "Maak je korte presentatie af: geef dia 1 een titel met het woord \"Stage\" of \"Lunch\", voeg een extra dia toe (minimaal 2 dia’s) en kies het thema \"ROCvA Huisstijl\" bij Ontwerpen.",
+        "hint": "Pas de diatitel aan, klik op \"+ Nieuwe dia\" en selecteer bij \"Ontwerpen\" het ROCvA-thema.",
         "checklist": [
           {
             "id": "c1",

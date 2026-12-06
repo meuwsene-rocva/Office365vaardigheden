@@ -109,16 +109,16 @@
         "id": "n3-outlook-w1-m2",
         "title": "Opdracht 2: Berichten categoriseren en opvolgvlag instellen",
         "engine": "outlook",
-        "briefing": "Open Postvak IN, geef het klantcontract (m1) de categorie \"Belangrijk\" en plaats een \"Opvolgvlag\" zodat het direct in je takenlijst terugkomt.",
-        "hint": "Selecteer m1 en klik op \"Categorie: Belangrijk\" en \"Opvolgvlag\".",
+        "briefing": "Open Postvak IN, geef het klantcontract de categorie \"Belangrijk\" en plaats een \"Opvolgvlag\" zodat het direct in je takenlijst terugkomt.",
+        "hint": "Selecteer het bericht en klik op \"Categorie: Belangrijk\" en \"Opvolgvlag\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Klantcontract m1 gecategoriseerd als Belangrijk"
+            "label": "Klantcontract gecategoriseerd als Belangrijk"
           },
           {
             "id": "c2",
-            "label": "Opvolgvlag ingesteld op klantcontract m1"
+            "label": "Opvolgvlag ingesteld op klantcontract"
           }
         ],
         "config": {
@@ -159,7 +159,7 @@
           },
           {
             "id": "c2",
-            "label": "Bestaande stagemail (m1) automatisch verplaatst naar map Stage"
+            "label": "Bestaande stagemail automatisch verplaatst naar map Stage"
           }
         ],
         "config": {
@@ -437,12 +437,12 @@
         "id": "n3-outlook-w3-m2",
         "title": "Opdracht 2: Opvolgtaken aanmaken vanuit inkomende verzoeken",
         "engine": "outlook",
-        "briefing": "Plaats eerst een opvolgvlag op bericht m1 in Postvak IN en maak daarna op \"Contacten & Taken\" minimaal 2 concrete opvolgtaken aan.",
-        "hint": "Postvak → m1 → Opvolgvlag; daarna Contacten & Taken → 2× Taak toevoegen.",
+        "briefing": "Plaats eerst een opvolgvlag op het bericht in Postvak IN en maak daarna op \"Contacten & Taken\" minimaal 2 concrete opvolgtaken aan.",
+        "hint": "Postvak → bericht → Opvolgvlag; daarna Contacten & Taken → 2× Taak toevoegen.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Opvolgvlag op bericht m1 gezet"
+            "label": "Opvolgvlag op het bericht gezet"
           },
           {
             "id": "c2",
@@ -564,12 +564,12 @@
         "id": "n3-outlook-w4-m1",
         "title": "Opdracht 1: Verdachte bijlage inspecteren, phishing melden en escaleren",
         "engine": "outlook",
-        "briefing": "In Postvak IN staat een dreigmail met een verdachte bijlage (m2). Open de bijlage NIET, maar inspecteer de headers, meld het bericht als phishing én klik op \"Melden bij ICT-beveiliging\".",
-        "hint": "Selecteer m2 → Headers inspecteren → Melden bij ICT-beveiliging → Phishing melden.",
+        "briefing": "In Postvak IN staat een dreigmail met een verdachte bijlage. Open de bijlage NIET, maar inspecteer de headers, meld het bericht als phishing én klik op \"Melden bij ICT-beveiliging\".",
+        "hint": "Selecteer de phishingmail → Headers inspecteren → Melden bij ICT-beveiliging → Phishing melden.",
         "checklist": [
           {
             "id": "c1",
-            "label": "E-mailheaders van m2 geïnspecteerd"
+            "label": "E-mailheaders van de verdachte e-mail geïnspecteerd"
           },
           {
             "id": "c2",
@@ -723,8 +723,8 @@
         "id": "n3-outlook-w5-m1",
         "title": "Praktijkproef MO-400 (1): Inboxregel bouwen en phishing elimineren",
         "engine": "outlook",
-        "briefing": "Stel een postvakregel in die \"stage\" automatisch naar map \"Stage\" verplaatst en rapporteer de phishingmail (m2) in Postvak IN.",
-        "hint": "Regels → \"stage\" naar Stage; Postvak → m2 → Phishing melden.",
+        "briefing": "Stel een postvakregel in die \"stage\" automatisch naar map \"Stage\" verplaatst en rapporteer de phishingmail in Postvak IN.",
+        "hint": "Regels → \"stage\" naar Stage; Postvak → verdachte bericht → Phishing melden.",
         "checklist": [
           {
             "id": "c1",
@@ -732,7 +732,7 @@
           },
           {
             "id": "c2",
-            "label": "Phishingmail m2 gemeld"
+            "label": "De phishingmail gemeld"
           }
         ],
         "config": {

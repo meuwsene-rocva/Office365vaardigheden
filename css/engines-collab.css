@@ -108,6 +108,14 @@
   color: #ffffff;
 }
 
+.collab-btn--primary:hover,
+.collab-btn[aria-pressed="true"]:hover {
+  background: var(--collab-accent, var(--sim-accent, #038387));
+  border-color: var(--collab-accent, var(--sim-accent, #038387));
+  color: #ffffff;
+  filter: brightness(0.92);
+}
+
 .collab-btn--danger {
   background: var(--roc-danger-bg);
   border-color: var(--roc-danger-border);
@@ -1352,5 +1360,149 @@
   background: #fef2f2;
   color: #991b1b;
 }
+
+/* OneDrive Authentic Sync Conflict Comparison & Share Summary */
+.wex-sync-compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px;
+}
+
+.wex-sync-ver {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #fcd34d;
+  background: #ffffff;
+  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wex-share-summary {
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  font-size: 12px;
+  color: #1e3a8a;
+  font-weight: 600;
+}
+
+/* Teams Authentic Dark Meeting Control Bar & @Mention Pills */
+.teams-callbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #1f2335;
+  color: #f8fafc;
+}
+
+.teams-call-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.teams-call-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.teams-call-btn[aria-pressed="true"] {
+  background: #5b5fc7;
+  border-color: #818cf8;
+}
+
+.teams-call-btn--safe[aria-pressed="true"] {
+  background: #15803d;
+  border-color: #4ade80;
+}
+
+.teams-call-btn--danger {
+  background: #991b1b;
+  border-color: #ef4444;
+}
+
+.teams-rec-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.teams-mention {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #eef2ff;
+  color: #4338ca;
+  font-weight: 700;
+}
+
+/* Microsoft Forms Interactive Preview Card */
+.forms-preview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #bbf7d0;
+  border-top: 5px solid var(--collab-accent, #7719AA);
+  background: #f8fafc;
+}
+
+/* AVG Memo Letterhead, Black Redaction Bars & Copilot Live Response Banner */
+.sec-memo-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid #cbd5e1;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--roc-slate);
+  text-transform: uppercase;
+}
+
+.sec-span-btn.is-redacted {
+  background: #0f172a;
+  color: #f8fafc;
+  border-color: #0f172a;
+  font-family: var(--font-mono);
+}
+
+.copilot-response-banner {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #a5b4fc;
+  border-left: 4px solid #4f46e5;
+  background: #eef2ff;
+  font-size: 12px;
+  color: #1e1b4b;
+}
+
 
 

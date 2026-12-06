@@ -279,7 +279,13 @@
       openMenu: null,
       focusCaret: null,
       focusFind: false,
+      focusHf: null,
+      focusBackstage: false,
       findBarOpen: hasFindRule,
+      saveDialogOpen: false,
+      editingHeader: false,
+      editingFooter: false,
+      mergePreviewIdx: 0,
       showRuler: true,
       showGridlines: false,
       showNavPane: false,
@@ -450,11 +456,12 @@
       const isOpen = ui.openMenu === 'top-file';
       const menuHtml =
         '<div class="ribbon-menu__section">Bestand — ' + escapeHtml(state.protection.savedFileName) + '</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="open-save-dialog"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Opslaan als / Bestandsnaam wijzigen…</span><span class="ribbon-menu__sub">Bestandsnaam aanpassen, .dotx of PDF</span></span></span></button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="save-dotx"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Opslaan als sjabloon (.dotx)</span><span class="ribbon-menu__sub">Herbruikbaar Word-sjabloon</span></span></span>' + (state.protection.savedAsTemplate ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="export-pdf"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Exporteren als PDF</span><span class="ribbon-menu__sub">Definitieve opmaak delen</span></span></span>' + (state.protection.exportedPdf ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<div class="ribbon-menu__divider"></div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="restrict-editing"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Document beveiligen</span><span class="ribbon-menu__sub">Bewerken beperken aan/uit</span></span></span>' + (state.protection.restrictEditing ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-wtab-jump="verzendlijsten"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Bestandsnaam &amp; Verzendlijsten…</span><span class="ribbon-menu__sub">Bestandsnaam aanpassen</span></span></span></button>';
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-wtab-jump="verzendlijsten"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Verzendlijsten openen…</span><span class="ribbon-menu__sub">Samenvoegvelden &amp; brieven</span></span></span></button>';
       return (
         '<div class="ribbon-drop">' +
           '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-wdrop="top-file" aria-haspopup="menu" aria-expanded="' + isOpen + '">Bestand <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>' +
@@ -972,23 +979,42 @@
       }).join('');
 
       const formFieldsHtml = state.formFields.length > 0
-        ? '<div class="word-hf-bar"><strong>Formuliervelden (' + state.formFields.length + '):</strong> ' +
-            state.formFields.map(function (f) { return '[' + escapeHtml(f.label) + ']'; }).join(' · ') +
+        ? '<div class="word-hf-bar" style="flex-wrap:wrap;gap:6px;"><strong>Formuliervelden (' + state.formFields.length + '):</strong>' +
+            state.formFields.map(function (f) { return '<span class="word-form-control">📝 ' + escapeHtml(f.label) + '</span>'; }).join('') +
           '</div>'
         : '';
 
+      const recList = state.mailMerge.recipients || [];
+      const curRecIdx = recList.length > 0 ? ((ui.mergePreviewIdx % recList.length) + recList.length) % recList.length : 0;
+      const curRecRaw = recList[curRecIdx] || 'A. de Vries — Westpoort Logistiek';
+      const recParts = curRecRaw.split('—');
+      const recName = (recParts[0] || curRecRaw).trim();
+      const recCompany = (recParts[1] || 'Stagebedrijf').trim();
       const mergeFieldsHtml = state.mailMerge.fieldsInserted.length > 0
         ? '<div class="word-hf-bar"><strong>Samenvoegvelden:</strong> ' +
             state.mailMerge.fieldsInserted.map(function (f) { return '«' + escapeHtml(f) + '»'; }).join(' ') +
-            (state.mailMerge.merged ? ' <span class="sim-badge sim-badge--ok">Samengevoegd voor ' + state.mailMerge.recipients.length + ' ontvangers</span>' : '') +
-          '</div>'
+            (state.mailMerge.merged ? ' <span class="sim-badge sim-badge--ok">Samengevoegd voor ' + recList.length + ' ontvangers</span>' : '') +
+          '</div>' +
+          (state.mailMerge.merged
+            ? '<div class="word-merge-preview" role="region" aria-label="Voorbeeld samengevoegde brief">' +
+                '<div class="word-merge-preview__head">' +
+                  '<strong>Voorbeeld samengevoegde brief (' + (curRecIdx + 1) + ' van ' + recList.length + ')</strong>' +
+                  '<div style="display:flex;gap:6px;">' +
+                    '<button type="button" class="sim-btn" data-wact="merge-prev">◀ Vorige</button>' +
+                    '<button type="button" class="sim-btn" data-wact="merge-next">Volgende ▶</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div><strong>Ontvanger:</strong> ' + escapeHtml(recName) + ' · <strong>Bedrijf:</strong> ' + escapeHtml(recCompany) + ' · <strong>Startdatum:</strong> 1 september 2026</div>' +
+                '<div><em>“Geachte ' + escapeHtml(recName) + ', hartelijk dank voor de stageplaats bij ' + escapeHtml(recCompany) + '…”</em></div>' +
+              '</div>'
+            : '')
         : '';
 
       const revisionsCard = state.revisions.length > 0
-        ? '<div class="word-subcard"><h4>Wijzigingen bijhouden (Revisies)</h4>' +
+        ? '<div class="word-subcard"><h4>Wijzigingen bijhouden (Revisies)' + (state.trackChangesEnabled ? ' <span class="sim-badge sim-badge--danger">Bijhouden AAN</span>' : '') + '</h4>' +
             state.revisions.map(function (rev) {
               return (
-                '<div class="word-revision-item">' +
+                '<div class="word-revision-item' + (state.trackChangesEnabled ? ' word-revision-item--tracked' : '') + '">' +
                   '<span>' + escapeHtml(rev.text) + ' <span class="sim-badge ' + (rev.status === 'accepted' ? 'sim-badge--ok' : rev.status === 'rejected' ? 'sim-badge--danger' : 'sim-badge--warn') + '">' + escapeHtml(rev.status === 'pending' ? 'Open' : rev.status === 'accepted' ? 'Geaccepteerd' : 'Geweigerd') + '</span></span>' +
                   '<div style="display:flex;gap:6px;">' +
                     '<button type="button" class="sim-btn sim-btn--success" data-rev-act="accepted" data-rev-id="' + escapeHtml(rev.id) + '">Accepteren</button>' +
@@ -1036,6 +1062,22 @@
 
       const sideHtml = [revisionsCard, commentsCard, inspectorCard, refsCard].filter(Boolean).join('');
 
+      const saveDialogHtml = ui.saveDialogOpen
+        ? '<div class="office-inline-dialog" role="dialog" aria-label="Bestand Opslaan als en Exporteren">' +
+            '<div class="office-inline-dialog__head">' +
+              '<strong>Bestand → Opslaan als / Exporteren</strong>' +
+              '<button type="button" class="sim-btn" data-wact="close-save-dialog" aria-label="Opslaan-paneel sluiten">Sluiten</button>' +
+            '</div>' +
+            '<div class="office-inline-dialog__row">' +
+              '<label for="word-backstage-fn" style="font-size:12px;font-weight:700;color:var(--roc-slate);">Bestandsnaam:</label>' +
+              '<input id="word-backstage-fn" type="text" class="sim-input" style="flex:1 1 220px;" data-winput="backstage-filename" value="' + escapeHtml(state.protection.savedFileName) + '" placeholder="Bijv. Stageverslag_2026_v1.docx" aria-label="Bestandsnaam wijzigen">' +
+              '<button type="button" class="sim-btn sim-btn--primary" data-wact="save-filename">Opslaan</button>' +
+              '<button type="button" class="sim-btn" data-wact="save-dotx">Opslaan als sjabloon (.dotx)</button>' +
+              '<button type="button" class="sim-btn" data-wact="export-pdf">Exporteren als PDF</button>' +
+            '</div>' +
+          '</div>'
+        : '';
+
       const findBarHtml = ui.findBarOpen
         ? '<div class="sim-panel-bar" role="region" aria-label="Zoeken en vervangen">' +
             '<strong>Zoeken &amp; vervangen:</strong>' +
@@ -1079,7 +1121,7 @@
           '<div class="sim-titlebar">' +
             '<div class="sim-titlebar__left">' +
               '<span class="sim-autosave-pill"><span class="sim-autosave-dot" aria-hidden="true"></span>Automatisch opslaan: Aan</span>' +
-              '<span class="sim-titlebar__title">' + escapeHtml(state.protection.savedFileName) + ' — ' + DISPLAY_NAME + '</span>' +
+              '<span class="sim-titlebar__title" data-word-title="true">' + escapeHtml(state.protection.savedFileName) + ' — ' + DISPLAY_NAME + '</span>' +
             '</div>' +
             '<div class="sim-titlebar__meta">' +
               '<span class="sim-titlebar__search">Zoeken (Ctrl+H)</span>' +
@@ -1089,6 +1131,7 @@
           '</div>' +
           '<div class="sim-ribbon-tabs" role="tablist" aria-label="Word-lint">' + tabsHtml + '</div>' +
           renderRibbonControls() +
+          saveDialogHtml +
           findBarHtml +
           '<div class="word-workspace">' +
             (ui.showRuler
@@ -1099,9 +1142,9 @@
             '<div class="word-stage-row' + (ui.showNavPane ? ' word-stage-row--with-nav' : '') + '">' +
               navPaneHtml +
               '<div class="' + pageClasses + '" data-word-page="true"' + pageFontStyle + '>' +
-                (state.headerText
+                ((state.headerText || ui.editingHeader)
                   ? '<div class="word-hf-bar"><span><strong>Koptekst:</strong></span><span class="word-hf-edit" contenteditable="true" role="textbox" aria-label="Koptekst direct op pagina bewerken" data-wedit-hf="header">' + escapeHtml(state.headerText) + '</span></div>'
-                  : '') +
+                  : '<button type="button" class="word-hf-zone" data-wact="activate-header" aria-label="Koptekst direct bovenaan pagina toevoegen">Koptekst toevoegen (klik om bovenaan de pagina te typen)…</button>') +
                 tocHtml +
                 mergeFieldsHtml +
                 blocksHtml +
@@ -1110,9 +1153,9 @@
                 formFieldsHtml +
                 (state.hasSectionBreak ? '<div class="word-hf-bar"><span>--- Sectie-einde (Volgende pagina) ---</span></div>' : '') +
                 (state.hasPageBreak ? '<div class="word-hf-bar"><span>--- Pagina-einde ---</span></div>' : '') +
-                ((state.footerText || state.pageNumbers)
+                ((state.footerText || state.pageNumbers || ui.editingFooter)
                   ? '<div class="word-hf-bar"><span><strong>Voettekst:</strong></span><span class="word-hf-edit" contenteditable="true" role="textbox" aria-label="Voettekst direct op pagina bewerken" data-wedit-hf="footer">' + escapeHtml(state.footerText || '') + '</span><span>' + (state.pageNumbers ? 'Pagina 1 van 2' : '') + '</span></div>'
-                  : '') +
+                  : '<button type="button" class="word-hf-zone" data-wact="activate-footer" aria-label="Voettekst direct onderaan pagina toevoegen">Voettekst toevoegen (klik om onderaan de pagina te typen)…</button>') +
               '</div>' +
             '</div>' +
             (sideHtml ? '<div class="word-side-panels">' + sideHtml + '</div>' : '') +
@@ -1131,6 +1174,20 @@
         const editEl = containerEl.querySelector('[data-wedit="' + targetCare.blockId + '"]');
         if (editEl) {
           setCaretOffset(editEl, targetCare.offset);
+        }
+      } else if (ui.focusHf) {
+        const whichHf = ui.focusHf;
+        ui.focusHf = null;
+        const hfEl = containerEl.querySelector('[data-wedit-hf="' + whichHf + '"]');
+        if (hfEl) {
+          setCaretOffset(hfEl, (hfEl.textContent || '').length);
+        }
+      } else if (ui.focusBackstage) {
+        ui.focusBackstage = false;
+        const bsInp = containerEl.querySelector('[data-winput="backstage-filename"]');
+        if (bsInp) {
+          bsInp.focus();
+          bsInp.select();
         }
       } else if (ui.focusFind) {
         ui.focusFind = false;
@@ -1502,10 +1559,11 @@
         });
         rootApp.addEventListener('keydown', function (ev) {
           if (ev.key === 'Escape') {
-            if (ui.contextMenu || ui.openMenu) {
+            if (ui.contextMenu || ui.openMenu || ui.saveDialogOpen) {
               ev.preventDefault();
               ui.contextMenu = null;
               ui.openMenu = null;
+              ui.saveDialogOpen = false;
               render();
             }
             return;
@@ -1766,14 +1824,46 @@
             }
             state.mailMerge.merged = true;
             sync('Afdruk samenvoegen voltooid voor ' + state.mailMerge.recipients.length + ' ontvangers.', 'success');
+          } else if (act === 'open-save-dialog') {
+            ui.saveDialogOpen = true;
+            ui.focusBackstage = true;
+            render();
+          } else if (act === 'close-save-dialog') {
+            ui.saveDialogOpen = false;
+            render();
+          } else if (act === 'save-filename') {
+            const bsEl = containerEl.querySelector('[data-winput="backstage-filename"]') || containerEl.querySelector('[data-winput="filename"]');
+            const nm = bsEl ? bsEl.value.trim() : '';
+            if (!nm) {
+              recordErr('Vul een duidelijke bestandsnaam in voordat je opslaat.');
+              return;
+            }
+            state.protection.savedFileName = nm;
+            ui.saveDialogOpen = false;
+            sync('Bestandsnaam opgeslagen als "' + nm + '".', 'success');
+          } else if (act === 'activate-header') {
+            ui.editingHeader = true;
+            ui.focusHf = 'header';
+            render();
+          } else if (act === 'activate-footer') {
+            ui.editingFooter = true;
+            ui.focusHf = 'footer';
+            render();
+          } else if (act === 'merge-prev') {
+            ui.mergePreviewIdx -= 1;
+            render();
+          } else if (act === 'merge-next') {
+            ui.mergePreviewIdx += 1;
+            render();
           } else if (act === 'save-dotx') {
-            const fnEl = containerEl.querySelector('[data-winput="filename"]');
+            const fnEl = containerEl.querySelector('[data-winput="backstage-filename"]') || containerEl.querySelector('[data-winput="filename"]');
             let fname = (fnEl && fnEl.value.trim()) || state.protection.savedFileName;
             if (!fname.toLowerCase().endsWith('.dotx')) {
               fname = fname.replace(/\.[^.]+$/, '') + '.dotx';
             }
             state.protection.savedFileName = fname;
             state.protection.savedAsTemplate = true;
+            ui.saveDialogOpen = false;
             sync('Document opgeslagen als herbruikbaar Word-sjabloon (' + fname + ').', 'success');
           } else if (act === 'export-pdf') {
             const openPii = state.inspectorIssues.some(function (it) { return it.type === 'pii' && !it.fixed; });
@@ -1781,12 +1871,39 @@
               recordErr('Let op (AVG): verwijder eerst de verborgen persoonsgegevens in de Documentcontrole voordat je het document als PDF deelt!');
               return;
             }
-            const fnEl = containerEl.querySelector('[data-winput="filename"]');
+            const fnEl = containerEl.querySelector('[data-winput="backstage-filename"]') || containerEl.querySelector('[data-winput="filename"]');
             if (fnEl && fnEl.value.trim()) {
               state.protection.savedFileName = fnEl.value.trim();
             }
             state.protection.exportedPdf = true;
+            ui.saveDialogOpen = false;
             sync('Document geëxporteerd als PDF (' + state.protection.savedFileName.replace(/\.docx$/i, '.pdf') + ').', 'success');
+          }
+        });
+      }
+
+      // Live filename syncing in Backstage Save-As dialog & Verzendlijsten bar
+      const fnInputs = containerEl.querySelectorAll('[data-winput="backstage-filename"], [data-winput="filename"]');
+      for (let fIdx = 0; fIdx < fnInputs.length; fIdx += 1) {
+        fnInputs[fIdx].addEventListener('click', function (ev) { ev.stopPropagation(); });
+        fnInputs[fIdx].addEventListener('input', function () {
+          const val = this.value.trim();
+          if (val) {
+            state.protection.savedFileName = val;
+            const tEl = containerEl.querySelector('[data-word-title="true"]');
+            if (tEl) tEl.textContent = val + ' — ' + DISPLAY_NAME;
+            evaluateLive();
+          }
+        });
+        fnInputs[fIdx].addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const val = this.value.trim();
+            if (val) {
+              state.protection.savedFileName = val;
+              ui.saveDialogOpen = false;
+              sync('Bestandsnaam opgeslagen als "' + val + '".', 'success');
+            }
           }
         });
       }
@@ -1893,7 +2010,13 @@
         ui.openMenu = null;
         ui.focusCaret = null;
         ui.focusFind = false;
+        ui.focusHf = null;
+        ui.focusBackstage = false;
         ui.findBarOpen = hasFindRule;
+        ui.saveDialogOpen = false;
+        ui.editingHeader = false;
+        ui.editingFooter = false;
+        ui.mergePreviewIdx = 0;
         ui.showRuler = true;
         ui.showGridlines = false;
         ui.showNavPane = false;

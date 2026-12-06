@@ -101,8 +101,8 @@
         "id": "n4-onedrive-sharepoint-w1-m2",
         "title": "Opdracht 2: Vertrouwelijk dossier classificeren en afschermen",
         "engine": "onedrive",
-        "briefing": "Zet de status van het personeelsdossier (f2) op \"Vertrouwelijk\" en beperk de deelrechten tot \"Specifieke personen\" met alleen leesrechten en vervaldatum.",
-        "hint": "Selecteer f2 → Metadata: Vertrouwelijk + Deelrechten: Specifieke personen, Alleen weergeven + datum.",
+        "briefing": "Zet de status van het personeelsdossier op \"Vertrouwelijk\" en beperk de deelrechten tot \"Specifieke personen\" met alleen leesrechten en vervaldatum.",
+        "hint": "Selecteer het klantbestand → Metadata: Vertrouwelijk + Deelrechten: Specifieke personen, Alleen weergeven + datum.",
         "checklist": [
           {
             "id": "c1",
@@ -279,12 +279,12 @@
         "id": "n4-onedrive-sharepoint-w2-m2",
         "title": "Opdracht 2: Aangepaste weergave filteren op Definitieve documenten",
         "engine": "onedrive",
-        "briefing": "Zet de status van het beleidsplan (f1) op \"Definitief\" en bouw een gefilterde teamweergave op \"Definitief\".",
-        "hint": "Selecteer f1 → klik \"🏷 Metadata\" → Status: Definitief → Metadata opslaan; filter daarna bovenaan op \"Definitief\".",
+        "briefing": "Zet de status van het beleidsplan op \"Definitief\" en bouw een gefilterde teamweergave op \"Definitief\".",
+        "hint": "Selecteer het document → klik \"••• Meer ▾ → Eigenschappen & Metadata…\" → Status: Definitief → Metadata opslaan; filter daarna bovenaan op \"Definitief\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Status f1 bijgewerkt naar Definitief"
+            "label": "Status van het bestand bijgewerkt naar Definitief"
           },
           {
             "id": "c2",
@@ -329,8 +329,8 @@
         "id": "n4-onedrive-sharepoint-w2-m3",
         "title": "Opdracht 3: Metadatakolom Project toevoegen en documentnaam standaardiseren",
         "engine": "onedrive",
-        "briefing": "Voeg metadatakolom \"Project\" toe en hernoem \"losse_notitie_oud.docx\" (f1) zonder spaties met \"2026\" en zonder \"oud\".",
-        "hint": "Voeg kolom \"Project\" toe en hernoem f1 naar bijv. \"Projectnotitie_2026.docx\".",
+        "briefing": "Voeg metadatakolom \"Project\" toe en hernoem \"losse_notitie_oud.docx\" zonder spaties met \"2026\" en zonder \"oud\".",
+        "hint": "Voeg kolom \"Project\" toe en hernoem het bestand naar bijv. \"Projectnotitie_2026.docx\".",
         "checklist": [
           {
             "id": "c1",
@@ -338,7 +338,7 @@
           },
           {
             "id": "c2",
-            "label": "Bestand f1 gestandaardiseerd met \"2026\" zonder \"oud\""
+            "label": "Het bestand gestandaardiseerd met \"2026\" zonder \"oud\""
           }
         ],
         "config": {
@@ -482,12 +482,12 @@
         "id": "n4-onedrive-sharepoint-w3-m2",
         "title": "Opdracht 2: Anonieme link op gevoelig contract direct omzetten naar Least Privilege",
         "engine": "onedrive",
-        "briefing": "Het klantcontract (f2) staat open voor \"Iedereen met de link\". Pas Least Privilege toe: \"Specifieke personen\", \"Alleen weergeven\" en stel een vervaldatum in.",
-        "hint": "Selecteer f2 → Specifieke personen + Alleen weergeven + vervaldatum → opslaan.",
+        "briefing": "Het klantcontract staat open voor \"Iedereen met de link\". Pas Least Privilege toe: \"Specifieke personen\", \"Alleen weergeven\" en stel een vervaldatum in.",
+        "hint": "Selecteer het klantbestand → Specifieke personen + Alleen weergeven + vervaldatum → opslaan.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Anonieme link op f2 omgezet naar Specifieke personen + Alleen weergeven"
+            "label": "Anonieme link op het klantbestand omgezet naar Specifieke personen + Alleen weergeven"
           },
           {
             "id": "c2",
@@ -607,7 +607,7 @@
         "id": "n4-onedrive-sharepoint-w4-m1",
         "title": "Opdracht 1: Bewaartermijn-kolom toevoegen en oud dossier archiveren",
         "engine": "onedrive",
-        "briefing": "Voeg op SharePoint-bibliotheek de kolom \"Bewaartermijn\" toe, zet de status van het 2024-rapport (f1) op \"Gearchiveerd\" en filter de weergave op \"Gearchiveerd\".",
+        "briefing": "Voeg op SharePoint-bibliotheek de kolom \"Bewaartermijn\" toe, zet de status van het 2024-rapport op \"Gearchiveerd\" en filter de weergave op \"Gearchiveerd\".",
         "hint": "Kolom toevoegen → Status: Gearchiveerd opslaan → Weergavefilter \"Gearchiveerd\".",
         "checklist": [
           {
@@ -616,7 +616,7 @@
           },
           {
             "id": "c2",
-            "label": "Dossier f1 gearchiveerd en gefilterd weergegeven"
+            "label": "Het dossier gearchiveerd en gefilterd weergegeven"
           }
         ],
         "config": {
@@ -655,8 +655,8 @@
         "id": "n4-onedrive-sharepoint-w4-m2",
         "title": "Opdracht 2: Herstelpunt uitvoeren via Prullenbak en Versiegeschiedenis",
         "engine": "onedrive",
-        "briefing": "Simuleer een calamiteitenherstel: haal het verwijderde dossier (f1) terug uit de Prullenbak en herstel daarna versie 1.0.",
-        "hint": "Prullenbak → Herstellen; selecteer daarna f1 in SharePoint → klik \"🕒 Versies\" → Versie 1.0 herstellen.",
+        "briefing": "Simuleer een calamiteitenherstel: haal het verwijderde dossier terug uit de Prullenbak en herstel daarna versie 1.0.",
+        "hint": "Prullenbak → Herstellen; selecteer daarna het bestand in SharePoint → klik \"••• Meer ▾ → Versiegeschiedenis…\" → Versie 1.0 herstellen.",
         "checklist": [
           {
             "id": "c1",
@@ -793,8 +793,8 @@
         "id": "n4-onedrive-sharepoint-w5-m1",
         "title": "Praktijkproef 1: SharePoint-metadata en gefilterde auditweergave bouwen",
         "engine": "onedrive",
-        "briefing": "Voeg op SharePoint-bibliotheek de metadatakolom \"Classificatie\" toe, zet de status van f1 op \"Vertrouwelijk\" en filter de weergave op \"Vertrouwelijk\".",
-        "hint": "Kolom \"Classificatie\" toevoegen, f1 op Vertrouwelijk zetten en filteren op Vertrouwelijk.",
+        "briefing": "Voeg op SharePoint-bibliotheek de metadatakolom \"Classificatie\" toe, zet de status van het document op \"Vertrouwelijk\" en filter de weergave op \"Vertrouwelijk\".",
+        "hint": "Kolom \"Classificatie\" toevoegen, het bestand op Vertrouwelijk zetten en filteren op Vertrouwelijk.",
         "checklist": [
           {
             "id": "c1",
@@ -802,7 +802,7 @@
           },
           {
             "id": "c2",
-            "label": "Dossier f1 op Vertrouwelijk gezet en gefilterd weergegeven"
+            "label": "Het dossier op Vertrouwelijk gezet en gefilterd weergegeven"
           }
         ],
         "config": {
@@ -841,16 +841,16 @@
         "id": "n4-onedrive-sharepoint-w5-m2",
         "title": "Praktijkproef 2: AVG-lek op klantbestand dichten en versie herstellen",
         "engine": "onedrive",
-        "briefing": "Zet de deelrechten van het PII-klantbestand (f2) van openbaar naar \"Specifieke personen\" + \"Alleen weergeven\" + vervaldatum, en herstel versie 1.0 van f1.",
-        "hint": "Pas eerst f2 deelrechten aan en herstel daarna versie 1.0 op f1.",
+        "briefing": "Zet de deelrechten van het PII-klantbestand van openbaar naar \"Specifieke personen\" + \"Alleen weergeven\" + vervaldatum, en herstel versie 1.0 van het document.",
+        "hint": "Pas eerst de deelrechten van het klantbestand aan en herstel daarna versie 1.0 op het document.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Klantbestand f2 AVG-veilig beperkt met vervaldatum"
+            "label": "Het klantbestand AVG-veilig beperkt met vervaldatum"
           },
           {
             "id": "c2",
-            "label": "Versie 1.0 van f1 hersteld"
+            "label": "Versie 1.0 van het document hersteld"
           }
         ],
         "config": {

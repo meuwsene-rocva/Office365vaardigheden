@@ -334,6 +334,23 @@
               '<button type="button" class="collab-btn collab-btn--success" data-pract="fm-preview" aria-pressed="' + f.previewSubmitted + '">Voorbeeld testen &amp; indienen</button>' +
               '<button type="button" class="collab-btn" data-pract="fm-link-planner" aria-pressed="' + f.linkedToPlanner + '">Resultaten koppelen aan Planner</button>' +
             '</div>' +
+            (f.previewSubmitted
+              ? '<div class="forms-preview-card" role="status" aria-label="Voorbeeldweergave respondent">' +
+                  '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">' +
+                    '<strong>👁 Respondentweergave — ' + escapeHtml(f.title) + '</strong>' +
+                    '<span class="collab-badge collab-badge--ok">✓ Testinzending ontvangen</span>' +
+                  '</div>' +
+                  f.questions.map(function (q, idx) {
+                    const typeHint = q.qType === 'rating' ? '★★★★★ (Beoordeling)' : q.qType === 'choice' ? '○ Optie A  ○ Optie B' : q.qType === 'date' ? '📅 Datumkiezer' : '✎ Open tekstveld';
+                    return (
+                      '<div style="font-size:12.5px;padding:6px 8px;background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;">' +
+                        '<div><strong>' + (idx + 1) + '. ' + escapeHtml(q.text) + '</strong>' + (q.required ? ' <span style="color:#dc2626;font-weight:800;" aria-label="Verplicht">*</span>' : '') + '</div>' +
+                        '<div style="font-size:11.5px;color:var(--roc-slate);margin-top:2px;">' + typeHint + (q.validation ? ' · Validatie: ' + escapeHtml(q.validation) : '') + '</div>' +
+                      '</div>'
+                    );
+                  }).join('') +
+                '</div>'
+              : '') +
           '</div>' +
         '</div>'
       );
@@ -375,7 +392,7 @@
               '<select class="collab-select" data-prinput="pl-move-bucket" aria-label="Verplaats taak naar bucket">' + bucketOpts + '</select>' +
               '<input type="text" class="collab-input" data-prinput="pl-assignee" value="' + escapeHtml(selCard.assignee) + '" placeholder="Toewijzen aan (bijv. Fatima)" aria-label="Taakeigenaar">' +
               '<input type="date" class="collab-input" data-prinput="pl-due" value="' + escapeHtml(selCard.dueDate) + '" aria-label="Einddatum">' +
-              '<button type="button" class="collab-btn collab-btn--primary" data-pract="pl-save-card">Taak bijwerken (2-tap)</button>' +
+              '<button type="button" class="collab-btn collab-btn--primary" data-pract="pl-save-card">Taak opslaan</button>' +
             '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
               (selCard.checklist || []).map(function (ci) {

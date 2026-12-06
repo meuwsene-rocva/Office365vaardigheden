@@ -230,7 +230,41 @@
       viewMode: 'normal', // 'normal' | 'sorter'
       showGuides: false,
       showNotes: true,
+      presenterActive: false,
+      presenterIdx: 0,
+      presenterSeconds: 0,
+      presenterTimer: null,
+      a11yReport: null, // null | { issues: [...] }
     };
+
+    function formatTimer(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function stopPresenterTimer() {
+      if (ui.presenterTimer) {
+        clearInterval(ui.presenterTimer);
+        ui.presenterTimer = null;
+      }
+    }
+
+    function startPresenterTimer() {
+      stopPresenterTimer();
+      ui.presenterSeconds = 0;
+      ui.presenterTimer = setInterval(function () {
+        if (destroyed || !ui.presenterActive) {
+          stopPresenterTimer();
+          return;
+        }
+        ui.presenterSeconds += 1;
+        const tEl = containerEl.querySelector('[data-ppt-timer="true"]');
+        if (tEl) {
+          tEl.textContent = formatTimer(ui.presenterSeconds);
+        }
+      }, 1000);
+    }
 
     function curSlide() {
       return state.slides[state.selectedSlideIndex] || state.slides[0];
@@ -637,6 +671,77 @@
       );
     }
 
+    function renderPresenterOverlay() {
+      if (!ui.presenterActive) return '';
+      const pIdx = Math.max(0, Math.min(ui.presenterIdx, state.slides.length - 1));
+      const pSlide = state.slides[pIdx] || curSlide();
+      const nSlide = state.slides[pIdx + 1] || null;
+      const bodyItems = pSlide.objects.map(function (o) {
+        return '<p style="margin:0;font-size:13px;"><strong>' + escapeHtml(o.label) + ':</strong> ' + escapeHtml(o.content) + '</p>';
+      }).join('');
+      return (
+        '<div class="ppt-presenter-overlay" role="region" aria-label="PowerPoint Presentatorweergave">' +
+          '<div class="ppt-presenter-head">' +
+            '<div><strong>Presentatorweergave</strong> · Dia ' + (pIdx + 1) + ' van ' + state.slides.length + ' · Tijd: <span data-ppt-timer="true">' + formatTimer(ui.presenterSeconds) + '</span></div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+              '<button type="button" class="sim-btn" data-pact="presenter-prev"' + (pIdx === 0 ? ' disabled' : '') + '>◀ Vorige dia</button>' +
+              '<button type="button" class="sim-btn" data-pact="presenter-next"' + (pIdx >= state.slides.length - 1 ? ' disabled' : '') + '>Volgende dia ▶</button>' +
+              '<button type="button" class="sim-btn sim-btn--primary" data-pact="presenter-close">Sluiten (Esc)</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="ppt-presenter-grid">' +
+            '<div class="ppt-presenter-current">' +
+              '<span class="sim-badge">Huidige dia (' + escapeHtml(pSlide.layout) + ')</span>' +
+              '<h4 style="margin:0;font-size:18px;">' + escapeHtml(pSlide.title) + '</h4>' +
+              bodyItems +
+            '</div>' +
+            '<div class="ppt-presenter-side">' +
+              '<div class="ppt-presenter-next">' +
+                '<strong>Volgende dia</strong>' +
+                '<div style="margin-top:4px;opacity:0.9;">' + (nSlide ? (pIdx + 2) + '. ' + escapeHtml(nSlide.title) : 'Einde van de presentatie') + '</div>' +
+              '</div>' +
+              '<div class="ppt-presenter-notes">' +
+                '<strong>Sprekersnotities</strong>' +
+                '<div style="margin-top:4px;white-space:pre-wrap;opacity:0.95;">' + (pSlide.notes ? escapeHtml(pSlide.notes) : 'Geen sprekersnotities ingevuld voor deze dia.') + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderA11yPanel() {
+      if (!ui.a11yReport) return '';
+      const issues = ui.a11yReport.issues || [];
+      if (issues.length === 0) {
+        return (
+          '<div class="ppt-a11y-panel ppt-a11y-panel--ok" role="status">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+              '<span><strong>✓ Toegankelijkheidscontrole geslaagd:</strong> alle dia’s hebben een titel en alle afbeeldingen bevatten beschrijvende alt-tekst.</span>' +
+              '<button type="button" class="sim-btn" data-pact="a11y-close">Sluiten</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+      const listHtml = issues.map(function (iss) {
+        return (
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+            '<span>• ' + escapeHtml(iss.message) + '</span>' +
+            '<button type="button" class="sim-btn" data-pact="a11y-jump" data-val="' + iss.slideIdx + '" data-obj="' + escapeHtml(iss.objId || '') + '">Ga naar dia ' + (iss.slideIdx + 1) + '</button>' +
+          '</div>'
+        );
+      }).join('');
+      return (
+        '<div class="ppt-a11y-panel" role="alert">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+            '<strong>⚠ Toegankelijkheidscontrole: ' + issues.length + ' aandachtspunt(en) gevonden</strong>' +
+            '<button type="button" class="sim-btn" data-pact="a11y-close">Sluiten</button>' +
+          '</div>' +
+          listHtml +
+        '</div>'
+      );
+    }
+
     function render() {
       if (isRendering || destroyed) return;
       isRendering = true;
@@ -681,7 +786,9 @@
         );
       }).join('');
 
-      const canvasThemeCls = (state.master.theme !== 'default' ? ' ppt-canvas--' + state.master.theme : '') + (ui.showGuides ? ' ppt-canvas--guides' : '');
+      const canvasThemeCls = (state.master.theme !== 'default' ? ' ppt-canvas--' + state.master.theme : '') +
+        (sl.layout ? ' ppt-canvas--layout-' + sl.layout : '') +
+        (ui.showGuides ? ' ppt-canvas--guides' : '');
       const objsHtml = sl.objects.map(function (o) {
         const isSel = obj && o.id === obj.id;
         const visualHtml = o.type === 'image'
@@ -729,7 +836,7 @@
                 ? '<div class="sim-panel-bar" style="border:1px solid var(--roc-border);border-radius:var(--radius-xs);">' +
                     '<strong data-pobj-label="true" style="white-space:nowrap;">Alt-tekst (' + escapeHtml(obj.label) + '):</strong>' +
                     '<input type="text" class="sim-input" style="flex:1 1 200px;" data-pinput="obj-alt" value="' + escapeHtml(obj.altText) + '" placeholder="Beschrijvende alt-tekst (min. 6 tekens)..." aria-label="Alt-tekst geselecteerd object">' +
-                    '<button type="button" class="sim-btn" data-pact="save-obj">Object opslaan</button>' +
+                    '<button type="button" class="sim-btn" data-pact="save-obj">Alt-tekst opslaan</button>' +
                   '</div>'
                 : '') +
               (ui.showNotes
@@ -759,6 +866,8 @@
           '</div>' +
           '<div class="sim-ribbon-tabs" role="tablist" aria-label="PowerPoint-lint">' + tabsHtml + '</div>' +
           renderToolbar() +
+          renderPresenterOverlay() +
+          renderA11yPanel() +
           mainWorkspaceHtml +
           renderContextMenu() +
           '<div class="sim-statusbar">' +
@@ -1014,10 +1123,14 @@
           }
         });
         rootApp.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Escape' && (ui.contextMenu || ui.openMenu)) {
+          if (ev.key === 'Escape' && (ui.contextMenu || ui.openMenu || ui.presenterActive)) {
             ev.preventDefault();
             ui.contextMenu = null;
             ui.openMenu = null;
+            if (ui.presenterActive) {
+              stopPresenterTimer();
+              ui.presenterActive = false;
+            }
             render();
             return;
           }
@@ -1274,13 +1387,56 @@
             sync('Animatie "' + val + '" gekoppeld aan ' + obj.label + '.');
           } else if (act === 'presenter-view') {
             state.presenterViewOpened = true;
-            sync('Presentatorweergave getest met sprekersnotities en timer.');
+            ui.presenterActive = true;
+            ui.presenterIdx = state.selectedSlideIndex;
+            startPresenterTimer();
+            sync('Presentatorweergave geopend met sprekersnotities, volgende dia en timer.');
+          } else if (act === 'presenter-prev') {
+            if (ui.presenterIdx > 0) {
+              ui.presenterIdx -= 1;
+              render();
+            }
+          } else if (act === 'presenter-next') {
+            if (ui.presenterIdx < state.slides.length - 1) {
+              ui.presenterIdx += 1;
+              render();
+            }
+          } else if (act === 'presenter-close') {
+            stopPresenterTimer();
+            ui.presenterActive = false;
+            render();
+          } else if (act === 'a11y-close') {
+            ui.a11yReport = null;
+            render();
+          } else if (act === 'a11y-jump') {
+            const sIdx = Number(val);
+            const oid = this.getAttribute('data-obj');
+            if (Number.isFinite(sIdx) && sIdx >= 0 && sIdx < state.slides.length) {
+              state.selectedSlideIndex = sIdx;
+              const targetSlide = state.slides[sIdx];
+              state.selectedObjectId = oid || (targetSlide.objects[0] ? targetSlide.objects[0].id : null);
+              ui.viewMode = 'normal';
+              if (oid) ui.focusAlt = true;
+              render();
+            }
           } else if (act === 'check-a11y') {
-            const missingAlt = state.slides.some(function (s) {
-              return s.objects.some(function (o) { return o.type === 'image' && o.altText.trim().length < 6; });
-            });
-            if (missingAlt) {
-              recordErr('Toegankelijkheidscontrole: er is nog een afbeelding zonder alt-tekst! Vul eerst de alt-tekst in.');
+            const issues = [];
+            for (let s = 0; s < state.slides.length; s += 1) {
+              const sld = state.slides[s];
+              if (!sld.title || sld.title.trim().length < 1) {
+                issues.push({ slideIdx: s, objId: '', message: 'Dia ' + (s + 1) + ' mist een duidelijke diatitel.' });
+              }
+              for (let o = 0; o < sld.objects.length; o += 1) {
+                const ob = sld.objects[o];
+                if (ob.type === 'image' && ob.altText.trim().length < 6) {
+                  issues.push({ slideIdx: s, objId: ob.id, message: 'Dia ' + (s + 1) + ': afbeelding "' + ob.label + '" mist beschrijvende alt-tekst (min. 6 tekens).' });
+                }
+              }
+            }
+            ui.a11yReport = { issues };
+            if (issues.length > 0) {
+              render();
+              recordErr('Toegankelijkheidscontrole: er is nog een afbeelding zonder alt-tekst! Klik op "Ga naar dia" om dit direct op te lossen.');
               return;
             }
             state.accessibilityChecked = true;
@@ -1297,6 +1453,7 @@
 
     return {
       reset: function () {
+        stopPresenterTimer();
         state = createInitialState(cfg);
         completed = false;
         ui.contextMenu = null;
@@ -1306,9 +1463,14 @@
         ui.viewMode = 'normal';
         ui.showGuides = false;
         ui.showNotes = true;
+        ui.presenterActive = false;
+        ui.presenterIdx = 0;
+        ui.presenterSeconds = 0;
+        ui.a11yReport = null;
         render();
       },
       destroy: function () {
+        stopPresenterTimer();
         destroyed = true;
         containerEl.innerHTML = '';
       },

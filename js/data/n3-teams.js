@@ -98,12 +98,12 @@
         "id": "n3-teams-w1-m2",
         "title": "Opdracht 2: Feedbackthread overzichtelijk houden met gerichte reactie",
         "engine": "teams",
-        "briefing": "Reageer op de projectupdate in thread th1 met een concrete actie en @vermelding voor de verantwoordelijke collega.",
-        "hint": "Typ je reactie met @naam direct onder th1 en klik Beantwoorden.",
+        "briefing": "Reageer op de projectupdate in de bestaande thread met een concrete actie en @vermelding voor de verantwoordelijke collega.",
+        "hint": "Typ je reactie met @naam direct in de bestaande thread en klik Beantwoorden.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Actiegericht antwoord (≥12 tekens) geplaatst in thread th1"
+            "label": "Actiegericht antwoord (≥12 tekens) geplaatst in de bestaande thread"
           },
           {
             "id": "c2",

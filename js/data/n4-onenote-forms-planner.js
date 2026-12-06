@@ -228,8 +228,8 @@
         "id": "n4-onenote-forms-planner-w2-m1",
         "title": "Opdracht 1: SLA-bucket inrichten en inkomende melding prioriteren",
         "engine": "productivity",
-        "briefing": "Maak in Planner een bucket \"SLA_Prio1\" aan, wijs taak k1 toe aan een eigenaar met deadline en verplaats deze naar de nieuwe SLA-bucket.",
-        "hint": "+ Bucket \"SLA_Prio1\", selecteer k1, kies bucket SLA_Prio1 + eigenaar + datum → Taak bijwerken.",
+        "briefing": "Maak in Planner een bucket \"SLA_Prio1\" aan, wijs de taakkaart toe aan een eigenaar met deadline en verplaats deze naar de nieuwe SLA-bucket.",
+        "hint": "+ Bucket \"SLA_Prio1\", selecteer de taakkaart, kies bucket SLA_Prio1 + eigenaar + datum → Taak opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -237,7 +237,7 @@
           },
           {
             "id": "c2",
-            "label": "Taak k1 toegewezen, gedateerd en in SLA_Prio1 geplaatst"
+            "label": "De taakkaart toegewezen, gedateerd en in SLA_Prio1 geplaatst"
           }
         ],
         "config": {
@@ -291,8 +291,8 @@
         "id": "n4-onenote-forms-planner-w2-m3",
         "title": "Opdracht 3: Verlopen SLA-melding wegwerken zonder achterstand",
         "engine": "productivity",
-        "briefing": "Werk op het Planner-bord de verlopen SLA-melding k1 direct weg: wijs eigenaar + datum toe, vink de subtaken af en verplaats naar \"Afgerond\".",
-        "hint": "Zorg dat er geen verlopen taken meer in Te doen staan en k1 in Afgerond staat.",
+        "briefing": "Werk op het Planner-bord de verlopen SLA-melding direct weg: wijs eigenaar + datum toe, vink de subtaken af en verplaats naar \"Afgerond\".",
+        "hint": "Zorg dat er geen verlopen taken meer in Te doen staan en de taakkaart in Afgerond staat.",
         "checklist": [
           {
             "id": "c1",
@@ -300,7 +300,7 @@
           },
           {
             "id": "c2",
-            "label": "Alle subtaken van k1 afgevinkt en verplaatst naar Afgerond"
+            "label": "Alle subtaken van de taakkaart afgevinkt en verplaatst naar Afgerond"
           }
         ],
         "config": {
@@ -598,8 +598,8 @@
         "id": "n4-onenote-forms-planner-w4-m2",
         "title": "Opdracht 2: Achterstallige taken op Planner-bord herverdelen",
         "engine": "productivity",
-        "briefing": "Er staat een verlopen blokkade (k1) in Te doen. Maak een bucket \"Verbeteracties\" aan, wijs k1 toe aan een collega met datum en verplaats de kaart uit Te doen.",
-        "hint": "Maak bucket \"Verbeteracties\" aan en verplaats k1 met eigenaar + datum daarheen.",
+        "briefing": "Er staat een verlopen blokkade in Te doen. Maak een bucket \"Verbeteracties\" aan, wijs de taakkaart toe aan een collega met datum en verplaats de kaart uit Te doen.",
+        "hint": "Maak bucket \"Verbeteracties\" aan en verplaats de taakkaart met eigenaar + datum daarheen.",
         "checklist": [
           {
             "id": "c1",
@@ -607,7 +607,7 @@
           },
           {
             "id": "c2",
-            "label": "Taak k1 toegewezen in bucket Verbeteracties"
+            "label": "De taakkaart toegewezen in bucket Verbeteracties"
           }
         ],
         "config": {
@@ -781,8 +781,8 @@
         "id": "n4-onenote-forms-planner-w5-m2",
         "title": "Praktijkproef 2: Gebalanceerd Planner-bord zonder achterstand",
         "engine": "productivity",
-        "briefing": "Werk op Microsoft Planner de verlopen taak k1 volledig weg (eigenaar + datum + subtaken afgevinkt + naar Afgerond) en maak een bucket \"Evaluatie\" aan.",
-        "hint": "Bucket Evaluatie aanmaken en k1 volledig afhandelen naar Afgerond.",
+        "briefing": "Werk op Microsoft Planner de verlopen taak volledig weg (eigenaar + datum + subtaken afgevinkt + naar Afgerond) en maak een bucket \"Evaluatie\" aan.",
+        "hint": "Bucket Evaluatie aanmaken en de taakkaart volledig afhandelen naar Afgerond.",
         "checklist": [
           {
             "id": "c1",
@@ -790,7 +790,7 @@
           },
           {
             "id": "c2",
-            "label": "Taak k1 volledig afgerond"
+            "label": "De taakkaart volledig afgerond"
           }
         ],
         "config": {

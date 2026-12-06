@@ -231,12 +231,12 @@
         "id": "n2-teams-w2-m1",
         "title": "Opdracht 1: Netjes antwoorden binnen een bestaande gespreksthread",
         "engine": "teams",
-        "briefing": "Je begeleider vraagt wie morgen de ochtendlevering ontvangt. Antwoord direct in de bestaande thread (th1) met een beleefd bericht (≥12 tekens) waarin het woord \"morgen\" staat.",
-        "hint": "Reageer onder thread th1 met een volledige zin, bijv. \"Ik vang morgen om 08:30 uur de levering op.\"",
+        "briefing": "Je begeleider vraagt wie morgen de ochtendlevering ontvangt. Antwoord direct in de bestaande thread met een beleefd bericht (≥12 tekens) waarin het woord \"morgen\" staat.",
+        "hint": "Reageer in de bestaande thread met een volledige zin, bijv. \"Ik vang morgen om 08:30 uur de levering op.\"",
         "checklist": [
           {
             "id": "c1",
-            "label": "Antwoord (≥12 tekens) geplaatst in de bestaande thread th1"
+            "label": "Antwoord (≥12 tekens) geplaatst in de bestaande thread"
           },
           {
             "id": "c2",
@@ -273,12 +273,12 @@
         "id": "n2-teams-w2-m2",
         "title": "Opdracht 2: Gericht een collega @vermelden in een threadantwoord",
         "engine": "teams",
-        "briefing": "Reageer in thread th1 en gebruik een gerichte @vermelding (bijv. \"@Teamleider\") zodat je begeleider direct een melding ontvangt.",
+        "briefing": "Reageer in de bestaande thread en gebruik een gerichte @vermelding (bijv. \"@Teamleider\") zodat je begeleider direct een melding ontvangt.",
         "hint": "Zet \"@\" voor de naam in je antwoord in de thread.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Antwoord (≥10 tekens) geplaatst in thread th1"
+            "label": "Antwoord (≥10 tekens) geplaatst in de bestaande thread"
           },
           {
             "id": "c2",
@@ -473,8 +473,8 @@
         "id": "n2-teams-w3-m3",
         "title": "Opdracht 3: Collega’s in de thread melden dat het bestand klaar staat",
         "engine": "teams",
-        "briefing": "Bewerk eerst het bestand op \"Bestanden & Tabs\" en laat daarna in het tabblad \"Berichten\" via een antwoord in thread th1 weten dat het bestand is bijgewerkt.",
-        "hint": "Bestanden & Tabs → Samen bewerken; Berichten → Beantwoorden in thread th1.",
+        "briefing": "Bewerk eerst het bestand op \"Bestanden & Tabs\" en laat daarna in het tabblad \"Berichten\" via een antwoord in de bestaande thread weten dat het bestand is bijgewerkt.",
+        "hint": "Bestanden & Tabs → Samen bewerken; Berichten → Beantwoorden in de bestaande thread.",
         "checklist": [
           {
             "id": "c1",
@@ -482,7 +482,7 @@
           },
           {
             "id": "c2",
-            "label": "Update geplaatst in thread th1"
+            "label": "Update geplaatst in de bestaande thread"
           }
         ],
         "config": {
@@ -722,8 +722,8 @@
         "id": "n2-teams-w5-m1",
         "title": "Praktijkproef 1: Kanaal kiezen en reageren met @vermelding",
         "engine": "teams",
-        "briefing": "Reageer in thread th1 met een beleefde statusupdate en een @vermelding (≥12 tekens), en maak een nieuw kanaal \"Dienstoverdracht\" aan.",
-        "hint": "Beantwoord th1 met @naam en maak links een nieuw kanaal \"Dienstoverdracht\" aan.",
+        "briefing": "Reageer in de bestaande thread met een beleefde statusupdate en een @vermelding (≥12 tekens), en maak een nieuw kanaal \"Dienstoverdracht\" aan.",
+        "hint": "Beantwoord de bestaande thread met @naam en maak links een nieuw kanaal \"Dienstoverdracht\" aan.",
         "checklist": [
           {
             "id": "c1",

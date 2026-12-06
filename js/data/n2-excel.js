@@ -55,7 +55,7 @@
     "spiekbriefje": [
       {
         "titel": "Tabblad hernoemen",
-        "tekst": "Ga naar Controleren & Blad om je werkblad een herkenbare naam te geven (bijv. \"Voorraad\")."
+        "tekst": "Dubbelklik onderaan op het bladtabblad (of open tabblad Controleren) om je werkblad een herkenbare naam te geven (bijv. \"Voorraad\")."
       },
       {
         "titel": "Valuta & Procent",
@@ -72,8 +72,8 @@
         "id": "n2-excel-w1-m1",
         "title": "Opdracht 1: Werkblad Voorraad inrichten en bedragen invoeren",
         "engine": "excel",
-        "briefing": "Bij Kantine Westpoort ontbreekt het dagbedrag van de koffiebonen in cel B4. Vul het getal 42 in cel B4 in en hernoem het werkblad via \"Controleren & Blad\" naar \"Voorraad\".",
-        "hint": "Klik op cel B4, typ 42 in de formulebalk en druk op Enter. Hernoem daarna het tabblad onder Controleren & Blad.",
+        "briefing": "Bij Kantine Westpoort ontbreekt het dagbedrag van de koffiebonen in cel B4. Vul het getal 42 in cel B4 in en hernoem het werkblad door onderaan op het bladtabblad te dubbelklikken (of via \"Controleren\") naar \"Voorraad\".",
+        "hint": "Klik op cel B4, typ 42 in de formulebalk en druk op Enter. Hernoem daarna het tabblad door onderaan op het bladtabblad te dubbelklikken (of via Controleren).",
         "checklist": [
           {
             "id": "c1",
@@ -1472,7 +1472,7 @@
         "title": "Praktijkproef 3: Sorteren en verkoopgrafiek opleveren",
         "engine": "excel",
         "briefing": "Sorteer op Gegevens kolom B van hoog naar laag, voeg op Invoegen een Kolomgrafiek toe met \"Verkoop\" in de titel en hernoem het werkblad naar \"Eindoverzicht\".",
-        "hint": "Doorloop Gegevens (Sorteren), Invoegen (Kolomgrafiek + titel) en Controleren & Blad (Hernoemen).",
+        "hint": "Doorloop Gegevens (Sorteren), Invoegen (Kolomgrafiek + titel) en bladtabblad onderaan / Controleren (Hernoemen).",
         "checklist": [
           {
             "id": "c1",

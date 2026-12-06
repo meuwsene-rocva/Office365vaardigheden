@@ -131,16 +131,16 @@
         "id": "n2-outlook-w1-m3",
         "title": "Opdracht 3: Inkomende klantvraag direct beantwoorden",
         "engine": "outlook",
-        "briefing": "Open Postvak IN, selecteer het bericht van mevrouw De Groot (m1), kies \"Beantwoorden\" (alleen aan de afzender) en verplaats het afgehandelde bericht daarna naar de map \"Archief\".",
-        "hint": "Klik eerst op \"Beantwoorden\" bij m1 en verplaats m1 daarna via het mapmenu naar Archief.",
+        "briefing": "Open Postvak IN, selecteer het bericht van mevrouw De Groot, kies \"Beantwoorden\" (alleen aan de afzender) en verplaats het afgehandelde bericht daarna naar de map \"Archief\".",
+        "hint": "Klik eerst op \"Beantwoorden\" bij het bericht en verplaats het bericht daarna via het mapmenu naar Archief.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Klantbericht m1 enkelvoudig beantwoord (Beantwoorden)"
+            "label": "Klantbericht enkelvoudig beantwoord (Beantwoorden)"
           },
           {
             "id": "c2",
-            "label": "Afgehandeld bericht m1 gearchiveerd in map Archief"
+            "label": "Afgehandeld bericht gearchiveerd in map Archief"
           }
         ],
         "config": {
@@ -306,12 +306,12 @@
         "id": "n2-outlook-w2-m3",
         "title": "Opdracht 3: Gevaarlijke .exe-bijlage herkennen en melden",
         "engine": "outlook",
-        "briefing": "In Postvak IN staat een nep-factuur (m1) met een verdachte .exe-bijlage. Klik NIET op de bijlage! Controleer eerst de e-mailheaders en meld het bericht direct via \"Phishing melden\".",
-        "hint": "Klik op \"Headers inspecteren\" bij m1 en druk daarna op \"Phishing melden\".",
+        "briefing": "In Postvak IN staat een nep-factuur met een verdachte .exe-bijlage. Klik NIET op de bijlage! Controleer eerst de e-mailheaders en meld het bericht direct via \"Phishing melden\".",
+        "hint": "Klik op \"Headers inspecteren\" bij het bericht en druk daarna op \"Phishing melden\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "E-mailheaders van de nep-factuur (m1) geïnspecteerd"
+            "label": "E-mailheaders van de nep-factuur geïnspecteerd"
           },
           {
             "id": "c2",
@@ -397,7 +397,7 @@
     "spiekbriefje": [
       {
         "titel": "Mappen & 2-tap ordenen",
-        "tekst": "Maak links een nieuwe map aan, selecteer het bericht, kies de doelmap en klik op \"Verplaatsen (2-tap)\"."
+        "tekst": "Maak links een nieuwe map aan, selecteer het bericht, kies de doelmap en klik op \"Verplaatsen naar map\"."
       }
     ],
     "docenttips": "Herinner iPad- en touch-gebruikers eraan dat elk sleepdoel in de Outlook-simulator ook via selecteren en de knop “Verplaats naar map” werkt.",
@@ -410,8 +410,8 @@
         "id": "n2-outlook-w3-m1",
         "title": "Opdracht 1: Nieuwe map Klanten aanmaken en e-mail verplaatsen",
         "engine": "outlook",
-        "briefing": "Maak links onder de mappenlijst een nieuwe map \"Klanten\" aan en verplaats het bericht m1 vanuit Postvak IN naar deze map met \"Verplaatsen (2-tap)\".",
-        "hint": "Typ \"Klanten\" linksonder → \"+ Map maken\"; kies daarna onder het bericht de map Klanten → \"Verplaatsen (2-tap)\".",
+        "briefing": "Maak links onder de mappenlijst een nieuwe map \"Klanten\" aan en verplaats het eerste bericht vanuit Postvak IN naar deze map met \"Verplaatsen naar map\" (of sleep het bericht naar de map).",
+        "hint": "Typ \"Klanten\" linksonder → \"+ Map maken\"; kies daarna onder het bericht de map Klanten → \"Verplaatsen naar map\".",
         "checklist": [
           {
             "id": "c1",
@@ -419,7 +419,7 @@
           },
           {
             "id": "c2",
-            "label": "Bericht m1 verplaatst naar map Klanten"
+            "label": "Het bericht verplaatst naar map Klanten"
           }
         ],
         "config": {
@@ -456,11 +456,11 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Opvolgvlag geplaatst op bericht m1"
+            "label": "Opvolgvlag geplaatst op het bericht"
           },
           {
             "id": "c2",
-            "label": "Categorie Belangrijk toegekend aan m1"
+            "label": "Categorie Belangrijk toegekend aan het bericht"
           }
         ],
         "config": {
@@ -492,16 +492,16 @@
         "id": "n2-outlook-w3-m3",
         "title": "Opdracht 3: Projectteam tegelijk op de hoogte houden met Allen beantwoorden",
         "engine": "outlook",
-        "briefing": "Het hele projectteam wacht op jouw bevestiging van de opleverdatum. Gebruik bij bericht m1 bewust \"Allen beantwoorden\" en zet er een categorie (bijv. \"Project\") op voor je eigen overzicht.",
-        "hint": "Klik bij m1 op \"Allen beantwoorden\" en ken daarna een categorie toe.",
+        "briefing": "Het hele projectteam wacht op jouw bevestiging van de opleverdatum. Gebruik bij het bericht bewust \"Allen beantwoorden\" en zet er een categorie (bijv. \"Project\") op voor je eigen overzicht.",
+        "hint": "Klik bij het bericht op \"Allen beantwoorden\" en ken daarna een categorie toe.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Teambericht m1 beantwoord met Allen beantwoorden"
+            "label": "Teambericht beantwoord met Allen beantwoorden"
           },
           {
             "id": "c2",
-            "label": "Categorie toegekend aan m1 voor overzicht"
+            "label": "Categorie toegekend aan het bericht voor overzicht"
           }
         ],
         "config": {
@@ -660,8 +660,8 @@
         "id": "n2-outlook-w4-m3",
         "title": "Opdracht 3: Phishingmail ontmaskeren via Headers en rapporteren",
         "engine": "outlook",
-        "briefing": "Inspecteer in Postvak IN de headers van het urgente accountbericht (m2) en rapporteer het als phishing.",
-        "hint": "Selecteer m2 → Headers inspecteren → Phishing melden.",
+        "briefing": "Inspecteer in Postvak IN de headers van het urgente accountbericht en rapporteer het als phishing.",
+        "hint": "Selecteer de phishingmail → Headers inspecteren → Phishing melden.",
         "checklist": [
           {
             "id": "c1",
@@ -755,16 +755,16 @@
         "id": "n2-outlook-w5-m1",
         "title": "Praktijkproef 1: Postvak opschonen en phishing direct melden",
         "engine": "outlook",
-        "briefing": "Start je baliedienst: meld de phishingmail (m2) direct als phishing en verplaats het geldige stagebericht (m1) naar map \"Stage\" met een opvolgvlag.",
-        "hint": "Meld m2 als phishing; klik op m1, zet Opvolgvlag aan en verplaats naar map Stage.",
+        "briefing": "Start je baliedienst: meld de phishingmail direct als phishing en verplaats het geldige stagebericht naar map \"Stage\" met een opvolgvlag.",
+        "hint": "Meld de phishingmail als phishing; klik op het bericht, zet Opvolgvlag aan en verplaats naar map Stage.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Phishingmail m2 gerapporteerd"
+            "label": "De phishingmail gerapporteerd"
           },
           {
             "id": "c2",
-            "label": "Bericht m1 gevlagd en verplaatst naar map Stage"
+            "label": "Het bericht gevlagd en verplaatst naar map Stage"
           }
         ],
         "config": {

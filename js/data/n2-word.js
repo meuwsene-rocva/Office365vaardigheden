@@ -292,16 +292,16 @@
         "id": "n2-word-w2-m1",
         "title": "Opdracht 1: Openings- en sluitingskoppen aanbrengen voor Hotel Westpoort",
         "engine": "word",
-        "briefing": "Structureer de werkinstructie van Hotel Westpoort: zet b1 op \"Kop 1\" en b3 op \"Kop 2\" zodat hoofd- en subonderdelen duidelijk zichtbaar zijn.",
-        "hint": "Klik op b1 en kies Kop 1; klik daarna op b3 en kies Kop 2.",
+        "briefing": "Structureer de werkinstructie van Hotel Westpoort: zet alinea 1 op \"Kop 1\" en alinea 3 op \"Kop 2\" zodat hoofd- en subonderdelen duidelijk zichtbaar zijn.",
+        "hint": "Klik op alinea 1 en kies Kop 1; klik daarna op alinea 3 en kies Kop 2.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Hoofdkop b1 ingesteld op Kop 1"
+            "label": "Hoofdkop (alinea 1) ingesteld op Kop 1"
           },
           {
             "id": "c2",
-            "label": "Subkop b3 ingesteld op Kop 2"
+            "label": "Subkop (alinea 3) ingesteld op Kop 2"
           }
         ],
         "config": {
@@ -341,16 +341,16 @@
         "id": "n2-word-w2-m2",
         "title": "Opdracht 2: Stappenplan omzetten naar genummerde lijst",
         "engine": "word",
-        "briefing": "De drie sluitingsstappen van de receptie moeten in vaste volgorde gebeuren. Zet b2, b3 en b4 om naar een genummerde lijst (\"Nummering\").",
-        "hint": "Selecteer één voor één b2, b3 en b4 en klik op de knop \"Nummering\".",
+        "briefing": "De drie sluitingsstappen van de receptie moeten in vaste volgorde gebeuren. Zet alinea 2, 3 en 4 om naar een genummerde lijst (\"Nummering\").",
+        "hint": "Selecteer één voor één alinea 2, 3 en 4 en klik op de knop \"Nummering\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Eerste sluitingsstap (b2) ingesteld als genummerde lijst"
+            "label": "Eerste sluitingsstap (alinea 2) ingesteld als genummerde lijst"
           },
           {
             "id": "c2",
-            "label": "Alle drie de sluitingsstappen (b2, b3, b4) genummerd"
+            "label": "Alle drie de sluitingsstappen (alinea 2, 3 en 4) genummerd"
           }
         ],
         "config": {
@@ -396,7 +396,7 @@
         "id": "n2-word-w2-m3",
         "title": "Opdracht 3: Controledocument voorzien van opsomming en smalle marges",
         "engine": "word",
-        "briefing": "Zet de twee aandachtspunten (b2 en b3) in een opsomming (\"Opsomming\") en pas via het tabblad \"Indeling\" de marges aan naar \"Smalle marges\" zodat alles op één A4 past.",
+        "briefing": "Zet de twee aandachtspunten (alinea 2 en 3) in een opsomming (\"Opsomming\") en pas via het tabblad \"Indeling\" de marges aan naar \"Smalle marges\" zodat alles op één A4 past.",
         "hint": "Gebruik \"Opsomming\" op Start en kies daarna bij \"Indeling\" voor \"Smalle marges\".",
         "checklist": [
           {
@@ -513,7 +513,7 @@
         "title": "Opdracht 1: Dienstrooster-tabel invoegen voor Kinderopvang De Kade",
         "engine": "word",
         "briefing": "Voeg op tabblad Invoegen een tabel in voor het weekrooster bij Kinderopvang De Kade en voeg één extra rij toe zodat er minimaal 3 gegevensrijen staan.",
-        "hint": "Ga naar Invoegen → Tabel (3×3) invoegen en klik daarna op \"Rij toevoegen\".",
+        "hint": "Ga naar Invoegen → Tabel ▾ → 3×3 en klik daarna op \"Rij toevoegen\".",
         "checklist": [
           {
             "id": "c1",
@@ -730,7 +730,7 @@
       },
       {
         "titel": "Papierloos als PDF",
-        "tekst": "Opslaan als PDF voorkomt printen en behoudt exact jouw opmaak."
+        "tekst": "Exporteren als PDF voorkomt printen en behoudt exact jouw opmaak."
       }
     ],
     "docenttips": "Laat zien dat “In tekstregel” de afbeelding als grote letter behandelt terwijl “Vierkant” tekst eromheen laat lopen; dit verklaart voor studenten waarom afbeeldingen vaak “springen”.",
@@ -821,8 +821,8 @@
         "id": "n2-word-w4-m3",
         "title": "Opdracht 3: Pagina-einde toevoegen en digitaal als PDF exporteren",
         "engine": "word",
-        "briefing": "Voeg op tabblad Invoegen een \"Pagina-einde\" in voor de bijlage en exporteer het document daarna via \"Verzendlijsten & Bestand\" als PDF.",
-        "hint": "Klik eerst op \"Pagina-einde\" bij Invoegen en ga daarna naar \"Verzendlijsten & Bestand\" → \"Opslaan als PDF\".",
+        "briefing": "Voeg op tabblad Invoegen een \"Pagina-einde\" in voor de bijlage en exporteer het document daarna via \"Bestand\" als PDF.",
+        "hint": "Klik eerst op \"Pagina-einde\" bij Invoegen en ga daarna naar \"Bestand\" → \"Exporteren als PDF\".",
         "checklist": [
           {
             "id": "c1",
@@ -924,20 +924,20 @@
         "id": "n2-word-w5-m1",
         "title": "Praktijkproef 1: Stageverslag structureren met Titel, Kop 1 en opsomming",
         "engine": "word",
-        "briefing": "Geef je BPV-stageverslag een professionele opbouw: maak b1 \"Titel\" (gecentreerd), b2 \"Kop 1\" en zet je stagewerkzaamheden in b3 als opsomming.",
-        "hint": "Gebruik de opmaakknoppen op tabblad Start voor b1, b2 en b3.",
+        "briefing": "Geef je BPV-stageverslag een professionele opbouw: maak alinea 1 \"Titel\" (gecentreerd), alinea 2 \"Kop 1\" en zet je stagewerkzaamheden in alinea 3 als opsomming.",
+        "hint": "Gebruik de opmaakknoppen op tabblad Start voor alinea 1, 2 en 3.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Titel opgemaakt en gecentreerd (b1)"
+            "label": "Titel opgemaakt en gecentreerd (alinea 1)"
           },
           {
             "id": "c2",
-            "label": "Hoofdstukkop ingesteld als Kop 1 (b2)"
+            "label": "Hoofdstukkop ingesteld als Kop 1 (alinea 2)"
           },
           {
             "id": "c3",
-            "label": "Werkzaamheden als opsomming opgemaakt (b3)"
+            "label": "Werkzaamheden als opsomming opgemaakt (alinea 3)"
           }
         ],
         "config": {
@@ -984,7 +984,7 @@
         "title": "Praktijkproef 2: Urentabel en toegankelijke werkplekfoto toevoegen",
         "engine": "word",
         "briefing": "Voeg op tabblad Invoegen een tabel in voor je BPV-uren en voeg een afbeelding toe met een duidelijke alt-tekst van minimaal 10 tekens.",
-        "hint": "Invoegen → Tabel (3×3) invoegen + Afbeelding invoegen, vul daarna de alt-tekst in.",
+        "hint": "Invoegen → Tabel ▾ → 3×3 + Afbeelding invoegen, vul daarna de alt-tekst in.",
         "checklist": [
           {
             "id": "c1",
@@ -1022,8 +1022,8 @@
         "id": "n2-word-w5-m3",
         "title": "Praktijkproef 3: Paginanummers en verzendklare PDF-export",
         "engine": "word",
-        "briefing": "Zet koptekst \"BPV Westpoort\" en paginanummers aan via Invoegen en exporteer je definitieve stageverslag via Verzendlijsten & Bestand als PDF.",
-        "hint": "Invoegen → koptekst + paginanummer, daarna Verzendlijsten & Bestand → Opslaan als PDF.",
+        "briefing": "Zet koptekst \"BPV Westpoort\" en paginanummers aan via Invoegen en exporteer je definitieve stageverslag via Bestand als PDF.",
+        "hint": "Invoegen → koptekst + paginanummer, daarna Bestand → Exporteren als PDF.",
         "checklist": [
           {
             "id": "c1",

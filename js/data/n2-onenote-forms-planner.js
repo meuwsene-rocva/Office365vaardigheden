@@ -97,8 +97,8 @@
         "id": "n2-onenote-forms-planner-w1-m2",
         "title": "Opdracht 2: Inwerknotities uitschrijven en opslaan",
         "engine": "productivity",
-        "briefing": "Schrijf op de OneNote-pagina een korte samenvatting van je eerste stagedag (minimaal 40 tekens), klik op \"Notitie opslaan\" en markeer de pagina met \"Tag: Belangrijk\".",
-        "hint": "Vul het tekstvak aan tot ≥40 tekens, klik op \"Notitie opslaan\" en zet \"Tag: Belangrijk\" aan.",
+        "briefing": "Typ direct op het OneNote-notitieblad een korte samenvatting van je eerste stagedag (minimaal 40 tekens — OneNote slaat automatisch op) en markeer de pagina met \"Tag: Belangrijk\".",
+        "hint": "Klik direct op het gelinieerde notitieblad, typ je samenvatting (≥40 tekens) en zet \"Tag: Belangrijk\" aan.",
         "checklist": [
           {
             "id": "c1",
@@ -565,16 +565,16 @@
         "id": "n2-onenote-forms-planner-w4-m1",
         "title": "Opdracht 1: Taakkaart toewijzen en verplaatsen naar Bezig",
         "engine": "productivity",
-        "briefing": "Open het tabblad \"Microsoft Planner\". Selecteer taak k1, wijs een eigenaar toe (bijv. jouw naam), kies een einddatum en verplaats de kaart naar bucket \"Bezig\".",
-        "hint": "Selecteer de taak, vul eigenaar + datum + bucket \"Bezig\" in en klik \"Taak bijwerken (2-tap)\".",
+        "briefing": "Open het tabblad \"Microsoft Planner\". Selecteer de taakkaart, wijs een eigenaar toe (bijv. jouw naam), kies een einddatum en verplaats de kaart naar bucket \"Bezig\".",
+        "hint": "Selecteer de taak, vul eigenaar + datum + bucket \"Bezig\" in en klik \"Taak opslaan\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Eigenaar én einddatum toegewezen aan taakkaart k1"
+            "label": "Eigenaar én einddatum toegewezen aan de taakkaart"
           },
           {
             "id": "c2",
-            "label": "Taakkaart k1 verplaatst naar bucket Bezig"
+            "label": "De taakkaart verplaatst naar bucket Bezig"
           }
         ],
         "config": {
@@ -598,16 +598,16 @@
         "id": "n2-onenote-forms-planner-w4-m2",
         "title": "Opdracht 2: Subtaken afvinken en taak afronden",
         "engine": "productivity",
-        "briefing": "Vink alle subtaken op taakkaart k1 af en verplaats de kaart daarna naar bucket \"Afgerond\".",
-        "hint": "Klik op beide checklist-knoppen onderaan en kies daarna bucket \"Afgerond\" → Taak bijwerken.",
+        "briefing": "Vink alle subtaken op de taakkaart af en verplaats de kaart daarna naar bucket \"Afgerond\".",
+        "hint": "Klik op beide checklist-knoppen onderaan en kies daarna bucket \"Afgerond\" → Taak opslaan.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Alle subtaken in de checklist van k1 afgevinkt"
+            "label": "Alle subtaken in de checklist van de taakkaart afgevinkt"
           },
           {
             "id": "c2",
-            "label": "Taakkaart k1 verplaatst naar bucket Afgerond"
+            "label": "De taakkaart verplaatst naar bucket Afgerond"
           }
         ],
         "config": {
@@ -803,16 +803,16 @@
         "id": "n2-onenote-forms-planner-w5-m3",
         "title": "Praktijkproef 3 (Planner): Taak volledig afhandelen tot Afgerond",
         "engine": "productivity",
-        "briefing": "Open Microsoft Planner: wijs k1 een eigenaar en einddatum toe, vink alle subtaken af en verplaats k1 naar bucket \"Afgerond\".",
-        "hint": "Eigenaar + datum invullen, alle subtaken afvinken, bucket Afgerond kiezen en klikken op Taak bijwerken.",
+        "briefing": "Open Microsoft Planner: wijs de taakkaart een eigenaar en einddatum toe, vink alle subtaken af en verplaats de taakkaart naar bucket \"Afgerond\".",
+        "hint": "Eigenaar + datum invullen, alle subtaken afvinken, bucket Afgerond kiezen en klikken op Taak opslaan.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Eigenaar en einddatum op taakkaart k1 ingesteld"
+            "label": "Eigenaar en einddatum op de taakkaart ingesteld"
           },
           {
             "id": "c2",
-            "label": "Alle subtaken afgevinkt en k1 verplaatst naar Afgerond"
+            "label": "Alle subtaken afgevinkt en de taakkaart verplaatst naar Afgerond"
           }
         ],
         "config": {

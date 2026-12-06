@@ -100,12 +100,12 @@
         "id": "n3-onedrive-sharepoint-w1-m2",
         "title": "Opdracht 2: Status-metadata bijwerken en weergave filteren",
         "engine": "onedrive",
-        "briefing": "Zet op tabblad SharePoint-bibliotheek de metadata-status van het beleidsstuk (f1) op \"Definitief\" en filter daarna de bibliotheekweergave op \"Definitief\".",
-        "hint": "Selecteer f1, klik op \"🏷 Metadata\" → Status: Definitief → Metadata opslaan; typ daarna \"Definitief\" bij Weergavefilter.",
+        "briefing": "Zet op tabblad SharePoint-bibliotheek de metadata-status van het beleidsstuk op \"Definitief\" en filter daarna de bibliotheekweergave op \"Definitief\".",
+        "hint": "Selecteer het document, klik op \"••• Meer ▾ → Eigenschappen & Metadata…\" → Status: Definitief → Metadata opslaan; typ daarna \"Definitief\" bij Weergavefilter.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Metadata-status van f1 ingesteld op Definitief"
+            "label": "Metadata-status van het document ingesteld op Definitief"
           },
           {
             "id": "c2",
@@ -150,8 +150,8 @@
         "id": "n3-onedrive-sharepoint-w1-m3",
         "title": "Opdracht 3: Losse documenten overzetten naar team-SharePoint",
         "engine": "onedrive",
-        "briefing": "Verplaats het teamrooster (f1) vanuit persoonlijke OneDrive naar SharePoint — Teamdocumenten en werk de bestandsnaam bij zodat \"2026\" zonder spaties erin staat.",
-        "hint": "Hernoem f1 en verplaats naar SharePoint — Teamdocumenten.",
+        "briefing": "Verplaats het teamrooster vanuit persoonlijke OneDrive naar SharePoint — Teamdocumenten en werk de bestandsnaam bij zodat \"2026\" zonder spaties erin staat.",
+        "hint": "Hernoem het bestand en verplaats naar SharePoint — Teamdocumenten.",
         "checklist": [
           {
             "id": "c1",
@@ -259,8 +259,8 @@
         "id": "n3-onedrive-sharepoint-w2-m1",
         "title": "Opdracht 1: Oversharing op klantlijst dichten met vervaldatum",
         "engine": "onedrive",
-        "briefing": "Het klantbestand (f2) staat openbaar deelbaar. Zet de deelrechten om naar \"Specifieke personen\", alleen \"Alleen weergeven (Lezen)\" én stel een vervaldatum in.",
-        "hint": "Selecteer f2, kies Specifieke personen + Alleen weergeven + vervaldatum en sla op.",
+        "briefing": "Het klantbestand staat openbaar deelbaar. Zet de deelrechten om naar \"Specifieke personen\", alleen \"Alleen weergeven (Lezen)\" én stel een vervaldatum in.",
+        "hint": "Selecteer het klantbestand, kies Specifieke personen + Alleen weergeven + vervaldatum en sla op.",
         "checklist": [
           {
             "id": "c1",
@@ -268,7 +268,7 @@
           },
           {
             "id": "c2",
-            "label": "Vervaldatum toegevoegd aan de deellink van f2"
+            "label": "Vervaldatum toegevoegd aan de deellink van het klantbestand"
           }
         ],
         "config": {
@@ -321,16 +321,16 @@
         "id": "n3-onedrive-sharepoint-w2-m3",
         "title": "Opdracht 3: Intern werkdocument met bewerkrechten delen binnen organisatie",
         "engine": "onedrive",
-        "briefing": "Stel op het projectvoorstel (f1) het deelbereik in op \"Alleen personen binnen organisatie\" met \"Kan bewerken\" en een vervaldatum.",
-        "hint": "Selecteer f1 → Alleen organisatie + Kan bewerken + datum → Deelrechten opslaan.",
+        "briefing": "Stel op het projectvoorstel het deelbereik in op \"Alleen personen binnen organisatie\" met \"Kan bewerken\" en een vervaldatum.",
+        "hint": "Selecteer het document → Alleen organisatie + Kan bewerken + datum → Deelrechten opslaan.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Projectvoorstel f1 gedeeld binnen organisatie met Kan bewerken"
+            "label": "Het projectvoorstel gedeeld binnen organisatie met Kan bewerken"
           },
           {
             "id": "c2",
-            "label": "Vervaldatum ingesteld op de deellink van f1"
+            "label": "Vervaldatum ingesteld op de deellink van het document"
           }
         ],
         "config": {
@@ -430,12 +430,12 @@
         "id": "n3-onedrive-sharepoint-w3-m1",
         "title": "Opdracht 1: Overschreven offerte herstellen via Versiegeschiedenis",
         "engine": "onedrive",
-        "briefing": "Een collega heeft per ongeluk een verkeerde prijstabel over de goedgekeurde offerte (f1) heen gezet (v2.0). Herstel versie 1.0 en zet de status-metadata op \"Definitief\".",
-        "hint": "Selecteer f1 → klik \"🕒 Versies\" → Versie 1.0 herstellen; klik daarna \"🏷 Metadata\" → Status: Definitief → Metadata opslaan.",
+        "briefing": "Een collega heeft per ongeluk een verkeerde prijstabel over de goedgekeurde offerte heen gezet (v2.0). Herstel versie 1.0 en zet de status-metadata op \"Definitief\".",
+        "hint": "Selecteer het document → klik \"••• Meer ▾ → Versiegeschiedenis…\" → Versie 1.0 herstellen; klik daarna \"••• Meer ▾ → Eigenschappen & Metadata…\" → Status: Definitief → Metadata opslaan.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Versie 1.0 van f1 hersteld"
+            "label": "Versie 1.0 van het document hersteld"
           },
           {
             "id": "c2",
@@ -482,8 +482,8 @@
         "id": "n3-onedrive-sharepoint-w3-m2",
         "title": "Opdracht 2: Bestand klaarmaken voor gelijktijdig co-editing in SharePoint",
         "engine": "onedrive",
-        "briefing": "Verplaats het draaiboek (f1) naar \"SharePoint — Teamdocumenten\" en deel het met \"Alleen personen binnen organisatie\" met \"Kan bewerken\".",
-        "hint": "Verplaats f1 naar SharePoint en stel de deelrechten in op organisatie + bewerken.",
+        "briefing": "Verplaats het draaiboek naar \"SharePoint — Teamdocumenten\" en deel het met \"Alleen personen binnen organisatie\" met \"Kan bewerken\".",
+        "hint": "Verplaats het bestand naar SharePoint en stel de deelrechten in op organisatie + bewerken.",
         "checklist": [
           {
             "id": "c1",
@@ -528,8 +528,8 @@
         "id": "n3-onedrive-sharepoint-w3-m3",
         "title": "Opdracht 3: Per ongeluk verwijderde bijlage terughalen uit de Prullenbak",
         "engine": "onedrive",
-        "briefing": "Herstel de verwijderde presentatie (f1) uit de Prullenbak en herstel daarna ook versie 1.0.",
-        "hint": "Prullenbak → Herstellen; open daarna SharePoint, selecteer het bestand → \"🕒 Versies\" → Versie 1.0 herstellen.",
+        "briefing": "Herstel de verwijderde presentatie uit de Prullenbak en herstel daarna ook versie 1.0.",
+        "hint": "Prullenbak → Herstellen; open daarna SharePoint, selecteer het bestand → \"••• Meer ▾ → Versiegeschiedenis…\" → Versie 1.0 herstellen.",
         "checklist": [
           {
             "id": "c1",
@@ -636,8 +636,8 @@
         "id": "n3-onedrive-sharepoint-w4-m1",
         "title": "Opdracht 1: OneDrive-synchronisatieconflict veilig oplossen",
         "engine": "onedrive",
-        "briefing": "Er is een synchronisatieconflict ontstaan tussen een offline laptopbestand en de cloudversie. Los eerst het synchronisatieconflict op via de knop bovenaan en herstel daarna de goedgekeurde versie 1.0 van f1 om gegevensverlies te voorkomen.",
-        "hint": "Klik op \"Versies samenvoegen & oplossen\" en selecteer daarna f1 → \"🕒 Versies\" → \"Versie 1.0 herstellen\".",
+        "briefing": "Er is een synchronisatieconflict ontstaan tussen een offline laptopbestand en de cloudversie. Los eerst het synchronisatieconflict op via de knop bovenaan en herstel daarna de goedgekeurde versie 1.0 van het document om gegevensverlies te voorkomen.",
+        "hint": "Klik op \"Versies samenvoegen & oplossen\" en selecteer daarna het bestand → \"••• Meer ▾ → Versiegeschiedenis…\" → \"Versie 1.0 herstellen\".",
         "checklist": [
           {
             "id": "c1",
@@ -645,7 +645,7 @@
           },
           {
             "id": "c2",
-            "label": "Goedgekeurde versie 1.0 van f1 gecontroleerd/hersteld"
+            "label": "Goedgekeurde versie 1.0 van het document gecontroleerd/hersteld"
           }
         ],
         "config": {
@@ -667,8 +667,8 @@
         "id": "n3-onedrive-sharepoint-w4-m2",
         "title": "Opdracht 2: Oude dubbele kopieën archiveren en opschonen",
         "engine": "onedrive",
-        "briefing": "Zet de status van het oude jaaroverzicht (f1) op \"Gearchiveerd\" en maak een archiefmap \"Archief_2025\" aan waarin je het bestand plaatst.",
-        "hint": "Status: Gearchiveerd opslaan, map \"Archief_2025\" maken en f1 verplaatsen.",
+        "briefing": "Zet de status van het oude jaaroverzicht op \"Gearchiveerd\" en maak een archiefmap \"Archief_2025\" aan waarin je het bestand plaatst.",
+        "hint": "Status: Gearchiveerd opslaan, map \"Archief_2025\" maken en het bestand verplaatsen.",
         "checklist": [
           {
             "id": "c1",
@@ -810,16 +810,16 @@
         "id": "n3-onedrive-sharepoint-w5-m1",
         "title": "Praktijkproef 1: SharePoint-projectmap opzetten en versie 1.0 herstellen",
         "engine": "onedrive",
-        "briefing": "Maak in SharePoint-bibliotheek een map \"Teamproject_N3\" aan, verplaats f1 naar die map en herstel versie 1.0.",
-        "hint": "Open SharePoint-bibliotheek → \"+ Nieuw ▾ → Map\" → sleep f1 naar de map → open \"🕒 Versies\" → Versie 1.0 herstellen.",
+        "briefing": "Maak in SharePoint-bibliotheek een map \"Teamproject_N3\" aan, verplaats het bestand naar die map en herstel versie 1.0.",
+        "hint": "Open SharePoint-bibliotheek → \"+ Nieuw ▾ → Map\" → sleep het bestand naar de map → open \"••• Meer ▾ → Versiegeschiedenis…\" → Versie 1.0 herstellen.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Map Teamproject_N3 aangemaakt en f1 verplaatst"
+            "label": "Map Teamproject_N3 aangemaakt en het bestand verplaatst"
           },
           {
             "id": "c2",
-            "label": "Versie 1.0 van f1 hersteld"
+            "label": "Versie 1.0 van het document hersteld"
           }
         ],
         "config": {
@@ -857,8 +857,8 @@
         "id": "n3-onedrive-sharepoint-w5-m2",
         "title": "Praktijkproef 2: Rechten aanscherpen en sync-conflict oplossen",
         "engine": "onedrive",
-        "briefing": "Los het synchronisatieconflict op en zet de deelrechten van het klantbestand (f2) op \"Specifieke personen\", \"Alleen weergeven\" mét vervaldatum.",
-        "hint": "Klik eerst op de gele conflictbalk en pas daarna de deelrechten van f2 aan.",
+        "briefing": "Los het synchronisatieconflict op en zet de deelrechten van het klantbestand op \"Specifieke personen\", \"Alleen weergeven\" mét vervaldatum.",
+        "hint": "Klik eerst op de gele conflictbalk en pas daarna de deelrechten van het klantbestand aan.",
         "checklist": [
           {
             "id": "c1",
@@ -866,7 +866,7 @@
           },
           {
             "id": "c2",
-            "label": "Klantbestand f2 AVG-veilig gedeeld met vervaldatum"
+            "label": "Het klantbestand AVG-veilig gedeeld met vervaldatum"
           }
         ],
         "config": {

@@ -73,8 +73,8 @@
         "id": "n3-word-w1-m1",
         "title": "Opdracht 1: Stijlset Zakelijk toepassen en koppen uniformeren (MO-110)",
         "engine": "word",
-        "briefing": "Uniformeer het beleidsdocument van Wijkteam Gezond West: kies op tabblad Indeling de stijlset \"Zakelijk\" en pas op b1 en b2 de stijl \"Kop 1\" toe.",
-        "hint": "Indeling → Stijlset: Zakelijk; daarna op Start b1 en b2 op Kop 1 zetten.",
+        "briefing": "Uniformeer het beleidsdocument van Wijkteam Gezond West: kies op tabblad Indeling de stijlset \"Zakelijk\" en pas op alinea 1 en 2 de stijl \"Kop 1\" toe.",
+        "hint": "Indeling → Stijlset: Zakelijk; daarna op Start alinea 1 en 2 op Kop 1 zetten.",
         "checklist": [
           {
             "id": "c1",
@@ -121,8 +121,8 @@
         "id": "n3-word-w1-m2",
         "title": "Opdracht 2: Opmaak kopiëren gebruiken op subkoppen",
         "engine": "word",
-        "briefing": "Alinea b1 heeft al de gewenste opmaak (Kop 2 + cursief). Gebruik \"Opmaak kopiëren\" om exact diezelfde opmaak over te nemen op alinea b3.",
-        "hint": "Selecteer b1, klik op \"Opmaak kopiëren\" en klik vervolgens op b3.",
+        "briefing": "Alinea 1 heeft al de gewenste opmaak (Kop 2 + cursief). Gebruik \"Opmaak kopiëren\" om exact diezelfde opmaak over te nemen op alinea 3.",
+        "hint": "Selecteer alinea 1, klik op \"Opmaak kopiëren\" en klik vervolgens op alinea 3.",
         "checklist": [
           {
             "id": "c1",
@@ -130,7 +130,7 @@
           },
           {
             "id": "c2",
-            "label": "Alinea b3 heeft nu stijl Kop 2 overgenomen"
+            "label": "Alinea 3 heeft nu stijl Kop 2 overgenomen"
           }
         ],
         "config": {
@@ -469,7 +469,7 @@
         "id": "n3-word-w3-m1",
         "title": "Opdracht 1: Kopstijlen instellen en automatische inhoudsopgave genereren",
         "engine": "word",
-        "briefing": "Bereid het beroepsrapport voor op een automatische inhoudsopgave: zet b1 en b2 eerst op \"Kop 1\" en voeg daarna via \"Verwijzingen\" een \"Automatische inhoudsopgave\" in.",
+        "briefing": "Bereid het beroepsrapport voor op een automatische inhoudsopgave: zet alinea 1 en 2 eerst op \"Kop 1\" en voeg daarna via \"Verwijzingen\" een \"Automatische inhoudsopgave\" in.",
         "hint": "Zonder Kop 1 / Kop 2 geeft Word een melding. Pas eerst de koppen toe op Start en klik daarna bij Verwijzingen op Automatische inhoudsopgave.",
         "checklist": [
           {
@@ -518,7 +518,7 @@
         "title": "Opdracht 2: Voetnoten en bronvermelding toevoegen bij cijfers",
         "engine": "word",
         "briefing": "Voeg op tabblad \"Verwijzingen\" een verklarende voetnoot toe bij de cijfers en voeg één APA-bronvermelding (bijv. \"CBS, 2026\") toe.",
-        "hint": "Open Verwijzingen, typ een voetnoot en klik op \"Voetnoot invoegen\"; typ daarna een bron en klik op \"Citaat (APA) invoegen\".",
+        "hint": "Open Verwijzingen, typ een voetnoot en klik op \"Voetnoot invoegen\"; typ daarna een bron en klik op \"Citaat (APA)\".",
         "checklist": [
           {
             "id": "c1",
@@ -692,8 +692,8 @@
         "id": "n3-word-w4-m1",
         "title": "Opdracht 1: Track Changes inschakelen en collega-revisies afhandelen",
         "engine": "word",
-        "briefing": "Schakel op tabblad Controleren \"Wijzigingen bijhouden\" in en handel daarna beide openstaande revisies af: accepteer de prijsactualisatie (rev1) en weiger de onjuiste kortingsbelofte (rev2).",
-        "hint": "Klik bij Controleren op \"Wijzigingen bijhouden\" en gebruik onderaan Accepteren (rev1) en Weigeren (rev2).",
+        "briefing": "Schakel op tabblad Controleren \"Wijzigingen bijhouden\" in en handel daarna beide openstaande revisies af: accepteer de prijsactualisatie (1e revisie) en weiger de onjuiste kortingsbelofte (2e revisie).",
+        "hint": "Klik bij Controleren op \"Wijzigingen bijhouden\" en gebruik onderaan Accepteren (1e revisie) en Weigeren (2e revisie).",
         "checklist": [
           {
             "id": "c1",
@@ -744,8 +744,8 @@
         "id": "n3-word-w4-m2",
         "title": "Opdracht 2: Feedbackopmerking plaatsen en bestaande opmerking oplossen",
         "engine": "word",
-        "briefing": "Los de bestaande opmerking van je collega op en voeg een nieuwe opmerking toe bij alinea b1 via tabblad Controleren.",
-        "hint": "Klik op \"Oplossen\" bij de bestaande opmerking, typ daarna een nieuwe opmerking op Controleren en klik op \"Opmerking invoegen\".",
+        "briefing": "Los de bestaande opmerking van je collega op en voeg een nieuwe opmerking toe bij alinea 1 via tabblad Controleren.",
+        "hint": "Klik op \"Oplossen\" bij de bestaande opmerking, typ daarna een nieuwe opmerking op Controleren en klik op \"Nieuwe opmerking\".",
         "checklist": [
           {
             "id": "c1",
@@ -926,8 +926,8 @@
         "id": "n3-word-w5-m1",
         "title": "Praktijkproef MO-110 (1): Adviesrapport met stijlset, koppen en inhoudsopgave",
         "engine": "word",
-        "briefing": "Richt het adviesrapport in: stel de stijlset \"ROCvA Huisstijl\" in op tabblad Indeling, maak b1 en b2 \"Kop 1\" en genereer op tabblad Verwijzingen de \"Automatische inhoudsopgave\".",
-        "hint": "Indeling → ROCvA Huisstijl, Start → Kop 1 op b1 en b2, Verwijzingen → Automatische inhoudsopgave.",
+        "briefing": "Richt het adviesrapport in: stel de stijlset \"ROCvA Huisstijl\" in op tabblad Indeling, maak alinea 1 en 2 \"Kop 1\" en genereer op tabblad Verwijzingen de \"Automatische inhoudsopgave\".",
+        "hint": "Indeling → ROCvA Huisstijl, Start → Kop 1 op alinea 1 en 2, Verwijzingen → Automatische inhoudsopgave.",
         "checklist": [
           {
             "id": "c1",
@@ -1017,7 +1017,7 @@
         "title": "Praktijkproef MO-110 (3): Revisies, AVG-controle en eind-PDF",
         "engine": "word",
         "briefing": "Rond het adviesrapport foutloos af: handel de openstaande revisie af, los het AVG-punt in de Documentcontrole op, voeg alt-tekst toe aan de grafiekfiguur en exporteer als PDF.",
-        "hint": "Werk eerst de revisie, Documentcontrole en alt-tekst af voordat je op \"Opslaan als PDF\" klikt.",
+        "hint": "Werk eerst de revisie, Documentcontrole en alt-tekst af voordat je op \"Exporteren als PDF\" klikt.",
         "checklist": [
           {
             "id": "c1",

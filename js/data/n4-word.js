@@ -70,8 +70,8 @@
         "id": "n4-word-w1-m1",
         "title": "Opdracht 1: Huisstijlsjabloon Amstel Advies opbouwen (.dotx)",
         "engine": "word",
-        "briefing": "Ontwerp het huisstijlsjabloon voor Amstel Advies: stel op Indeling de stijlset \"ROCvA Huisstijl\" in, voorzie het sjabloon van koptekst \"Amstel Advies\" en sla het op als \".dotx\" via Verzendlijsten & Bestand.",
-        "hint": "Indeling → ROCvA Huisstijl, Invoegen → Koptekst, Verzendlijsten & Bestand → Opslaan als sjabloon (.dotx).",
+        "briefing": "Ontwerp het huisstijlsjabloon voor Amstel Advies: stel op Indeling de stijlset \"ROCvA Huisstijl\" in, voorzie het sjabloon van koptekst \"Amstel Advies\" en sla het op als \".dotx\" via Bestand.",
+        "hint": "Indeling → ROCvA Huisstijl, Invoegen → Koptekst, Bestand → Opslaan als sjabloon (.dotx).",
         "checklist": [
           {
             "id": "c1",
@@ -108,7 +108,7 @@
         "title": "Opdracht 2: Standaard koppenstructuur en formuliervelden in sjabloon",
         "engine": "word",
         "briefing": "Voeg via Invoegen minimaal 2 formuliervelden (inhoudsbesturingselementen) toe aan het sjabloon en stel 2 standaard Kop 1-secties in zodat rapporten direct uniform starten.",
-        "hint": "Klik twee keer op \"Formulierveld invoegen\" (Invoegen) en zet b1 en b2 op Kop 1 (Start).",
+        "hint": "Klik twee keer op \"Formulierveld\" (Invoegen) en zet alinea 1 en 2 op Kop 1 (Start).",
         "checklist": [
           {
             "id": "c1",
@@ -152,7 +152,7 @@
         "title": "Opdracht 3: Sjabloon beveiligen tegen ongewenste opmaakwijzigingen",
         "engine": "word",
         "briefing": "Activeer op Controleren \"Bewerken beperken\" en sla de eindversie op met \"Sjabloon\" in de bestandsnaam als .dotx.",
-        "hint": "Controleren → Bewerken beperken, daarna Verzendlijsten & Bestand → Opslaan als sjabloon (.dotx).",
+        "hint": "Controleren → Bewerken beperken, daarna Bestand → Opslaan als sjabloon (.dotx).",
         "checklist": [
           {
             "id": "c1",
@@ -340,12 +340,12 @@
         "id": "n4-word-w2-m3",
         "title": "Opdracht 3: Opgeschoond dossier uniformeren met Opmaak kopiëren",
         "engine": "word",
-        "briefing": "Neem de opmaak van artikelkop b1 met \"Opmaak kopiëren\" over op artikelkop b3 en sla de sectie-indeling op met een sectie-einde.",
-        "hint": "Selecteer b1 → Opmaak kopiëren → klik b3. Voeg daarna op Indeling een Sectie-einde in.",
+        "briefing": "Neem de opmaak van artikelkop 1 (alinea 1) met \"Opmaak kopiëren\" over op artikelkop 2 (alinea 3) en sla de sectie-indeling op met een sectie-einde.",
+        "hint": "Selecteer alinea 1 → Opmaak kopiëren → klik alinea 3. Voeg daarna op Indeling een Sectie-einde in.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Opmaak kopiëren toegepast op b3 (Kop 1)"
+            "label": "Opmaak kopiëren toegepast op alinea 3 (Kop 1)"
           },
           {
             "id": "c2",
@@ -504,7 +504,7 @@
         "title": "Opdracht 2: APA-citaten invoegen en literatuurlijst genereren",
         "engine": "word",
         "briefing": "Voeg op tabblad Verwijzingen minimaal 2 APA-bronnen in (bijv. \"MBO Raad, 2026\" en \"CBS, 2025\") en genereer daarna de automatische Bibliografie.",
-        "hint": "Voeg twee keer een bron in met \"Citaat (APA) invoegen\" en klik daarna op \"Bibliografie invoegen\".",
+        "hint": "Voeg twee keer een bron in met \"Citaat (APA)\" en klik daarna op \"Bibliografie\".",
         "checklist": [
           {
             "id": "c1",
@@ -541,8 +541,8 @@
         "id": "n4-word-w3-m3",
         "title": "Opdracht 3: Volledige navigatiestructuur met inhoudsopgave",
         "engine": "word",
-        "briefing": "Maak b1 en b2 koppen (Kop 1 en Kop 2), voeg de automatische inhoudsopgave in en zet het rapport op een tweekoloms samenvatting of met paginanummering.",
-        "hint": "Zet b1 op Kop 1, b2 op Kop 2, voeg bij Verwijzingen de Inhoudsopgave in en zet bij Invoegen Paginanummer aan.",
+        "briefing": "Maak alinea 1 en 2 koppen (Kop 1 en Kop 2), voeg de automatische inhoudsopgave in en zet het rapport op een tweekoloms samenvatting of met paginanummering.",
+        "hint": "Zet alinea 1 op Kop 1, alinea 2 op Kop 2, voeg bij Verwijzingen de Inhoudsopgave in en zet bij Invoegen Paginanummer aan.",
         "checklist": [
           {
             "id": "c1",
@@ -635,7 +635,7 @@
     "spiekbriefje": [
       {
         "titel": "MO-111 Afdruk samenvoegen",
-        "tekst": "Voeg eerst de gewenste samenvoegvelden («Voornaam», «Bedrijf») in voordat je op \"Afdruk samenvoegen voltooien\" klikt."
+        "tekst": "Voeg eerst de gewenste samenvoegvelden («Voornaam», «Bedrijf») in voordat je op \"Voltooien en samenvoegen\" klikt."
       },
       {
         "titel": "Formulierbeveiliging",
@@ -653,7 +653,7 @@
         "title": "Opdracht 1: Vergrendeld intakeformulier met formuliervelden bouwen",
         "engine": "word",
         "briefing": "Bouw het intakeformulier voor nieuwe opdrachtgevers: voeg via Invoegen minimaal 2 formuliervelden in en schakel via Controleren \"Bewerken beperken\" in.",
-        "hint": "Invoegen → 2× Formulierveld invoegen, daarna Controleren → Bewerken beperken.",
+        "hint": "Invoegen → 2× Formulierveld, daarna Controleren → Bewerken beperken.",
         "checklist": [
           {
             "id": "c1",
@@ -690,8 +690,8 @@
         "id": "n4-word-w4-m2",
         "title": "Opdracht 2: Gepersonaliseerde brieven genereren met Afdruk samenvoegen",
         "engine": "word",
-        "briefing": "Open tabblad \"Verzendlijsten & Bestand\". Voeg de samenvoegvelden «Voornaam», «Bedrijf» en «Startdatum» in de standaardbrief in en klik daarna op \"Afdruk samenvoegen voltooien\".",
-        "hint": "Voeg eerst alle drie de velden in en druk dan op \"Afdruk samenvoegen voltooien\".",
+        "briefing": "Open tabblad \"Verzendlijsten\". Voeg de samenvoegvelden «Voornaam», «Bedrijf» en «Startdatum» in de standaardbrief in en klik daarna op \"Voltooien en samenvoegen\".",
+        "hint": "Voeg eerst alle drie de velden in en druk dan op \"Voltooien en samenvoegen\".",
         "checklist": [
           {
             "id": "c1",
@@ -730,7 +730,7 @@
         "title": "Opdracht 3: AVG-audit uitvoeren op de verzendlijstbrief en opslaan als PDF",
         "engine": "word",
         "briefing": "Controleer de brief op verborgen persoonsgegevens in de Documentcontrole, verwijder de gevonden PII en exporteer het definitieve exemplaar als PDF.",
-        "hint": "Verwijder eerst het AVG-punt in de Documentcontrole onderaan en klik daarna op \"Opslaan als PDF\".",
+        "hint": "Verwijder eerst het AVG-punt in de Documentcontrole onderaan en klik daarna op \"Exporteren als PDF\".",
         "checklist": [
           {
             "id": "c1",
@@ -880,7 +880,7 @@
         "id": "n4-word-w5-m2",
         "title": "Praktijkproef MO-111 (2): Formuliervelden, beveiliging en .dotx-sjabloon",
         "engine": "word",
-        "briefing": "Plaats 2 formuliervelden via Invoegen, activeer \"Bewerken beperken\" via Controleren en sla het pakket via Verzendlijsten & Bestand op als .dotx-sjabloon.",
+        "briefing": "Plaats 2 formuliervelden via Invoegen, activeer \"Bewerken beperken\" via Controleren en sla het pakket via Bestand op als .dotx-sjabloon.",
         "hint": "Invoegen → 2× Formulierveld, Controleren → Bewerken beperken, Verzendlijsten → Opslaan als sjabloon (.dotx).",
         "checklist": [
           {
@@ -920,7 +920,7 @@
         "title": "Praktijkproef MO-111 (3): Mail Merge voltooien en AVG-schone PDF leveren",
         "engine": "word",
         "briefing": "Voeg «Voornaam» en «Bedrijf» in, voer Afdruk samenvoegen uit, verwijder het verborgen AVG-issue in de Documentcontrole en exporteer als PDF.",
-        "hint": "Alle acties staan op tabblad Verzendlijsten & Bestand en in de Documentcontrole onderaan.",
+        "hint": "Alle acties staan op tabblad Bestand en in de Documentcontrole onderaan.",
         "checklist": [
           {
             "id": "c1",

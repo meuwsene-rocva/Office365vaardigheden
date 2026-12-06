@@ -287,7 +287,7 @@
       const spansHtml = state.avg.spans.map(function (sp) {
         return (
           '<button type="button" class="sec-span-btn' + (sp.redacted ? ' is-redacted' : '') + '" data-sact="toggle-redact" data-spid="' + escapeHtml(sp.id) + '" aria-pressed="' + sp.redacted + '">' +
-            (sp.redacted ? '[GEANONIMISEERD — AVG]' : escapeHtml(sp.text)) +
+            (sp.redacted ? '████████ [AVG GEANONIMISEERD]' : escapeHtml(sp.text)) +
           '</button>'
         );
       }).join('');
@@ -296,7 +296,10 @@
         '<div class="collab-body">' +
           '<div class="collab-card">' +
             '<strong>AVG / Privacy Redactietool — Klik op alle persoonsgegevens (PII) om te anonimiseren</strong>' +
-            '<div class="sec-doc-box">' + spansHtml + '</div>' +
+            '<div class="sec-doc-box">' +
+              '<div class="sec-memo-head"><span>VERTROUWELIJK · BPV-DOSSIER · AVG-CONTROLE</span><span>Status: ' + (state.avg.verified ? 'GEANONIMISEERD ✓' : 'TE CONTROLEREN') + '</span></div>' +
+              spansHtml +
+            '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
               '<button type="button" class="collab-btn collab-btn--primary" data-sact="avg-verify">Redactie controleren</button>' +
               '<button type="button" class="collab-btn" data-sact="avg-report" aria-pressed="' + state.avg.datalekGemeld + '">Datalek-procedure melden bij Functionaris Gegevensbescherming (FG)</button>' +
@@ -366,6 +369,9 @@
           '</div>' +
           '<div class="collab-card collab-card--subtle">' +
             '<strong>2. AI-output factchecken (klik op hallucinaties/onjuiste beweringen), labelen &amp; licentie</strong>' +
+            (c.promptExecuted
+              ? '<div class="copilot-response-banner" role="status"><strong>✦ Microsoft 365 Copilot</strong> heeft op basis van jouw prompt een concept opgesteld — controleer elke bewering hieronder kritisch op feiten en hallucinaties.</div>'
+              : '') +
             '<div style="display:flex;flex-direction:column;gap:6px;">' + outHtml + '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
               '<button type="button" class="collab-btn" data-sact="cp-label" aria-pressed="' + c.aiLabelAdded + '">AI-label toevoegen ("Mede gegenereerd met AI en gecontroleerd")</button>' +

@@ -55,7 +55,7 @@
     "spiekbriefje": [
       {
         "titel": "Maatwerk Diamodel & Hand-outmodel",
-        "tekst": "Configureer op Ontwerp & Diamodel zowel het diamodel als de hand-out koptekst voor consistente distributie."
+        "tekst": "Configureer op Ontwerpen zowel het diamodel als de hand-out koptekst voor consistente distributie."
       }
     ],
     "docenttips": "Laat het verschil zien tussen een los tekstvak in het Diamodel (vast op de achtergrond, niet bewerkbaar op dia’s) en een Plekmarkering (wel invulbaar door de gebruiker).",
@@ -69,7 +69,7 @@
         "title": "Opdracht 1: Bedrijfssjabloon Marketingstudio West in Diamodel ontwerpen",
         "engine": "powerpoint",
         "briefing": "Bouw het maatwerk diamodel: activeer \"Logo in Diamodel\", thema \"ROCvA Huisstijl\", voettekst \"Marketingstudio West\", dianummers én hand-out koptekst \"Klantdossier\".",
-        "hint": "Alle instellingen staan gebundeld op het tabblad Ontwerp & Diamodel.",
+        "hint": "Alle instellingen staan gebundeld op het tabblad Ontwerpen.",
         "checklist": [
           {
             "id": "c1",
@@ -103,7 +103,7 @@
         "title": "Opdracht 2: Maatwerkindelingen en secties klaarzetten voor adviseurs",
         "engine": "powerpoint",
         "briefing": "Voeg een derde dia toe, stel dia 2 in op \"Vergelijking\" en benoem een sectie \"Strategie\".",
-        "hint": "Start & Dia’s → + Nieuwe dia, selecteer dia 2 → Vergelijking, sectie \"Strategie\" opslaan.",
+        "hint": "Start → + Nieuwe dia, selecteer dia 2 → Vergelijking, sectie \"Strategie\" opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -133,8 +133,8 @@
         "id": "n4-powerpoint-w1-m3",
         "title": "Opdracht 3: Hand-outmodel exporteren voor klantbespreking",
         "engine": "powerpoint",
-        "briefing": "Exporteer het maatwerksjabloon via \"Presenteren & Export\" als \"Hand-out (3 dia’s/pagina)\" en test de Presentatorweergave.",
-        "hint": "Presenteren & Export → Presentatorweergave testen + Hand-out.",
+        "briefing": "Exporteer het maatwerksjabloon via \"Diavoorstelling\" als \"Hand-out (3 dia’s/pagina)\" en test de Presentatorweergave.",
+        "hint": "Diavoorstelling → Presentatorweergave + Hand-out.",
         "checklist": [
           {
             "id": "c1",
@@ -215,7 +215,7 @@
     "spiekbriefje": [
       {
         "titel": "Overzichtszoom & Hyperlinks",
-        "tekst": "Met Overzichtszoom (Invoegen & Objecten) spring je niet-lineair naar precies de sectie die de klant wil zien."
+        "tekst": "Met Overzichtszoom (Invoegen) spring je niet-lineair naar precies de sectie die de klant wil zien."
       }
     ],
     "docenttips": "Tip studenten om bij Overzichtszoom altijd de optie “Terugkeren naar Zoom” aan te vinken; anders loopt de presentatie na de gekozen sectie gewoon lineair door.",
@@ -228,8 +228,8 @@
         "id": "n4-powerpoint-w2-m1",
         "title": "Opdracht 1: Overzichtszoom-menu bouwen op de startdia",
         "engine": "powerpoint",
-        "briefing": "Rust de klantpresentatie uit met niet-lineaire navigatie: maak een sectie \"Klantcases\" aan en activeer op \"Invoegen & Objecten\" de \"Overzichtszoom / Hyperlink\".",
-        "hint": "Start & Dia’s → sectie \"Klantcases\"; Invoegen & Objecten → Overzichtszoom / Hyperlink.",
+        "briefing": "Rust de klantpresentatie uit met niet-lineaire navigatie: maak een sectie \"Klantcases\" aan en activeer op \"Invoegen\" de \"Overzichtszoom / Hyperlink\".",
+        "hint": "Start → sectie \"Klantcases\"; Invoegen → Overzichtszoom / Hyperlink.",
         "checklist": [
           {
             "id": "c1",
@@ -260,7 +260,7 @@
         "title": "Opdracht 2: Verdiepingsdia verbergen maar via Zoom bereikbaar houden",
         "engine": "powerpoint",
         "briefing": "Voeg een derde dia toe voor technische details, verberg die derde dia via \"Dia verbergen\" en schakel Overzichtszoom in zodat de adviseur er alleen op verzoek naartoe springt.",
-        "hint": "Start & Dia’s → + Nieuwe dia → Dia verbergen; Invoegen & Objecten → Overzichtszoom.",
+        "hint": "Start → + Nieuwe dia → Dia verbergen; Invoegen → Overzichtszoom.",
         "checklist": [
           {
             "id": "c1",
@@ -291,7 +291,7 @@
         "title": "Opdracht 3: Interactieve navigatie versterken met Morph-overgang",
         "engine": "powerpoint",
         "briefing": "Stel de vloeiende overgang \"Morph\" in op alle dia’s en plaats sprekersnotities (≥20 tekens) waarin je aangeeft welke Zoom-route je bij vragen kiest.",
-        "hint": "Overgangen & Animaties → Morph → Overgang op alle dia’s; daarna sprekersnotities opslaan.",
+        "hint": "Overgangen / Animaties → Morph → Overal toepassen; daarna sprekersnotities opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -373,7 +373,7 @@
     "spiekbriefje": [
       {
         "titel": "Bewegingspaden & Procesanimatie",
-        "tekst": "Kies bij Overgangen & Animaties voor \"Bewegingspad\" om een technisch proces gericht in beweging te brengen."
+        "tekst": "Kies bij Overgangen / Animaties voor \"Bewegingspad\" om een technisch proces gericht in beweging te brengen."
       }
     ],
     "docenttips": "Leer studenten om complexe animaties kort te houden (0,5–0,8 seconde per beweging); langzame effecten halen het tempo uit een zakelijke presentatie.",
@@ -386,8 +386,8 @@
         "id": "n4-powerpoint-w3-m1",
         "title": "Opdracht 1: Procesanimatie timen met Bewegingspad",
         "engine": "powerpoint",
-        "briefing": "Voeg op Invoegen & Objecten een SmartArt-procesblok toe en koppel daar op \"Overgangen & Animaties\" het \"Animatie: Bewegingspad\" aan.",
-        "hint": "Voeg + SmartArt toe en klik op tabblad Overgangen & Animaties op \"Animatie: Bewegingspad\".",
+        "briefing": "Voeg op Invoegen een SmartArt-procesblok toe en koppel daar op \"Overgangen / Animaties\" het \"Animatie: Bewegingspad\" aan.",
+        "hint": "Voeg + SmartArt toe en klik op tabblad Overgangen / Animaties op \"Animatie: Bewegingspad\".",
         "checklist": [
           {
             "id": "c1",
@@ -418,7 +418,7 @@
         "title": "Opdracht 2: Samengesteld object uitlijnen, groeperen en animeren",
         "engine": "powerpoint",
         "briefing": "Voeg een Grafiek toe naast het bestaande blok op dia 1, lijn beide uit, groepeer ze en pas een animatie toe.",
-        "hint": "Invoegen & Objecten → + Grafiek → Netjes uitlijnen → Objecten groeperen; daarna Overgangen & Animaties.",
+        "hint": "Invoegen → + Grafiek → Netjes uitlijnen → Objecten groeperen; daarna Overgangen / Animaties.",
         "checklist": [
           {
             "id": "c1",
@@ -447,8 +447,8 @@
         "id": "n4-powerpoint-w3-m3",
         "title": "Opdracht 3: Animatievolgorde controleren in Presentatorweergave",
         "engine": "powerpoint",
-        "briefing": "Sla regie-aanwijzingen (≥20 tekens) op in de sprekersnotities en test de timing via \"Presentatorweergave testen\".",
-        "hint": "Vul je regienotities onderaan in en open Presentatorweergave via Presenteren & Export.",
+        "briefing": "Sla regie-aanwijzingen (≥20 tekens) op in de sprekersnotities en test de timing via \"Presentatorweergave\".",
+        "hint": "Vul je regienotities onderaan in en open Presentatorweergave via Diavoorstelling.",
         "checklist": [
           {
             "id": "c1",
@@ -543,7 +543,7 @@
         "title": "Opdracht 1: Volledige toegankelijkheidsaudit uitvoeren en oplossen",
         "engine": "powerpoint",
         "briefing": "Schakel het thema \"Hoog Contrast (WCAG)\" in, vul een alt-tekst (≥12 tekens) in bij de afbeelding op dia 2 en rond de \"Toegankelijkheid controleren\" foutloos af.",
-        "hint": "Ontwerp & Diamodel → Hoog Contrast; Dia 2 → alt-tekst opslaan; Presenteren & Export → Toegankelijkheid controleren.",
+        "hint": "Ontwerpen → Hoog Contrast; Dia 2 → alt-tekst opslaan; Diavoorstelling → Toegankelijkheid controleren.",
         "checklist": [
           {
             "id": "c1",
@@ -604,7 +604,7 @@
         "title": "Opdracht 3: Beveiligde eindversie exporteren als PDF",
         "engine": "powerpoint",
         "briefing": "Test de Presentatorweergave, zet een voettekst met \"Definitief\" in het Diamodel en exporteer het directiedossier als PDF.",
-        "hint": "Ontwerp & Diamodel → voettekst \"Definitief\"; Presenteren & Export → Presentatorweergave + PDF.",
+        "hint": "Ontwerpen → voettekst \"Definitief\"; Diavoorstelling → Presentatorweergave + PDF.",
         "checklist": [
           {
             "id": "c1",
@@ -702,7 +702,7 @@
         "title": "Praktijkproef MO-310 Gevorderd (1): Maatwerk Diamodel & Hand-outmodel",
         "engine": "powerpoint",
         "briefing": "Bouw het directiedossier: activeer thema \"ROCvA Huisstijl\", Logo in Diamodel, voettekst \"Directiedossier\", dianummers en hand-out koptekst \"Bestuur\".",
-        "hint": "Alle instellingen vind je op het tabblad Ontwerp & Diamodel.",
+        "hint": "Alle instellingen vind je op het tabblad Ontwerpen.",
         "checklist": [
           {
             "id": "c1",
@@ -735,8 +735,8 @@
         "id": "n4-powerpoint-w5-m2",
         "title": "Praktijkproef MO-310 Gevorderd (2): Zoom-navigatie & Bewegingspad",
         "engine": "powerpoint",
-        "briefing": "Activeer Overzichtszoom / Hyperlink op Invoegen & Objecten, pas overgang \"Morph\" toe op alle dia’s en koppel \"Animatie: Bewegingspad\" aan het hoofdobject.",
-        "hint": "Invoegen & Objecten → Overzichtszoom; Overgangen & Animaties → Morph (alle dia’s) + Bewegingspad.",
+        "briefing": "Activeer Overzichtszoom / Hyperlink op Invoegen, pas overgang \"Morph\" toe op alle dia’s en koppel \"Animatie: Bewegingspad\" aan het hoofdobject.",
+        "hint": "Invoegen → Overzichtszoom; Overgangen / Animaties → Morph (alle dia’s) + Bewegingspad.",
         "checklist": [
           {
             "id": "c1",
@@ -767,7 +767,7 @@
         "title": "Praktijkproef MO-310 Gevorderd (3): Alt-tekst, WCAG-audit & PDF",
         "engine": "powerpoint",
         "briefing": "Voorzie de afbeelding op dia 2 van volledige alt-tekst (≥12 tekens), rond \"Toegankelijkheid controleren\" foutloos af, test Presentatorweergave en exporteer als PDF.",
-        "hint": "Vul eerst de alt-tekst op dia 2 in voordat je op Presenteren & Export de controle uitvoert.",
+        "hint": "Vul eerst de alt-tekst op dia 2 in voordat je op Diavoorstelling de controle uitvoert.",
         "checklist": [
           {
             "id": "c1",

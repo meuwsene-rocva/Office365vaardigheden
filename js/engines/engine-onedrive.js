@@ -500,6 +500,23 @@
       return '<span class="collab-badge">Privé</span>';
     }
 
+    function describeShare(scope, role, expiry, containsPii) {
+      if (scope === 'private') {
+        return 'Privé — alleen jij hebt toegang tot dit bestand.';
+      }
+      const roleTxt = role === 'edit' ? 'Kan bewerken' : 'Alleen weergeven';
+      const expTxt = expiry ? ' · Vervalt op ' + expiry : ' · Geen vervaldatum';
+      if (scope === 'anyone') {
+        return (containsPii
+          ? '⚠ AVG-risico: Iedereen met de link kan dit bestand met persoonsgegevens openen!'
+          : 'Openbare koppeling: iedereen met de link') + ' · ' + roleTxt + expTxt;
+      }
+      if (scope === 'org') {
+        return 'Alleen personen binnen ROC van Amsterdam · ' + roleTxt + expTxt;
+      }
+      return 'Specifieke personen (alleen uitgenodigde ontvangers) · ' + roleTxt + expTxt;
+    }
+
     function renderActiveDialog(selFile) {
       if (!ui.activeDialog || !selFile) return '';
 
@@ -526,6 +543,9 @@
               '</select>' +
               '<input type="date" class="collab-input" data-odinput="share-expiry" value="' + escapeHtml(selFile.share.expiry) + '" aria-label="Vervaldatum deellink">' +
               '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="save-share">Deelrechten opslaan</button>' +
+            '</div>' +
+            '<div class="wex-share-summary" data-od-share-summary="true" role="status">' +
+              escapeHtml(describeShare(selFile.share.scope, selFile.share.role, selFile.share.expiry, selFile.containsPii)) +
             '</div>' +
           '</div>'
         );
@@ -799,9 +819,15 @@
         itemCount = childFolders.length + visibleFiles.length;
 
         const syncBanner = state.hasSyncConflict && !state.syncConflictResolved
-          ? '<div class="collab-row" style="border-color:var(--roc-warning);background:var(--roc-warning-bg);">' +
-              '<span><strong>OneDrive synchronisatieconflict:</strong> er bestaan twee verschillende versies (laptop vs cloud).</span>' +
-              '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="resolve-sync">Versies samenvoegen &amp; oplossen</button>' +
+          ? '<div class="collab-card" style="border-color:var(--roc-warning);background:var(--roc-warning-bg);">' +
+              '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
+                '<strong>⚠ OneDrive synchronisatieconflict gedetecteerd</strong>' +
+                '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="resolve-sync">Versies samenvoegen &amp; oplossen</button>' +
+              '</div>' +
+              '<div class="wex-sync-compare">' +
+                '<div class="wex-sync-ver"><strong>💻 Laptop-versie (lokaal)</strong><span>Gewijzigd: vandaag 10:14 · offline bewerkt</span><span>Bevat jouw laatste paragraaf-updates.</span></div>' +
+                '<div class="wex-sync-ver"><strong>☁ OneDrive Cloud-versie</strong><span>Gewijzigd: vandaag 10:18 · collega op SharePoint</span><span>Bevat opmerkingen van je stagebegeleider.</span></div>' +
+              '</div>' +
             '</div>'
           : '';
 
@@ -1190,6 +1216,30 @@
             ev.preventDefault();
             const btn = containerEl.querySelector('[data-odact="apply-view-filter"]');
             if (btn) btn.click();
+          }
+        });
+      }
+
+      // Live preview inside OneDrive Share dialog
+      const shareSummaryEl = containerEl.querySelector('[data-od-share-summary="true"]');
+      if (shareSummaryEl) {
+        const updateShareSummary = function () {
+          const scEl = containerEl.querySelector('[data-odinput="share-scope"]');
+          const rlEl = containerEl.querySelector('[data-odinput="share-role"]');
+          const exEl = containerEl.querySelector('[data-odinput="share-expiry"]');
+          const curSel = state.files.find(function (f) { return f.id === state.selectedFileId && !f.deleted; });
+          shareSummaryEl.textContent = describeShare(
+            scEl ? scEl.value : 'private',
+            rlEl ? rlEl.value : 'view',
+            exEl ? exEl.value : '',
+            Boolean(curSel && curSel.containsPii)
+          );
+        };
+        ['share-scope', 'share-role', 'share-expiry'].forEach(function (inpName) {
+          const el = containerEl.querySelector('[data-odinput="' + inpName + '"]');
+          if (el) {
+            el.addEventListener('change', updateShareSummary);
+            el.addEventListener('input', updateShareSummary);
           }
         });
       }

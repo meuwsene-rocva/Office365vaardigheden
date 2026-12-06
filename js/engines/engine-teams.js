@@ -14,6 +14,10 @@
       .replace(/'/g, '&#39;');
   }
 
+  function formatTeamsMentions(val) {
+    return escapeHtml(val).replace(/(^|\s)(@[A-Za-zÀ-ÿ0-9_-]+)/g, '$1<span class="teams-mention">$2</span>');
+  }
+
   function cloneDeep(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
@@ -271,12 +275,12 @@
         const chThreads = state.threads.filter(function (t) { return t.channelId === ch.id; });
         const threadsHtml = chThreads.map(function (t) {
           const repHtml = (t.replies || []).map(function (r) {
-            return '<div style="margin-left:16px;padding:6px 10px;border-left:3px solid var(--app-teams);background:var(--roc-surface-subtle);border-radius:4px;"><strong>' + escapeHtml(r.author) + ':</strong> ' + escapeHtml(r.text) + '</div>';
+            return '<div style="margin-left:16px;padding:6px 10px;border-left:3px solid var(--app-teams);background:var(--roc-surface-subtle);border-radius:4px;"><strong>' + escapeHtml(r.author) + ':</strong> ' + formatTeamsMentions(r.text) + '</div>';
           }).join('');
           return (
             '<div class="collab-card">' +
               '<div>' + (t.type === 'announcement' ? '<span class="collab-badge collab-badge--warn">Aankondiging</span> ' : '') + '<strong>' + escapeHtml(t.author) + '</strong></div>' +
-              '<p style="margin:0;">' + escapeHtml(t.text) + '</p>' +
+              '<p style="margin:0;">' + formatTeamsMentions(t.text) + '</p>' +
               repHtml +
               '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
                 '<input type="text" class="collab-input" style="flex:1 1 200px;" data-tminput="reply-' + escapeHtml(t.id) + '" placeholder="Antwoord in deze thread (gebruik evt. @naam)..." aria-label="Antwoord op thread">' +
@@ -339,7 +343,10 @@
         const m = state.meeting;
         mainHtml =
           '<div class="collab-card">' +
-            '<strong>Online vergadering — Bediening &amp; Schermdeel-hygiëne</strong>' +
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">' +
+              '<strong>Online vergadering — Bediening &amp; Schermdeel-hygiëne</strong>' +
+              (m.recordingStarted ? '<span class="teams-rec-pill" role="status">● OPNAME ACTIEF</span>' : '') +
+            '</div>' +
             '<div class="teams-stage-grid" aria-label="Teams vergaderpodium">' +
               '<div class="teams-video-tile">' +
                 '<span class="teams-avatar">SB</span>' +
@@ -364,18 +371,16 @@
                   '</div>'
                 : '') +
             '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
-              '<button type="button" class="collab-btn collab-btn--primary" data-tmact="toggle-join" aria-pressed="' + m.joined + '">' + (m.joined ? 'In vergadering' : 'Deelnemen aan vergadering') + '</button>' +
-              '<button type="button" class="collab-btn" data-tmact="toggle-mute" aria-pressed="' + m.micMuted + '">' + (m.micMuted ? 'Microfoon gedempt' : 'Microfoon dempen') + '</button>' +
-              '<button type="button" class="collab-btn" data-tmact="toggle-hand" aria-pressed="' + m.handRaised + '">' + (m.handRaised ? 'Hand opgestoken' : 'Hand opsteken') + '</button>' +
-              '<button type="button" class="collab-btn" data-tmact="toggle-lobby" aria-pressed="' + m.lobbyEnabled + '">Lobby inschakelen</button>' +
-            '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
-              '<button type="button" class="collab-btn collab-btn--success" data-tmact="share-window" aria-pressed="' + (m.shareMode === 'window') + '">Alleen app-venster delen (AVG-veilig)</button>' +
-              '<button type="button" class="collab-btn collab-btn--danger" data-tmact="share-screen">Volledig bureaublad delen (incl. e-mail/chat)</button>' +
-              '<button type="button" class="collab-btn" data-tmact="ask-consent" aria-pressed="' + m.recordingConsentAsked + '">Toestemming opname vragen</button>' +
-              '<button type="button" class="collab-btn" data-tmact="start-rec" aria-pressed="' + m.recordingStarted + '">Opname starten</button>' +
-              '<button type="button" class="collab-btn" data-tmact="breakout" aria-pressed="' + m.breakoutRoomsCreated + '">Breakout rooms aanmaken</button>' +
+            '<div class="teams-callbar" role="toolbar" aria-label="Teams vergaderbediening">' +
+              '<button type="button" class="teams-call-btn" data-tmact="toggle-join" aria-pressed="' + m.joined + '">' + (m.joined ? '● In vergadering' : 'Deelnemen aan vergadering') + '</button>' +
+              '<button type="button" class="teams-call-btn" data-tmact="toggle-mute" aria-pressed="' + m.micMuted + '">' + (m.micMuted ? '🔇 Microfoon gedempt' : '🎙 Microfoon dempen') + '</button>' +
+              '<button type="button" class="teams-call-btn" data-tmact="toggle-hand" aria-pressed="' + m.handRaised + '">' + (m.handRaised ? '✋ Hand opgestoken' : '✋ Hand opsteken') + '</button>' +
+              '<button type="button" class="teams-call-btn" data-tmact="toggle-lobby" aria-pressed="' + m.lobbyEnabled + '">🛡 Lobby inschakelen</button>' +
+              '<button type="button" class="teams-call-btn teams-call-btn--safe" data-tmact="share-window" aria-pressed="' + (m.shareMode === 'window') + '">🪟 Alleen app-venster delen (AVG-veilig)</button>' +
+              '<button type="button" class="teams-call-btn teams-call-btn--danger" data-tmact="share-screen">🖥 Volledig bureaublad delen (incl. e-mail/chat)</button>' +
+              '<button type="button" class="teams-call-btn" data-tmact="ask-consent" aria-pressed="' + m.recordingConsentAsked + '">✓ Toestemming opname vragen</button>' +
+              '<button type="button" class="teams-call-btn" data-tmact="start-rec" aria-pressed="' + m.recordingStarted + '">⏺ Opname starten</button>' +
+              '<button type="button" class="teams-call-btn" data-tmact="breakout" aria-pressed="' + m.breakoutRoomsCreated + '">🧩 Breakout rooms aanmaken</button>' +
             '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
               '<input type="text" class="collab-input" data-tminput="sched-title" value="' + escapeHtml(m.scheduledTitle) + '" placeholder="Vergadering inplannen (titel)..." aria-label="Titel vergadering">' +

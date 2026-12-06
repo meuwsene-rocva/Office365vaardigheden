@@ -139,7 +139,7 @@
         "title": "Opdracht 2: Diavolgorde verbeteren en sectie benoemen",
         "engine": "powerpoint",
         "briefing": "De slotdia staat per ongeluk te vroeg. Verplaats een dia met \"Omhoog\" of \"Omlaag\" om de volgorde logisch te maken en geef de sectie een naam met \"Afsluiting\".",
-        "hint": "Gebruik de knoppen Omhoog/Omlaag en het sectieveld op tabblad Start & Dia’s.",
+        "hint": "Gebruik de knoppen Omhoog/Omlaag en het sectieveld op tabblad Start.",
         "checklist": [
           {
             "id": "c1",
@@ -289,7 +289,7 @@
     "spiekbriefje": [
       {
         "titel": "Contrast & leesbaarheid",
-        "tekst": "Kies bij Ontwerp & Diamodel een thema met hoog contrast (zoals ROCvA Huisstijl of Hoog Contrast)."
+        "tekst": "Kies bij Ontwerpen een thema met hoog contrast (zoals ROCvA Huisstijl of Hoog Contrast)."
       },
       {
         "titel": "Alt-tekst bij afbeelding",
@@ -306,8 +306,8 @@
         "id": "n2-powerpoint-w2-m1",
         "title": "Opdracht 1: Contrast verbeteren met Hoog Contrast thema",
         "engine": "powerpoint",
-        "briefing": "De huidige presentatie is slecht leesbaar achterin de zaal. Kies op \"Ontwerp & Diamodel\" het thema \"Hoog Contrast (WCAG)\" en schakel \"Dianummers\" in.",
-        "hint": "Ga naar Ontwerp & Diamodel → Thema: Hoog Contrast (WCAG) + Dianummers.",
+        "briefing": "De huidige presentatie is slecht leesbaar achterin de zaal. Kies op \"Ontwerpen\" het thema \"Hoog Contrast (WCAG)\" en schakel \"Dianummers\" in.",
+        "hint": "Ga naar Ontwerpen → Thema: Hoog Contrast (WCAG) + Dianummers.",
         "checklist": [
           {
             "id": "c1",
@@ -337,8 +337,8 @@
         "id": "n2-powerpoint-w2-m2",
         "title": "Opdracht 2: Werkplekfoto invoegen en beschrijven met alt-tekst",
         "engine": "powerpoint",
-        "briefing": "Voeg op tabblad \"Invoegen & Objecten\" een afbeelding in op dia 1 en vul daarna een beschrijvende alt-tekst (≥10 tekens) in via \"Object opslaan\".",
-        "hint": "Klik op \"+ Afbeelding\", typ een alt-tekst in het objectpaneel en klik op \"Object opslaan\".",
+        "briefing": "Voeg op tabblad \"Invoegen\" een afbeelding in op dia 1 en vul daarna een beschrijvende alt-tekst (≥10 tekens) in via \"Alt-tekst opslaan\".",
+        "hint": "Klik op \"+ Afbeelding\", typ een alt-tekst in het objectpaneel en klik op \"Alt-tekst opslaan\".",
         "checklist": [
           {
             "id": "c1",
@@ -378,7 +378,7 @@
         "id": "n2-powerpoint-w2-m3",
         "title": "Opdracht 3: Voettekst via het Diamodel toevoegen aan alle dia’s",
         "engine": "powerpoint",
-        "briefing": "Zet via \"Ontwerp & Diamodel\" een nette voettekst met \"Westpoort\" op alle dia’s en activeer het thema \"ROCvA Huisstijl\".",
+        "briefing": "Zet via \"Ontwerpen\" een nette voettekst met \"Westpoort\" op alle dia’s en activeer het thema \"ROCvA Huisstijl\".",
         "hint": "Typ \"ROCvA Westpoort\" in het voettekstveld, klik \"Voettekst toepassen\" en kies het ROCvA-thema.",
         "checklist": [
           {
@@ -474,8 +474,8 @@
         "id": "n2-powerpoint-w3-m1",
         "title": "Opdracht 1: Compacte overzichtstabel op de dia plaatsen",
         "engine": "powerpoint",
-        "briefing": "Voeg via \"Invoegen & Objecten\" een Tabel toe op dia 1 en zet de dia-indeling via Start op \"Vergelijking\".",
-        "hint": "Invoegen & Objecten → + Tabel; Start & Dia’s → Indeling: Vergelijking.",
+        "briefing": "Voeg via \"Invoegen\" een Tabel toe op dia 1 en zet de dia-indeling via Start op \"Vergelijking\".",
+        "hint": "Invoegen → + Tabel; Start → Indeling: Vergelijking.",
         "checklist": [
           {
             "id": "c1",
@@ -522,8 +522,8 @@
         "id": "n2-powerpoint-w3-m2",
         "title": "Opdracht 2: Objecten netjes uitlijnen op de dia",
         "engine": "powerpoint",
-        "briefing": "Op dia 1 staan twee losse elementen. Lijn ze via \"Invoegen & Objecten\" eerst strak uit met \"Netjes uitlijnen\" en groepeer ze daarna met \"Objecten groeperen\" zodat ze samen verplaatsen.",
-        "hint": "Klik op \"Invoegen & Objecten\" op zowel \"Netjes uitlijnen\" als \"Objecten groeperen\".",
+        "briefing": "Op dia 1 staan twee losse elementen. Lijn ze via \"Invoegen\" eerst strak uit met \"Netjes uitlijnen\" en groepeer ze daarna met \"Objecten groeperen\" zodat ze samen verplaatsen.",
+        "hint": "Klik op \"Invoegen\" op zowel \"Netjes uitlijnen\" als \"Objecten groeperen\".",
         "checklist": [
           {
             "id": "c1",
@@ -577,7 +577,7 @@
         "id": "n2-powerpoint-w3-m3",
         "title": "Opdracht 3: Visualisatie met grafiek toevoegen en groeperen",
         "engine": "powerpoint",
-        "briefing": "Voeg op Invoegen & Objecten een Grafiek toe bij het tekstblok en klik op \"Objecten groeperen\" zodat ze samen één net blok vormen.",
+        "briefing": "Voeg op Invoegen een Grafiek toe bij het tekstblok en klik op \"Objecten groeperen\" zodat ze samen één net blok vormen.",
         "hint": "Klik eerst op \"+ Grafiek\" en daarna op \"Objecten groeperen\".",
         "checklist": [
           {
@@ -692,8 +692,8 @@
         "id": "n2-powerpoint-w4-m1",
         "title": "Opdracht 1: Rustige overgang Vervagen op alle dia’s instellen",
         "engine": "powerpoint",
-        "briefing": "Open het tabblad \"Overgangen & Animaties\". Kies de rustige overgang \"Vervagen\" en klik op \"Overgang op alle dia’s\" voor een professionele eenheid.",
-        "hint": "Klik eerst op \"Vervagen\" en daarna op \"Overgang op alle dia’s\".",
+        "briefing": "Open het tabblad \"Overgangen / Animaties\". Kies de rustige overgang \"Vervagen\" en klik op \"Overal toepassen\" voor een professionele eenheid.",
+        "hint": "Klik eerst op \"Vervagen\" en daarna op \"Overal toepassen\".",
         "checklist": [
           {
             "id": "c1",
@@ -724,8 +724,8 @@
         "id": "n2-powerpoint-w4-m2",
         "title": "Opdracht 2: Sprekersnotities schrijven voor je presentatie",
         "engine": "powerpoint",
-        "briefing": "Schrijf in het vak \"Sprekersnotities\" onder dia 1 een duidelijke spreekhint van minimaal 15 tekens, sla deze op en test je notities via tabblad \"Presenteren\" → \"Presentatorweergave testen\".",
-        "hint": "Sla eerst je sprekersnotitie op en klik op tabblad Presenteren op \"Presentatorweergave testen\".",
+        "briefing": "Schrijf in het vak \"Sprekersnotities\" onder dia 1 een duidelijke spreekhint van minimaal 15 tekens, sla deze op en test je notities via tabblad \"Presenteren\" → \"Presentatorweergave\".",
+        "hint": "Sla eerst je sprekersnotitie op en klik op tabblad Presenteren op \"Presentatorweergave\".",
         "checklist": [
           {
             "id": "c1",
@@ -755,8 +755,8 @@
         "id": "n2-powerpoint-w4-m3",
         "title": "Opdracht 3: Presentatie oefenen in Presentatorweergave en exporteren",
         "engine": "powerpoint",
-        "briefing": "Ga naar \"Presenteren & Export\", test je dia’s met \"Presentatorweergave testen\" en exporteer een versie als PDF voor je docent.",
-        "hint": "Klik op tabblad Presenteren & Export op beide knoppen.",
+        "briefing": "Ga naar \"Diavoorstelling\", test je dia’s met \"Presentatorweergave\" en exporteer een versie als PDF voor je docent.",
+        "hint": "Klik op tabblad Diavoorstelling op beide knoppen.",
         "checklist": [
           {
             "id": "c1",
@@ -851,8 +851,8 @@
         "id": "n2-powerpoint-w5-m1",
         "title": "Praktijkproef 1: Stagepresentatie opbouwen met 3 dia’s en ROCvA-thema",
         "engine": "powerpoint",
-        "briefing": "Geef dia 1 een titel met \"BPV\", voeg een derde dia toe (minimaal 3 dia’s) en kies bij Ontwerp & Diamodel het thema \"ROCvA Huisstijl\" met dianummers.",
-        "hint": "Pas de titel aan, voeg een dia toe en stel bij Ontwerp & Diamodel thema + dianummers in.",
+        "briefing": "Geef dia 1 een titel met \"BPV\", voeg een derde dia toe (minimaal 3 dia’s) en kies bij Ontwerpen het thema \"ROCvA Huisstijl\" met dianummers.",
+        "hint": "Pas de titel aan, voeg een dia toe en stel bij Ontwerpen thema + dianummers in.",
         "checklist": [
           {
             "id": "c1",
@@ -898,7 +898,7 @@
         "id": "n2-powerpoint-w5-m2",
         "title": "Praktijkproef 2: Tabel, afbeelding met alt-tekst en uitlijning",
         "engine": "powerpoint",
-        "briefing": "Voeg op Invoegen & Objecten een Tabel toe, voorzie de werkplekfoto op dia 2 van alt-tekst (≥10 tekens) en klik op \"Netjes uitlijnen\".",
+        "briefing": "Voeg op Invoegen een Tabel toe, voorzie de werkplekfoto op dia 2 van alt-tekst (≥10 tekens) en klik op \"Netjes uitlijnen\".",
         "hint": "Zet eerst een tabel op dia 1, selecteer de afbeelding op dia 2 voor alt-tekst en lijn uit.",
         "checklist": [
           {
@@ -931,7 +931,7 @@
         "title": "Praktijkproef 3: Overgang, sprekersnotities en eind-PDF",
         "engine": "powerpoint",
         "briefing": "Pas overgang \"Vervagen\" toe op alle dia’s, schrijf sprekersnotities (≥15 tekens) en exporteer de presentatie als PDF.",
-        "hint": "Overgangen & Animaties → Vervagen op alle dia’s; notities opslaan; Presenteren & Export → PDF.",
+        "hint": "Overgangen / Animaties → Vervagen op alle dia’s; notities opslaan; Diavoorstelling → PDF.",
         "checklist": [
           {
             "id": "c1",

@@ -840,8 +840,8 @@
         "id": "n4-excel-w3-m2",
         "title": "Opdracht 2: Break-evenpunt oplossen met Doelzoeken (What-If)",
         "engine": "excel",
-        "briefing": "In cel B5 staat de totaalformule =SOM(B2:B4) (nu 140). De directie wil exact 200 bereiken door post B2 aan te passen. Voer op tabblad Gegevens \"Doelzoeken uitvoeren\" uit.",
-        "hint": "Open tabblad Gegevens en klik op \"Doelzoeken uitvoeren\".",
+        "briefing": "In cel B5 staat de totaalformule =SOM(B2:B4) (nu 140). De directie wil exact 200 bereiken door post B2 aan te passen. Voer op tabblad Gegevens \"Wat-als-analyse ▾ → Doelzoeken\" uit.",
+        "hint": "Open tabblad Gegevens en klik op \"Wat-als-analyse ▾ → Doelzoeken\".",
         "checklist": [
           {
             "id": "c1",
@@ -1049,7 +1049,7 @@
       },
       {
         "titel": "Werkbladbeveiliging",
-        "tekst": "Bescherm kritieke formulecellen via Controleren & Blad → Blad beveiligen."
+        "tekst": "Bescherm kritieke formulecellen via het bladtabblad onderaan (of Controleren) → Blad beveiligen."
       }
     ],
     "docenttips": "Benadruk de tweestaps-logica van Excel-beveiliging: eerst de invoercellen ONTGRENDELEN (Geblokkeerd uit), en daarna pas Blad beveiligen aanzetten!",
@@ -1130,7 +1130,7 @@
         "id": "n4-excel-w4-m2",
         "title": "Opdracht 2: Formule-audit en werkbladbeveiliging inschakelen",
         "engine": "excel",
-        "briefing": "Herstel eerst de kapotte formule in B5 (=B2/0 → =SOM(B2:B4)) en schakel daarna op \"Controleren & Blad\" de knop \"Blad beveiligen\" in.",
+        "briefing": "Herstel eerst de kapotte formule in B5 (=B2/0 → =SOM(B2:B4)) en schakel daarna op tabblad \"Controleren\" de knop \"Blad beveiligen\" in.",
         "hint": "Herstel B5 eerst voordat je het blad beveiligt, want beveiligde cellen kun je daarna niet meer overschrijven!",
         "checklist": [
           {
@@ -1427,7 +1427,7 @@
         "id": "n4-excel-w5-m2",
         "title": "Praktijkproef MO-211 (2): Gegevensvalidatie en Doelzoeken uitvoeren",
         "engine": "excel",
-        "briefing": "Activeer op tabblad Gegevens \"Gegevensvalidatie (1–100)\" en voer daarna \"Doelzoeken uitvoeren\" uit zodat de prognose in B5 exact 250 bereikt.",
+        "briefing": "Activeer op tabblad Gegevens \"Gegevensvalidatie (1–100)\" en voer daarna \"Wat-als-analyse ▾ → Doelzoeken\" uit zodat de prognose in B5 exact 250 bereikt.",
         "hint": "Beide knoppen staan op tabblad Gegevens.",
         "checklist": [
           {
@@ -1500,8 +1500,8 @@
         "id": "n4-excel-w5-m3",
         "title": "Praktijkproef MO-211 (3): Draaitabel met Slicer en werkbladbeveiliging",
         "engine": "excel",
-        "briefing": "Voeg op Invoegen een \"Draaitabel (SOM)\" toe, filter met de Slicer op \"Noord\" en vergrendel het dashboard daarna op Controleren & Blad met \"Blad beveiligen\".",
-        "hint": "Invoegen → Draaitabel (SOM) → Slicer \"Noord\"; daarna Controleren & Blad → Blad beveiligen.",
+        "briefing": "Voeg op Invoegen een \"Draaitabel (SOM)\" toe, filter met de Slicer op \"Noord\" en vergrendel het dashboard daarna op tabblad Controleren met \"Blad beveiligen\".",
+        "hint": "Invoegen → Draaitabel (SOM) → Slicer \"Noord\"; daarna Controleren → Blad beveiligen.",
         "checklist": [
           {
             "id": "c1",

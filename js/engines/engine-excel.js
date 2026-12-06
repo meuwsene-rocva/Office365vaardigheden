@@ -318,12 +318,15 @@
     const ui = {
       contextMenu: null,
       openMenu: null,
+      activeDialog: null, // null | 'goalseek'
       inlineEditCell: null,
       inlineDraft: null,
       editingSheetTab: false,
       focusCellRef: null,
       focusFormula: false,
       formulaDraft: null,
+      draggingFill: null, // { col, startRow, endRow, moved }
+      skipNextFillClick: false,
       showFormulaBar: true,
       showGridlines: true,
       showHeaders: true,
@@ -335,6 +338,111 @@
       lastClickAt: 0,
       lastSheetClickAt: 0,
     };
+
+    function getActiveFormulaText() {
+      if (ui.inlineEditCell && ui.inlineDraft && ui.inlineDraft.ref === ui.inlineEditCell) {
+        return String(ui.inlineDraft.value || '');
+      }
+      if (ui.formulaDraft !== null) {
+        return String(ui.formulaDraft);
+      }
+      return '';
+    }
+
+    function isFormulaPointMode() {
+      const txt = getActiveFormulaText().trim();
+      return txt.startsWith('=') && /[=(;,:+\-*/<>&^]$/.test(txt);
+    }
+
+    function extractReferencedCells(formulaStr) {
+      const refs = new Set();
+      const s = String(formulaStr || '').trim();
+      if (!s.startsWith('=')) return refs;
+      const rangeRe = /\$?([A-Z]+)\$?(\d+)\s*:\s*\$?([A-Z]+)\$?(\d+)/gi;
+      let m = rangeRe.exec(s);
+      while (m) {
+        const c1 = m[1].toUpperCase().charCodeAt(0) - 65;
+        const r1 = parseInt(m[2], 10);
+        const c2 = m[3].toUpperCase().charCodeAt(0) - 65;
+        const r2 = parseInt(m[4], 10);
+        const minC = Math.min(c1, c2);
+        const maxC = Math.max(c1, c2);
+        const minR = Math.min(r1, r2);
+        const maxR = Math.max(r1, r2);
+        for (let r = minR; r <= Math.min(maxR, state.rows); r += 1) {
+          for (let c = minC; c <= Math.min(maxC, state.cols - 1); c += 1) {
+            refs.add(colIdxToLetter(c) + String(r));
+          }
+        }
+        m = rangeRe.exec(s);
+      }
+      const singleRe = /\$?([A-Z]+)\$?(\d+)/gi;
+      let sm = singleRe.exec(s);
+      while (sm) {
+        refs.add(sm[1].toUpperCase() + sm[2]);
+        sm = singleRe.exec(s);
+      }
+      return refs;
+    }
+
+    function updateFormulaRefHighlights(str) {
+      const refs = extractReferencedCells(str);
+      const btns = containerEl.querySelectorAll('[data-cell-ref]');
+      for (let i = 0; i < btns.length; i += 1) {
+        const r = btns[i].getAttribute('data-cell-ref');
+        btns[i].classList.toggle('excel-cell-btn--ref', refs.has(r));
+      }
+      const badge = containerEl.querySelector('[data-xformula-badge="true"]');
+      if (badge) {
+        badge.style.display = isFormulaPointMode() ? 'inline-flex' : 'none';
+      }
+    }
+
+    function clearFillPreviewInPlace() {
+      const prevs = containerEl.querySelectorAll('.excel-cell-btn--fill-preview');
+      for (let i = 0; i < prevs.length; i += 1) {
+        prevs[i].classList.remove('excel-cell-btn--fill-preview');
+      }
+    }
+
+    function handleDocMouseMove(ev) {
+      if (!ui.draggingFill) return;
+      const col = ui.draggingFill.col;
+      let targetRow = ui.draggingFill.startRow;
+      for (let r = ui.draggingFill.startRow; r <= state.rows; r += 1) {
+        const btn = containerEl.querySelector('[data-cell-ref="' + col + r + '"]');
+        if (!btn) continue;
+        const rect = btn.getBoundingClientRect();
+        if (ev.clientY >= rect.top) {
+          targetRow = r;
+        }
+      }
+      ui.draggingFill.endRow = targetRow;
+      if (targetRow > ui.draggingFill.startRow) {
+        ui.draggingFill.moved = true;
+      }
+      clearFillPreviewInPlace();
+      for (let row = ui.draggingFill.startRow + 1; row <= targetRow; row += 1) {
+        const targetBtn = containerEl.querySelector('[data-cell-ref="' + col + row + '"]');
+        if (targetBtn) targetBtn.classList.add('excel-cell-btn--fill-preview');
+      }
+    }
+
+    function handleDocMouseUp() {
+      if (!ui.draggingFill) return;
+      const drag = ui.draggingFill;
+      ui.draggingFill = null;
+      clearFillPreviewInPlace();
+      if (drag.moved && drag.endRow > drag.startRow) {
+        ui.skipNextFillClick = true;
+        applyAutoFillDown(drag.endRow);
+      }
+    }
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('mousemove', handleDocMouseMove);
+      document.addEventListener('mouseup', handleDocMouseUp);
+    }
 
     function sync(feedbackMsg, feedbackType) {
       if (destroyed) return;
@@ -410,7 +518,7 @@
       return true;
     }
 
-    function applyAutoFillDown() {
+    function applyAutoFillDown(maxRowOpt) {
       const EF = getFormulaLib();
       const match = /^([A-Z]+)(\d+)$/.exec(state.selectedCell);
       if (!match) return;
@@ -421,11 +529,14 @@
         recordErr('Selecteer eerst een cel met een formule (met "=") voordat je Doorvoeren gebruikt.');
         return;
       }
+      const limitRow = Number.isFinite(maxRowOpt) ? Math.min(state.rows, maxRowOpt) : state.rows;
       let filled = 0;
-      for (let r = startRow + 1; r <= state.rows; r += 1) {
-        const labelCell = state.cells['A' + r];
-        if (!labelCell || !labelCell.raw || String(labelCell.raw).toLowerCase().indexOf('totaal') !== -1) {
-          break;
+      for (let r = startRow + 1; r <= limitRow; r += 1) {
+        if (!Number.isFinite(maxRowOpt)) {
+          const labelCell = state.cells['A' + r];
+          if (!labelCell || !labelCell.raw || String(labelCell.raw).toLowerCase().indexOf('totaal') !== -1) {
+            break;
+          }
         }
         const targetRef = col + String(r);
         const shifted = EF ? EF.shiftReferences(String(srcCell.raw), r - startRow, 0) : String(srcCell.raw);
@@ -932,6 +1043,9 @@
         headerCols += '<th scope="col">' + colIdxToLetter(c) + '</th>';
       }
 
+      const activeFormulaStr = getActiveFormulaText() || (typeof selCellObj.raw === 'string' && selCellObj.raw.trim().startsWith('=') ? selCellObj.raw : '');
+      const refSet = extractReferencedCells(activeFormulaStr);
+
       let numCount = 0;
       let numSum = 0;
       let bodyRows = '';
@@ -958,6 +1072,7 @@
           const disp = comp.error ? comp.error : formatDisplayValue(comp.value, cellObj.format);
           const classes = ['excel-cell-btn'];
           if (ref === state.selectedCell) classes.push('is-selected');
+          if (refSet.has(ref) && ref !== state.selectedCell) classes.push('excel-cell-btn--ref');
           if (cellObj.header || r === 1) classes.push('is-header');
           if (state.tableFormatted && r > 1 && r % 2 === 0) classes.push('is-table-styled');
           if (typeof comp.value === 'number') classes.push('is-num');
@@ -973,7 +1088,7 @@
             rowCells += '<td><input type="text" class="excel-inline-cell-input" data-xinput="inline-cell" data-inline-ref="' + ref + '" value="' + escapeHtml(initVal) + '" aria-label="Cel ' + ref + ' bewerken"></td>';
           } else {
             const handleHtml = ref === state.selectedCell
-              ? '<span class="excel-fill-handle" data-xfill-handle="true" role="presentation" title="Vulgreep: klik om formule naar beneden door te voeren"></span>'
+              ? '<span class="excel-fill-handle" data-xfill-handle="true" role="presentation" title="Vulgreep: sleep omlaag of klik om formule door te voeren"></span>'
               : '';
             rowCells += '<td><button type="button" class="' + classes.join(' ') + '" role="gridcell" data-cell-ref="' + ref + '" aria-selected="' + (ref === state.selectedCell) + '" title="Dubbelklik of F2 om te bewerken · Rechtermuisknop voor celmenu">' + escapeHtml(disp) + '</button>' + handleHtml + '</td>';
           }
@@ -1005,6 +1120,21 @@
       ].filter(Boolean).join(' ');
 
       const formulaValue = ui.formulaDraft !== null ? ui.formulaDraft : selCellObj.raw;
+      const gsDef = cfg.goalSeekConfig || { targetCell: 'B5', targetValue: 200, changingCell: 'B2' };
+      const goalSeekDialogHtml = ui.activeDialog === 'goalseek'
+        ? '<div class="office-inline-dialog" role="dialog" aria-label="Wat-als-analyse Doelzoeken">' +
+            '<div class="office-inline-dialog__head">' +
+              '<strong>Gegevens → Wat-als-analyse → Doelzoeken</strong>' +
+              '<button type="button" class="sim-btn" data-xact="close-dialog" aria-label="Doelzoeken sluiten">Annuleren</button>' +
+            '</div>' +
+            '<div class="office-inline-dialog__row">' +
+              '<label style="font-size:12px;font-weight:700;">Cel instellen: <input type="text" class="sim-input" style="width:76px;" data-xinput="gs-target-cell" value="' + escapeHtml(gsDef.targetCell) + '" aria-label="Cel instellen"></label>' +
+              '<label style="font-size:12px;font-weight:700;">Op waarde: <input type="text" class="sim-input" style="width:96px;" data-xinput="gs-target-val" value="' + escapeHtml(gsDef.targetValue) + '" aria-label="Doelwaarde"></label>' +
+              '<label style="font-size:12px;font-weight:700;">Door veranderen van cel: <input type="text" class="sim-input" style="width:76px;" data-xinput="gs-changing-cell" value="' + escapeHtml(gsDef.changingCell) + '" aria-label="Veranderlijke cel"></label>' +
+              '<button type="button" class="sim-btn sim-btn--primary" data-xact="run-goal-seek">OK (Doelzoeken uitvoeren)</button>' +
+            '</div>' +
+          '</div>'
+        : '';
 
       containerEl.innerHTML =
         '<div class="sim-app" data-excel-root="true" tabindex="-1" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
@@ -1021,11 +1151,13 @@
           '</div>' +
           '<div class="sim-ribbon-tabs" role="tablist" aria-label="Excel-lint">' + tabsHtml + '</div>' +
           renderToolbar() +
+          goalSeekDialogHtml +
           (ui.showFormulaBar
             ? '<div class="excel-formulabar">' +
                 '<span class="excel-namebox" aria-label="Geselecteerde cel">' + escapeHtml(state.selectedCell) + '</span>' +
                 '<span class="excel-fx" aria-hidden="true">fx</span>' +
                 '<input type="text" class="sim-input excel-formula-input" data-xinput="formula" value="' + escapeHtml(formulaValue) + '" placeholder="Typ een getal of formule, bijv. =SOM(B2:B4)" aria-label="Formulebalk voor cel ' + escapeHtml(state.selectedCell) + '">' +
+                '<span class="excel-formula-mode-badge" data-xformula-badge="true" style="display:' + (isFormulaPointMode() ? 'inline-flex' : 'none') + ';">Klik cellen aan</span>' +
                 '<button type="button" class="sim-btn sim-btn--primary" data-xact="commit-formula">Invoeren</button>' +
               '</div>'
             : '') +
@@ -1048,7 +1180,7 @@
           renderContextMenu() +
           '<div class="sim-statusbar">' +
             '<span>Tabblad: <strong>' + escapeHtml(state.sheetName) + '</strong>' + (state.frozenTopRow ? ' · Rij 1 geblokkeerd' : '') + (state.dataValidation ? ' · Validatie actief' : '') + '</span>' +
-            '<span>' + (state.goalSeek && state.goalSeek.solved ? 'Doelzoeken opgelost' : 'Klik op Formules ▾, Gegevens ▾ of Beeld ▾ in de bovenbalk · Pijltjestoetsen & rechtermuisknop') + '</span>' +
+            '<span>' + (state.goalSeek && state.goalSeek.solved ? 'Doelzoeken opgelost' : 'Klik op Formules ▾, Gegevens ▾ of Beeld ▾ · Klik cellen aan tijdens "=" formule · Sleep vulgreep omlaag') + '</span>' +
           '</div>' +
         '</div>';
 
@@ -1166,8 +1298,51 @@
 
       const cellBtns = containerEl.querySelectorAll('[data-cell-ref]');
       for (let i = 0; i < cellBtns.length; i += 1) {
-        cellBtns[i].addEventListener('click', function () {
+        cellBtns[i].addEventListener('mousedown', function (ev) {
+          if (isFormulaPointMode()) {
+            ev.preventDefault();
+          }
+        });
+        cellBtns[i].addEventListener('mouseenter', function () {
+          if (!ui.draggingFill) return;
           const ref = this.getAttribute('data-cell-ref');
+          const m = /^([A-Z]+)(\d+)$/.exec(ref || '');
+          if (!m || m[1] !== ui.draggingFill.col) return;
+          const r = parseInt(m[2], 10);
+          if (r >= ui.draggingFill.startRow) {
+            ui.draggingFill.endRow = r;
+            if (r > ui.draggingFill.startRow) ui.draggingFill.moved = true;
+            clearFillPreviewInPlace();
+            for (let row = ui.draggingFill.startRow + 1; row <= r; row += 1) {
+              const targetBtn = containerEl.querySelector('[data-cell-ref="' + ui.draggingFill.col + row + '"]');
+              if (targetBtn) targetBtn.classList.add('excel-cell-btn--fill-preview');
+            }
+          }
+        });
+        cellBtns[i].addEventListener('click', function (ev) {
+          const ref = this.getAttribute('data-cell-ref');
+          if (isFormulaPointMode()) {
+            ev.stopPropagation();
+            const nextVal = getActiveFormulaText() + ref;
+            const barInp = containerEl.querySelector('[data-xinput="formula"]');
+            const inlineInp = containerEl.querySelector('[data-xinput="inline-cell"]');
+            if (ui.inlineEditCell && inlineInp) {
+              inlineInp.value = nextVal;
+              ui.inlineDraft = { ref: ui.inlineEditCell, value: nextVal };
+              if (barInp) barInp.value = nextVal;
+              inlineInp.focus();
+            } else {
+              ui.formulaDraft = nextVal;
+              if (barInp) {
+                barInp.value = nextVal;
+                barInp.focus();
+              }
+              const activeCellBtn = containerEl.querySelector('[data-cell-ref="' + state.selectedCell + '"]');
+              if (activeCellBtn) activeCellBtn.textContent = nextVal;
+            }
+            updateFormulaRefHighlights(nextVal);
+            return;
+          }
           flushPendingCellDraft();
           const now = Date.now();
           const isQuickDbl = ui.lastClickCell === ref && (now - ui.lastClickAt) < 450;
@@ -1252,18 +1427,29 @@
         });
       }
 
-      // Visual Excel green Fill-Handle
+      // Visual Excel green Fill-Handle (supports real drag-down AND 1-click for touch/keyboard)
       const fillHandle = containerEl.querySelector('[data-xfill-handle="true"]');
       if (fillHandle) {
+        fillHandle.addEventListener('mousedown', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const m = /^([A-Z]+)(\d+)$/.exec(state.selectedCell);
+          if (!m) return;
+          ui.draggingFill = { col: m[1], startRow: parseInt(m[2], 10), endRow: parseInt(m[2], 10), moved: false };
+        });
         fillHandle.addEventListener('click', function (ev) {
           ev.stopPropagation();
+          if (ui.skipNextFillClick) {
+            ui.skipNextFillClick = false;
+            return;
+          }
           flushPendingCellDraft();
           ui.contextMenu = null;
           applyAutoFillDown();
         });
       }
 
-      // Inline cell editor input (live 2-way sync with formula bar + Excel Enter/Tab/Escape)
+      // Inline cell editor input (live 2-way sync with formula bar + live cell ref highlights)
       const inlineCellInp = containerEl.querySelector('[data-xinput="inline-cell"]');
       if (inlineCellInp) {
         inlineCellInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
@@ -1272,6 +1458,7 @@
           ui.inlineDraft = { ref, value: this.value };
           const barInp = containerEl.querySelector('[data-xinput="formula"]');
           if (barInp) barInp.value = this.value;
+          updateFormulaRefHighlights(this.value);
         });
         inlineCellInp.addEventListener('keydown', function (ev) {
           const ref = this.getAttribute('data-inline-ref') || state.selectedCell;
@@ -1405,10 +1592,11 @@
           }
         });
         rootApp.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Escape' && (ui.contextMenu || ui.openMenu || ui.inlineEditCell || ui.editingSheetTab)) {
+          if (ev.key === 'Escape' && (ui.contextMenu || ui.openMenu || ui.inlineEditCell || ui.editingSheetTab || ui.activeDialog)) {
             ev.preventDefault();
             ui.contextMenu = null;
             ui.openMenu = null;
+            ui.activeDialog = null;
             ui.inlineEditCell = null;
             ui.inlineDraft = null;
             ui.formulaDraft = null;
@@ -1432,6 +1620,7 @@
             inlineInp.value = this.value;
             ui.inlineDraft = { ref: state.selectedCell, value: this.value };
           }
+          updateFormulaRefHighlights(this.value);
         });
         fInput.addEventListener('keydown', function (ev) {
           if (ev.key === 'Enter') {
@@ -1445,6 +1634,19 @@
             ui.inlineEditCell = null;
             ui.inlineDraft = null;
             render();
+          }
+        });
+      }
+
+      // Goal Seek dialog Enter shortcut
+      const gsInputs = containerEl.querySelectorAll('[data-xinput="gs-target-cell"], [data-xinput="gs-target-val"], [data-xinput="gs-changing-cell"]');
+      for (let gi = 0; gi < gsInputs.length; gi += 1) {
+        gsInputs[gi].addEventListener('click', function (ev) { ev.stopPropagation(); });
+        gsInputs[gi].addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const okBtn = containerEl.querySelector('[data-xact="run-goal-seek"]');
+            if (okBtn) okBtn.click();
           }
         });
       }
@@ -1581,20 +1783,40 @@
             state.dataValidation = state.dataValidation ? null : { type: 'number', min: minV, max: maxV };
             sync(state.dataValidation ? 'Gegevensvalidatie actief (getallen ' + minV + ' t/m ' + maxV + ').' : 'Gegevensvalidatie verwijderd.');
           } else if (act === 'goal-seek') {
+            ui.activeDialog = 'goalseek';
+            render();
+          } else if (act === 'close-dialog') {
+            ui.activeDialog = null;
+            render();
+          } else if (act === 'run-goal-seek') {
             const gsCfg = cfg.goalSeekConfig || { targetCell: 'B5', targetValue: 200, changingCell: 'B2' };
-            const tRef = gsCfg.targetCell;
-            const cRef = gsCfg.changingCell;
-            const tVal = Number(gsCfg.targetValue);
+            const tInp = containerEl.querySelector('[data-xinput="gs-target-cell"]');
+            const vInp = containerEl.querySelector('[data-xinput="gs-target-val"]');
+            const cInp = containerEl.querySelector('[data-xinput="gs-changing-cell"]');
+            const tRef = ((tInp && tInp.value.trim()) || gsCfg.targetCell).toUpperCase();
+            const cRef = ((cInp && cInp.value.trim()) || gsCfg.changingCell).toUpperCase();
+            const rawTarget = (vInp && vInp.value.trim()) ? vInp.value.trim().replace(',', '.') : String(gsCfg.targetValue);
+            const tVal = Number(rawTarget);
+            if (!Number.isFinite(tVal)) {
+              recordErr('Vul een geldige numerieke doelwaarde in voor Doelzoeken.');
+              return;
+            }
             const before = computeSheet(state)[tRef];
             if (!before || typeof before.value !== 'number') {
               recordErr('Doelzoeken vereist een geldige formule met numerieke uitkomst in doelcel ' + tRef + '.');
               return;
             }
-            const delta = tVal - before.value;
             const curChanging = Number((state.cells[cRef] && state.cells[cRef].raw) || 0);
-            state.cells[cRef] = Object.assign({}, state.cells[cRef] || { format: 'general' }, { raw: Math.round((curChanging + delta) * 100) / 100 });
+            const origCell = state.cells[cRef] ? cloneDeep(state.cells[cRef]) : { raw: 0, format: 'general', header: false, locked: false };
+            state.cells[cRef] = Object.assign({}, origCell, { raw: curChanging + 1 });
+            const perturbed = computeSheet(state)[tRef];
+            const slope = (perturbed && typeof perturbed.value === 'number') ? (perturbed.value - before.value) : 1;
+            const step = Math.abs(slope) > 1e-9 ? (tVal - before.value) / slope : (tVal - before.value);
+            const solvedVal = Math.round((curChanging + step) * 100) / 100;
+            state.cells[cRef] = Object.assign({}, origCell, { raw: solvedVal });
             state.goalSeek = { targetCell: tRef, targetValue: tVal, changingCell: cRef, solved: true };
-            sync('Doelzoeken geslaagd: cel ' + cRef + ' aangepast om doelwaarde ' + tVal + ' in ' + tRef + ' te bereiken!', 'success');
+            ui.activeDialog = null;
+            sync('Doelzoeken geslaagd: cel ' + cRef + ' aangepast naar ' + solvedVal + ' om doelwaarde ' + tVal + ' in ' + tRef + ' te bereiken!', 'success');
           } else if (act === 'rename-sheet') {
             const inp = containerEl.querySelector('[data-xinput="sheet-name"]');
             const nm = inp ? inp.value.trim() : '';
@@ -1666,12 +1888,15 @@
         completed = false;
         ui.contextMenu = null;
         ui.openMenu = null;
+        ui.activeDialog = null;
         ui.inlineEditCell = null;
         ui.inlineDraft = null;
         ui.editingSheetTab = false;
         ui.focusCellRef = null;
         ui.focusFormula = false;
         ui.formulaDraft = null;
+        ui.draggingFill = null;
+        ui.skipNextFillClick = false;
         ui.showFormulaBar = true;
         ui.showGridlines = true;
         ui.showHeaders = true;
@@ -1683,6 +1908,10 @@
       },
       destroy: function () {
         destroyed = true;
+        if (typeof document !== 'undefined') {
+          document.removeEventListener('mousemove', handleDocMouseMove);
+          document.removeEventListener('mouseup', handleDocMouseUp);
+        }
         containerEl.innerHTML = '';
       },
       getState: function () {
