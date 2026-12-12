@@ -41,6 +41,136 @@
     return out;
   }
 
+  function ico(name) {
+    const map = {
+      save: '<path d="M3 2.5h8l2.5 2.5v8.5H2.5V2.5H3zm1.5 1.5v3h6V4h-6zm0 5.5v3h7v-3h-7z" fill="currentColor"/>',
+      undo: '<path d="M6.2 4.2L2.8 7.5l3.4 3.3V8.6h3.2c1.8 0 3.1 1 3.1 2.5 0 .7-.2 1.3-.6 1.8.9-.6 1.6-1.6 1.6-2.9 0-2.3-1.8-3.8-4.2-3.8H6.2V4.2z" fill="currentColor"/>',
+      redo: '<path d="M9.8 4.2l3.4 3.3-3.4 3.3V8.6H6.6c-1.8 0-3.1 1-3.1 2.5 0 .7.2 1.3.6 1.8-.9-.6-1.6-1.6-1.6-2.9 0-2.3 1.8-3.8 4.2-3.8h3.1V4.2z" fill="currentColor"/>',
+      search: '<circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+      comment: '<path d="M2.5 3h11a1 1 0 011 1v7a1 1 0 01-1 1H6.5L3 14.5V12H2.5a1 1 0 01-1-1V4a1 1 0 011-1z" fill="none" stroke="currentColor" stroke-width="1.4"/>',
+      share: '<path d="M8 2.5L12 6.5H9.5v4h-3v-4H4L8 2.5zM3 12.5h10v1.5H3v-1.5z" fill="currentColor"/>',
+      viewNormal: '<rect x="2" y="2.5" width="12" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><line x1="2" y1="6" x2="14" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="6.5" y1="2.5" x2="6.5" y2="13.5" stroke="currentColor" stroke-width="1.2"/>',
+      viewLayout: '<rect x="2.5" y="2" width="11" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><line x1="4.5" y1="5" x2="11.5" y2="5" stroke="currentColor" stroke-width="1.2"/><line x1="4.5" y1="8" x2="11.5" y2="8" stroke="currentColor" stroke-width="1.2"/><line x1="4.5" y1="11" x2="9.5" y2="11" stroke="currentColor" stroke-width="1.2"/>',
+      viewPagebreak: '<rect x="2" y="2.5" width="12" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><line x1="8" y1="2.5" x2="8" y2="13.5" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 1.5"/><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 1.5"/>',
+    };
+    return '<svg class="sim-ico" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">' + (map[name] || '') + '</svg>';
+  }
+
+  function toggleCellRefAbsolute(formulaStr, caretPos) {
+    const str = String(formulaStr === null || formulaStr === undefined ? '' : formulaStr);
+    const pos = Math.max(0, Math.min(str.length, Number.isFinite(caretPos) ? caretPos : str.length));
+    const re = /(\$?)([A-Za-z]+)(\$?)(\d+)/g;
+    let m = re.exec(str);
+    while (m) {
+      const start = m.index;
+      const end = start + m[0].length;
+      if (pos >= start && pos <= end) {
+        const hasCol = m[1] === '$';
+        const col = m[2].toUpperCase();
+        const hasRow = m[3] === '$';
+        const row = m[4];
+        let nextRef;
+        if (!hasCol && !hasRow) nextRef = '$' + col + '$' + row;
+        else if (hasCol && hasRow) nextRef = col + '$' + row;
+        else if (!hasCol && hasRow) nextRef = '$' + col + row;
+        else nextRef = col + row;
+        const nextText = str.slice(0, start) + nextRef + str.slice(end);
+        return { text: nextText, caretPos: start + nextRef.length, changed: true };
+      }
+      m = re.exec(str);
+    }
+    return { text: str, caretPos: pos, changed: false };
+  }
+
+  function buildChartSvgMarkup(chart, items) {
+    const cType = (chart && chart.type) || 'bar';
+    const safeItems = Array.isArray(items) && items.length > 0 ? items : [{ label: 'Gegevens', val: 0 }];
+    const maxV = Math.max.apply(null, safeItems.map(function (it) { return it.val; }).concat([10]));
+    const ariaLbl = escapeHtml((chart && (chart.altText || chart.title)) || 'Excel-grafiek');
+
+    if (cType === 'line') {
+      const count = safeItems.length;
+      const stepX = count > 1 ? Math.round(280 / (count - 1)) : 0;
+      const pts = safeItems.map(function (it, idx) {
+        const x = count > 1 ? 40 + idx * stepX : 180;
+        const y = Math.round(130 - (it.val / maxV) * 100);
+        return { x, y, label: it.label, val: it.val };
+      });
+      const polyPoints = pts.map(function (p) { return p.x + ',' + p.y; }).join(' ');
+      const dotsAndLabels = pts.map(function (p) {
+        return (
+          '<circle cx="' + p.x + '" cy="' + p.y + '" r="4.5" fill="#107C41" stroke="#FFFFFF" stroke-width="1.5"/>' +
+          '<text x="' + p.x + '" y="' + Math.max(12, p.y - 8) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#107C41">' + Math.round(p.val) + '</text>' +
+          '<text x="' + p.x + '" y="152" text-anchor="middle" font-size="10" fill="#2B3440">' + escapeHtml(p.label) + '</text>'
+        );
+      }).join('');
+      return (
+        '<svg class="excel-chart-svg" data-chart-type="line" viewBox="0 0 360 165" role="img" aria-label="' + ariaLbl + '">' +
+          '<line x1="24" y1="30" x2="340" y2="30" stroke="#E2E8F0" stroke-width="1"/>' +
+          '<line x1="24" y1="80" x2="340" y2="80" stroke="#E2E8F0" stroke-width="1"/>' +
+          '<line x1="24" y1="130" x2="340" y2="130" stroke="#C2CCD8" stroke-width="1.2"/>' +
+          '<polyline fill="none" stroke="#107C41" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="' + polyPoints + '"/>' +
+          dotsAndLabels +
+        '</svg>'
+      );
+    }
+
+    if (cType === 'pie') {
+      const palette = ['#107C41', '#185ABD', '#D97706', '#C43E1C', '#7719AA', '#038387'];
+      const total = safeItems.reduce(function (acc, it) { return acc + Math.max(0, it.val); }, 0) || 1;
+      const cx = 92;
+      const cy = 84;
+      const r = 62;
+      let startAngle = -Math.PI / 2;
+      const slices = safeItems.map(function (it, idx) {
+        const frac = Math.max(0, it.val) / total;
+        const color = palette[idx % palette.length];
+        const pct = Math.round(frac * 100);
+        let shape = '';
+        if (frac >= 0.999) {
+          shape = '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + color + '"/>';
+        } else if (frac > 0) {
+          const endAngle = startAngle + frac * Math.PI * 2;
+          const x1 = (cx + r * Math.cos(startAngle)).toFixed(2);
+          const y1 = (cy + r * Math.sin(startAngle)).toFixed(2);
+          const x2 = (cx + r * Math.cos(endAngle)).toFixed(2);
+          const y2 = (cy + r * Math.sin(endAngle)).toFixed(2);
+          const largeArc = frac > 0.5 ? 1 : 0;
+          shape = '<path d="M ' + cx + ' ' + cy + ' L ' + x1 + ' ' + y1 + ' A ' + r + ' ' + r + ' 0 ' + largeArc + ' 1 ' + x2 + ' ' + y2 + ' Z" fill="' + color + '" stroke="#FFFFFF" stroke-width="1.5"/>';
+          startAngle = endAngle;
+        }
+        const ly = 26 + idx * 22;
+        const legend =
+          '<rect x="176" y="' + (ly - 9) + '" width="11" height="11" rx="2" fill="' + color + '"/>' +
+          '<text x="193" y="' + ly + '" font-size="10.5" fill="#1E293B">' + escapeHtml(it.label) + ' (' + pct + '%)</text>';
+        return shape + legend;
+      }).join('');
+      return (
+        '<svg class="excel-chart-svg" data-chart-type="pie" viewBox="0 0 360 165" role="img" aria-label="' + ariaLbl + '">' +
+          slices +
+        '</svg>'
+      );
+    }
+
+    const bars = safeItems.map(function (it, idx) {
+      const x = 30 + idx * 64;
+      const h = Math.round((it.val / maxV) * 110);
+      const y = 135 - h;
+      return (
+        '<rect x="' + x + '" y="' + y + '" width="40" height="' + h + '" rx="4" fill="#107C41"/>' +
+        '<text x="' + (x + 20) + '" y="152" text-anchor="middle" font-size="10" fill="#2B3440">' + escapeHtml(it.label) + '</text>' +
+        '<text x="' + (x + 20) + '" y="' + Math.max(12, y - 4) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#107C41">' + Math.round(it.val) + '</text>'
+      );
+    }).join('');
+
+    return (
+      '<svg class="excel-chart-svg" data-chart-type="bar" viewBox="0 0 360 165" role="img" aria-label="' + ariaLbl + '">' +
+        '<line x1="20" y1="135" x2="345" y2="135" stroke="#C2CCD8" stroke-width="1"/>' +
+        bars +
+      '</svg>'
+    );
+  }
+
   function createInitialState(config) {
     const cfg = config && typeof config === 'object' ? config : {};
     const rows = Math.max(4, Math.min(12, Number(cfg.rows) || 7));
@@ -345,7 +475,7 @@
       inlineMode: null, // 'enter' (getypt op geselecteerde cel) | 'edit' (F2 / dubbelklik)
     };
 
-    // Ongedaan maken / Opnieuw: JSON-momentopnamen van `state` (max. 50 stappen).
+    // Ongedaan maken / Opnieuw: JSON-momentopnamen van `state` + `ui.cellBg` (max. 50 stappen).
     const MAX_HISTORY = 50;
     let undoStack = [];
     let redoStack = [];
@@ -353,10 +483,13 @@
       const c = Object.assign({}, s);
       delete c.activeTab;
       delete c.selectedCell;
-      return JSON.stringify(c);
+      return JSON.stringify({ s: c, bg: ui.cellBg });
+    }
+    function makeHistSnap() {
+      return JSON.stringify({ s: state, bg: ui.cellBg });
     }
     let lastHistKey = historyKey(state);
-    let lastHistSnap = JSON.stringify(state);
+    let lastHistSnap = makeHistSnap();
 
     function recordHistory() {
       const key = historyKey(state);
@@ -367,26 +500,29 @@
         lastHistKey = key;
         ui.dirty = true;
       }
-      lastHistSnap = JSON.stringify(state);
+      lastHistSnap = makeHistSnap();
     }
 
     function resetHistory() {
       undoStack = [];
       redoStack = [];
       lastHistKey = historyKey(state);
-      lastHistSnap = JSON.stringify(state);
+      lastHistSnap = makeHistSnap();
       ui.dirty = false;
     }
 
     function restoreSnapshot(json) {
       const keepTab = state.activeTab;
-      state = JSON.parse(json);
+      const parsed = JSON.parse(json);
+      state = parsed && parsed.s ? parsed.s : parsed;
+      ui.cellBg = (parsed && parsed.bg) || {};
       state.activeTab = keepTab;
       lastHistKey = historyKey(state);
-      lastHistSnap = JSON.stringify(state);
+      lastHistSnap = makeHistSnap();
       ui.selRange = null;
       ui.inlineEditCell = null;
       ui.inlineDraft = null;
+      ui.inlineMode = null;
       ui.formulaDraft = null;
       ui.contextMenu = null;
       ui.openMenu = null;
@@ -398,7 +534,7 @@
         if (api && typeof api.showFeedback === 'function') api.showFeedback('Er is niets om ongedaan te maken.', 'info');
         return;
       }
-      redoStack.push(JSON.stringify(state));
+      redoStack.push(makeHistSnap());
       restoreSnapshot(undoStack.pop());
       ui.dirty = true;
       sync('Ongedaan maken (Ctrl+Z): laatste wijziging teruggedraaid.');
@@ -409,7 +545,7 @@
         if (api && typeof api.showFeedback === 'function') api.showFeedback('Er is niets om opnieuw uit te voeren.', 'info');
         return;
       }
-      undoStack.push(JSON.stringify(state));
+      undoStack.push(makeHistSnap());
       if (undoStack.length > MAX_HISTORY) undoStack.shift();
       restoreSnapshot(redoStack.pop());
       ui.dirty = true;
@@ -543,7 +679,8 @@
       if (!ui.draggingFill) return;
       const col = ui.draggingFill.col;
       let targetRow = ui.draggingFill.startRow;
-      for (let r = ui.draggingFill.startRow; r <= state.rows; r += 1) {
+      const maxRow = displayRows();
+      for (let r = ui.draggingFill.startRow; r <= maxRow; r += 1) {
         const btn = containerEl.querySelector('[data-cell-ref="' + col + r + '"]');
         if (!btn) continue;
         const rect = btn.getBoundingClientRect();
@@ -665,11 +802,14 @@
       const col = match[1];
       const startRow = parseInt(match[2], 10);
       const srcCell = state.cells[state.selectedCell];
-      if (!srcCell || !String(srcCell.raw || '').trim().startsWith('=')) {
-        recordErr('Selecteer eerst een cel met een formule (met "=") voordat je Doorvoeren gebruikt.');
+      const rawStr = srcCell && srcCell.raw !== null && srcCell.raw !== undefined ? String(srcCell.raw).trim() : '';
+      if (!rawStr) {
+        recordErr('Selecteer eerst een gevulde cel (formule, getal of tekst) voordat je Doorvoeren gebruikt.');
         return;
       }
-      const limitRow = Number.isFinite(maxRowOpt) ? Math.min(state.rows, maxRowOpt) : state.rows;
+      const isFormula = rawStr.startsWith('=');
+      const isNumber = !isFormula && typeof srcCell.raw === 'number' && Number.isFinite(srcCell.raw);
+      const limitRow = Number.isFinite(maxRowOpt) ? Math.min(displayRows(), maxRowOpt) : state.rows;
       let filled = 0;
       for (let r = startRow + 1; r <= limitRow; r += 1) {
         if (!Number.isFinite(maxRowOpt)) {
@@ -679,9 +819,17 @@
           }
         }
         const targetRef = col + String(r);
-        const shifted = EF ? EF.shiftReferences(String(srcCell.raw), r - startRow, 0) : String(srcCell.raw);
+        let nextVal;
+        if (isFormula) {
+          nextVal = EF ? EF.shiftReferences(String(srcCell.raw), r - startRow, 0) : String(srcCell.raw);
+        } else if (isNumber) {
+          nextVal = srcCell.raw + (r - startRow);
+        } else {
+          nextVal = srcCell.raw;
+        }
         const prev = state.cells[targetRef] || { format: srcCell.format, header: false, locked: false };
-        state.cells[targetRef] = Object.assign({}, prev, { raw: shifted, format: srcCell.format });
+        state.cells[targetRef] = Object.assign({}, prev, { raw: nextVal, format: srcCell.format });
+        if (r > state.rows && r <= displayRows()) state.rows = r;
         state.autoFilledCells.push(targetRef);
         filled += 1;
       }
@@ -689,7 +837,7 @@
         recordErr('Er zijn geen onderliggende gegevensrijen gevonden om door te voeren.');
         return;
       }
-      sync('Vulgreep uitgevoerd: formule doorgevoerd naar ' + filled + ' onderliggende cel(len).', 'success');
+      sync('Vulgreep uitgevoerd: ' + (isFormula ? 'formule' : 'waarde') + ' doorgevoerd naar ' + filled + ' onderliggende cel(len).', 'success');
     }
 
     function sortDataRows(colLetter, dir) {
@@ -709,8 +857,8 @@
       const computed = computeSheet(state);
       const sortColIdx = colLetter.charCodeAt(0) - 65;
       dataRows.sort(function (ra, rb) {
-        const va = computed[colLetter + ra.rowNum] ? computed[colLetter + ra.rowNum].value : ra.cells[sortColIdx].raw;
-        const vb = computed[colLetter + rb.rowNum] ? computed[colLetter + rb.rowNum].value : rb.cells[sortColIdx].raw;
+        const va = computed[colLetter + ra.rowNum] ? computed[colLetter + ra.rowNum].value : (ra.cells[sortColIdx] ? ra.cells[sortColIdx].raw : '');
+        const vb = computed[colLetter + rb.rowNum] ? computed[colLetter + rb.rowNum].value : (rb.cells[sortColIdx] ? rb.cells[sortColIdx].raw : '');
         const cmp = (typeof va === 'number' && typeof vb === 'number')
           ? va - vb
           : String(va).localeCompare(String(vb), 'nl');
@@ -748,25 +896,13 @@
           items.push({ label: lbl.slice(0, 12), val: Math.max(0, numVal) });
         }
       }
-      const maxV = Math.max.apply(null, items.map(function (it) { return it.val; }).concat([10]));
-      const bars = items.map(function (it, idx) {
-        const x = 30 + idx * 64;
-        const h = Math.round((it.val / maxV) * 110);
-        const y = 135 - h;
-        return (
-          '<rect x="' + x + '" y="' + y + '" width="40" height="' + h + '" rx="4" fill="#107C41"/>' +
-          '<text x="' + (x + 20) + '" y="152" text-anchor="middle" font-size="10" fill="#2B3440">' + escapeHtml(it.label) + '</text>' +
-          '<text x="' + (x + 20) + '" y="' + Math.max(12, y - 4) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#107C41">' + Math.round(it.val) + '</text>'
-        );
-      }).join('');
+      const chartSvg = buildChartSvgMarkup(state.chart, items);
+      const typeLabel = state.chart.type === 'line' ? 'lijngrafiek' : state.chart.type === 'pie' ? 'cirkelgrafiek' : 'kolomgrafiek';
 
       return (
         '<div class="excel-card">' +
-          '<strong>Grafiek (' + escapeHtml(state.chart.type) + '): ' + escapeHtml(state.chart.title || 'Grafiektitel') + '</strong>' +
-          '<svg class="excel-chart-svg" viewBox="0 0 360 165" role="img" aria-label="' + escapeHtml(state.chart.altText || state.chart.title || 'Excel-grafiek') + '">' +
-            '<line x1="20" y1="135" x2="345" y2="135" stroke="#C2CCD8" stroke-width="1"/>' +
-            bars +
-          '</svg>' +
+          '<strong data-xchart-heading="true">Grafiek (' + escapeHtml(typeLabel) + '): ' + escapeHtml(state.chart.title || 'Grafiektitel') + '</strong>' +
+          chartSvg +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
             '<input type="text" class="sim-input" data-xinput="chart-title" value="' + escapeHtml(state.chart.title || '') + '" placeholder="Grafiektitel..." aria-label="Grafiektitel">' +
             '<input type="text" class="sim-input" data-xinput="chart-alt" value="' + escapeHtml(state.chart.altText || '') + '" placeholder="Alt-tekst grafiek..." aria-label="Alt-tekst grafiek">' +
@@ -914,10 +1050,18 @@
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=X.ZOEKEN(A2;A2:A4;B2:B4)"><span>X.ZOEKEN</span></button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=VERT.ZOEKEN(A2;A2:B4;2;ONWAAR)"><span>VERT.ZOEKEN</span></button>';
 
+      const activeColMatch = /^([A-Z]+)/.exec(state.selectedCell || 'B2');
+      const activeCol = activeColMatch ? activeColMatch[1] : 'B';
       const sortMenu =
+        (activeCol !== 'B'
+          ? '<div class="ribbon-menu__section">Sorteren op actieve kolom ' + activeCol + '</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="sort" data-val="' + activeCol + ':asc"><span>Kolom ' + activeCol + ' oplopend (A → Z / 0 → 9)</span>' + (state.sortState && state.sortState.col === activeCol && state.sortState.dir === 'asc' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="sort" data-val="' + activeCol + ':desc"><span>Kolom ' + activeCol + ' aflopend (Z → A / 9 → 0)</span>' + (state.sortState && state.sortState.col === activeCol && state.sortState.dir === 'desc' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<div class="ribbon-menu__divider"></div>'
+          : '') +
         '<div class="ribbon-menu__section">Sorteren op kolom B</div>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="sort" data-val="B:asc"><span>Oplopend sorteren (A → Z / 0 → 9)</span>' + (state.sortState && state.sortState.dir === 'asc' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="sort" data-val="B:desc"><span>Aflopend sorteren (Z → A / 9 → 0)</span>' + (state.sortState && state.sortState.dir === 'desc' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="sort" data-val="B:asc"><span>Oplopend sorteren (A → Z / 0 → 9)</span>' + (state.sortState && state.sortState.col === 'B' && state.sortState.dir === 'asc' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="sort" data-val="B:desc"><span>Aflopend sorteren (Z → A / 9 → 0)</span>' + (state.sortState && state.sortState.col === 'B' && state.sortState.dir === 'desc' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<div class="ribbon-menu__divider"></div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="freeze-top"><span>Bovenste rij blokkeren</span>' + (state.frozenTopRow ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
 
@@ -1261,10 +1405,11 @@
       const rb = rangeBounds() || { c1: selPos.col, c2: selPos.col, r1: selPos.row, r2: selPos.row };
       const hasRange = Boolean(ui.selRange) && (rb.c1 !== rb.c2 || rb.r1 !== rb.r2);
 
-      let headerCols = '<th class="excel-corner" aria-label="Alles selecteren"><span class="excel-corner__tri" aria-hidden="true"></span></th>';
+      let headerCols = '<th class="excel-corner"><button type="button" class="excel-hdr-btn excel-corner__btn" data-xhdr-all="true" aria-label="Alles selecteren" title="Alles selecteren"><span class="excel-corner__tri" aria-hidden="true"></span></button></th>';
       for (let c = 0; c < dCols; c += 1) {
         const activeHdr = c >= rb.c1 && c <= rb.c2;
-        headerCols += '<th scope="col"' + (activeHdr ? ' class="is-active-hdr"' : '') + '>' + colIdxToLetter(c) + '</th>';
+        const cLet = colIdxToLetter(c);
+        headerCols += '<th scope="col"' + (activeHdr ? ' class="is-active-hdr"' : '') + '><button type="button" class="excel-hdr-btn" data-xhdr-col="' + cLet + '" aria-label="Kolom ' + cLet + ' selecteren" title="Kolom ' + cLet + ' selecteren">' + cLet + '</button></th>';
       }
 
       const activeFormulaStr = getActiveFormulaText() || (typeof selCellObj.raw === 'string' && selCellObj.raw.trim().startsWith('=') ? selCellObj.raw : '');
@@ -1288,7 +1433,7 @@
           }
         }
         const activeRowHdr = r >= rb.r1 && r <= rb.r2;
-        let rowCells = '<th scope="row"' + (activeRowHdr ? ' class="is-active-hdr"' : '') + '>' + r + '</th>';
+        let rowCells = '<th scope="row"' + (activeRowHdr ? ' class="is-active-hdr"' : '') + '><button type="button" class="excel-hdr-btn" data-xhdr-row="' + r + '" aria-label="Rij ' + r + ' selecteren" title="Rij ' + r + ' selecteren">' + r + '</button></th>';
         for (let c = 0; c < dCols; c += 1) {
           const ref = colIdxToLetter(c) + String(r);
           const cellObj = state.cells[ref] || { raw: '', format: 'general', header: false };
@@ -1366,14 +1511,17 @@
       const statusMode = ui.inlineEditCell
         ? (isFormulaPointMode() ? 'Aanwijzen' : (ui.inlineMode === 'enter' ? 'Invoeren' : 'Bewerken'))
         : (ui.formulaDraft !== null ? 'Bewerken' : 'Gereed');
+      const a11yText = (state.chart && !String(state.chart.altText || '').trim())
+        ? 'Toegankelijkheid: alt-tekst grafiek ontbreekt'
+        : 'Toegankelijkheid: alles in orde';
       const qatHtml =
         '<span class="sim-qat" role="toolbar" aria-label="Werkbalk Snelle toegang">' +
-          '<button type="button" class="sim-qat__btn" data-xact="qat-save" title="Opslaan (Ctrl+S)" aria-label="Opslaan (Ctrl+S)">💾</button>' +
-          '<button type="button" class="sim-qat__btn" data-xact="undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken (Ctrl+Z)"' + (undoStack.length === 0 ? ' disabled' : '') + '>↶</button>' +
-          '<button type="button" class="sim-qat__btn" data-xact="redo" title="Opnieuw (Ctrl+Y)" aria-label="Opnieuw (Ctrl+Y)"' + (redoStack.length === 0 ? ' disabled' : '') + '>↷</button>' +
+          '<button type="button" class="sim-qat__btn" data-xact="qat-save" title="Opslaan (Ctrl+S)" aria-label="Opslaan (Ctrl+S)">' + ico('save') + '</button>' +
+          '<button type="button" class="sim-qat__btn" data-xact="undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken (Ctrl+Z)"' + (undoStack.length === 0 ? ' disabled' : '') + '>' + ico('undo') + '</button>' +
+          '<button type="button" class="sim-qat__btn" data-xact="redo" title="Opnieuw (Ctrl+Y)" aria-label="Opnieuw (Ctrl+Y)"' + (redoStack.length === 0 ? ' disabled' : '') + '>' + ico('redo') + '</button>' +
         '</span>';
-      const viewBtn = function (id, glyph, label) {
-        return '<button type="button" class="sim-viewbtn" data-xact="sheet-view" data-val="' + id + '" aria-pressed="' + (ui.sheetView === id) + '" title="' + label + '" aria-label="' + label + '">' + glyph + '</button>';
+      const viewBtn = function (id, iconName, label) {
+        return '<button type="button" class="sim-viewbtn" data-xact="sheet-view" data-val="' + id + '" aria-pressed="' + (ui.sheetView === id) + '" title="' + label + '" aria-label="' + label + '">' + ico(iconName) + '</button>';
       };
       const gridScrollCls = 'excel-grid-scroll' + (ui.sheetView === 'layout' ? ' excel-grid-scroll--layout' : ui.sheetView === 'pagebreak' ? ' excel-grid-scroll--pagebreak' : '');
       const commentsHtml = ui.commentsOpen
@@ -1388,7 +1536,7 @@
       const formulaValue = ui.formulaDraft !== null ? ui.formulaDraft : selCellObj.raw;
       const gsDef = cfg.goalSeekConfig || { targetCell: 'B5', targetValue: 200, changingCell: 'B2' };
       const goalSeekDialogHtml = ui.activeDialog === 'goalseek'
-        ? '<div class="office-inline-dialog" role="dialog" aria-label="Wat-als-analyse Doelzoeken">' +
+        ? '<div class="office-inline-dialog" role="dialog" aria-modal="true" aria-label="Wat-als-analyse Doelzoeken">' +
             '<div class="office-inline-dialog__head">' +
               '<strong>Gegevens → Wat-als-analyse → Doelzoeken</strong>' +
               '<button type="button" class="sim-btn" data-xact="close-dialog" aria-label="Doelzoeken sluiten">Annuleren</button>' +
@@ -1414,7 +1562,7 @@
               '</span>' +
             '</div>' +
             '<div class="sim-titlebar__meta">' +
-              '<span class="sim-titlebar__search excel-title-search" title="Zoeken (Alt+Q)"><span aria-hidden="true">🔍</span> Zoeken</span>' +
+              '<span class="sim-titlebar__search excel-title-search" title="Zoeken">' + ico('search') + '<span>Zoeken</span></span>' +
               '<span class="excel-title-orient">' + (ui.pageOrientation === 'landscape' ? 'Liggend' : 'Staand') + (state.sheetProtected ? ' · Beveiligd' : '') + '</span>' +
               '<span class="sim-profile-badge" aria-hidden="true" title="Student MBO">MBO</span>' +
               '<span class="sim-winctl" aria-hidden="true"><span>—</span><span>▢</span><span>✕</span></span>' +
@@ -1422,8 +1570,8 @@
           '</div>' +
           '<div class="sim-ribbon-tabs" role="tablist" aria-label="Excel-lint">' + tabsHtml +
             '<div class="sim-tabbar-actions excel-tabbar-actions">' +
-              '<button type="button" class="sim-comments-btn" data-xact="toggle-comments" aria-pressed="' + ui.commentsOpen + '" title="Opmerkingen" aria-label="Opmerkingen"><span aria-hidden="true">💬</span><span class="excel-act-lbl">Opmerkingen</span></button>' +
-              '<button type="button" class="sim-share-btn" data-xact="share" title="Delen" aria-label="Delen"><span aria-hidden="true">⤴</span><span class="excel-act-lbl">Delen</span></button>' +
+              '<button type="button" class="sim-comments-btn" data-xact="toggle-comments" aria-pressed="' + ui.commentsOpen + '" title="Opmerkingen" aria-label="Opmerkingen">' + ico('comment') + '<span class="excel-act-lbl">Opmerkingen</span></button>' +
+              '<button type="button" class="sim-share-btn" data-xact="share" title="Delen" aria-label="Delen">' + ico('share') + '<span class="excel-act-lbl">Delen</span></button>' +
             '</div>' +
           '</div>' +
           renderToolbar() +
@@ -1431,8 +1579,8 @@
           commentsHtml +
           (ui.showFormulaBar
             ? '<div class="excel-formulabar">' +
-                '<span class="excel-namebox" aria-label="Naamvak: geselecteerde cel of bereik" data-xnamebox="true">' + escapeHtml(rangeLabel()) + '</span>' +
-                '<span class="excel-fx" aria-hidden="true" title="Functie invoegen">fx</span>' +
+                '<input type="text" class="sim-input excel-namebox" data-xinput="namebox" data-xnamebox="true" value="' + escapeHtml(rangeLabel()) + '" aria-label="Naamvak: typ cel of bereik (bijv. C4 of A1:B4) en druk op Enter" title="Naamvak: typ cel of bereik en druk op Enter">' +
+                '<button type="button" class="excel-fx" data-xact="focus-fx" title="Functie invoegen (=)" aria-label="Functie invoegen">fx</button>' +
                 '<input type="text" class="sim-input excel-formula-input" data-xinput="formula" value="' + escapeHtml(formulaValue) + '" placeholder="Typ een getal of formule, bijv. =SOM(B2:B4)" aria-label="Formulebalk voor cel ' + escapeHtml(state.selectedCell) + '">' +
                 '<span class="excel-formula-mode-badge" data-xformula-badge="true" style="display:' + (isFormulaPointMode() ? 'inline-flex' : 'none') + ';">Klik cellen aan</span>' +
                 '<button type="button" class="sim-btn sim-btn--primary" data-xact="commit-formula" title="Invoeren (✓)">Invoeren</button>' +
@@ -1456,7 +1604,7 @@
           '<div class="sim-statusbar excel-statusbar">' +
             '<span class="excel-status-left"><strong data-xmode="true">' + statusMode + '</strong>' +
               '<span>Tabblad: <strong>' + escapeHtml(state.sheetName) + '</strong>' + (state.frozenTopRow ? ' · Rij 1 geblokkeerd' : '') + (state.dataValidation ? ' · Validatie actief' : '') + (state.goalSeek && state.goalSeek.solved ? ' · Doelzoeken opgelost' : '') + '</span>' +
-              '<span class="excel-status-a11y">Toegankelijkheid: alles in orde</span>' +
+              '<span class="excel-status-a11y" data-xa11y="true">' + escapeHtml(a11yText) + '</span>' +
             '</span>' +
             '<div class="sim-statusbar__right">' +
               '<span class="excel-sheet-stats" data-xstats="true">' +
@@ -1464,9 +1612,9 @@
                 '<span>Aantal: <strong>' + statCount + '</strong></span>' +
                 '<span>Som: <strong>' + escapeHtml(sumDisp) + '</strong></span>' +
               '</span>' +
-              viewBtn('normal', '▦', 'Normaal') +
-              viewBtn('layout', '▤', 'Pagina-indeling') +
-              viewBtn('pagebreak', '▥', 'Pagina-einde-voorbeeld') +
+              viewBtn('normal', 'viewNormal', 'Normaal') +
+              viewBtn('layout', 'viewLayout', 'Pagina-indeling') +
+              viewBtn('pagebreak', 'viewPagebreak', 'Pagina-einde-voorbeeld') +
               '<span class="sim-zoom">' +
                 '<button type="button" class="sim-zoom__btn" data-xact="zoom-step" data-val="-10" title="Uitzoomen" aria-label="Uitzoomen">−</button>' +
                 '<input type="range" class="sim-zoom__range" data-xinput="zoom-range" min="50" max="200" step="10" value="' + Math.max(50, Math.min(200, ui.zoom)) + '" aria-label="In-/uitzoomen">' +
@@ -1480,7 +1628,6 @@
       wireEvents();
       if (ui.focusFormula) {
         ui.focusFormula = false;
-        ui.formulaDraft = null;
         const fInp = containerEl.querySelector('[data-xinput="formula"]');
         if (fInp) {
           fInp.focus();
@@ -1806,17 +1953,33 @@
             if (ok) {
               moveSelection(ev.shiftKey ? -1 : 1, 0);
             }
+          } else if (ev.key === 'F4') {
+            ev.preventDefault();
+            const pos = typeof this.selectionStart === 'number' ? this.selectionStart : this.value.length;
+            const toggled = toggleCellRefAbsolute(this.value, pos);
+            if (toggled.changed) {
+              this.value = toggled.text;
+              this.setSelectionRange(toggled.caretPos, toggled.caretPos);
+              ui.inlineDraft = { ref, value: toggled.text };
+              ui.formulaDraft = toggled.text;
+              const fBar = containerEl.querySelector('[data-xinput="formula"]');
+              if (fBar) fBar.value = toggled.text;
+              updateFormulaRefHighlights(toggled.text);
+            }
           } else if (ev.key === 'Tab') {
             ev.preventDefault();
             const val = this.value;
             ui.inlineEditCell = null;
             ui.inlineDraft = null;
-            commitCellValue(ref, val);
-            moveSelection(0, ev.shiftKey ? -1 : 1);
+            ui.inlineMode = null;
+            const okTab = commitCellValue(ref, val);
+            if (okTab) moveSelection(0, ev.shiftKey ? -1 : 1);
           } else if (ev.key === 'Escape') {
             ev.preventDefault();
             ui.inlineEditCell = null;
             ui.inlineDraft = null;
+            ui.inlineMode = null;
+            ui.formulaDraft = null;
             ui.focusCellRef = ref;
             render();
           }
@@ -1915,6 +2078,7 @@
             if (!flushed) {
               ui.inlineEditCell = null;
               ui.inlineDraft = null;
+              ui.inlineMode = null;
               render();
             }
             return;
@@ -1941,6 +2105,53 @@
             if (k === 'y' || ev.shiftKey) redoAction(); else undoAction();
             return;
           }
+          if (mod && !ev.altKey && !ev.shiftKey && !inField && k === 't') {
+            ev.preventDefault();
+            state.tableFormatted = !state.tableFormatted;
+            sync(state.tableFormatted ? 'Gegevensbereik opgemaakt als officiële Excel-tabel (Ctrl+T).' : 'Tabelopmaak verwijderd (Ctrl+T).');
+            return;
+          }
+          if (mod && !ev.altKey && !ev.shiftKey && !inField && k === 'd') {
+            ev.preventDefault();
+            applyAutoFillDown();
+            return;
+          }
+          if (mod && ev.shiftKey && !ev.altKey && !inField && (ev.key === '$' || ev.key === '4' || ev.code === 'Digit4')) {
+            ev.preventDefault();
+            const fmtRefs = rangeRefs();
+            for (let fi = 0; fi < fmtRefs.length; fi += 1) {
+              const fRef = fmtRefs[fi];
+              if (fRef !== state.selectedCell && !state.cells[fRef]) continue;
+              const cell = state.cells[fRef] || { raw: '', format: 'general', header: false, locked: false };
+              cell.format = 'currency';
+              state.cells[fRef] = cell;
+            }
+            sync('Valutanotatie (€) toegepast (Ctrl+Shift+4).');
+            return;
+          }
+          if (mod && ev.shiftKey && !ev.altKey && !inField && (ev.key === '%' || ev.key === '5' || ev.code === 'Digit5')) {
+            ev.preventDefault();
+            const fmtRefs = rangeRefs();
+            for (let fi = 0; fi < fmtRefs.length; fi += 1) {
+              const fRef = fmtRefs[fi];
+              if (fRef !== state.selectedCell && !state.cells[fRef]) continue;
+              const cell = state.cells[fRef] || { raw: '', format: 'general', header: false, locked: false };
+              cell.format = 'percent';
+              state.cells[fRef] = cell;
+            }
+            sync('Procentnotatie (%) toegepast (Ctrl+Shift+5).');
+            return;
+          }
+          if (ev.altKey && !mod && !inField && ev.key === 'F1') {
+            ev.preventDefault();
+            state.chart = {
+              type: 'bar',
+              title: (state.chart && state.chart.title) || 'Overzicht ' + state.sheetName,
+              altText: (state.chart && state.chart.altText) || '',
+            };
+            sync('Kolomgrafiek ingevoegd (Alt+F1). Pas eventueel de titel en alt-tekst aan.');
+            return;
+          }
           if (ev.altKey && !mod && !inField && (ev.key === '=' || ev.code === 'Equal')) {
             ev.preventDefault();
             autoSumAction();
@@ -1960,6 +2171,7 @@
             ui.activeDialog = null;
             ui.inlineEditCell = null;
             ui.inlineDraft = null;
+            ui.inlineMode = null;
             ui.formulaDraft = null;
             ui.editingSheetTab = false;
             render();
@@ -1984,10 +2196,23 @@
           updateFormulaRefHighlights(this.value);
         });
         fInput.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Enter') {
+          if (ev.key === 'F4') {
+            ev.preventDefault();
+            const pos = typeof this.selectionStart === 'number' ? this.selectionStart : this.value.length;
+            const toggled = toggleCellRefAbsolute(this.value, pos);
+            if (toggled.changed) {
+              this.value = toggled.text;
+              this.setSelectionRange(toggled.caretPos, toggled.caretPos);
+              ui.formulaDraft = toggled.text;
+              const activeCellBtn = containerEl.querySelector('[data-cell-ref="' + state.selectedCell + '"]');
+              if (activeCellBtn) activeCellBtn.textContent = toggled.text;
+              updateFormulaRefHighlights(toggled.text);
+            }
+          } else if (ev.key === 'Enter') {
             ev.preventDefault();
             ui.inlineEditCell = null;
             ui.inlineDraft = null;
+            ui.inlineMode = null;
             ui.hadFocus = true;
             const okBar = commitCellValue(state.selectedCell, this.value);
             if (okBar) moveSelection(ev.shiftKey ? -1 : 1, 0);
@@ -1996,6 +2221,7 @@
             ui.formulaDraft = null;
             ui.inlineEditCell = null;
             ui.inlineDraft = null;
+            ui.inlineMode = null;
             render();
           }
         });
@@ -2062,27 +2288,120 @@
         });
       }
 
+      const nameBoxInp = containerEl.querySelector('[data-xinput="namebox"]');
+      if (nameBoxInp) {
+        nameBoxInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        nameBoxInp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const raw = String(this.value || '').trim().toUpperCase().replace(/\$/g, '');
+            const dC = displayCols();
+            const dR = displayRows();
+            const rangeM = /^([A-Z]+)(\d+)\s*:\s*([A-Z]+)(\d+)$/.exec(raw);
+            if (rangeM) {
+              const p1 = parseRef(rangeM[1] + rangeM[2]);
+              const p2 = parseRef(rangeM[3] + rangeM[4]);
+              if (p1 && p2 && p1.col < dC && p2.col < dC && p1.row >= 1 && p1.row <= dR && p2.row >= 1 && p2.row <= dR) {
+                state.selectedCell = rangeM[1] + rangeM[2];
+                ui.selRange = { anchor: rangeM[1] + rangeM[2], focus: rangeM[3] + rangeM[4] };
+                ui.formulaDraft = null;
+                ui.focusCellRef = state.selectedCell;
+                render();
+                return;
+              }
+            } else {
+              const p = parseRef(raw);
+              if (p && p.col < dC && p.row >= 1 && p.row <= dR) {
+                state.selectedCell = raw;
+                ui.selRange = null;
+                ui.formulaDraft = null;
+                ui.focusCellRef = raw;
+                render();
+                return;
+              }
+            }
+            recordErr('Ongeldige cel- of bereikverwijzing "' + raw + '". Gebruik bijv. C4 of A1:B4.');
+            this.value = rangeLabel();
+          } else if (ev.key === 'Escape') {
+            ev.preventDefault();
+            this.value = rangeLabel();
+            ui.focusCellRef = state.selectedCell;
+            render();
+          }
+        });
+      }
+
+      const allHdrBtn = containerEl.querySelector('[data-xhdr-all="true"]');
+      if (allHdrBtn) {
+        allHdrBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          flushPendingCellDraft();
+          ui.openMenu = null;
+          ui.contextMenu = null;
+          state.selectedCell = 'A1';
+          ui.selRange = { anchor: 'A1', focus: colIdxToLetter(displayCols() - 1) + String(displayRows()) };
+          ui.formulaDraft = null;
+          render();
+        });
+      }
+      const colHdrBtns = containerEl.querySelectorAll('[data-xhdr-col]');
+      for (let i = 0; i < colHdrBtns.length; i += 1) {
+        colHdrBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          flushPendingCellDraft();
+          ui.openMenu = null;
+          ui.contextMenu = null;
+          const colLet = this.getAttribute('data-xhdr-col');
+          state.selectedCell = colLet + '1';
+          ui.selRange = { anchor: colLet + '1', focus: colLet + String(displayRows()) };
+          ui.formulaDraft = null;
+          render();
+        });
+      }
+      const rowHdrBtns = containerEl.querySelectorAll('[data-xhdr-row]');
+      for (let i = 0; i < rowHdrBtns.length; i += 1) {
+        rowHdrBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          flushPendingCellDraft();
+          ui.openMenu = null;
+          ui.contextMenu = null;
+          const rowNum = this.getAttribute('data-xhdr-row');
+          state.selectedCell = 'A' + rowNum;
+          ui.selRange = { anchor: 'A' + rowNum, focus: colIdxToLetter(displayCols() - 1) + String(rowNum) };
+          ui.formulaDraft = null;
+          render();
+        });
+      }
+
       const actBtns = containerEl.querySelectorAll('[data-xact]');
       for (let i = 0; i < actBtns.length; i += 1) {
         actBtns[i].addEventListener('click', function (ev) {
           ev.stopPropagation();
           const act = this.getAttribute('data-xact');
           const val = this.getAttribute('data-val');
-          if (act !== 'commit-formula' && act !== 'cancel-sheet-tab' && act !== 'undo' && act !== 'redo') {
+          if (act !== 'commit-formula' && act !== 'cancel-sheet-tab' && act !== 'undo' && act !== 'redo' && act !== 'focus-fx') {
             flushPendingCellDraft();
           }
           ui.openMenu = null;
           ui.contextMenu = null;
           if (act === 'qat-save') {
             saveAction();
+          } else if (act === 'focus-fx') {
+            const curRaw = String((state.cells[state.selectedCell] && state.cells[state.selectedCell].raw) || '');
+            ui.showFormulaBar = true;
+            ui.formulaDraft = curRaw.trim().startsWith('=') ? curRaw : '=';
+            ui.focusFormula = true;
+            render();
           } else if (act === 'undo') {
             ui.inlineEditCell = null;
             ui.inlineDraft = null;
+            ui.inlineMode = null;
             ui.formulaDraft = null;
             undoAction();
           } else if (act === 'redo') {
             ui.inlineEditCell = null;
             ui.inlineDraft = null;
+            ui.inlineMode = null;
             ui.formulaDraft = null;
             redoAction();
           } else if (act === 'toggle-comments') {
@@ -2108,6 +2427,7 @@
             const inp = containerEl.querySelector('[data-xinput="formula"]');
             ui.inlineEditCell = null;
             ui.inlineDraft = null;
+            ui.inlineMode = null;
             commitCellValue(state.selectedCell, inp ? inp.value : '');
           } else if (act === 'start-sheet-rename') {
             ui.editingSheetTab = true;
@@ -2267,6 +2587,11 @@
         chartTitleEl.addEventListener('input', function () {
           if (state.chart) {
             state.chart.title = this.value.trim();
+            const heading = containerEl.querySelector('[data-xchart-heading="true"]');
+            if (heading) {
+              const typeLabel = state.chart.type === 'line' ? 'lijngrafiek' : state.chart.type === 'pie' ? 'cirkelgrafiek' : 'kolomgrafiek';
+              heading.textContent = 'Grafiek (' + typeLabel + '): ' + (state.chart.title || 'Grafiektitel');
+            }
             const res = evaluateMission(state, cfg);
             if (api && typeof api.updateChecklist === 'function') api.updateChecklist(res.statusMap);
             if (res.allPassed && !completed) {
@@ -2276,6 +2601,9 @@
               }
             }
           }
+        });
+        chartTitleEl.addEventListener('change', function () {
+          recordHistory();
         });
       }
       const chartAltEl = containerEl.querySelector('[data-xinput="chart-alt"]');
@@ -2283,6 +2611,12 @@
         chartAltEl.addEventListener('input', function () {
           if (state.chart) {
             state.chart.altText = this.value.trim();
+            const a11yEl = containerEl.querySelector('[data-xa11y="true"]');
+            if (a11yEl) {
+              a11yEl.textContent = state.chart.altText
+                ? 'Toegankelijkheid: alles in orde'
+                : 'Toegankelijkheid: alt-tekst grafiek ontbreekt';
+            }
             const res = evaluateMission(state, cfg);
             if (api && typeof api.updateChecklist === 'function') api.updateChecklist(res.statusMap);
             if (res.allPassed && !completed) {
@@ -2293,7 +2627,31 @@
             }
           }
         });
+        chartAltEl.addEventListener('change', function () {
+          recordHistory();
+        });
       }
+    }
+
+    let cleanupOutside = function () {};
+    if (global.O365 && global.O365.SimUI && typeof global.O365.SimUI.bindOutsideAndEscape === 'function') {
+      cleanupOutside = global.O365.SimUI.bindOutsideAndEscape(containerEl, function (ev) {
+        if (destroyed) return;
+        const isEsc = ev && ev.type === 'keydown' && ev.key === 'Escape';
+        if (isEsc) {
+          if (ui.contextMenu || ui.openMenu || ui.activeDialog || ui.editingSheetTab) {
+            ui.contextMenu = null;
+            ui.openMenu = null;
+            ui.activeDialog = null;
+            ui.editingSheetTab = false;
+            render();
+          }
+        } else if (ui.contextMenu || ui.openMenu) {
+          ui.contextMenu = null;
+          ui.openMenu = null;
+          render();
+        }
+      });
     }
 
     render();
@@ -2330,6 +2688,7 @@
       },
       destroy: function () {
         destroyed = true;
+        cleanupOutside();
         if (typeof document !== 'undefined') {
           document.removeEventListener('mousemove', handleDocMouseMove);
           document.removeEventListener('mouseup', handleDocMouseUp);
@@ -2353,6 +2712,8 @@
     createInitialState,
     computeSheet,
     evaluateMission,
+    toggleCellRefAbsolute,
+    buildChartSvgMarkup,
   };
 
   const ns = (global.O365 = global.O365 || {});

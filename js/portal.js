@@ -376,6 +376,45 @@
     };
   }
 
+  function getResumeLesson(storage, curriculum) {
+    const curr = curriculum || getCurriculum();
+    if (!curr || !storage || typeof storage.getAllResults !== 'function') {
+      return null;
+    }
+    const allResults = storage.getAllResults();
+    if (!allResults || typeof allResults !== 'object') {
+      return null;
+    }
+    const keys = Object.keys(allResults);
+    let bestLesson = null;
+    let bestResult = null;
+    let bestTs = -1;
+
+    for (let i = 0; i < keys.length; i += 1) {
+      const lessonId = keys[i];
+      const lesson = typeof curr.getLesson === 'function' ? curr.getLesson(lessonId) : null;
+      if (!lesson) {
+        continue;
+      }
+      const res = allResults[lessonId];
+      if (!res || typeof res !== 'object') {
+        continue;
+      }
+      const parsedTs = res.timestamp ? Date.parse(res.timestamp) : NaN;
+      const ts = Number.isFinite(parsedTs) ? parsedTs : i;
+      if (!bestLesson || ts >= bestTs) {
+        bestLesson = lesson;
+        bestResult = res;
+        bestTs = ts;
+      }
+    }
+
+    if (!bestLesson) {
+      return null;
+    }
+    return { lesson: bestLesson, result: bestResult };
+  }
+
   function parseInitialLevel(searchStr, hashStr) {
     const search = safeString(searchStr);
     if (search) {
@@ -687,6 +726,28 @@
         } else {
           statusEl.className = 'lesson-link__status lesson-link__status--open';
           statusEl.textContent = 'Start';
+        }
+      }
+
+      // Quick-resume pill for returning students
+      const resumeBar = doc.querySelector('[data-panel="resume-bar"]');
+      const resumeLabel = doc.querySelector('[data-role="resume-label"]');
+      const resumeLink = doc.querySelector('[data-action="resume-lesson"]');
+      if (resumeBar && resumeLink) {
+        const recent = getResumeLesson(storage, curr);
+        if (recent && recent.lesson) {
+          const statusWord = recent.result && recent.result.passed ? 'Behaald' : 'Bezig';
+          const scorePart = recent.result && Number.isFinite(recent.result.score) ? ' · ' + recent.result.score + '%' : '';
+          resumeLink.href = recent.lesson.playerUrl;
+          if (resumeLabel) {
+            resumeLabel.textContent =
+              'Niveau ' + recent.lesson.level + ' · ' + recent.lesson.onderdeelLabel +
+              ' (Week ' + recent.lesson.week + ') — ' + recent.lesson.title +
+              ' (' + statusWord + scorePart + ')';
+          }
+          resumeBar.hidden = false;
+        } else {
+          resumeBar.hidden = true;
         }
       }
     }
@@ -1025,7 +1086,17 @@
       return matched;
     }
 
+    let searchDebounceTimer = null;
+
+    function cancelSearchDebounce() {
+      if (searchDebounceTimer !== null && typeof clearTimeout === 'function') {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = null;
+      }
+    }
+
     function resetFilters() {
+      cancelSearchDebounce();
       if (levelSelect) {
         levelSelect.value = 'alle';
       }
@@ -1047,6 +1118,7 @@
     if (filterForm) {
       filterForm.addEventListener('submit', function (event) {
         event.preventDefault();
+        cancelSearchDebounce();
         applyFilters();
       });
     }
@@ -1076,7 +1148,17 @@
       digCompSelect.addEventListener('change', applyFilters);
     }
     if (queryInput) {
-      queryInput.addEventListener('input', applyFilters);
+      queryInput.addEventListener('input', function () {
+        cancelSearchDebounce();
+        if (typeof setTimeout === 'function') {
+          searchDebounceTimer = setTimeout(function () {
+            searchDebounceTimer = null;
+            applyFilters();
+          }, 120);
+        } else {
+          applyFilters();
+        }
+      });
     }
     if (resetBtn) {
       resetBtn.addEventListener('click', resetFilters);
@@ -1304,6 +1386,9 @@
       }
       const appSvg = icons ? icons.appIcon(lesson.onderdeel, { size: 30 }) : '';
       const lockSvg = icons ? icons.uiIcon('lock', { size: 15 }) : '';
+      const rocvaLogoSvg = icons && typeof icons.rocvaLogo === 'function'
+        ? icons.rocvaLogo({ variant: 'light', compact: true })
+        : '';
       const examPill = lesson.isExam
         ? '<span class="badge badge--red">Week 5 · Praktijkproef (≥ 80% PDF-certificaat)</span>'
         : '<span class="badge badge--neutral">Week ' + lesson.week + ' · 90 min</span>';
@@ -1328,6 +1413,7 @@
         '</div>' +
         '<div class="canvas-preview-body">' +
         '<div class="canvas-preview-frame">' +
+        '<div class="canvas-preview-brand">' + rocvaLogoSvg + '</div>' +
         '<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">' +
         appSvg +
         '<span class="badge badge--accent">MBO Niveau ' + lesson.level + ' · ' + escapeHtml(lesson.onderdeelLabel) + '</span>' +
@@ -1572,6 +1658,7 @@
     buildEmbedSnippet,
     formatDutchDate,
     computeOverallStats,
+    getResumeLesson,
     parseInitialLevel,
     initPortalPage,
     initDocentPage,

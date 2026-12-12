@@ -273,14 +273,29 @@ describe('CURRICULUM (js/curriculum-index.js)', () => {
 // 3. Icons & Offline Static Hygiene
 // =============================================================================
 describe('Icons & Offline Static Hygiene', () => {
-  it('renders ROCvA inline SVG logos, all app icons, and all 19 UI icons safely', () => {
+  it('renders ROCvA inline SVG logos, rocvaMark emblem, all app icons, and all 19 UI icons safely', () => {
     const lightLogo = Icons.rocvaLogo({ variant: 'light', compact: false });
     const darkCompact = Icons.rocvaLogo({ variant: 'dark', compact: true });
     assert.ok(lightLogo.startsWith('<svg') && lightLogo.endsWith('</svg>'));
     assert.ok(lightLogo.includes('ROC van Amsterdam') && lightLogo.includes('MBO College Westpoort'));
     assert.ok(lightLogo.includes('role="img"') && lightLogo.includes('aria-label='));
+    assert.ok(lightLogo.includes('viewBox='));
     assert.ok(!/eu-emblem|european union/i.test(lightLogo));
-    assert.ok(darkCompact.startsWith('<svg') && darkCompact.includes('rocva-logo--compact'));
+
+    assert.ok(darkCompact.startsWith('<svg') && darkCompact.endsWith('</svg>'));
+    assert.ok(darkCompact.includes('rocva-logo--compact') && darkCompact.includes('rocva-logo--dark'));
+    assert.ok(darkCompact.includes('ROC van Amsterdam') && darkCompact.includes('MBO College Westpoort'));
+    assert.ok(darkCompact.includes('role="img"') && darkCompact.includes('aria-label='));
+    assert.ok(!/eu-emblem|european union/i.test(darkCompact));
+
+    const markDefault = Icons.rocvaMark();
+    const markDark = Icons.rocvaMark({ size: 22, variant: 'dark' });
+    assert.ok(markDefault.startsWith('<svg') && markDefault.endsWith('</svg>'));
+    assert.ok(markDefault.includes('viewBox="0 0 32 32"') && markDefault.includes('width="24"') && markDefault.includes('height="24"'));
+    assert.ok(markDefault.includes('role="img"') && markDefault.includes('aria-label="ROC van Amsterdam"'));
+    assert.ok(markDefault.includes('rocva-mark--light'));
+    assert.ok(!/eu-emblem|european union/i.test(markDefault));
+    assert.ok(markDark.includes('width="22"') && markDark.includes('height="22"') && markDark.includes('rocva-mark--dark'));
 
     const appAliases = [
       'basis',
@@ -309,6 +324,8 @@ describe('Icons & Offline Static Hygiene', () => {
 
     // Hostile coercion safety
     const throwingObj = { valueOf() { throw new Error('boom'); } };
+    assert.ok(Icons.rocvaMark({ size: throwingObj }).includes('width="24"'));
+    assert.ok(Icons.rocvaMark({ size: Symbol('bad') }).includes('width="24"'));
     assert.ok(Icons.appIcon(Symbol('bad'), { size: throwingObj }).startsWith('<svg'));
     assert.ok(Icons.uiIcon('__proto__', { size: Symbol('bad') }).startsWith('<svg'));
   });
@@ -333,8 +350,22 @@ describe('Icons & Offline Static Hygiene', () => {
     }
   });
 
-  it('enforces zero external URLs, zero @import/url(, zero fetch/XHR, and zero eslint-disable on disk', () => {
-    const cssFiles = ['css/tokens.css', 'css/portal.css', 'css/game-ui.css'];
+  it('enforces zero external URLs, zero @import/url(, zero fetch/XHR, and zero eslint-disable across ALL css/*.css and js/**/*.js', () => {
+    function walkFiles(dirAbs, ext) {
+      const results = [];
+      for (const entry of fs.readdirSync(dirAbs, { withFileTypes: true })) {
+        const full = path.join(dirAbs, entry.name);
+        if (entry.isDirectory()) {
+          results.push(...walkFiles(full, ext));
+        } else if (entry.isFile() && entry.name.endsWith(ext)) {
+          results.push(path.relative(ROOT_DIR, full));
+        }
+      }
+      return results.sort();
+    }
+
+    const cssFiles = walkFiles(path.join(ROOT_DIR, 'css'), '.css');
+    assert.ok(cssFiles.length >= 5, `Expected at least 5 CSS files, found ${cssFiles.length}`);
     for (const rel of cssFiles) {
       const content = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
       assert.equal(/https?:\/\//i.test(content), false, `External URL found in ${rel}`);
@@ -350,7 +381,11 @@ describe('Icons & Offline Static Hygiene', () => {
       assert.equal(/<(?:script|link|img)[^>]+(?:src|href)=["']https?:\/\//i.test(content), false, `External asset in ${rel}`);
     }
 
-    const jsFiles = ['js/storage.js', 'js/curriculum-index.js', 'js/game-core.js', 'js/portal.js', 'assets/rocva-icons.js'];
+    const jsFiles = [
+      ...walkFiles(path.join(ROOT_DIR, 'js'), '.js'),
+      ...walkFiles(path.join(ROOT_DIR, 'assets'), '.js'),
+    ];
+    assert.ok(jsFiles.length >= 14, `Expected at least 14 JS files, found ${jsFiles.length}`);
     for (const rel of jsFiles) {
       const content = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8');
       assert.equal(/\bfetch\s*\(/i.test(content), false, `fetch() found in ${rel}`);
@@ -978,5 +1013,208 @@ describe('PortalApp (js/portal.js)', () => {
     assert.ok(dateFromSym.length > 4);
     assert.equal(typeof dateFromHostile, 'string');
     assert.ok(dateFromHostile.length > 4);
+  });
+
+  it('resolves most recently practiced lesson via getResumeLesson and ignores unknown IDs', () => {
+    const emptySt = createStorage(null);
+    assert.equal(PortalApp.getResumeLesson(emptySt, CURRICULUM), null);
+
+    const st = createStorage(null);
+    st.saveLessonResult('n1-basis-w1', {
+      score: 90,
+      passed: true,
+      errors: 1,
+      completedMissions: 3,
+      totalMissions: 3,
+      timestamp: '2026-12-01T09:00:00Z',
+    });
+    st.saveLessonResult('n3-excel-w2', {
+      score: 65,
+      passed: false,
+      errors: 3,
+      completedMissions: 2,
+      totalMissions: 3,
+      timestamp: '2026-12-12T10:30:00Z',
+    });
+    st.saveLessonResult('unknown-lesson-id', {
+      score: 100,
+      passed: true,
+      timestamp: '2026-12-20T12:00:00Z',
+    });
+
+    const recent = PortalApp.getResumeLesson(st, CURRICULUM);
+    assert.ok(recent);
+    assert.equal(recent.lesson.id, 'n3-excel-w2');
+    assert.equal(recent.result.score, 65);
+    assert.equal(recent.result.passed, false);
+  });
+});
+
+// =============================================================================
+// 6. Shared SimUI (js/game-core.js)
+// =============================================================================
+describe('SimUI (js/game-core.js)', () => {
+  it('exposes SimUI on GameCore and GameCore.GameShell', () => {
+    assert.ok(GameCore.SimUI);
+    assert.equal(GameCore.SimUI, GameCore.GameShell.SimUI);
+    assert.equal(typeof GameCore.SimUI.clampPopup, 'function');
+    assert.equal(typeof GameCore.SimUI.bindOutsideAndEscape, 'function');
+    assert.equal(typeof GameCore.SimUI.createHistory, 'function');
+  });
+
+  it('manages undo/redo history with deep-clone isolation, tail truncation, and capacity limits', () => {
+    const hist = GameCore.SimUI.createHistory(3);
+    assert.equal(hist.current(), null);
+    assert.equal(hist.canUndo(), false);
+    assert.equal(hist.canRedo(), false);
+    assert.equal(hist.undo(), null);
+    assert.equal(hist.redo(), null);
+
+    const initObj = { text: 'v0', nested: { n: 0 } };
+    hist.reset(initObj);
+    initObj.nested.n = 999; // Mutating original must NOT mutate stored snapshot
+    assert.deepEqual(hist.current(), { text: 'v0', nested: { n: 0 } });
+    assert.equal(hist.canUndo(), false);
+
+    hist.push({ text: 'v1', nested: { n: 1 } });
+    hist.push({ text: 'v2', nested: { n: 2 } });
+    assert.equal(hist.canUndo(), true);
+    assert.equal(hist.canRedo(), false);
+    assert.deepEqual(hist.undo(), { text: 'v1', nested: { n: 1 } });
+    assert.equal(hist.canRedo(), true);
+    assert.deepEqual(hist.redo(), { text: 'v2', nested: { n: 2 } });
+    assert.equal(hist.canRedo(), false);
+
+    // Undo once then push -> redo tail must be truncated
+    hist.undo();
+    hist.push({ text: 'v2b', nested: { n: 22 } });
+    assert.equal(hist.canRedo(), false);
+    assert.deepEqual(hist.current(), { text: 'v2b', nested: { n: 22 } });
+
+    // Capacity limit (3): pushing v3 and v4 evicts v0 and v1
+    hist.push({ text: 'v3', nested: { n: 3 } });
+    hist.push({ text: 'v4', nested: { n: 4 } });
+    assert.deepEqual(hist.undo(), { text: 'v3', nested: { n: 3 } });
+    assert.deepEqual(hist.undo(), { text: 'v2b', nested: { n: 22 } });
+    assert.equal(hist.canUndo(), false);
+    assert.equal(hist.undo(), null);
+
+    // Reset with no args clears history
+    hist.reset();
+    assert.equal(hist.current(), null);
+  });
+
+  it('binds outside-click and Escape dismissal and cleans up listeners cleanly', () => {
+    const listeners = { click: new Set(), keydown: new Set() };
+    const origDoc = globalThis.document;
+    globalThis.document = {
+      addEventListener(type, fn) {
+        if (listeners[type]) listeners[type].add(fn);
+      },
+      removeEventListener(type, fn) {
+        if (listeners[type]) listeners[type].delete(fn);
+      },
+    };
+
+    try {
+      const insideNode = { id: 'inside' };
+      const outsideNode = { id: 'outside' };
+      const rootEl = {
+        contains(target) {
+          return target === insideNode;
+        },
+      };
+      let dismissCount = 0;
+      const cleanup = GameCore.SimUI.bindOutsideAndEscape(rootEl, () => {
+        dismissCount += 1;
+      });
+
+      assert.equal(listeners.click.size, 1);
+      assert.equal(listeners.keydown.size, 1);
+
+      // Inside click -> ignored
+      for (const fn of listeners.click) fn({ target: insideNode });
+      assert.equal(dismissCount, 0);
+
+      // Outside click -> dismisses
+      for (const fn of listeners.click) fn({ target: outsideNode });
+      assert.equal(dismissCount, 1);
+
+      // Non-Escape key -> ignored
+      for (const fn of listeners.keydown) fn({ key: 'Enter' });
+      assert.equal(dismissCount, 1);
+
+      // Escape key -> dismisses
+      for (const fn of listeners.keydown) fn({ key: 'Escape' });
+      assert.equal(dismissCount, 2);
+
+      // Cleanup detaches both listeners and is idempotent
+      cleanup();
+      cleanup();
+      assert.equal(listeners.click.size, 0);
+      assert.equal(listeners.keydown.size, 0);
+    } finally {
+      if (origDoc === undefined) {
+        delete globalThis.document;
+      } else {
+        globalThis.document = origDoc;
+      }
+    }
+  });
+
+  it('clamps popup horizontally inside bounds without overflow and survives null inputs', () => {
+    assert.deepEqual(GameCore.SimUI.clampPopup(null, null), { clamped: false, dx: 0 });
+
+    const boundsEl = {
+      getBoundingClientRect() {
+        return { left: 10, right: 365, width: 355 };
+      },
+    };
+
+    // Right-edge overflow -> shifts left
+    const rightOverflowPopup = {
+      style: {},
+      parentElement: {
+        getBoundingClientRect() {
+          return { left: 260, right: 360, width: 100 };
+        },
+      },
+      getBoundingClientRect() {
+        return { left: 260, right: 440, width: 180 };
+      },
+    };
+    const rightRes = GameCore.SimUI.clampPopup(rightOverflowPopup, boundsEl);
+    assert.equal(rightRes.clamped, true);
+    assert.equal(rightRes.dx, -81);
+    assert.equal(rightOverflowPopup.style.left, '-81px');
+    assert.equal(rightOverflowPopup.style.right, 'auto');
+
+    // Left-edge overflow -> shifts right
+    const leftOverflowPopup = {
+      style: {},
+      parentElement: {
+        getBoundingClientRect() {
+          return { left: 10, right: 110, width: 100 };
+        },
+      },
+      getBoundingClientRect() {
+        return { left: -20, right: 140, width: 160 };
+      },
+    };
+    const leftRes = GameCore.SimUI.clampPopup(leftOverflowPopup, boundsEl);
+    assert.equal(leftRes.clamped, true);
+    assert.equal(leftRes.dx, 36);
+    assert.equal(leftOverflowPopup.style.left, '6px');
+
+    // Already within bounds -> no shift
+    const fitsPopup = {
+      style: {},
+      getBoundingClientRect() {
+        return { left: 40, right: 240, width: 200 };
+      },
+    };
+    const fitsRes = GameCore.SimUI.clampPopup(fitsPopup, boundsEl);
+    assert.equal(fitsRes.clamped, false);
+    assert.equal(fitsRes.dx, 0);
   });
 });

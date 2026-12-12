@@ -293,3 +293,30 @@ To keep E2E tests opaque-box yet deterministic across all 4 levels, 8 simulators
 - **Teacher Guide (`docent.html`)**: Filterable by level `1..4` and onderdeel; displays all 125 90-min lesson plans and MOS/MBO Raad DigComp 3.0 alignment.
 - **Canvas Embed Generator (`embed.html`)**: Selectors for level, onderdeel, week; outputs copyable `<iframe src="...lessen/...?embed=true" ...>` snippet in `[data-output="embed-code"]` with copy button (`[data-action="copy-embed"]`).
 
+
+---
+
+## Optimization Pass (`optimaliseer` + ROC van Amsterdam Logos — 2026-12-12)
+
+### Additional Feature Inventory (Survey-Verified)
+| # | Feature | Description | Milestone | Source |
+|---|---|---|---|---|
+| F21 | ROC van Amsterdam · MBO College Westpoort Inline SVG Branding Everywhere | Sharpened `rocvaLogo` + new `rocvaMark` in `assets/rocva-icons.js`; visible in lesson topbar (all 125 locked lessons + Canvas embed), `les.html` header, `docent.html` hero/print, all footers (`variant: 'dark'`), embed preview, Win11 Start menu, PowerPoint Slide Master, and M365 tenant headers | OPT-1, OPT-2, OPT-3 | `ORIGINAL_REQUEST.md`, `explorer_survey_1..3` |
+| F22 | Shared `window.O365.SimUI`, Shell A11y & Portal Perf | `window.O365.SimUI` (`clampPopup`, `bindOutsideAndEscape`, `createHistory`) in `js/game-core.js`; Spiekbriefje & Win11 Start ARIA/outside-click; debounced `docent.html` search; `index.html` quick-resume; full static hygiene & `SimUI` unit tests | OPT-1 | `explorer_survey_3` |
+| F23 | Core Office 4 Simulators Deep Optimization (Word, Excel, PowerPoint, Outlook) | Fix all 10 P0 bugs (Word QAT Undo live enable, paste-at-selection, Find close/Escape, dynamic page count; Excel line/pie SVG charts, `insert-fx` draft retention, inline Tab/Escape, 6 advertised shortcuts + `F4` `$`; Outlook AVG CC+To guard; PowerPoint `Ctrl+S` in inputs + text Undo history) + P1 direct editing & 1-to-1 M365 realism (PowerPoint subtitle & ROCvA SVG Diamodel logo, Presenter View arrows, SmartArt/table visuals; Outlook real B/I/U bar, `Ctrl+E` live search, working `Prioriteit`/`Overige`, `Doorsturen`, discard draft; Word ribbon caret preservation & font/spacing Undo; Excel interactive Name Box, `fx`, header selection, active-col sort, flexible fill-handle) + Fluent SVG icon unification | OPT-2 | `explorer_survey_1` |
+| F24 | Cloud, Collab, Productivity & Security/AI 4 Simulators Deep Optimization | Fix all 8 P0 bugs (Planner live-save preventing data loss; Escape in Productivity/Security-AI & inside OneDrive dialogs; OneDrive orphaned edit state & dead Backspace; Teams `new-chan-priv` persistence & nested `<main>`; >=44px touch targets & 375px tooltip wrap; 1024px Canvas iframe responsive layout) + P1 direct editing & 1-to-1 realism (Forms inline title & choice options + delete/type; Teams real formatting bar & `@mention` picker + Meeting Chat + Governance tabs; OneDrive clickable Details sorting, accurate status size, Undo/Redo, touch Open button; Security/AI phishing Header/SPF/DKIM inspector, interactive toolbar, live passphrase checklist; OneNote Undo/Redo/formatting/search; Planner `+ Item` checklist & bucket rename) + ROCvA tenant badges | OPT-3 | `explorer_survey_2` |
+
+### Optimization Milestones
+| # | Name | Scope (Exclusive File Ownership) | Dependencies | Status |
+|---|---|---|---|---|
+| OPT-1 | Platform, ROCvA Logos, Shared `SimUI`, Shell & Portal | `assets/rocva-icons.js`, `js/game-core.js`, `js/portal.js`, `css/game-ui.css`, `css/portal.css`, `index.html`, `les.html`, `docent.html`, `embed.html`, `tests/unit/test_core.mjs` | Survey | DONE (verified in OPT-4 Iter 2) |
+| OPT-2 | Core Office 4 Simulators Optimization | `js/engines/engine-word.js`, `js/engines/engine-excel.js`, `js/engines/engine-powerpoint.js`, `js/engines/engine-outlook.js`, `css/engines-office.css`, `tests/unit/test_engines_office.mjs` | OPT-1 | DONE (verified in OPT-4 Iter 2) |
+| OPT-3 | Cloud/Collab/Productivity/Security-AI 4 Simulators Optimization | `js/engines/engine-onedrive.js`, `js/engines/engine-teams.js`, `js/engines/engine-productivity.js`, `js/engines/engine-security-ai.js`, `css/engines-collab.css`, `tests/unit/test_engines_collab.mjs` | OPT-1 | DONE (verified in OPT-4 Iter 2) |
+| OPT-4 | Final Whole-Project Verification & Forensic Audit | Full ESLint, Node unit tests, Playwright E2E Tiers 1–4 (253 tests), whole-project Forensic Integrity Audit | OPT-2, OPT-3 | DONE (ESLint 0/0, 64/64 unit, E2E 253/253 PASS, 2/2 Reviewers APPROVE, 2/2 Challengers APPROVE, Auditor CLEAN) |
+
+### New Interface Contracts (`OPT-1` → `OPT-2` / `OPT-3`)
+- `window.O365.Icons.rocvaMark({ size = 24, variant = 'light' })`: returns pure inline `<svg>` square ROC van Amsterdam red emblem mark (zero external URLs).
+- `window.O365.SimUI`:
+  - `clampPopup(popupEl, boundsEl)`: clamps horizontal position of an open dropdown/popover inside `boundsEl` (or viewport) so `0px` horizontal overflow is guaranteed.
+  - `bindOutsideAndEscape(rootEl, onDismiss)`: binds `document` click-outside and `keydown` Escape dismissal; returns `cleanup()` function for `destroy()`.
+  - `createHistory(limit = 40)`: returns `{ push(snap), undo(), redo(), canUndo(), canRedo(), reset(initialSnap), current() }`.

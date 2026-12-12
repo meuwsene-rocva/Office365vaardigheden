@@ -18,6 +18,41 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function ico(name) {
+    const map = {
+      mail: '<rect x="2" y="3.5" width="12" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.5 4.2L8 8.5l5.5-4.3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+      calendar: '<rect x="2" y="3" width="12" height="11" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><line x1="2" y1="6.5" x2="14" y2="6.5" stroke="currentColor" stroke-width="1.2"/><line x1="5.5" y1="1.8" x2="5.5" y2="4.2" stroke="currentColor" stroke-width="1.4"/><line x1="10.5" y1="1.8" x2="10.5" y2="4.2" stroke="currentColor" stroke-width="1.4"/>',
+      contacts: '<circle cx="6.2" cy="5.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2.2 13c.4-2.3 2-3.5 4-3.5s3.6 1.2 4 3.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="11.2" cy="6.2" r="1.7" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 9.8c1.4.2 2.6 1.2 3 3.2" fill="none" stroke="currentColor" stroke-width="1.3"/>',
+      rules: '<circle cx="8" cy="8" r="2.3" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 2v1.6M8 12.4V14M2 8h1.6M12.4 8H14M3.8 3.8l1.1 1.1M11.1 11.1l1.1 1.1M12.2 3.8l-1.1 1.1M4.9 11.1l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+      inbox: '<path d="M2.5 4h11l1 5.5V13h-13V9.5L2.5 4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M1.8 9.5h3.7l1.2 1.8h2.6l1.2-1.8h3.7" fill="none" stroke="currentColor" stroke-width="1.3"/>',
+      sent: '<path d="M2 8l12-5-3.2 10.5-3.3-3.5L2 8z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
+      archive: '<rect x="2" y="2.5" width="12" height="3" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 5.5v8h10v-8M6.2 8.5h3.6" fill="none" stroke="currentColor" stroke-width="1.3"/>',
+      junk: '<circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.4"/><line x1="4.2" y1="4.2" x2="11.8" y2="11.8" stroke="currentColor" stroke-width="1.4"/>',
+      briefcase: '<rect x="2" y="5" width="12" height="8.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 5V3.5a1 1 0 011-1h3a1 1 0 011 1V5" fill="none" stroke="currentColor" stroke-width="1.3"/>',
+      folder: '<path d="M2 4a1 1 0 011-1h3.5l1.5 1.5H13a1 1 0 011 1V12a1 1 0 01-1 1H3a1 1 0 01-1-1V4z" fill="none" stroke="currentColor" stroke-width="1.3"/>',
+      search: '<circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+      send: '<path d="M2 2.5L14 8 2 13.5V9.2l7-1.2-7-1.2V2.5z" fill="currentColor"/>',
+      attach: '<path d="M10.8 4.2l-5 5a1.6 1.6 0 102.3 2.3l5.3-5.3a2.8 2.8 0 00-4-4L4 7.6a4 4 0 005.6 5.6l4.6-4.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+      signature: '<path d="M2.5 12.5h11M3.5 9.8l6.8-6.8 2.2 2.2-6.8 6.8H3.5V9.8z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
+      trash: '<path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+      reply: '<path d="M6.5 4.2L2.5 8l4 3.8V9.2h2.8c2 0 3.3.9 3.7 2.8-.2-3-2-5.2-5-5.2H6.5V4.2z" fill="currentColor"/>',
+      replyAll: '<path d="M5.2 4.2L1.5 8l3.7 3.8V9.8L3.4 8l1.8-1.8V4.2zm3.5 0L4.8 8l3.9 3.8V9.2h2.4c1.6 0 2.7.9 3.1 2.8-.2-3-1.8-5.2-4.4-5.2H8.7V4.2z" fill="currentColor"/>',
+      forward: '<path d="M9.5 4.2L13.5 8l-4 3.8V9.2H6.7c-2 0-3.3.9-3.7 2.8.2-3 2-5.2 5-5.2h1.5V4.2z" fill="currentColor"/>',
+      flag: '<path d="M3.5 2.5v11M3.5 3h8.5l-2 3 2 3H3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+      tag: '<path d="M2.5 8.2V3h5.2l5.8 5.8-5.2 5.2-5.8-5.8z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="5.5" cy="5.8" r="1" fill="currentColor"/>',
+      shield: '<path d="M8 2L13 4v4c0 3.2-2.2 5.4-5 6.3-2.8-.9-5-3.1-5-6.3V4l5-2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+    };
+    return '<svg class="sim-ico" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">' + (map[name] || '') + '</svg>';
+  }
+
+  function checkAvgBccViolation(toVal, ccVal, bccVal) {
+    const combined = String(toVal || '') + ';' + String(ccVal || '');
+    const visibleCount = combined.split(/[;,]/).filter(function (x) {
+      return x.trim().indexOf('@') !== -1;
+    }).length;
+    return visibleCount > 1 && !String(bccVal || '').trim();
+  }
+
   function createInitialState(config) {
     const cfg = config && typeof config === 'object' ? config : {};
     const defaultEmails = [
@@ -217,6 +252,10 @@
       replyDraft: null, // null | { emailId, mode, to, subject, body }
       inboxPivot: 'focused', // 'focused' | 'other'
       readIds: {},
+      searchQuery: '',
+      focusReply: false,
+      focusSearch: false,
+      taskDone: {},
     };
 
     if (state.selectedEmailId) {
@@ -240,12 +279,12 @@
 
     function folderIcon(folderName) {
       const low = String(folderName || '').toLowerCase();
-      if (low === 'inbox') return '📥';
-      if (low === 'verzonden') return '📤';
-      if (low === 'archief') return '🗄';
-      if (low === 'ongewenst') return '🚫';
-      if (low === 'stage') return '💼';
-      return '📁';
+      if (low === 'inbox') return ico('inbox');
+      if (low === 'verzonden') return ico('sent');
+      if (low === 'archief') return ico('archive');
+      if (low === 'ongewenst') return ico('junk');
+      if (low === 'stage') return ico('briefcase');
+      return ico('folder');
     }
 
     function fakeMailTime(idx) {
@@ -279,16 +318,38 @@
       }
     }
 
+    function openForwardCompose(em) {
+      if (!em) return;
+      if (em.isPhishing) {
+        recordErr('Stuur nooit een phishingmail door! Meld deze als phishing.');
+        render();
+        return;
+      }
+      state.compose = {
+        to: '',
+        cc: '',
+        bcc: '',
+        subject: em.subject.indexOf('FW:') === 0 ? em.subject : 'FW: ' + em.subject,
+        body: '\n\n--- Doorgestuurd bericht ---\nVan: ' + em.from + '\nOnderwerp: ' + em.subject + '\n\n' + em.body,
+        attachment: em.attachment || '',
+        useSignature: state.compose.useSignature,
+      };
+      state.activeView = 'compose';
+      ui.replyDraft = null;
+      sync('Doorsturen geopend. Vul een ontvanger in bij Aan en klik op Verzenden.');
+    }
+
     function renderMainView() {
       if (state.activeView === 'compose') {
         const sigText = state.signature || 'Met vriendelijke groet, Student — MBO College Westpoort';
         return (
           '<div class="outlook-pane">' +
             '<div class="outlook-compose-topbar">' +
-              '<button type="button" class="sim-btn sim-btn--primary outlook-send-btn" data-oact="send-mail" title="Verzenden (Ctrl+Enter)">➤ Verzenden</button>' +
+              '<button type="button" class="sim-btn sim-btn--primary outlook-send-btn" data-oact="send-mail" title="Verzenden (Ctrl+Enter)">' + ico('send') + '<span>Verzenden</span></button>' +
               '<div class="outlook-compose-tools">' +
-                '<button type="button" class="sim-btn" data-oact="attach" aria-pressed="' + Boolean(state.compose.attachment) + '">' + (state.compose.attachment ? '📎 ' + escapeHtml(state.compose.attachment) : '📎 Bijlage toevoegen (Urenformulier.pdf)') + '</button>' +
-                '<button type="button" class="sim-btn" data-oact="toggle-sig" aria-pressed="' + state.compose.useSignature + '">✍ Handtekening invoegen</button>' +
+                '<button type="button" class="sim-btn" data-oact="attach" aria-pressed="' + Boolean(state.compose.attachment) + '">' + ico('attach') + '<span>' + (state.compose.attachment ? escapeHtml(state.compose.attachment) : 'Bijlage toevoegen (Urenformulier.pdf)') + '</span></button>' +
+                '<button type="button" class="sim-btn" data-oact="toggle-sig" aria-pressed="' + state.compose.useSignature + '">' + ico('signature') + '<span>Handtekening invoegen</span></button>' +
+                '<button type="button" class="sim-btn" data-oact="discard-draft" title="Concept verwijderen">' + ico('trash') + '<span>Concept verwijderen</span></button>' +
               '</div>' +
             '</div>' +
             '<div class="outlook-compose-sheet">' +
@@ -296,7 +357,15 @@
               '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-cc">CC</label><input id="ol-cc" type="text" class="outlook-compose-inline-input" data-oinput="cc" value="' + escapeHtml(state.compose.cc) + '" placeholder="collega@bedrijf.nl"></div>' +
               '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-bcc">BCC</label><input id="ol-bcc" type="text" class="outlook-compose-inline-input" data-oinput="bcc" value="' + escapeHtml(state.compose.bcc) + '" placeholder="AVG-veilig bij meerdere externe ontvangers (externe1@klant.nl; externe2@klant.nl)"></div>' +
               '<div class="outlook-compose-row"><input id="ol-subj" type="text" class="outlook-compose-inline-input outlook-compose-inline-input--subject" data-oinput="subject" value="' + escapeHtml(state.compose.subject) + '" placeholder="Onderwerp toevoegen" aria-label="Onderwerp"></div>' +
-              '<div class="outlook-compose-fmtbar" aria-hidden="true"><span>Aptos</span><span>11</span><span class="outlook-fmt-sep"></span><strong>B</strong><em>I</em><u>U</u><span class="outlook-fmt-sep"></span><span>• Lijst</span><span>Ctrl+Enter om te verzenden</span></div>' +
+              '<div class="outlook-compose-fmtbar" role="toolbar" aria-label="Berichtopmaak">' +
+                '<span class="outlook-fmt-meta">Aptos · 11</span><span class="outlook-fmt-sep" aria-hidden="true"></span>' +
+                '<button type="button" class="outlook-fmt-btn" data-oact="fmt-body" data-val="bold" title="Vet" aria-label="Vet"><strong>B</strong></button>' +
+                '<button type="button" class="outlook-fmt-btn" data-oact="fmt-body" data-val="italic" title="Cursief" aria-label="Cursief"><em>I</em></button>' +
+                '<button type="button" class="outlook-fmt-btn" data-oact="fmt-body" data-val="underline" title="Onderstrepen" aria-label="Onderstrepen"><u>U</u></button>' +
+                '<span class="outlook-fmt-sep" aria-hidden="true"></span>' +
+                '<button type="button" class="outlook-fmt-btn outlook-fmt-btn--wide" data-oact="fmt-body" data-val="bullet" title="Opsommingsteken invoegen" aria-label="Opsommingsteken invoegen">• Lijst</button>' +
+                '<span class="outlook-fmt-hint">Ctrl+Enter om te verzenden</span>' +
+              '</div>' +
               '<textarea id="ol-body" class="outlook-compose-body" data-oinput="body" placeholder="Typ hier je zakelijke e-mailbericht (Geachte...,)..." aria-label="Berichttekst">' + escapeHtml(state.compose.body) + '</textarea>' +
               (state.compose.useSignature
                 ? '<div class="outlook-sig-preview" data-osig-preview="true">--<br>' + escapeHtml(sigText) + '</div>'
@@ -379,6 +448,19 @@
       }
 
       if (state.activeView === 'contacts') {
+        const tasksListHtml = state.tasks.length > 0
+          ? '<div class="outlook-task-list" role="list" aria-label="Opvolgtaken">' +
+              state.tasks.map(function (t, idx) {
+                const done = Boolean(ui.taskDone[idx]);
+                return (
+                  '<label class="outlook-task-item' + (done ? ' is-done' : '') + '" role="listitem">' +
+                    '<input type="checkbox" data-otask-idx="' + idx + '"' + (done ? ' checked' : '') + '>' +
+                    '<span>' + escapeHtml(t) + '</span>' +
+                  '</label>'
+                );
+              }).join('') +
+            '</div>'
+          : '<p style="margin:4px 0 0;color:var(--roc-slate);">Nog geen taken</p>';
         return (
           '<div class="outlook-pane">' +
             '<h3 style="margin:0;">Contactgroepen &amp; Taken</h3>' +
@@ -391,15 +473,33 @@
               '<input type="text" class="sim-input" data-oinput="task-title" placeholder="Nieuwe opvolgtaak..." aria-label="Nieuwe taak">' +
               '<button type="button" class="sim-btn" data-oact="add-task">Taak toevoegen</button>' +
             '</div>' +
-            '<div><strong>Taken (' + state.tasks.length + '):</strong> ' + (state.tasks.map(escapeHtml).join(' · ') || 'Nog geen taken') + '</div>' +
+            '<div><strong>Taken (' + state.tasks.length + '):</strong>' + tasksListHtml + '</div>' +
           '</div>'
         );
       }
 
       // Mail view
-      const folderEmails = state.emails.filter(function (e) {
+      const q = String(ui.searchQuery || '').trim().toLowerCase();
+      let folderEmails = state.emails.filter(function (e) {
         return e.folder.toLowerCase() === state.activeFolder.toLowerCase();
       });
+      if (state.activeFolder.toLowerCase() === 'inbox' && !q) {
+        if (ui.inboxPivot === 'other') {
+          folderEmails = folderEmails.filter(function (e) {
+            return Boolean(e.other) || String(e.category || '').toLowerCase() === 'overige';
+          });
+        } else {
+          folderEmails = folderEmails.filter(function (e) {
+            return !e.other && String(e.category || '').toLowerCase() !== 'overige';
+          });
+        }
+      }
+      if (q) {
+        folderEmails = folderEmails.filter(function (e) {
+          const hay = (e.subject + ' ' + e.from + ' ' + e.body).toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+      }
       const sel = folderEmails.find(function (e) { return e.id === state.selectedEmailId; }) || folderEmails[0] || null;
 
       const pivotBarHtml =
@@ -407,7 +507,13 @@
           '<button type="button" class="outlook-pivot-btn' + (ui.inboxPivot === 'focused' ? ' is-active' : '') + '" data-oact="inbox-pivot" data-val="focused" aria-pressed="' + (ui.inboxPivot === 'focused') + '">Prioriteit</button>' +
           '<button type="button" class="outlook-pivot-btn' + (ui.inboxPivot === 'other' ? ' is-active' : '') + '" data-oact="inbox-pivot" data-val="other" aria-pressed="' + (ui.inboxPivot === 'other') + '">Overige</button>' +
         '</div>' +
-        '<div class="outlook-date-group" aria-hidden="true">Vandaag</div>';
+        '<div class="outlook-date-group" aria-hidden="true">' + (q ? 'Zoekresultaten voor “' + escapeHtml(ui.searchQuery) + '”' : 'Vandaag') + '</div>';
+
+      const emptyListMsg = q
+        ? 'Geen berichten gevonden voor "' + escapeHtml(ui.searchQuery) + '".'
+        : (state.activeFolder.toLowerCase() === 'inbox' && ui.inboxPivot === 'other'
+          ? 'Geen berichten in Overige. Belangrijke berichten staan in Prioriteit.'
+          : 'Geen berichten in map "' + escapeHtml(folderDisplayLabel(state.activeFolder)) + '".');
 
       const listHtml = pivotBarHtml + (folderEmails.length > 0
         ? folderEmails.map(function (e, idx) {
@@ -418,7 +524,7 @@
               '<button type="button" class="outlook-msg-item' + (isSel ? ' is-selected' : '') + (isUnread ? ' is-unread' : '') + '" draggable="true" data-drag-email="' + escapeHtml(e.id) + '" data-email-id="' + escapeHtml(e.id) + '" title="Sleep naar een map links of klik om te openen">' +
                 '<div class="outlook-msg-item__top">' +
                   '<span class="outlook-msg-item__sender">' + escapeHtml(e.from) + '</span>' +
-                  '<span class="outlook-msg-item__time">' + (e.attachment ? '📎 ' : '') + (e.flagged ? '🚩 ' : '') + fakeMailTime(idx) + '</span>' +
+                  '<span class="outlook-msg-item__time">' + (e.attachment ? ico('attach') + ' ' : '') + (e.flagged ? ico('flag') + ' ' : '') + fakeMailTime(idx) + '</span>' +
                 '</div>' +
                 '<strong class="outlook-msg-item__subj">' + escapeHtml(e.subject) + '</strong>' +
                 '<span class="outlook-msg-item__snippet">' + escapeHtml(snippet) + (snippet.length >= 68 ? '…' : '') + '</span>' +
@@ -432,10 +538,14 @@
               '</button>'
             );
           }).join('')
-        : '<div class="outlook-pane">Geen berichten in map "' + escapeHtml(folderDisplayLabel(state.activeFolder)) + '".</div>');
+        : '<div class="outlook-pane">' + emptyListMsg + '</div>');
 
+      const defaultMoveFolder = state.folders.find(function (f) {
+        return f.toLowerCase() !== state.activeFolder.toLowerCase();
+      }) || state.folders[0] || '';
       const moveOpts = state.folders.map(function (f) {
-        return '<option value="' + escapeHtml(f) + '">' + escapeHtml(folderDisplayLabel(f)) + '</option>';
+        const isDef = f === defaultMoveFolder;
+        return '<option value="' + escapeHtml(f) + '"' + (isDef ? ' selected' : '') + '>' + escapeHtml(folderDisplayLabel(f)) + '</option>';
       }).join('');
 
       const replyDraftHtml = (ui.replyDraft && sel && ui.replyDraft.emailId === sel.id)
@@ -464,9 +574,10 @@
                 '</div>' +
               '</div>' +
               '<div class="outlook-reading-quick">' +
-                '<button type="button" class="sim-btn" data-oact="reply" data-val="reply" title="Beantwoorden (Ctrl+R)">↩ Beantwoorden</button>' +
-                '<button type="button" class="sim-btn" data-oact="reply" data-val="reply-all" title="Allen beantwoorden (Ctrl+Shift+R)">↩↩ Allen</button>' +
-                (sel.attachment ? '<button type="button" class="sim-btn sim-btn--danger" data-oact="open-att">📎 ' + escapeHtml(sel.attachment) + '</button>' : '') +
+                '<button type="button" class="sim-btn" data-oact="reply" data-val="reply" title="Beantwoorden (Ctrl+R)">' + ico('reply') + '<span>Beantwoorden</span></button>' +
+                '<button type="button" class="sim-btn" data-oact="reply" data-val="reply-all" title="Allen beantwoorden (Ctrl+Shift+R)">' + ico('replyAll') + '<span>Allen</span></button>' +
+                '<button type="button" class="sim-btn" data-oact="forward" title="Doorsturen">' + ico('forward') + '<span>Doorsturen</span></button>' +
+                (sel.attachment ? '<button type="button" class="sim-btn sim-btn--danger" data-oact="open-att">' + ico('attach') + '<span>' + escapeHtml(sel.attachment) + '</span></button>' : '') +
               '</div>' +
             '</div>' +
             (sel.headersVisible
@@ -475,10 +586,10 @@
             '<p class="outlook-reading-body">' + escapeHtml(sel.body) + '</p>' +
             replyDraftHtml +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
-              '<button type="button" class="sim-btn" data-oact="flag" aria-pressed="' + sel.flagged + '">🚩 Opvolgvlag</button>' +
-              '<button type="button" class="sim-btn" data-oact="category" data-val="Belangrijk">🏷 Categorie: Belangrijk</button>' +
-              '<button type="button" class="sim-btn" data-oact="headers" aria-pressed="' + sel.headersVisible + '">🔍 Headers inspecteren</button>' +
-              '<button type="button" class="sim-btn sim-btn--danger" data-oact="report-phishing">🛡 Phishing melden</button>' +
+              '<button type="button" class="sim-btn" data-oact="flag" aria-pressed="' + sel.flagged + '">' + ico('flag') + '<span>Opvolgvlag</span></button>' +
+              '<button type="button" class="sim-btn" data-oact="category" data-val="Belangrijk">' + ico('tag') + '<span>Categorie: Belangrijk</span></button>' +
+              '<button type="button" class="sim-btn" data-oact="headers" aria-pressed="' + sel.headersVisible + '">' + ico('search') + '<span>Headers inspecteren</span></button>' +
+              '<button type="button" class="sim-btn sim-btn--danger" data-oact="report-phishing">' + ico('shield') + '<span>Phishing melden</span></button>' +
               '<button type="button" class="sim-btn" data-oact="escalate">Melden bij ICT-beveiliging</button>' +
             '</div>' +
             '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
@@ -552,6 +663,7 @@
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-oview="compose"><span>+ Nieuwe e-mail opstellen</span></button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="reply" data-val="reply"><span>Beantwoorden</span></button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="reply" data-val="reply-all"><span>Allen beantwoorden</span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="forward"><span>Doorsturen</span></button>' +
         '<div class="ribbon-menu__divider"></div>' +
         '<div class="ribbon-menu__section">Labels &amp; Veiligheid</div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="flag"><span>Opvolgvlag</span>' + (sel && sel.flagged ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
@@ -626,6 +738,7 @@
           '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
             '<button type="button" class="sim-btn" data-oact="reply" data-val="reply">Beantwoorden</button>' +
             '<button type="button" class="sim-btn" data-oact="reply" data-val="reply-all">Allen</button>' +
+            '<button type="button" class="sim-btn" data-oact="forward">Doorsturen</button>' +
           '</div><span class="sim-toolbar-group__label">Reageren</span></div>' +
           '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
             ribbonDrop('move', 'Verplaatsen', moveMenu) +
@@ -655,6 +768,7 @@
           '<div class="office-ctx-header">Berichtacties</div>' +
           '<button type="button" class="office-ctx-item" role="menuitem" data-octx="reply" data-val="reply"><span>Beantwoorden</span></button>' +
           '<button type="button" class="office-ctx-item" role="menuitem" data-octx="reply" data-val="reply-all"><span>Allen beantwoorden</span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-octx="forward"><span>Doorsturen</span></button>' +
           '<div class="office-ctx-divider"></div>' +
           '<button type="button" class="office-ctx-item" role="menuitem" data-octx="flag"><span>' + (em.flagged ? '✓ ' : '') + 'Opvolgvlag</span></button>' +
           '<button type="button" class="office-ctx-item" role="menuitem" data-octx="category" data-val="Belangrijk"><span>' + (em.category === 'Belangrijk' ? '✓ ' : '') + 'Categorie: Belangrijk</span></button>' +
@@ -696,22 +810,22 @@
       }).join('');
 
       const railItems = [
-        { id: 'mail', icon: '✉', label: 'E-mail' },
-        { id: 'calendar', icon: '📅', label: 'Agenda' },
-        { id: 'contacts', icon: '👥', label: 'Personen' },
-        { id: 'rules', icon: '⚙', label: 'Regels' },
+        { id: 'mail', icon: ico('mail'), label: 'E-mail' },
+        { id: 'calendar', icon: ico('calendar'), label: 'Agenda' },
+        { id: 'contacts', icon: ico('contacts'), label: 'Personen' },
+        { id: 'rules', icon: ico('rules'), label: 'Regels' },
       ];
       const railHtml =
         '<nav class="outlook-app-rail" aria-label="Outlook-navigatiebalk">' +
           railItems.map(function (it) {
             const active = state.activeView === it.id || (it.id === 'mail' && state.activeView === 'compose');
-            return '<button type="button" class="outlook-rail-btn' + (active ? ' is-active' : '') + '" data-oview="' + it.id + '" aria-pressed="' + active + '" title="' + it.label + '" aria-label="' + it.label + '"><span aria-hidden="true">' + it.icon + '</span></button>';
+            return '<button type="button" class="outlook-rail-btn' + (active ? ' is-active' : '') + '" data-oview="' + it.id + '" aria-pressed="' + active + '" title="' + it.label + '" aria-label="' + it.label + '">' + it.icon + '</button>';
           }).join('') +
         '</nav>';
 
       const foldersHtml = state.folders.map(function (f) {
         const cnt = state.emails.filter(function (e) { return e.folder.toLowerCase() === f.toLowerCase(); }).length;
-        return '<button type="button" class="outlook-folder-btn' + (state.activeFolder.toLowerCase() === f.toLowerCase() ? ' is-active' : '') + '" data-ofolder="' + escapeHtml(f) + '" data-drop-ofolder="' + escapeHtml(f) + '"><span>' + folderIcon(f) + ' ' + escapeHtml(folderDisplayLabel(f)) + '</span><span class="sim-badge">' + cnt + '</span></button>';
+        return '<button type="button" class="outlook-folder-btn' + (state.activeFolder.toLowerCase() === f.toLowerCase() ? ' is-active' : '') + '" data-ofolder="' + escapeHtml(f) + '" data-drop-ofolder="' + escapeHtml(f) + '"><span class="outlook-folder-btn__lbl">' + folderIcon(f) + ' <span>' + escapeHtml(folderDisplayLabel(f)) + '</span></span><span class="sim-badge">' + cnt + '</span></button>';
       }).join('');
 
       containerEl.innerHTML =
@@ -721,7 +835,10 @@
               '<span class="sim-titlebar__title">' + DISPLAY_NAME + ' — ' + escapeHtml(folderDisplayLabel(state.activeFolder)) + '</span>' +
             '</div>' +
             '<div class="sim-titlebar__meta">' +
-              '<span class="sim-titlebar__search">🔍 Zoeken in ' + escapeHtml(folderDisplayLabel(state.activeFolder)) + ' (Ctrl+E)</span>' +
+              '<label class="sim-titlebar__search outlook-title-search">' +
+                ico('search') +
+                '<input type="search" class="outlook-search-input" data-oinput="mail-search" value="' + escapeHtml(ui.searchQuery) + '" placeholder="Zoeken in ' + escapeHtml(folderDisplayLabel(state.activeFolder)) + ' (Ctrl+E)" aria-label="Zoeken in e-mailberichten">' +
+              '</label>' +
               '<span class="sim-profile-badge" aria-hidden="true">MBO</span>' +
               '<span class="sim-winctl" aria-hidden="true"><span>—</span><span>▢</span><span>✕</span></span>' +
             '</div>' +
@@ -745,11 +862,24 @@
           renderContextMenu() +
           '<div class="sim-statusbar">' +
             '<span>Map: ' + escapeHtml(folderDisplayLabel(state.activeFolder)) + ' · Items: ' + state.emails.filter(function (e) { return e.folder.toLowerCase() === state.activeFolder.toLowerCase(); }).length + ' · Leesvenster: ' + (ui.readingPane === 'bottom' ? 'Onder' : ui.readingPane === 'off' ? 'Uit' : 'Rechts') + '</span>' +
-            '<span>' + (state.signature ? 'Handtekening ingesteld · ' : '') + 'Ctrl+N Nieuw bericht · Ctrl+R Beantwoorden · Verbonden met Microsoft Exchange</span>' +
+            '<span>' + (state.signature ? 'Handtekening ingesteld · ' : '') + 'Ctrl+N Nieuw bericht · Ctrl+R Beantwoorden · Ctrl+E Zoeken · Verbonden met Microsoft Exchange</span>' +
           '</div>' +
         '</div>';
 
       wireEvents();
+      if (ui.focusReply) {
+        ui.focusReply = false;
+        const repEl = containerEl.querySelector('[data-oinput="reply-body"]');
+        if (repEl) repEl.focus();
+      } else if (ui.focusSearch) {
+        ui.focusSearch = false;
+        const srchEl = containerEl.querySelector('[data-oinput="mail-search"]');
+        if (srchEl) {
+          srchEl.focus();
+          const len = srchEl.value.length;
+          srchEl.setSelectionRange(len, len);
+        }
+      }
     }
 
     function wireEvents() {
@@ -911,8 +1041,11 @@
               subject: em.subject.indexOf('Re:') === 0 ? em.subject : 'Re: ' + em.subject,
               body: '',
             };
+            ui.focusReply = true;
             state.activeView = 'mail';
             sync(val === 'reply-all' ? 'Allen beantwoord via contextmenu.' : 'Beantwoord via contextmenu.');
+          } else if (act === 'forward') {
+            openForwardCompose(em);
           } else if (act === 'flag') {
             em.flagged = !em.flagged;
             sync(em.flagged ? 'Opvolgvlag geplaatst via contextmenu.' : 'Opvolgvlag verwijderd.');
@@ -947,16 +1080,24 @@
           }
         });
         rootApp.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Escape' && (ui.contextMenu || ui.openMenu)) {
+          if (ev.key === 'Escape' && (ui.contextMenu || ui.openMenu || ui.replyDraft)) {
             ev.preventDefault();
             ui.contextMenu = null;
             ui.openMenu = null;
+            ui.replyDraft = null;
             render();
             return;
           }
           const mod = ev.ctrlKey || ev.metaKey;
           if (!mod) return;
           const k = ev.key.toLowerCase();
+          if (k === 'e' && !ev.altKey) {
+            ev.preventDefault();
+            state.activeView = 'mail';
+            ui.focusSearch = true;
+            render();
+            return;
+          }
           if (ev.key === 'Enter') {
             if (state.activeView === 'compose') {
               ev.preventDefault();
@@ -982,6 +1123,34 @@
             const repBtn = containerEl.querySelector('[data-oact="reply"][data-val="' + (ev.shiftKey ? 'reply-all' : 'reply') + '"]');
             if (repBtn) repBtn.click();
           }
+        });
+      }
+
+      const searchEl = containerEl.querySelector('[data-oinput="mail-search"]');
+      if (searchEl) {
+        searchEl.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        searchEl.addEventListener('input', function () {
+          ui.searchQuery = this.value;
+          if (state.activeView !== 'mail') state.activeView = 'mail';
+          ui.focusSearch = true;
+          render();
+        });
+        searchEl.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && ui.searchQuery) {
+            ev.preventDefault();
+            ui.searchQuery = '';
+            ui.focusSearch = true;
+            render();
+          }
+        });
+      }
+
+      const taskChks = containerEl.querySelectorAll('[data-otask-idx]');
+      for (let ti = 0; ti < taskChks.length; ti += 1) {
+        taskChks[ti].addEventListener('change', function () {
+          const idx = this.getAttribute('data-otask-idx');
+          ui.taskDone[idx] = Boolean(this.checked);
+          render();
         });
       }
 
@@ -1064,6 +1233,28 @@
           if (act === 'inbox-pivot') {
             ui.inboxPivot = val === 'other' ? 'other' : 'focused';
             render();
+          } else if (act === 'discard-draft') {
+            state.compose = { to: '', cc: '', bcc: '', subject: '', body: '', attachment: '', useSignature: state.compose.useSignature };
+            state.activeView = 'mail';
+            sync('Concept verwijderd.');
+          } else if (act === 'fmt-body') {
+            const bodyEl = containerEl.querySelector('[data-oinput="body"]');
+            if (!bodyEl) return;
+            const cur = bodyEl.value || '';
+            const s = typeof bodyEl.selectionStart === 'number' ? bodyEl.selectionStart : cur.length;
+            const e = typeof bodyEl.selectionEnd === 'number' ? bodyEl.selectionEnd : cur.length;
+            const picked = cur.slice(s, e);
+            let inserted = '';
+            if (val === 'bold') inserted = '**' + (picked || 'vet') + '**';
+            else if (val === 'italic') inserted = '*' + (picked || 'cursief') + '*';
+            else if (val === 'underline') inserted = '_' + (picked || 'onderstreept') + '_';
+            else if (val === 'bullet') inserted = (s > 0 && cur.charAt(s - 1) !== '\n' ? '\n' : '') + '• ' + (picked || '');
+            const nextVal = cur.slice(0, s) + inserted + cur.slice(e);
+            bodyEl.value = nextVal;
+            state.compose.body = nextVal;
+            bodyEl.focus();
+            const caret = s + inserted.length;
+            bodyEl.setSelectionRange(caret, caret);
           } else if (act === 'reading-pane') {
             ui.readingPane = val === 'bottom' || val === 'off' ? val : 'right';
             state.activeView = 'mail';
@@ -1101,13 +1292,14 @@
             sync(state.compose.useSignature ? 'Zakelijke handtekening ingevoegd.' : 'Handtekening uitgezet.');
           } else if (act === 'send-mail') {
             const toVal = state.compose.to.trim();
+            const ccVal = state.compose.cc.trim();
             const bccVal = state.compose.bcc.trim();
             const subjVal = state.compose.subject.trim();
             const bodyVal = state.compose.body.trim();
             const sigInp = containerEl.querySelector('[data-oinput="signature"]');
             if (sigInp && sigInp.value.trim()) state.signature = sigInp.value.trim();
 
-            if (!toVal && !bccVal) {
+            if (!toVal && !ccVal && !bccVal) {
               recordErr('Vul minimaal een ontvanger in bij Aan of BCC voordat je verzendt.');
               return;
             }
@@ -1115,14 +1307,13 @@
               recordErr('Een zakelijke e-mail moet altijd een duidelijk onderwerp bevatten.');
               return;
             }
-            // AVG bulk check: multiple recipients in Aan/CC when BCC is required
-            const toCount = toVal.split(/[;,]/).filter(function (x) { return x.trim().indexOf('@') !== -1; }).length;
-            if (cfg.enforceBccForExternal && toCount > 1 && !bccVal) {
-              recordErr('AVG-waarschuwing: zet externe ontvangers in het veld BCC zodat e-mailadressen niet voor anderen zichtbaar zijn!');
+            // AVG bulk check: multiple visible recipients across Aan + CC when BCC is required
+            if (cfg.enforceBccForExternal && checkAvgBccViolation(toVal, ccVal, bccVal)) {
+              recordErr('AVG-waarschuwing: zet externe ontvangers in het veld BCC (niet in Aan of CC) zodat e-mailadressen niet voor anderen zichtbaar zijn!');
               return;
             }
             state.sentMessages.push({
-              to: toVal, cc: state.compose.cc.trim(), bcc: bccVal, subject: subjVal,
+              to: toVal, cc: ccVal, bcc: bccVal, subject: subjVal,
               body: bodyVal, attachment: state.compose.attachment, useSignature: state.compose.useSignature,
             });
             state.emails.push({
@@ -1178,8 +1369,11 @@
               subject: sel.subject.indexOf('Re:') === 0 ? sel.subject : 'Re: ' + sel.subject,
               body: '',
             };
+            ui.focusReply = true;
             state.activeView = 'mail';
             sync(val === 'reply-all' ? 'Allen beantwoorden geopend op dit bericht.' : 'Antwoordconcept geopend voor alleen de afzender.');
+          } else if (act === 'forward' && sel) {
+            openForwardCompose(sel);
           } else if (act === 'send-reply' && ui.replyDraft) {
             const draft = ui.replyDraft;
             const bodyTxt = draft.body.trim() || 'Bedankt voor je bericht, ik pak dit direct op.';
@@ -1285,6 +1479,46 @@
       }
     }
 
+    let cleanupOutside = function () {};
+    if (global.O365 && global.O365.SimUI && typeof global.O365.SimUI.bindOutsideAndEscape === 'function') {
+      cleanupOutside = global.O365.SimUI.bindOutsideAndEscape(containerEl, function (ev) {
+        if (destroyed) return;
+        const isEsc = ev && ev.type === 'keydown' && ev.key === 'Escape';
+        if (isEsc) {
+          if (ui.contextMenu || ui.openMenu || ui.replyDraft) {
+            ui.contextMenu = null;
+            ui.openMenu = null;
+            ui.replyDraft = null;
+            render();
+          }
+        } else if (ui.contextMenu || ui.openMenu) {
+          ui.contextMenu = null;
+          ui.openMenu = null;
+          render();
+        }
+      });
+    }
+
+    function onDocKeydown(ev) {
+      if (destroyed || !ev || ev.defaultPrevented || !containerEl || containerEl.isConnected === false) return;
+      const mod = ev.ctrlKey || ev.metaKey;
+      if (!mod || ev.altKey) return;
+      const k = String(ev.key || '').toLowerCase();
+      if (k !== 'e') return;
+      const target = ev.target || null;
+      const tag = target && target.tagName ? target.tagName.toLowerCase() : '';
+      const isEditable = tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(target && target.isContentEditable);
+      if (isEditable && (!containerEl.contains || !containerEl.contains(target))) return;
+      ev.preventDefault();
+      state.activeView = 'mail';
+      ui.focusSearch = true;
+      render();
+    }
+
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('keydown', onDocKeydown);
+    }
+
     render();
 
     return {
@@ -1299,11 +1533,19 @@
         ui.replyDraft = null;
         ui.inboxPivot = 'focused';
         ui.readIds = {};
+        ui.searchQuery = '';
+        ui.focusReply = false;
+        ui.focusSearch = false;
+        ui.taskDone = {};
         if (state.selectedEmailId) ui.readIds[state.selectedEmailId] = true;
         render();
       },
       destroy: function () {
         destroyed = true;
+        cleanupOutside();
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+          document.removeEventListener('keydown', onDocKeydown);
+        }
         containerEl.innerHTML = '';
       },
       getState: function () {
@@ -1322,6 +1564,7 @@
     mount,
     createInitialState,
     evaluateMission,
+    checkAvgBccViolation,
   };
 
   const ns = (global.O365 = global.O365 || {});

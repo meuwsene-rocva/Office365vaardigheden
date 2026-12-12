@@ -346,6 +346,11 @@
       justSaved: false,
       focusQat: null,
       focusZoom: false,
+      focusComment: false,
+      lastEditorCaret: null,
+      findQuery: '',
+      replaceQuery: '',
+      findWildcard: false,
     };
 
     // ---- Ongedaan maken / Opnieuw (Ctrl+Z / Ctrl+Y) ----
@@ -358,7 +363,13 @@
       delete copy.activeTab;
       delete copy.selectedBlockId;
       delete copy.formatPainter;
-      return JSON.stringify({ s: copy, c: ui.blockColors });
+      return JSON.stringify({
+        s: copy,
+        c: ui.blockColors,
+        ff: ui.fontFamily,
+        fs: ui.fontSize,
+        ls: ui.lineSpacing,
+      });
     }
 
     function resetHistory() {
@@ -390,6 +401,9 @@
         state.selectedBlockId = state.blocks[0] ? state.blocks[0].id : null;
       }
       ui.blockColors = parsed.c || {};
+      if (parsed.ff) ui.fontFamily = parsed.ff;
+      if (parsed.fs) ui.fontSize = parsed.fs;
+      if (parsed.ls) ui.lineSpacing = parsed.ls;
       lastSnap = snap;
     }
 
@@ -476,6 +490,28 @@
       pre.selectNodeContents(el);
       pre.setEnd(range.startContainer, range.startOffset);
       return pre.toString().length;
+    }
+
+    function getSelectionOffsets(el) {
+      const len = (el && el.textContent ? el.textContent : '').length;
+      if (!el || typeof window === 'undefined' || !window.getSelection) {
+        return { start: len, end: len };
+      }
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return { start: len, end: len };
+      const range = sel.getRangeAt(0);
+      if (!el.contains(range.startContainer) || !el.contains(range.endContainer)) {
+        return { start: len, end: len };
+      }
+      const preStart = range.cloneRange();
+      preStart.selectNodeContents(el);
+      preStart.setEnd(range.startContainer, range.startOffset);
+      const preEnd = range.cloneRange();
+      preEnd.selectNodeContents(el);
+      preEnd.setEnd(range.endContainer, range.endOffset);
+      const s = preStart.toString().length;
+      const e = preEnd.toString().length;
+      return { start: Math.min(s, e), end: Math.max(s, e) };
     }
 
     function setCaretOffset(el, offset) {
@@ -587,7 +623,13 @@
     function applyBlockChange(fn, feedbackMsg) {
       const b = findBlock(state, state.selectedBlockId) || state.blocks[0];
       if (!b) return;
+      const savedOffset = (ui.lastEditorCaret && ui.lastEditorCaret.blockId === b.id)
+        ? Math.min(ui.lastEditorCaret.offset, String(b.text || '').length)
+        : String(b.text || '').length;
       fn(b);
+      if (!ui.focusCaret) {
+        ui.focusCaret = { blockId: b.id, offset: Math.min(savedOffset, String(b.text || '').length) };
+      }
       sync(feedbackMsg, 'info');
     }
 
@@ -1192,7 +1234,7 @@
         ? '<div class="word-subcard word-comments-pane" role="region" aria-label="Opmerkingen"><h4>' + ico('comment') + ' Opmerkingen (' + state.comments.length + ')</h4>' +
             (state.comments.length === 0
               ? '<p class="word-comments-empty">Nog geen opmerkingen. Klik in een alinea en kies <strong>Controleren › Nieuwe opmerking</strong>.</p>' +
-                '<button type="button" class="sim-btn" data-wtab-jump="controleren">' + ico('add') + 'Nieuwe opmerking</button>'
+                '<button type="button" class="sim-btn" data-wtab-jump="controleren" data-wfocus-comment="true">' + ico('add') + 'Nieuwe opmerking</button>'
               : '') +
             state.comments.map(function (c) {
               const author = String(c.author || 'Student');
@@ -1232,7 +1274,7 @@
       const sideHtml = [revisionsCard, commentsCard, inspectorCard, refsCard].filter(Boolean).join('');
 
       const saveDialogHtml = ui.saveDialogOpen
-        ? '<div class="office-inline-dialog" role="dialog" aria-label="Bestand Opslaan als en Exporteren">' +
+        ? '<div class="office-inline-dialog" role="dialog" aria-modal="true" aria-label="Bestand Opslaan als en Exporteren">' +
             '<div class="office-inline-dialog__head">' +
               '<strong>Bestand → Opslaan als / Exporteren</strong>' +
               '<button type="button" class="sim-btn" data-wact="close-save-dialog" aria-label="Opslaan-paneel sluiten">Sluiten</button>' +
@@ -1250,10 +1292,12 @@
       const findBarHtml = ui.findBarOpen
         ? '<div class="sim-panel-bar" role="region" aria-label="Zoeken en vervangen">' +
             '<strong>Zoeken &amp; vervangen:</strong>' +
-            '<input type="text" class="sim-input" data-winput="find" placeholder="Zoeken (bijv. *2025)" aria-label="Zoeken in document">' +
-            '<input type="text" class="sim-input" data-winput="replace" placeholder="Vervangen door" aria-label="Vervangen door">' +
-            '<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;min-height:44px;"><input type="checkbox" data-winput="wildcard"> Jokertekens</label>' +
+            '<input type="text" class="sim-input" data-winput="find" value="' + escapeHtml(ui.findQuery) + '" placeholder="Zoeken (bijv. *2025)" aria-label="Zoeken in document">' +
+            '<input type="text" class="sim-input" data-winput="replace" value="' + escapeHtml(ui.replaceQuery) + '" placeholder="Vervangen door" aria-label="Vervangen door">' +
+            '<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;min-height:44px;"><input type="checkbox" data-winput="wildcard"' + (ui.findWildcard ? ' checked' : '') + '> Jokertekens</label>' +
+            '<button type="button" class="sim-btn" data-wact="find-next">Zoeken</button>' +
             '<button type="button" class="sim-btn sim-btn--primary" data-wact="find-replace">Alles vervangen</button>' +
+            '<button type="button" class="sim-btn" data-wact="close-findbar" aria-label="Zoeken en vervangen sluiten" title="Sluiten (Esc)">✕</button>' +
           '</div>'
         : '';
 
@@ -1306,7 +1350,7 @@
         : '';
 
       const shareDialogHtml = ui.shareOpen
-        ? '<div class="office-inline-dialog word-share" role="dialog" aria-label="Document delen">' +
+        ? '<div class="office-inline-dialog word-share" role="dialog" aria-modal="true" aria-label="Document delen">' +
             '<div class="office-inline-dialog__head">' +
               '<strong>' + ico('share') + ' ‘' + escapeHtml(state.protection.savedFileName) + '’ delen</strong>' +
               '<button type="button" class="sim-btn" data-wshare-act="close" aria-label="Delen sluiten" title="Sluiten">✕</button>' +
@@ -1383,7 +1427,7 @@
                 (state.hasSectionBreak ? '<div class="word-hf-bar"><span>--- Sectie-einde (Volgende pagina) ---</span></div>' : '') +
                 (state.hasPageBreak ? '<div class="word-hf-bar"><span>--- Pagina-einde ---</span></div>' : '') +
                 ((state.footerText || state.pageNumbers || ui.editingFooter)
-                  ? '<div class="word-hf-bar"><span><strong>Voettekst:</strong></span><span class="word-hf-edit" contenteditable="true" role="textbox" aria-label="Voettekst direct op pagina bewerken" data-wedit-hf="footer">' + escapeHtml(state.footerText || '') + '</span><span>' + (state.pageNumbers ? 'Pagina 1 van 2' : '') + '</span></div>'
+                  ? '<div class="word-hf-bar"><span><strong>Voettekst:</strong></span><span class="word-hf-edit" contenteditable="true" role="textbox" aria-label="Voettekst direct op pagina bewerken" data-wedit-hf="footer">' + escapeHtml(state.footerText || '') + '</span><span>' + (state.pageNumbers ? 'Pagina 1 van ' + estimatePages() : '') + '</span></div>'
                   : '<button type="button" class="word-hf-zone" data-wact="activate-footer" aria-label="Voettekst direct onderaan pagina toevoegen">Voettekst toevoegen (klik om onderaan de pagina te typen)…</button>') +
               '</div>' +
               '</div>' +
@@ -1438,6 +1482,10 @@
         ui.focusFind = false;
         const findInp = containerEl.querySelector('[data-winput="find"]');
         if (findInp) findInp.focus();
+      } else if (ui.focusComment) {
+        ui.focusComment = false;
+        const comInp = containerEl.querySelector('[data-winput="comment"]');
+        if (comInp) comInp.focus();
       } else if (ui.focusQat) {
         const whichQat = ui.focusQat;
         ui.focusQat = null;
@@ -1513,6 +1561,9 @@
         jumpBtns[i].addEventListener('click', function (ev) {
           ev.stopPropagation();
           state.activeTab = this.getAttribute('data-wtab-jump');
+          if (this.getAttribute('data-wfocus-comment') === 'true') {
+            ui.focusComment = true;
+          }
           ui.contextMenu = null;
           ui.openMenu = null;
           render();
@@ -1559,9 +1610,9 @@
           const txt = (ev.clipboardData && ev.clipboardData.getData('text/plain')) || '';
           const clean = txt.replace(/\r?\n/g, ' ');
           const cur = this.textContent || '';
-          const pos = getCaretOffset(this);
-          this.textContent = cur.slice(0, pos) + clean + cur.slice(pos);
-          setCaretOffset(this, pos + clean.length);
+          const sel = getSelectionOffsets(this);
+          this.textContent = cur.slice(0, sel.start) + clean + cur.slice(sel.end);
+          setCaretOffset(this, sel.start + clean.length);
           this.dispatchEvent(new Event('input', { bubbles: true }));
         });
         hfEdits[h].addEventListener('input', function () {
@@ -1572,6 +1623,7 @@
           const ribInp = containerEl.querySelector('[data-winput="' + which + '"]');
           if (ribInp) ribInp.value = plain;
           evaluateLive();
+          updateQatInPlace();
         });
       }
 
@@ -1605,28 +1657,42 @@
         editEls[i].addEventListener('focus', function () {
           const bid = this.getAttribute('data-wedit');
           updateActiveBlockChrome(bid);
+          ui.lastEditorCaret = { blockId: bid, offset: getCaretOffset(this) };
+        });
+        editEls[i].addEventListener('keyup', function () {
+          const bid = this.getAttribute('data-wedit');
+          ui.lastEditorCaret = { blockId: bid, offset: getCaretOffset(this) };
+        });
+        editEls[i].addEventListener('mouseup', function () {
+          const bid = this.getAttribute('data-wedit');
+          ui.lastEditorCaret = { blockId: bid, offset: getCaretOffset(this) };
         });
         editEls[i].addEventListener('input', function () {
           const bid = this.getAttribute('data-wedit');
           const b = findBlock(state, bid);
           if (!b) return;
           b.text = (this.textContent || '').replace(/\r?\n/g, ' ');
+          ui.lastEditorCaret = { blockId: bid, offset: getCaretOffset(this) };
           evaluateLive();
+          updateQatInPlace();
         });
         editEls[i].addEventListener('paste', function (ev) {
           ev.preventDefault();
           const txt = (ev.clipboardData && ev.clipboardData.getData('text/plain')) || '';
           const clean = txt.replace(/\r?\n/g, ' ');
           const cur = this.textContent || '';
-          const pos = getCaretOffset(this);
-          const nextText = cur.slice(0, pos) + clean + cur.slice(pos);
+          const sel = getSelectionOffsets(this);
+          const nextText = cur.slice(0, sel.start) + clean + cur.slice(sel.end);
           this.textContent = nextText;
-          setCaretOffset(this, pos + clean.length);
+          const nextCaret = sel.start + clean.length;
+          setCaretOffset(this, nextCaret);
           const bid = this.getAttribute('data-wedit');
+          ui.lastEditorCaret = { blockId: bid, offset: nextCaret };
           const b = findBlock(state, bid);
           if (b) {
             b.text = nextText;
             evaluateLive();
+            updateQatInPlace();
           }
         });
         editEls[i].addEventListener('contextmenu', function (ev) {
@@ -1861,12 +1927,13 @@
         });
         rootApp.addEventListener('keydown', function (ev) {
           if (ev.key === 'Escape') {
-            if (ui.contextMenu || ui.openMenu || ui.saveDialogOpen || ui.shareOpen) {
+            if (ui.contextMenu || ui.openMenu || ui.saveDialogOpen || ui.shareOpen || ui.findBarOpen) {
               ev.preventDefault();
               ui.contextMenu = null;
               ui.openMenu = null;
               ui.saveDialogOpen = false;
               ui.shareOpen = false;
+              ui.findBarOpen = false;
               render();
             }
             return;
@@ -2095,6 +2162,47 @@
             ui.findBarOpen = !ui.findBarOpen;
             ui.focusFind = ui.findBarOpen;
             render();
+          } else if (act === 'close-findbar') {
+            ui.findBarOpen = false;
+            render();
+          } else if (act === 'find-next') {
+            const findEl = containerEl.querySelector('[data-winput="find"]');
+            const wcEl = containerEl.querySelector('[data-winput="wildcard"]');
+            const findVal = findEl ? findEl.value : ui.findQuery;
+            const useWc = Boolean(wcEl ? wcEl.checked : ui.findWildcard);
+            ui.findQuery = findVal;
+            ui.findWildcard = useWc;
+            if (!String(findVal || '').trim()) {
+              recordErr('Vul eerst een zoekterm in om te zoeken.');
+              return;
+            }
+            const re = useWc
+              ? wildcardToRegex(findVal)
+              : new RegExp(findVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+            const curIdx = state.blocks.findIndex(function (x) { return x.id === state.selectedBlockId; });
+            let foundBlock = null;
+            let matchPos = 0;
+            for (let step = 1; step <= state.blocks.length; step += 1) {
+              const cand = state.blocks[(Math.max(0, curIdx) + step) % state.blocks.length];
+              const m = String(cand.text || '').match(re);
+              if (m) {
+                foundBlock = cand;
+                matchPos = typeof m.index === 'number' ? m.index : 0;
+                break;
+              }
+            }
+            if (!foundBlock) {
+              if (api && typeof api.showFeedback === 'function') {
+                api.showFeedback('Geen overeenkomsten gevonden voor "' + findVal + '".', 'info');
+              }
+              return;
+            }
+            state.selectedBlockId = foundBlock.id;
+            ui.focusCaret = { blockId: foundBlock.id, offset: matchPos };
+            render();
+            if (api && typeof api.showFeedback === 'function') {
+              api.showFeedback('Overeenkomst gevonden in geselecteerde alinea.', 'info');
+            }
           } else if (act === 'view-mode') {
             ui.viewMode = val || 'print';
             sync('Weergave gewijzigd naar ' + (ui.viewMode === 'read' ? 'Leesmodus' : ui.viewMode === 'web' ? 'Webindeling' : 'Afdrukweergave') + '.');
@@ -2468,6 +2576,47 @@
           }
         });
       }
+      const findInpEl = containerEl.querySelector('[data-winput="find"]');
+      if (findInpEl) {
+        findInpEl.addEventListener('input', function () { ui.findQuery = this.value; });
+        findInpEl.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const fnBtn = containerEl.querySelector('[data-wact="find-next"]');
+            if (fnBtn) fnBtn.click();
+          }
+        });
+      }
+      const repInpEl = containerEl.querySelector('[data-winput="replace"]');
+      if (repInpEl) {
+        repInpEl.addEventListener('input', function () { ui.replaceQuery = this.value; });
+      }
+      const wcInpEl = containerEl.querySelector('[data-winput="wildcard"]');
+      if (wcInpEl) {
+        wcInpEl.addEventListener('change', function () { ui.findWildcard = Boolean(this.checked); });
+      }
+    }
+
+    let cleanupOutside = function () {};
+    if (global.O365 && global.O365.SimUI && typeof global.O365.SimUI.bindOutsideAndEscape === 'function') {
+      cleanupOutside = global.O365.SimUI.bindOutsideAndEscape(containerEl, function (ev) {
+        if (destroyed) return;
+        const isEsc = ev && ev.type === 'keydown' && ev.key === 'Escape';
+        if (isEsc) {
+          if (ui.contextMenu || ui.openMenu || ui.saveDialogOpen || ui.shareOpen || ui.findBarOpen) {
+            ui.contextMenu = null;
+            ui.openMenu = null;
+            ui.saveDialogOpen = false;
+            ui.shareOpen = false;
+            ui.findBarOpen = false;
+            render();
+          }
+        } else if (ui.contextMenu || ui.openMenu) {
+          ui.contextMenu = null;
+          ui.openMenu = null;
+          render();
+        }
+      });
     }
 
     resetHistory();
@@ -2503,11 +2652,17 @@
         ui.justSaved = false;
         ui.focusQat = null;
         ui.focusZoom = false;
+        ui.focusComment = false;
+        ui.lastEditorCaret = null;
+        ui.findQuery = '';
+        ui.replaceQuery = '';
+        ui.findWildcard = false;
         resetHistory();
         render();
       },
       destroy: function () {
         destroyed = true;
+        cleanupOutside();
         containerEl.innerHTML = '';
       },
       getState: function () {

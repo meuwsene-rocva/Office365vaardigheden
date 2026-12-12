@@ -2224,6 +2224,7 @@
 
 .sim-zoom__range {
   width: 110px;
+  min-height: 44px;
   accent-color: #605e5c;
   cursor: pointer;
 }
@@ -2305,22 +2306,42 @@
 }
 
 .excel-app .excel-namebox {
-  min-width: 96px;
-  justify-content: flex-start;
+  width: 98px;
+  min-width: 84px;
+  min-height: 44px;
+  padding: 4px 8px;
   border-color: #c8c6c4;
   border-radius: 2px;
   font-family: "Segoe UI", system-ui, sans-serif;
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 600;
   color: #201f1e;
+  text-align: center;
+  flex: 0 0 auto;
 }
 
 .excel-app .excel-fx {
-  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid transparent;
   border-left: 1px solid #d4d4d4;
+  border-radius: 3px;
+  background: transparent;
   font-family: "Cambria", Georgia, serif;
+  font-size: 15px;
   font-style: italic;
-  color: #605e5c;
+  font-weight: 700;
+  color: #107c41;
+  cursor: pointer;
+}
+
+.excel-app .excel-fx:hover {
+  background: #edf7f0;
+  border-color: #b7dfc6;
 }
 
 .excel-app .excel-formula-input {
@@ -2353,9 +2374,29 @@
   border: 0;
   border-right: 1px solid #d4d4d4;
   border-bottom: 1px solid #d4d4d4;
-  padding: 0 6px;
-  height: 24px;
+  padding: 0;
+  height: 44px;
   min-width: 44px;
+}
+
+.excel-hdr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.excel-hdr-btn:hover {
+  background: #e6e6e6;
 }
 
 .excel-app .excel-grid thead th {
@@ -2365,8 +2406,8 @@
 }
 
 .excel-app .excel-grid tbody th {
-  min-width: 40px;
-  width: 40px;
+  min-width: 44px;
+  width: 44px;
   text-align: center;
 }
 
@@ -2388,16 +2429,20 @@
   position: sticky;
   left: 0;
   z-index: 4;
-  min-width: 40px;
-  width: 40px;
+  min-width: 44px;
+  width: 44px;
   padding: 0;
+}
+
+.excel-corner__btn {
+  position: relative;
 }
 
 .excel-corner__tri {
   display: block;
   width: 0;
   height: 0;
-  margin: 8px 4px 0 auto;
+  margin: 10px 6px 0 auto;
   border-left: 10px solid transparent;
   border-bottom: 10px solid #b3b3b3;
 }
@@ -3384,3 +3429,152 @@
     border-bottom: 1px solid #d2e3f5;
   }
 }
+
+/* ==========================================================================
+   OPT-2 — PowerPoint Master Logo & Subtitle + Outlook Interactive Controls
+   ========================================================================== */
+
+.ppt-master-logo {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.ppt-master-logo svg {
+  height: 28px;
+  width: auto;
+  max-width: 100%;
+  display: block;
+}
+
+.ppt-slide-subtitle-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px dashed transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.86;
+  font-family: inherit;
+  font-size: 1.05em;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+
+.ppt-slide-subtitle-input:hover,
+.ppt-slide-subtitle-input:focus {
+  border-color: rgba(196, 62, 28, 0.45);
+  background: rgba(255, 255, 255, 0.14);
+  outline: none;
+}
+
+.outlook-title-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  min-height: 44px;
+  max-width: 260px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.outlook-search-input {
+  flex: 1 1 120px;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.outlook-search-input::placeholder {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.outlook-folder-btn__lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.outlook-fmt-meta {
+  font-size: 12px;
+  font-weight: 600;
+  color: #605e5c;
+}
+
+.outlook-fmt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid #d2d0ce;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #201f1e;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.outlook-fmt-btn:hover {
+  background: #edf4fc;
+  border-color: #0078d4;
+  color: #005a9e;
+}
+
+.outlook-fmt-btn--wide {
+  padding: 0 12px;
+}
+
+.outlook-fmt-hint {
+  margin-left: auto;
+  font-size: 11px;
+  color: #605e5c;
+}
+
+.outlook-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.outlook-task-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--roc-border);
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.outlook-task-item.is-done span {
+  text-decoration: line-through;
+  color: var(--roc-slate);
+}
+
+@media (max-width: 640px) {
+  .outlook-title-search {
+    max-width: 100%;
+  }
+
+  .outlook-fmt-hint {
+    margin-left: 0;
+    width: 100%;
+  }
+}
+

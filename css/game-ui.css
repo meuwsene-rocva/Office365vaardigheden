@@ -107,6 +107,12 @@
   max-width: 100%;
 }
 
+.site-brand .rocva-logo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
 .site-nav__list {
   list-style: none;
   margin: 0;
@@ -152,6 +158,18 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+}
+
+.site-footer__brand {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
+
+.site-footer__brand .rocva-logo {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 .site-footer__link {
@@ -356,6 +374,35 @@ body.is-locked .shell-topbar {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+}
+
+.shell-topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding-right: 6px;
+  border-right: 1px solid var(--roc-border);
+  margin-right: 2px;
+}
+
+.shell-topbar__brand .rocva-logo {
+  display: block;
+  height: 28px;
+  width: auto;
+  max-width: 100%;
+}
+
+.shell-fallback__brand {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-bottom: var(--space-3);
+}
+
+.shell-fallback__brand .rocva-logo {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 .shell-topbar__back {
@@ -1596,6 +1643,19 @@ body.is-locked .shell-topbar {
   margin-bottom: 10px;
 }
 
+.win11-startmenu__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.win11-startmenu__title .rocva-mark {
+  flex-shrink: 0;
+  display: block;
+}
+
 .win11-startmenu__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1722,6 +1782,22 @@ body.is-locked .shell-topbar {
 }
 
 @media (max-width: 680px) {
+  .site-brand .rocva-logo {
+    max-width: 230px;
+    height: auto;
+  }
+
+  .shell-topbar__brand {
+    border-right: 0;
+    padding-right: 0;
+    margin-right: 0;
+  }
+
+  .shell-topbar__brand .rocva-logo {
+    height: 24px;
+    max-width: 185px;
+  }
+
   .win11-wallpaper {
     padding: 6px;
     min-height: 360px;

@@ -100,6 +100,23 @@
     return APP_COLORS[canonical];
   }
 
+  function rocvaMark(options) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const safeSize = sanitizeSize(opts.size, 24);
+    const variant = opts.variant === 'dark' ? 'dark' : 'light';
+    const borderStroke = variant === 'dark' ? ' stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1"' : '';
+
+    return (
+      '<svg xmlns="' + SVG_NS + '" viewBox="0 0 32 32" width="' + safeSize + '" height="' + safeSize + '" role="img" aria-label="ROC van Amsterdam" class="rocva-mark rocva-mark--' + variant + '">' +
+      '<title>ROC van Amsterdam · MBO College Westpoort</title>' +
+      '<rect x="1.5" y="1.5" width="29" height="29" rx="7" fill="#ED1A3B"' + borderStroke + '/>' +
+      '<path d="M22.5 1.5h1a7 7 0 0 1 7 7v1l-8-8z" fill="#B20D27"/>' +
+      '<path d="M9.5 23.2V8.8h6.4c3.2 0 5.2 1.8 5.2 4.6 0 2-1.2 3.5-3.1 4.2l3.7 5.6h-3.6l-3.2-4.8h-2.2v4.8H9.5zm3.2-7.3h3c1.3 0 2.2-.7 2.2-1.9 0-1.2-.9-1.9-2.2-1.9h-3v3.8z" fill="#FFFFFF"/>' +
+      '<rect x="21.2" y="20" width="3.2" height="3.2" rx="0.8" fill="#FFFFFF" fill-opacity="0.9"/>' +
+      '</svg>'
+    );
+  }
+
   function rocvaLogo(options) {
     const opts = options && typeof options === 'object' ? options : {};
     const variant = opts.variant === 'dark' ? 'dark' : 'light';
@@ -107,31 +124,33 @@
 
     const titleFill = variant === 'dark' ? '#FFFFFF' : '#1B1918';
     const subFill = variant === 'dark' ? '#D1D8E0' : '#4A5A6B';
+    const emblemStroke = variant === 'dark' ? ' stroke="#FFFFFF" stroke-opacity="0.2" stroke-width="1"' : '';
 
     if (compact) {
       return (
-        '<svg xmlns="' + SVG_NS + '" viewBox="0 0 196 36" width="196" height="36" role="img" aria-label="ROC van Amsterdam - MBO College Westpoort" class="rocva-logo rocva-logo--' + variant + ' rocva-logo--compact">' +
+        '<svg xmlns="' + SVG_NS + '" viewBox="0 0 228 36" width="228" height="36" role="img" aria-label="ROC van Amsterdam - MBO College Westpoort" class="rocva-logo rocva-logo--' + variant + ' rocva-logo--compact">' +
         '<title>ROC van Amsterdam · MBO College Westpoort</title>' +
-        '<rect x="2" y="2" width="32" height="32" rx="8" fill="#ED1A3B"/>' +
-        '<path d="M24 2h2a8 8 0 0 1 8 8v2L24 2z" fill="#B20D27"/>' +
-        '<path d="M10.5 25V11h6.6c3.3 0 5.4 1.9 5.4 4.8 0 2.1-1.2 3.7-3.3 4.4L23 25h-3.7l-3.3-4.4h-2.3V25h-3.2zm3.2-7.2h3.2c1.4 0 2.3-.8 2.3-2s-.9-2-2.3-2h-3.2v4z" fill="#FFFFFF"/>' +
-        '<rect x="22.5" y="21.8" width="3.2" height="3.2" rx="0.8" fill="#FFFFFF" fill-opacity="0.88"/>' +
-        '<text x="42" y="15" fill="' + titleFill + '" font-family="' + FONT_STACK + '" font-size="12.5" font-weight="700">ROCvA</text>' +
-        '<text x="42" y="30" fill="' + subFill + '" font-family="' + FONT_STACK + '" font-size="10.5" font-weight="600">MBO College Westpoort</text>' +
+        '<rect x="2" y="2" width="32" height="32" rx="7.5" fill="#ED1A3B"' + emblemStroke + '/>' +
+        '<path d="M24 2h2.5a7.5 7.5 0 0 1 7.5 7.5V12L24 2z" fill="#B20D27"/>' +
+        '<path d="M10.4 25V11h6.6c3.3 0 5.4 1.9 5.4 4.8 0 2.1-1.2 3.7-3.3 4.4L23 25h-3.7l-3.3-4.5h-2.4V25h-3.2zm3.2-7.2h3.1c1.4 0 2.3-.8 2.3-2s-.9-2-2.3-2h-3.1v4z" fill="#FFFFFF"/>' +
+        '<rect x="22.6" y="21.8" width="3.2" height="3.2" rx="0.8" fill="#FFFFFF" fill-opacity="0.9"/>' +
+        '<rect x="39.5" y="6" width="2" height="24" rx="1" fill="#ED1A3B"/>' +
+        '<text x="47" y="16" fill="' + titleFill + '" font-family="' + FONT_STACK + '" font-size="13" font-weight="700">ROC van Amsterdam</text>' +
+        '<text x="47" y="30" fill="' + subFill + '" font-family="' + FONT_STACK + '" font-size="10.5" font-weight="600">MBO College Westpoort</text>' +
         '</svg>'
       );
     }
 
     return (
-      '<svg xmlns="' + SVG_NS + '" viewBox="0 0 296 48" width="296" height="48" role="img" aria-label="ROC van Amsterdam - MBO College Westpoort" class="rocva-logo rocva-logo--' + variant + '">' +
+      '<svg xmlns="' + SVG_NS + '" viewBox="0 0 304 48" width="304" height="48" role="img" aria-label="ROC van Amsterdam - MBO College Westpoort" class="rocva-logo rocva-logo--' + variant + '">' +
       '<title>ROC van Amsterdam · MBO College Westpoort</title>' +
-      '<rect x="2" y="4" width="40" height="40" rx="9" fill="#ED1A3B"/>' +
+      '<rect x="2" y="4" width="40" height="40" rx="9" fill="#ED1A3B"' + emblemStroke + '/>' +
       '<path d="M30 4h3a9 9 0 0 1 9 9v3L30 4z" fill="#B20D27"/>' +
       '<path d="M12 33V15h8.5c4.2 0 7 2.4 7 6.1 0 2.7-1.6 4.8-4.2 5.6L28 33h-4.7l-4.2-5.7H16V33h-4zm4-9.2h4.2c1.9 0 3.1-1 3.1-2.6 0-1.6-1.2-2.6-3.1-2.6H16v5.2z" fill="#FFFFFF"/>' +
-      '<rect x="28" y="29" width="4" height="4" rx="1" fill="#FFFFFF" fill-opacity="0.88"/>' +
-      '<rect x="49" y="9" width="2" height="30" rx="1" fill="#ED1A3B"/>' +
-      '<text x="58" y="21" fill="' + titleFill + '" font-family="' + FONT_STACK + '" font-size="15.5" font-weight="700">ROC van Amsterdam</text>' +
-      '<text x="58" y="38" fill="' + subFill + '" font-family="' + FONT_STACK + '" font-size="12" font-weight="600">MBO College Westpoort</text>' +
+      '<rect x="28" y="29" width="4" height="4" rx="1" fill="#FFFFFF" fill-opacity="0.9"/>' +
+      '<rect x="49.5" y="8.5" width="2.5" height="31" rx="1.25" fill="#ED1A3B"/>' +
+      '<text x="59" y="21.5" fill="' + titleFill + '" font-family="' + FONT_STACK + '" font-size="16" font-weight="700">ROC van Amsterdam</text>' +
+      '<text x="59" y="38.5" fill="' + subFill + '" font-family="' + FONT_STACK + '" font-size="12" font-weight="600">MBO College Westpoort</text>' +
       '</svg>'
     );
   }
@@ -269,6 +288,7 @@
     APP_COLORS,
     UI_ICON_NAMES,
     rocvaLogo,
+    rocvaMark,
     appIcon,
     uiIcon,
     getAppColor,

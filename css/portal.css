@@ -385,6 +385,18 @@
   min-width: 0;
 }
 
+.site-footer__logo {
+  display: inline-block;
+  margin-bottom: var(--space-3);
+  max-width: 100%;
+}
+
+.site-footer__logo .rocva-logo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
 .site-footer__title {
   color: var(--roc-surface);
   font-weight: 700;
@@ -431,6 +443,27 @@
   color: var(--roc-surface);
   padding-block: var(--space-8);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.page-hero__brand {
+  margin-bottom: var(--space-4);
+  max-width: 100%;
+}
+
+.page-hero__logo-screen {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.page-hero__logo-print {
+  display: none;
+  max-width: 100%;
+}
+
+.page-hero__brand .rocva-logo {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 .portal-hero__eyebrow,
@@ -584,6 +617,46 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+.resume-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--roc-border);
+  border-left: 4px solid var(--roc-red);
+  background-color: var(--roc-surface-subtle);
+}
+
+.resume-bar[hidden] {
+  display: none;
+}
+
+.resume-bar__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.resume-bar__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--roc-anthracite);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.resume-bar__btn {
+  flex-shrink: 0;
+  white-space: normal;
+  text-align: center;
 }
 
 /* --------------------------------------------------------------------------
@@ -1599,6 +1672,21 @@
   min-width: 0;
 }
 
+.canvas-preview-brand {
+  display: flex;
+  align-items: center;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--roc-border);
+  max-width: 100%;
+}
+
+.canvas-preview-brand .rocva-logo {
+  display: block;
+  height: 28px;
+  width: auto;
+  max-width: 100%;
+}
+
 .canvas-preview-url {
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-xs);
@@ -1726,7 +1814,8 @@
 
   .student-bar__actions .btn,
   .embed-actions .btn,
-  .inline-confirm__actions .btn {
+  .inline-confirm__actions .btn,
+  .resume-bar__btn {
     width: 100%;
   }
 
@@ -1854,6 +1943,16 @@
     color: #1B1918 !important;
     border-bottom: 2pt solid #ED1A3B !important;
     padding-block: 4mm !important;
+  }
+
+  .page-hero__logo-screen {
+    display: none !important;
+  }
+
+  .page-hero__logo-print {
+    display: inline-block !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .page-hero h1 {

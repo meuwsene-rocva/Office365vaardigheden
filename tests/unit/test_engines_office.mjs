@@ -133,3 +133,297 @@ test('OutlookEngine: evaluates phishing reporting, rules, and calendar schedulin
   st.events.push({ id: 'ev2', title: 'BPV Voortgang', date: '2026-06-15', time: '11:00', room: 'Online', teamsLink: true, recurring: false });
   assert.equal(OutlookEngine.evaluateMission(st, cfg).allPassed, true);
 });
+
+test('ExcelEngine: toggleCellRefAbsolute cycles B2 -> $B$2 -> B$2 -> $B2 -> B2', () => {
+  const s1 = ExcelEngine.toggleCellRefAbsolute('=B2*C3', 2);
+  assert.equal(s1.changed, true);
+  assert.equal(s1.text, '=$B$2*C3');
+
+  const s2 = ExcelEngine.toggleCellRefAbsolute(s1.text, s1.caretPos);
+  assert.equal(s2.changed, true);
+  assert.equal(s2.text, '=B$2*C3');
+
+  const s3 = ExcelEngine.toggleCellRefAbsolute(s2.text, s2.caretPos);
+  assert.equal(s3.changed, true);
+  assert.equal(s3.text, '=$B2*C3');
+
+  const s4 = ExcelEngine.toggleCellRefAbsolute(s3.text, s3.caretPos);
+  assert.equal(s4.changed, true);
+  assert.equal(s4.text, '=B2*C3');
+
+  const none = ExcelEngine.toggleCellRefAbsolute('=SOM()', 3);
+  assert.equal(none.changed, false);
+  assert.equal(none.text, '=SOM()');
+});
+
+test('ExcelEngine: buildChartSvgMarkup renders distinct bar, line, and pie SVGs', () => {
+  const items = [
+    { label: 'Jan', val: 40 },
+    { label: 'Feb', val: 60 },
+  ];
+  const barSvg = ExcelEngine.buildChartSvgMarkup({ type: 'bar', title: 'Omzet', altText: 'Staafgrafiek omzet' }, items);
+  assert.match(barSvg, /data-chart-type="bar"/);
+  assert.match(barSvg, /<rect /);
+  assert.match(barSvg, /aria-label="Staafgrafiek omzet"/);
+
+  const lineSvg = ExcelEngine.buildChartSvgMarkup({ type: 'line', title: 'Trend', altText: 'Lijngrafiek trend' }, items);
+  assert.match(lineSvg, /data-chart-type="line"/);
+  assert.match(lineSvg, /<polyline /);
+  assert.match(lineSvg, /<circle /);
+
+  const pieSvg = ExcelEngine.buildChartSvgMarkup({ type: 'pie', title: 'Verdeling', altText: 'Cirkelgrafiek' }, items);
+  assert.match(pieSvg, /data-chart-type="pie"/);
+  assert.match(pieSvg, /<path /);
+  assert.match(pieSvg, /40%/);
+  assert.match(pieSvg, /60%/);
+});
+
+test('OutlookEngine: checkAvgBccViolation catches multiple visible recipients across Aan and CC', () => {
+  // 1 in Aan + 1 in CC without BCC -> AVG violation
+  assert.equal(OutlookEngine.checkAvgBccViolation('a@klant.nl', 'b@klant.nl', ''), true);
+  // 2 in CC without BCC -> AVG violation
+  assert.equal(OutlookEngine.checkAvgBccViolation('', 'a@klant.nl; b@klant.nl', ''), true);
+  // 2 in Aan without BCC -> AVG violation
+  assert.equal(OutlookEngine.checkAvgBccViolation('a@klant.nl, b@klant.nl', '', ''), true);
+  // 1 in Aan only -> OK
+  assert.equal(OutlookEngine.checkAvgBccViolation('a@klant.nl', '', ''), false);
+  // Multiple in BCC -> OK
+  assert.equal(OutlookEngine.checkAvgBccViolation('eigen@rocva.nl', '', 'a@klant.nl; b@klant.nl'), false);
+});
+
+test('WordEngine & PowerPointEngine: preserve page/find-replace and slide subtitle/master-logo contracts', () => {
+  const wCfg = {
+    checks: {
+      c1: { type: 'layout', pageNumbers: true, hasPageBreak: true },
+      c2: { type: 'findReplace', minCount: 1 },
+    },
+  };
+  const wSt = WordEngine.createInitialState(wCfg);
+  assert.equal(WordEngine.evaluateMission(wSt, wCfg).allPassed, false);
+  wSt.pageNumbers = true;
+  wSt.hasPageBreak = true;
+  wSt.findReplaceCount = 2;
+  assert.equal(WordEngine.evaluateMission(wSt, wCfg).allPassed, true);
+
+  const pCfg = {
+    checks: {
+      c1: { type: 'masterConfig', logoAdded: true },
+    },
+  };
+  const pSt = PowerPointEngine.createInitialState(pCfg);
+  assert.equal(typeof pSt.slides[0].subtitle, 'string');
+  assert.equal(PowerPointEngine.evaluateMission(pSt, pCfg).allPassed, false);
+  pSt.master.logoAdded = true;
+  assert.equal(PowerPointEngine.evaluateMission(pSt, pCfg).allPassed, true);
+});
+
+function createOfficeMockContainer() {
+  let rawHtml = '';
+  let nodes = [];
+  let lastFocused = null;
+
+  function parseAttributes(attrStr) {
+    const attrs = {};
+    const rx = /([a-zA-Z0-9_-]+)(?:="([^"]*)")?/g;
+    let m;
+    while ((m = rx.exec(attrStr)) !== null) {
+      attrs[m[1]] = m[2] !== undefined ? m[2] : '';
+    }
+    return attrs;
+  }
+
+  function makeNode(tag, attrs, innerText) {
+    const listeners = {};
+    const classSet = new Set((attrs.class || '').split(/\s+/).filter(Boolean));
+    const node = {
+      tagName: tag.toUpperCase(),
+      attrs,
+      value: attrs.value !== undefined ? attrs.value : (innerText || ''),
+      textContent: innerText || '',
+      style: {},
+      classList: {
+        add(c) { classSet.add(c); },
+        remove(c) { classSet.delete(c); },
+        contains(c) { return classSet.has(c); },
+      },
+      getAttribute(name) {
+        return Object.prototype.hasOwnProperty.call(attrs, name) ? attrs[name] : null;
+      },
+      setAttribute(name, val) {
+        attrs[name] = String(val);
+      },
+      addEventListener(type, fn) {
+        listeners[type] = listeners[type] || [];
+        listeners[type].push(fn);
+      },
+      dispatchEvent(ev) {
+        const list = listeners[ev.type] || [];
+        const eventObj = Object.assign({
+          target: node,
+          defaultPrevented: false,
+          preventDefault() { this.defaultPrevented = true; },
+          stopPropagation() {},
+        }, ev);
+        list.forEach((fn) => fn.call(node, eventObj));
+      },
+      click() {
+        node.dispatchEvent({ type: 'click' });
+      },
+      focus() {
+        lastFocused = node;
+      },
+      select() {},
+      setSelectionRange() {},
+      getBoundingClientRect() {
+        return { left: 0, top: 0, right: 800, bottom: 600, width: 800, height: 600 };
+      },
+    };
+    return node;
+  }
+
+  function rebuildNodes(html) {
+    nodes = [];
+    const tagRx = /<([a-zA-Z0-9]+)([^>]*)>/g;
+    let m;
+    while ((m = tagRx.exec(html)) !== null) {
+      const tag = m[1].toLowerCase();
+      if (tag === 'svg' || tag === 'path' || tag === 'rect' || tag === 'circle' || tag === 'text' || tag === 'br') {
+        continue;
+      }
+      nodes.push(makeNode(tag, parseAttributes(m[2] || ''), ''));
+    }
+  }
+
+  function matchesSelector(node, sel) {
+    const trimmed = sel.trim();
+    if (trimmed.startsWith('.')) return node.classList.contains(trimmed.slice(1));
+    const attrParts = [...trimmed.matchAll(/\[([a-zA-Z0-9_-]+)(?:="([^"]*)")?\]/g)];
+    if (attrParts.length > 0) {
+      return attrParts.every(([, key, val]) => {
+        const got = node.getAttribute(key);
+        if (got === null) return false;
+        return val === undefined ? true : got === val;
+      });
+    }
+    return false;
+  }
+
+  return {
+    isConnected: true,
+    get innerHTML() { return rawHtml; },
+    set innerHTML(val) {
+      rawHtml = String(val || '');
+      rebuildNodes(rawHtml);
+    },
+    get lastFocused() { return lastFocused; },
+    querySelectorAll(sel) { return nodes.filter((n) => matchesSelector(n, sel)); },
+    querySelector(sel) { return nodes.find((n) => matchesSelector(n, sel)) || null; },
+    contains(el) { return nodes.includes(el); },
+  };
+}
+
+test('PowerPointEngine (OPT-4): Presenter View navigates slides via document keydown and cleans up listener on destroy', () => {
+  const docListeners = {};
+  const prevDoc = globalThis.document;
+  globalThis.document = {
+    addEventListener(type, fn) {
+      docListeners[type] = docListeners[type] || [];
+      docListeners[type].push(fn);
+    },
+    removeEventListener(type, fn) {
+      if (!docListeners[type]) return;
+      docListeners[type] = docListeners[type].filter((f) => f !== fn);
+    },
+  };
+
+  try {
+    const container = createOfficeMockContainer();
+    const ctrl = PowerPointEngine.mount(container, { config: {} }, {
+      updateChecklist() {},
+      showFeedback() {},
+      recordError() {},
+      completeMission() {},
+    });
+
+    // Open Diavoorstelling tab & click Presenter View
+    const slideShowTab = container.querySelector('[data-ptab="presenteren"]');
+    assert.ok(slideShowTab, 'Diavoorstelling tab should exist');
+    slideShowTab.click();
+    const presBtn = container.querySelector('[data-pact="presenter-view"]');
+    assert.ok(presBtn, 'presenter-view button should exist');
+    presBtn.click();
+
+    assert.ok(container.innerHTML.includes('Dia 1 van 2'), 'Presenter View should start on Dia 1 van 2');
+    assert.ok(container.lastFocused && container.lastFocused.classList.contains('ppt-presenter-overlay'), 'Presenter overlay should receive focus');
+
+    const fireDocKey = (key) => {
+      const ev = { type: 'keydown', key, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+      (docListeners.keydown || []).slice().forEach((fn) => fn(ev));
+      return ev;
+    };
+
+    fireDocKey('ArrowRight');
+    assert.ok(container.innerHTML.includes('Dia 2 van 2'), 'ArrowRight via document should advance to Dia 2 van 2');
+    fireDocKey('ArrowLeft');
+    assert.ok(container.innerHTML.includes('Dia 1 van 2'), 'ArrowLeft via document should return to Dia 1 van 2');
+    fireDocKey('Escape');
+    assert.equal(container.querySelector('.ppt-presenter-overlay'), null, 'Escape via document should close Presenter View');
+
+    ctrl.destroy();
+    assert.equal((docListeners.keydown || []).length, 0, 'destroy() must remove document keydown listener');
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});
+
+test('OutlookEngine (OPT-4): Ctrl+E via document focuses mail-search after Inbox click and cleans up listener on destroy', () => {
+  const docListeners = {};
+  const prevDoc = globalThis.document;
+  globalThis.document = {
+    addEventListener(type, fn) {
+      docListeners[type] = docListeners[type] || [];
+      docListeners[type].push(fn);
+    },
+    removeEventListener(type, fn) {
+      if (!docListeners[type]) return;
+      docListeners[type] = docListeners[type].filter((f) => f !== fn);
+    },
+  };
+
+  try {
+    const container = createOfficeMockContainer();
+    const ctrl = OutlookEngine.mount(container, { config: { initialView: 'mail' } }, {
+      updateChecklist() {},
+      showFeedback() {},
+      recordError() {},
+      completeMission() {},
+    });
+
+    // Simulate clicking Inbox pivot (triggers render(), dropping focus in browser)
+    const focusedBtn = container.querySelector('[data-oact="inbox-pivot"][data-val="focused"]');
+    assert.ok(focusedBtn, 'focused pivot button should exist');
+    focusedBtn.click();
+
+    // Press Ctrl+E at document level (target = BODY)
+    const ev = {
+      type: 'keydown',
+      key: 'e',
+      ctrlKey: true,
+      altKey: false,
+      target: { tagName: 'BODY' },
+      defaultPrevented: false,
+      preventDefault() { this.defaultPrevented = true; },
+    };
+    (docListeners.keydown || []).slice().forEach((fn) => fn(ev));
+
+    assert.equal(ev.defaultPrevented, true, 'Ctrl+E should preventDefault');
+    assert.equal(container.lastFocused && container.lastFocused.getAttribute('data-oinput'), 'mail-search', 'Ctrl+E should focus mail-search');
+
+    ctrl.destroy();
+    assert.equal((docListeners.keydown || []).length, 0, 'destroy() must remove document keydown listener');
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});
+
+

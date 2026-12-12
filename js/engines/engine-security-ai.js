@@ -98,7 +98,7 @@
         verified: false,
       },
       phishing: {
-        channel: String((cfg.phishing && cfg.phishing.channel) || 'E-mail / SMS-inspectie'),
+        channel: String((cfg.phishing && cfg.phishing.channel) || 'E-mail (Outlook)'),
         sender: String((cfg.phishing && cfg.phishing.sender) || 'directie@westpoort-beveiliging.co'),
         message: String((cfg.phishing && cfg.phishing.message) || 'Spoed! Maak binnen 30 minuten € 4.850 over naar IBAN NL99FAKE0123456789 en log in via http://m365-check.ru/login.'),
         flags: Array.isArray(cfg.phishing && cfg.phishing.flags) && cfg.phishing.flags.length > 0
@@ -231,6 +231,27 @@
     return { name: capitalize(local.replace(/[._-]+/g, ' ')) + (org ? ' | ' + org : ''), address: addr };
   }
 
+  function getRocvaMark(size) {
+    const icons = global.O365 && global.O365.Icons;
+    if (icons && typeof icons.rocvaMark === 'function') {
+      return icons.rocvaMark({ size: size || 18, variant: 'light' });
+    }
+    return '<span class="collab-rocva-fallback" aria-hidden="true">R</span>';
+  }
+
+  function buildPhishingHeaders(sender) {
+    const sp = senderParts(sender);
+    const addr = sp.address || String(sender || 'onbekend@extern.example');
+    const domain = addr.indexOf('@') !== -1 ? addr.split('@')[1] : 'extern-domein.invalid';
+    return {
+      from: sp.address ? (sp.name + ' <' + sp.address + '>') : addr,
+      returnPath: '<bounce-' + domain.replace(/[^a-z0-9]/gi, '').slice(0, 8) + '@mail-relay.' + domain + '>',
+      replyTo: 'collect@' + domain,
+      spf: 'FAIL (IP 185.220.101.42 niet geautoriseerd voor rocva.nl)',
+      dkim: 'FAIL (handtekening ongeldig of ontbreekt)',
+    };
+  }
+
   function mount(containerEl, mission, api) {
     const cfg = (mission && mission.config) || {};
     let state = createInitialState(cfg);
@@ -247,6 +268,7 @@
         openMenu: null,
         showGuideBanner: false,
         showPw: false,
+        showHeaders: false,
         testPending: false,
         testNumber: randomTwoDigit(),
         testInput: '',
@@ -258,15 +280,21 @@
     }
     const ui = freshUi();
 
-    function sync(msg, type) {
+    const cleanupOutside = (global.O365 && global.O365.SimUI && typeof global.O365.SimUI.bindOutsideAndEscape === 'function')
+      ? global.O365.SimUI.bindOutsideAndEscape(containerEl, function () {
+          if (destroyed) return;
+          if (ui.openMenu) {
+            ui.openMenu = null;
+            render();
+          }
+        })
+      : function () {};
+
+    function evaluateLive() {
       if (destroyed) return;
-      render();
       const res = evaluateMission(state, cfg);
       if (api && typeof api.updateChecklist === 'function') {
         api.updateChecklist(res.statusMap);
-      }
-      if (msg && api && typeof api.showFeedback === 'function') {
-        api.showFeedback(msg, type || 'info');
       }
       if (res.allPassed && !completed) {
         completed = true;
@@ -275,6 +303,15 @@
             summary: cfg.completionSummary || 'Uitstekend! Je hebt veilig, AVG-bewust en kritisch met AI gewerkt.',
           });
         }
+      }
+    }
+
+    function sync(msg, type) {
+      if (destroyed) return;
+      render();
+      evaluateLive();
+      if (msg && api && typeof api.showFeedback === 'function') {
+        api.showFeedback(msg, type || 'info');
       }
     }
 
@@ -424,7 +461,7 @@
       }
       return phoneShell(head,
         '<div class="sec-auth-list">' +
-          '<div class="sec-auth-acctrow"><span class="sec-auth-av" aria-hidden="true">R</span><span><strong>ROC van Amsterdam</strong><br><small>student@rocva.nl</small></span></div>' +
+          '<div class="sec-auth-acctrow"><span class="sec-auth-av sec-auth-av--svg" aria-hidden="true">' + getRocvaMark(24) + '</span><span><strong>ROC van Amsterdam</strong><br><small>student@rocva.nl</small></span></div>' +
           (m.authenticatorEnabled
             ? '<div class="sec-auth-code"><span>Eenmalige wachtwoordcode</span><strong>' + escapeHtml(ui.testNumber + '4 ' + ui.testNumber.split('').reverse().join('') + '1') + '</strong></div>'
             : '<span class="sec-auth-acct">Nog geen account toegevoegd. Schakel tweestapsverificatie in op het aanmeldscherm.</span>') +
@@ -440,7 +477,10 @@
       return (
         '<div class="collab-body sec-mfa">' +
           '<div class="sec-signin">' +
-            '<div class="sec-signin__brand"><span class="sec-mslogo" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span>Microsoft</span></div>' +
+            '<div class="sec-signin__brand">' +
+              '<span class="sec-mslogo" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span>Microsoft</span>' +
+              '<span class="sec-signin__tenant">' + getRocvaMark(18) + '<span>ROC van Amsterdam</span></span>' +
+            '</div>' +
             '<div class="sec-signin__user">← student@rocva.nl</div>' +
             '<h3 class="sec-signin__title">Wachtwoord invoeren</h3>' +
             '<p class="sec-signin__sub">Stel een nieuwe, sterke wachtwoordzin in voor je school- en stage-account.</p>' +
@@ -598,7 +638,7 @@
         if (cls && !hotByClass[cls]) hotByClass[cls] = fl;
       });
       const ch = String(p.channel || '').toLowerCase();
-      const kind = /sms|smishing|whatsapp/.test(ch) ? 'sms' : /qr|quishing/.test(ch) ? 'qr' : 'mail';
+      const kind = /qr|quishing/.test(ch) ? 'qr' : /e-mail|outlook|mail/.test(ch) ? 'mail' : /sms|smishing|whatsapp/.test(ch) ? 'sms' : 'mail';
       const sp = senderParts(p.sender);
       const bodyHtml = buildMessageHtml(p.message, hotByClass);
 
@@ -620,15 +660,26 @@
             '<div class="sec-qrscan__pill">' + bodyHtml + '</div>' +
           '</div>', 'sec-phone--qr');
       } else {
+        const hdrs = buildPhishingHeaders(p.sender);
         const reportMenu =
           '<div class="collab-menu__section">Rapporteren</div>' +
           '<button type="button" class="collab-menu__item" role="menuitem" data-sact="ph-safe" data-val="report_ict"><span>🎣 Phishing melden</span>' + (p.actionTaken === 'report_ict' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-          '<button type="button" class="collab-menu__item" role="menuitem" data-sact="ph-safe" data-val="report_ict"><span>🚫 Ongewenste e-mail melden</span></button>';
+          '<button type="button" class="collab-menu__item" role="menuitem" data-sact="ph-junk"><span>🚫 Ongewenste e-mail melden</span></button>';
+        const headersDrawer = ui.showHeaders
+          ? '<div class="sec-ol-headers" role="region" aria-label="Technische berichtkoptekst">' +
+              '<div class="sec-ol-headers__row"><span>From:</span><code>' + escapeHtml(hdrs.from) + '</code></div>' +
+              '<div class="sec-ol-headers__row"><span>Return-Path:</span><code>' + escapeHtml(hdrs.returnPath) + '</code></div>' +
+              '<div class="sec-ol-headers__row"><span>Reply-To:</span><code>' + escapeHtml(hdrs.replyTo) + '</code></div>' +
+              '<div class="sec-ol-headers__row"><span>SPF:</span><code class="is-fail">' + escapeHtml(hdrs.spf) + '</code></div>' +
+              '<div class="sec-ol-headers__row"><span>DKIM:</span><code class="is-fail">' + escapeHtml(hdrs.dkim) + '</code></div>' +
+            '</div>'
+          : '';
         viewer =
           '<div class="sec-ol">' +
             '<div class="sec-ol-cmd" role="toolbar" aria-label="Outlook opdrachten">' +
-              '<span class="sec-ol-cmd__item" aria-hidden="true">↩ Beantwoorden</span>' +
-              '<span class="sec-ol-cmd__item" aria-hidden="true">🗑 Verwijderen</span>' +
+              '<button type="button" class="sec-ol-cmd__btn" data-sact="ph-reply">↩ Beantwoorden</button>' +
+              '<button type="button" class="sec-ol-cmd__btn" data-sact="ph-delete">🗑 Verwijderen</button>' +
+              '<button type="button" class="sec-ol-cmd__btn' + (ui.showHeaders ? ' is-active' : '') + '" data-sact="ph-headers" aria-expanded="' + ui.showHeaders + '">📋 Berichtkoptekst (Headers)</button>' +
               '<div class="collab-drop">' +
                 '<button type="button" class="collab-drop-btn sec-ol-report" data-sdrop="report" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'report') + '"><span>🛡 Rapporteren ▾</span></button>' +
                 (ui.openMenu === 'report' ? '<div class="collab-menu" role="menu" aria-label="Rapporteren menu">' + reportMenu + '</div>' : '') +
@@ -645,6 +696,7 @@
                 '</div>' +
                 '<span class="sec-ol-time">' + escapeHtml(nowStamp()) + '</span>' +
               '</div>' +
+              headersDrawer +
               '<div class="sec-ol-body">' + bodyHtml + '</div>' +
             '</div>' +
           '</div>';
@@ -790,7 +842,7 @@
 
       const meta = MODE_META[state.activeMode] || MODE_META.mfa;
       containerEl.innerHTML =
-        '<div class="collab-app sec-app sec-app--' + escapeHtml(state.activeMode) + '" data-sec-root="true" style="--collab-accent: ' + meta.accent + ';">' +
+        '<div class="collab-app sec-app sec-app--' + escapeHtml(state.activeMode) + '" data-sec-root="true" tabindex="-1" style="--collab-accent: ' + meta.accent + ';">' +
           '<div class="collab-tabs sec-tabs" role="tablist" aria-label="Veiligheid en AI werkbanken">' + tabsHtml + '</div>' +
           renderAppBar() +
           guideHtml +
@@ -843,6 +895,13 @@
             render();
           }
         });
+        rootApp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && ui.openMenu) {
+            ev.preventDefault();
+            ui.openMenu = null;
+            render();
+          }
+        });
       }
 
       const dropBtns = containerEl.querySelectorAll('[data-sdrop]');
@@ -883,6 +942,9 @@
           const reqs = containerEl.querySelector('[data-pw-reqs="true"]');
           if (reqs) {
             reqs.innerHTML = pwReqsHtml(pw);
+          }
+          if (sc >= 80) {
+            evaluateLive();
           }
         });
         pwInp.addEventListener('keydown', function (ev) {
@@ -1052,6 +1114,20 @@
             toggleFlag(this.getAttribute('data-flid'));
           } else if (act === 'ph-unsafe') {
             recordErr('Onveilige actie! Klik nooit op verdachte links en maak nooit geld over zonder verificatie via een apart officieel telefoonnummer.');
+          } else if (act === 'ph-reply') {
+            recordErr('Beantwoord een verdachte phishingmail nooit! Daarmee bevestig je aan de aanvaller dat je e-mailadres actief is en lok je verdere oplichting uit.');
+          } else if (act === 'ph-delete') {
+            render();
+            info('Tip: alleen verwijderen waarschuwt ICT-beveiliging en collega\'s niet. Gebruik liever "🛡 Rapporteren ▾ → Phishing melden" zodat ICT de afzender voor de hele organisatie blokkeert.', 'info');
+          } else if (act === 'ph-headers') {
+            ui.showHeaders = !ui.showHeaders;
+            render();
+            if (ui.showHeaders) {
+              info('Berichtkoptekst geopend: let op SPF: FAIL, DKIM: FAIL en het afwijkende Return-Path domein!', 'info');
+            }
+          } else if (act === 'ph-junk') {
+            render();
+            info('Ongewenste e-mail (spam) is voor reclame. Bij phishing met nep-inloglinks of spoedbetalingen kies je "🎣 Phishing melden" zodat ICT-beveiliging direct actie onderneemt.', 'info');
           } else if (act === 'ph-safe') {
             state.phishing.actionTaken = val;
             sync(val === 'report_ict' ? 'Bericht gemeld als phishing bij ICT-beveiliging.' : 'Veilige vervolgactie gekozen!', 'success');
@@ -1125,6 +1201,7 @@
       },
       destroy: function () {
         destroyed = true;
+        cleanupOutside();
         containerEl.innerHTML = '';
       },
       getState: function () {
@@ -1144,6 +1221,7 @@
     createInitialState,
     evaluateMission,
     scorePassphrase,
+    buildPhishingHeaders,
   };
 
   const ns = (global.O365 = global.O365 || {});

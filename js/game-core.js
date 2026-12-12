@@ -1177,6 +1177,14 @@
     return '<span>ROC van Amsterdam · MBO College Westpoort</span>';
   }
 
+  function getRocvaMarkHtml(opts) {
+    const icons = global.O365 && global.O365.Icons;
+    if (icons && typeof icons.rocvaMark === 'function') {
+      return icons.rocvaMark(opts);
+    }
+    return '';
+  }
+
   function getAppColorSafe(slugOrEngine, fallback) {
     const icons = global.O365 && global.O365.Icons;
     if (icons && typeof icons.getAppColor === 'function') {
@@ -1184,6 +1192,188 @@
     }
     return fallback || '#ED1A3B';
   }
+
+  function cloneSnapshot(snap) {
+    if (snap === null || snap === undefined || typeof snap !== 'object') {
+      return snap;
+    }
+    try {
+      return JSON.parse(JSON.stringify(snap));
+    } catch (_err) {
+      return snap;
+    }
+  }
+
+  function clampPopup(popupEl, boundsEl) {
+    if (!popupEl || typeof popupEl.getBoundingClientRect !== 'function') {
+      return { clamped: false, dx: 0 };
+    }
+    const style = popupEl.style || {};
+    style.left = '';
+    style.right = '';
+    style.maxWidth = '';
+
+    const pad = 6;
+    let boundsRect = null;
+    if (boundsEl && typeof boundsEl.getBoundingClientRect === 'function') {
+      boundsRect = boundsEl.getBoundingClientRect();
+    } else {
+      const vw = typeof window !== 'undefined' && Number.isFinite(window.innerWidth) && window.innerWidth > 0 ? window.innerWidth : 1280;
+      boundsRect = { left: 0, right: vw, width: vw };
+    }
+
+    const minLeft = boundsRect.left + pad;
+    const maxRight = boundsRect.right - pad;
+    const availWidth = Math.max(160, Math.round((boundsRect.width || (boundsRect.right - boundsRect.left)) - pad * 2));
+
+    let popRect = popupEl.getBoundingClientRect();
+    let resized = false;
+    if (popRect.width > availWidth) {
+      style.maxWidth = availWidth + 'px';
+      resized = true;
+      popRect = popupEl.getBoundingClientRect();
+    }
+
+    let dx = 0;
+    if (popRect.right > maxRight) {
+      dx = Math.round(maxRight - popRect.right);
+    }
+    if (popRect.left + dx < minLeft) {
+      dx = Math.round(minLeft - popRect.left);
+    }
+
+    if (dx !== 0) {
+      const parentEl = popupEl.offsetParent || popupEl.parentElement;
+      const parentLeft = parentEl && typeof parentEl.getBoundingClientRect === 'function'
+        ? parentEl.getBoundingClientRect().left
+        : 0;
+      style.left = Math.round(popRect.left + dx - parentLeft) + 'px';
+      style.right = 'auto';
+    }
+
+    return { clamped: dx !== 0 || resized, dx };
+  }
+
+  function bindOutsideAndEscape(rootEl, onDismiss) {
+    if (typeof onDismiss !== 'function' || typeof document === 'undefined' || typeof document.addEventListener !== 'function') {
+      return function () {};
+    }
+    let cleaned = false;
+
+    function handleClick(event) {
+      if (cleaned) {
+        return;
+      }
+      const target = event && event.target ? event.target : null;
+      if (target && target.isConnected === false) {
+        return;
+      }
+      if (rootEl && typeof rootEl.contains === 'function' && target && rootEl.contains(target)) {
+        return;
+      }
+      onDismiss(event);
+    }
+
+    function handleKeydown(event) {
+      if (cleaned) {
+        return;
+      }
+      if (event && event.key === 'Escape') {
+        onDismiss(event);
+      }
+    }
+
+    document.addEventListener('click', handleClick);
+    document.addEventListener('keydown', handleKeydown);
+
+    return function cleanup() {
+      if (cleaned) {
+        return;
+      }
+      cleaned = true;
+      if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+        document.removeEventListener('click', handleClick);
+        document.removeEventListener('keydown', handleKeydown);
+      }
+    };
+  }
+
+  function createHistory(limit) {
+    const rawLimit = safeFiniteNumber(limit, 40);
+    const maxLimit = Math.max(1, Math.min(500, Math.round(rawLimit)));
+    let entries = [];
+    let index = -1;
+
+    function current() {
+      if (index < 0 || index >= entries.length) {
+        return null;
+      }
+      return cloneSnapshot(entries[index]);
+    }
+
+    function canUndo() {
+      return index > 0;
+    }
+
+    function canRedo() {
+      return index >= 0 && index < entries.length - 1;
+    }
+
+    function push(snap) {
+      if (index < entries.length - 1) {
+        entries = entries.slice(0, index + 1);
+      }
+      entries.push(cloneSnapshot(snap));
+      if (entries.length > maxLimit) {
+        entries = entries.slice(entries.length - maxLimit);
+      }
+      index = entries.length - 1;
+      return current();
+    }
+
+    function undo() {
+      if (!canUndo()) {
+        return null;
+      }
+      index -= 1;
+      return current();
+    }
+
+    function redo() {
+      if (!canRedo()) {
+        return null;
+      }
+      index += 1;
+      return current();
+    }
+
+    function reset(initialSnap) {
+      if (arguments.length > 0 && initialSnap !== undefined) {
+        entries = [cloneSnapshot(initialSnap)];
+        index = 0;
+      } else {
+        entries = [];
+        index = -1;
+      }
+      return current();
+    }
+
+    return {
+      push,
+      undo,
+      redo,
+      canUndo,
+      canRedo,
+      reset,
+      current,
+    };
+  }
+
+  const SimUI = Object.freeze({
+    clampPopup,
+    bindOutsideAndEscape,
+    createHistory,
+  });
 
   function applyModesToDom(appEl, modes) {
     if (typeof document === 'undefined' || !document.body) {
@@ -1374,7 +1564,7 @@
 
     appEl.innerHTML =
       '<section class="shell-fallback" role="region" aria-label="Lesstatus">' +
-      '<div class="shell-topbar__badges"><span class="shell-badge shell-badge--red">ROC van Amsterdam · MBO College Westpoort</span></div>' +
+      '<div class="shell-fallback__brand">' + getRocvaLogoHtml({ variant: 'light', compact: false }) + '</div>' +
       '<h1 class="shell-fallback__title">' + escapeHtml(heading) + '</h1>' +
       '<p class="shell-fallback__text">' + escapeHtml(explanation) + '</p>' +
       portalLinkHtml +
@@ -1405,6 +1595,7 @@
       '<div class="shell-topbar__meta">' +
       '<div class="shell-topbar__badges">' +
       backLinkHtml +
+      '<span class="shell-topbar__brand" data-role="topbar-rocva-logo">' + getRocvaLogoHtml({ variant: 'light', compact: true }) + '</span>' +
       getAppIconHtml(lessonMeta.onderdeel, 26) +
       '<span class="shell-badge shell-badge--accent">Niveau ' + escapeHtml(lessonMeta.level) + ' · ' + escapeHtml(lessonMeta.onderdeelLabel) + '</span>' +
       examBadge +
@@ -1514,6 +1705,7 @@
       '<div class="shell-topbar__meta">' +
       '<div class="shell-topbar__badges">' +
       backLinkHtml +
+      '<span class="shell-topbar__brand" data-role="topbar-rocva-logo">' + getRocvaLogoHtml({ variant: 'light', compact: true }) + '</span>' +
       '<span data-role="topbar-app-icon">' + getAppIconHtml(mergedLesson.primaryEngine || mergedLesson.onderdeel, 26) + '</span>' +
       '<span class="shell-badge shell-badge--accent">Niveau ' + escapeHtml(mergedLesson.level) + ' · ' + escapeHtml(mergedLesson.onderdeelLabel) + '</span>' +
       examBadge +
@@ -1536,7 +1728,7 @@
       '<div class="shell-topbar__actions">' +
       '<button type="button" class="shell-btn" data-action="toggle-lesplan" aria-expanded="false" aria-controls="o365-lesplan-panel">' +
       getUiIconHtml('clock', 18) + ' Lesplan (90 min)</button>' +
-      '<button type="button" class="shell-btn" data-action="toggle-spiekbriefje" aria-haspopup="dialog" aria-expanded="false">' +
+      '<button type="button" class="shell-btn" data-action="toggle-spiekbriefje" aria-expanded="false" aria-controls="o365-spiekbriefje-panel">' +
       getUiIconHtml('lightbulb', 18) + ' Spiekbriefje</button>' +
       '<button type="button" class="shell-btn" data-action="reset-mission">' +
       getUiIconHtml('reset', 18) + ' Opnieuw</button>' +
@@ -1550,7 +1742,7 @@
       renderLesplanHtml(mergedLesson) +
       '</section>' +
 
-      '<section class="shell-modal" data-panel="spiekbriefje" role="region" aria-labelledby="o365-spiekbriefje-title" hidden>' +
+      '<section id="o365-spiekbriefje-panel" class="shell-modal" data-panel="spiekbriefje" role="region" aria-labelledby="o365-spiekbriefje-title" hidden>' +
       '<div class="shell-modal__backdrop" data-role="spiekbriefje-backdrop"></div>' +
       '<div class="shell-modal__dialog" tabindex="-1">' +
       '<div class="shell-modal__header">' +
@@ -1611,9 +1803,9 @@
             '</div>' +
             '<div class="simulator-host" data-simulator-engine="' + escapeHtml(mergedLesson.primaryEngine || mergedLesson.onderdeel) + '" data-mission-id=""></div>' +
           '</div>' +
-          '<div class="win11-startmenu" data-win11-role="startmenu" hidden>' +
+          '<div id="o365-win11-startmenu" class="win11-startmenu" data-win11-role="startmenu" hidden>' +
             '<div class="win11-startmenu__head">' +
-              '<strong>Windows 11 Start — ROCvA Werkplek</strong>' +
+              '<span class="win11-startmenu__title">' + getRocvaMarkHtml({ size: 22, variant: 'light' }) + '<strong>Windows 11 Start — ROC van Amsterdam Werkplek</strong></span>' +
               '<button type="button" class="shell-btn shell-btn--ghost" data-win11-action="close-start">Sluiten</button>' +
             '</div>' +
             '<div class="win11-startmenu__grid">' +
@@ -1631,7 +1823,7 @@
         '<div class="win11-taskbar" role="toolbar" aria-label="Windows 11 Taakbalk">' +
           '<div class="win11-taskbar__spacer"></div>' +
           '<div class="win11-taskbar__apps">' +
-            '<button type="button" class="win11-tb-btn" data-win11-action="toggle-start" aria-label="Startmenu openen" title="Start">' +
+            '<button type="button" class="win11-tb-btn" data-win11-action="toggle-start" aria-expanded="false" aria-controls="o365-win11-startmenu" aria-label="Startmenu openen" title="Start">' +
               '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="9" height="9" rx="1.2" fill="#00A4EF"/><rect x="13" y="2" width="9" height="9" rx="1.2" fill="#0078D4"/><rect x="2" y="13" width="9" height="9" rx="1.2" fill="#0078D4"/><rect x="13" y="13" width="9" height="9" rx="1.2" fill="#005A9E"/></svg>' +
             '</button>' +
             '<button type="button" class="win11-tb-btn" data-win11-tbapp="onedrive" aria-label="Bestandsverkenner / OneDrive" title="Bestandsverkenner & OneDrive">' +
@@ -2333,6 +2525,16 @@
     }
 
     // Wire interactive Windows 11 Desktop controls (Minimize, Maximize, Restore, Start Menu, Taskbar)
+    const winStartBtn = appEl.querySelector('[data-win11-action="toggle-start"]');
+    function setWinStartOpen(isOpen) {
+      if (winStartMenuEl) {
+        winStartMenuEl.hidden = !isOpen;
+      }
+      if (winStartBtn) {
+        winStartBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      }
+    }
+
     const winActionEls = appEl.querySelectorAll('[data-win11-action]');
     for (let w = 0; w < winActionEls.length; w += 1) {
       winActionEls[w].addEventListener('click', function () {
@@ -2340,7 +2542,7 @@
         if (act === 'minimize' || act === 'close') {
           if (winWindowEl) winWindowEl.hidden = true;
           if (winShortcutsEl) winShortcutsEl.hidden = false;
-          if (winStartMenuEl) winStartMenuEl.hidden = true;
+          setWinStartOpen(false);
         } else if (act === 'restore') {
           restoreWinWindow();
         } else if (act === 'maximize') {
@@ -2349,20 +2551,32 @@
           }
           restoreWinWindow();
         } else if (act === 'toggle-start') {
-          if (winStartMenuEl) {
-            winStartMenuEl.hidden = !winStartMenuEl.hidden;
-          }
+          setWinStartOpen(Boolean(winStartMenuEl && winStartMenuEl.hidden));
         } else if (act === 'close-start') {
-          if (winStartMenuEl) winStartMenuEl.hidden = true;
+          setWinStartOpen(false);
         }
       });
+    }
+
+    function onDocWinStartClick(event) {
+      if (!winStartMenuEl || winStartMenuEl.hidden) {
+        return;
+      }
+      const target = event && event.target ? event.target : null;
+      if (target && target.isConnected === false) {
+        return;
+      }
+      if (target && (winStartMenuEl.contains(target) || (winStartBtn && winStartBtn.contains(target)))) {
+        return;
+      }
+      setWinStartOpen(false);
     }
 
     const winTaskbarApps = appEl.querySelectorAll('[data-win11-tbapp], [data-win11-startapp]');
     for (let tb = 0; tb < winTaskbarApps.length; tb += 1) {
       winTaskbarApps[tb].addEventListener('click', function () {
         const clickedApp = this.getAttribute('data-win11-tbapp') || this.getAttribute('data-win11-startapp');
-        if (winStartMenuEl) winStartMenuEl.hidden = true;
+        setWinStartOpen(false);
         if (clickedApp === currentWinEngineKey) {
           restoreWinWindow();
         } else {
@@ -2376,14 +2590,14 @@
       });
     }
 
-    // Document-level Escape & fullscreen listeners (cleaned up on destroy)
+    // Document-level Escape, Start-menu outside-click & fullscreen listeners (cleaned up on destroy)
     function onDocKeydown(event) {
       if (event.key !== 'Escape') {
         return;
       }
       if (winStartMenuEl && !winStartMenuEl.hidden) {
         event.preventDefault();
-        winStartMenuEl.hidden = true;
+        setWinStartOpen(false);
         return;
       }
       if (winDesktopEl && winDesktopEl.classList.contains('is-win-maximized')) {
@@ -2398,6 +2612,7 @@
     }
 
     if (typeof document !== 'undefined') {
+      document.addEventListener('click', onDocWinStartClick);
       document.addEventListener('keydown', onDocKeydown);
       document.addEventListener('fullscreenchange', syncFullscreenState);
     }
@@ -2425,6 +2640,7 @@
         }
         teardownActiveController();
         if (typeof document !== 'undefined') {
+          document.removeEventListener('click', onDocWinStartClick);
           document.removeEventListener('keydown', onDocKeydown);
           document.removeEventListener('fullscreenchange', syncFullscreenState);
         }
@@ -2558,6 +2774,7 @@
     REQUIRED_LESSON_MINUTES,
     ENGINES,
     LESSONS,
+    SimUI,
     registerEngine,
     getEngine,
     registerLessons,
@@ -2588,6 +2805,7 @@
 
   ns.ENGINES = ENGINES;
   ns.LESSONS = LESSONS;
+  ns.SimUI = SimUI;
   ns.registerEngine = registerEngine;
   ns.registerLessons = registerLessons;
   ns.GameShell = GameShell;
@@ -2609,6 +2827,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       GameShell,
+      SimUI,
       ENGINES,
       LESSONS,
       registerEngine,

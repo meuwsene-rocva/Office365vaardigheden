@@ -15,7 +15,21 @@
   }
 
   function formatTeamsMentions(val) {
-    return escapeHtml(val).replace(/(^|\s)(@[A-Za-zÀ-ÿ0-9_-]+)/g, '$1<span class="teams-mention">$2</span>');
+    let html = escapeHtml(val);
+    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/__([^_]+)__/g, '<u>$1</u>');
+    html = html.replace(/~~([^~]+)~~/g, '<s>$1</s>');
+    html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+    html = html.replace(/(^|\s)(@[A-Za-zÀ-ÿ0-9_-]+)/g, '$1<span class="teams-mention">$2</span>');
+    return html;
+  }
+
+  function getRocvaMark(size) {
+    const icons = global.O365 && global.O365.Icons;
+    if (icons && typeof icons.rocvaMark === 'function') {
+      return icons.rocvaMark({ size: size || 16, variant: 'light' });
+    }
+    return '<span class="collab-rocva-fallback" aria-hidden="true">R</span>';
   }
 
   function cloneDeep(obj) {
@@ -262,18 +276,36 @@
         coauthorFileId: null,
         coauthorDrafts: {},
         rail: railForSection(state.activeSection),
-        drafts: {}, // data-tminput -> tekst (blijft bewaard tussen renders)
+        drafts: {}, // data-tminput -> tekst/boolean (blijft bewaard tussen renders)
         search: '',
         reactions: {}, // threadId -> { emoji: true }
         times: {}, // threadId / threadId:index -> tijdlabel
         composerExpanded: false,
+        mentionPickerOpen: false,
         meetPanel: null, // 'chat' | 'people' | null
+        meetChatMsgs: [
+          { author: 'Stagebegeleider', text: 'Welkom! Zet je microfoon op dempen als je niet spreekt.' },
+          { author: 'Sanne de Vries', text: 'Ik deel straks de planning 👍' },
+        ],
         meetLayout: 'gallery', // 'gallery' | 'speaker'
         shareTray: false,
+        govTab: 'members', // 'members' | 'channels' | 'settings' | 'analytics'
       };
     }
 
     let ui = freshUi();
+
+    const cleanupOutside = (global.O365 && global.O365.SimUI && typeof global.O365.SimUI.bindOutsideAndEscape === 'function')
+      ? global.O365.SimUI.bindOutsideAndEscape(containerEl, function () {
+          if (destroyed) return;
+          if (ui.openMenu || ui.shareTray || ui.mentionPickerOpen) {
+            ui.openMenu = null;
+            ui.shareTray = false;
+            ui.mentionPickerOpen = false;
+            render();
+          }
+        })
+      : function () {};
 
     function sync(msg, type) {
       if (destroyed) return;
@@ -347,7 +379,7 @@
       return (
         '<div class="teams-profile-card">' +
           '<span class="teams-me-avatar teams-me-avatar--lg" aria-hidden="true">JS<span class="teams-presence teams-presence--' + p.cls + '"></span></span>' +
-          '<span class="teams-profile-card__txt"><strong>Jij (Student)</strong><span>student@rocva.nl</span><span>' + p.label + '</span></span>' +
+          '<span class="teams-profile-card__txt"><strong>Jij (Student)</strong><span>student@rocva.nl · ROC van Amsterdam</span><span>' + p.label + '</span></span>' +
         '</div>' +
         '<div class="collab-menu__section">Aanwezigheidsstatus</div>' +
         menuItem('data-tmact="set-presence" data-val="available"', '<span class="teams-presence-inline teams-presence--available"></span>Beschikbaar', ui.presence === 'available') +
@@ -389,6 +421,7 @@
         '<div class="teams-titlebar">' +
           '<div class="teams-titlebar__left">' +
             '<span class="teams-titlebar__logo" aria-hidden="true">T</span>' +
+            '<span class="teams-titlebar__org">' + getRocvaMark(16) + '<span>ROC van Amsterdam</span></span>' +
             '<span class="teams-titlebar__nav" aria-hidden="true">' + icon('chevronLeft') + icon('chevronRight') + '</span>' +
           '</div>' +
           '<div class="teams-search" role="search">' +
@@ -459,7 +492,7 @@
           '<div class="teams-addchan">' +
             '<span class="teams-addchan__title">' + icon('plus') + 'Kanaal toevoegen</span>' +
             '<input type="text" class="teams-field" data-tminput="new-chan" value="' + escapeHtml(ui.drafts['new-chan'] || '') + '" placeholder="Kanaalnaam" aria-label="Nieuwe kanaalnaam">' +
-            '<label class="teams-check"><input type="checkbox" data-tminput="new-chan-priv"> Privékanaal (beperkte toegang)</label>' +
+            '<label class="teams-check"><input type="checkbox" data-tminput="new-chan-priv"' + (ui.drafts['new-chan-priv'] ? ' checked' : '') + '> Privékanaal (beperkte toegang)</label>' +
             '<button type="button" class="teams-btn" data-tmact="add-chan">+ Kanaal toevoegen</button>' +
           '</div>' +
         '</aside>'
@@ -575,6 +608,15 @@
         ? '<div class="teams-empty">' + icon('chat') + '<strong>' + (needle ? 'Geen berichten gevonden' : 'Start een gesprek in #' + escapeHtml(ch.name)) + '</strong><span>Typ hieronder een bericht. Gebruik @vermeldingen om iemand een melding te sturen.</span></div>'
         : '';
 
+      const mentionSuggestions = ['@Stagebegeleider', '@Sanne de Vries', '@Mohamed El Amrani', '@Team'];
+      const mentionPopover = ui.mentionPickerOpen
+        ? '<div class="teams-mention-pop" role="menu" aria-label="Collega of team vermelden">' +
+            mentionSuggestions.map(function (mName) {
+              return '<button type="button" class="teams-mention-pop__item" role="menuitem" data-tmmention="' + escapeHtml(mName) + '">' + escapeHtml(mName) + '</button>';
+            }).join('') +
+          '</div>'
+        : '';
+
       const composer =
         '<div class="teams-composer' + (ui.composerExpanded ? ' is-expanded' : '') + '">' +
           '<div class="teams-composer__box">' +
@@ -585,14 +627,25 @@
                 '<option value="announcement"' + (ui.drafts['post-type'] === 'announcement' ? ' selected' : '') + '>Aankondiging (met banner)</option>' +
               '</select>' +
             '</div>' +
-            (ui.composerExpanded ? '<div class="teams-composer__fmt" aria-hidden="true"><b>B</b><i>I</i><u>U</u><s>S</s><span>•</span><span>1.</span><span>❝</span><span>🔗</span></div>' : '') +
+            (ui.composerExpanded
+              ? '<div class="teams-composer__fmt" role="toolbar" aria-label="Tekstopmaak">' +
+                  '<button type="button" class="teams-fmt-btn" data-tmfmt="bold" aria-label="Vet" title="Vet (**tekst**)"><b>B</b></button>' +
+                  '<button type="button" class="teams-fmt-btn" data-tmfmt="italic" aria-label="Cursief" title="Cursief (*tekst*)"><i>I</i></button>' +
+                  '<button type="button" class="teams-fmt-btn" data-tmfmt="underline" aria-label="Onderstrepen" title="Onderstrepen (__tekst__)"><u>U</u></button>' +
+                  '<button type="button" class="teams-fmt-btn" data-tmfmt="strike" aria-label="Doorhalen" title="Doorhalen (~~tekst~~)"><s>S</s></button>' +
+                  '<button type="button" class="teams-fmt-btn" data-tmfmt="ul" aria-label="Opsomming" title="Opsomming">•</button>' +
+                  '<button type="button" class="teams-fmt-btn" data-tmfmt="ol" aria-label="Genummerde lijst" title="Genummerde lijst">1.</button>' +
+                  '<button type="button" class="teams-fmt-btn" data-tmfmt="quote" aria-label="Citaat" title="Citaat">❝</button>' +
+                '</div>'
+              : '') +
             '<textarea class="teams-composer__input" data-tminput="post-text" rows="' + (ui.composerExpanded ? 4 : 1) + '" placeholder="Een bericht typen" aria-label="Nieuw kanaalbericht (Enter = plaatsen, Shift+Enter = nieuwe regel)">' + escapeHtml(ui.drafts['post-text'] || '') + '</textarea>' +
+            mentionPopover +
             '<div class="teams-composer__tools" role="toolbar" aria-label="Opmaakopties bericht">' +
               '<button type="button" class="teams-icon-btn" data-tmcomp="format" aria-pressed="' + ui.composerExpanded + '" aria-label="Opmaak" title="Opmaak (Ctrl+Shift+X)">' + icon('format') + '</button>' +
               '<button type="button" class="teams-icon-btn" data-tmcomp="emoji" aria-label="Emoji" title="Emoji">' + icon('emoji') + '</button>' +
               '<button type="button" class="teams-icon-btn" data-tmcomp="gif" aria-label="GIF" title="GIF">' + icon('gif') + '</button>' +
               '<button type="button" class="teams-icon-btn" data-tmcomp="attach" aria-label="Bijlage" title="Bestanden bijvoegen">' + icon('attach') + '</button>' +
-              '<button type="button" class="teams-icon-btn" data-tmcomp="mention" aria-label="Vermelden (@)" title="Iemand vermelden (@)">' + icon('at') + '</button>' +
+              '<button type="button" class="teams-icon-btn" data-tmcomp="mention" aria-expanded="' + ui.mentionPickerOpen + '" aria-label="Vermelden (@)" title="Iemand vermelden (@)">' + icon('at') + '</button>' +
               '<span class="teams-composer__spacer"></span>' +
               '<button type="button" class="teams-send" data-tmact="new-post" aria-label="Plaatsen" title="Plaatsen (Enter)">' + icon('send') + '<span>Plaatsen</span></button>' +
             '</div>' +
@@ -690,8 +743,15 @@
           '</aside>'
         : ui.meetPanel === 'chat'
           ? '<aside class="teams-meetpanel" aria-label="Vergaderchat"><strong>Vergaderchat</strong>' +
-              '<div class="teams-meetpanel__msg"><b>Stagebegeleider</b><span>Welkom! Zet je microfoon op dempen als je niet spreekt.</span></div>' +
-              '<div class="teams-meetpanel__msg"><b>Sanne de Vries</b><span>Ik deel straks de planning 👍</span></div>' +
+              '<div class="teams-meetpanel__msgs">' +
+                ui.meetChatMsgs.map(function (cm) {
+                  return '<div class="teams-meetpanel__msg"><b>' + escapeHtml(cm.author) + '</b><span>' + formatTeamsMentions(cm.text) + '</span></div>';
+                }).join('') +
+              '</div>' +
+              '<div class="teams-meetpanel__compose">' +
+                '<input type="text" class="teams-field teams-meetpanel__input" data-tminput="meet-chat" value="' + escapeHtml(ui.drafts['meet-chat'] || '') + '" placeholder="Typ een bericht..." aria-label="Bericht in vergaderchat">' +
+                '<button type="button" class="teams-btn teams-btn--primary" data-tmact="send-meet-chat" aria-label="Verstuur chatbericht">Verstuur</button>' +
+              '</div>' +
             '</aside>'
           : '';
 
@@ -750,19 +810,61 @@
 
     function renderGovernance() {
       const teamInitials = initialsOf(state.teamName.replace(/^Team\s+/i, ''));
+      const govTabs = [
+        { id: 'members', label: 'Leden' },
+        { id: 'channels', label: 'Kanalen (' + state.channels.length + ')' },
+        { id: 'settings', label: 'Instellingen' },
+        { id: 'analytics', label: 'Analyse' },
+      ];
+      let govBodyHtml = '';
+      if (ui.govTab === 'channels') {
+        govBodyHtml =
+          '<div class="teams-gov__members" role="table" aria-label="Overzicht kanalen">' +
+            '<div class="teams-gov__mrow teams-gov__mrow--head" role="row"><span role="columnheader">Kanaal</span><span role="columnheader">Type &amp; Tabbladen</span></div>' +
+            state.channels.map(function (c) {
+              return '<div class="teams-gov__mrow" role="row"><span role="cell">#' + escapeHtml(c.name) + '</span><span role="cell">' + (c.isPrivate ? '🔒 Privékanaal' : 'Standaard') + ' · ' + escapeHtml((c.tabs || []).join(', ')) + '</span></div>';
+            }).join('') +
+          '</div>';
+      } else if (ui.govTab === 'settings') {
+        govBodyHtml =
+          '<div class="teams-gov__members" role="table" aria-label="Teaminstellingen">' +
+            '<div class="teams-gov__mrow teams-gov__mrow--head" role="row"><span role="columnheader">Beleidsregel</span><span role="columnheader">Status</span></div>' +
+            '<div class="teams-gov__mrow" role="row"><span role="cell">Kanaal- &amp; gastmachtigingen beperken</span><span role="cell">' + (state.memberRolesConfigured ? '✔ Ingesteld (alleen eigenaren)' : 'Nog open voor alle leden') + '</span></div>' +
+            '<div class="teams-gov__mrow" role="row"><span role="cell">Teamafspraken &amp; nettiquette</span><span role="cell">' + (state.governancePolicySaved ? '✔ Vastgelegd' : 'Nog niet vastgelegd') + '</span></div>' +
+            '<div class="teams-gov__mrow" role="row"><span role="cell">Organisatietenant</span><span role="cell">ROC van Amsterdam (M365 Onderwijs)</span></div>' +
+          '</div>';
+      } else if (ui.govTab === 'analytics') {
+        const totalReplies = state.threads.reduce(function (acc, t) { return acc + (t.replies ? t.replies.length : 0); }, 0);
+        govBodyHtml =
+          '<div class="teams-gov__members" role="table" aria-label="Teamanalyse">' +
+            '<div class="teams-gov__mrow teams-gov__mrow--head" role="row"><span role="columnheader">Statistiek</span><span role="columnheader">Aantal</span></div>' +
+            '<div class="teams-gov__mrow" role="row"><span role="cell">Actieve leden &amp; gasten</span><span role="cell">3 gebruikers (1 gast)</span></div>' +
+            '<div class="teams-gov__mrow" role="row"><span role="cell">Kanalen</span><span role="cell">' + state.channels.length + ' (' + state.channels.filter(function (c) { return c.isPrivate; }).length + ' privé)</span></div>' +
+            '<div class="teams-gov__mrow" role="row"><span role="cell">Berichten &amp; antwoorden</span><span role="cell">' + state.threads.length + ' berichten · ' + totalReplies + ' antwoorden</span></div>' +
+            '<div class="teams-gov__mrow" role="row"><span role="cell">Gedeelde bestanden</span><span role="cell">' + state.files.length + ' bestand(en)</span></div>' +
+          '</div>';
+      } else {
+        govBodyHtml =
+          '<div class="teams-gov__members" role="table" aria-label="Leden en gasten">' +
+            '<div class="teams-gov__mrow teams-gov__mrow--head" role="row"><span role="columnheader">Naam</span><span role="columnheader">Rol</span></div>' +
+            '<div class="teams-gov__mrow" role="row"><span role="cell">' + avatarHtml('Stagebegeleider', 'sm') + 'Stagebegeleider</span><span role="cell">Eigenaar</span></div>' +
+            '<div class="teams-gov__mrow" role="row"><span role="cell">' + avatarHtml('Jij (Student)', 'sm') + 'Jij (Student)</span><span role="cell">Lid</span></div>' +
+            '<div class="teams-gov__mrow" role="row"><span role="cell">' + avatarHtml('Gast extern', 'sm') + 'gast@extern-mail.nl</span><span role="cell">Gast' + (state.memberRolesConfigured ? ' · beperkt' : '') + '</span></div>' +
+          '</div>';
+      }
       return (
         '<div class="teams-gov">' +
           '<div class="teams-gov__head">' +
             '<span class="teams-teamtile" aria-hidden="true">' + escapeHtml(teamInitials) + '</span>' +
             '<span><strong>' + escapeHtml(state.teamName) + '</strong><small>Team beheren · Teambeheer, Rollen &amp; Digitale Identiteit (Governance)</small></span>' +
           '</div>' +
-          '<div class="teams-gov__pivot" aria-hidden="true"><span class="is-active">Leden</span><span>Kanalen</span><span>Instellingen</span><span>Analyse</span></div>' +
-          '<div class="teams-gov__members" role="table" aria-label="Leden en gasten">' +
-            '<div class="teams-gov__mrow teams-gov__mrow--head" role="row"><span role="columnheader">Naam</span><span role="columnheader">Rol</span></div>' +
-            '<div class="teams-gov__mrow" role="row"><span role="cell">' + avatarHtml('Stagebegeleider', 'sm') + 'Stagebegeleider</span><span role="cell">Eigenaar</span></div>' +
-            '<div class="teams-gov__mrow" role="row"><span role="cell">' + avatarHtml('Jij (Student)', 'sm') + 'Jij (Student)</span><span role="cell">Lid</span></div>' +
-            '<div class="teams-gov__mrow" role="row"><span role="cell">' + avatarHtml('Gast extern', 'sm') + 'gast@extern-mail.nl</span><span role="cell">Gast' + (state.memberRolesConfigured ? ' · beperkt' : '') + '</span></div>' +
+          '<div class="teams-gov__pivot" role="tablist" aria-label="Teambeheer secties">' +
+            govTabs.map(function (gt) {
+              const isAct = ui.govTab === gt.id;
+              return '<button type="button" class="teams-gov__ptab' + (isAct ? ' is-active' : '') + '" role="tab" aria-selected="' + isAct + '" data-tmgovtab="' + gt.id + '">' + gt.label + '</button>';
+            }).join('') +
           '</div>' +
+          govBodyHtml +
           '<div class="teams-gov__actions">' +
             '<button type="button" class="teams-btn" data-tmact="set-roles" aria-pressed="' + state.memberRolesConfigured + '">Rollen &amp; gastmachtigingen beperken (Alleen eigenaren maken kanalen)</button>' +
             '<button type="button" class="teams-btn teams-btn--primary" data-tmact="save-gov" aria-pressed="' + state.governancePolicySaved + '">Teamafspraken &amp; nettiquette vastleggen</button>' +
@@ -823,10 +925,10 @@
           '<div class="teams-shell' + (!showList ? ' teams-shell--no-list' : '') + '">' +
             renderRail() +
             (showList ? renderListPane() : '') +
-            '<main class="teams-main" aria-label="Kanaal ' + escapeHtml(ch.name) + '">' +
+            '<section class="teams-main" aria-label="Kanaal ' + escapeHtml(ch.name) + '">' +
               renderChannelHeader(ch) +
               '<div class="teams-main__body teams-main__body--' + escapeHtml(state.activeSection) + '">' + mainHtml + '</div>' +
-            '</main>' +
+            '</section>' +
           '</div>' +
         '</div>';
 
@@ -843,6 +945,29 @@
       try {
         ta.focus({ preventScroll: true });
         ta.setSelectionRange(ta.value.length, ta.value.length);
+      } catch (_err) {}
+    }
+
+    function applyComposerFormat(fmt) {
+      const ta = containerEl.querySelector('[data-tminput="post-text"]');
+      if (!ta) return;
+      const start = typeof ta.selectionStart === 'number' ? ta.selectionStart : ta.value.length;
+      const end = typeof ta.selectionEnd === 'number' ? ta.selectionEnd : ta.value.length;
+      const selected = ta.value.slice(start, end);
+      let insert = '';
+      if (fmt === 'bold') insert = '**' + (selected || 'vet') + '**';
+      else if (fmt === 'italic') insert = '*' + (selected || 'cursief') + '*';
+      else if (fmt === 'underline') insert = '__' + (selected || 'onderstreept') + '__';
+      else if (fmt === 'strike') insert = '~~' + (selected || 'doorgehaald') + '~~';
+      else if (fmt === 'ul') insert = (start > 0 && ta.value.charAt(start - 1) !== '\n' ? '\n' : '') + '• ' + (selected || '');
+      else if (fmt === 'ol') insert = (start > 0 && ta.value.charAt(start - 1) !== '\n' ? '\n' : '') + '1. ' + (selected || '');
+      else if (fmt === 'quote') insert = (start > 0 && ta.value.charAt(start - 1) !== '\n' ? '\n' : '') + '> ' + (selected || '');
+      ta.value = ta.value.slice(0, start) + insert + ta.value.slice(end);
+      ui.drafts['post-text'] = ta.value;
+      try {
+        ta.focus({ preventScroll: true });
+        const pos = start + insert.length;
+        ta.setSelectionRange(pos, pos);
       } catch (_err) {}
     }
 
@@ -869,17 +994,19 @@
           }
         }
         rootApp.addEventListener('click', function () {
-          if (ui.openMenu) {
+          if (ui.openMenu || ui.mentionPickerOpen) {
             ui.openMenu = null;
+            ui.mentionPickerOpen = false;
             render();
           }
         });
 
         // Echte Teams-sneltoetsen (alleen Ctrl/Meta-combinaties, typen blijft ongestoord)
         rootApp.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Escape' && (ui.openMenu || ui.shareTray)) {
+          if (ev.key === 'Escape' && (ui.openMenu || ui.shareTray || ui.mentionPickerOpen)) {
             ui.openMenu = null;
             ui.shareTray = false;
+            ui.mentionPickerOpen = false;
             render();
             return;
           }
@@ -931,6 +1058,7 @@
           }
           ui.openMenu = null;
           ui.shareTray = false;
+          ui.mentionPickerOpen = false;
           render();
         });
       }
@@ -940,8 +1068,18 @@
         chBtns[i].addEventListener('click', function () {
           state.activeChannelId = this.getAttribute('data-tmch');
           ui.openMenu = null;
+          ui.mentionPickerOpen = false;
           if (state.activeSection === 'governance') state.activeSection = 'posts';
           ui.rail = 'teams';
+          render();
+        });
+      }
+
+      const govTabBtns = containerEl.querySelectorAll('[data-tmgovtab]');
+      for (let gt = 0; gt < govTabBtns.length; gt += 1) {
+        govTabBtns[gt].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ui.govTab = this.getAttribute('data-tmgovtab') || 'members';
           render();
         });
       }
@@ -950,7 +1088,13 @@
       const draftInputs = containerEl.querySelectorAll('[data-tminput]');
       for (let d = 0; d < draftInputs.length; d += 1) {
         const key = draftInputs[d].getAttribute('data-tminput');
-        if (key === 'coauthor-body' || key === 'new-chan-priv' || key === 'search') continue;
+        if (key === 'coauthor-body' || key === 'search') continue;
+        if (key === 'new-chan-priv') {
+          draftInputs[d].addEventListener('change', function () {
+            ui.drafts['new-chan-priv'] = Boolean(this.checked);
+          });
+          continue;
+        }
         draftInputs[d].addEventListener('input', function () {
           ui.drafts[key] = this.value;
         });
@@ -990,7 +1134,7 @@
         });
       }
 
-      // Enter-to-send for thread replies, new posts, channels, tabs, and scheduled meetings
+      // Enter-to-send for thread replies, new posts, channels, tabs, scheduled meetings, and meeting chat
       const replyInputs = containerEl.querySelectorAll('[data-tminput^="reply-"]');
       for (let r = 0; r < replyInputs.length; r += 1) {
         replyInputs[r].addEventListener('keydown', function (ev) {
@@ -1007,6 +1151,7 @@
         { inp: 'new-chan', act: 'add-chan' },
         { inp: 'new-tab', act: 'add-tab' },
         { inp: 'sched-title', act: 'schedule-meeting' },
+        { inp: 'meet-chat', act: 'send-meet-chat' },
       ];
       for (let ep = 0; ep < tmEnterPairs.length; ep += 1) {
         const pair = tmEnterPairs[ep];
@@ -1023,6 +1168,36 @@
         }
       }
 
+      // Interactive formatting bar buttons
+      const fmtBtns = containerEl.querySelectorAll('[data-tmfmt]');
+      for (let fb = 0; fb < fmtBtns.length; fb += 1) {
+        fmtBtns[fb].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          applyComposerFormat(this.getAttribute('data-tmfmt'));
+        });
+      }
+
+      // @mention suggestion picker items
+      const mentionBtns = containerEl.querySelectorAll('[data-tmmention]');
+      for (let mb = 0; mb < mentionBtns.length; mb += 1) {
+        mentionBtns[mb].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const mTxt = this.getAttribute('data-tmmention') || '@Team';
+          ui.mentionPickerOpen = false;
+          const cur = ui.drafts['post-text'] || '';
+          const sep = cur && !/\s$/.test(cur) ? ' ' : '';
+          ui.drafts['post-text'] = cur + sep + mTxt + ' ';
+          render();
+          const ta = containerEl.querySelector('[data-tminput="post-text"]');
+          if (ta) {
+            try {
+              ta.focus({ preventScroll: true });
+              ta.setSelectionRange(ta.value.length, ta.value.length);
+            } catch (_err) {}
+          }
+        });
+      }
+
       // Composer-werkbalk (Opmaak, Emoji, GIF, Bijlage, @)
       const compBtns = containerEl.querySelectorAll('[data-tmcomp]');
       for (let c = 0; c < compBtns.length; c += 1) {
@@ -1032,13 +1207,15 @@
           ui.openMenu = null;
           if (what === 'format') {
             ui.composerExpanded = !ui.composerExpanded;
+            ui.mentionPickerOpen = false;
             render();
             const ta = containerEl.querySelector('[data-tminput="post-text"]');
             if (ta) ta.focus({ preventScroll: true });
           } else if (what === 'emoji') {
             insertIntoComposer('🙂');
           } else if (what === 'mention') {
-            insertIntoComposer('@');
+            ui.mentionPickerOpen = !ui.mentionPickerOpen;
+            render();
           } else if (what === 'gif') {
             feedback('GIF\'s zijn in deze oefenomgeving uitgeschakeld door je organisatie.');
           } else if (what === 'attach') {
@@ -1119,6 +1296,13 @@
         } else {
           render();
         }
+      } else if (act === 'send-meet-chat') {
+        const inp = containerEl.querySelector('[data-tminput="meet-chat"]');
+        const txt = inp ? inp.value.trim() : '';
+        if (!txt) return;
+        ui.meetChatMsgs.push({ author: 'Jij (Student)', text: txt });
+        ui.drafts['meet-chat'] = '';
+        render();
       } else if (act === 'add-chan') {
         const inp = containerEl.querySelector('[data-tminput="new-chan"]');
         const priv = containerEl.querySelector('[data-tminput="new-chan-priv"]');
@@ -1128,9 +1312,11 @@
           return;
         }
         const id = 'ch_' + (state.channels.length + 1);
-        state.channels.push({ id, name: nm, isPrivate: Boolean(priv && priv.checked), tabs: ['Berichten', 'Bestanden'] });
+        const isPriv = priv ? Boolean(priv.checked) : Boolean(ui.drafts['new-chan-priv']);
+        state.channels.push({ id, name: nm, isPrivate: isPriv, tabs: ['Berichten', 'Bestanden'] });
         state.activeChannelId = id;
         ui.drafts['new-chan'] = '';
+        ui.drafts['new-chan-priv'] = false;
         sync('Kanaal "#' + nm + '" aangemaakt.');
       } else if (act === 'reply') {
         const tid = tidAttr;
@@ -1167,6 +1353,7 @@
         ui.times[newId] = nowLabel();
         ui.drafts['post-text'] = '';
         ui.drafts['post-type'] = 'post';
+        ui.mentionPickerOpen = false;
         ui.search = '';
         sync('Bericht geplaatst in #' + ch.name + '.', 'success');
       } else if (act === 'edit-file') {
@@ -1262,6 +1449,7 @@
       },
       destroy: function () {
         destroyed = true;
+        cleanupOutside();
         containerEl.innerHTML = '';
       },
       getState: function () {
@@ -1280,6 +1468,7 @@
     mount,
     createInitialState,
     evaluateMission,
+    formatTeamsMentions,
   };
 
   const ns = (global.O365 = global.O365 || {});
