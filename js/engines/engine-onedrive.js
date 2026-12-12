@@ -716,12 +716,18 @@
       sidebarHtml +=
         '<div class="wex-sidebar__section">Beheer</div>' +
         '<button type="button" class="wex-tree-btn' + (state.activeArea === 'recycle' ? ' is-active' : '') + '" data-odtab="recycle">' +
-          '<span class="wex-tree-btn__label"><span>Prullenbak</span></span>' +
+          '<span class="wex-tree-btn__label"><span>🗑 Prullenbak</span></span>' +
           '<span class="collab-badge">' + deletedFiles.length + '</span>' +
         '</button>' +
         '<button type="button" class="wex-tree-btn' + (state.activeArea === 'guests' ? ' is-active' : '') + '" data-odtab="guests">' +
-          '<span class="wex-tree-btn__label"><span>Externe gasten &amp; Beleid</span></span>' +
-        '</button>';
+          '<span class="wex-tree-btn__label"><span>🛡 Externe gasten &amp; Beleid</span></span>' +
+        '</button>' +
+        '<div class="wex-sidebar__section">Deze pc</div>' +
+        '<div class="wex-sidebar__static" aria-hidden="true">' +
+          '<span>🖥 Bureaublad</span>' +
+          '<span>📄 Documenten</span>' +
+          '<span>⬇ Downloads</span>' +
+        '</div>';
 
       // Breadcrumbs
       const curFolder = getFolderById(state.currentFolderId);
@@ -867,11 +873,14 @@
 
           if (state.viewMode === 'details') {
             return (
-              '<div class="wex-details-row' + (isSel ? ' is-selected' : '') + '" data-ctx-type="folder" data-ctx-id="' + escapeHtml(fl.id) + '" data-drop-folder="' + escapeHtml(fl.id) + '">' +
+              '<div class="wex-details-row wex-details-row--win11' + (isSel ? ' is-selected' : '') + '" data-ctx-type="folder" data-ctx-id="' + escapeHtml(fl.id) + '" data-drop-folder="' + escapeHtml(fl.id) + '">' +
                 (isRenaming
                   ? '<div class="wex-dialog__row"><input type="text" class="wex-inline-edit__input" data-odinput="inline-rename" value="' + escapeHtml(fl.name) + '" aria-label="Mapnaam wijzigen"><button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="commit-rename">✓</button><button type="button" class="wex-icon-btn" data-odact="cancel-inline">✕</button></div>'
-                  : '<button type="button" class="wex-icon-btn" data-odselect-folder="' + escapeHtml(fl.id) + '" data-odopen-dbl="' + escapeHtml(fl.id) + '">' + folderSvg(22, fl.area === 'sharepoint') + '<strong>' + escapeHtml(fl.name) + '</strong></button>') +
-                '<div class="wex-dialog__row"><span class="collab-badge">Map · ' + flCount + ' item(s)</span><button type="button" class="wex-icon-btn" data-odfolder="' + escapeHtml(fl.id) + '">Openen</button></div>' +
+                  : '<button type="button" class="wex-icon-btn wex-details-name" data-odselect-folder="' + escapeHtml(fl.id) + '" data-odopen-dbl="' + escapeHtml(fl.id) + '">' + folderSvg(20, fl.area === 'sharepoint') + '<strong>' + escapeHtml(fl.name) + '</strong></button>') +
+                '<span class="wex-sync-pill" title="Gesynchroniseerd met OneDrive">✔</span>' +
+                '<span class="wex-details-cell">12-12-2026 09:40</span>' +
+                '<span class="wex-details-cell">Bestandsmap</span>' +
+                '<span class="wex-details-cell">' + flCount + ' item(s)</span>' +
               '</div>'
             );
           }
@@ -897,23 +906,26 @@
         }).join('');
 
         // Files inside active Explorer pane
-        const filesItemsHtml = visibleFiles.map(function (f) {
+        const filesItemsHtml = visibleFiles.map(function (f, fIdx) {
           const isSel = state.selectedFileId === f.id;
           const isCut = state.clipboardFileId === f.id;
           const isRenaming = ui.renamingType === 'file' && ui.renamingId === f.id;
           const dispName = ui.showExtensions ? f.name : f.name.replace(/\.[^.]+$/, '');
+          const lowExt = (f.name.split('.').pop() || '').toLowerCase();
+          const typeLabel = lowExt === 'xlsx' ? 'Microsoft Excel-werkblad' : (lowExt === 'pptx' ? 'Microsoft PowerPoint' : (lowExt === 'pdf' ? 'PDF-document' : 'Microsoft Word-document'));
+          const sizeLabel = (14 + ((fIdx * 11 + f.name.length) % 68)) + ' kB';
+          const syncIcon = f.share && f.share.scope === 'anyone' ? '🌐' : '☁';
 
           if (state.viewMode === 'details') {
             return (
-              '<div class="wex-details-row' + (isSel ? ' is-selected' : '') + (isCut ? ' is-cut' : '') + '" draggable="' + (!isRenaming) + '" data-drag-file="' + escapeHtml(f.id) + '" data-ctx-type="file" data-ctx-id="' + escapeHtml(f.id) + '">' +
+              '<div class="wex-details-row wex-details-row--win11' + (isSel ? ' is-selected' : '') + (isCut ? ' is-cut' : '') + '" draggable="' + (!isRenaming) + '" data-drag-file="' + escapeHtml(f.id) + '" data-ctx-type="file" data-ctx-id="' + escapeHtml(f.id) + '">' +
                 (isRenaming
                   ? '<div class="wex-dialog__row"><input type="text" class="wex-inline-edit__input" data-odinput="inline-rename" value="' + escapeHtml(f.name) + '" aria-label="Bestandsnaam wijzigen"><button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="commit-rename">✓ Opslaan</button><button type="button" class="wex-icon-btn" data-odact="cancel-inline">✕</button></div>'
-                  : '<button type="button" class="wex-icon-btn" data-odselect="' + escapeHtml(f.id) + '">' + fileSvg(f.name, 22) + '<strong>' + escapeHtml(dispName) + '</strong></button>') +
-                '<div class="wex-dialog__row">' +
-                  '<span class="collab-badge">v' + escapeHtml(f.version) + '</span>' +
-                  '<span class="collab-badge">' + escapeHtml((f.metadata && f.metadata.status) || 'Concept') + '</span>' +
-                  renderScopeBadge(f.share) +
-                '</div>' +
+                  : '<button type="button" class="wex-icon-btn wex-details-name" data-odselect="' + escapeHtml(f.id) + '">' + fileSvg(f.name, 20) + '<strong>' + escapeHtml(dispName) + '</strong></button>') +
+                '<span class="wex-sync-pill" title="OneDrive-status · Versie ' + escapeHtml(f.version) + '">' + syncIcon + ' ' + renderScopeBadge(f.share) + '</span>' +
+                '<span class="wex-details-cell">12-12-2026 10:' + (10 + (fIdx * 7) % 45) + '</span>' +
+                '<span class="wex-details-cell">' + typeLabel + '</span>' +
+                '<span class="wex-details-cell">' + sizeLabel + '</span>' +
               '</div>'
             );
           }
@@ -950,7 +962,7 @@
 
         const itemsContainerHtml = state.viewMode === 'details'
           ? '<div class="wex-details-list' + (ui.compactView ? ' wex-details-list--compact' : '') + '" data-ctx-type="canvas">' +
-              '<div class="wex-details-head"><span>Naam</span><span>Status / Versie</span><span>Delen</span></div>' +
+              '<div class="wex-details-head wex-details-head--win11"><span>Naam</span><span>Status</span><span>Gewijzigd</span><span>Type</span><span>Grootte</span></div>' +
               inlineNewFolderHtml +
               foldersItemsHtml +
               filesItemsHtml +
@@ -1012,7 +1024,10 @@
 
       containerEl.innerHTML =
         '<div class="wex-app" tabindex="-1">' +
-          '<div class="wex-tabs" role="tablist" aria-label="Windows 11 Bestandsverkenner tabbladen">' + tabsHtml + '</div>' +
+          '<div class="wex-tabs" role="tablist" aria-label="Windows 11 Bestandsverkenner tabbladen">' +
+            tabsHtml +
+            '<span class="wex-winctl" aria-hidden="true"><span>—</span><span>▢</span><span>✕</span></span>' +
+          '</div>' +
           '<div class="wex-addressbar">' +
             '<div class="wex-nav-arrows">' +
               '<button type="button" class="wex-icon-btn" data-odact="nav-back" aria-label="Terug" title="Terug"' + (ui.history.length > 1 ? '' : ' disabled') + '>←</button>' +
@@ -1054,11 +1069,15 @@
             '</div>' +
           '</div>' +
           '<div class="wex-statusbar">' +
-            '<span>' + itemCount + ' item(s)' +
-              (selFile ? ' · Geselecteerd: ' + escapeHtml(selFile.name) : '') +
-              (state.clipboardFileId ? ' · 1 bestand geknipt (open doelmap en klik Plakken)' : '') +
+            '<span>' + itemCount + ' items' +
+              (selFile ? ' · 1 item geselecteerd (' + escapeHtml(selFile.name) + ', 24 kB)' : '') +
+              (state.clipboardFileId ? ' · 1 bestand geknipt (Ctrl+V)' : '') +
             '</span>' +
-            '<span>OneDrive – ROC van Amsterdam · Status: Gesynchroniseerd</span>' +
+            '<div class="wex-statusbar__right">' +
+              '<span>☁ OneDrive – ROCvA · Gesynchroniseerd</span>' +
+              '<button type="button" class="wex-view-toggle' + (state.viewMode === 'details' ? ' is-active' : '') + '" data-odact="set-view" data-val="details" aria-pressed="' + (state.viewMode === 'details') + '" title="Detailsweergave" aria-label="Detailsweergave">☰</button>' +
+              '<button type="button" class="wex-view-toggle' + (state.viewMode === 'tiles' ? ' is-active' : '') + '" data-odact="set-view" data-val="tiles" aria-pressed="' + (state.viewMode === 'tiles') + '" title="Grote pictogrammen" aria-label="Pictogramweergave">⊞</button>' +
+            '</div>' +
           '</div>' +
         '</div>';
 
@@ -1391,6 +1410,15 @@
           } else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'v' && state.clipboardFileId) {
             ev.preventDefault();
             moveFileToFolder(state.clipboardFileId, state.currentFolderId);
+          } else if (ev.key === 'Enter' && state.selectedFolderId) {
+            ev.preventDefault();
+            navigateToFolder(state.selectedFolderId);
+          } else if (ev.key === 'Backspace') {
+            const curFl = getFolderById(state.currentFolderId);
+            if (curFl && curFl.parentId) {
+              ev.preventDefault();
+              navigateToFolder(curFl.parentId);
+            }
           } else if (ev.key === 'Delete' && state.selectedFileId) {
             ev.preventDefault();
             const f = state.files.find(function (x) { return x.id === state.selectedFileId; });

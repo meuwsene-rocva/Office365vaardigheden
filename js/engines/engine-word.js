@@ -18,12 +18,56 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  // Fluent-achtige lijniconen (inline SVG, geen externe bronnen)
+  const ICON_PATHS = {
+    save: '<path d="M4 3h10l3 3v11H4z"/><path d="M7 3v4h6V3M7 17v-5h7v5"/>',
+    undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h8a4 4 0 0 1 0 8h-2"/>',
+    redo: '<path d="M12 5l4 4-4 4"/><path d="M16 9H8a4 4 0 0 0 0 8h2"/>',
+    search: '<circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L17 17"/>',
+    comment: '<path d="M3 4h14v9H8l-4 3v-3H3z"/>',
+    share: '<path d="M12 4l5 4-5 4"/><path d="M17 8H9a5 5 0 0 0-5 5v3"/>',
+    align: '<path d="M3 5h14M3 9h9M3 13h14M3 17h9"/>',
+    list: '<circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="10" r="1.2"/><circle cx="4" cy="14" r="1.2"/><path d="M8 6h9M8 10h9M8 14h9"/>',
+    spacing: '<path d="M4 4v12M2 6l2-2 2 2M2 14l2 2 2-2M9 5h9M9 10h9M9 15h9"/>',
+    painter: '<path d="M4 3h10v5H4z"/><path d="M14 5.5h2v4H9v2"/><path d="M8 11.5h2V17H8z"/>',
+    table: '<rect x="3" y="4" width="14" height="12" rx="1"/><path d="M3 8h14M3 12h14M8 4v12M13 4v12"/>',
+    image: '<rect x="3" y="4" width="14" height="12" rx="1.5"/><circle cx="7.5" cy="8" r="1.5"/><path d="M3 15l4.5-4.5 3 3 2.5-2.5L17 15"/>',
+    header: '<rect x="4" y="2.5" width="12" height="15" rx="1"/><path d="M6.5 5.5h7"/>',
+    footer: '<rect x="4" y="2.5" width="12" height="15" rx="1"/><path d="M6.5 14.5h7"/>',
+    pagenum: '<path d="M8 5l-1 10M13 5l-1 10M5.5 8.5h9M5 11.5h9"/>',
+    breaks: '<path d="M4 3v5h12V3M4 17v-5h12v5M2 10h3M7.5 10h2M11.5 10h2M15.5 10h2"/>',
+    field: '<rect x="3" y="6" width="14" height="8" rx="1"/><path d="M6 8.5v3"/>',
+    margins: '<rect x="3.5" y="2.5" width="13" height="15" rx="1"/><path d="M6.5 5.5h7v9h-7z" stroke-dasharray="2 1.5"/>',
+    orientation: '<rect x="2.5" y="6" width="15" height="10" rx="1"/><path d="M6 3.5h6l2 2"/>',
+    columns: '<path d="M3 5h6M3 9h6M3 13h6M11 5h6M11 9h6M11 13h6"/>',
+    toc: '<path d="M3 5h9M5 9h10M5 13h10M3 17h9"/>',
+    footnote: '<path d="M3 7h11M3 11h11M3 15h6"/><path d="M15.5 13v4.5M14.2 14.3l1.3-1.3"/>',
+    citation: '<path d="M4 8h4v4H4zM4 12c0 2 1 3.2 3 3.5M11 8h4v4h-4zM11 12c0 2 1 3.2 3 3.5"/>',
+    bib: '<path d="M4 4h4.5A1.5 1.5 0 0 1 10 5.5V16a1.5 1.5 0 0 0-1.5-1.5H4zM16 4h-4.5A1.5 1.5 0 0 0 10 5.5V16a1.5 1.5 0 0 1 1.5-1.5H16z"/>',
+    track: '<path d="M4 14.5L13 5.5l2 2-9 9H4z"/><path d="M3 18h14"/>',
+    lock: '<rect x="4.5" y="9" width="11" height="8" rx="1"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>',
+    mail: '<rect x="2.5" y="5" width="15" height="10" rx="1"/><path d="M2.5 5.5L10 11l7.5-5.5"/>',
+    styleset: '<path d="M4 16L9 4l5 12M6 12h6"/><path d="M15 6h3M15 9h3"/>',
+    font: '<path d="M3 16l5-12 5 12M5 12h6"/><path d="M14 16v-5a2 2 0 0 1 4 0v5M14 13.5h4"/>',
+    view: '<rect x="2.5" y="4" width="15" height="12" rx="1"/><path d="M2.5 7.5h15"/>',
+    show: '<path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.3"/>',
+    zoom: '<circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L17 17M6.5 8.5h4M8.5 6.5v4"/>',
+    read: '<path d="M2 5c3-1 5.5-1 8 1 2.5-2 5-2 8-1v11c-3-1-5.5-1-8 1-2.5-2-5-2-8-1z"/><path d="M10 6v11"/>',
+    print: '<rect x="5" y="2.5" width="10" height="15" rx="1"/><path d="M7.5 6h5M7.5 9h5M7.5 12h5"/>',
+    web: '<rect x="2.5" y="4" width="15" height="12" rx="1"/><path d="M2.5 7.5h15M5 5.8h.01M7 5.8h.01"/>',
+    add: '<path d="M10 4v12M4 10h12"/>',
+  };
+
+  function ico(name, cls) {
+    return '<svg class="' + (cls || 'word-ico') + '" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON_PATHS[name] || '') + '</svg>';
+  }
+
   function createInitialState(config) {
     const cfg = config && typeof config === 'object' ? config : {};
     const defaultBlocks = [
-      { id: 'b1', text: 'Stageverslag MBO College Westpoort', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none' },
-      { id: 'b2', text: '1. Inleiding en bedrijfscontext', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none' },
-      { id: 'b3', text: 'Tijdens mijn BPV-periode werk ik op de administratie met Microsoft 365 (Office 365).', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none' },
+      { id: 'b1', text: 'Stageverslag MBO College Westpoort', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none', level: 0 },
+      { id: 'b2', text: '1. Inleiding en bedrijfscontext', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none', level: 0 },
+      { id: 'b3', text: 'Tijdens mijn BPV-periode werk ik op de administratie met Microsoft 365 (Office 365).', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none', level: 0 },
     ];
     const blocks = Array.isArray(cfg.blocks) && cfg.blocks.length > 0
       ? cfg.blocks.map(function (b, idx) {
@@ -36,6 +80,7 @@
             underline: Boolean(b.underline),
             align: String(b.align || 'left'),
             list: String(b.list || 'none'),
+            level: Math.max(0, Math.min(2, Number(b.level) || 0)),
           };
         })
       : defaultBlocks;
@@ -295,7 +340,110 @@
       fontSize: 11,
       lineSpacing: '115',
       blockColors: {},
+      commentsPane: null, // null = automatisch (open als er opmerkingen zijn)
+      shareOpen: false,
+      shareCopied: false,
+      justSaved: false,
+      focusQat: null,
+      focusZoom: false,
     };
+
+    // ---- Ongedaan maken / Opnieuw (Ctrl+Z / Ctrl+Y) ----
+    const HISTORY_CAP = 50;
+    const history = { undo: [], redo: [] };
+    let lastSnap = '';
+
+    function snapState() {
+      const copy = Object.assign({}, state);
+      delete copy.activeTab;
+      delete copy.selectedBlockId;
+      delete copy.formatPainter;
+      return JSON.stringify({ s: copy, c: ui.blockColors });
+    }
+
+    function resetHistory() {
+      history.undo = [];
+      history.redo = [];
+      lastSnap = snapState();
+    }
+
+    function commitHistory() {
+      if (destroyed) return false;
+      const cur = snapState();
+      if (cur === lastSnap) return false;
+      if (lastSnap) {
+        history.undo.push(lastSnap);
+        if (history.undo.length > HISTORY_CAP) history.undo.shift();
+      }
+      history.redo = [];
+      lastSnap = cur;
+      ui.justSaved = false;
+      return true;
+    }
+
+    function restoreSnap(snap) {
+      const parsed = JSON.parse(snap);
+      const keepTab = state.activeTab;
+      const keepSel = state.selectedBlockId;
+      state = Object.assign(parsed.s, { activeTab: keepTab, selectedBlockId: keepSel, formatPainter: null });
+      if (!findBlock(state, state.selectedBlockId)) {
+        state.selectedBlockId = state.blocks[0] ? state.blocks[0].id : null;
+      }
+      ui.blockColors = parsed.c || {};
+      lastSnap = snap;
+    }
+
+    function updateQatInPlace() {
+      const u = containerEl.querySelector('[data-wqat="undo"]');
+      if (u) u.disabled = history.undo.length === 0 && snapState() === lastSnap;
+      const r = containerEl.querySelector('[data-wqat="redo"]');
+      if (r) r.disabled = history.redo.length === 0;
+    }
+
+    function runHistory(direction, refocusEditor) {
+      commitHistory();
+      const from = direction === 'undo' ? history.undo : history.redo;
+      const to = direction === 'undo' ? history.redo : history.undo;
+      if (from.length === 0) return;
+      to.push(lastSnap);
+      restoreSnap(from.pop());
+      ui.contextMenu = null;
+      ui.openMenu = null;
+      if (refocusEditor && state.selectedBlockId) {
+        const b = findBlock(state, state.selectedBlockId);
+        ui.focusCaret = { blockId: state.selectedBlockId, offset: b ? b.text.length : 0 };
+      } else if (!refocusEditor) {
+        ui.focusQat = direction;
+      }
+      render();
+      evaluateLive(direction === 'undo' ? 'Ongedaan maken: laatste actie teruggedraaid.' : 'Opnieuw: actie opnieuw uitgevoerd.');
+    }
+
+    function saveDocument() {
+      commitHistory();
+      ui.justSaved = true;
+      const flag = containerEl.querySelector('[data-wsaved]');
+      if (flag) flag.textContent = '• Opgeslagen in OneDrive';
+      updateQatInPlace();
+      if (api && typeof api.showFeedback === 'function') {
+        api.showFeedback('Document opgeslagen in OneDrive (Automatisch opslaan staat aan).', 'info');
+      }
+    }
+
+    function estimatePages() {
+      return 1 + (state.hasPageBreak ? 1 : 0) + (state.hasSectionBreak ? 1 : 0) + Math.floor(countWords() / 450);
+    }
+
+    function a11yStatus() {
+      const imgIssue = state.images.some(function (im) { return !String(im.altText || '').trim(); });
+      const inspIssue = state.inspectorIssues.some(function (it) { return !it.fixed; });
+      return imgIssue || inspIssue ? 'Toegankelijkheid: onderzoeken' : 'Toegankelijkheid: alles in orde';
+    }
+
+    function statsText() {
+      const w = countWords();
+      return 'Pagina 1 van ' + estimatePages() + ' · ' + w + (w === 1 ? ' woord' : ' woorden');
+    }
 
     function countWords() {
       let total = 0;
@@ -368,8 +516,10 @@
     function updateStatusStatsInPlace() {
       const statEl = containerEl.querySelector('[data-word-stats="true"]');
       if (statEl) {
-        statEl.textContent = 'Pagina 1 van 1 · Woorden: ' + countWords() + ' · Alinea’s: ' + state.blocks.length + ' · Tabellen: ' + state.tables.length + ' · Zoom: ' + ui.zoom + '%';
+        statEl.textContent = statsText();
       }
+      const a11yEl = containerEl.querySelector('[data-word-a11y]');
+      if (a11yEl) a11yEl.textContent = a11yStatus();
     }
 
     function updateActiveBlockChrome(bid) {
@@ -423,6 +573,7 @@
 
     function sync(feedbackMsg, feedbackType) {
       if (destroyed) return;
+      commitHistory();
       render();
       evaluateLive(feedbackMsg, feedbackType);
     }
@@ -440,11 +591,11 @@
       sync(feedbackMsg, 'info');
     }
 
-    function ribbonDrop(id, labelHtml, ariaLabel, menuHtml, extraCls) {
+    function ribbonDrop(id, labelHtml, ariaLabel, menuHtml, extraCls, tip) {
       const isOpen = ui.openMenu === id;
       return (
         '<div class="ribbon-drop">' +
-          '<button type="button" class="ribbon-drop-btn' + (extraCls ? ' ' + extraCls : '') + '" data-wdrop="' + id + '" aria-label="' + escapeHtml(ariaLabel) + '" aria-haspopup="menu" aria-expanded="' + isOpen + '">' +
+          '<button type="button" class="ribbon-drop-btn' + (extraCls ? ' ' + extraCls : '') + '" data-wdrop="' + id + '" aria-label="' + escapeHtml(ariaLabel) + '" title="' + escapeHtml(tip || ariaLabel) + '" aria-haspopup="menu" aria-expanded="' + isOpen + '">' +
             '<span>' + labelHtml + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
           '</button>' +
           (isOpen ? '<div class="ribbon-menu" role="menu" aria-label="' + escapeHtml(ariaLabel) + '">' + menuHtml + '</div>' : '') +
@@ -577,7 +728,7 @@
         '<div class="ribbon-menu__section">Documentweergaven</div>' +
         '<button type="button" class="ribbon-menu__item' + (ui.viewMode === 'print' ? ' is-selected' : '') + '" role="menuitem" data-wact="view-mode" data-val="print"><span class="ribbon-menu__item-text"><span>Afdrukweergave</span><span class="ribbon-menu__sub">Standaard A4-weergave</span></span>' + (ui.viewMode === 'print' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item' + (ui.viewMode === 'read' ? ' is-selected' : '') + '" role="menuitem" data-wact="view-mode" data-val="read"><span class="ribbon-menu__item-text"><span>Leesmodus</span><span class="ribbon-menu__sub">Rustige achtergrond om na te lezen</span></span>' + (ui.viewMode === 'read' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="ribbon-menu__item' + (ui.viewMode === 'web' ? ' is-selected' : '') + '" role="menuitem" data-wact="view-mode" data-val="web"><span class="ribbon-menu__item-text"><span>Weblay-out</span><span class="ribbon-menu__sub">Volledige schermbreedte</span></span>' + (ui.viewMode === 'web' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+        '<button type="button" class="ribbon-menu__item' + (ui.viewMode === 'web' ? ' is-selected' : '') + '" role="menuitem" data-wact="view-mode" data-val="web"><span class="ribbon-menu__item-text"><span>Webindeling</span><span class="ribbon-menu__sub">Volledige schermbreedte</span></span>' + (ui.viewMode === 'web' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
 
       const showMenu =
         '<div class="ribbon-menu__section">Weergeven in venster</div>' +
@@ -675,25 +826,25 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Start-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('font-family', fontLabel, 'Lettertype kiezen', m.fontFamilyMenu, 'ribbon-drop-btn--font') +
-                ribbonDrop('font-size', String(ui.fontSize), 'Tekengrootte kiezen', m.fontSizeMenu, 'ribbon-drop-btn--size') +
-                '<button type="button" class="sim-btn" data-wact="toggle" data-prop="bold" aria-pressed="' + sel.bold + '" aria-label="Vet"><strong>B</strong></button>' +
-                '<button type="button" class="sim-btn" data-wact="toggle" data-prop="italic" aria-pressed="' + sel.italic + '" aria-label="Cursief"><em>I</em></button>' +
-                '<button type="button" class="sim-btn" data-wact="toggle" data-prop="underline" aria-pressed="' + sel.underline + '" aria-label="Onderstrepen"><u>U</u></button>' +
-                ribbonDrop('text-color', colorLabelHtml, 'Tekstkleur kiezen', m.colorMenu) +
+                ribbonDrop('font-family', fontLabel, 'Lettertype kiezen', m.fontFamilyMenu, 'ribbon-drop-btn--font', 'Lettertype') +
+                ribbonDrop('font-size', String(ui.fontSize), 'Tekengrootte kiezen', m.fontSizeMenu, 'ribbon-drop-btn--size', 'Tekengrootte') +
+                '<button type="button" class="sim-btn word-fmt-btn" data-wact="toggle" data-prop="bold" aria-pressed="' + sel.bold + '" aria-label="Vet" title="Vet (Ctrl+B)"><strong>B</strong></button>' +
+                '<button type="button" class="sim-btn word-fmt-btn" data-wact="toggle" data-prop="italic" aria-pressed="' + sel.italic + '" aria-label="Cursief" title="Cursief (Ctrl+I)"><em>I</em></button>' +
+                '<button type="button" class="sim-btn word-fmt-btn" data-wact="toggle" data-prop="underline" aria-pressed="' + sel.underline + '" aria-label="Onderstrepen" title="Onderstrepen (Ctrl+U)"><u>U</u></button>' +
+                ribbonDrop('text-color', colorLabelHtml, 'Tekstkleur kiezen', m.colorMenu, '', 'Tekstkleur') +
               '</div><span class="sim-toolbar-group__label">Lettertype</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('align', 'Uitlijning', 'Uitlijning kiezen', m.alignMenu) +
-                ribbonDrop('list', 'Lijsten', 'Lijst kiezen', m.listMenu) +
-                ribbonDrop('leading', '↕', 'Regelafstand kiezen', m.leadingMenu) +
+                ribbonDrop('align', ico('align') + 'Uitlijning', 'Uitlijning kiezen', m.alignMenu, '', 'Uitlijning (Ctrl+L / Ctrl+E / Ctrl+R / Ctrl+J)') +
+                ribbonDrop('list', ico('list') + 'Lijsten', 'Lijst kiezen', m.listMenu, '', 'Opsommingstekens en nummering') +
+                ribbonDrop('leading', ico('spacing'), 'Regelafstand kiezen', m.leadingMenu, '', 'Regel- en alinea-afstand') +
               '</div><span class="sim-toolbar-group__label">Alinea</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('styles', 'Stijl: ' + styleLabel, 'Stijl kiezen', m.styleMenu) +
-                '<button type="button" class="sim-btn" data-wact="style" data-val="heading1" aria-pressed="' + (sel.style === 'heading1') + '">Kop 1</button>' +
+                ribbonDrop('styles', 'Stijl: ' + styleLabel, 'Stijl kiezen', m.styleMenu, '', 'Stijlen') +
+                '<button type="button" class="sim-btn word-style-chip" data-wact="style" data-val="heading1" aria-pressed="' + (sel.style === 'heading1') + '" title="Stijl Kop 1">Kop 1</button>' +
               '</div><span class="sim-toolbar-group__label">Stijlen</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn" data-wact="painter" aria-pressed="' + Boolean(state.formatPainter) + '">Opmaak</button>' +
-                ribbonDrop('edit-tools', 'Zoeken', 'Zoeken en bewerken', editMenu) +
+                '<button type="button" class="sim-btn" data-wact="painter" aria-pressed="' + Boolean(state.formatPainter) + '" title="Opmaak kopiëren/plakken">' + ico('painter') + 'Opmaak</button>' +
+                ribbonDrop('edit-tools', ico('search') + 'Zoeken', 'Zoeken en bewerken', editMenu, '', 'Zoeken en vervangen (Ctrl+H)') +
               '</div><span class="sim-toolbar-group__label">Bewerken</span></div>' +
             '</div>'
           );
@@ -715,19 +866,19 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Invoegen-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('table', 'Tabel', 'Tabel invoegen', tableMenu) +
-                '<button type="button" class="sim-btn" data-wact="insert-image">Afbeelding</button>' +
+                ribbonDrop('table', ico('table') + 'Tabel', 'Tabel invoegen', tableMenu, '', 'Tabel invoegen') +
+                '<button type="button" class="sim-btn" data-wact="insert-image" title="Afbeeldingen invoegen">' + ico('image') + 'Afbeelding</button>' +
               '</div><span class="sim-toolbar-group__label">Tabellen &amp; Illustraties</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-winput="header" value="' + escapeHtml(state.headerText) + '" placeholder="Koptekst..." aria-label="Koptekst">' +
-                '<button type="button" class="sim-btn" data-wact="set-header">Koptekst</button>' +
+                '<button type="button" class="sim-btn" data-wact="set-header" title="Koptekst bewerken">' + ico('header') + 'Koptekst</button>' +
                 '<input type="text" class="sim-input" data-winput="footer" value="' + escapeHtml(state.footerText) + '" placeholder="Voettekst..." aria-label="Voettekst">' +
-                '<button type="button" class="sim-btn" data-wact="set-footer">Voettekst</button>' +
-                '<button type="button" class="sim-btn" data-wact="toggle-pagenum" aria-pressed="' + state.pageNumbers + '">Paginanummer</button>' +
+                '<button type="button" class="sim-btn" data-wact="set-footer" title="Voettekst bewerken">' + ico('footer') + 'Voettekst</button>' +
+                '<button type="button" class="sim-btn" data-wact="toggle-pagenum" aria-pressed="' + state.pageNumbers + '" title="Paginanummer invoegen">' + ico('pagenum') + 'Paginanummer</button>' +
               '</div><span class="sim-toolbar-group__label">Koptekst en voettekst</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('ins-breaks', 'Einden', 'Einden invoegen', m.breakMenu) +
-                '<button type="button" class="sim-btn" data-wact="add-formfield">Formulierveld</button>' +
+                ribbonDrop('ins-breaks', ico('breaks') + 'Einden', 'Einden invoegen', m.breakMenu, '', 'Pagina- en sectie-einden (Ctrl+Enter)') +
+                '<button type="button" class="sim-btn" data-wact="add-formfield" title="Inhoudsbesturingselement invoegen">' + ico('field') + 'Formulierveld</button>' +
               '</div><span class="sim-toolbar-group__label">Pagina’s &amp; Besturing</span></div>' +
             '</div>'
           );
@@ -737,8 +888,8 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Ontwerpen-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('styleset', 'Stijlset: ' + state.styleSet, 'Documentstijlset', renderStyleSetMenu()) +
-                ribbonDrop('des-font', 'Lettertypen', 'Documentlettertype', m.fontFamilyMenu) +
+                ribbonDrop('styleset', ico('styleset') + 'Stijlset: ' + state.styleSet, 'Documentstijlset', renderStyleSetMenu()) +
+                ribbonDrop('des-font', ico('font') + 'Lettertypen', 'Documentlettertype', m.fontFamilyMenu) +
               '</div><span class="sim-toolbar-group__label">Documentopmaak</span></div>' +
             '</div>'
           );
@@ -747,13 +898,13 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Indeling-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('margins', 'Marges', 'Paginamarges', m.marginMenu) +
-                ribbonDrop('orientation', 'Afdrukstand', 'Afdrukstand', m.orientMenu) +
-                ribbonDrop('columns', 'Kolommen', 'Kolommen', m.colsMenu) +
-                ribbonDrop('breaks', 'Einden', 'Einden invoegen', m.breakMenu) +
+                ribbonDrop('margins', ico('margins') + 'Marges', 'Paginamarges', m.marginMenu) +
+                ribbonDrop('orientation', ico('orientation') + 'Afdrukstand', 'Afdrukstand', m.orientMenu) +
+                ribbonDrop('columns', ico('columns') + 'Kolommen', 'Kolommen', m.colsMenu) +
+                ribbonDrop('breaks', ico('breaks') + 'Einden', 'Einden invoegen', m.breakMenu, '', 'Pagina- en sectie-einden (Ctrl+Enter)') +
               '</div><span class="sim-toolbar-group__label">Pagina-instelling</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('ind-styleset', 'Stijlset: ' + state.styleSet, 'Documentstijlset', renderStyleSetMenu()) +
+                ribbonDrop('ind-styleset', ico('styleset') + 'Stijlset: ' + state.styleSet, 'Documentstijlset', renderStyleSetMenu()) +
               '</div><span class="sim-toolbar-group__label">Documentstijl</span></div>' +
             '</div>'
           );
@@ -768,16 +919,16 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Verwijzingen-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('toc', 'Inhoudsopgave', 'Inhoudsopgave', tocMenu) +
+                ribbonDrop('toc', ico('toc') + 'Inhoudsopgave', 'Inhoudsopgave', tocMenu) +
               '</div><span class="sim-toolbar-group__label">Inhoudsopgave</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-winput="footnote" placeholder="Tekst voetnoot..." aria-label="Voetnoottekst">' +
-                '<button type="button" class="sim-btn" data-wact="add-footnote">Voetnoot invoegen</button>' +
+                '<button type="button" class="sim-btn" data-wact="add-footnote" title="Voetnoot invoegen">' + ico('footnote') + 'Voetnoot invoegen</button>' +
               '</div><span class="sim-toolbar-group__label">Voetnoten</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-winput="citation" placeholder="Bron (bijv. MBO Raad, 2026)" aria-label="APA bronvermelding">' +
-                '<button type="button" class="sim-btn" data-wact="add-citation">Citaat (APA)</button>' +
-                ribbonDrop('bib', 'Bibliografie', 'Bibliografie', bibMenu) +
+                '<button type="button" class="sim-btn" data-wact="add-citation" title="Citaat invoegen (APA-stijl)">' + ico('citation') + 'Citaat (APA)</button>' +
+                ribbonDrop('bib', ico('bib') + 'Bibliografie', 'Bibliografie', bibMenu) +
               '</div><span class="sim-toolbar-group__label">Citaten en bibliografie</span></div>' +
             '</div>'
           );
@@ -787,14 +938,14 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Controleren-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn" data-wact="toggle-track" aria-pressed="' + state.trackChangesEnabled + '">Wijzigingen bijhouden</button>' +
+                '<button type="button" class="sim-btn" data-wact="toggle-track" aria-pressed="' + state.trackChangesEnabled + '" title="Wijzigingen bijhouden (Ctrl+Shift+E)">' + ico('track') + 'Wijzigingen bijhouden</button>' +
               '</div><span class="sim-toolbar-group__label">Bijhouden</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-winput="comment" placeholder="Opmerking bij geselecteerde alinea..." aria-label="Nieuwe opmerking">' +
-                '<button type="button" class="sim-btn" data-wact="add-comment">Nieuwe opmerking</button>' +
+                '<button type="button" class="sim-btn" data-wact="add-comment" title="Nieuwe opmerking">' + ico('comment') + 'Nieuwe opmerking</button>' +
               '</div><span class="sim-toolbar-group__label">Opmerkingen</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn" data-wact="restrict-editing" aria-pressed="' + state.protection.restrictEditing + '">Bewerken beperken</button>' +
+                '<button type="button" class="sim-btn" data-wact="restrict-editing" aria-pressed="' + state.protection.restrictEditing + '" title="Bewerken beperken">' + ico('lock') + 'Bewerken beperken</button>' +
               '</div><span class="sim-toolbar-group__label">Beveiligen</span></div>' +
             '</div>'
           );
@@ -812,12 +963,12 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Verzendlijsten-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('merge-fields', 'Samenvoegveld', 'Samenvoegveld invoegen', fieldMenu) +
+                ribbonDrop('merge-fields', ico('mail') + 'Samenvoegveld', 'Samenvoegveld invoegen', fieldMenu) +
                 '<button type="button" class="sim-btn sim-btn--primary" data-wact="run-merge">Voltooien en samenvoegen</button>' +
               '</div><span class="sim-toolbar-group__label">Afdruk samenvoegen</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-winput="filename" value="' + escapeHtml(state.protection.savedFileName) + '" aria-label="Bestandsnaam">' +
-                ribbonDrop('save-as', 'Opslaan als', 'Opslaan of exporteren', saveMenu) +
+                ribbonDrop('save-as', ico('save') + 'Opslaan als', 'Opslaan of exporteren', saveMenu, '', 'Opslaan als (F12)') +
               '</div><span class="sim-toolbar-group__label">Bestand &amp; Export</span></div>' +
             '</div>'
           );
@@ -827,13 +978,13 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Beeld-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('viewmode', 'Weergaven', 'Documentweergaven', m.viewMenu) +
+                ribbonDrop('viewmode', ico('view') + 'Weergaven', 'Documentweergaven', m.viewMenu) +
               '</div><span class="sim-toolbar-group__label">Weergaven</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('show', 'Weergeven', 'Weergeven in venster', m.showMenu) +
+                ribbonDrop('show', ico('show') + 'Weergeven', 'Weergeven in venster', m.showMenu) +
               '</div><span class="sim-toolbar-group__label">Weergeven</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('zoom', 'Zoomen (' + ui.zoom + '%)', 'Zoomniveau', m.zoomMenu) +
+                ribbonDrop('zoom', ico('zoom') + 'Zoomen (' + ui.zoom + '%)', 'Zoomniveau', m.zoomMenu) +
               '</div><span class="sim-toolbar-group__label">Zoomen</span></div>' +
             '</div>'
           );
@@ -911,18 +1062,27 @@
           '</div>'
         : '';
 
-      let numberedCounter = 0;
+      const listCounters = [0, 0, 0];
+      const romans = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
       const blocksHtml = state.blocks.map(function (b, idx) {
         const bColor = ui.blockColors[b.id] || 'default';
+        const lvl = Math.max(0, Math.min(2, Number(b.level) || 0));
+        let numLabel = '';
         if (b.list === 'numbered') {
-          numberedCounter += 1;
+          listCounters[lvl] += 1;
+          for (let d = lvl + 1; d < listCounters.length; d += 1) listCounters[d] = 0;
+          const n = listCounters[lvl];
+          numLabel = lvl === 0 ? n + '.' : lvl === 1 ? String.fromCharCode(96 + ((n - 1) % 26) + 1) + '.' : (romans[n - 1] || n) + '.';
         } else {
-          numberedCounter = 0;
+          listCounters[0] = 0;
+          listCounters[1] = 0;
+          listCounters[2] = 0;
         }
+        const bulletGlyph = lvl === 0 ? '•' : lvl === 1 ? '◦' : '▪';
         const markerHtml = b.list === 'bullet'
-          ? '<span class="word-block__marker" contenteditable="false" aria-hidden="true">•</span>'
+          ? '<span class="word-block__marker" contenteditable="false" aria-hidden="true">' + bulletGlyph + '</span>'
           : b.list === 'numbered'
-            ? '<span class="word-block__marker" contenteditable="false" aria-hidden="true">' + numberedCounter + '.</span>'
+            ? '<span class="word-block__marker" contenteditable="false" aria-hidden="true">' + numLabel + '</span>'
             : '';
         const cls = [
           'word-block',
@@ -932,6 +1092,7 @@
           b.underline ? 'word-block--underline' : '',
           b.align !== 'left' ? 'word-block--align-' + b.align : '',
           b.list !== 'none' ? 'word-block--' + b.list : '',
+          b.list !== 'none' && lvl > 0 ? 'word-block--level-' + lvl : '',
           bColor !== 'default' ? 'word-block--color-' + bColor : '',
           b.id === state.selectedBlockId ? 'is-selected' : '',
           state.formatPainter ? 'word-block--painter-ready' : '',
@@ -1026,13 +1187,21 @@
           '</div>'
         : '';
 
-      const commentsCard = state.comments.length > 0
-        ? '<div class="word-subcard"><h4>Opmerkingen (' + state.comments.length + ')</h4>' +
+      const commentsVisible = ui.commentsPane !== null ? ui.commentsPane : state.comments.length > 0;
+      const commentsCard = commentsVisible
+        ? '<div class="word-subcard word-comments-pane" role="region" aria-label="Opmerkingen"><h4>' + ico('comment') + ' Opmerkingen (' + state.comments.length + ')</h4>' +
+            (state.comments.length === 0
+              ? '<p class="word-comments-empty">Nog geen opmerkingen. Klik in een alinea en kies <strong>Controleren › Nieuwe opmerking</strong>.</p>' +
+                '<button type="button" class="sim-btn" data-wtab-jump="controleren">' + ico('add') + 'Nieuwe opmerking</button>'
+              : '') +
             state.comments.map(function (c) {
+              const author = String(c.author || 'Student');
+              const initials = author.split(/\s+/).filter(Boolean).slice(0, 2).map(function (p) { return p.charAt(0).toUpperCase(); }).join('') || 'S';
               return (
-                '<div class="word-comment-item">' +
-                  '<span><strong>' + escapeHtml(c.author || 'Student') + ':</strong> ' + escapeHtml(c.text) + (c.resolved ? ' <span class="sim-badge sim-badge--ok">Opgelost</span>' : '') + '</span>' +
-                  (!c.resolved ? '<button type="button" class="sim-btn" data-comment-resolve="' + escapeHtml(c.id) + '">Oplossen</button>' : '') +
+                '<div class="word-comment-item' + (c.resolved ? ' is-resolved' : '') + '">' +
+                  '<span class="word-comment-avatar" aria-hidden="true">' + escapeHtml(initials) + '</span>' +
+                  '<span class="word-comment-body"><strong>' + escapeHtml(author) + ':</strong> ' + escapeHtml(c.text) + (c.resolved ? ' <span class="sim-badge sim-badge--ok">Opgelost</span>' : '') + '</span>' +
+                  (!c.resolved ? '<button type="button" class="sim-btn" data-comment-resolve="' + escapeHtml(c.id) + '" title="Opmerking oplossen">Oplossen</button>' : '') +
                 '</div>'
               );
             }).join('') +
@@ -1114,34 +1283,94 @@
         ui.viewMode === 'web' ? 'word-page--webmode' : '',
         ui.zoom !== 100 ? 'word-page--zoom-' + ui.zoom : '',
       ].filter(Boolean).join(' ');
-      const pageFontStyle = ui.fontSize !== 11 ? ' style="font-size:' + Math.round((ui.fontSize / 11) * 100) + '%;"' : '';
+      const pageFontStyle = ' style="font-size:' + Math.round((ui.fontSize / 11) * ui.zoom) + '%;"';
+      const pageClassesV4 = pageClasses + ' word-page--v4' + (ui.viewMode === 'print' ? ' word-page--print' : '');
+
+      // Realistische liniaal (cm) met grijze marges
+      const isLandscape = state.orientation === 'landscape';
+      const isNarrow = state.margins === 'narrow';
+      const pageCm = isLandscape ? 29.7 : 21;
+      const marginCm = isNarrow ? 1.27 : 2.54;
+      const textCm = Math.round((pageCm - 2 * marginCm) * 100) / 100;
+      const marginPct = Math.round((marginCm / pageCm) * 10000) / 100;
+      let rulerNums = '';
+      for (let cm = 1; cm < textCm; cm += 1) {
+        rulerNums += '<span class="word-ruler__num" style="left:' + (Math.round((cm / textCm) * 10000) / 100) + '%;">' + cm + '</span>';
+      }
+      const rulerHtml = ui.showRuler && ui.viewMode === 'print'
+        ? '<div class="word-ruler' + (isLandscape ? ' word-ruler--landscape' : '') + '" aria-hidden="true">' +
+            '<div class="word-ruler__track" style="--word-ruler-margin:' + marginPct + '%;--word-ruler-cm:' + (Math.round((100 / textCm) * 1000) / 1000) + '%;">' +
+              '<div class="word-ruler__text">' + rulerNums + '<span class="word-ruler__indent word-ruler__indent--left"></span><span class="word-ruler__indent word-ruler__indent--right"></span></div>' +
+            '</div>' +
+          '</div>'
+        : '';
+
+      const shareDialogHtml = ui.shareOpen
+        ? '<div class="office-inline-dialog word-share" role="dialog" aria-label="Document delen">' +
+            '<div class="office-inline-dialog__head">' +
+              '<strong>' + ico('share') + ' ‘' + escapeHtml(state.protection.savedFileName) + '’ delen</strong>' +
+              '<button type="button" class="sim-btn" data-wshare-act="close" aria-label="Delen sluiten" title="Sluiten">✕</button>' +
+            '</div>' +
+            '<div class="office-inline-dialog__row">' +
+              '<input type="text" class="sim-input word-share__input" data-wshare-input="true" placeholder="Voeg een naam, groep of e-mailadres toe" aria-label="Naam, groep of e-mailadres">' +
+              '<select class="sim-select" data-wshare-perm="true" aria-label="Machtiging">' +
+                '<option value="edit">Kan bewerken</option><option value="view">Kan weergeven</option>' +
+              '</select>' +
+            '</div>' +
+            '<p class="word-share__info">🔒 Alleen personen in <strong>ROC van Amsterdam</strong> met de koppeling kunnen dit document openen.</p>' +
+            '<div class="office-inline-dialog__row">' +
+              '<button type="button" class="sim-btn sim-btn--primary" data-wshare-act="send">Verzenden</button>' +
+              '<button type="button" class="sim-btn" data-wshare-act="copy">' + (ui.shareCopied ? '✓ Koppeling gekopieerd' : '🔗 Koppeling kopiëren') + '</button>' +
+            '</div>' +
+          '</div>'
+        : '';
+
+      const undoDisabled = history.undo.length === 0 && snapState() === lastSnap;
+      const redoDisabled = history.redo.length === 0;
+      const qatHtml =
+        '<span class="sim-qat" role="toolbar" aria-label="Werkbalk Snelle toegang">' +
+          '<button type="button" class="sim-qat__btn" data-wqat="save" title="Opslaan (Ctrl+S)" aria-label="Opslaan (Ctrl+S)">' + ico('save') + '</button>' +
+          '<button type="button" class="sim-qat__btn" data-wqat="undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken (Ctrl+Z)"' + (undoDisabled ? ' disabled' : '') + '>' + ico('undo') + '</button>' +
+          '<button type="button" class="sim-qat__btn" data-wqat="redo" title="Opnieuw (Ctrl+Y)" aria-label="Opnieuw (Ctrl+Y)"' + (redoDisabled ? ' disabled' : '') + '>' + ico('redo') + '</button>' +
+        '</span>';
+
+      const zoomPct = ui.zoom;
+      const viewBtn = function (id, label, icon) {
+        return '<button type="button" class="sim-viewbtn" data-wview="' + id + '" aria-pressed="' + (ui.viewMode === id) + '" title="' + label + '" aria-label="' + label + '">' + ico(icon) + '</button>';
+      };
 
       containerEl.innerHTML =
         '<div class="sim-app" data-word-root="true" tabindex="-1" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
           '<div class="sim-titlebar">' +
             '<div class="sim-titlebar__left">' +
-              '<span class="sim-autosave-pill"><span class="sim-autosave-dot" aria-hidden="true"></span>Automatisch opslaan: Aan</span>' +
+              '<span class="sim-autosave-pill" title="Automatisch opslaan in OneDrive"><span class="sim-autosave-dot" aria-hidden="true"></span>Automatisch opslaan: Aan</span>' +
+              qatHtml +
               '<span class="sim-titlebar__title" data-word-title="true">' + escapeHtml(state.protection.savedFileName) + ' — ' + DISPLAY_NAME + '</span>' +
+              '<span class="sim-saved-flag" data-wsaved="true">' + (ui.justSaved ? '• Opgeslagen in OneDrive' : '• Opgeslagen') + '</span>' +
             '</div>' +
             '<div class="sim-titlebar__meta">' +
-              '<span class="sim-titlebar__search">Zoeken (Ctrl+H)</span>' +
-              '<span>Stijlset: ' + escapeHtml(state.styleSet) + ' · ' + (state.columns === 2 ? '2 kolommen' : '1 kolom') + ' · ' + (state.orientation === 'landscape' ? 'Liggend' : 'Staand') + (state.protection.restrictEditing ? ' · Beveiligd' : '') + '</span>' +
+              '<button type="button" class="sim-titlebar__search word-search" data-wsearch="true" title="Zoeken (Ctrl+F)" aria-label="Zoeken in document (Ctrl+F)">' + ico('search') + '<span>Zoeken</span></button>' +
+              (state.protection.restrictEditing ? '<span class="sim-badge sim-badge--warn">Beveiligd</span>' : '') +
               '<span class="sim-profile-badge" aria-hidden="true">MBO</span>' +
+              '<span class="sim-winctl" aria-hidden="true"><span>—</span><span>▢</span><span>✕</span></span>' +
             '</div>' +
           '</div>' +
-          '<div class="sim-ribbon-tabs" role="tablist" aria-label="Word-lint">' + tabsHtml + '</div>' +
+          '<div class="sim-ribbon-tabs" role="tablist" aria-label="Word-lint">' + tabsHtml +
+            '<div class="sim-tabbar-actions">' +
+              '<button type="button" class="sim-comments-btn" data-wcomments="true" aria-pressed="' + commentsVisible + '" title="Opmerkingen">' + ico('comment') + '<span>Opmerkingen</span></button>' +
+              '<button type="button" class="sim-share-btn" data-wshare="true" aria-expanded="' + ui.shareOpen + '" title="Delen">' + ico('share') + '<span>Delen</span></button>' +
+            '</div>' +
+          '</div>' +
           renderRibbonControls() +
+          shareDialogHtml +
           saveDialogHtml +
           findBarHtml +
-          '<div class="word-workspace">' +
-            (ui.showRuler
-              ? '<div style="display:flex;justify-content:space-between;padding:4px 14px;background:#f1f5f9;border:1px solid var(--roc-border);border-radius:4px;font-size:11px;font-weight:700;color:#64748b;user-select:none;" aria-hidden="true">' +
-                  '<span>0 cm</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span>12</span><span>14</span><span>' + (state.orientation === 'landscape' ? '24 cm' : '16 cm') + '</span>' +
-                '</div>'
-              : '') +
+          '<div class="word-workspace word-workspace--v4' + (ui.viewMode !== 'print' ? ' word-workspace--' + ui.viewMode : '') + '">' +
             '<div class="word-stage-row' + (ui.showNavPane ? ' word-stage-row--with-nav' : '') + '">' +
               navPaneHtml +
-              '<div class="' + pageClasses + '" data-word-page="true"' + pageFontStyle + '>' +
+              '<div class="word-canvas' + (zoomPct > 100 ? ' word-canvas--zoomed-in' : '') + '" data-word-canvas="true" style="--word-zoom:' + (zoomPct / 100) + ';">' +
+              rulerHtml +
+              '<div class="' + pageClassesV4 + '" data-word-page="true"' + pageFontStyle + '>' +
                 ((state.headerText || ui.editingHeader)
                   ? '<div class="word-hf-bar"><span><strong>Koptekst:</strong></span><span class="word-hf-edit" contenteditable="true" role="textbox" aria-label="Koptekst direct op pagina bewerken" data-wedit-hf="header">' + escapeHtml(state.headerText) + '</span></div>'
                   : '<button type="button" class="word-hf-zone" data-wact="activate-header" aria-label="Koptekst direct bovenaan pagina toevoegen">Koptekst toevoegen (klik om bovenaan de pagina te typen)…</button>') +
@@ -1157,13 +1386,29 @@
                   ? '<div class="word-hf-bar"><span><strong>Voettekst:</strong></span><span class="word-hf-edit" contenteditable="true" role="textbox" aria-label="Voettekst direct op pagina bewerken" data-wedit-hf="footer">' + escapeHtml(state.footerText || '') + '</span><span>' + (state.pageNumbers ? 'Pagina 1 van 2' : '') + '</span></div>'
                   : '<button type="button" class="word-hf-zone" data-wact="activate-footer" aria-label="Voettekst direct onderaan pagina toevoegen">Voettekst toevoegen (klik om onderaan de pagina te typen)…</button>') +
               '</div>' +
+              '</div>' +
             '</div>' +
             (sideHtml ? '<div class="word-side-panels">' + sideHtml + '</div>' : '') +
           '</div>' +
           renderContextMenu() +
-          '<div class="sim-statusbar">' +
-            '<span data-word-stats="true">Pagina 1 van 1 · Woorden: ' + countWords() + ' · Alinea’s: ' + state.blocks.length + ' · Tabellen: ' + state.tables.length + ' · Zoom: ' + ui.zoom + '%</span>' +
-            '<span>' + (state.formatPainter ? 'Opmaak kopiëren ACTIEF — klik op doelalinea' : (state.protection.exportedPdf ? 'PDF geëxporteerd' : 'Klik direct in het document om te typen · Enter = nieuwe alinea · Rechtermuisknop voor opmaak')) + '</span>' +
+          '<div class="sim-statusbar word-statusbar">' +
+            '<span class="word-statusbar__left">' +
+              '<span data-word-stats="true">' + statsText() + '</span>' +
+              '<span class="word-statusbar__lang" title="Taal voor controle">Nederlands (Nederland)</span>' +
+              '<span class="word-statusbar__a11y" data-word-a11y="true">' + a11yStatus() + '</span>' +
+              '<span class="word-statusbar__hint">' + (state.formatPainter ? 'Opmaak kopiëren ACTIEF — klik op doelalinea' : (state.protection.exportedPdf ? 'PDF geëxporteerd' : (state.trackChangesEnabled ? 'Wijzigingen bijhouden: Aan' : 'Rechtermuisknop voor opmaak'))) + '</span>' +
+            '</span>' +
+            '<span class="sim-statusbar__right">' +
+              viewBtn('read', 'Leesmodus', 'read') +
+              viewBtn('print', 'Afdrukweergave', 'print') +
+              viewBtn('web', 'Webindeling', 'web') +
+              '<span class="sim-zoom">' +
+                '<button type="button" class="sim-zoom__btn" data-wzoom="-10" aria-label="Uitzoomen" title="Uitzoomen">−</button>' +
+                '<input type="range" class="sim-zoom__range" data-wzoom-range="true" min="50" max="200" step="10" value="' + zoomPct + '" aria-label="Zoomen">' +
+                '<button type="button" class="sim-zoom__btn" data-wzoom="10" aria-label="Inzoomen" title="Inzoomen">+</button>' +
+                '<span class="sim-zoom__pct" data-wzoom-pct="true">' + zoomPct + '%</span>' +
+              '</span>' +
+            '</span>' +
           '</div>' +
         '</div>';
 
@@ -1193,6 +1438,19 @@
         ui.focusFind = false;
         const findInp = containerEl.querySelector('[data-winput="find"]');
         if (findInp) findInp.focus();
+      } else if (ui.focusQat) {
+        const whichQat = ui.focusQat;
+        ui.focusQat = null;
+        const qBtn = containerEl.querySelector('[data-wqat="' + whichQat + '"]');
+        if (qBtn && !qBtn.disabled) qBtn.focus();
+        else {
+          const rootEl = containerEl.querySelector('[data-word-root="true"]');
+          if (rootEl) rootEl.focus();
+        }
+      } else if (ui.focusZoom) {
+        ui.focusZoom = false;
+        const zr = containerEl.querySelector('[data-wzoom-range]');
+        if (zr) zr.focus();
       }
     }
 
@@ -1404,12 +1662,42 @@
             return;
           }
 
+          if (ev.key === 'Tab' && !mod && !ev.altKey && b.list !== 'none') {
+            const curLvl = Math.max(0, Math.min(2, Number(b.level) || 0));
+            const nextLvl = ev.shiftKey ? curLvl - 1 : curLvl + 1;
+            if (nextLvl >= 0 && nextLvl <= 2) {
+              ev.preventDefault();
+              const pos = getCaretOffset(this);
+              b.text = (this.textContent || '').replace(/\r?\n/g, ' ');
+              b.level = nextLvl;
+              ui.focusCaret = { blockId: bid, offset: pos };
+              sync(ev.shiftKey ? 'Lijstniveau verlaagd (Shift+Tab).' : 'Lijstniveau verhoogd (Tab).');
+            }
+            return;
+          }
+
+          if (ev.key === 'Enter' && mod && !ev.shiftKey && !ev.altKey) {
+            ev.preventDefault();
+            b.text = (this.textContent || '').replace(/\r?\n/g, ' ');
+            state.hasPageBreak = true;
+            ui.focusCaret = { blockId: bid, offset: getCaretOffset(this) };
+            sync('Pagina-einde ingevoegd (Ctrl+Enter).');
+            return;
+          }
+
           if (ev.key === 'Enter') {
             ev.preventDefault();
             const plain = (this.textContent || '').replace(/\r?\n/g, ' ');
             const pos = getCaretOffset(this);
             if (b.list !== 'none' && plain.trim() === '') {
+              if ((Number(b.level) || 0) > 0) {
+                b.level = (Number(b.level) || 0) - 1;
+                ui.focusCaret = { blockId: bid, offset: 0 };
+                sync('Lijstniveau verlaagd.');
+                return;
+              }
               b.list = 'none';
+              b.level = 0;
               ui.focusCaret = { blockId: bid, offset: 0 };
               sync('Lijst beëindigd.');
               return;
@@ -1427,6 +1715,7 @@
               underline: false,
               align: b.align,
               list: b.list !== 'none' ? b.list : 'none',
+              level: b.list !== 'none' ? (Number(b.level) || 0) : 0,
             };
             state.blocks.splice(bIdx + 1, 0, newBlock);
             state.selectedBlockId = newId;
@@ -1440,10 +1729,19 @@
             const selObj = window.getSelection ? window.getSelection() : null;
             const isCollapsed = !selObj || selObj.isCollapsed;
             if (pos === 0 && isCollapsed) {
+              if (b.list !== 'none' && (Number(b.level) || 0) > 0) {
+                ev.preventDefault();
+                b.text = (this.textContent || '').replace(/\r?\n/g, ' ');
+                b.level = (Number(b.level) || 0) - 1;
+                ui.focusCaret = { blockId: bid, offset: 0 };
+                sync();
+                return;
+              }
               if (b.list !== 'none') {
                 ev.preventDefault();
                 b.text = (this.textContent || '').replace(/\r?\n/g, ' ');
                 b.list = 'none';
+                b.level = 0;
                 ui.focusCaret = { blockId: bid, offset: 0 };
                 sync();
                 return;
@@ -1540,7 +1838,7 @@
             const idx = state.blocks.findIndex(function (x) { return x.id === state.selectedBlockId; });
             const newId = 'b' + (state.blocks.length + 1) + '_' + Date.now().toString(36).slice(-3);
             const insAt = idx !== -1 ? idx + 1 : state.blocks.length;
-            state.blocks.splice(insAt, 0, { id: newId, text: '', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none' });
+            state.blocks.splice(insAt, 0, { id: newId, text: '', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none', level: 0 });
             state.selectedBlockId = newId;
             ui.focusCaret = { blockId: newId, offset: 0 };
             sync('Nieuwe alinea ingevoegd.');
@@ -1557,21 +1855,78 @@
             render();
           }
         });
+        rootApp.addEventListener('focusout', function () {
+          if (isRendering || destroyed) return;
+          if (commitHistory()) updateQatInPlace();
+        });
         rootApp.addEventListener('keydown', function (ev) {
           if (ev.key === 'Escape') {
-            if (ui.contextMenu || ui.openMenu || ui.saveDialogOpen) {
+            if (ui.contextMenu || ui.openMenu || ui.saveDialogOpen || ui.shareOpen) {
               ev.preventDefault();
               ui.contextMenu = null;
               ui.openMenu = null;
               ui.saveDialogOpen = false;
+              ui.shareOpen = false;
               render();
             }
             return;
           }
+          const mod = ev.ctrlKey || ev.metaKey;
+          const k = (ev.key || '').toLowerCase();
+          if (mod && !ev.altKey && !ev.shiftKey && k === 's') {
+            ev.preventDefault();
+            saveDocument();
+            return;
+          }
+          if (mod && !ev.altKey && !ev.shiftKey && k === 'f') {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            ui.openMenu = null;
+            ui.findBarOpen = true;
+            ui.focusFind = true;
+            render();
+            return;
+          }
+          if (ev.key === 'F12' && !mod) {
+            ev.preventDefault();
+            ui.openMenu = null;
+            ui.saveDialogOpen = true;
+            ui.focusBackstage = true;
+            render();
+            return;
+          }
           const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
           if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-          const mod = ev.ctrlKey || ev.metaKey;
-          const k = ev.key.toLowerCase();
+          const inEditor = Boolean(ev.target && ev.target.closest && ev.target.closest('[data-wedit]'));
+          if (mod && !ev.altKey && k === 'z' && !ev.shiftKey) {
+            ev.preventDefault();
+            runHistory('undo', inEditor);
+            return;
+          }
+          if (mod && !ev.altKey && ((k === 'y' && !ev.shiftKey) || (k === 'z' && ev.shiftKey))) {
+            ev.preventDefault();
+            runHistory('redo', inEditor);
+            return;
+          }
+          if (mod && ev.shiftKey && !ev.altKey && k === 'e') {
+            ev.preventDefault();
+            state.trackChangesEnabled = !state.trackChangesEnabled;
+            sync(state.trackChangesEnabled ? 'Wijzigingen bijhouden staat aan (Ctrl+Shift+E).' : 'Wijzigingen bijhouden staat uit (Ctrl+Shift+E).');
+            return;
+          }
+          const alignMap = { e: 'center', l: 'left', r: 'right', j: 'justify' };
+          if (mod && !ev.shiftKey && !ev.altKey && alignMap[k]) {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            ui.openMenu = null;
+            if (inEditor) {
+              const edEl = ev.target.closest('[data-wedit]');
+              ui.focusCaret = { blockId: edEl.getAttribute('data-wedit'), offset: getCaretOffset(edEl) };
+            }
+            const alignVal = alignMap[k];
+            applyBlockChange(function (b) { b.align = alignVal; }, 'Uitlijning bijgewerkt met sneltoets Ctrl+' + k.toUpperCase() + '.');
+            return;
+          }
           if (mod && k === 'b') {
             ev.preventDefault();
             ui.contextMenu = null;
@@ -1596,6 +1951,121 @@
             ui.focusFind = true;
             render();
           }
+        });
+      }
+
+      // ---- Echtheid: werkbalk Snelle toegang, Zoeken, Opmerkingen, Delen, weergaven en zoom ----
+      const qatBtns = containerEl.querySelectorAll('[data-wqat]');
+      for (let i = 0; i < qatBtns.length; i += 1) {
+        qatBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const q = this.getAttribute('data-wqat');
+          if (q === 'save') saveDocument();
+          else runHistory(q === 'redo' ? 'redo' : 'undo', false);
+        });
+      }
+      const searchBtn = containerEl.querySelector('[data-wsearch]');
+      if (searchBtn) {
+        searchBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ui.contextMenu = null;
+          ui.openMenu = null;
+          ui.findBarOpen = true;
+          ui.focusFind = true;
+          render();
+        });
+      }
+      const commentsBtn = containerEl.querySelector('[data-wcomments]');
+      if (commentsBtn) {
+        commentsBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const visibleNow = ui.commentsPane !== null ? ui.commentsPane : state.comments.length > 0;
+          ui.commentsPane = !visibleNow;
+          ui.openMenu = null;
+          ui.contextMenu = null;
+          render();
+        });
+      }
+      const shareBtn = containerEl.querySelector('[data-wshare]');
+      if (shareBtn) {
+        shareBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ui.shareOpen = !ui.shareOpen;
+          ui.shareCopied = false;
+          ui.openMenu = null;
+          ui.contextMenu = null;
+          render();
+          const shareInp = containerEl.querySelector('[data-wshare-input]');
+          if (shareInp) shareInp.focus();
+        });
+      }
+      const shareActs = containerEl.querySelectorAll('[data-wshare-act]');
+      for (let i = 0; i < shareActs.length; i += 1) {
+        shareActs[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const sa = this.getAttribute('data-wshare-act');
+          if (sa === 'close') {
+            ui.shareOpen = false;
+            render();
+          } else if (sa === 'copy') {
+            ui.shareCopied = true;
+            render();
+            const copyBtn = containerEl.querySelector('[data-wshare-act="copy"]');
+            if (copyBtn) copyBtn.focus();
+            if (api && typeof api.showFeedback === 'function') api.showFeedback('Koppeling gekopieerd: personen in je organisatie met de koppeling kunnen het document openen.', 'info');
+          } else if (sa === 'send') {
+            const inp = containerEl.querySelector('[data-wshare-input]');
+            const hasName = Boolean(inp && String(inp.value || '').trim());
+            if (!hasName) {
+              if (api && typeof api.showFeedback === 'function') api.showFeedback('Voeg eerst een naam, groep of e-mailadres toe.', 'info');
+              if (inp) inp.focus();
+              return;
+            }
+            ui.shareOpen = false;
+            render();
+            if (api && typeof api.showFeedback === 'function') api.showFeedback('Uitnodiging verzonden. De ontvanger krijgt een e-mail met de koppeling.', 'info');
+          }
+        });
+      }
+      const viewBtns = containerEl.querySelectorAll('[data-wview]');
+      for (let i = 0; i < viewBtns.length; i += 1) {
+        viewBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ui.viewMode = this.getAttribute('data-wview') || 'print';
+          ui.openMenu = null;
+          sync('Weergave gewijzigd naar ' + (ui.viewMode === 'read' ? 'Leesmodus' : ui.viewMode === 'web' ? 'Webindeling' : 'Afdrukweergave') + '.');
+        });
+      }
+      const zoomBtns = containerEl.querySelectorAll('[data-wzoom]');
+      for (let i = 0; i < zoomBtns.length; i += 1) {
+        zoomBtns[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const delta = Number(this.getAttribute('data-wzoom')) || 0;
+          ui.zoom = Math.max(50, Math.min(200, Math.round((ui.zoom + delta) / 10) * 10));
+          render();
+        });
+      }
+      const zoomRange = containerEl.querySelector('[data-wzoom-range]');
+      if (zoomRange) {
+        const applyZoomInPlace = function (z) {
+          ui.zoom = Math.max(50, Math.min(200, z));
+          const canvasEl = containerEl.querySelector('[data-word-canvas]');
+          if (canvasEl) {
+            canvasEl.style.setProperty('--word-zoom', String(ui.zoom / 100));
+            canvasEl.classList.toggle('word-canvas--zoomed-in', ui.zoom > 100);
+          }
+          const pageEl = containerEl.querySelector('[data-word-page]');
+          if (pageEl) pageEl.style.fontSize = Math.round((ui.fontSize / 11) * ui.zoom) + '%';
+          const pctEl = containerEl.querySelector('[data-wzoom-pct]');
+          if (pctEl) pctEl.textContent = ui.zoom + '%';
+        };
+        zoomRange.addEventListener('input', function () {
+          applyZoomInPlace(Number(this.value) || 100);
+        });
+        zoomRange.addEventListener('change', function () {
+          applyZoomInPlace(Number(this.value) || 100);
+          ui.focusZoom = true;
+          render();
         });
       }
 
@@ -1627,7 +2097,7 @@
             render();
           } else if (act === 'view-mode') {
             ui.viewMode = val || 'print';
-            sync('Weergave gewijzigd naar ' + (ui.viewMode === 'read' ? 'Leesmodus' : ui.viewMode === 'web' ? 'Weblay-out' : 'Afdrukweergave') + '.');
+            sync('Weergave gewijzigd naar ' + (ui.viewMode === 'read' ? 'Leesmodus' : ui.viewMode === 'web' ? 'Webindeling' : 'Afdrukweergave') + '.');
           } else if (act === 'toggle-ruler') {
             ui.showRuler = !ui.showRuler;
             sync(ui.showRuler ? 'Liniaal (cm) zichtbaar gemaakt.' : 'Liniaal verborgen.');
@@ -1669,7 +2139,7 @@
             sync(state.formatPainter ? 'Opmaak gekopieerd: klik nu op een doelalinea om toe te passen.' : 'Opmaak kopiëren geannuleerd.');
           } else if (act === 'add-block') {
             const nextId = 'b' + (state.blocks.length + 1) + '_' + Date.now().toString(36).slice(-3);
-            state.blocks.push({ id: nextId, text: '', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none' });
+            state.blocks.push({ id: nextId, text: '', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none', level: 0 });
             state.selectedBlockId = nextId;
             ui.focusCaret = { blockId: nextId, offset: 0 };
             sync('Nieuwe alinea toegevoegd.');
@@ -2000,6 +2470,7 @@
       }
     }
 
+    resetHistory();
     render();
 
     return {
@@ -2026,6 +2497,13 @@
         ui.fontSize = 11;
         ui.lineSpacing = '115';
         ui.blockColors = {};
+        ui.commentsPane = null;
+        ui.shareOpen = false;
+        ui.shareCopied = false;
+        ui.justSaved = false;
+        ui.focusQat = null;
+        ui.focusZoom = false;
+        resetHistory();
         render();
       },
       destroy: function () {

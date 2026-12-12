@@ -5,6 +5,33 @@
   const DISPLAY_NAME = 'Veilig Werken, AVG & Copilot (AI)';
   const ACCENT_COLOR = '#6B21A8';
 
+  // Real-app chrome per werkbank: Microsoft sign-in, Word + Purview, Outlook, Microsoft 365 Copilot.
+  const MODE_META = {
+    mfa: { accent: '#0067B8', app: 'Microsoft-account', where: 'login.microsoftonline.com', glyph: 'ms' },
+    avg: { accent: '#185ABD', app: 'Word', where: 'BPV-dossier_klant.docx · Opgeslagen in OneDrive', glyph: 'W' },
+    phishing: { accent: '#0F6CBD', app: 'Outlook', where: 'Postvak IN', glyph: 'O' },
+    copilot: { accent: '#6B21A8', app: 'Microsoft 365 Copilot', where: 'Chat · Werk', glyph: 'cp' },
+  };
+  const SENS_LABELS = [
+    { id: 'Openbaar', color: '#107C10' },
+    { id: 'Algemeen', color: '#0F6CBD' },
+    { id: 'Vertrouwelijk', color: '#CA5010' },
+    { id: 'Zeer vertrouwelijk', color: '#A4262C' },
+  ];
+  const PII_TYPES = [
+    { id: 'bsn', label: 'Burgerservicenummer (BSN)', re: /\bBSN\b|\b\d{9}\b/i },
+    { id: 'iban', label: 'IBAN-bankrekeningnummer', re: /\b[A-Z]{2}\d{2}\s?[A-Z]{4}\s?\d{6,10}\b/ },
+    { id: 'phone', label: 'Telefoonnummer', re: /(\+31|\b0)\s?6[\s-]?\d{8}\b|\b0\d{2,3}[\s-]\d{6,7}\b/ },
+    { id: 'email', label: 'E-mailadres', re: /[^\s@]+@[^\s@]+\.[a-z]{2,}/i },
+    { id: 'address', label: 'Adres / postcode', re: /\b\d{4}\s?[A-Z]{2}\b|\b[a-z]+(straat|laan|weg|plein|gracht)\s\d+/i },
+    { id: 'birth', label: 'Geboortedatum', re: /\b\d{1,2}[-/]\d{1,2}[-/](19|20)\d{2}\b|geboren/i },
+  ];
+  const COPILOT_SUGGESTIONS = [
+    'Vat de veiligheidsregels samen voor nieuwe stagiairs',
+    'Schrijf een korte welkomstmail voor nieuwe stagiairs',
+    'Maak een checklist voor mijn eerste stagedag',
+  ];
+
   function escapeHtml(val) {
     return String(val === null || val === undefined ? '' : val)
       .replace(/&/g, '&amp;')
@@ -16,6 +43,21 @@
 
   function cloneDeep(obj) {
     return JSON.parse(JSON.stringify(obj));
+  }
+
+  function capitalize(s) {
+    const t = String(s || '');
+    return t.charAt(0).toUpperCase() + t.slice(1);
+  }
+
+  function initialsOf(name) {
+    const parts = String(name || '').replace(/[^A-Za-zÀ-ÿ0-9\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '?';
+    return (parts[0].charAt(0) + (parts.length > 1 ? parts[1].charAt(0) : '')).toUpperCase();
+  }
+
+  function pad2(n) {
+    return (n < 10 ? '0' : '') + n;
   }
 
   function scorePassphrase(pw) {
@@ -164,16 +206,57 @@
     return { statusMap, allPassed };
   }
 
+  // Which part of a phishing message a flag label refers to (sender, link, urgency, ...).
+  function classifyFlag(label) {
+    const l = String(label || '').toLowerCase();
+    if (/afzender|nummer|sticker|naam van de|verzonden door/.test(l)) return 'sender';
+    if (/link|url|http|domein|website|koppeling|\.xyz|\.ru|\.top/.test(l)) return 'link';
+    if (/tijd|dreig|spoed|binnen|direct|vandaag|urgent|druk|deadline|minuten|haast|onmiddellijk|vernietig/.test(l)) return 'urgency';
+    if (/wachtwoord|inlog|betaal|bedrag|iban|overmaken|gegevens/.test(l)) return 'request';
+    if (/valuta|€|euro/.test(l)) return 'currency';
+    if (/qr/.test(l)) return 'qrcode';
+    return '';
+  }
+
+  function senderParts(sender) {
+    const s = String(sender || '');
+    const m = /([^\s<>()"]+@[^\s<>()"]+)/.exec(s);
+    if (!m) return { name: s, address: '' };
+    const addr = m[1];
+    const named = s.replace(addr, '').replace(/[<>()"]/g, '').trim();
+    if (named) return { name: named, address: addr };
+    const local = addr.split('@')[0];
+    const domain = addr.split('@')[1] || '';
+    const org = domain.split('.')[0].split(/[-_]/).filter(Boolean).map(capitalize).join(' ');
+    return { name: capitalize(local.replace(/[._-]+/g, ' ')) + (org ? ' | ' + org : ''), address: addr };
+  }
+
   function mount(containerEl, mission, api) {
     const cfg = (mission && mission.config) || {};
     let state = createInitialState(cfg);
     let completed = false;
     let destroyed = false;
     let isRendering = false;
-    const ui = {
-      openMenu: null,
-      showGuideBanner: false,
-    };
+
+    function randomTwoDigit() {
+      return String(10 + Math.floor(Math.random() * 90));
+    }
+
+    function freshUi() {
+      return {
+        openMenu: null,
+        showGuideBanner: false,
+        showPw: false,
+        testPending: false,
+        testNumber: randomTwoDigit(),
+        testInput: '',
+        testDone: false,
+        pushNumber: '',
+        sensLabel: 'Algemeen',
+        cpFeedback: '',
+      };
+    }
+    const ui = freshUi();
 
     function sync(msg, type) {
       if (destroyed) return;
@@ -195,13 +278,38 @@
       }
     }
 
+    function info(msg, type) {
+      if (api && typeof api.showFeedback === 'function') api.showFeedback(msg, type || 'info');
+    }
+
     function recordErr(msg) {
       if (api && typeof api.recordError === 'function') {
         api.recordError(msg);
       }
     }
 
-    function renderMenuBar() {
+    function nowStamp() {
+      const d = new Date();
+      const days = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+      return days[d.getDay()] + ' ' + d.getDate() + '-' + (d.getMonth() + 1) + '-' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+
+    function clockNow() {
+      const d = new Date();
+      return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    }
+
+    function renderDrop(id, label, menuHtml) {
+      return (
+        '<div class="collab-drop">' +
+          '<button type="button" class="collab-drop-btn sec-appbar__drop" data-sdrop="' + id + '" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === id) + '"><span>' + label + '</span></button>' +
+          (ui.openMenu === id ? '<div class="collab-menu" role="menu" aria-label="' + escapeHtml(label.replace(/[▾\s]+$/, '')) + ' menu">' + menuHtml + '</div>' : '') +
+        '</div>'
+      );
+    }
+
+    function renderAppBar() {
+      const meta = MODE_META[state.activeMode] || MODE_META.mfa;
       const modeMenu =
         '<div class="collab-menu__section">Werkbank kiezen</div>' +
         '<button type="button" class="collab-menu__item' + (state.activeMode === 'mfa' ? ' is-selected' : '') + '" role="menuitem" data-smode="mfa"><span>Wachtwoord &amp; MFA</span>' + (state.activeMode === 'mfa' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
@@ -215,16 +323,21 @@
         '<div class="collab-menu__section">Snelle veiligheidsacties</div>' +
         '<button type="button" class="collab-menu__item" role="menuitem" data-sact="toggle-mfa"><span>2FA Authenticator aan/uit</span>' + (state.mfa.authenticatorEnabled ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="collab-menu__item" role="menuitem" data-sact="cp-scrub"><span>AVG-check AI-prompt bevestigen</span>' + (state.copilot.piiScrubbed ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+
+      let glyph = '';
+      if (meta.glyph === 'ms') glyph = '<span class="sec-mslogo sec-mslogo--sm" aria-hidden="true"><span></span><span></span><span></span><span></span></span>';
+      else if (meta.glyph === 'cp') glyph = '<span class="sec-cop-glyph sec-cop-glyph--sm" aria-hidden="true"></span>';
+      else glyph = '<span class="sec-app-glyph" aria-hidden="true">' + meta.glyph + '</span>';
+
       return (
-        '<div class="collab-menubar" role="toolbar" aria-label="Cyber en AI menubalk">' +
-          '<div class="collab-drop">' +
-            '<button type="button" class="collab-drop-btn" data-sdrop="mode" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'mode') + '"><span>Werkbank ▾</span></button>' +
-            (ui.openMenu === 'mode' ? '<div class="collab-menu" role="menu" aria-label="Werkbank menu">' + modeMenu + '</div>' : '') +
-          '</div>' +
-          '<div class="collab-drop">' +
-            '<button type="button" class="collab-drop-btn" data-sdrop="audit" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'audit') + '"><span>Beeld &amp; AVG-audit ▾</span></button>' +
-            (ui.openMenu === 'audit' ? '<div class="collab-menu" role="menu" aria-label="Beeld en Audit menu">' + auditMenu + '</div>' : '') +
-          '</div>' +
+        '<div class="collab-menubar sec-appbar sec-appbar--' + escapeHtml(state.activeMode) + '" role="toolbar" aria-label="Cyber en AI menubalk">' +
+          '<span class="sec-appbar__app">' + glyph + '<strong>' + escapeHtml(meta.app) + '</strong></span>' +
+          (state.activeMode === 'mfa'
+            ? '<span class="sec-appbar__url"><span aria-hidden="true">🔒</span>' + escapeHtml(meta.where) + '</span>'
+            : '<span class="sec-appbar__where">' + escapeHtml(meta.where) + '</span>') +
+          '<span class="sec-appbar__spacer"></span>' +
+          renderDrop('mode', 'Werkbank ▾', modeMenu) +
+          renderDrop('audit', 'Beeld &amp; AVG-audit ▾', auditMenu) +
         '</div>'
       );
     }
@@ -245,95 +358,322 @@
       };
     }
 
+    function pwReqsHtml(pw) {
+      return '<span class="collab-badge ' + (pw.length >= 12 ? 'collab-badge--ok' : '') + '">' + (pw.length >= 12 ? '✓ ' : '○ ') + '≥12 tekens</span>' +
+        '<span class="collab-badge ' + (/[A-Z]/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/[A-Z]/.test(pw) ? '✓ ' : '○ ') + 'Hoofdletter</span>' +
+        '<span class="collab-badge ' + (/\d/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/\d/.test(pw) ? '✓ ' : '○ ') + 'Cijfer</span>' +
+        '<span class="collab-badge ' + (/[^A-Za-z0-9]/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/[^A-Za-z0-9]/.test(pw) ? '✓ ' : '○ ') + 'Symbool</span>';
+    }
+
+    function strengthWord(score) {
+      return score >= 80 ? 'Sterk' : score >= 50 ? 'Redelijk' : score > 0 ? 'Zwak' : '';
+    }
+
+    function phoneShell(appTitle, inner, extraClass) {
+      return (
+        '<div class="sec-phone' + (extraClass ? ' ' + extraClass : '') + '" aria-label="Smartphone">' +
+          '<div class="sec-phone__notch" aria-hidden="true"></div>' +
+          '<div class="sec-phone__status" aria-hidden="true"><span>' + clockNow() + '</span><span>▂▄▆ 4G ▮</span></div>' +
+          (appTitle ? '<div class="sec-phone__apphead">' + appTitle + '</div>' : '') +
+          '<div class="sec-phone__screen">' + inner + '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderAuthenticatorScreen() {
+      const m = state.mfa;
+      const head = '<span class="sec-auth-logo" aria-hidden="true">🔐</span>Microsoft Authenticator';
+      if (ui.testPending) {
+        return phoneShell(head,
+          '<div class="sec-auth-card">' +
+            '<strong class="sec-auth-title">Aanmeldingsaanvraag goedkeuren?</strong>' +
+            '<span class="sec-auth-acct">ROC van Amsterdam<br>student@rocva.nl</span>' +
+            '<label class="sec-auth-label" for="sec-mfa-num">Voer het nummer in dat wordt weergegeven om u aan te melden.</label>' +
+            '<input id="sec-mfa-num" type="text" inputmode="numeric" maxlength="2" class="collab-input sec-auth-num" data-sinput="mfa-number" value="' + escapeHtml(ui.testInput) + '" placeholder="Nummer" aria-label="Voer het nummer in dat wordt weergegeven">' +
+            '<div class="sec-auth-actions">' +
+              '<button type="button" class="collab-btn sec-auth-btn" data-sact="mfa-test-deny">Nee, ik ben het niet</button>' +
+              '<button type="button" class="collab-btn sec-auth-btn sec-auth-btn--yes" data-sact="mfa-test-approve">Ja</button>' +
+            '</div>' +
+          '</div>');
+      }
+      if (m.pushPromptVisible && m.pushDecision !== 'denied') {
+        return phoneShell(head,
+          '<div class="sec-auth-card sec-phone-card">' +
+            '<span class="sec-auth-alert">5 aanvragen in 2 minuten · ' + clockNow() + '</span>' +
+            '<strong class="sec-auth-title">Aanmeldingsaanvraag goedkeuren?</strong>' +
+            '<span class="sec-auth-acct">ROC van Amsterdam<br>student@rocva.nl</span>' +
+            '<span class="sec-auth-loc">📍 Onbekende locatie · onbekend apparaat</span>' +
+            '<span class="sec-auth-note">Je bent op dit moment zelf níét aan het aanmelden.</span>' +
+            '<label class="sec-auth-label" for="sec-push-num">Voer het nummer in dat wordt weergegeven om u aan te melden.</label>' +
+            '<input id="sec-push-num" type="text" inputmode="numeric" maxlength="2" class="collab-input sec-auth-num" data-sinput="push-number" value="' + escapeHtml(ui.pushNumber) + '" placeholder="Nummer" aria-label="Nummer uit aanmeldscherm">' +
+            '<div class="sec-auth-actions">' +
+              '<button type="button" class="collab-btn sec-auth-btn" data-sact="push-deny" aria-pressed="' + (m.pushDecision === 'denied') + '"><span>Nee, ik ben het niet</span><small>Weigeren — Ik was dit niet!</small></button>' +
+              '<button type="button" class="collab-btn sec-auth-btn sec-auth-btn--yes" data-sact="push-approve">Ja</button>' +
+            '</div>' +
+            '<button type="button" class="collab-btn sec-auth-report" data-sact="push-report" aria-pressed="' + m.reportedIt + '">Melden bij ICT &amp; wachtwoord wijzigen</button>' +
+          '</div>');
+      }
+      if (m.pushPromptVisible && m.pushDecision === 'denied') {
+        return phoneShell(head,
+          '<div class="sec-auth-card sec-phone-card">' +
+            '<strong class="sec-auth-title">Aanvraag geweigerd</strong>' +
+            '<span class="sec-auth-acct">Hebt u niet geprobeerd zich aan te melden? Meld de aanvraag dan als verdacht en wijzig uw wachtwoord.</span>' +
+            '<button type="button" class="collab-btn sec-auth-report" data-sact="push-report" aria-pressed="' + m.reportedIt + '">' + (m.reportedIt ? '✓ Gemeld bij ICT' : 'Melden bij ICT &amp; wachtwoord wijzigen') + '</button>' +
+            '<button type="button" class="collab-btn sec-auth-btn" data-sact="push-deny" aria-pressed="true"><span>Nee, ik ben het niet</span><small>Weigeren — Ik was dit niet!</small></button>' +
+          '</div>');
+      }
+      return phoneShell(head,
+        '<div class="sec-auth-list">' +
+          '<div class="sec-auth-acctrow"><span class="sec-auth-av" aria-hidden="true">R</span><span><strong>ROC van Amsterdam</strong><br><small>student@rocva.nl</small></span></div>' +
+          (m.authenticatorEnabled
+            ? '<div class="sec-auth-code"><span>Eenmalige wachtwoordcode</span><strong>' + escapeHtml(ui.testNumber + '4 ' + ui.testNumber.split('').reverse().join('') + '1') + '</strong></div>'
+            : '<span class="sec-auth-acct">Nog geen account toegevoegd. Schakel tweestapsverificatie in op het aanmeldscherm.</span>') +
+          (ui.testDone ? '<span class="collab-badge collab-badge--ok">✓ Testaanmelding goedgekeurd</span>' : '') +
+        '</div>');
+    }
+
     function renderMfa() {
       const pw = state.mfa.passphrase;
       const score = scorePassphrase(pw);
       const barColor = score >= 80 ? '#16a34a' : score >= 50 ? '#d97706' : '#dc2626';
+      const m = state.mfa;
       return (
-        '<div class="collab-body">' +
-          '<div class="collab-card">' +
-            '<strong>1. Sterke wachtwoordzin &amp; 2FA (Authenticator)</strong>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">' +
-              '<input type="text" class="collab-input" style="flex:1 1 240px;" data-sinput="passphrase" value="' + escapeHtml(pw) + '" placeholder="Bijv. Fiets-Westpoort-2026! (≥12 tekens, hoofdletter, cijfer, teken)" aria-label="Nieuwe wachtwoordzin">' +
-              '<button type="button" class="collab-btn collab-btn--primary" data-sact="check-pw">Wachtwoord opslaan</button>' +
-              '<button type="button" class="collab-btn" data-sact="toggle-mfa" aria-pressed="' + state.mfa.authenticatorEnabled + '">' + (state.mfa.authenticatorEnabled ? '2FA Authenticator ACTIEF' : '2FA Authenticator inschakelen') + '</button>' +
+        '<div class="collab-body sec-mfa">' +
+          '<div class="sec-signin">' +
+            '<div class="sec-signin__brand"><span class="sec-mslogo" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span>Microsoft</span></div>' +
+            '<div class="sec-signin__user">← student@rocva.nl</div>' +
+            '<h3 class="sec-signin__title">Wachtwoord invoeren</h3>' +
+            '<p class="sec-signin__sub">Stel een nieuwe, sterke wachtwoordzin in voor je school- en stage-account.</p>' +
+            '<div class="sec-signin__pwrow">' +
+              '<input type="' + (ui.showPw ? 'text' : 'password') + '" class="collab-input sec-signin__input" data-sinput="passphrase" value="' + escapeHtml(pw) + '" placeholder="Nieuw wachtwoord (bijv. Fiets-Westpoort-2026!)" aria-label="Nieuwe wachtwoordzin" autocomplete="new-password">' +
+              '<button type="button" class="sec-signin__eye" data-sact="pw-show" aria-pressed="' + ui.showPw + '" aria-label="' + (ui.showPw ? 'Wachtwoord verbergen' : 'Wachtwoord weergeven') + '" title="' + (ui.showPw ? 'Verbergen' : 'Weergeven') + '">' + (ui.showPw ? '🙈' : '👁') + '</button>' +
             '</div>' +
             '<div class="pw-meter-track" aria-label="Wachtwoordsterkte ' + score + '%"><div class="pw-meter-fill" data-pw-fill="true" style="width:' + score + '%;background:' + barColor + ';"></div></div>' +
-            '<div class="pw-req-row" data-pw-reqs="true">' +
-              '<span class="collab-badge ' + (pw.length >= 12 ? 'collab-badge--ok' : '') + '">' + (pw.length >= 12 ? '✓ ' : '○ ') + '≥12 tekens</span>' +
-              '<span class="collab-badge ' + (/[A-Z]/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/[A-Z]/.test(pw) ? '✓ ' : '○ ') + 'Hoofdletter</span>' +
-              '<span class="collab-badge ' + (/\d/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/\d/.test(pw) ? '✓ ' : '○ ') + 'Cijfer</span>' +
-              '<span class="collab-badge ' + (/[^A-Za-z0-9]/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/[^A-Za-z0-9]/.test(pw) ? '✓ ' : '○ ') + 'Symbool</span>' +
+            '<div class="pw-req-row" data-pw-reqs="true">' + pwReqsHtml(pw) + '</div>' +
+            '<span class="sec-signin__strength" data-pw-label="true">Sterkte: ' + score + '/100' + (strengthWord(score) ? ' · ' + strengthWord(score) : '') + ' (streef naar ≥80: minimaal 12 tekens, hoofdletter, kleine letter, cijfer en symbool).</span>' +
+            '<div class="sec-signin__actions"><button type="button" class="collab-btn sec-ms-btn" data-sact="check-pw">Wachtwoord opslaan</button></div>' +
+            '<div class="sec-signin__mfa">' +
+              '<strong>Uw account veilig houden</strong>' +
+              '<span>Microsoft Authenticator — keur aanmeldingen goed met nummervergelijking.</span>' +
+              (m.authenticatorEnabled && ui.testPending
+                ? '<div class="sec-signin__number" role="status"><span>Aanmeldingsaanvraag goedkeuren</span><strong data-mfa-number="true">' + escapeHtml(ui.testNumber) + '</strong><small>Open de Authenticator-app en voer het nummer in dat wordt weergegeven.</small></div>'
+                : '') +
+              '<button type="button" class="collab-btn' + (m.authenticatorEnabled ? '' : ' sec-ms-btn') + '" data-sact="toggle-mfa" aria-pressed="' + m.authenticatorEnabled + '">' + (m.authenticatorEnabled ? '✓ 2FA Authenticator ACTIEF' : '2FA Authenticator inschakelen') + '</button>' +
             '</div>' +
-            '<span data-pw-label="true" style="font-size:12px;color:var(--roc-slate);">Sterkte: ' + score + '/100 (streef naar ≥80: minimaal 12 tekens, hoofdletter, kleine letter, cijfer en symbool).</span>' +
           '</div>' +
-          (state.mfa.pushPromptVisible
-            ? '<div class="sec-phone-card">' +
-                '<div class="sec-phone-card__bar"><span>23:14 · Smartphone</span><span>Microsoft Authenticator</span></div>' +
-                '<strong>Onverwachte aanmeldingsmelding (MFA-push-moeheid!)</strong>' +
-                '<p style="margin:0;font-size:13px;">Je telefoon trilt 5 keer achter elkaar met een inlogverzoek vanuit een onbekende locatie terwijl je zelf niet inlogt.</p>' +
-                '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
-                  '<button type="button" class="collab-btn collab-btn--danger" data-sact="push-approve">Goedkeuren (snel van melding af)</button>' +
-                  '<button type="button" class="collab-btn collab-btn--success" data-sact="push-deny" aria-pressed="' + (state.mfa.pushDecision === 'denied') + '">Weigeren — Ik was dit niet!</button>' +
-                  '<button type="button" class="collab-btn" data-sact="push-report" aria-pressed="' + state.mfa.reportedIt + '">Melden bij ICT &amp; wachtwoord wijzigen</button>' +
-                '</div>' +
-              '</div>'
-            : '') +
+          renderAuthenticatorScreen() +
         '</div>'
       );
     }
 
+    function detectPii() {
+      return PII_TYPES.map(function (t) {
+        const hits = state.avg.spans.filter(function (sp) { return t.re.test(sp.text); });
+        return { type: t, hits: hits, allRedacted: hits.length > 0 && hits.every(function (sp) { return sp.redacted; }) };
+      }).filter(function (d) { return d.hits.length > 0; });
+    }
+
     function renderAvg() {
+      const detected = detectPii();
+      const label = SENS_LABELS.find(function (l) { return l.id === ui.sensLabel; }) || SENS_LABELS[1];
+      const needsHigher = detected.length > 0 && (ui.sensLabel === 'Openbaar' || ui.sensLabel === 'Algemeen');
       const spansHtml = state.avg.spans.map(function (sp) {
         return (
-          '<button type="button" class="sec-span-btn' + (sp.redacted ? ' is-redacted' : '') + '" data-sact="toggle-redact" data-spid="' + escapeHtml(sp.id) + '" aria-pressed="' + sp.redacted + '">' +
+          '<button type="button" class="sec-span-btn sec-doc-span' + (sp.redacted ? ' is-redacted' : '') + '" data-sact="toggle-redact" data-spid="' + escapeHtml(sp.id) + '" aria-pressed="' + sp.redacted + '" title="' + (sp.redacted ? 'Redactie ongedaan maken' : 'Markeren voor redactie') + '">' +
             (sp.redacted ? '████████ [AVG GEANONIMISEERD]' : escapeHtml(sp.text)) +
           '</button>'
         );
-      }).join('');
+      }).join(' ');
 
       return (
-        '<div class="collab-body">' +
-          '<div class="collab-card">' +
-            '<strong>AVG / Privacy Redactietool — Klik op alle persoonsgegevens (PII) om te anonimiseren</strong>' +
-            '<div class="sec-doc-box">' +
-              '<div class="sec-memo-head"><span>VERTROUWELIJK · BPV-DOSSIER · AVG-CONTROLE</span><span>Status: ' + (state.avg.verified ? 'GEANONIMISEERD ✓' : 'TE CONTROLEREN') + '</span></div>' +
-              spansHtml +
+        '<div class="sec-word">' +
+          '<div class="sec-word-ribbon" role="toolbar" aria-label="Word Controleren">' +
+            '<span class="sec-word-ribbon__tabs" aria-hidden="true"><span>Bestand</span><span>Start</span><span>Invoegen</span><span class="is-active">Controleren</span></span>' +
+            '<div class="sec-word-ribbon__cmds">' +
+              '<button type="button" class="collab-btn sec-word-cmd" data-sact="avg-verify"><span aria-hidden="true">🔍</span>Redactie controleren</button>' +
+              '<button type="button" class="collab-btn sec-word-cmd" data-sact="avg-report" aria-pressed="' + state.avg.datalekGemeld + '"><span aria-hidden="true">⚠</span>Datalek-procedure melden bij Functionaris Gegevensbescherming (FG)</button>' +
             '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
-              '<button type="button" class="collab-btn collab-btn--primary" data-sact="avg-verify">Redactie controleren</button>' +
-              '<button type="button" class="collab-btn" data-sact="avg-report" aria-pressed="' + state.avg.datalekGemeld + '">Datalek-procedure melden bij Functionaris Gegevensbescherming (FG)</button>' +
+          '</div>' +
+          '<div class="sec-label-bar" style="--sens:' + label.color + ';">' +
+            '<span class="sec-label-bar__ico" aria-hidden="true">🛡</span>' +
+            '<label class="sec-label-bar__lbl">Vertrouwelijkheid' +
+              '<select class="collab-select sec-label-select" data-sinput="sens-label" aria-label="Vertrouwelijkheidslabel">' +
+                SENS_LABELS.map(function (l) { return '<option value="' + escapeHtml(l.id) + '"' + (l.id === ui.sensLabel ? ' selected' : '') + '>' + escapeHtml(l.id) + '</option>'; }).join('') +
+              '</select>' +
+            '</label>' +
+            (needsHigher ? '<span class="sec-label-bar__tip">Beleidstip: dit document lijkt gevoelige gegevens te bevatten. Uw organisatie raadt het label <strong>Vertrouwelijk</strong> aan.</span>' : '') +
+          '</div>' +
+          '<div class="sec-word-body">' +
+            '<div class="sec-word-canvas">' +
+              '<div class="sec-doc-box sec-a4">' +
+                (ui.sensLabel === 'Vertrouwelijk' || ui.sensLabel === 'Zeer vertrouwelijk' ? '<div class="sec-a4__mark" aria-hidden="true">' + escapeHtml(ui.sensLabel.toUpperCase()) + '</div>' : '') +
+                '<div class="sec-memo-head"><span>VERTROUWELIJK · BPV-DOSSIER · AVG-CONTROLE</span><span>Status: ' + (state.avg.verified ? 'GEANONIMISEERD ✓' : 'TE CONTROLEREN') + '</span></div>' +
+                '<div class="sec-a4__text">' + spansHtml + '</div>' +
+                '<div class="sec-a4__foot">Klik op een tekstfragment om het te markeren voor redactie (zwarte balk).</div>' +
+              '</div>' +
             '</div>' +
+            '<aside class="sec-purview" aria-label="Gevoelige gegevens">' +
+              '<div class="sec-purview__head"><span aria-hidden="true">🛡</span><strong>Gevoelige gegevens</strong></div>' +
+              '<span class="sec-purview__sub">Microsoft Purview heeft dit document gescand.</span>' +
+              (detected.length
+                ? '<ul class="sec-purview__list">' +
+                    detected.map(function (d) {
+                      return '<li class="' + (d.allRedacted ? 'is-done' : '') + '"><span class="sec-purview__type">' + escapeHtml(d.type.label) + '</span><span class="sec-purview__state">' + (d.allRedacted ? '✓ Geredigeerd' : d.hits.length + '× gevonden') + '</span></li>';
+                    }).join('') +
+                  '</ul>'
+                : '<span class="sec-purview__sub">Geen standaard gevoelige informatietypen gevonden.</span>') +
+              '<span class="sec-purview__note">Namen worden niet altijd automatisch herkend — controleer de tekst zelf ook.</span>' +
+            '</aside>' +
           '</div>' +
         '</div>'
       );
+    }
+
+    // Builds the message body with clickable highlight hotspots for flags that point at message parts.
+    function buildMessageHtml(message, hotByClass) {
+      const msg = String(message || '');
+      const ranges = [];
+      const addAll = function (re, cls, isLink) {
+        if (!hotByClass[cls]) return;
+        let mm;
+        const rx = new RegExp(re.source, re.flags.indexOf('g') === -1 ? re.flags + 'g' : re.flags);
+        while ((mm = rx.exec(msg)) !== null) {
+          let txt = mm[0];
+          if (isLink) txt = txt.replace(/[.,;:!?)]+$/, '');
+          if (!txt) { rx.lastIndex += 1; continue; }
+          ranges.push({ start: mm.index, end: mm.index + txt.length, cls: cls, link: Boolean(isLink) });
+        }
+      };
+      addAll(/https?:\/\/[^\s]+|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(xyz|ru|top|co|info|biz|click)(\/[^\s]*)?/i, 'link', true);
+      addAll(/spoed!?|binnen \d+\s*(minuten|min|uur)|vandaag[^.!?,]*|\bdirect\b|onmiddellijk|anders [^.!?]*/i, 'urgency', false);
+      addAll(/wachtwoord|log in|inloggen|maak [^.!?]*over|betaal[^.!?]*|IBAN [A-Z0-9]+/i, 'request', false);
+      addAll(/€\s?[\d.,]+/, 'currency', false);
+      ranges.sort(function (a, b) { return a.start - b.start || b.end - a.end; });
+      const kept = [];
+      let lastEnd = -1;
+      ranges.forEach(function (r) {
+        if (r.start >= lastEnd) { kept.push(r); lastEnd = r.end; }
+      });
+      let out = '';
+      let pos = 0;
+      kept.forEach(function (r) {
+        out += escapeHtml(msg.slice(pos, r.start));
+        const fl = hotByClass[r.cls];
+        const text = msg.slice(r.start, r.end);
+        out += '<span class="sec-hot' + (r.link ? ' sec-hot--link' : '') + (fl.marked ? ' is-marked' : '') + '" role="button" tabindex="0" data-shot="' + escapeHtml(fl.id) + '" aria-pressed="' + fl.marked + '" title="' + (r.link ? 'Werkelijke koppeling: ' + escapeHtml(text) + ' — klik om als verdacht te markeren' : 'Klik om als verdacht te markeren') + '">' +
+          (fl.marked ? '<span class="sec-hot__flag" aria-hidden="true">🚩</span>' : '') + escapeHtml(text) +
+          (r.link ? '<span class="sec-hot__tip" aria-hidden="true">' + escapeHtml(text) + '</span>' : '') +
+        '</span>';
+        pos = r.end;
+      });
+      out += escapeHtml(msg.slice(pos));
+      return out;
+    }
+
+    function senderHotspot(inner, fl) {
+      if (!fl) return '<span class="sec-ol-from__who">' + inner + '</span>';
+      return '<span class="sec-hot sec-hot--sender' + (fl.marked ? ' is-marked' : '') + '" role="button" tabindex="0" data-shot="' + escapeHtml(fl.id) + '" aria-pressed="' + fl.marked + '" title="Klik om de afzender als verdacht te markeren">' + (fl.marked ? '<span class="sec-hot__flag" aria-hidden="true">🚩</span>' : '') + inner + '</span>';
+    }
+
+    function renderQrGraphic(fl) {
+      let cells = '';
+      // Deterministic pseudo-QR pattern (finder squares in three corners).
+      for (let r = 0; r < 11; r += 1) {
+        for (let c = 0; c < 11; c += 1) {
+          const finder = (r < 3 && c < 3) || (r < 3 && c > 7) || (r > 7 && c < 3);
+          const on = finder ? !(r === 1 && (c === 1 || c === 9)) && !(r === 9 && c === 1) : ((r * 7 + c * 3 + r * c) % 3 === 0);
+          cells += '<span class="' + (on ? 'is-on' : '') + '"></span>';
+        }
+      }
+      const grid = '<span class="sec-qr" aria-hidden="true">' + cells + '</span>';
+      if (!fl) return grid;
+      return '<span class="sec-hot sec-hot--qr' + (fl.marked ? ' is-marked' : '') + '" role="button" tabindex="0" data-shot="' + escapeHtml(fl.id) + '" aria-pressed="' + fl.marked + '" title="Klik om de QR-code als verdacht te markeren">' + grid + '</span>';
     }
 
     function renderPhishing() {
       const p = state.phishing;
+      const hotByClass = {};
+      p.flags.forEach(function (fl) {
+        const cls = classifyFlag(fl.label);
+        if (cls && !hotByClass[cls]) hotByClass[cls] = fl;
+      });
+      const ch = String(p.channel || '').toLowerCase();
+      const kind = /sms|smishing|whatsapp/.test(ch) ? 'sms' : /qr|quishing/.test(ch) ? 'qr' : 'mail';
+      const sp = senderParts(p.sender);
+      const bodyHtml = buildMessageHtml(p.message, hotByClass);
+
+      let viewer = '';
+      if (kind === 'sms') {
+        viewer = phoneShell('<span class="sec-sms-back" aria-hidden="true">‹</span>' + senderHotspot('<span class="sec-sms-av" aria-hidden="true">👤</span><span>' + escapeHtml(p.sender) + '</span>', hotByClass.sender),
+          '<div class="sec-sms">' +
+            '<span class="sec-sms-day">Sms/mms · vandaag ' + clockNow() + '</span>' +
+            '<div class="sec-sms-bubble">' + bodyHtml + '</div>' +
+            '<span class="sec-sms-warn">Deze afzender staat niet in je contacten.</span>' +
+          '</div>', 'sec-phone--sms');
+      } else if (kind === 'qr') {
+        viewer = phoneShell('<span aria-hidden="true">📷</span> Camera',
+          '<div class="sec-qrscan">' +
+            '<div class="sec-qrscan__view">' +
+              '<span class="sec-qrscan__frame">' + renderQrGraphic(hotByClass.qrcode) + '</span>' +
+              senderHotspot('<span class="sec-qrscan__sticker">🏷 ' + escapeHtml(p.sender) + '</span>', hotByClass.sender) +
+            '</div>' +
+            '<div class="sec-qrscan__pill">' + bodyHtml + '</div>' +
+          '</div>', 'sec-phone--qr');
+      } else {
+        const reportMenu =
+          '<div class="collab-menu__section">Rapporteren</div>' +
+          '<button type="button" class="collab-menu__item" role="menuitem" data-sact="ph-safe" data-val="report_ict"><span>🎣 Phishing melden</span>' + (p.actionTaken === 'report_ict' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+          '<button type="button" class="collab-menu__item" role="menuitem" data-sact="ph-safe" data-val="report_ict"><span>🚫 Ongewenste e-mail melden</span></button>';
+        viewer =
+          '<div class="sec-ol">' +
+            '<div class="sec-ol-cmd" role="toolbar" aria-label="Outlook opdrachten">' +
+              '<span class="sec-ol-cmd__item" aria-hidden="true">↩ Beantwoorden</span>' +
+              '<span class="sec-ol-cmd__item" aria-hidden="true">🗑 Verwijderen</span>' +
+              '<div class="collab-drop">' +
+                '<button type="button" class="collab-drop-btn sec-ol-report" data-sdrop="report" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'report') + '"><span>🛡 Rapporteren ▾</span></button>' +
+                (ui.openMenu === 'report' ? '<div class="collab-menu" role="menu" aria-label="Rapporteren menu">' + reportMenu + '</div>' : '') +
+              '</div>' +
+            '</div>' +
+            '<div class="sec-ol-read">' +
+              '<div class="sec-ol-subject"><span class="sec-ol-ext-tag">[EXTERN]</span> ' + escapeHtml((/^[^.!?]*[.!?]?/.exec(p.message) || [''])[0].slice(0, 70)) + '</div>' +
+              '<div class="sec-ol-ext" role="note">⚠ Sommige personen die dit bericht hebben ontvangen, ontvangen niet vaak e-mail van ' + escapeHtml(sp.address || p.sender) + '. <u>Waarom dit belangrijk is</u></div>' +
+              '<div class="sec-ol-from">' +
+                '<span class="sec-ol-av" aria-hidden="true">' + escapeHtml(initialsOf(sp.name)) + '</span>' +
+                '<div class="sec-ol-from__meta">' +
+                  senderHotspot('<strong>' + escapeHtml(sp.name) + '</strong>' + (sp.address ? ' <span class="sec-ol-addr">&lt;' + escapeHtml(sp.address) + '&gt;</span>' : ''), hotByClass.sender) +
+                  '<span class="sec-ol-to">Aan: Jij</span>' +
+                '</div>' +
+                '<span class="sec-ol-time">' + escapeHtml(nowStamp()) + '</span>' +
+              '</div>' +
+              '<div class="sec-ol-body">' + bodyHtml + '</div>' +
+            '</div>' +
+          '</div>';
+      }
+
       const flagsHtml = p.flags.map(function (fl) {
         return (
-          '<button type="button" class="sec-span-btn' + (fl.marked ? ' is-flagged' : '') + '" data-sact="toggle-flag" data-flid="' + escapeHtml(fl.id) + '" aria-pressed="' + fl.marked + '">' +
+          '<button type="button" class="sec-span-btn sec-flag-btn' + (fl.marked ? ' is-flagged' : '') + '" data-sact="toggle-flag" data-flid="' + escapeHtml(fl.id) + '" aria-pressed="' + fl.marked + '">' +
             (fl.marked ? '🚩 ' : '○ ') + escapeHtml(fl.label) +
           '</button>'
         );
       }).join('');
 
       return (
-        '<div class="collab-body">' +
-          '<div class="collab-card">' +
-            '<strong>Forensische inspectie — ' + escapeHtml(p.channel) + '</strong>' +
-            '<div class="collab-row"><span><strong>Afzender:</strong> ' + escapeHtml(p.sender) + '</span></div>' +
-            '<div class="collab-row"><span>' + escapeHtml(p.message) + '</span></div>' +
+        '<div class="collab-body sec-ph sec-ph--' + kind + '">' +
+          '<div class="sec-ph__viewer">' +
+            '<div class="sec-ph__hint">' + escapeHtml(p.channel) + ' — klik in het bericht op verdachte onderdelen (afzender, koppeling, tijdsdruk) om ze te markeren.</div>' +
+            viewer +
+          '</div>' +
+          '<aside class="collab-card sec-ph__panel" aria-label="Rode vlaggen en vervolgactie">' +
             '<strong>Markeer alle echte rode vlaggen:</strong>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + flagsHtml + '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
-              '<strong>Kies de veilige vervolgactie:</strong>' +
+            '<div class="sec-ph__flags">' + flagsHtml + '</div>' +
+            '<strong>Kies de veilige vervolgactie:</strong>' +
+            '<div class="sec-ph__actions">' +
               '<button type="button" class="collab-btn collab-btn--danger" data-sact="ph-unsafe">Direct klikken / bedrag overmaken</button>' +
               '<button type="button" class="collab-btn collab-btn--success" data-sact="ph-safe" data-val="verify_phone" aria-pressed="' + (p.actionTaken === 'verify_phone') + '">Terugbellen via bekend officieel nummer</button>' +
               '<button type="button" class="collab-btn collab-btn--primary" data-sact="ph-safe" data-val="report_ict" aria-pressed="' + (p.actionTaken === 'report_ict') + '">Blokkeren &amp; melden bij ICT-beveiliging</button>' +
             '</div>' +
-          '</div>' +
+          '</aside>' +
         '</div>'
       );
     }
@@ -341,47 +681,74 @@
     function renderCopilot() {
       const c = state.copilot;
       const preview = buildCopilotPromptPreview();
-      const outHtml = c.aiOutputs.map(function (o) {
+      const srcName = c.source.trim() || 'Handboek Westpoort.docx';
+      const claims = c.aiOutputs.map(function (o, idx) {
         return (
-          '<button type="button" class="sec-span-btn' + (o.flagged ? ' is-flagged' : '') + '" style="text-align:left;" data-sact="toggle-hall" data-aoid="' + escapeHtml(o.id) + '" aria-pressed="' + o.flagged + '">' +
-            (o.flagged ? '⚠ Fout/Hallucinatie gemarkeerd: ' : '• ') + escapeHtml(o.text) +
+          '<button type="button" class="sec-span-btn sec-cop-claim' + (o.flagged ? ' is-flagged' : '') + '" data-sact="toggle-hall" data-aoid="' + escapeHtml(o.id) + '" aria-pressed="' + o.flagged + '" title="' + (o.flagged ? 'Markering als onjuist opheffen' : 'Markeren als onjuist / hallucinatie') + '">' +
+            '<span class="sec-cop-claim__text">' + (o.flagged ? '⚠ Fout/Hallucinatie gemarkeerd: ' : '') + escapeHtml(o.text) + ' <sup class="sec-cop-cite">' + ((idx % 2) + 1) + '</sup></span>' +
+            '<span class="sec-cop-claim__flag" aria-hidden="true">' + (o.flagged ? '⚑' : '⚐') + '</span>' +
           '</button>'
         );
       }).join('');
 
+      const userPrompt = c.promptExecuted
+        ? (c.goal + (c.context ? ' — ' + c.context : '') + (c.expectation ? ' (' + c.expectation + ')' : ''))
+        : 'Geef me een paar feiten over veilig werken met Microsoft 365 en AI.';
+
       return (
-        '<div class="collab-body">' +
-          '<div class="collab-card">' +
-            '<strong>1. Microsoft 365 Copilot Prompt-bouwer (Doel + Context + Bron + Verwachting)</strong>' +
-            '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">' +
-              '<input type="text" class="collab-input" data-sinput="cp-goal" value="' + escapeHtml(c.goal) + '" placeholder="Doel (bijv. Vat de veiligheidsregels samen)" aria-label="Prompt Doel">' +
-              '<input type="text" class="collab-input" data-sinput="cp-context" value="' + escapeHtml(c.context) + '" placeholder="Context (bijv. Voor nieuwe MBO-stagiairs)" aria-label="Prompt Context">' +
-              '<input type="text" class="collab-input" data-sinput="cp-source" value="' + escapeHtml(c.source) + '" placeholder="Bron (bijv. Handboek Westpoort.docx)" aria-label="Prompt Bron">' +
-              '<input type="text" class="collab-input" data-sinput="cp-expect" value="' + escapeHtml(c.expectation) + '" placeholder="Verwachting (bijv. 5 korte bullets op B1-niveau)" aria-label="Prompt Verwachting">' +
-            '</div>' +
-            '<div class="copilot-prompt-preview' + (preview.hasRisk ? ' copilot-prompt-preview--warn' : '') + '" data-cp-preview="true">' +
-              '<strong>Live Copilot-prompt:</strong> ' + escapeHtml(preview.text) +
-            '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-              '<button type="button" class="collab-btn" data-sact="cp-scrub" aria-pressed="' + c.piiScrubbed + '">AVG-check: geen persoonsgegevens in prompt</button>' +
-              '<button type="button" class="collab-btn collab-btn--primary" data-sact="cp-run">Prompt uitvoeren in Copilot</button>' +
-            '</div>' +
-          '</div>' +
-          '<div class="collab-card collab-card--subtle">' +
-            '<strong>2. AI-output factchecken (klik op hallucinaties/onjuiste beweringen), labelen &amp; licentie</strong>' +
+        '<div class="collab-body sec-cop">' +
+          '<div class="sec-cop-chat">' +
+            (!c.promptExecuted
+              ? '<div class="sec-cop-hello"><span class="sec-cop-glyph" aria-hidden="true"></span><strong>Hallo, waarmee kan ik je vandaag helpen?</strong>' +
+                  '<div class="sec-cop-sugs">' +
+                    COPILOT_SUGGESTIONS.map(function (s) { return '<button type="button" class="sec-cop-sug" data-sact="cp-suggest" data-val="' + escapeHtml(s) + '">' + escapeHtml(s) + '</button>'; }).join('') +
+                  '</div>' +
+                '</div>'
+              : '') +
+            '<div class="sec-cop-user"><span class="sec-cop-user__bubble">' + escapeHtml(userPrompt) + '</span><span class="sec-cop-user__av" aria-hidden="true">ST</span></div>' +
             (c.promptExecuted
               ? '<div class="copilot-response-banner" role="status"><strong>✦ Microsoft 365 Copilot</strong> heeft op basis van jouw prompt een concept opgesteld — controleer elke bewering hieronder kritisch op feiten en hallucinaties.</div>'
               : '') +
-            '<div style="display:flex;flex-direction:column;gap:6px;">' + outHtml + '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
-              '<button type="button" class="collab-btn" data-sact="cp-label" aria-pressed="' + c.aiLabelAdded + '">AI-label toevoegen ("Mede gegenereerd met AI en gecontroleerd")</button>' +
-              '<select class="collab-select" data-sinput="cp-license" aria-label="Auteursrecht en licentie">' +
-                '<option value="">Kies juiste licentie / auteursrecht...</option>' +
-                '<option value="cc-by"' + (c.licenseChoice === 'cc-by' ? ' selected' : '') + '>Creative Commons (CC-BY met bronvermelding)</option>' +
-                '<option value="public-domain"' + (c.licenseChoice === 'public-domain' ? ' selected' : '') + '>Publiek domein (CC0)</option>' +
-                '<option value="copyrighted-ask"' + (c.licenseChoice === 'copyrighted-ask' ? ' selected' : '') + '>Auteursrechtelijk beschermd — eerst toestemming vragen</option>' +
-              '</select>' +
-              '<button type="button" class="collab-btn" data-sact="cp-green" aria-pressed="' + c.sustainabilityAction + '">Duurzaam AI- &amp; databeleid toepassen (MBO Raad 4.4)</button>' +
+            '<div class="sec-cop-resp">' +
+              '<div class="sec-cop-resp__head"><span class="sec-cop-glyph sec-cop-glyph--sm" aria-hidden="true"></span><strong>Copilot</strong><span class="sec-cop-resp__sub">' + (c.promptExecuted ? 'Antwoord op jouw prompt' : 'Eerder antwoord in dit gesprek') + ' · klik op een bewering die niet klopt</span></div>' +
+              '<div class="sec-cop-claims">' + claims + '</div>' +
+              '<div class="sec-cop-sources"><span>Bronnen</span><span class="sec-cop-src"><sup>1</sup> ' + escapeHtml(srcName) + '</span><span class="sec-cop-src"><sup>2</sup> Microsoft 365-documentatie (intranet)</span></div>' +
+              '<div class="sec-cop-foot">' +
+                '<span class="sec-cop-disclaimer">Gegenereerd door AI. Controleer op juistheid.</span>' +
+                '<span class="sec-cop-foot__btns">' +
+                  '<button type="button" class="sec-cop-icon" data-sact="cp-fb" data-val="up" aria-pressed="' + (ui.cpFeedback === 'up') + '" aria-label="Leuk" title="Leuk">👍</button>' +
+                  '<button type="button" class="sec-cop-icon" data-sact="cp-fb" data-val="down" aria-pressed="' + (ui.cpFeedback === 'down') + '" aria-label="Niet leuk" title="Niet leuk">👎</button>' +
+                  '<button type="button" class="sec-cop-icon sec-cop-icon--text" data-sact="cp-fb" data-val="copy" title="Kopiëren">⧉ Kopiëren</button>' +
+                '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="collab-card collab-card--subtle sec-cop-use">' +
+              '<strong>Antwoord gebruiken in je document: labelen &amp; licentie</strong>' +
+              '<div class="sec-cop-use__row">' +
+                '<button type="button" class="collab-btn" data-sact="cp-label" aria-pressed="' + c.aiLabelAdded + '">AI-label toevoegen ("Mede gegenereerd met AI en gecontroleerd")</button>' +
+                '<select class="collab-select" data-sinput="cp-license" aria-label="Auteursrecht en licentie">' +
+                  '<option value="">Kies juiste licentie / auteursrecht...</option>' +
+                  '<option value="cc-by"' + (c.licenseChoice === 'cc-by' ? ' selected' : '') + '>Creative Commons (CC-BY met bronvermelding)</option>' +
+                  '<option value="public-domain"' + (c.licenseChoice === 'public-domain' ? ' selected' : '') + '>Publiek domein (CC0)</option>' +
+                  '<option value="copyrighted-ask"' + (c.licenseChoice === 'copyrighted-ask' ? ' selected' : '') + '>Auteursrechtelijk beschermd — eerst toestemming vragen</option>' +
+                '</select>' +
+                '<button type="button" class="collab-btn" data-sact="cp-green" aria-pressed="' + c.sustainabilityAction + '">Duurzaam AI- &amp; databeleid toepassen (MBO Raad 4.4)</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="sec-cop-composer">' +
+            '<input type="text" class="collab-input sec-cop-composer__main" data-sinput="cp-goal" value="' + escapeHtml(c.goal) + '" placeholder="Vraag Copilot iets of typ / voor opties" aria-label="Prompt Doel">' +
+            '<div class="sec-cop-composer__parts">' +
+              '<input type="text" class="collab-input" data-sinput="cp-context" value="' + escapeHtml(c.context) + '" placeholder="Context (bijv. Voor nieuwe MBO-stagiairs)" aria-label="Prompt Context">' +
+              '<input type="text" class="collab-input" data-sinput="cp-source" value="' + escapeHtml(c.source) + '" placeholder="/ Bron (bijv. Handboek Westpoort.docx)" aria-label="Prompt Bron">' +
+              '<input type="text" class="collab-input" data-sinput="cp-expect" value="' + escapeHtml(c.expectation) + '" placeholder="Verwachting (bijv. 5 bullets op B1-niveau)" aria-label="Prompt Verwachting">' +
+            '</div>' +
+            '<div class="copilot-prompt-preview' + (preview.hasRisk ? ' copilot-prompt-preview--warn' : '') + '" data-cp-preview="true">' +
+              '<strong>' + (preview.hasRisk ? '⚠ AVG-let op in prompt:' : 'Live Copilot-prompt:') + '</strong> ' + escapeHtml(preview.text) +
+            '</div>' +
+            '<div class="sec-cop-composer__bar">' +
+              '<button type="button" class="collab-btn sec-cop-scrub" data-sact="cp-scrub" aria-pressed="' + c.piiScrubbed + '">🛡 AVG-check: geen persoonsgegevens in prompt</button>' +
+              '<button type="button" class="collab-btn sec-cop-send" data-sact="cp-run"><span>Prompt uitvoeren in Copilot</span><span aria-hidden="true">➤</span></button>' +
             '</div>' +
           '</div>' +
         '</div>'
@@ -400,13 +767,13 @@
 
     function renderInternal() {
       const modes = [
-        { id: 'mfa', label: 'Wachtwoord & MFA' },
-        { id: 'avg', label: 'AVG & Redactie' },
-        { id: 'phishing', label: 'Phishing & Fraude' },
-        { id: 'copilot', label: 'Copilot AI & Licenties' },
+        { id: 'mfa', label: 'Wachtwoord & MFA', ico: '🔑' },
+        { id: 'avg', label: 'AVG & Redactie', ico: '🛡' },
+        { id: 'phishing', label: 'Phishing & Fraude', ico: '🎣' },
+        { id: 'copilot', label: 'Copilot AI & Licenties', ico: '✦' },
       ];
       const tabsHtml = modes.map(function (m) {
-        return '<button type="button" class="collab-tab" role="tab" aria-selected="' + (state.activeMode === m.id) + '" data-smode="' + m.id + '">' + m.label + '</button>';
+        return '<button type="button" class="collab-tab sec-tab" role="tab" aria-selected="' + (state.activeMode === m.id) + '" data-smode="' + m.id + '"><span class="sec-tab__ico" aria-hidden="true">' + m.ico + '</span>' + escapeHtml(m.label) + '</button>';
       }).join('');
 
       const bodyHtml = state.activeMode === 'mfa'
@@ -421,23 +788,31 @@
         ? '<div class="collab-toolbar" role="note"><strong>Richtlijn MBO Raad 3.1 / AVG:</strong> Gebruik unieke wachtwoordzinnen (≥12 tekens) + 2FA, anonimiseer altijd BSN/namen vóór AI-gebruik of delen, en factcheck AI-output op bronnen.</div>'
         : '';
 
+      const meta = MODE_META[state.activeMode] || MODE_META.mfa;
       containerEl.innerHTML =
-        '<div class="collab-app" data-sec-root="true" style="--collab-accent: ' + ACCENT_COLOR + ';">' +
-          '<div class="collab-header">' +
-            '<span class="collab-header__title">' + DISPLAY_NAME + ' — Cyber- &amp; AI-Werkplaats</span>' +
-            '<span class="collab-header__meta">MBO Raad 3.1 (AVG, Veiligheid &amp; Verantwoorde AI)</span>' +
-          '</div>' +
-          renderMenuBar() +
-          '<div class="collab-tabs" role="tablist" aria-label="Veiligheid en AI werkbanken">' + tabsHtml + '</div>' +
+        '<div class="collab-app sec-app sec-app--' + escapeHtml(state.activeMode) + '" data-sec-root="true" style="--collab-accent: ' + meta.accent + ';">' +
+          '<div class="collab-tabs sec-tabs" role="tablist" aria-label="Veiligheid en AI werkbanken">' + tabsHtml + '</div>' +
+          renderAppBar() +
           guideHtml +
           bodyHtml +
-          '<div class="collab-status">' +
-            '<span>Actieve module: ' + escapeHtml(state.activeMode.toUpperCase()) + '</span>' +
+          '<div class="collab-status sec-status">' +
+            '<span>' + escapeHtml(DISPLAY_NAME) + ' · MBO Raad 3.1 (AVG, Veiligheid &amp; Verantwoorde AI)</span>' +
             '<span>Gebruik Werkbank ▾ of Beeld &amp; AVG-audit ▾ in de bovenbalk.</span>' +
           '</div>' +
         '</div>';
 
       wireEvents();
+    }
+
+    function toggleFlag(flid) {
+      const fl = state.phishing.flags.find(function (x) { return x.id === flid; });
+      if (!fl) return;
+      if (!fl.isRedFlag && !fl.marked) {
+        recordErr('Let op: "' + fl.label + '" is op zichzelf geen phishingkenmerk. Zoek de echte signalen (domein, urgentie, link).');
+        return;
+      }
+      fl.marked = !fl.marked;
+      sync('Phishingkenmerk bijgewerkt.');
     }
 
     function wireEvents() {
@@ -503,15 +878,11 @@
           }
           const lbl = containerEl.querySelector('[data-pw-label="true"]');
           if (lbl) {
-            lbl.textContent = 'Sterkte: ' + sc + '/100 (streef naar ≥80: minimaal 12 tekens, hoofdletter, kleine letter, cijfer en symbool).';
+            lbl.textContent = 'Sterkte: ' + sc + '/100' + (strengthWord(sc) ? ' · ' + strengthWord(sc) : '') + ' (streef naar ≥80: minimaal 12 tekens, hoofdletter, kleine letter, cijfer en symbool).';
           }
           const reqs = containerEl.querySelector('[data-pw-reqs="true"]');
           if (reqs) {
-            reqs.innerHTML =
-              '<span class="collab-badge ' + (pw.length >= 12 ? 'collab-badge--ok' : '') + '">' + (pw.length >= 12 ? '✓ ' : '○ ') + '≥12 tekens</span>' +
-              '<span class="collab-badge ' + (/[A-Z]/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/[A-Z]/.test(pw) ? '✓ ' : '○ ') + 'Hoofdletter</span>' +
-              '<span class="collab-badge ' + (/\d/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/\d/.test(pw) ? '✓ ' : '○ ') + 'Cijfer</span>' +
-              '<span class="collab-badge ' + (/[^A-Za-z0-9]/.test(pw) ? 'collab-badge--ok' : '') + '">' + (/[^A-Za-z0-9]/.test(pw) ? '✓ ' : '○ ') + 'Symbool</span>';
+            reqs.innerHTML = pwReqsHtml(pw);
           }
         });
         pwInp.addEventListener('keydown', function (ev) {
@@ -520,6 +891,31 @@
             const btn = containerEl.querySelector('[data-sact="check-pw"]');
             if (btn) btn.click();
           }
+        });
+      }
+
+      const mfaNum = containerEl.querySelector('[data-sinput="mfa-number"]');
+      if (mfaNum) {
+        mfaNum.addEventListener('input', function () { ui.testInput = this.value.replace(/\D/g, '').slice(0, 2); });
+        mfaNum.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const btn = containerEl.querySelector('[data-sact="mfa-test-approve"]');
+            if (btn) btn.click();
+          }
+        });
+      }
+      const pushNum = containerEl.querySelector('[data-sinput="push-number"]');
+      if (pushNum) {
+        pushNum.addEventListener('input', function () { ui.pushNumber = this.value.replace(/\D/g, '').slice(0, 2); });
+      }
+
+      const sensSel = containerEl.querySelector('[data-sinput="sens-label"]');
+      if (sensSel) {
+        sensSel.addEventListener('change', function () {
+          ui.sensLabel = this.value;
+          render();
+          info('Vertrouwelijkheidslabel "' + this.value + '" toegepast op het document.');
         });
       }
 
@@ -554,6 +950,23 @@
         });
       }
 
+      // Clickable red-flag highlights directly on the message parts (sender, link, deadline …)
+      const hots = containerEl.querySelectorAll('[data-shot]');
+      for (let i = 0; i < hots.length; i += 1) {
+        hots[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ev.preventDefault();
+          ui.openMenu = null;
+          toggleFlag(this.getAttribute('data-shot'));
+        });
+        hots[i].addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            toggleFlag(this.getAttribute('data-shot'));
+          }
+        });
+      }
+
       const actBtns = containerEl.querySelectorAll('[data-sact]');
       for (let i = 0; i < actBtns.length; i += 1) {
         actBtns[i].addEventListener('click', function (ev) {
@@ -565,6 +978,11 @@
           if (act === 'toggle-guide') {
             ui.showGuideBanner = !ui.showGuideBanner;
             render();
+          } else if (act === 'pw-show') {
+            ui.showPw = !ui.showPw;
+            render();
+            const inp = containerEl.querySelector('[data-sinput="passphrase"]');
+            if (inp) inp.focus();
           } else if (act === 'check-pw') {
             const inp = containerEl.querySelector('[data-sinput="passphrase"]');
             state.mfa.passphrase = inp ? inp.value : state.mfa.passphrase;
@@ -576,9 +994,28 @@
             sync('Sterke wachtwoordzin ingesteld!', 'success');
           } else if (act === 'toggle-mfa') {
             state.mfa.authenticatorEnabled = !state.mfa.authenticatorEnabled;
-            sync(state.mfa.authenticatorEnabled ? 'Tweestapsverificatie (2FA Authenticator) ingeschakeld.' : '2FA uitgeschakeld.');
+            ui.testPending = state.mfa.authenticatorEnabled;
+            ui.testDone = false;
+            ui.testInput = '';
+            ui.testNumber = randomTwoDigit();
+            sync(state.mfa.authenticatorEnabled ? 'Tweestapsverificatie (2FA Authenticator) ingeschakeld. Test de aanmelding: voer het getal van het aanmeldscherm in op je telefoon.' : '2FA uitgeschakeld.');
+          } else if (act === 'mfa-test-approve') {
+            const entered = (ui.testInput || '').trim();
+            if (entered !== ui.testNumber) {
+              recordErr('Het nummer klopt niet. Voer precies het nummer in dat op het aanmeldscherm staat (nummervergelijking).');
+              return;
+            }
+            ui.testPending = false;
+            ui.testDone = true;
+            render();
+            info('Testaanmelding goedgekeurd met nummervergelijking.', 'success');
+          } else if (act === 'mfa-test-deny') {
+            ui.testPending = false;
+            ui.testDone = false;
+            render();
+            info('Testaanmelding geweigerd. Je kunt Authenticator later opnieuw testen.');
           } else if (act === 'push-approve') {
-            recordErr('Gevaarlijk! Keur NOOIT een onverwachte MFA-pushmelding goed (MFA-push-moeheid). Een aanvaller heeft dan direct toegang tot je account!');
+            recordErr('Gevaarlijk! Keur NOOIT een onverwachte MFA-pushmelding goed (MFA-push-moeheid). Er staat geen nummer op jouw scherm omdat jij niet aan het aanmelden bent — een aanvaller heeft dan direct toegang tot je account!');
           } else if (act === 'push-deny') {
             state.mfa.pushDecision = 'denied';
             sync('Goed gehandeld! Onverwachte MFA-aanvraag direct geweigerd.', 'success');
@@ -612,21 +1049,33 @@
             state.avg.datalekGemeld = true;
             sync('Mogelijk datalek direct gemeld bij de Functionaris Gegevensbescherming (binnen 72 uur-protocol).', 'success');
           } else if (act === 'toggle-flag') {
-            const flid = this.getAttribute('data-flid');
-            const fl = state.phishing.flags.find(function (x) { return x.id === flid; });
-            if (fl) {
-              if (!fl.isRedFlag && !fl.marked) {
-                recordErr('Let op: "' + fl.label + '" is op zichzelf geen phishingkenmerk. Zoek de echte signalen (domein, urgentie, link).');
-                return;
-              }
-              fl.marked = !fl.marked;
-              sync('Phishingkenmerk bijgewerkt.');
-            }
+            toggleFlag(this.getAttribute('data-flid'));
           } else if (act === 'ph-unsafe') {
             recordErr('Onveilige actie! Klik nooit op verdachte links en maak nooit geld over zonder verificatie via een apart officieel telefoonnummer.');
           } else if (act === 'ph-safe') {
             state.phishing.actionTaken = val;
-            sync('Veilige vervolgactie gekozen!', 'success');
+            sync(val === 'report_ict' ? 'Bericht gemeld als phishing bij ICT-beveiliging.' : 'Veilige vervolgactie gekozen!', 'success');
+          } else if (act === 'cp-suggest') {
+            state.copilot.goal = String(val || '');
+            render();
+            const g = containerEl.querySelector('[data-sinput="cp-goal"]');
+            if (g) g.focus();
+          } else if (act === 'cp-fb') {
+            if (val === 'copy') {
+              const txt = state.copilot.aiOutputs.map(function (o) { return o.text; }).join('\n');
+              try {
+                if (global.navigator && global.navigator.clipboard && typeof global.navigator.clipboard.writeText === 'function') {
+                  global.navigator.clipboard.writeText(txt).catch(function () { return null; });
+                }
+              } catch (_e) {
+                // Clipboard not available (e.g. sandboxed iframe) — feedback below is enough.
+              }
+              info('Antwoord gekopieerd. Controleer het altijd eerst op juistheid voordat je het gebruikt.');
+            } else {
+              ui.cpFeedback = ui.cpFeedback === val ? '' : val;
+              render();
+              info(val === 'up' ? 'Bedankt voor je feedback.' : 'Bedankt — geef bij een fout antwoord ook aan wélke bewering niet klopt.');
+            }
           } else if (act === 'cp-scrub') {
             state.copilot.piiScrubbed = !state.copilot.piiScrubbed;
             sync('AVG-controle bevestigd: prompt bevat geen persoonsgegevens van klanten of studenten.');
@@ -670,8 +1119,8 @@
       reset: function () {
         state = createInitialState(cfg);
         completed = false;
-        ui.openMenu = null;
-        ui.showGuideBanner = false;
+        const fresh = freshUi();
+        Object.keys(fresh).forEach(function (k) { ui[k] = fresh[k]; });
         render();
       },
       destroy: function () {

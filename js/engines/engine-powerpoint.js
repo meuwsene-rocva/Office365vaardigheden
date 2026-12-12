@@ -227,15 +227,58 @@
       openMenu: null,
       dragSlideIdx: null,
       focusAlt: false,
-      viewMode: 'normal', // 'normal' | 'sorter'
+      viewMode: 'normal', // 'normal' | 'sorter' | 'reading'
       showGuides: false,
       showNotes: true,
+      showComments: false,
+      zoom: 100,
+      savedFlag: '',
       presenterActive: false,
       presenterIdx: 0,
       presenterSeconds: 0,
       presenterTimer: null,
       a11yReport: null, // null | { issues: [...] }
     };
+
+    let history = [JSON.stringify(state)];
+    let historyIdx = 0;
+
+    function recordHistory() {
+      const snap = JSON.stringify(state);
+      if (history[historyIdx] === snap) return;
+      history = history.slice(0, historyIdx + 1);
+      history.push(snap);
+      if (history.length > 50) {
+        history.shift();
+      } else {
+        historyIdx += 1;
+      }
+      ui.savedFlag = '';
+    }
+
+    function doUndo() {
+      if (historyIdx <= 0) return;
+      historyIdx -= 1;
+      state = JSON.parse(history[historyIdx]);
+      render();
+      evaluateLive('Ongedaan gemaakt (Ctrl+Z).');
+    }
+
+    function doRedo() {
+      if (historyIdx >= history.length - 1) return;
+      historyIdx += 1;
+      state = JSON.parse(history[historyIdx]);
+      render();
+      evaluateLive('Opnieuw toegepast (Ctrl+Y).');
+    }
+
+    function startSlideshow(fromIndex) {
+      ui.presenterActive = true;
+      ui.presenterIdx = Math.max(0, Math.min(fromIndex, state.slides.length - 1));
+      state.presenterViewOpened = true;
+      startPresenterTimer();
+      sync('Diavoorstelling / Presentatorweergave gestart vanaf dia ' + (ui.presenterIdx + 1) + '. Druk op Esc om te sluiten.', 'success');
+    }
 
     function formatTimer(sec) {
       const m = Math.floor(sec / 60);
@@ -326,6 +369,7 @@
 
     function sync(msg, type) {
       if (destroyed) return;
+      recordHistory();
       render();
       evaluateLive(msg, type);
     }
@@ -778,17 +822,26 @@
       }).join('');
 
       const thumbsHtml = state.slides.map(function (s, idx) {
+        const previewBars = s.objects.slice(0, 2).map(function (o) {
+          return '<span class="ppt-thumb__mini-bar">' + escapeHtml((o.content || o.label || '').slice(0, 22)) + '</span>';
+        }).join('');
         return (
-          '<button type="button" class="ppt-thumb' + (idx === state.selectedSlideIndex ? ' is-selected' : '') + (s.hidden ? ' is-hidden-slide' : '') + '" draggable="true" data-slide-idx="' + idx + '" title="Sleep om diavolgorde te wijzigen · Rechtermuisknop voor diamenu">' +
-            '<strong>' + (idx + 1) + '. ' + escapeHtml(s.title) + '</strong>' +
-            '<span>Sectie: ' + escapeHtml(s.section) + (s.hidden ? ' · Verborgen' : '') + (s.transition !== 'none' ? ' · ' + escapeHtml(s.transition) : '') + '</span>' +
+          '<button type="button" class="ppt-thumb ppt-thumb--mini' + (idx === state.selectedSlideIndex ? ' is-selected' : '') + (s.hidden ? ' is-hidden-slide' : '') + '" draggable="true" data-slide-idx="' + idx + '" title="Dia ' + (idx + 1) + ' — Sleep om diavolgorde te wijzigen · Rechtermuisknop voor diamenu">' +
+            '<span class="ppt-thumb__num" aria-hidden="true">' + (idx + 1) + '</span>' +
+            '<span class="ppt-thumb__preview' + (state.master.theme !== 'default' ? ' ppt-thumb__preview--' + state.master.theme : '') + '">' +
+              '<strong class="ppt-thumb__mini-title">' + (idx + 1) + '. ' + escapeHtml(s.title || 'Naamloze dia') + '</strong>' +
+              '<span class="ppt-thumb__mini-body">' + (previewBars || '<span class="ppt-thumb__mini-bar">Klik om tekst toe te voegen</span>') + '</span>' +
+              '<span class="ppt-thumb__mini-meta">Sectie: ' + escapeHtml(s.section) + (s.hidden ? ' · Verborgen' : '') + (s.transition !== 'none' ? ' · ' + escapeHtml(s.transition) : '') + '</span>' +
+            '</span>' +
           '</button>'
         );
       }).join('');
 
       const canvasThemeCls = (state.master.theme !== 'default' ? ' ppt-canvas--' + state.master.theme : '') +
         (sl.layout ? ' ppt-canvas--layout-' + sl.layout : '') +
-        (ui.showGuides ? ' ppt-canvas--guides' : '');
+        (ui.showGuides ? ' ppt-canvas--guides' : '') +
+        (ui.viewMode === 'reading' ? ' ppt-canvas--reading' : '');
+      const canvasZoomStyle = ui.zoom !== 100 ? ' style="font-size:' + ui.zoom + '%;"' : '';
       const objsHtml = sl.objects.map(function (o) {
         const isSel = obj && o.id === obj.id;
         const visualHtml = o.type === 'image'
@@ -803,10 +856,17 @@
               '<span class="sim-badge ' + (o.altText ? 'sim-badge--ok' : 'sim-badge--warn') + '">' + (o.altText ? 'Alt-tekst OK' : 'Geen alt-tekst') + (o.aligned ? ' · Uitgelijnd' : '') + (o.grouped ? ' · Gegroepeerd' : '') + (o.animation !== 'none' ? ' · Anim: ' + escapeHtml(o.animation) : '') + '</span>' +
             '</div>' +
             visualHtml +
-            '<div class="ppt-obj__editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-pedit-obj="' + escapeHtml(o.id) + '" data-placeholder="Klik om tekst op deze dia toe te voegen..." aria-label="' + escapeHtml(o.label) + ' direct op dia bewerken">' + escapeHtml(o.content) + '</div>' +
+            '<div class="ppt-obj__editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-pedit-obj="' + escapeHtml(o.id) + '" data-placeholder="Klik om tekst toe te voegen" aria-label="' + escapeHtml(o.label) + ' direct op dia bewerken">' + escapeHtml(o.content) + '</div>' +
           '</div>'
         );
       }).join('');
+
+      const commentsPaneHtml = ui.showComments
+        ? '<div class="ppt-comments-bar" role="region" aria-label="Opmerkingen bij dia">' +
+            '<span><strong>Opmerkingen (Dia ' + (state.selectedSlideIndex + 1) + '):</strong> Nog geen opmerkingen van collega’s op deze dia.</span>' +
+            '<button type="button" class="sim-btn" data-pact="toggle-comments">Sluiten</button>' +
+          '</div>'
+        : '';
 
       const mainWorkspaceHtml = ui.viewMode === 'sorter'
         ? '<div class="ppt-sorter-grid" role="listbox" aria-label="Diasorteerder">' +
@@ -820,18 +880,19 @@
               );
             }).join('') +
           '</div>'
-        : '<div class="ppt-layout">' +
-            '<div class="ppt-thumbs" role="listbox" aria-label="Dia-overzicht">' + thumbsHtml + '</div>' +
-            '<div class="ppt-stage">' +
-              '<div class="ppt-canvas' + canvasThemeCls + '">' +
+        : '<div class="ppt-layout' + (ui.viewMode === 'reading' ? ' ppt-layout--reading' : '') + '">' +
+            (ui.viewMode === 'reading' ? '' : '<div class="ppt-thumbs" role="listbox" aria-label="Dia-overzicht">' + thumbsHtml + '</div>') +
+            '<div class="ppt-stage ppt-stage--desk">' +
+              '<div class="ppt-canvas' + canvasThemeCls + '"' + canvasZoomStyle + '>' +
                 (state.master.logoAdded ? '<span class="sim-badge sim-badge--ok" style="align-self:flex-end;">ROCvA Diamodel-logo</span>' : '') +
-                '<input type="text" class="ppt-slide-title-input" data-pinput="slide-title" value="' + escapeHtml(sl.title) + '" placeholder="Klik om een titel toe te voegen" aria-label="Diatitel direct op de dia bewerken">' +
+                '<input type="text" class="ppt-slide-title-input" data-pinput="slide-title" value="' + escapeHtml(sl.title) + '" placeholder="Klik om titel toe te voegen" aria-label="Diatitel direct op de dia bewerken">' +
                 '<div class="ppt-objects-grid">' + objsHtml + '</div>' +
                 (sl.hasZoom ? '<div class="sim-badge sim-badge--ok">Overzichtszoom / interactieve dia-hyperlink actief</div>' : '') +
                 ((state.master.footerText || state.master.showSlideNumbers)
                   ? '<div style="margin-top:auto;display:flex;justify-content:space-between;font-size:12px;opacity:0.85;"><span>' + escapeHtml(state.master.footerText) + '</span><span>' + (state.master.showSlideNumbers ? 'Dia ' + (state.selectedSlideIndex + 1) : '') + '</span></div>'
                   : '') +
               '</div>' +
+              commentsPaneHtml +
               (obj
                 ? '<div class="sim-panel-bar" style="border:1px solid var(--roc-border);border-radius:var(--radius-xs);">' +
                     '<strong data-pobj-label="true" style="white-space:nowrap;">Alt-tekst (' + escapeHtml(obj.label) + '):</strong>' +
@@ -845,34 +906,63 @@
                       '<label for="ppt-notes" style="font-size:12px;font-weight:700;color:var(--roc-slate);">Sprekersnotities (Presentatorweergave)</label>' +
                       '<button type="button" class="sim-btn" data-pact="save-notes">Notities opslaan</button>' +
                     '</div>' +
-                    '<textarea id="ppt-notes" class="ppt-notes-area" rows="2" data-pinput="notes" placeholder="Klik om sprekersnotities toe te voegen...">' + escapeHtml(sl.notes) + '</textarea>' +
+                    '<textarea id="ppt-notes" class="ppt-notes-area" rows="2" data-pinput="notes" placeholder="Klik om notities toe te voegen...">' + escapeHtml(sl.notes) + '</textarea>' +
                   '</div>'
                 : '') +
             '</div>' +
           '</div>';
+
+      const canUndo = historyIdx > 0;
+      const canRedo = historyIdx < history.length - 1;
 
       containerEl.innerHTML =
         '<div class="sim-app" data-ppt-root="true" tabindex="-1" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
           '<div class="sim-titlebar">' +
             '<div class="sim-titlebar__left">' +
               '<span class="sim-autosave-pill"><span class="sim-autosave-dot" aria-hidden="true"></span>Automatisch opslaan: Aan</span>' +
+              '<span class="sim-qat" role="toolbar" aria-label="Werkbalk Snelle toegang">' +
+                '<button type="button" class="sim-qat__btn" data-pact="qat-save" title="Opslaan (Ctrl+S)" aria-label="Opslaan (Ctrl+S)">💾</button>' +
+                '<button type="button" class="sim-qat__btn" data-pact="qat-undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken (Ctrl+Z)"' + (canUndo ? '' : ' disabled') + '>↶</button>' +
+                '<button type="button" class="sim-qat__btn" data-pact="qat-redo" title="Opnieuw (Ctrl+Y)" aria-label="Opnieuw (Ctrl+Y)"' + (canRedo ? '' : ' disabled') + '>↷</button>' +
+                '<span class="sim-qat__sep" aria-hidden="true"></span>' +
+              '</span>' +
               '<span class="sim-titlebar__title">' + escapeHtml(state.deckTitle) + ' — ' + DISPLAY_NAME + '</span>' +
+              (ui.savedFlag ? '<span class="sim-saved-flag" data-ppt-saved="true">' + escapeHtml(ui.savedFlag) + '</span>' : '') +
             '</div>' +
             '<div class="sim-titlebar__meta">' +
-              '<span class="sim-titlebar__search">Dia ' + (state.selectedSlideIndex + 1) + ' van ' + state.slides.length + ' · ' + escapeHtml(sl.layout) + '</span>' +
+              '<span class="sim-titlebar__search">🔍 Zoeken (Alt+Q)</span>' +
               (state.master.logoAdded ? '<span>Diamodel-logo actief</span>' : '') +
               '<span class="sim-profile-badge" aria-hidden="true">MBO</span>' +
+              '<span class="sim-winctl" aria-hidden="true"><span>—</span><span>▢</span><span>✕</span></span>' +
             '</div>' +
           '</div>' +
-          '<div class="sim-ribbon-tabs" role="tablist" aria-label="PowerPoint-lint">' + tabsHtml + '</div>' +
+          '<div class="sim-ribbon-tabs" role="tablist" aria-label="PowerPoint-lint">' +
+            tabsHtml +
+            '<div class="sim-tabbar-actions">' +
+              '<button type="button" class="sim-comments-btn" data-pact="toggle-comments" aria-pressed="' + ui.showComments + '" title="Opmerkingen weergeven of verbergen">💬 Opmerkingen</button>' +
+              '<button type="button" class="sim-share-btn" data-pact="share-deck" title="Presentatie delen via OneDrive">Delen</button>' +
+            '</div>' +
+          '</div>' +
           renderToolbar() +
           renderPresenterOverlay() +
           renderA11yPanel() +
           mainWorkspaceHtml +
           renderContextMenu() +
           '<div class="sim-statusbar">' +
-            '<span>Dia ' + (state.selectedSlideIndex + 1) + ' van ' + state.slides.length + ' · Thema: ' + escapeHtml(state.master.theme) + ' · Overgang: ' + escapeHtml(sl.transition) + '</span>' +
-            '<span>' + (state.accessibilityChecked ? 'Toegankelijkheid gecontroleerd' : (state.exportedFormat ? 'Geëxporteerd als ' + escapeHtml(state.exportedFormat.toUpperCase()) : 'Klik direct op de titel of tekstvakken op de dia om te typen · Dia’s verslepen · Ctrl+M')) + '</span>' +
+            '<span>Dia ' + (state.selectedSlideIndex + 1) + ' van ' + state.slides.length + ' · Nederlands (Nederland) · Thema: ' + escapeHtml(state.master.theme) + '</span>' +
+            '<div class="sim-statusbar__right">' +
+              '<button type="button" class="sim-viewbtn" data-pact="toggle-notes" aria-pressed="' + ui.showNotes + '" title="Sprekersnotities tonen of verbergen" aria-label="Notities">Notities</button>' +
+              '<button type="button" class="sim-viewbtn" data-pact="view-mode" data-val="normal" aria-pressed="' + (ui.viewMode === 'normal') + '" title="Normaal" aria-label="Weergave: Normaal">◧</button>' +
+              '<button type="button" class="sim-viewbtn" data-pact="view-mode" data-val="sorter" aria-pressed="' + (ui.viewMode === 'sorter') + '" title="Diasorteerder" aria-label="Weergave: Diasorteerder">⊞</button>' +
+              '<button type="button" class="sim-viewbtn" data-pact="view-mode" data-val="reading" aria-pressed="' + (ui.viewMode === 'reading') + '" title="Leesweergave" aria-label="Weergave: Leesweergave">📖</button>' +
+              '<button type="button" class="sim-viewbtn" data-pact="start-slideshow" aria-pressed="' + ui.presenterActive + '" title="Diavoorstelling (F5)" aria-label="Diavoorstelling starten (F5)">▶</button>' +
+              '<span class="sim-zoom" aria-label="In- en uitzoomen">' +
+                '<button type="button" class="sim-zoom__btn" data-pact="zoom-step" data-val="-10" title="Uitzoomen" aria-label="Uitzoomen">−</button>' +
+                '<input type="range" class="sim-zoom__range" data-pinput="zoom-range" min="50" max="200" step="10" value="' + ui.zoom + '" aria-label="Zoomniveau dia">' +
+                '<button type="button" class="sim-zoom__btn" data-pact="zoom-step" data-val="10" title="Inzoomen" aria-label="Inzoomen">+</button>' +
+                '<span class="sim-zoom__pct" data-ppt-zoom="true">' + ui.zoom + '%</span>' +
+              '</span>' +
+            '</div>' +
           '</div>' +
         '</div>';
 
@@ -1138,7 +1228,26 @@
           if (tag === 'input' || tag === 'textarea' || tag === 'select' || (ev.target && ev.target.isContentEditable)) return;
           const mod = ev.ctrlKey || ev.metaKey;
           const k = ev.key.toLowerCase();
-          if (mod && k === 'm') {
+          if (ev.key === 'F5') {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            ui.openMenu = null;
+            startSlideshow(ev.shiftKey ? state.selectedSlideIndex : 0);
+            return;
+          }
+          if (mod && k === 'z') {
+            ev.preventDefault();
+            if (ev.shiftKey) doRedo();
+            else doUndo();
+          } else if (mod && k === 'y') {
+            ev.preventDefault();
+            doRedo();
+          } else if (mod && k === 's') {
+            ev.preventDefault();
+            ui.savedFlag = 'Opgeslagen in OneDrive';
+            render();
+            evaluateLive('Presentatie opgeslagen in OneDrive (Ctrl+S).', 'success');
+          } else if (mod && k === 'm') {
             ev.preventDefault();
             ui.contextMenu = null;
             ui.openMenu = null;
@@ -1247,6 +1356,17 @@
         });
       }
 
+      const zoomRange = containerEl.querySelector('[data-pinput="zoom-range"]');
+      if (zoomRange) {
+        zoomRange.addEventListener('input', function () {
+          ui.zoom = Math.max(50, Math.min(200, parseInt(this.value, 10) || 100));
+          const canvasEl = containerEl.querySelector('.ppt-canvas');
+          if (canvasEl) canvasEl.style.fontSize = ui.zoom === 100 ? '' : ui.zoom + '%';
+          const pctEl = containerEl.querySelector('[data-ppt-zoom="true"]');
+          if (pctEl) pctEl.textContent = ui.zoom + '%';
+        });
+      }
+
       const actBtns = containerEl.querySelectorAll('[data-pact]');
       for (let i = 0; i < actBtns.length; i += 1) {
         actBtns[i].addEventListener('click', function (ev) {
@@ -1258,7 +1378,27 @@
           ui.openMenu = null;
           ui.contextMenu = null;
 
-          if (act === 'add-slide') {
+          if (act === 'qat-save') {
+            ui.savedFlag = 'Opgeslagen in OneDrive';
+            render();
+            evaluateLive('Presentatie opgeslagen in OneDrive (Ctrl+S).', 'success');
+          } else if (act === 'qat-undo') {
+            doUndo();
+          } else if (act === 'qat-redo') {
+            doRedo();
+          } else if (act === 'toggle-comments') {
+            ui.showComments = !ui.showComments;
+            render();
+          } else if (act === 'share-deck') {
+            if (api && typeof api.showFeedback === 'function') {
+              api.showFeedback('Delen: "' + state.deckTitle + '" staat in OneDrive. Kies personen of kopieer een koppeling om samen te werken.', 'info');
+            }
+          } else if (act === 'start-slideshow') {
+            startSlideshow(state.selectedSlideIndex);
+          } else if (act === 'zoom-step') {
+            ui.zoom = Math.max(50, Math.min(200, (Number(ui.zoom) || 100) + (Number(val) || 0)));
+            render();
+          } else if (act === 'add-slide') {
             addNewSlide();
           } else if (act === 'add-slide-layout') {
             addNewSlide(val || 'content');
@@ -1269,8 +1409,10 @@
             state.master.theme = val || 'default';
             sync('Diamodel-thema gewijzigd naar ' + state.master.theme + '.');
           } else if (act === 'view-mode') {
-            ui.viewMode = val === 'sorter' ? 'sorter' : 'normal';
-            sync('Weergave gewijzigd naar ' + (ui.viewMode === 'sorter' ? 'Diasorteerder' : 'Normaal') + '.');
+            ui.viewMode = (val === 'sorter' || val === 'reading') ? val : 'normal';
+            const modeLabel = ui.viewMode === 'sorter' ? 'Diasorteerder' : (ui.viewMode === 'reading' ? 'Leesweergave' : 'Normaal');
+            render();
+            evaluateLive('Weergave gewijzigd naar ' + modeLabel + '.');
           } else if (act === 'toggle-guides') {
             ui.showGuides = !ui.showGuides;
             sync(ui.showGuides ? 'Hulplijnen op de dia weergegeven.' : 'Hulplijnen verborgen.');
@@ -1456,6 +1598,8 @@
         stopPresenterTimer();
         state = createInitialState(cfg);
         completed = false;
+        history = [JSON.stringify(state)];
+        historyIdx = 0;
         ui.contextMenu = null;
         ui.openMenu = null;
         ui.dragSlideIdx = null;
@@ -1463,6 +1607,9 @@
         ui.viewMode = 'normal';
         ui.showGuides = false;
         ui.showNotes = true;
+        ui.showComments = false;
+        ui.zoom = 100;
+        ui.savedFlag = '';
         ui.presenterActive = false;
         ui.presenterIdx = 0;
         ui.presenterSeconds = 0;

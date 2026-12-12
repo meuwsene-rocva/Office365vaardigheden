@@ -2039,3 +2039,1348 @@
 }
 
 
+
+/* ==========================================================================
+   ECHTHEID v4 — gedeelde Office-vensteronderdelen
+   (Snelle-toegangswerkbalk, vensterknoppen, Delen/Opmerkingen, zoomschuif,
+   weergaveknoppen in de statusbalk). Gebruikt door Word, Excel, PowerPoint
+   en Outlook.
+   ========================================================================== */
+
+.sim-qat {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.sim-qat__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #ffffff;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sim-qat__btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.sim-qat__btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.sim-qat__btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -3px;
+}
+
+.sim-qat__sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.sim-saved-flag {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.92;
+  white-space: nowrap;
+}
+
+.sim-winctl {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 2px;
+}
+
+.sim-winctl span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 28px;
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.92;
+  user-select: none;
+}
+
+.sim-tabbar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 0 0 4px;
+}
+
+.sim-share-btn,
+.sim-comments-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sim-share-btn {
+  border: 1px solid var(--sim-app-accent, #185ABD);
+  background: var(--sim-app-accent, #185ABD);
+  color: #ffffff;
+}
+
+.sim-share-btn:hover {
+  filter: brightness(0.92);
+  color: #ffffff;
+}
+
+.sim-comments-btn {
+  border: 1px solid #c8c6c4;
+  background: #ffffff;
+  color: #323130;
+}
+
+.sim-comments-btn:hover,
+.sim-comments-btn[aria-pressed="true"] {
+  background: #edebe9;
+  color: #201f1e;
+}
+
+.sim-statusbar__right {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.sim-viewbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #605e5c;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.sim-viewbtn:hover {
+  background: #e1dfdd;
+  color: #201f1e;
+}
+
+.sim-viewbtn[aria-pressed="true"] {
+  background: #d2d0ce;
+  color: #201f1e;
+}
+
+.sim-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sim-zoom__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #323130;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sim-zoom__btn:hover {
+  background: #e1dfdd;
+  color: #201f1e;
+}
+
+.sim-zoom__range {
+  width: 110px;
+  accent-color: #605e5c;
+  cursor: pointer;
+}
+
+.sim-zoom__pct {
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #323130;
+}
+
+.sim-kbd-tip {
+  font-size: 11px;
+  color: #605e5c;
+}
+
+@media (max-width: 640px) {
+  .sim-winctl,
+  .sim-saved-flag {
+    display: none;
+  }
+
+  .sim-zoom__range {
+    width: 64px;
+  }
+
+  .sim-tabbar-actions {
+    margin-left: 0;
+  }
+}
+
+/* ==========================================================================
+   ECHTHEID v4 — Excel
+   (Excel-raster met grijze rasterlijnen, groene actieve kop, bereikselectie,
+   bladtabbalk, statusbalk met weergaveknoppen + zoomschuif, opmerkingen)
+   ========================================================================== */
+
+.excel-app .excel-titlebar .sim-titlebar__left {
+  gap: 6px;
+  min-width: 0;
+}
+
+.excel-app .excel-titlebar .sim-titlebar__title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.excel-title-app {
+  font-weight: 400;
+  opacity: 0.9;
+}
+
+.excel-title-search {
+  min-width: 180px;
+}
+
+.excel-title-orient {
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.excel-app .sim-ribbon-tabs {
+  align-items: center;
+}
+
+.excel-app .excel-formulabar {
+  gap: 4px;
+  padding: 4px 8px;
+  background: #ffffff;
+  border-bottom: 1px solid #d4d4d4;
+}
+
+.excel-app .excel-namebox {
+  min-width: 96px;
+  justify-content: flex-start;
+  border-color: #c8c6c4;
+  border-radius: 2px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  color: #201f1e;
+}
+
+.excel-app .excel-fx {
+  padding: 0 6px;
+  border-left: 1px solid #d4d4d4;
+  font-family: "Cambria", Georgia, serif;
+  font-style: italic;
+  color: #605e5c;
+}
+
+.excel-app .excel-formula-input {
+  border-radius: 2px;
+  border-color: #c8c6c4;
+}
+
+.excel-app .excel-grid-scroll {
+  max-height: min(62vh, 520px);
+  overflow: auto;
+  background: #ffffff;
+  border-top: 1px solid #d4d4d4;
+  overscroll-behavior: contain;
+}
+
+.excel-app .excel-grid {
+  width: auto;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #ffffff;
+}
+
+.excel-app .excel-grid th {
+  background: #f3f3f3;
+  color: #444444;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  border: 0;
+  border-right: 1px solid #d4d4d4;
+  border-bottom: 1px solid #d4d4d4;
+  padding: 0 6px;
+  height: 24px;
+  min-width: 44px;
+}
+
+.excel-app .excel-grid thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+}
+
+.excel-app .excel-grid tbody th {
+  min-width: 40px;
+  width: 40px;
+  text-align: center;
+}
+
+.excel-app .excel-grid th.is-active-hdr {
+  background: #d2d2d2;
+  color: #0e5c2f;
+  font-weight: 700;
+}
+
+.excel-app .excel-grid thead th.is-active-hdr {
+  box-shadow: inset 0 -2px 0 #107c41;
+}
+
+.excel-app .excel-grid tbody th.is-active-hdr {
+  box-shadow: inset -2px 0 0 #107c41;
+}
+
+.excel-app .excel-grid th.excel-corner {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  min-width: 40px;
+  width: 40px;
+  padding: 0;
+}
+
+.excel-corner__tri {
+  display: block;
+  width: 0;
+  height: 0;
+  margin: 8px 4px 0 auto;
+  border-left: 10px solid transparent;
+  border-bottom: 10px solid #b3b3b3;
+}
+
+.excel-app .excel-grid td {
+  border: 0;
+  border-right: 1px solid #d4d4d4;
+  border-bottom: 1px solid #d4d4d4;
+  min-width: max(44px, calc(88px * var(--xl-zoom, 1)));
+  height: 44px;
+  background: #ffffff;
+}
+
+.excel-app .excel-grid--no-gridlines td {
+  border-color: transparent;
+}
+
+.excel-app .excel-cell-btn {
+  font-size: calc(13px * var(--xl-zoom, 1));
+  border-radius: 0;
+  color: #000000;
+  padding: 0 6px;
+}
+
+.excel-app .excel-cell-btn.is-header {
+  background: transparent;
+}
+
+.excel-app .excel-cell-btn.is-selected {
+  border-color: #107c41;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px #107c41;
+}
+
+.excel-app .excel-cell-btn:focus-visible {
+  outline: none;
+}
+
+.excel-app .excel-cell-btn--in-range {
+  background: #dbe8f6;
+  box-shadow: inset 0 0 0 1px rgba(16, 124, 65, 0.35);
+}
+
+.excel-app .excel-cell-btn--in-range.is-table-styled,
+.excel-app .excel-cell-btn--in-range.excel-cell-btn--bg-green,
+.excel-app .excel-cell-btn--in-range.excel-cell-btn--bg-yellow,
+.excel-app .excel-cell-btn--in-range.excel-cell-btn--bg-rose {
+  filter: brightness(0.9);
+}
+
+.excel-app .excel-fill-handle {
+  width: 8px;
+  height: 8px;
+  right: -4px;
+  bottom: -4px;
+  border-radius: 0;
+  border: 1px solid #ffffff;
+  background: #107c41;
+  box-shadow: none;
+}
+
+.excel-app .excel-inline-cell-input {
+  font-family: "Calibri", "Segoe UI", system-ui, sans-serif;
+  font-size: calc(13px * var(--xl-zoom, 1));
+  font-weight: 400;
+  border-color: #107c41;
+  border-radius: 0;
+}
+
+/* Pagina-indeling & Pagina-einde-voorbeeld */
+.excel-app .excel-grid-scroll--layout {
+  padding: 18px 18px 24px;
+  background: #e6e6e6;
+}
+
+.excel-app .excel-grid-scroll--layout .excel-grid {
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.18);
+}
+
+.excel-page-header {
+  padding: 10px 12px;
+  margin: 0 0 1px;
+  background: #ffffff;
+  color: #8a8886;
+  font-size: 12px;
+  text-align: center;
+  border: 1px dashed #c8c6c4;
+}
+
+.excel-app .excel-grid-scroll--pagebreak {
+  position: relative;
+  background: #f3f3f3;
+}
+
+.excel-app .excel-grid-scroll--pagebreak .excel-grid {
+  outline: 3px solid #2b579a;
+  outline-offset: -3px;
+}
+
+.excel-page-watermark {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: rgba(96, 94, 92, 0.28);
+  font-size: 44px;
+  font-weight: 700;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Bladtabbalk */
+.excel-app .excel-sheetbar {
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 0 8px;
+  background: #f3f3f3;
+  border-top: 1px solid #d4d4d4;
+}
+
+.excel-sheet-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: #a19f9d;
+  font-size: 10px;
+  user-select: none;
+}
+
+.excel-sheet-nav span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 28px;
+}
+
+.excel-app .excel-sheet-tab {
+  border: 0;
+  border-bottom: 3px solid #107c41;
+  border-radius: 0;
+  background: #ffffff;
+  color: #107c41;
+  box-shadow: 1px 0 0 #d4d4d4, -1px 0 0 #d4d4d4;
+}
+
+.excel-sheet-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #605e5c;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.excel-sheet-add:hover {
+  background: #e1dfdd;
+  color: #107c41;
+}
+
+/* Statusbalk */
+.excel-app .excel-statusbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 0 8px;
+  background: #f3f3f3;
+  color: #323130;
+  border-top: 1px solid #d4d4d4;
+  font-size: 12px;
+}
+
+.excel-status-left {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  min-width: 0;
+}
+
+.excel-app .excel-statusbar .excel-sheet-stats {
+  gap: 14px;
+  margin-right: 8px;
+  color: #323130;
+  font-weight: 400;
+}
+
+/* Opmerkingen-paneel */
+.excel-comments-pane {
+  margin: 6px 8px;
+  padding: 8px 12px;
+  border: 1px solid #d4d4d4;
+  border-left: 3px solid #107c41;
+  border-radius: 4px;
+  background: #ffffff;
+  font-size: 13px;
+  color: #323130;
+}
+
+.excel-comments-pane p {
+  margin: 4px 0 0;
+}
+
+.excel-comments-pane__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  .excel-act-lbl,
+  .excel-title-app,
+  .excel-title-search,
+  .excel-status-a11y,
+  .excel-sheet-nav {
+    display: none;
+  }
+
+  .excel-app .excel-titlebar {
+    flex-wrap: wrap;
+  }
+
+  .excel-app .excel-grid-scroll {
+    max-height: 60vh;
+  }
+
+  .excel-app .excel-statusbar .excel-sheet-stats {
+    gap: 8px;
+    margin-right: 0;
+  }
+
+  .excel-app .excel-statusbar .sim-viewbtn[data-val="layout"],
+  .excel-app .excel-statusbar .sim-viewbtn[data-val="pagebreak"] {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   ECHTHEID v4 — Word
+   (grijs canvas met A4-pagina, cm-liniaal, statusbalk met weergaven/zoom,
+   Delen-venster, opmerkingenvenster, lijstniveaus, lint-pictogrammen)
+   ========================================================================== */
+
+.word-ico {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  vertical-align: -3px;
+}
+
+[data-word-root] .ribbon-btn .word-ico,
+[data-word-root] .ribbon-drop-btn .word-ico,
+[data-word-root] .sim-btn .word-ico {
+  margin-right: 0.3rem;
+  color: var(--app-word, #185ABD);
+}
+
+[data-word-root] .sim-btn--primary .word-ico {
+  color: currentColor;
+}
+
+[data-word-root] .sim-titlebar {
+  gap: 0.35rem;
+}
+
+[data-word-root] .sim-titlebar__left {
+  gap: 0.35rem;
+}
+
+[data-word-root] .sim-titlebar__title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.word-search {
+  min-width: 44px;
+  min-height: 44px;
+  width: clamp(44px, 26vw, 300px);
+  justify-content: flex-start;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.word-search:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.word-search:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
+}
+
+.word-search .word-ico {
+  color: #ffffff;
+}
+
+/* Grijs werkcanvas rond de pagina, zoals Afdrukweergave in Word */
+.word-workspace.word-workspace--v4 {
+  grid-template-columns: minmax(0, 1fr);
+  background: #e9e9e9;
+  padding: 10px 12px 18px;
+}
+
+.word-workspace--v4.word-workspace--read {
+  background: #f4f0e6;
+}
+
+.word-workspace--v4.word-workspace--web {
+  background: #ffffff;
+}
+
+.word-workspace--v4 .word-stage-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.word-workspace--v4 .word-stage-row--with-nav {
+  grid-template-columns: 205px minmax(0, 1fr);
+}
+
+@media (max-width: 820px) {
+  .word-workspace--v4 .word-stage-row--with-nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.word-canvas {
+  --word-zoom: 1;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 2px 2px 10px;
+}
+
+.word-page.word-page--v4 {
+  box-sizing: border-box;
+  width: calc(794px * var(--word-zoom));
+  max-width: 100%;
+  margin: 0 auto;
+  border: 0;
+  border-radius: 0;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #d6d6d6, 0 2px 8px rgba(0, 0, 0, 0.16);
+  padding: clamp(18px, 6%, calc(72px * var(--word-zoom))) clamp(16px, 12%, calc(96px * var(--word-zoom)));
+}
+
+.word-page--v4.word-page--landscape {
+  width: calc(1123px * var(--word-zoom));
+  border-top: 0;
+}
+
+.word-page--v4.word-page--margins-narrow {
+  padding: clamp(14px, 4%, calc(48px * var(--word-zoom))) clamp(12px, 6%, calc(48px * var(--word-zoom)));
+}
+
+.word-page--v4.word-page--print {
+  aspect-ratio: 210 / 297;
+}
+
+.word-page--v4.word-page--print.word-page--landscape {
+  aspect-ratio: 297 / 210;
+}
+
+.word-page--v4.word-page--columns-2 {
+  background: #ffffff;
+}
+
+.word-canvas--zoomed-in .word-page--v4,
+.word-canvas--zoomed-in .word-ruler {
+  max-width: none;
+}
+
+.word-page--v4.word-page--readmode {
+  width: auto;
+  max-width: calc(760px * var(--word-zoom));
+  background: #fbf8ef;
+  box-shadow: none;
+}
+
+.word-page--v4.word-page--webmode {
+  width: 100%;
+  max-width: none;
+  box-shadow: none;
+}
+
+/* Liniaal in centimeters met grijze marges */
+.word-ruler {
+  box-sizing: border-box;
+  width: calc(794px * var(--word-zoom, 1));
+  max-width: 100%;
+  margin: 0 auto 8px;
+  user-select: none;
+}
+
+.word-ruler--landscape {
+  width: calc(1123px * var(--word-zoom, 1));
+}
+
+.word-ruler__track {
+  position: relative;
+  height: 20px;
+  background: #cfcfcf;
+  border: 1px solid #c2c2c2;
+}
+
+.word-ruler__text {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--word-ruler-margin, 12%);
+  right: var(--word-ruler-margin, 12%);
+  background-color: #ffffff;
+  background-image:
+    repeating-linear-gradient(90deg, #8a8886 0 1px, transparent 1px calc(var(--word-ruler-cm, 6%) / 2)),
+    repeating-linear-gradient(90deg, #a19f9d 0 1px, transparent 1px calc(var(--word-ruler-cm, 6%) / 4));
+  background-size: 100% 6px, 100% 3px;
+  background-position: left center, left center;
+  background-repeat: no-repeat;
+}
+
+.word-ruler__num {
+  position: absolute;
+  top: 50%;
+  padding: 0 1px;
+  transform: translate(-50%, -50%);
+  background: #ffffff;
+  color: #3b3a39;
+  font-size: 9px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.word-ruler__indent {
+  position: absolute;
+  bottom: -1px;
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 6px solid #605e5c;
+  transform: translateX(-50%);
+}
+
+.word-ruler__indent--left {
+  left: 0;
+}
+
+.word-ruler__indent--right {
+  left: 100%;
+}
+
+/* Lijstniveaus (Tab / Shift+Tab) */
+.word-block--level-1 {
+  margin-left: 2.2em;
+}
+
+.word-block--level-2 {
+  margin-left: 4.4em;
+}
+
+/* Statusbalk zoals Word */
+.word-statusbar {
+  padding: 0 var(--space-2);
+  background: #f3f2f1;
+  color: #3b3a39;
+  font-size: 12px;
+  gap: 4px;
+}
+
+.word-statusbar__left {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  min-width: 0;
+  padding: 4px 0;
+}
+
+.word-statusbar__a11y::before {
+  content: "♿ ";
+}
+
+.word-statusbar__hint {
+  color: #605e5c;
+}
+
+@media (max-width: 640px) {
+  .word-statusbar__hint,
+  .word-statusbar__lang {
+    display: none;
+  }
+
+  .word-search {
+    width: 44px;
+    justify-content: center;
+  }
+
+  .word-search span {
+    display: none;
+  }
+
+  .word-workspace.word-workspace--v4 {
+    padding: 8px 6px 14px;
+  }
+}
+
+/* Delen-venster */
+.word-share {
+  max-width: 540px;
+  margin: 8px 12px 0 auto;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.word-share .office-inline-dialog__head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.word-share__input {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.word-share__info {
+  margin: 0;
+  font-size: 12px;
+  color: #605e5c;
+}
+
+@media (max-width: 640px) {
+  .word-share {
+    margin: 8px 6px 0;
+  }
+}
+
+/* Opmerkingenvenster */
+.word-comments-pane h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.word-comments-pane .word-comment-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.word-comment-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #8764b8;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.word-comment-body {
+  flex: 1 1 160px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.word-comments-empty {
+  margin: 0;
+  font-size: 12px;
+  color: #605e5c;
+}
+
+/* ==========================================================================
+   ECHTHEID v4 — PowerPoint (16:9 miniatuur-dia's, grijs werkblad, leesweergave)
+   ========================================================================== */
+
+.ppt-stage--desk {
+  background: #e8e6e3;
+  padding: 0.9rem;
+  border-radius: 6px;
+}
+
+.ppt-canvas {
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+}
+
+.ppt-layout--reading {
+  grid-template-columns: 1fr;
+}
+
+.ppt-canvas--reading {
+  max-width: 920px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.ppt-thumb--mini {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 0.35rem 0.4rem;
+  background: transparent;
+  border: 0;
+  width: 100%;
+  text-align: left;
+}
+
+.ppt-thumb--mini.is-selected {
+  background: rgba(196, 62, 28, 0.08);
+  border-radius: 6px;
+}
+
+.ppt-thumb__num {
+  min-width: 18px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #605e5c;
+  padding-top: 2px;
+  text-align: right;
+}
+
+.ppt-thumb--mini.is-selected .ppt-thumb__num {
+  color: #C43E1C;
+}
+
+.ppt-thumb__preview {
+  flex: 1 1 auto;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  padding: 0.38rem 0.45rem;
+  background: #ffffff;
+  border: 2px solid #d1d5db;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.ppt-thumb--mini.is-selected .ppt-thumb__preview {
+  border-color: #C43E1C;
+  box-shadow: 0 0 0 1px #C43E1C;
+}
+
+.ppt-thumb__preview--dark-contrast {
+  background: #1e293b;
+  color: #f8fafc;
+}
+
+.ppt-thumb__preview--corporate-blue {
+  background: #eff6ff;
+  border-top: 4px solid #185ABD;
+}
+
+.ppt-thumb__mini-title {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ppt-thumb__mini-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+}
+
+.ppt-thumb__mini-bar {
+  display: block;
+  font-size: 9px;
+  color: #64748b;
+  background: #f1f5f9;
+  border-radius: 2px;
+  padding: 1px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ppt-thumb__mini-meta {
+  font-size: 9px;
+  color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ppt-comments-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0.75rem;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #78350f;
+}
+
+@media (max-width: 640px) {
+  .ppt-canvas {
+    aspect-ratio: auto;
+  }
+
+  .ppt-stage--desk {
+    padding: 0.45rem;
+  }
+}
+
+/* ==========================================================================
+   ECHTHEID v4 — Outlook (app-rail, Prioriteit/Overige, ongelezen balk,
+   leesvenster met afzender-avatar, opstelbalk)
+   ========================================================================== */
+
+.outlook-shell--with-rail {
+  display: grid;
+  grid-template-columns: 52px 210px minmax(0, 1fr);
+}
+
+.outlook-shell--with-rail.outlook-shell--no-folders {
+  grid-template-columns: 52px minmax(0, 1fr);
+}
+
+.outlook-app-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  background: #eff6fc;
+  border-right: 1px solid #d2e3f5;
+}
+
+.outlook-rail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #323130;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.outlook-rail-btn:hover {
+  background: #deecf9;
+  color: #0078D4;
+}
+
+.outlook-rail-btn.is-active {
+  background: #ffffff;
+  color: #0078D4;
+  box-shadow: inset 3px 0 0 #0078D4;
+}
+
+.outlook-folders__head {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #605e5c;
+  padding: 4px 6px 6px;
+}
+
+.outlook-list-head {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid #e1dfdd;
+  padding-bottom: 2px;
+  margin-bottom: 4px;
+}
+
+.outlook-pivot-btn {
+  flex: 1 1 auto;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #605e5c;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.outlook-pivot-btn.is-active {
+  color: #0078D4;
+  border-bottom-color: #0078D4;
+  font-weight: 700;
+}
+
+.outlook-date-group {
+  font-size: 11px;
+  font-weight: 700;
+  color: #605e5c;
+  padding: 4px 6px;
+  background: #faf9f8;
+  border-bottom: 1px solid #edebe9;
+}
+
+.outlook-msg-item.is-unread {
+  border-left: 4px solid #0078D4;
+  background: #f8fbff;
+}
+
+.outlook-msg-item__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  font-size: 12px;
+}
+
+.outlook-msg-item__sender {
+  font-weight: 600;
+  color: #323130;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.outlook-msg-item.is-unread .outlook-msg-item__sender {
+  font-weight: 800;
+  color: #005a9e;
+}
+
+.outlook-msg-item__time {
+  font-size: 11px;
+  color: #605e5c;
+  white-space: nowrap;
+}
+
+.outlook-msg-item__subj {
+  font-size: 13px;
+  color: #201f1e;
+}
+
+.outlook-msg-item__snippet {
+  font-size: 12px;
+  color: #605e5c;
+  line-height: 1.3;
+}
+
+.outlook-msg-item__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.outlook-reading-subj {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #201f1e;
+}
+
+.outlook-reading-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #edebe9;
+}
+
+.outlook-reading-sender {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.outlook-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #0078D4;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.outlook-reading-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.outlook-reading-to {
+  font-size: 12px;
+  color: #605e5c;
+}
+
+.outlook-reading-quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.outlook-reading-body {
+  margin: 10px 0;
+  white-space: pre-wrap;
+  line-height: 1.55;
+  color: #201f1e;
+}
+
+.outlook-compose-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.outlook-compose-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.outlook-compose-fmtbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: #faf9f8;
+  border-bottom: 1px solid #edebe9;
+  font-size: 12px;
+  color: #605e5c;
+  user-select: none;
+}
+
+.outlook-fmt-sep {
+  width: 1px;
+  height: 14px;
+  background: #d2d0ce;
+}
+
+@media (max-width: 760px) {
+  .outlook-shell--with-rail,
+  .outlook-shell--with-rail.outlook-shell--no-folders {
+    grid-template-columns: 1fr;
+  }
+
+  .outlook-app-rail {
+    flex-direction: row;
+    justify-content: flex-start;
+    border-right: 0;
+    border-bottom: 1px solid #d2e3f5;
+  }
+}

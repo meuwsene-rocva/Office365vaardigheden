@@ -5,6 +5,18 @@
   const DISPLAY_NAME = 'OneNote, Forms & Planner';
   const ACCENT_COLOR = '#7719AA';
 
+  // Per-app chrome (accent + glyph) so every tool looks like its real Microsoft 365 counterpart.
+  const TOOL_META = {
+    onenote: { name: 'OneNote', tab: 'OneNote', accent: '#7719AA', glyph: 'N' },
+    forms: { name: 'Forms', tab: 'Microsoft Forms', accent: '#008272', glyph: 'F' },
+    planner: { name: 'Planner', tab: 'Microsoft Planner', accent: '#31752F', glyph: 'P' },
+  };
+  const SECTION_COLORS = ['#7719AA', '#0078D4', '#038387', '#C239B3', '#CA5010', '#498205', '#E3008C', '#8764B8'];
+  const MONTHS_SHORT = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  const QTYPE_LABELS = { choice: 'Keuze', text: 'Tekst', rating: 'Beoordeling', date: 'Datum' };
+  const QTYPE_ICONS = { choice: '◉', text: '≡', rating: '☆', date: '📅' };
+  const PRIORITY_LABELS = { urgent: 'Urgent', important: 'Belangrijk', medium: 'Gemiddeld', low: 'Laag' };
+
   function escapeHtml(val) {
     return String(val === null || val === undefined ? '' : val)
       .replace(/&/g, '&amp;')
@@ -16,6 +28,50 @@
 
   function cloneDeep(obj) {
     return JSON.parse(JSON.stringify(obj));
+  }
+
+  function pad2(n) {
+    return (n < 10 ? '0' : '') + n;
+  }
+
+  function formatLongDate(d) {
+    try {
+      return d.toLocaleDateString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    } catch (_e) {
+      return d.getDate() + ' ' + MONTHS_SHORT[d.getMonth()] + ' ' + d.getFullYear();
+    }
+  }
+
+  function formatTime(d) {
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function parseIsoDate(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if (!m) return null;
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  }
+
+  function formatShortDate(iso) {
+    const d = parseIsoDate(iso);
+    if (!d) return String(iso || '');
+    return d.getDate() + ' ' + MONTHS_SHORT[d.getMonth()];
+  }
+
+  function isPast(iso) {
+    const d = parseIsoDate(iso);
+    if (!d) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return d.getTime() < today.getTime();
+  }
+
+  function initialsOf(name) {
+    const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return '';
+    const a = parts[0].charAt(0);
+    const b = parts.length > 1 ? parts[parts.length - 1].charAt(0) : (parts[0].charAt(1) || '');
+    return (a + b).toUpperCase();
   }
 
   function createInitialState(config) {
@@ -163,10 +219,29 @@
     let completed = false;
     let destroyed = false;
     let isRendering = false;
-    const ui = {
-      openMenu: null,
-      showSectionsPane: true,
-    };
+
+    function hasRuleType(type) {
+      const rules = cfg.checks && typeof cfg.checks === 'object' ? cfg.checks : {};
+      return Object.keys(rules).some(function (k) { return rules[k] && rules[k].type === type; });
+    }
+
+    function freshUi() {
+      return {
+        openMenu: null,
+        showSectionsPane: true,
+        ruled: true,
+        ribbonTab: 'start', // OneNote: 'start' | 'invoegen' | 'tekenen'
+        inkTool: '',
+        formsPivot: 'questions', // 'questions' | 'responses'
+        activeQ: null,
+        addOpen: false,
+        newQType: 'choice',
+        sharePanel: hasRuleType('formsShare'),
+        plannerPivot: 'board', // 'board' | 'charts' | 'schedule'
+        addCardBucket: null,
+      };
+    }
+    const ui = freshUi();
 
     function sync(msg, type) {
       if (destroyed) return;
@@ -188,170 +263,576 @@
       }
     }
 
+    function info(msg, type) {
+      if (api && typeof api.showFeedback === 'function') api.showFeedback(msg, type || 'info');
+    }
+
     function recordErr(msg) {
       if (api && typeof api.recordError === 'function') {
         api.recordError(msg);
       }
     }
 
-    function renderMenuBar() {
-      const appMenu =
-        '<div class="collab-menu__section">Microsoft 365 App kiezen</div>' +
-        '<button type="button" class="collab-menu__item' + (state.activeTool === 'onenote' ? ' is-selected' : '') + '" role="menuitem" data-prtool="onenote"><span>Microsoft OneNote</span>' + (state.activeTool === 'onenote' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="collab-menu__item' + (state.activeTool === 'forms' ? ' is-selected' : '') + '" role="menuitem" data-prtool="forms"><span>Microsoft Forms</span>' + (state.activeTool === 'forms' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="collab-menu__item' + (state.activeTool === 'planner' ? ' is-selected' : '') + '" role="menuitem" data-prtool="planner"><span>Microsoft Planner</span>' + (state.activeTool === 'planner' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+    function currentSection() {
+      return state.onenote.sections.find(function (s) { return s.id === state.onenote.selectedSectionId; }) || state.onenote.sections[0];
+    }
 
-      const viewMenu =
-        '<div class="collab-menu__section">Beeld &amp; Indeling</div>' +
-        '<button type="button" class="collab-menu__item" role="menuitem" data-pract="toggle-sections"><span>OneNote sectiepaneel links</span>' + (ui.showSectionsPane ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+    function currentPage() {
+      const sec = currentSection();
+      return sec ? (sec.pages.find(function (p) { return p.id === state.onenote.selectedPageId; }) || sec.pages[0]) : null;
+    }
 
-      let actionsMenu = '';
-      if (state.activeTool === 'onenote') {
-        actionsMenu =
-          '<div class="collab-menu__section">OneNote acties</div>' +
-          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="on-tag" data-val="Taak"><span>Tag: Taak toevoegen/verwijderen</span></button>' +
-          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="on-tag" data-val="Belangrijk"><span>Tag: Belangrijk toevoegen/verwijderen</span></button>' +
-          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="on-link-meeting"><span>Vergaderdetails koppelen</span></button>';
-      } else if (state.activeTool === 'forms') {
-        actionsMenu =
-          '<div class="collab-menu__section">Forms instellingen &amp; koppeling</div>' +
-          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="fm-add-sec"><span>+ Extra sectie toevoegen</span></button>' +
-          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="fm-share-org"><span>Alleen binnen organisatie delen</span>' + (state.forms.shareScope === 'org' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="fm-preview"><span>Voorbeeld testen &amp; indienen</span>' + (state.forms.previewSubmitted ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="fm-link-planner"><span>Resultaten koppelen aan Planner</span>' + (state.forms.linkedToPlanner ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
-      } else {
-        actionsMenu =
-          '<div class="collab-menu__section">Planner bordacties</div>' +
-          '<button type="button" class="collab-menu__item" role="menuitem" data-pract="pl-save-card"><span>Geselecteerde taak bijwerken</span></button>' +
-          '<button type="button" class="collab-menu__item" role="menuitem" data-prtool="forms"><span>Koppeling met Forms openen…</span></button>';
-      }
+    function cardProgress(c) {
+      const b = state.planner.buckets.find(function (x) { return x.id === c.bucketId; });
+      const nm = b ? b.name.toLowerCase() : '';
+      const ck = Array.isArray(c.checklist) ? c.checklist : [];
+      if (/afgerond|voltooid|klaar|gereed|done|opgeleverd/.test(nm) || (ck.length > 0 && ck.every(function (x) { return x.done; }))) return 'done';
+      if (/bezig|uitgevoerd|doing|loopt|uitvoering/.test(nm) || ck.some(function (x) { return x.done; })) return 'doing';
+      return 'todo';
+    }
 
+    function progressIcon(p) {
+      if (p === 'done') return '<span class="prod-pl-prog prod-pl-prog--done" title="Voltooid" aria-label="Voltooid">✓</span>';
+      if (p === 'doing') return '<span class="prod-pl-prog prod-pl-prog--doing" title="Wordt uitgevoerd" aria-label="Wordt uitgevoerd"></span>';
+      return '<span class="prod-pl-prog" title="Niet gestart" aria-label="Niet gestart"></span>';
+    }
+
+    function menuItem(attrs, label, checked) {
+      return '<button type="button" class="collab-menu__item" role="menuitem" ' + attrs + '><span>' + label + '</span>' + (checked ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+    }
+
+    function renderDrop(id, label, menuHtml, extraClass) {
       return (
-        '<div class="collab-menubar" role="toolbar" aria-label="Productiviteitsapps menubalk">' +
-          '<div class="collab-drop">' +
-            '<button type="button" class="collab-drop-btn" data-prdrop="app" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'app') + '"><span>App: ' + escapeHtml(state.activeTool.toUpperCase()) + ' ▾</span></button>' +
-            (ui.openMenu === 'app' ? '<div class="collab-menu" role="menu" aria-label="App menu">' + appMenu + '</div>' : '') +
+        '<div class="collab-drop' + (extraClass ? ' ' + extraClass : '') + '">' +
+          '<button type="button" class="collab-drop-btn prod-cmd-drop" data-prdrop="' + id + '" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === id) + '"><span>' + label + '</span></button>' +
+          (ui.openMenu === id ? '<div class="collab-menu" role="menu" aria-label="' + escapeHtml(id) + ' menu">' + menuHtml + '</div>' : '') +
+        '</div>'
+      );
+    }
+
+    function appMenuHtml() {
+      return '<div class="collab-menu__section">Microsoft 365 App kiezen</div>' +
+        ['onenote', 'forms', 'planner'].map(function (t) {
+          const sel = state.activeTool === t;
+          return '<button type="button" class="collab-menu__item' + (sel ? ' is-selected' : '') + '" role="menuitem" data-prtool="' + t + '"><span><span class="prod-glyph prod-glyph--sm prod-glyph--' + t + '" aria-hidden="true">' + TOOL_META[t].glyph + '</span> Microsoft ' + TOOL_META[t].name + '</span>' + (sel ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+        }).join('');
+    }
+
+    function viewMenuHtml() {
+      return '<div class="collab-menu__section">Weergave</div>' +
+        menuItem('data-pract="toggle-sections"', 'Navigatie (secties en pagina\'s)', ui.showSectionsPane) +
+        menuItem('data-pract="on-ruled"', 'Regellijnen op pagina', ui.ruled);
+    }
+
+    function actionsMenuHtml() {
+      if (state.activeTool === 'onenote') {
+        return '<div class="collab-menu__section">OneNote acties</div>' +
+          menuItem('data-pract="on-tag" data-val="Taak"', 'Tag: Taak toevoegen/verwijderen') +
+          menuItem('data-pract="on-tag" data-val="Belangrijk"', 'Tag: Belangrijk toevoegen/verwijderen') +
+          menuItem('data-pract="on-link-meeting"', 'Vergaderdetails koppelen') +
+          menuItem('data-pract="on-save"', 'Notitieblok nu synchroniseren');
+      }
+      if (state.activeTool === 'forms') {
+        return '<div class="collab-menu__section">Forms instellingen &amp; koppeling</div>' +
+          menuItem('data-pract="fm-add-sec"', '+ Extra sectie toevoegen') +
+          menuItem('data-pract="fm-share-org"', 'Alleen binnen organisatie delen', state.forms.shareScope === 'org') +
+          menuItem('data-pract="fm-preview"', 'Voorbeeld testen &amp; indienen', state.forms.previewSubmitted) +
+          menuItem('data-pract="fm-link-planner"', 'Resultaten koppelen aan Planner', state.forms.linkedToPlanner);
+      }
+      return '<div class="collab-menu__section">Planner bordacties</div>' +
+        menuItem('data-pract="pl-save-card"', 'Geselecteerde taak bijwerken') +
+        menuItem('data-prtool="forms"', 'Koppeling met Forms openen…');
+    }
+
+    function docName() {
+      if (state.activeTool === 'onenote') return state.onenote.notebookName;
+      if (state.activeTool === 'forms') return state.forms.title;
+      return String((cfg.planner && cfg.planner.planName) || 'Stageplanning');
+    }
+
+    function renderSuiteBar() {
+      const meta = TOOL_META[state.activeTool] || TOOL_META.onenote;
+      return (
+        '<div class="prod-suitebar">' +
+          '<div class="collab-drop prod-waffle-wrap">' +
+            '<button type="button" class="prod-waffle" data-prdrop="app" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'app') + '" aria-label="App-startprogramma: App: ' + escapeHtml(state.activeTool.toUpperCase()) + '" title="App-startprogramma"><span class="prod-waffle__dots" aria-hidden="true"></span></button>' +
+            (ui.openMenu === 'app' ? '<div class="collab-menu" role="menu" aria-label="App menu">' + appMenuHtml() + '</div>' : '') +
           '</div>' +
-          '<div class="collab-drop">' +
-            '<button type="button" class="collab-drop-btn" data-prdrop="view" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'view') + '"><span>Beeld &amp; Indeling ▾</span></button>' +
-            (ui.openMenu === 'view' ? '<div class="collab-menu" role="menu" aria-label="Beeld menu">' + viewMenu + '</div>' : '') +
+          '<span class="prod-suitebar__app"><span class="prod-glyph prod-glyph--' + state.activeTool + '" aria-hidden="true">' + meta.glyph + '</span>' + meta.name + '</span>' +
+          '<span class="prod-suitebar__doc" title="' + escapeHtml(docName()) + '">' + escapeHtml(docName()) + '</span>' +
+          '<span class="prod-suitebar__search" aria-hidden="true">⌕ Zoeken</span>' +
+          '<span class="prod-avatar" title="Student (jij)" aria-label="Aangemeld als student">ST</span>' +
+        '</div>'
+      );
+    }
+
+    // ------------------------------------------------------------------ OneNote
+    function renderOneNoteRibbon() {
+      const tabs = [
+        { id: 'start', label: 'Start' },
+        { id: 'invoegen', label: 'Invoegen' },
+        { id: 'tekenen', label: 'Tekenen' },
+      ];
+      const page = currentPage();
+      const hasTag = function (t) { return Boolean(page && page.tags.indexOf(t) !== -1); };
+      let cmds = '';
+      if (ui.ribbonTab === 'start') {
+        cmds =
+          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-tag" data-val="Taak" aria-pressed="' + hasTag('Taak') + '"><span class="prod-tag-ico prod-tag-ico--todo" aria-hidden="true"></span>Tag: Taak</button>' +
+          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-tag" data-val="Belangrijk" aria-pressed="' + hasTag('Belangrijk') + '"><span class="prod-tag-ico prod-tag-ico--star" aria-hidden="true">★</span>Tag: Belangrijk</button>' +
+          '<span class="prod-rb-sep" aria-hidden="true"></span>' +
+          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-link-meeting" aria-pressed="' + Boolean(page && page.meetingLinked) + '"><span aria-hidden="true">📅</span>Vergaderdetails koppelen</button>';
+      } else if (ui.ribbonTab === 'invoegen') {
+        cmds =
+          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-insert-date"><span aria-hidden="true">🕒</span>Datum en tijd</button>' +
+          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-link-meeting" aria-pressed="' + Boolean(page && page.meetingLinked) + '"><span aria-hidden="true">📅</span>Vergaderdetails koppelen</button>';
+      } else {
+        const tools = [
+          { id: 'pen', label: 'Pen', ico: '🖊' },
+          { id: 'marker', label: 'Markeerstift', ico: '🖍' },
+          { id: 'eraser', label: 'Gum', ico: '⌫' },
+        ];
+        cmds = tools.map(function (t) {
+          return '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-ink" data-val="' + t.id + '" aria-pressed="' + (ui.inkTool === t.id) + '"><span aria-hidden="true">' + t.ico + '</span>' + t.label + '</button>';
+        }).join('') +
+          '<span class="prod-rb-note">' + (ui.inkTool ? 'Tekenmodus actief — typen blijft gewoon mogelijk.' : 'Kies een pen om aantekeningen te markeren.') + '</span>';
+      }
+      return (
+        '<div class="prod-ribbon" role="toolbar" aria-label="OneNote lint">' +
+          '<div class="prod-ribbon__tabs">' +
+            tabs.map(function (t) {
+              return '<button type="button" class="prod-rb-tab" role="tab" aria-selected="' + (ui.ribbonTab === t.id) + '" data-prribbon="' + t.id + '">' + t.label + '</button>';
+            }).join('') +
+            renderDrop('view', 'Weergave ▾', viewMenuHtml(), 'prod-rb-drop') +
+            renderDrop('actions', 'Meer ▾', actionsMenuHtml(), 'prod-rb-drop prod-rb-drop--end') +
           '</div>' +
-          '<div class="collab-drop">' +
-            '<button type="button" class="collab-drop-btn" data-prdrop="actions" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'actions') + '"><span>Acties ▾</span></button>' +
-            (ui.openMenu === 'actions' ? '<div class="collab-menu" role="menu" aria-label="Acties menu">' + actionsMenu + '</div>' : '') +
-          '</div>' +
+          '<div class="prod-ribbon__cmds">' + cmds + '</div>' +
         '</div>'
       );
     }
 
     function renderOneNote() {
-      const sec = state.onenote.sections.find(function (s) { return s.id === state.onenote.selectedSectionId; }) || state.onenote.sections[0];
-      const page = (sec.pages || []).find(function (p) { return p.id === state.onenote.selectedPageId; }) || sec.pages[0];
+      const sec = currentSection();
+      const page = currentPage();
+      const now = new Date();
 
-      const secBtns = state.onenote.sections.map(function (s) {
-        return '<button type="button" class="collab-nav-btn' + (s.id === sec.id ? ' is-active' : '') + '" data-onsec="' + escapeHtml(s.id) + '"><span>' + escapeHtml(s.name) + '</span><span class="collab-badge">' + s.pages.length + '</span></button>';
+      const secBtns = state.onenote.sections.map(function (s, i) {
+        const col = SECTION_COLORS[i % SECTION_COLORS.length];
+        return '<button type="button" class="collab-nav-btn prod-on-sec' + (s.id === sec.id ? ' is-active' : '') + '" style="--sec-color:' + col + ';" data-onsec="' + escapeHtml(s.id) + '"><span class="prod-on-sec__name">' + escapeHtml(s.name) + '</span><span class="collab-badge">' + s.pages.length + '</span></button>';
       }).join('');
 
       const pageBtns = sec.pages.map(function (p) {
-        return '<button type="button" class="collab-btn' + (page && p.id === page.id ? ' collab-btn--primary' : '') + '" data-onpage="' + escapeHtml(p.id) + '">' + escapeHtml(p.title) + '</button>';
+        const preview = String(p.content || '').trim().slice(0, 48);
+        return '<button type="button" class="prod-on-page' + (page && p.id === page.id ? ' is-active' : '') + '" data-onpage="' + escapeHtml(p.id) + '"><span class="prod-on-page__title">' + escapeHtml(p.title || 'Naamloze pagina') + '</span><span class="prod-on-page__meta">' + (preview ? escapeHtml(preview) : 'Lege pagina') + '</span></button>';
       }).join('');
 
+      const secColor = SECTION_COLORS[Math.max(0, state.onenote.sections.indexOf(sec)) % SECTION_COLORS.length];
+
+      const tagRow = page && (page.tags.length || page.meetingLinked)
+        ? '<div class="prod-on-tags">' +
+            page.tags.map(function (t) {
+              return t === 'Taak'
+                ? '<span class="prod-on-tag"><span class="prod-tag-ico prod-tag-ico--todo" aria-hidden="true"></span>Taak</span>'
+                : t === 'Belangrijk'
+                  ? '<span class="prod-on-tag"><span class="prod-tag-ico prod-tag-ico--star" aria-hidden="true">★</span>Belangrijk</span>'
+                  : '<span class="prod-on-tag">' + escapeHtml(t) + '</span>';
+            }).join('') +
+          '</div>'
+        : '';
+
+      const meetingBlock = page && page.meetingLinked
+        ? '<div class="prod-on-meeting" role="note"><strong>📅 Vergaderdetails</strong><span>' + escapeHtml(page.title) + ' · ' + escapeHtml(formatLongDate(now)) + '</span><span>Deelnemers: jij, praktijkopleider, stagebegeleider</span></div>'
+        : '';
+
       return (
-        '<div class="collab-split' + (!ui.showSectionsPane ? ' collab-split--no-nav' : '') + '">' +
+        renderOneNoteRibbon() +
+        '<div class="prod-on' + (!ui.showSectionsPane ? ' prod-on--no-nav collab-split--no-nav' : '') + '">' +
           (ui.showSectionsPane
-            ? '<aside class="collab-nav" aria-label="OneNote secties">' +
-                secBtns +
-                '<input type="text" class="collab-input" data-prinput="on-new-sec" placeholder="Nieuwe sectie..." aria-label="Nieuwe OneNote sectie">' +
-                '<button type="button" class="collab-btn" data-pract="on-add-sec">+ Sectie</button>' +
+            ? '<aside class="prod-on-nav" aria-label="OneNote secties">' +
+                '<div class="prod-on-nav__nb"><span class="prod-on-nav__book" aria-hidden="true"></span><span>' + escapeHtml(state.onenote.notebookName) + '</span></div>' +
+                '<div class="prod-on-nav__list">' + secBtns + '</div>' +
+                '<div class="prod-on-add">' +
+                  '<input type="text" class="collab-input" data-prinput="on-new-sec" placeholder="Naam nieuwe sectie" aria-label="Nieuwe OneNote sectie">' +
+                  '<button type="button" class="collab-btn prod-on-add__btn" data-pract="on-add-sec">+ Sectie toevoegen</button>' +
+                '</div>' +
+              '</aside>' +
+              '<aside class="prod-on-pages" aria-label="Pagina\'s in sectie ' + escapeHtml(sec.name) + '" style="--sec-color:' + secColor + ';">' +
+                '<div class="prod-on-add prod-on-add--top">' +
+                  '<input type="text" class="collab-input" data-prinput="on-new-page" placeholder="Titel nieuwe pagina" aria-label="Nieuwe OneNote pagina">' +
+                  '<button type="button" class="collab-btn prod-on-add__btn" data-pract="on-add-page">+ Pagina toevoegen</button>' +
+                '</div>' +
+                '<div class="prod-on-pages__list">' + pageBtns + '</div>' +
               '</aside>'
             : '') +
-          '<div class="collab-body">' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
-              pageBtns +
-              '<input type="text" class="collab-input" data-prinput="on-new-page" placeholder="Nieuwe pagina..." aria-label="Nieuwe OneNote pagina">' +
-              '<button type="button" class="collab-btn" data-pract="on-add-page">+ Pagina</button>' +
-            '</div>' +
+          '<div class="prod-on-canvas' + (ui.inkTool ? ' prod-on-canvas--ink' : '') + '" style="--sec-color:' + secColor + ';">' +
             (page
-              ? '<div class="onenote-sheet">' +
-                  '<input type="text" class="onenote-title-input" data-prinput="on-title" value="' + escapeHtml(page.title) + '" placeholder="Paginatitel..." aria-label="Paginatitel">' +
-                  '<div class="onenote-datestamp">Sectie: ' + escapeHtml(sec.name) + ' · Automatisch opgeslagen in OneNote' + (page.meetingLinked ? ' · Vergaderdetails gekoppeld' : '') + (page.tags.length ? ' · Tags: ' + escapeHtml(page.tags.join(', ')) : '') + '</div>' +
-                  '<textarea class="onenote-body-area" data-prinput="on-content" placeholder="Klik ergens op het notitieblad en typ direct je aantekeningen..." aria-label="Notities">' + escapeHtml(page.content) + '</textarea>' +
-                  '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
-                    '<button type="button" class="collab-btn collab-btn--primary" data-pract="on-save">Notitie opslaan</button>' +
-                    '<button type="button" class="collab-btn" data-pract="on-tag" data-val="Taak" aria-pressed="' + (page.tags.indexOf('Taak') !== -1) + '">Tag: Taak</button>' +
-                    '<button type="button" class="collab-btn" data-pract="on-tag" data-val="Belangrijk" aria-pressed="' + (page.tags.indexOf('Belangrijk') !== -1) + '">Tag: Belangrijk</button>' +
-                    '<button type="button" class="collab-btn" data-pract="on-link-meeting" aria-pressed="' + page.meetingLinked + '">Vergaderdetails koppelen</button>' +
-                  '</div>' +
+              ? '<div class="onenote-sheet prod-on-sheet">' +
+                  '<input type="text" class="onenote-title-input" data-prinput="on-title" value="' + escapeHtml(page.title) + '" placeholder="Paginatitel" aria-label="Paginatitel">' +
+                  '<div class="onenote-datestamp prod-on-stamp"><span>' + escapeHtml(formatLongDate(now)) + '</span><span>' + formatTime(now) + '</span></div>' +
+                  tagRow +
+                  meetingBlock +
+                  '<textarea class="onenote-body-area' + (ui.ruled ? '' : ' prod-on-body--plain') + '" data-prinput="on-content" placeholder="Klik hier en begin te typen…" aria-label="Notities">' + escapeHtml(page.content) + '</textarea>' +
+                  '<div class="prod-on-saved" aria-live="polite">✓ Alle wijzigingen opgeslagen · Sectie ' + escapeHtml(sec.name) + '</div>' +
                 '</div>'
-              : '') +
+              : '<div class="prod-empty">Deze sectie heeft nog geen pagina\'s. Klik op <strong>+ Pagina toevoegen</strong>.</div>') +
           '</div>' +
         '</div>'
       );
     }
 
-    function renderForms() {
+    // ------------------------------------------------------------------ Forms
+    function renderQuestionPreview(q) {
+      if (q.qType === 'choice') {
+        return '<div class="prod-fq__opts"><span class="prod-fq__opt"><span class="prod-fq__radio" aria-hidden="true"></span>Optie 1</span><span class="prod-fq__opt"><span class="prod-fq__radio" aria-hidden="true"></span>Optie 2</span></div>';
+      }
+      if (q.qType === 'rating') {
+        return '<div class="prod-fq__stars" aria-label="Beoordeling 1 tot 5">' + [1, 2, 3, 4, 5].map(function (n) { return '<span class="prod-fq__star" title="' + n + '">☆</span>'; }).join('') + '</div>';
+      }
+      if (q.qType === 'date') {
+        return '<div class="prod-fq__field prod-fq__field--date"><span>Voer een datum in (d-M-jjjj)</span><span aria-hidden="true">📅</span></div>';
+      }
+      return '<div class="prod-fq__field"><span>Voer uw antwoord in</span></div>';
+    }
+
+    function renderFormsQuestions() {
       const f = state.forms;
+      const activeId = ui.activeQ && f.questions.some(function (q) { return q.id === ui.activeQ; }) ? ui.activeQ : (f.questions[0] ? f.questions[0].id : null);
+      ui.activeQ = activeId;
+
       const qHtml = f.questions.map(function (q, idx) {
+        const menuId = 'qmenu-' + q.id;
         return (
-          '<div class="collab-row">' +
-            '<div style="flex:1 1 240px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;">' +
-              '<span class="collab-badge">Vraag ' + (idx + 1) + ' · ' + escapeHtml(q.qType) + '</span>' +
+          '<div class="prod-fq' + (q.id === activeId ? ' is-active' : '') + '" data-prq="' + escapeHtml(q.id) + '">' +
+            '<div class="prod-fq__head">' +
+              '<span class="prod-fq__num">' + (idx + 1) + '.</span>' +
               '<input type="text" class="forms-inline-q" data-prinput="fm-edit-q" data-qid="' + escapeHtml(q.id) + '" value="' + escapeHtml(q.text) + '" aria-label="Vraag ' + (idx + 1) + ' direct bewerken">' +
-              (q.required ? '<span class="collab-badge collab-badge--ok">Verplicht</span>' : '') +
-              (q.validation ? '<span class="collab-badge">Validatie: ' + escapeHtml(q.validation) + '</span>' : '') +
+              (q.required ? '<span class="prod-fq__req" aria-label="Verplicht">*</span>' : '') +
+            '</div>' +
+            renderQuestionPreview(q) +
+            '<div class="prod-fq__badges">' +
+              '<span class="prod-fq__type"><span aria-hidden="true">' + (QTYPE_ICONS[q.qType] || '≡') + '</span> ' + escapeHtml(QTYPE_LABELS[q.qType] || q.qType) + '</span>' +
+              (q.validation ? '<span class="collab-badge">Beperking: ' + escapeHtml(q.validation) + '</span>' : '') +
               (q.branchTo ? '<span class="collab-badge collab-badge--warn">Vertakking → ' + escapeHtml(q.branchTo) + '</span>' : '') +
             '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-              '<button type="button" class="collab-btn" data-pract="fm-req" data-qid="' + escapeHtml(q.id) + '" aria-pressed="' + q.required + '">Verplicht</button>' +
-              '<button type="button" class="collab-btn" data-pract="fm-val" data-qid="' + escapeHtml(q.id) + '" aria-pressed="' + Boolean(q.validation) + '">Validatie (1–10)</button>' +
-              '<button type="button" class="collab-btn" data-pract="fm-branch" data-qid="' + escapeHtml(q.id) + '" aria-pressed="' + Boolean(q.branchTo) + '">Vertakking instellen</button>' +
+            '<div class="prod-fq__toolbar">' +
+              '<button type="button" class="prod-switch" role="switch" data-pract="fm-req" data-qid="' + escapeHtml(q.id) + '" aria-checked="' + q.required + '" aria-pressed="' + q.required + '"><span class="prod-switch__track" aria-hidden="true"><span class="prod-switch__thumb"></span></span><span>Verplicht</span></button>' +
+              '<div class="collab-drop">' +
+                '<button type="button" class="collab-drop-btn prod-fq__more" data-prdrop="' + escapeHtml(menuId) + '" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === menuId) + '" aria-label="Meer instellingen voor vraag ' + (idx + 1) + '" title="Meer instellingen voor vraag">⋯</button>' +
+                (ui.openMenu === menuId
+                  ? '<div class="collab-menu collab-menu--right" role="menu" aria-label="Vraaginstellingen">' +
+                      menuItem('data-pract="fm-val" data-qid="' + escapeHtml(q.id) + '" aria-pressed="' + Boolean(q.validation) + '"', 'Beperkingen: Validatie (1–10)', Boolean(q.validation)) +
+                      menuItem('data-pract="fm-branch" data-qid="' + escapeHtml(q.id) + '" aria-pressed="' + Boolean(q.branchTo) + '"', 'Vertakking instellen', Boolean(q.branchTo)) +
+                    '</div>'
+                  : '') +
+              '</div>' +
             '</div>' +
           '</div>'
         );
       }).join('');
 
-      return (
-        '<div class="collab-body">' +
-          '<div class="collab-card">' +
-            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">' +
-              '<strong>' + escapeHtml(f.title) + ' (Secties: ' + f.sections + ')</strong>' +
-              '<span class="collab-badge ' + (f.shareScope === 'org' ? 'collab-badge--ok' : 'collab-badge--warn') + '">Delen: ' + (f.shareScope === 'org' ? 'Alleen organisatie (AVG-veilig)' : 'Iedereen met link') + '</span>' +
+      let extraSections = '';
+      for (let s = 2; s <= f.sections; s += 1) {
+        extraSections += '<div class="prod-fsec"><strong>Sectie ' + s + '</strong><span>Vervolgvragen — vragen met een vertakking kunnen hierheen springen.</span></div>';
+      }
+
+      const types = ['choice', 'text', 'rating', 'date'];
+      const addHtml = ui.addOpen
+        ? '<div class="prod-fadd" role="group" aria-label="Nieuwe vraag toevoegen">' +
+            '<div class="prod-fadd__chips">' +
+              types.map(function (t) {
+                return '<button type="button" class="prod-chip" data-pract="fm-pick-type" data-val="' + t + '" aria-pressed="' + (ui.newQType === t) + '"><span aria-hidden="true">' + QTYPE_ICONS[t] + '</span>' + QTYPE_LABELS[t] + '</button>';
+              }).join('') +
+              '<button type="button" class="prod-chip" data-pract="fm-add-sec"><span aria-hidden="true">§</span>+ Sectie</button>' +
             '</div>' +
-            '<div class="collab-list">' + qHtml + '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
-              '<input type="text" class="collab-input" style="flex:1 1 200px;" data-prinput="fm-qtext" placeholder="Nieuwe vraag toevoegen..." aria-label="Tekst nieuwe vraag">' +
-              '<select class="collab-select" data-prinput="fm-qtype" aria-label="Vraagtype">' +
-                '<option value="choice">Keuze</option>' +
-                '<option value="text">Tekst</option>' +
-                '<option value="rating">Beoordeling</option>' +
-                '<option value="date">Datum</option>' +
+            '<div class="prod-fadd__row">' +
+              '<input type="text" class="collab-input" data-prinput="fm-qtext" placeholder="Vraag (' + escapeHtml(QTYPE_LABELS[ui.newQType]) + ')" aria-label="Tekst nieuwe vraag">' +
+              '<select class="collab-select" data-prinput="fm-qtype" aria-label="Vraagtype" hidden>' +
+                types.map(function (t) { return '<option value="' + t + '"' + (ui.newQType === t ? ' selected' : '') + '>' + QTYPE_LABELS[t] + '</option>'; }).join('') +
               '</select>' +
               '<button type="button" class="collab-btn collab-btn--primary" data-pract="fm-add-q">+ Vraag toevoegen</button>' +
-              '<button type="button" class="collab-btn" data-pract="fm-add-sec">+ Sectie</button>' +
             '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
-              '<button type="button" class="collab-btn" data-pract="fm-share-org" aria-pressed="' + (f.shareScope === 'org') + '">Alleen binnen organisatie delen</button>' +
-              '<button type="button" class="collab-btn collab-btn--success" data-pract="fm-preview" aria-pressed="' + f.previewSubmitted + '">Voorbeeld testen &amp; indienen</button>' +
-              '<button type="button" class="collab-btn" data-pract="fm-link-planner" aria-pressed="' + f.linkedToPlanner + '">Resultaten koppelen aan Planner</button>' +
+          '</div>'
+        : '';
+
+      const preview = f.previewSubmitted
+        ? '<div class="forms-preview-card" role="status" aria-label="Voorbeeldweergave respondent">' +
+            '<div class="prod-fprev__head">' +
+              '<strong>👁 Voorbeeld — ' + escapeHtml(f.title) + '</strong>' +
+              '<span class="collab-badge collab-badge--ok">✓ Testinzending ontvangen</span>' +
             '</div>' +
-            (f.previewSubmitted
-              ? '<div class="forms-preview-card" role="status" aria-label="Voorbeeldweergave respondent">' +
-                  '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">' +
-                    '<strong>👁 Respondentweergave — ' + escapeHtml(f.title) + '</strong>' +
-                    '<span class="collab-badge collab-badge--ok">✓ Testinzending ontvangen</span>' +
-                  '</div>' +
-                  f.questions.map(function (q, idx) {
-                    const typeHint = q.qType === 'rating' ? '★★★★★ (Beoordeling)' : q.qType === 'choice' ? '○ Optie A  ○ Optie B' : q.qType === 'date' ? '📅 Datumkiezer' : '✎ Open tekstveld';
-                    return (
-                      '<div style="font-size:12.5px;padding:6px 8px;background:#ffffff;border:1px solid #e2e8f0;border-radius:6px;">' +
-                        '<div><strong>' + (idx + 1) + '. ' + escapeHtml(q.text) + '</strong>' + (q.required ? ' <span style="color:#dc2626;font-weight:800;" aria-label="Verplicht">*</span>' : '') + '</div>' +
-                        '<div style="font-size:11.5px;color:var(--roc-slate);margin-top:2px;">' + typeHint + (q.validation ? ' · Validatie: ' + escapeHtml(q.validation) : '') + '</div>' +
-                      '</div>'
-                    );
-                  }).join('') +
+            f.questions.map(function (q, idx) {
+              const typeHint = q.qType === 'rating' ? '★★★★★ (Beoordeling)' : q.qType === 'choice' ? '○ Optie 1  ○ Optie 2' : q.qType === 'date' ? '📅 Datumkiezer' : '✎ Open tekstveld';
+              return (
+                '<div class="prod-fprev__q">' +
+                  '<div><strong>' + (idx + 1) + '. ' + escapeHtml(q.text) + '</strong>' + (q.required ? ' <span class="prod-fq__req" aria-label="Verplicht">*</span>' : '') + '</div>' +
+                  '<div class="prod-fprev__hint">' + typeHint + (q.validation ? ' · Beperking: ' + escapeHtml(q.validation) : '') + '</div>' +
                 '</div>'
-              : '') +
+              );
+            }).join('') +
+          '</div>'
+        : '';
+
+      return (
+        '<div class="prod-fcanvas">' +
+          '<div class="prod-ftitle">' +
+            '<div class="prod-ftitle__band" aria-hidden="true"></div>' +
+            '<div class="prod-ftitle__body">' +
+              '<div class="prod-ftitle__name">' + escapeHtml(f.title) + '</div>' +
+              '<div class="prod-ftitle__meta">' + f.questions.length + ' vragen · ' + f.sections + (f.sections === 1 ? ' sectie' : ' secties') + ' · ' + (f.shareScope === 'org' ? 'Alleen personen in mijn organisatie' : 'Iedereen kan antwoorden') + '</div>' +
+            '</div>' +
           '</div>' +
+          '<div class="collab-list prod-flist">' + qHtml + '</div>' +
+          extraSections +
+          '<div class="prod-fadd-wrap">' +
+            '<button type="button" class="prod-fnew" data-pract="fm-new" aria-expanded="' + ui.addOpen + '">+ Nieuwe toevoegen</button>' +
+            addHtml +
+          '</div>' +
+          preview +
+        '</div>'
+      );
+    }
+
+    function renderFormsResponses() {
+      const f = state.forms;
+      if (!f.previewSubmitted) {
+        return (
+          '<div class="prod-fcanvas">' +
+            '<div class="prod-fresp-empty">' +
+              '<div class="prod-fresp-empty__ico" aria-hidden="true">▤</div>' +
+              '<strong>Nog geen antwoorden</strong>' +
+              '<span>Test je formulier met <em>Voorbeeld</em> of deel het via <em>Verzamelen van antwoorden</em>.</span>' +
+              '<button type="button" class="collab-btn" data-pract="fm-preview">Voorbeeld testen &amp; indienen</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+      const rows = f.questions.map(function (q, idx) {
+        let viz = '';
+        if (q.qType === 'choice') {
+          viz = '<div class="prod-bar"><span>Optie 1</span><span class="prod-bar__track"><span class="prod-bar__fill" style="width:100%;"></span></span><span>1</span></div>' +
+            '<div class="prod-bar"><span>Optie 2</span><span class="prod-bar__track"><span class="prod-bar__fill" style="width:0%;"></span></span><span>0</span></div>';
+        } else if (q.qType === 'rating') {
+          viz = '<div class="prod-fresp-big">4,00 <span class="prod-fresp-stars" aria-hidden="true">★★★★☆</span></div><div class="prod-fresp-sub">Gemiddelde beoordeling</div>';
+        } else if (q.qType === 'date') {
+          viz = '<div class="prod-fresp-sub">1 antwoord · ' + escapeHtml(new Date().toLocaleDateString('nl-NL')) + '</div>';
+        } else {
+          viz = '<div class="prod-fresp-sub">Laatste antwoord: “Testantwoord via Voorbeeld”</div>';
+        }
+        return '<div class="prod-fresp-card"><div><strong>' + (idx + 1) + '. ' + escapeHtml(q.text) + '</strong></div><div class="prod-fresp-sub">1 antwoord</div>' + viz + '</div>';
+      }).join('');
+      return (
+        '<div class="prod-fcanvas">' +
+          '<div class="prod-fresp-kpis">' +
+            '<div><span class="prod-fresp-big">1</span><span class="prod-fresp-sub">Antwoorden</span></div>' +
+            '<div><span class="prod-fresp-big">01:12</span><span class="prod-fresp-sub">Gemiddelde tijd om te voltooien</span></div>' +
+            '<div><span class="prod-fresp-big">Actief</span><span class="prod-fresp-sub">Status</span></div>' +
+          '</div>' +
+          '<div class="prod-fresp-flow' + (f.linkedToPlanner ? ' is-on' : '') + '">' +
+            '<span><strong>Power Automate</strong> · Bij een nieuw antwoord → Planner-taak maken' + (f.linkedToPlanner ? ' <span class="collab-badge collab-badge--ok">Aan</span>' : '') + '</span>' +
+            '<button type="button" class="collab-btn" data-pract="fm-link-planner" aria-pressed="' + f.linkedToPlanner + '">Resultaten koppelen aan Planner</button>' +
+          '</div>' +
+          rows +
+        '</div>'
+      );
+    }
+
+    function renderSharePanel() {
+      const f = state.forms;
+      if (!ui.sharePanel) return '';
+      return (
+        '<aside class="prod-fshare" aria-label="Verzamelen van antwoorden">' +
+          '<div class="prod-fshare__head"><strong>Verzamelen van antwoorden</strong><button type="button" class="prod-icon-btn" data-pract="fm-share-open" aria-label="Paneel sluiten" title="Sluiten">✕</button></div>' +
+          '<div class="prod-fshare__label">Wie kan er antwoorden?</div>' +
+          '<button type="button" class="prod-radio-row" data-pract="fm-share-anyone" aria-pressed="' + (f.shareScope !== 'org') + '"><span class="prod-radio" aria-hidden="true"></span><span>Iedereen kan antwoorden</span></button>' +
+          '<button type="button" class="prod-radio-row" data-pract="fm-share-org" data-val="set" aria-pressed="' + (f.shareScope === 'org') + '"><span class="prod-radio" aria-hidden="true"></span><span>Alleen binnen organisatie delen <small>(alleen personen in mijn organisatie kunnen antwoorden)</small></span></button>' +
+          '<div class="prod-fshare__link"><span>forms.office.com/r/' + escapeHtml(String(f.title).replace(/[^A-Za-z0-9]/g, '').slice(0, 8) || 'Formulier') + '</span><button type="button" class="collab-btn" data-pract="fm-copy-link">Kopiëren</button></div>' +
+          '<button type="button" class="collab-btn" data-pract="fm-link-planner" aria-pressed="' + f.linkedToPlanner + '">Resultaten koppelen aan Planner</button>' +
+        '</aside>'
+      );
+    }
+
+    function renderForms() {
+      const f = state.forms;
+      return (
+        '<div class="prod-fbar" role="toolbar" aria-label="Forms opdrachtbalk">' +
+          '<div class="prod-pivots" role="tablist" aria-label="Forms weergave">' +
+            '<button type="button" class="prod-pivot" role="tab" data-fmpivot="questions" aria-selected="' + (ui.formsPivot === 'questions') + '">Vragen</button>' +
+            '<button type="button" class="prod-pivot" role="tab" data-fmpivot="responses" aria-selected="' + (ui.formsPivot === 'responses') + '">Antwoorden' + (f.previewSubmitted ? ' <span class="prod-pivot__count">1</span>' : '') + '</button>' +
+          '</div>' +
+          '<div class="prod-fbar__actions">' +
+            '<button type="button" class="collab-btn prod-fbtn" data-pract="fm-preview" aria-pressed="' + f.previewSubmitted + '"><span aria-hidden="true">👁</span><span>Voorbeeld <small>testen &amp; indienen</small></span></button>' +
+            '<button type="button" class="collab-btn collab-btn--primary prod-fbtn" data-pract="fm-share-open" aria-expanded="' + ui.sharePanel + '">Verzamelen van antwoorden</button>' +
+            renderDrop('actions', '⋯ Meer', actionsMenuHtml(), 'prod-rb-drop--end') +
+          '</div>' +
+        '</div>' +
+        '<div class="prod-fwrap' + (ui.sharePanel ? ' prod-fwrap--share' : '') + '">' +
+          (ui.formsPivot === 'responses' ? renderFormsResponses() : renderFormsQuestions()) +
+          renderSharePanel() +
+        '</div>'
+      );
+    }
+
+    // ------------------------------------------------------------------ Planner
+    function renderPlannerCard(c, selCard) {
+      const ck = Array.isArray(c.checklist) ? c.checklist : [];
+      const doneCnt = ck.filter(function (x) { return x.done; }).length;
+      const prog = cardProgress(c);
+      const overdue = c.overdue || (c.dueDate && isPast(c.dueDate) && prog !== 'done');
+      const labels = Array.isArray(c.labels) ? c.labels : [];
+      return (
+        '<div class="planner-card prod-pl-card' + (selCard && selCard.id === c.id ? ' is-selected' : '') + (c.overdue ? ' planner-card--overdue' : '') + (prog === 'done' ? ' is-done' : '') + '" draggable="true" data-drag-card="' + escapeHtml(c.id) + '" title="Sleep naar een andere bucket of klik om de taak te openen">' +
+          (labels.length ? '<div class="prod-pl-labels">' + labels.map(function (l, i) { return '<span class="prod-pl-label" style="--lbl:' + SECTION_COLORS[(i + 3) % SECTION_COLORS.length] + ';">' + escapeHtml(l) + '</span>'; }).join('') + '</div>' : '') +
+          '<button type="button" class="prod-pl-card__title" data-plcard="' + escapeHtml(c.id) + '">' + progressIcon(prog) + '<strong>' + escapeHtml(c.title) + '</strong></button>' +
+          '<div class="prod-pl-card__meta">' +
+            (c.priority && c.priority !== 'medium' ? '<span class="prod-pl-prio prod-pl-prio--' + escapeHtml(c.priority) + '" title="Prioriteit: ' + escapeHtml(PRIORITY_LABELS[c.priority] || c.priority) + '">' + (c.priority === 'urgent' ? '!' : c.priority === 'important' ? '!' : '↓') + '</span>' : '') +
+            (c.dueDate || c.overdue ? '<span class="prod-pl-due' + (overdue ? ' is-overdue' : '') + '">📅 ' + (c.dueDate ? escapeHtml(formatShortDate(c.dueDate)) : '') + (c.overdue ? ' Verlopen' : '') + '</span>' : '') +
+            (ck.length ? '<span class="prod-pl-ck" title="Controlelijst">☑ ' + doneCnt + '/' + ck.length + '</span>' : '') +
+            (c.notes ? '<span class="prod-pl-ck" title="Notities">🗒</span>' : '') +
+            '<span class="prod-pl-spacer"></span>' +
+            (c.assignee
+              ? '<span class="prod-avatar prod-avatar--sm" title="Toegewezen aan ' + escapeHtml(c.assignee) + '">' + escapeHtml(initialsOf(c.assignee)) + '</span>'
+              : '<span class="prod-avatar prod-avatar--sm prod-avatar--empty" title="Geen eigenaar">+</span>') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderPlannerBoard(selCard) {
+      const pl = state.planner;
+      const bucketsHtml = pl.buckets.map(function (b) {
+        const cards = pl.cards.filter(function (c) { return c.bucketId === b.id; });
+        const adding = ui.addCardBucket === b.id;
+        return (
+          '<div class="planner-bucket prod-pl-bucket" data-pldrop-bucket="' + escapeHtml(b.id) + '">' +
+            '<div class="prod-pl-bucket__head"><strong>' + escapeHtml(b.name) + '</strong><span class="prod-pl-bucket__count">' + cards.length + '</span></div>' +
+            (adding
+              ? '<div class="prod-pl-newcard">' +
+                  '<input type="text" class="collab-input" data-prinput="pl-new-card" placeholder="Voer een taaknaam in" aria-label="Nieuwe taaktitel">' +
+                  '<div class="prod-pl-newcard__row">' +
+                    '<button type="button" class="collab-btn collab-btn--primary" data-pract="pl-add-card" data-bucket="' + escapeHtml(b.id) + '">Taak toevoegen</button>' +
+                    '<button type="button" class="collab-btn" data-pract="pl-cancel-add">Annuleren</button>' +
+                  '</div>' +
+                '</div>'
+              : '<button type="button" class="prod-pl-add" data-pract="pl-open-add" data-bucket="' + escapeHtml(b.id) + '">+ Taak toevoegen</button>') +
+            cards.map(function (c) { return renderPlannerCard(c, selCard); }).join('') +
+          '</div>'
+        );
+      }).join('');
+
+      const newBucket =
+        '<div class="prod-pl-bucket prod-pl-bucket--new">' +
+          '<input type="text" class="collab-input" data-prinput="pl-new-bucket" placeholder="Nieuwe bucket" aria-label="Nieuwe bucketnaam">' +
+          '<button type="button" class="collab-btn" data-pract="pl-add-bucket">+ Bucket toevoegen</button>' +
+        '</div>';
+
+      return '<div class="planner-board prod-pl-board">' + bucketsHtml + newBucket + '</div>';
+    }
+
+    function renderPlannerDetail(selCard) {
+      const pl = state.planner;
+      if (!selCard) return '<aside class="prod-pl-detail"><div class="prod-empty">Selecteer een taak op het bord.</div></aside>';
+      const bucketOpts = pl.buckets.map(function (b) {
+        return '<option value="' + escapeHtml(b.id) + '"' + (selCard.bucketId === b.id ? ' selected' : '') + '>' + escapeHtml(b.name) + '</option>';
+      }).join('');
+      const prog = cardProgress(selCard);
+      const progLabel = prog === 'done' ? 'Voltooid' : prog === 'doing' ? 'Wordt uitgevoerd' : 'Niet gestart';
+      const prio = selCard.priority || 'medium';
+      const ck = Array.isArray(selCard.checklist) ? selCard.checklist : [];
+      return (
+        '<aside class="collab-card prod-pl-detail" aria-label="Taakdetails">' +
+          '<div class="prod-pl-detail__head">' + progressIcon(prog) +
+            '<input type="text" class="forms-inline-q prod-pl-detail__title" data-prinput="pl-title" value="' + escapeHtml(selCard.title) + '" aria-label="Taaktitel bewerken">' +
+          '</div>' +
+          '<div class="prod-pl-assign">' +
+            (selCard.assignee ? '<span class="prod-avatar prod-avatar--sm">' + escapeHtml(initialsOf(selCard.assignee)) + '</span>' : '<span class="prod-avatar prod-avatar--sm prod-avatar--empty">+</span>') +
+            '<label class="prod-field prod-field--grow"><span>Toewijzen</span><input type="text" class="collab-input" data-prinput="pl-assignee" value="' + escapeHtml(selCard.assignee) + '" placeholder="Naam (bijv. Fatima)" aria-label="Taakeigenaar"></label>' +
+          '</div>' +
+          '<div class="prod-pl-grid">' +
+            '<label class="prod-field"><span>Bucket</span><select class="collab-select" data-prinput="pl-move-bucket" aria-label="Verplaats taak naar bucket">' + bucketOpts + '</select></label>' +
+            '<div class="prod-field"><span>Voortgang</span><span class="prod-pl-progress">' + progressIcon(prog) + progLabel + '</span></div>' +
+            '<label class="prod-field"><span>Prioriteit</span><select class="collab-select" data-prinput="pl-priority" aria-label="Prioriteit">' +
+              ['urgent', 'important', 'medium', 'low'].map(function (p) { return '<option value="' + p + '"' + (prio === p ? ' selected' : '') + '>' + PRIORITY_LABELS[p] + '</option>'; }).join('') +
+            '</select></label>' +
+            '<label class="prod-field"><span>Begindatum</span><input type="date" class="collab-input" data-prinput="pl-start" value="' + escapeHtml(selCard.startDate || '') + '" aria-label="Begindatum"></label>' +
+            '<label class="prod-field"><span>Einddatum</span><input type="date" class="collab-input' + (selCard.overdue ? ' prod-input--danger' : '') + '" data-prinput="pl-due" value="' + escapeHtml(selCard.dueDate) + '" aria-label="Einddatum"></label>' +
+          '</div>' +
+          (selCard.overdue ? '<div class="prod-pl-warn" role="note">⚠ Deze taak is verlopen. Verplaats of plan hem opnieuw.</div>' : '') +
+          '<label class="prod-field"><span>Notities</span><textarea class="collab-textarea prod-pl-notes" data-prinput="pl-notes" placeholder="Voeg een beschrijving toe" aria-label="Notities">' + escapeHtml(selCard.notes || '') + '</textarea></label>' +
+          '<div class="prod-field"><span>Controlelijst ' + ck.filter(function (x) { return x.done; }).length + '/' + ck.length + '</span>' +
+            '<div class="prod-pl-checklist">' +
+              ck.map(function (ci) {
+                return '<button type="button" class="prod-ck-row' + (ci.done ? ' is-done' : '') + '" data-pract="pl-chk" data-ckid="' + escapeHtml(ci.id) + '" aria-pressed="' + ci.done + '"><span class="prod-ck-box" aria-hidden="true">' + (ci.done ? '✓' : '') + '</span><span>' + escapeHtml(ci.text) + '</span></button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="collab-btn collab-btn--primary" data-pract="pl-save-card">Taak opslaan</button>' +
+        '</aside>'
+      );
+    }
+
+    function renderPlannerCharts() {
+      const pl = state.planner;
+      const counts = { todo: 0, doing: 0, done: 0 };
+      let overdue = 0;
+      pl.cards.forEach(function (c) {
+        counts[cardProgress(c)] += 1;
+        if (c.overdue) overdue += 1;
+      });
+      const total = Math.max(1, pl.cards.length);
+      const a = Math.round((counts.todo / total) * 360);
+      const b = a + Math.round((counts.doing / total) * 360);
+      const donut = 'conic-gradient(#8a8886 0deg ' + a + 'deg, #0078d4 ' + a + 'deg ' + b + 'deg, #31752f ' + b + 'deg 360deg)';
+      const maxBucket = Math.max(1, Math.max.apply(null, pl.buckets.map(function (bk) { return pl.cards.filter(function (c) { return c.bucketId === bk.id; }).length; })));
+      const people = {};
+      pl.cards.forEach(function (c) { const k = c.assignee && c.assignee.trim() ? c.assignee.trim() : 'Niet toegewezen'; people[k] = (people[k] || 0) + 1; });
+      const maxPeople = Math.max(1, Math.max.apply(null, Object.keys(people).map(function (k) { return people[k]; })));
+      return (
+        '<div class="prod-pl-charts">' +
+          '<div class="collab-card prod-chart">' +
+            '<strong>Status</strong>' +
+            '<div class="prod-donut-wrap"><div class="prod-donut" style="background:' + donut + ';"><span>' + pl.cards.length + '<small>taken</small></span></div>' +
+              '<ul class="prod-legend">' +
+                '<li><span class="prod-dot" style="background:#8a8886;"></span>Niet gestart ' + counts.todo + '</li>' +
+                '<li><span class="prod-dot" style="background:#0078d4;"></span>Wordt uitgevoerd ' + counts.doing + '</li>' +
+                '<li><span class="prod-dot" style="background:#31752f;"></span>Voltooid ' + counts.done + '</li>' +
+                '<li><span class="prod-dot" style="background:#c50f1f;"></span>Te laat ' + overdue + '</li>' +
+              '</ul></div>' +
+          '</div>' +
+          '<div class="collab-card prod-chart"><strong>Bucket</strong>' +
+            pl.buckets.map(function (bk) {
+              const n = pl.cards.filter(function (c) { return c.bucketId === bk.id; }).length;
+              return '<div class="prod-bar"><span>' + escapeHtml(bk.name) + '</span><span class="prod-bar__track"><span class="prod-bar__fill" style="width:' + Math.round((n / maxBucket) * 100) + '%;"></span></span><span>' + n + '</span></div>';
+            }).join('') +
+          '</div>' +
+          '<div class="collab-card prod-chart"><strong>Leden</strong>' +
+            Object.keys(people).map(function (k) {
+              return '<div class="prod-bar"><span>' + escapeHtml(k) + '</span><span class="prod-bar__track"><span class="prod-bar__fill" style="width:' + Math.round((people[k] / maxPeople) * 100) + '%;"></span></span><span>' + people[k] + '</span></div>';
+            }).join('') +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderPlannerSchedule() {
+      const pl = state.planner;
+      const withDate = pl.cards.filter(function (c) { return parseIsoDate(c.dueDate); }).sort(function (x, y) { return parseIsoDate(x.dueDate) - parseIsoDate(y.dueDate); });
+      const noDate = pl.cards.filter(function (c) { return !parseIsoDate(c.dueDate); });
+      const groups = {};
+      const order = [];
+      withDate.forEach(function (c) {
+        if (!groups[c.dueDate]) { groups[c.dueDate] = []; order.push(c.dueDate); }
+        groups[c.dueDate].push(c);
+      });
+      const chip = function (c) {
+        return '<button type="button" class="prod-sched-chip' + (c.overdue ? ' is-overdue' : '') + '" data-plcard="' + escapeHtml(c.id) + '">' + progressIcon(cardProgress(c)) + '<strong>' + escapeHtml(c.title) + '</strong></button>';
+      };
+      return (
+        '<div class="prod-sched">' +
+          order.map(function (iso) {
+            const d = parseIsoDate(iso);
+            return '<div class="prod-sched-day"><div class="prod-sched-date"><span>' + d.getDate() + '</span><small>' + MONTHS_SHORT[d.getMonth()] + '</small></div><div class="prod-sched-items">' + groups[iso].map(chip).join('') + '</div></div>';
+          }).join('') +
+          '<div class="prod-sched-day"><div class="prod-sched-date prod-sched-date--none"><small>Geen<br>datum</small></div><div class="prod-sched-items">' + (noDate.length ? noDate.map(chip).join('') : '<span class="prod-fresp-sub">Alle taken hebben een einddatum.</span>') + '</div></div>' +
         '</div>'
       );
     }
@@ -359,60 +840,27 @@
     function renderPlanner() {
       const pl = state.planner;
       const selCard = pl.cards.find(function (c) { return c.id === pl.selectedCardId; }) || pl.cards[0] || null;
-      const bucketOpts = pl.buckets.map(function (b) {
-        return '<option value="' + escapeHtml(b.id) + '"' + (selCard && selCard.bucketId === b.id ? ' selected' : '') + '>' + escapeHtml(b.name) + '</option>';
-      }).join('');
-
-      const boardHtml = pl.buckets.map(function (b) {
-        const cards = pl.cards.filter(function (c) { return c.bucketId === b.id; });
-        const cardsHtml = cards.map(function (c) {
-          const doneCnt = (c.checklist || []).filter(function (x) { return x.done; }).length;
-          return (
-            '<div class="planner-card' + (selCard && selCard.id === c.id ? ' is-selected' : '') + (c.overdue ? ' planner-card--overdue' : '') + '" draggable="true" data-drag-card="' + escapeHtml(c.id) + '" title="Sleep naar een andere bucket of klik om te bewerken">' +
-              '<button type="button" class="collab-btn" style="border:none;background:transparent;padding:0;justify-content:flex-start;text-align:left;" data-plcard="' + escapeHtml(c.id) + '"><strong>' + escapeHtml(c.title) + '</strong></button>' +
-              '<div style="display:flex;flex-wrap:wrap;gap:4px;">' +
-                (c.assignee ? '<span class="collab-badge collab-badge--ok">' + escapeHtml(c.assignee) + '</span>' : '<span class="collab-badge">Geen eigenaar</span>') +
-                (c.dueDate ? '<span class="collab-badge">' + escapeHtml(c.dueDate) + '</span>' : '') +
-                (c.overdue ? '<span class="collab-badge collab-badge--danger">Verlopen</span>' : '') +
-                (c.checklist && c.checklist.length ? '<span class="collab-badge">' + doneCnt + '/' + c.checklist.length + '</span>' : '') +
-              '</div>' +
-            '</div>'
-          );
-        }).join('');
-        return '<div class="planner-bucket" data-pldrop-bucket="' + escapeHtml(b.id) + '"><strong>' + escapeHtml(b.name) + ' (' + cards.length + ')</strong>' + cardsHtml + '</div>';
-      }).join('');
-
-      const cardEditor = selCard
-        ? '<div class="collab-card collab-card--subtle">' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
-              '<strong>Taakkaart:</strong>' +
-              '<input type="text" class="forms-inline-q" data-prinput="pl-title" value="' + escapeHtml(selCard.title) + '" aria-label="Taaktitel bewerken">' +
-            '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
-              '<select class="collab-select" data-prinput="pl-move-bucket" aria-label="Verplaats taak naar bucket">' + bucketOpts + '</select>' +
-              '<input type="text" class="collab-input" data-prinput="pl-assignee" value="' + escapeHtml(selCard.assignee) + '" placeholder="Toewijzen aan (bijv. Fatima)" aria-label="Taakeigenaar">' +
-              '<input type="date" class="collab-input" data-prinput="pl-due" value="' + escapeHtml(selCard.dueDate) + '" aria-label="Einddatum">' +
-              '<button type="button" class="collab-btn collab-btn--primary" data-pract="pl-save-card">Taak opslaan</button>' +
-            '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-              (selCard.checklist || []).map(function (ci) {
-                return '<button type="button" class="collab-btn" data-pract="pl-chk" data-ckid="' + escapeHtml(ci.id) + '" aria-pressed="' + ci.done + '">' + (ci.done ? '✓ ' : '○ ') + escapeHtml(ci.text) + '</button>';
-              }).join('') +
-            '</div>' +
-          '</div>'
-        : '';
-
+      const pivots = [
+        { id: 'board', label: 'Bord' },
+        { id: 'charts', label: 'Grafieken' },
+        { id: 'schedule', label: 'Planning' },
+      ];
+      let body = '';
+      if (ui.plannerPivot === 'charts') body = renderPlannerCharts();
+      else if (ui.plannerPivot === 'schedule') body = renderPlannerSchedule();
+      else body = '<div class="prod-pl-wrap">' + renderPlannerBoard(selCard) + renderPlannerDetail(selCard) + '</div>';
       return (
-        '<div class="collab-body">' +
-          '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-            '<input type="text" class="collab-input" data-prinput="pl-new-bucket" placeholder="Nieuwe bucket..." aria-label="Nieuwe bucketnaam">' +
-            '<button type="button" class="collab-btn" data-pract="pl-add-bucket">+ Bucket</button>' +
-            '<input type="text" class="collab-input" data-prinput="pl-new-card" placeholder="Nieuwe taak toevoegen..." aria-label="Nieuwe taaktitel">' +
-            '<button type="button" class="collab-btn collab-btn--primary" data-pract="pl-add-card">+ Taak toevoegen</button>' +
+        '<div class="prod-plbar" role="toolbar" aria-label="Planner opdrachtbalk">' +
+          '<span class="prod-plbar__plan"><span class="prod-plbar__ico" aria-hidden="true">' + escapeHtml(initialsOf(docName()) || 'SP') + '</span><strong>' + escapeHtml(docName()) + '</strong></span>' +
+          '<div class="prod-pivots" role="tablist" aria-label="Planner weergave">' +
+            pivots.map(function (p) {
+              return '<button type="button" class="prod-pivot" role="tab" data-plpivot="' + p.id + '" aria-selected="' + (ui.plannerPivot === p.id) + '">' + p.label + '</button>';
+            }).join('') +
           '</div>' +
-          '<div class="planner-board">' + boardHtml + '</div>' +
-          cardEditor +
-        '</div>'
+          '<span class="prod-plbar__group">Groeperen op: Bucket</span>' +
+          renderDrop('actions', '⋯ Meer', actionsMenuHtml(), 'prod-rb-drop--end') +
+        '</div>' +
+        body
       );
     }
 
@@ -443,33 +891,26 @@
     }
 
     function renderInternal() {
-      const tools = [
-        { id: 'onenote', label: 'OneNote' },
-        { id: 'forms', label: 'Microsoft Forms' },
-        { id: 'planner', label: 'Microsoft Planner' },
-      ];
-      const tabsHtml = tools.map(function (t) {
-        return '<button type="button" class="collab-tab" role="tab" aria-selected="' + (state.activeTool === t.id) + '" data-prtool="' + t.id + '">' + t.label + '</button>';
+      const tool = TOOL_META[state.activeTool] ? state.activeTool : 'onenote';
+      const meta = TOOL_META[tool];
+      const tabsHtml = ['onenote', 'forms', 'planner'].map(function (t) {
+        return '<button type="button" class="collab-tab prod-apptab" role="tab" aria-selected="' + (state.activeTool === t) + '" data-prtool="' + t + '"><span class="prod-glyph prod-glyph--sm prod-glyph--' + t + '" aria-hidden="true">' + TOOL_META[t].glyph + '</span>' + TOOL_META[t].tab + '</button>';
       }).join('');
 
-      const bodyHtml = state.activeTool === 'onenote'
+      const bodyHtml = tool === 'onenote'
         ? renderOneNote()
-        : state.activeTool === 'forms'
+        : tool === 'forms'
           ? renderForms()
           : renderPlanner();
 
       containerEl.innerHTML =
-        '<div class="collab-app" data-prod-root="true" style="--collab-accent: ' + ACCENT_COLOR + ';">' +
-          '<div class="collab-header">' +
-            '<span class="collab-header__title">' + DISPLAY_NAME + ' — Projectwerkruimte</span>' +
-            '<span class="collab-header__meta">Actieve app: ' + escapeHtml(state.activeTool.toUpperCase()) + '</span>' +
-          '</div>' +
-          renderMenuBar() +
-          '<div class="collab-tabs" role="tablist" aria-label="Productiviteitsapps">' + tabsHtml + '</div>' +
-          bodyHtml +
-          '<div class="collab-status">' +
+        '<div class="collab-app prod-app prod-app--' + tool + '" data-prod-root="true" style="--collab-accent: ' + meta.accent + ';">' +
+          '<div class="collab-tabs prod-apptabs" role="tablist" aria-label="Productiviteitsapps">' + tabsHtml + '</div>' +
+          renderSuiteBar() +
+          '<div class="prod-main">' + bodyHtml + '</div>' +
+          '<div class="collab-status prod-status">' +
             '<span>OneNote secties: ' + state.onenote.sections.length + ' · Forms vragen: ' + state.forms.questions.length + ' · Planner taken: ' + state.planner.cards.length + '</span>' +
-            '<span>Klik direct op het notitieblad of de vragen om te typen · Gebruik App ▾ of Beeld &amp; Indeling ▾.</span>' +
+            '<span>✓ Automatisch opgeslagen in Microsoft 365</span>' +
           '</div>' +
         '</div>';
 
@@ -483,19 +924,20 @@
         const appRect = rootApp.getBoundingClientRect();
         for (let m = 0; m < openMenus.length; m += 1) {
           const menuEl = openMenus[m];
-          menuEl.classList.remove('collab-menu--right');
+          const forcedRight = menuEl.classList.contains('collab-menu--right');
+          if (!forcedRight) menuEl.classList.remove('collab-menu--right');
           menuEl.style.left = '';
           menuEl.style.right = '';
           const mRect = menuEl.getBoundingClientRect();
           if (mRect.right > appRect.right - 6) {
             menuEl.classList.add('collab-menu--right');
-            const rRect = menuEl.getBoundingClientRect();
-            if (rRect.left < appRect.left + 6) {
-              menuEl.classList.remove('collab-menu--right');
-              const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
-              menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
-              menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
-            }
+          }
+          const rRect = menuEl.getBoundingClientRect();
+          if (rRect.left < appRect.left + 6) {
+            menuEl.classList.remove('collab-menu--right');
+            const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
+            menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
+            menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
           }
         }
         rootApp.addEventListener('click', function () {
@@ -526,6 +968,36 @@
         });
       }
 
+      const ribbonTabs = containerEl.querySelectorAll('[data-prribbon]');
+      for (let i = 0; i < ribbonTabs.length; i += 1) {
+        ribbonTabs[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ui.ribbonTab = this.getAttribute('data-prribbon');
+          ui.openMenu = null;
+          render();
+        });
+      }
+
+      const fmPivots = containerEl.querySelectorAll('[data-fmpivot]');
+      for (let i = 0; i < fmPivots.length; i += 1) {
+        fmPivots[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ui.formsPivot = this.getAttribute('data-fmpivot');
+          ui.openMenu = null;
+          render();
+        });
+      }
+
+      const plPivots = containerEl.querySelectorAll('[data-plpivot]');
+      for (let i = 0; i < plPivots.length; i += 1) {
+        plPivots[i].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ui.plannerPivot = this.getAttribute('data-plpivot');
+          ui.openMenu = null;
+          render();
+        });
+      }
+
       const secBtns = containerEl.querySelectorAll('[data-onsec]');
       for (let i = 0; i < secBtns.length; i += 1) {
         secBtns[i].addEventListener('click', function () {
@@ -551,7 +1023,25 @@
         plCards[i].addEventListener('click', function () {
           state.planner.selectedCardId = this.getAttribute('data-plcard');
           ui.openMenu = null;
+          ui.plannerPivot = 'board';
           render();
+          const detail = containerEl.querySelector('.prod-pl-detail');
+          if (detail && typeof detail.scrollIntoView === 'function' && global.innerWidth && global.innerWidth < 980) {
+            detail.scrollIntoView({ block: 'nearest' });
+          }
+        });
+      }
+
+      // Forms: clicking a question card makes it the active card (real Forms shows the toolbar only there).
+      const qCards = containerEl.querySelectorAll('[data-prq]');
+      for (let i = 0; i < qCards.length; i += 1) {
+        qCards[i].addEventListener('click', function () {
+          const qid = this.getAttribute('data-prq');
+          if (ui.activeQ === qid) return;
+          ui.activeQ = qid;
+          for (let k = 0; k < qCards.length; k += 1) {
+            qCards[k].classList.toggle('is-active', qCards[k].getAttribute('data-prq') === qid);
+          }
         });
       }
 
@@ -559,12 +1049,11 @@
       const onTitleInp = containerEl.querySelector('[data-prinput="on-title"]');
       if (onTitleInp) {
         onTitleInp.addEventListener('input', function () {
-          const sec = state.onenote.sections.find(function (s) { return s.id === state.onenote.selectedSectionId; }) || state.onenote.sections[0];
-          const pg = sec && (sec.pages.find(function (p) { return p.id === state.onenote.selectedPageId; }) || sec.pages[0]);
+          const pg = currentPage();
           if (pg) {
             pg.title = this.value;
-            const pgBtn = containerEl.querySelector('[data-onpage="' + pg.id + '"]');
-            if (pgBtn) pgBtn.textContent = this.value || 'Naamloze pagina';
+            const pgTitle = containerEl.querySelector('[data-onpage="' + pg.id + '"] .prod-on-page__title');
+            if (pgTitle) pgTitle.textContent = this.value || 'Naamloze pagina';
             evaluateLive();
           }
         });
@@ -572,10 +1061,11 @@
       const onContentArea = containerEl.querySelector('[data-prinput="on-content"]');
       if (onContentArea) {
         onContentArea.addEventListener('input', function () {
-          const sec = state.onenote.sections.find(function (s) { return s.id === state.onenote.selectedSectionId; }) || state.onenote.sections[0];
-          const pg = sec && (sec.pages.find(function (p) { return p.id === state.onenote.selectedPageId; }) || sec.pages[0]);
+          const pg = currentPage();
           if (pg) {
             pg.content = this.value;
+            const pgMeta = containerEl.querySelector('[data-onpage="' + pg.id + '"] .prod-on-page__meta');
+            if (pgMeta) pgMeta.textContent = this.value.trim().slice(0, 48) || 'Lege pagina';
             evaluateLive();
           }
         });
@@ -608,6 +1098,34 @@
         });
       }
 
+      // Planner task details that live only on the card (priority, start date, notes)
+      const selectedCard = function () {
+        return state.planner.cards.find(function (c) { return c.id === state.planner.selectedCardId; }) || null;
+      };
+      const prioSel = containerEl.querySelector('[data-prinput="pl-priority"]');
+      if (prioSel) {
+        prioSel.addEventListener('change', function () {
+          const card = selectedCard();
+          if (!card) return;
+          card.priority = this.value;
+          sync('Prioriteit ingesteld op ' + (PRIORITY_LABELS[this.value] || this.value) + '.');
+        });
+      }
+      const startInp = containerEl.querySelector('[data-prinput="pl-start"]');
+      if (startInp) {
+        startInp.addEventListener('change', function () {
+          const card = selectedCard();
+          if (card) card.startDate = this.value;
+        });
+      }
+      const notesInp = containerEl.querySelector('[data-prinput="pl-notes"]');
+      if (notesInp) {
+        notesInp.addEventListener('input', function () {
+          const card = selectedCard();
+          if (card) card.notes = this.value;
+        });
+      }
+
       // Enter key shortcuts across OneNote, Forms & Planner creation inputs
       const prEnterPairs = [
         { inp: 'on-new-sec', act: 'on-add-sec' },
@@ -625,6 +1143,9 @@
               ev.preventDefault();
               const btn = containerEl.querySelector('[data-pract="' + pair.act + '"]');
               if (btn) btn.click();
+            } else if (ev.key === 'Escape' && pair.inp === 'pl-new-card') {
+              ui.addCardBucket = null;
+              render();
             }
           });
         }
@@ -641,6 +1162,12 @@
           if (act === 'toggle-sections') {
             ui.showSectionsPane = !ui.showSectionsPane;
             render();
+          } else if (act === 'on-ruled') {
+            ui.ruled = !ui.ruled;
+            render();
+          } else if (act === 'on-ink') {
+            ui.inkTool = ui.inkTool === val ? '' : val;
+            render();
           } else if (act === 'on-add-sec') {
             const inp = containerEl.querySelector('[data-prinput="on-new-sec"]');
             const nm = inp ? inp.value.trim() : '';
@@ -655,14 +1182,13 @@
             const inp = containerEl.querySelector('[data-prinput="on-new-page"]');
             const nm = inp ? inp.value.trim() : '';
             if (!nm) { recordErr('Vul een paginatitel in.'); return; }
-            const sec = state.onenote.sections.find(function (s) { return s.id === state.onenote.selectedSectionId; }) || state.onenote.sections[0];
+            const sec = currentSection();
             const pid = 'p_' + Date.now().toString(36);
             sec.pages.push({ id: pid, title: nm, content: '', tags: [], meetingLinked: false });
             state.onenote.selectedPageId = pid;
             sync('OneNote-pagina "' + nm + '" toegevoegd.');
-          } else if (act === 'on-save' || act === 'on-tag' || act === 'on-link-meeting') {
-            const sec = state.onenote.sections.find(function (s) { return s.id === state.onenote.selectedSectionId; }) || state.onenote.sections[0];
-            const pg = sec.pages.find(function (p) { return p.id === state.onenote.selectedPageId; }) || sec.pages[0];
+          } else if (act === 'on-save' || act === 'on-tag' || act === 'on-link-meeting' || act === 'on-insert-date') {
+            const pg = currentPage();
             if (!pg) return;
             const tEl = containerEl.querySelector('[data-prinput="on-title"]');
             const cEl = containerEl.querySelector('[data-prinput="on-content"]');
@@ -676,22 +1202,41 @@
             } else if (act === 'on-link-meeting') {
               pg.meetingLinked = !pg.meetingLinked;
               sync('Vergaderdetails gekoppeld aan OneNote-notulen.');
+            } else if (act === 'on-insert-date') {
+              const now = new Date();
+              pg.content = (pg.content ? pg.content.replace(/\s+$/, '') + '\n' : '') + formatLongDate(now) + ' ' + formatTime(now) + '\n';
+              sync('Datum en tijd ingevoegd.');
             } else {
-              sync('OneNote-pagina opgeslagen.');
+              sync('OneNote-notitieblok gesynchroniseerd.');
             }
+          } else if (act === 'fm-new') {
+            ui.addOpen = !ui.addOpen;
+            render();
+            const qt = containerEl.querySelector('[data-prinput="fm-qtext"]');
+            if (qt && ui.addOpen) qt.focus();
+          } else if (act === 'fm-pick-type') {
+            if (QTYPE_LABELS[val]) ui.newQType = val;
+            const typed = containerEl.querySelector('[data-prinput="fm-qtext"]');
+            const keep = typed ? typed.value : '';
+            render();
+            const qt = containerEl.querySelector('[data-prinput="fm-qtext"]');
+            if (qt) { qt.value = keep; qt.focus(); }
           } else if (act === 'fm-add-q') {
             const txtEl = containerEl.querySelector('[data-prinput="fm-qtext"]');
             const tpEl = containerEl.querySelector('[data-prinput="fm-qtype"]');
             const txt = txtEl ? txtEl.value.trim() : '';
             if (txt.length < 5) { recordErr('Typ een duidelijke vraagtekst van minimaal 5 tekens.'); return; }
+            const qid = 'q' + (state.forms.questions.length + 1);
             state.forms.questions.push({
-              id: 'q' + (state.forms.questions.length + 1),
+              id: qid,
               text: txt,
-              qType: tpEl ? tpEl.value : 'choice',
+              qType: tpEl ? tpEl.value : ui.newQType,
               required: false,
               validation: '',
               branchTo: '',
             });
+            ui.activeQ = qid;
+            ui.addOpen = false;
             sync('Vraag toegevoegd aan het Microsoft Forms-formulier.');
           } else if (act === 'fm-add-sec') {
             state.forms.sections += 1;
@@ -700,13 +1245,26 @@
             const qid = this.getAttribute('data-qid');
             const q = state.forms.questions.find(function (x) { return x.id === qid; });
             if (!q) return;
+            ui.activeQ = qid;
             if (act === 'fm-req') q.required = !q.required;
             if (act === 'fm-val') q.validation = q.validation ? '' : 'Getal 1–10';
             if (act === 'fm-branch') q.branchTo = q.branchTo ? '' : 'Sectie 2 (Vervolgvraag)';
             sync('Vraaginstelling in Microsoft Forms bijgewerkt.');
+          } else if (act === 'fm-share-open') {
+            ui.sharePanel = !ui.sharePanel;
+            render();
+          } else if (act === 'fm-share-anyone') {
+            state.forms.shareScope = 'anyone';
+            sync('Iedereen met de koppeling kan nu antwoorden.');
           } else if (act === 'fm-share-org') {
-            state.forms.shareScope = state.forms.shareScope === 'org' ? 'anyone' : 'org';
+            if (val === 'set') {
+              state.forms.shareScope = 'org';
+            } else {
+              state.forms.shareScope = state.forms.shareScope === 'org' ? 'anyone' : 'org';
+            }
             sync(state.forms.shareScope === 'org' ? 'Formulier ingesteld op "Alleen personen binnen organisatie".' : 'Deelinstelling teruggezet.');
+          } else if (act === 'fm-copy-link') {
+            info('Koppeling naar het formulier gekopieerd.');
           } else if (act === 'fm-preview') {
             state.forms.previewSubmitted = true;
             sync('Testinzending via Voorbeeld succesvol verwerkt!', 'success');
@@ -719,14 +1277,24 @@
             if (!nm) { recordErr('Vul een naam in voor de nieuwe Planner-bucket.'); return; }
             state.planner.buckets.push({ id: 'bk_' + (state.planner.buckets.length + 1), name: nm });
             sync('Bucket "' + nm + '" toegevoegd aan het Planner-bord.');
+          } else if (act === 'pl-open-add') {
+            ui.addCardBucket = val || this.getAttribute('data-bucket') || (state.planner.buckets[0] && state.planner.buckets[0].id);
+            render();
+            const nc = containerEl.querySelector('[data-prinput="pl-new-card"]');
+            if (nc) nc.focus();
+          } else if (act === 'pl-cancel-add') {
+            ui.addCardBucket = null;
+            render();
           } else if (act === 'pl-add-card') {
             const inp = containerEl.querySelector('[data-prinput="pl-new-card"]');
             const nm = inp ? inp.value.trim() : '';
             if (!nm) { recordErr('Geef de nieuwe Planner-taak een titel.'); return; }
+            const targetBucket = this.getAttribute('data-bucket');
+            const bucketOk = state.planner.buckets.some(function (b) { return b.id === targetBucket; });
             const cid = 'k_' + (state.planner.cards.length + 1);
             state.planner.cards.push({
               id: cid,
-              bucketId: state.planner.buckets[0].id,
+              bucketId: bucketOk ? targetBucket : state.planner.buckets[0].id,
               title: nm,
               assignee: '',
               dueDate: '',
@@ -734,6 +1302,7 @@
               checklist: [{ id: 'ck_1', text: 'Uitvoeren en controleren', done: false }],
             });
             state.planner.selectedCardId = cid;
+            ui.addCardBucket = null;
             sync('Taak "' + nm + '" toegevoegd.');
           } else if (act === 'pl-save-card') {
             const card = state.planner.cards.find(function (c) { return c.id === state.planner.selectedCardId; });
@@ -766,10 +1335,14 @@
         dragCards[dc].addEventListener('dragstart', function (ev) {
           const cid = this.getAttribute('data-drag-card');
           state.planner.selectedCardId = cid;
+          this.classList.add('is-dragging');
           if (ev.dataTransfer) {
             ev.dataTransfer.setData('text/plain', cid);
             ev.dataTransfer.effectAllowed = 'move';
           }
+        });
+        dragCards[dc].addEventListener('dragend', function () {
+          this.classList.remove('is-dragging');
         });
       }
       const dropBuckets = containerEl.querySelectorAll('[data-pldrop-bucket]');
@@ -803,8 +1376,8 @@
       reset: function () {
         state = createInitialState(cfg);
         completed = false;
-        ui.openMenu = null;
-        ui.showSectionsPane = true;
+        const fresh = freshUi();
+        Object.keys(fresh).forEach(function (k) { ui[k] = fresh[k]; });
         render();
       },
       destroy: function () {

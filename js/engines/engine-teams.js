@@ -154,19 +154,126 @@
     return { statusMap, allPassed };
   }
 
+  // ---------------------------------------------------------------------------
+  // Fluent-achtige lijniconen (inline SVG, geen externe bestanden)
+  // ---------------------------------------------------------------------------
+  const ICON_PATHS = {
+    bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15L6 16z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    chat: '<path d="M4 5.5h16v10.5H9.5L4 20V5.5z"/>',
+    teams: '<circle cx="9" cy="8.5" r="3"/><path d="M3 19.5c0-3.3 2.7-5.2 6-5.2s6 1.9 6 5.2"/><circle cx="17" cy="9.5" r="2.3"/><path d="M15.8 14.4c2.9.2 5.2 1.7 5.2 4.6"/>',
+    calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    phone: '<path d="M6.5 3.5l3 .6 1 3.9-2 1.5a11 11 0 0 0 6 6l1.5-2 3.9 1 .6 3a2 2 0 0 1-2 2A17 17 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>',
+    file: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/>',
+    apps: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2"/>',
+    video: '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3"/>',
+    videoOff: '<rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3M3 4l17 17"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>',
+    micOff: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M4 4l16 16"/>',
+    hand: '<path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V11M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v7a7 7 0 0 1-7 7h-.5A6.5 6.5 0 0 1 4 15l-1-3a1.4 1.4 0 0 1 2.6-1L8 13"/>',
+    share: '<rect x="3" y="4.5" width="18" height="12.5" rx="2"/><path d="M12 14V8.5M9 11l3-3 3 3M8 20.5h8"/>',
+    more: '<circle cx="6" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="18" cy="12" r="1.3" fill="currentColor"/>',
+    send: '<path d="M3.5 19.5l17-7.5-17-7.5 2.6 7.5-2.6 7.5z"/><path d="M6.1 12H12"/>',
+    emoji: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.3a4 4 0 0 0 7 0"/><circle cx="9.3" cy="9.8" r="1" fill="currentColor"/><circle cx="14.7" cy="9.8" r="1" fill="currentColor"/>',
+    attach: '<path d="M16.5 7.5l-7 7a2 2 0 0 1-2.9-2.9l7.4-7.4a3.6 3.6 0 0 1 5 5l-7.6 7.6a5.1 5.1 0 0 1-7.2-7.2L10.5 3.3"/>',
+    format: '<path d="M5 17L10 5h1.2l5 12M7 12.8h7.2"/><path d="M14.5 20.5h6"/>',
+    at: '<circle cx="12" cy="12" r="3.4"/><path d="M15.4 12v1.6a2.5 2.5 0 0 0 5 0V12a8.4 8.4 0 1 0-3.4 6.8"/>',
+    gif: '<rect x="3" y="6" width="18" height="12" rx="2.2"/><path d="M10 10.2H8.4a1.4 1.4 0 0 0-1.4 1.4v.8a1.4 1.4 0 0 0 1.4 1.4H10v-1.6H9M12.5 10v4M15 14v-4h2.4M15 12h2"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
+    leave: '<path d="M3 13.5c5-4.5 13-4.5 18 0l-2.4 2.4-3-1.4V12a10 10 0 0 0-7.2 0v2.5l-3 1.4L3 13.5z"/>',
+    shield: '<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6l7-3z"/>',
+    rec: '<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/>',
+    check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    layout: '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M12 4.5v15M3 12h9"/>',
+    reply: '<path d="M10 8l-6 5 6 5"/><path d="M4 13h10a6 6 0 0 1 6 6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    chevronDown: '<path d="M6 9.5l6 6 6-6"/>',
+    chevronLeft: '<path d="M15 5l-7 7 7 7"/>',
+    chevronRight: '<path d="M9 5l7 7-7 7"/>',
+    filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+    reaction: '<circle cx="11" cy="12" r="7.5"/><path d="M8 13.8a3.6 3.6 0 0 0 6 0"/><circle cx="8.8" cy="10" r=".9" fill="currentColor"/><circle cx="13.2" cy="10" r=".9" fill="currentColor"/><path d="M19.5 3v5M17 5.5h5"/>',
+  };
+
+  function icon(name, extraClass) {
+    return '<svg class="teams-ico' + (extraClass ? ' ' + extraClass : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (ICON_PATHS[name] || '') + '</svg>';
+  }
+
+  const AVATAR_COLORS = ['#C4314B', '#5B5FC7', '#0F6CBD', '#038387', '#8764B8', '#CA5010', '#498205', '#B4009E', '#986F0B', '#4F6BED'];
+
+  function hashString(val) {
+    const s = String(val || '');
+    let h = 0;
+    for (let i = 0; i < s.length; i += 1) {
+      h = ((h * 31) + s.charCodeAt(i)) % 100003;
+    }
+    return h;
+  }
+
+  function avatarColor(name) {
+    if (String(name || '').indexOf('Jij') === 0) return '#0F6CBD';
+    return AVATAR_COLORS[hashString(name) % AVATAR_COLORS.length];
+  }
+
+  function initialsOf(name) {
+    const words = String(name || '?').replace(/[()]/g, ' ').split(/\s+/).filter(Boolean);
+    if (words.length === 0) return '?';
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+  }
+
+  function avatarHtml(name, size) {
+    return '<span class="teams-pavatar' + (size === 'sm' ? ' teams-pavatar--sm' : '') + '" style="background:' + avatarColor(name) + ';" aria-hidden="true">' + escapeHtml(initialsOf(name)) + '</span>';
+  }
+
+  const SEED_TIMES = ['Gisteren 16:42', 'Gisteren 17:05', 'Vandaag 08:12', 'Vandaag 09:37', 'Vandaag 10:04', 'Vandaag 10:51'];
+  const REACTIONS = [
+    { emoji: '👍', label: 'Leuk' },
+    { emoji: '❤️', label: 'Geweldig' },
+    { emoji: '😆', label: 'Grappig' },
+    { emoji: '😮', label: 'Verrast' },
+    { emoji: '😢', label: 'Verdrietig' },
+    { emoji: '✅', label: 'Gezien en akkoord' },
+  ];
+
+  function nowLabel() {
+    const d = new Date();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    return 'Vandaag ' + hh + ':' + mm;
+  }
+
   function mount(containerEl, mission, api) {
     const cfg = (mission && mission.config) || {};
     let state = createInitialState(cfg);
     let completed = false;
     let destroyed = false;
     let isRendering = false;
-    const ui = {
-      openMenu: null,
-      presence: 'available', // 'available' | 'busy' | 'dnd'
-      showChannels: true,
-      coauthorFileId: null,
-      coauthorDrafts: {},
-    };
+
+    function railForSection(sec) {
+      if (sec === 'meeting') return 'agenda';
+      if (sec === 'files') return 'teams';
+      return 'teams';
+    }
+
+    function freshUi() {
+      return {
+        openMenu: null,
+        presence: 'available', // 'available' | 'busy' | 'dnd' | 'away'
+        showChannels: true,
+        coauthorFileId: null,
+        coauthorDrafts: {},
+        rail: railForSection(state.activeSection),
+        drafts: {}, // data-tminput -> tekst (blijft bewaard tussen renders)
+        search: '',
+        reactions: {}, // threadId -> { emoji: true }
+        times: {}, // threadId / threadId:index -> tijdlabel
+        composerExpanded: false,
+        meetPanel: null, // 'chat' | 'people' | null
+        meetLayout: 'gallery', // 'gallery' | 'speaker'
+        shareTray: false,
+      };
+    }
+
+    let ui = freshUi();
 
     function sync(msg, type) {
       if (destroyed) return;
@@ -188,6 +295,12 @@
       }
     }
 
+    function feedback(msg) {
+      if (api && typeof api.showFeedback === 'function') {
+        api.showFeedback(msg, 'info');
+      }
+    }
+
     function recordErr(msg) {
       if (api && typeof api.recordError === 'function') {
         api.recordError(msg);
@@ -198,46 +311,461 @@
       return state.channels.find(function (c) { return c.id === state.activeChannelId; }) || state.channels[0];
     }
 
-    function renderMenuBar() {
-      const m = state.meeting;
-      const presLabel = ui.presence === 'dnd' ? 'Niet storen' : ui.presence === 'busy' ? 'Bezet' : 'Beschikbaar';
-      const presColor = ui.presence === 'dnd' ? '#dc2626' : ui.presence === 'busy' ? '#ea580c' : '#16a34a';
-      const statusMenu =
+    function presenceInfo() {
+      if (ui.presence === 'dnd') return { label: 'Niet storen', cls: 'dnd' };
+      if (ui.presence === 'busy') return { label: 'Bezet', cls: 'busy' };
+      if (ui.presence === 'away') return { label: 'Afwezig', cls: 'away' };
+      if (state.meeting.joined) return { label: 'In een vergadering', cls: 'busy' };
+      return { label: 'Beschikbaar', cls: 'available' };
+    }
+
+    function threadTime(t, idx) {
+      if (ui.times[t.id]) return ui.times[t.id];
+      return SEED_TIMES[idx % SEED_TIMES.length];
+    }
+
+    function replyTime(t, rIdx) {
+      const key = t.id + ':' + rIdx;
+      if (ui.times[key]) return ui.times[key];
+      return SEED_TIMES[(rIdx + 1) % SEED_TIMES.length];
+    }
+
+    function seedReactionCount(t, emoji) {
+      if (String(t.author).indexOf('Jij') === 0) return 0;
+      const h = hashString(t.id + t.author);
+      if (emoji === '👍') return 1 + (h % 3);
+      if (emoji === '❤️') return h % 2;
+      return 0;
+    }
+
+    function menuItem(attrs, label, checked) {
+      return '<button type="button" class="collab-menu__item' + (checked ? ' is-selected' : '') + '" role="menuitem" ' + attrs + '><span>' + label + '</span>' + (checked ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+    }
+
+    function renderStatusMenu() {
+      const p = presenceInfo();
+      return (
+        '<div class="teams-profile-card">' +
+          '<span class="teams-me-avatar teams-me-avatar--lg" aria-hidden="true">JS<span class="teams-presence teams-presence--' + p.cls + '"></span></span>' +
+          '<span class="teams-profile-card__txt"><strong>Jij (Student)</strong><span>student@rocva.nl</span><span>' + p.label + '</span></span>' +
+        '</div>' +
         '<div class="collab-menu__section">Aanwezigheidsstatus</div>' +
-        '<button type="button" class="collab-menu__item' + (ui.presence === 'available' ? ' is-selected' : '') + '" role="menuitem" data-tmact="set-presence" data-val="available"><span>Beschikbaar</span>' + (ui.presence === 'available' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="collab-menu__item' + (ui.presence === 'busy' ? ' is-selected' : '') + '" role="menuitem" data-tmact="set-presence" data-val="busy"><span>Bezet</span>' + (ui.presence === 'busy' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="collab-menu__item' + (ui.presence === 'dnd' ? ' is-selected' : '') + '" role="menuitem" data-tmact="set-presence" data-val="dnd"><span>Niet storen (meldingen uit)</span>' + (ui.presence === 'dnd' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
-      const viewMenu =
-        '<div class="collab-menu__section">Onderdelen</div>' +
-        '<button type="button" class="collab-menu__item' + (state.activeSection === 'posts' ? ' is-selected' : '') + '" role="menuitem" data-tmsec="posts"><span>Berichten &amp; Threads</span>' + (state.activeSection === 'posts' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="collab-menu__item' + (state.activeSection === 'files' ? ' is-selected' : '') + '" role="menuitem" data-tmsec="files"><span>Bestanden &amp; Tabbladen</span>' + (state.activeSection === 'files' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="collab-menu__item' + (state.activeSection === 'meeting' ? ' is-selected' : '') + '" role="menuitem" data-tmsec="meeting"><span>Online vergadering</span>' + (state.activeSection === 'meeting' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="collab-menu__item' + (state.activeSection === 'governance' ? ' is-selected' : '') + '" role="menuitem" data-tmsec="governance"><span>Teambeheer &amp; Rollen</span>' + (state.activeSection === 'governance' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        menuItem('data-tmact="set-presence" data-val="available"', '<span class="teams-presence-inline teams-presence--available"></span>Beschikbaar', ui.presence === 'available') +
+        menuItem('data-tmact="set-presence" data-val="busy"', '<span class="teams-presence-inline teams-presence--busy"></span>Bezet', ui.presence === 'busy') +
+        menuItem('data-tmact="set-presence" data-val="dnd"', '<span class="teams-presence-inline teams-presence--dnd"></span>Niet storen (meldingen uit)', ui.presence === 'dnd') +
+        menuItem('data-tmact="set-presence" data-val="away"', '<span class="teams-presence-inline teams-presence--away"></span>Afwezig weergeven', ui.presence === 'away')
+      );
+    }
+
+    function renderViewMenu() {
+      return (
+        '<div class="collab-menu__section">Instellingen en meer · Onderdelen</div>' +
+        menuItem('data-tmsec="posts"', 'Berichten &amp; Threads', state.activeSection === 'posts') +
+        menuItem('data-tmsec="files"', 'Bestanden &amp; Tabbladen', state.activeSection === 'files') +
+        menuItem('data-tmsec="meeting"', 'Online vergadering', state.activeSection === 'meeting') +
+        menuItem('data-tmsec="governance"', 'Teambeheer &amp; Rollen', state.activeSection === 'governance') +
         '<div class="collab-menu__divider"></div>' +
-        '<button type="button" class="collab-menu__item" role="menuitem" data-tmact="toggle-channels"><span>Kanaallijst links tonen</span>' + (ui.showChannels ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
-      const meetMenu =
+        menuItem('data-tmact="toggle-channels"', 'Kanaallijst links tonen', ui.showChannels)
+      );
+    }
+
+    function renderMeetMenu() {
+      const m = state.meeting;
+      return (
         '<div class="collab-menu__section">Vergaderacties &amp; AVG</div>' +
-        '<button type="button" class="collab-menu__item" role="menuitem" data-tmact="toggle-join"><span>' + (m.joined ? 'Vergadering verlaten' : 'Deelnemen aan vergadering') + '</span>' + (m.joined ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="collab-menu__item" role="menuitem" data-tmact="toggle-mute"><span>Microfoon dempen</span>' + (m.micMuted ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="collab-menu__item" role="menuitem" data-tmact="toggle-hand"><span>Hand opsteken</span>' + (m.handRaised ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="collab-menu__item" role="menuitem" data-tmact="toggle-lobby"><span>Lobby inschakelen</span>' + (m.lobbyEnabled ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+        menuItem('data-tmact="toggle-join"', m.joined ? 'Vergadering verlaten' : 'Deelnemen aan vergadering', m.joined) +
+        menuItem('data-tmact="toggle-mute"', 'Microfoon dempen', m.micMuted) +
+        menuItem('data-tmact="toggle-hand"', 'Hand opsteken', m.handRaised) +
+        menuItem('data-tmact="toggle-lobby"', 'Lobby inschakelen', m.lobbyEnabled) +
         '<div class="collab-menu__divider"></div>' +
-        '<button type="button" class="collab-menu__item" role="menuitem" data-tmact="share-window"><span>Alleen app-venster delen (AVG)</span>' + (m.shareMode === 'window' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="collab-menu__item" role="menuitem" data-tmact="ask-consent"><span>Opname-toestemming vragen</span>' + (m.recordingConsentAsked ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
+        menuItem('data-tmact="share-window"', 'Alleen app-venster delen (AVG)', m.shareMode === 'window') +
+        menuItem('data-tmact="ask-consent"', 'Opname-toestemming vragen', m.recordingConsentAsked)
+      );
+    }
+
+    function renderTitleBar() {
+      const p = presenceInfo();
+      return (
+        '<div class="teams-titlebar">' +
+          '<div class="teams-titlebar__left">' +
+            '<span class="teams-titlebar__logo" aria-hidden="true">T</span>' +
+            '<span class="teams-titlebar__nav" aria-hidden="true">' + icon('chevronLeft') + icon('chevronRight') + '</span>' +
+          '</div>' +
+          '<div class="teams-search" role="search">' +
+            icon('search', 'teams-search__ico') +
+            '<input type="search" class="teams-search__input" data-tminput="search" value="' + escapeHtml(ui.search) + '" placeholder="Zoeken" aria-label="Zoeken in berichten (Ctrl+E)" title="Zoeken (Ctrl+E)">' +
+          '</div>' +
+          '<div class="teams-titlebar__right">' +
+            '<div class="collab-drop">' +
+              '<button type="button" class="teams-tb-btn" data-tmdrop="view" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'view') + '" aria-label="Instellingen en meer" title="Instellingen en meer">' + icon('more') + '</button>' +
+              (ui.openMenu === 'view' ? '<div class="collab-menu" role="menu" aria-label="Beeld menu">' + renderViewMenu() + '</div>' : '') +
+            '</div>' +
+            '<div class="collab-drop">' +
+              '<button type="button" class="teams-tb-btn teams-me-btn" data-tmdrop="status" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'status') + '" aria-label="Profiel, status: ' + p.label + '" title="Status: ' + p.label + '">' +
+                '<span class="teams-me-avatar" aria-hidden="true">JS<span class="teams-presence teams-presence--' + p.cls + '"></span></span>' +
+              '</button>' +
+              (ui.openMenu === 'status' ? '<div class="collab-menu teams-profile-menu" role="menu" aria-label="Status menu">' + renderStatusMenu() + '</div>' : '') +
+            '</div>' +
+            '<span class="teams-winctl" aria-hidden="true"><span>—</span><span>☐</span><span>✕</span></span>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderRail() {
+      const items = [
+        { id: 'activiteit', label: 'Activiteit', ico: 'bell', sec: 'posts', badge: 2 },
+        { id: 'chat', label: 'Chat', ico: 'chat', sec: 'posts' },
+        { id: 'teams', label: 'Teams', ico: 'teams', sec: 'posts' },
+        { id: 'agenda', label: 'Agenda', ico: 'calendar', sec: 'meeting' },
+        { id: 'oproepen', label: 'Oproepen', ico: 'phone', sec: 'meeting' },
+        { id: 'bestanden', label: 'Bestanden', ico: 'file', sec: 'files' },
+        { id: 'apps', label: 'Apps', ico: 'apps', sec: 'governance' },
+      ];
+      return (
+        '<nav class="teams-rail" aria-label="Teams app-balk">' +
+          items.map(function (it) {
+            const act = ui.rail === it.id;
+            return '<button type="button" class="teams-rail__btn' + (act ? ' is-active' : '') + '" data-tmsec="' + it.sec + '" data-tmrail="' + it.id + '" aria-current="' + (act ? 'page' : 'false') + '" title="' + it.label + '">' +
+              '<span class="teams-rail__ico">' + icon(it.ico) + (it.badge && !act ? '<span class="teams-rail__badge">' + it.badge + '</span>' : '') + '</span>' +
+              '<span class="teams-rail__lbl">' + it.label + '</span>' +
+            '</button>';
+          }).join('') +
+        '</nav>'
+      );
+    }
+
+    function renderListPane() {
+      const teamInitials = initialsOf(state.teamName.replace(/^Team\s+/i, ''));
+      const chanList = state.channels.map(function (c) {
+        const act = c.id === state.activeChannelId;
+        return '<button type="button" class="teams-chan' + (act ? ' is-active' : '') + '" data-tmch="' + escapeHtml(c.id) + '" aria-current="' + (act ? 'true' : 'false') + '">' +
+          '<span class="teams-chan__hash" aria-hidden="true">#</span><span class="teams-chan__name">' + escapeHtml(c.name) + '</span>' +
+          (c.isPrivate ? '<span class="teams-chan__lock" title="Privékanaal">🔒</span>' : '') +
+        '</button>';
+      }).join('');
+      return (
+        '<aside class="teams-listpane" aria-label="Teams-kanalen">' +
+          '<div class="teams-listpane__head">' +
+            '<strong>Teams</strong>' +
+            '<span class="teams-listpane__tools" aria-hidden="true">' + icon('filter') + icon('more') + '</span>' +
+          '</div>' +
+          '<div class="teams-teamrow">' +
+            '<span class="teams-teamtile" aria-hidden="true">' + escapeHtml(teamInitials) + '</span>' +
+            '<span class="teams-teamrow__name">' + escapeHtml(state.teamName) + '</span>' +
+            '<button type="button" class="teams-icon-btn" data-tmsec="governance" data-tmrail="teams" aria-label="Meer opties: Team beheren" title="Team beheren">' + icon('more') + '</button>' +
+          '</div>' +
+          '<div class="teams-chanlist">' + chanList + '</div>' +
+          '<div class="teams-addchan">' +
+            '<span class="teams-addchan__title">' + icon('plus') + 'Kanaal toevoegen</span>' +
+            '<input type="text" class="teams-field" data-tminput="new-chan" value="' + escapeHtml(ui.drafts['new-chan'] || '') + '" placeholder="Kanaalnaam" aria-label="Nieuwe kanaalnaam">' +
+            '<label class="teams-check"><input type="checkbox" data-tminput="new-chan-priv"> Privékanaal (beperkte toegang)</label>' +
+            '<button type="button" class="teams-btn" data-tmact="add-chan">+ Kanaal toevoegen</button>' +
+          '</div>' +
+        '</aside>'
+      );
+    }
+
+    function renderChannelHeader(ch) {
+      const pivots = [
+        { id: 'posts', label: 'Berichten' },
+        { id: 'files', label: 'Bestanden' },
+        { id: 'meeting', label: 'Vergadering' },
+        { id: 'governance', label: 'Teambeheer' },
+      ];
+      const extraTabs = (ch.tabs || []).filter(function (tb) { return tb !== 'Berichten' && tb !== 'Bestanden'; });
+      const teamInitials = initialsOf(state.teamName.replace(/^Team\s+/i, ''));
+      return (
+        '<div class="teams-chanhead">' +
+          '<div class="teams-chanhead__top">' +
+            '<span class="teams-teamtile teams-teamtile--sm" aria-hidden="true">' + escapeHtml(teamInitials) + '</span>' +
+            '<span class="teams-chanhead__name">' + escapeHtml(ch.name) + (ch.isPrivate ? ' 🔒' : '') + '</span>' +
+            '<span class="teams-chanhead__spacer"></span>' +
+            '<div class="collab-drop teams-meetnow">' +
+              '<button type="button" class="teams-meetnow__main" data-tmact="meet-now" title="Nu vergaderen in #' + escapeHtml(ch.name) + '">' + icon('video') + '<span>Nu vergaderen</span></button>' +
+              '<button type="button" class="teams-meetnow__chev" data-tmdrop="meet" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'meet') + '" aria-label="Meer vergaderopties">' + icon('chevronDown') + '</button>' +
+              (ui.openMenu === 'meet' ? '<div class="collab-menu" role="menu" aria-label="Vergadering menu">' + renderMeetMenu() + '</div>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="collab-tabs teams-pivot" role="tablist" aria-label="Teams secties">' +
+            pivots.map(function (t) {
+              return '<button type="button" class="collab-tab teams-pivot__tab" role="tab" aria-selected="' + (state.activeSection === t.id) + '" data-tmsec="' + t.id + '">' + t.label + '</button>';
+            }).join('') +
+            extraTabs.map(function (tb) {
+              return '<button type="button" class="collab-tab teams-pivot__tab teams-pivot__tab--app" role="tab" aria-selected="false" data-tmsec="files" title="Vastgemaakt tabblad">' + icon('file') + escapeHtml(tb) + '</button>';
+            }).join('') +
+            '<button type="button" class="teams-pivot__add" data-tmact="focus-add-tab" aria-label="Een tabblad toevoegen" title="Een tabblad toevoegen">' + icon('plus') + '</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderReactions(t) {
+      const mine = ui.reactions[t.id] || {};
+      const chips = REACTIONS.map(function (r) {
+        const cnt = seedReactionCount(t, r.emoji) + (mine[r.emoji] ? 1 : 0);
+        if (cnt <= 0) return '';
+        return '<button type="button" class="teams-chip' + (mine[r.emoji] ? ' is-mine' : '') + '" data-tmact="react" data-tid="' + escapeHtml(t.id) + '" data-val="' + r.emoji + '" aria-pressed="' + Boolean(mine[r.emoji]) + '" title="' + r.label + '"><span class="teams-chip__pill">' + r.emoji + ' ' + cnt + '</span></button>';
+      }).join('');
+      return chips ? '<div class="teams-post__reactions">' + chips + '</div>' : '';
+    }
+
+    function renderHoverBar(t) {
+      const mine = ui.reactions[t.id] || {};
+      return (
+        '<div class="teams-hoverbar" role="toolbar" aria-label="Reageren op bericht">' +
+          REACTIONS.slice(0, 5).map(function (r) {
+            return '<button type="button" class="teams-hoverbar__btn' + (mine[r.emoji] ? ' is-mine' : '') + '" data-tmact="react" data-tid="' + escapeHtml(t.id) + '" data-val="' + r.emoji + '" aria-label="' + r.label + '" title="' + r.label + '">' + r.emoji + '</button>';
+          }).join('') +
+          '<button type="button" class="teams-hoverbar__btn" data-tmact="focus-reply" data-tid="' + escapeHtml(t.id) + '" aria-label="Antwoorden" title="Antwoorden">' + icon('reply') + '</button>' +
+        '</div>'
+      );
+    }
+
+    function renderPosts(ch) {
+      const needle = ui.search.trim().toLowerCase();
+      const allThreads = state.threads;
+      const chThreads = allThreads.filter(function (t) {
+        if (t.channelId !== ch.id) return false;
+        if (!needle) return true;
+        const hay = (t.author + ' ' + t.text + ' ' + (t.replies || []).map(function (r) { return r.author + ' ' + r.text; }).join(' ')).toLowerCase();
+        return hay.indexOf(needle) !== -1;
+      });
+      const threadsHtml = chThreads.map(function (t) {
+        const idx = allThreads.indexOf(t);
+        const repHtml = (t.replies || []).map(function (r, rIdx) {
+          return (
+            '<div class="teams-reply">' +
+              avatarHtml(r.author, 'sm') +
+              '<div class="teams-reply__content">' +
+                '<div class="teams-post__meta"><strong>' + escapeHtml(r.author) + '</strong><span class="teams-post__time">' + escapeHtml(replyTime(t, rIdx)) + '</span></div>' +
+                '<div class="teams-post__body">' + formatTeamsMentions(r.text) + '</div>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+        const nRep = (t.replies || []).length;
+        return (
+          '<article class="teams-post' + (t.type === 'announcement' ? ' teams-post--announcement' : '') + '" data-tmpost="' + escapeHtml(t.id) + '">' +
+            (t.type === 'announcement' ? '<div class="teams-post__banner"><span class="collab-badge collab-badge--warn">Aankondiging</span></div>' : '') +
+            '<div class="teams-post__main">' +
+              avatarHtml(t.author) +
+              '<div class="teams-post__content">' +
+                '<div class="teams-post__meta"><strong>' + escapeHtml(t.author) + '</strong><span class="teams-post__time">' + escapeHtml(threadTime(t, idx)) + '</span></div>' +
+                '<div class="teams-post__body">' + formatTeamsMentions(t.text) + '</div>' +
+                renderReactions(t) +
+              '</div>' +
+              renderHoverBar(t) +
+            '</div>' +
+            (nRep > 0 ? '<div class="teams-replies"><span class="teams-replies__count">' + nRep + (nRep === 1 ? ' antwoord' : ' antwoorden') + '</span>' + repHtml + '</div>' : '') +
+            '<div class="teams-replybar">' +
+              '<span class="teams-replybar__ico" aria-hidden="true">' + icon('reply') + '</span>' +
+              '<input type="text" class="teams-replybar__input" data-tminput="reply-' + escapeHtml(t.id) + '" value="' + escapeHtml(ui.drafts['reply-' + t.id] || '') + '" placeholder="Antwoorden (gebruik evt. @naam)" aria-label="Antwoord op thread">' +
+              '<button type="button" class="teams-btn teams-btn--primary" data-tmact="reply" data-tid="' + escapeHtml(t.id) + '">Beantwoorden</button>' +
+            '</div>' +
+          '</article>'
+        );
+      }).join('');
+
+      const searchBanner = needle
+        ? '<div class="teams-searchbanner" role="status"><span>' + chThreads.length + ' resultaat/resultaten voor “' + escapeHtml(ui.search.trim()) + '” in #' + escapeHtml(ch.name) + '</span><button type="button" class="teams-btn" data-tmact="clear-search">Zoekopdracht wissen</button></div>'
+        : '';
+
+      const emptyHtml = chThreads.length === 0
+        ? '<div class="teams-empty">' + icon('chat') + '<strong>' + (needle ? 'Geen berichten gevonden' : 'Start een gesprek in #' + escapeHtml(ch.name)) + '</strong><span>Typ hieronder een bericht. Gebruik @vermeldingen om iemand een melding te sturen.</span></div>'
+        : '';
+
+      const composer =
+        '<div class="teams-composer' + (ui.composerExpanded ? ' is-expanded' : '') + '">' +
+          '<div class="teams-composer__box">' +
+            '<div class="teams-composer__top">' +
+              '<span class="teams-composer__lbl">Nieuw bericht in #' + escapeHtml(ch.name) + '</span>' +
+              '<select class="teams-composer__type" data-tminput="post-type" aria-label="Berichttype">' +
+                '<option value="post"' + (ui.drafts['post-type'] !== 'announcement' ? ' selected' : '') + '>Standaard bericht</option>' +
+                '<option value="announcement"' + (ui.drafts['post-type'] === 'announcement' ? ' selected' : '') + '>Aankondiging (met banner)</option>' +
+              '</select>' +
+            '</div>' +
+            (ui.composerExpanded ? '<div class="teams-composer__fmt" aria-hidden="true"><b>B</b><i>I</i><u>U</u><s>S</s><span>•</span><span>1.</span><span>❝</span><span>🔗</span></div>' : '') +
+            '<textarea class="teams-composer__input" data-tminput="post-text" rows="' + (ui.composerExpanded ? 4 : 1) + '" placeholder="Een bericht typen" aria-label="Nieuw kanaalbericht (Enter = plaatsen, Shift+Enter = nieuwe regel)">' + escapeHtml(ui.drafts['post-text'] || '') + '</textarea>' +
+            '<div class="teams-composer__tools" role="toolbar" aria-label="Opmaakopties bericht">' +
+              '<button type="button" class="teams-icon-btn" data-tmcomp="format" aria-pressed="' + ui.composerExpanded + '" aria-label="Opmaak" title="Opmaak (Ctrl+Shift+X)">' + icon('format') + '</button>' +
+              '<button type="button" class="teams-icon-btn" data-tmcomp="emoji" aria-label="Emoji" title="Emoji">' + icon('emoji') + '</button>' +
+              '<button type="button" class="teams-icon-btn" data-tmcomp="gif" aria-label="GIF" title="GIF">' + icon('gif') + '</button>' +
+              '<button type="button" class="teams-icon-btn" data-tmcomp="attach" aria-label="Bijlage" title="Bestanden bijvoegen">' + icon('attach') + '</button>' +
+              '<button type="button" class="teams-icon-btn" data-tmcomp="mention" aria-label="Vermelden (@)" title="Iemand vermelden (@)">' + icon('at') + '</button>' +
+              '<span class="teams-composer__spacer"></span>' +
+              '<button type="button" class="teams-send" data-tmact="new-post" aria-label="Plaatsen" title="Plaatsen (Enter)">' + icon('send') + '<span>Plaatsen</span></button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      return '<div class="teams-feed">' + searchBanner + threadsHtml + emptyHtml + '</div>' + composer;
+    }
+
+    function renderFiles(ch) {
+      const coFile = ui.coauthorFileId ? state.files.find(function (x) { return x.id === ui.coauthorFileId; }) : null;
+      return (
+        '<div class="teams-files">' +
+          '<div class="teams-files__crumb">Bestanden <span aria-hidden="true">›</span> ' + escapeHtml(ch.name) + '</div>' +
+          '<div class="teams-files__tabs"><span>Actieve tabbladen:</span>' + ch.tabs.map(function (tb) { return '<span class="collab-badge collab-badge--ok">' + escapeHtml(tb) + '</span>'; }).join('') + '</div>' +
+          '<div class="teams-ftable" role="table" aria-label="Bestanden in kanaal">' +
+            '<div class="teams-ftable__head" role="row"><span role="columnheader">Naam</span><span role="columnheader">Gewijzigd</span><span role="columnheader">Gewijzigd door</span><span role="columnheader">Acties</span></div>' +
+            state.files.map(function (f) {
+              return (
+                '<div class="teams-ftable__row" role="row">' +
+                  '<span class="teams-ftable__name" role="cell"><span class="teams-fico" aria-hidden="true">W</span><strong>' + escapeHtml(f.name) + '</strong>' +
+                    (f.edited ? ' <span class="collab-badge collab-badge--ok">Samen bewerkt</span>' : '') +
+                    (f.pinnedAsTab ? ' <span class="collab-badge collab-badge--ok">Vastgepind als tabblad</span>' : '') +
+                  '</span>' +
+                  '<span role="cell" class="teams-ftable__muted">' + (f.edited ? 'Zojuist' : 'Gisteren om 16:40') + '</span>' +
+                  '<span role="cell" class="teams-ftable__muted">' + (f.edited ? 'Jij en Sanne' : 'Stagebegeleider') + '</span>' +
+                  '<span role="cell" class="teams-ftable__acts">' +
+                    '<button type="button" class="teams-btn" data-tmact="edit-file" data-fid="' + escapeHtml(f.id) + '">' + (coFile && coFile.id === f.id ? 'Bewerken actief' : 'Samen bewerken') + '</button>' +
+                    '<button type="button" class="teams-btn teams-btn--primary" data-tmact="pin-file" data-fid="' + escapeHtml(f.id) + '">Vastpinnen als tabblad</button>' +
+                  '</span>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>' +
+          (coFile
+            ? '<div class="teams-coauthor-box">' +
+                '<div class="teams-coauthor-head">' +
+                  '<strong>📄 Live samenwerken in Teams — ' + escapeHtml(coFile.name) + '</strong>' +
+                  '<span class="collab-badge collab-badge--ok">● Sanne (collega) bewerkt mee · Automatisch opgeslagen</span>' +
+                '</div>' +
+                '<textarea class="teams-coauthor-textarea" data-tminput="coauthor-body" aria-label="Samen bewerken in ' + escapeHtml(coFile.name) + '" placeholder="Typ hier direct samen met je team in het bestand...">' + escapeHtml(ui.coauthorDrafts[coFile.id] || 'Projectplanning Week 1 — Gedeelde afspraken:\n• Taakverdeling goedgekeurd door het team.\n• Deadline inleveren: vrijdag 15:00 uur.') + '</textarea>' +
+              '</div>'
+            : '') +
+          '<div class="teams-addtab">' +
+            '<input type="text" class="teams-field" data-tminput="new-tab" value="' + escapeHtml(ui.drafts['new-tab'] || '') + '" placeholder="App-tab toevoegen (bijv. Planner of OneNote)" aria-label="Nieuw tabblad">' +
+            '<button type="button" class="teams-btn" data-tmact="add-tab">+ Tabblad koppelen</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function mbtn(attrs, ico, label, pressed, extraCls) {
+      return '<button type="button" class="teams-mbtn' + (extraCls ? ' ' + extraCls : '') + '" ' + attrs + (pressed !== undefined ? ' aria-pressed="' + Boolean(pressed) + '"' : '') + '>' + icon(ico) + '<span>' + label + '</span></button>';
+    }
+
+    function renderMeeting(ch) {
+      const m = state.meeting;
+      const meTile =
+        '<div class="teams-tile teams-tile--me' + (m.cameraOn ? ' is-cam' : '') + (!m.micMuted && m.joined ? ' is-speaking' : '') + '">' +
+          '<span class="teams-tile__avatar" style="background:#0F6CBD;">JS</span>' +
+          (m.handRaised ? '<span class="teams-tile__hand" title="Hand opgestoken">✋</span>' : '') +
+          '<span class="teams-tile__name">' + (m.micMuted ? icon('micOff', 'teams-ico--xs') : '') + '<span class="teams-tile__txt">Jij (' + (m.joined ? 'Verbonden' : 'Wachtkamer') + ')</span></span>' +
+          '<span class="collab-badge">' + (m.micMuted ? 'Microfoon gedempt' : 'Microfoon open') + (m.handRaised ? ' · Hand opgestoken' : '') + '</span>' +
+        '</div>';
+      const others = [
+        { name: 'Stagebegeleider', role: 'Organisator' + (m.lobbyEnabled ? ' · Lobby AAN' : ''), muted: false },
+        { name: 'Sanne de Vries', role: 'Deelnemer', muted: true },
+        { name: 'Mohamed El Amrani', role: 'Deelnemer', muted: true },
+      ];
+      const othersHtml = others.map(function (p) {
+        return (
+          '<div class="teams-tile" title="' + escapeHtml(p.name + ' · ' + p.role) + '">' +
+            '<span class="teams-tile__avatar" style="background:' + avatarColor(p.name) + ';">' + escapeHtml(initialsOf(p.name)) + '</span>' +
+            '<span class="teams-tile__name">' + (p.muted ? icon('micOff', 'teams-ico--xs') : '') + '<span class="teams-tile__txt">' + escapeHtml(p.name) + '</span></span>' +
+          '</div>'
+        );
+      }).join('');
+      const shareTile = m.shareMode === 'window'
+        ? '<div class="teams-tile teams-tile--sharing">' +
+            '<div class="teams-sharewin" aria-hidden="true"><span class="teams-sharewin__bar">Projectplanning_Q3.docx — Word</span><span class="teams-sharewin__line"></span><span class="teams-sharewin__line"></span><span class="teams-sharewin__line teams-sharewin__line--short"></span></div>' +
+            '<strong>Je presenteert: gedeeld app-venster</strong>' +
+            '<span class="collab-badge collab-badge--ok">AVG-veilig: e-mail &amp; chat verborgen</span>' +
+          '</div>'
+        : '';
+      const breakoutTile = m.breakoutRoomsCreated
+        ? '<div class="teams-tile teams-tile--rooms"><strong>Breakout rooms actief</strong><span class="collab-badge collab-badge--ok">Groep 1 &amp; Groep 2 klaar</span></div>'
+        : '';
+
+      const sidePanel = ui.meetPanel === 'people'
+        ? '<aside class="teams-meetpanel" aria-label="Personen"><strong>Personen (' + (m.joined ? 4 : 3) + ')</strong>' +
+            (m.lobbyEnabled ? '<div class="teams-meetpanel__sec">Wachten in lobby (1)</div><div class="teams-meetpanel__row">' + avatarHtml('Gast extern', 'sm') + '<span>gast@extern-mail.nl</span></div>' : '') +
+            '<div class="teams-meetpanel__sec">In deze vergadering</div>' +
+            others.map(function (p) { return '<div class="teams-meetpanel__row">' + avatarHtml(p.name, 'sm') + '<span>' + escapeHtml(p.name) + '</span></div>'; }).join('') +
+            (m.joined ? '<div class="teams-meetpanel__row">' + avatarHtml('Jij (Student)', 'sm') + '<span>Jij (Student)' + (m.handRaised ? ' ✋' : '') + '</span></div>' : '') +
+          '</aside>'
+        : ui.meetPanel === 'chat'
+          ? '<aside class="teams-meetpanel" aria-label="Vergaderchat"><strong>Vergaderchat</strong>' +
+              '<div class="teams-meetpanel__msg"><b>Stagebegeleider</b><span>Welkom! Zet je microfoon op dempen als je niet spreekt.</span></div>' +
+              '<div class="teams-meetpanel__msg"><b>Sanne de Vries</b><span>Ik deel straks de planning 👍</span></div>' +
+            '</aside>'
+          : '';
 
       return (
-        '<div class="collab-menubar" role="toolbar" aria-label="Teams menubalk">' +
-          '<div class="collab-drop">' +
-            '<button type="button" class="collab-drop-btn" data-tmdrop="status" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'status') + '"><span class="collab-status-dot" style="background:' + presColor + ';" aria-hidden="true"></span><span>Status: ' + presLabel + ' ▾</span></button>' +
-            (ui.openMenu === 'status' ? '<div class="collab-menu" role="menu" aria-label="Status menu">' + statusMenu + '</div>' : '') +
+        '<div class="teams-meeting">' +
+          '<div class="teams-callbar teams-meetbar" role="toolbar" aria-label="Teams vergaderbediening">' +
+            '<div class="teams-meetbar__title">' +
+              (m.recordingStarted ? '<span class="teams-rec-pill" role="status">● OPNAME ACTIEF</span>' : '') +
+              '<strong>Vergadering in #' + escapeHtml(ch.name) + '</strong>' +
+              '<span class="teams-meetbar__timer">' + (m.joined ? '00:12:48' : 'Niet verbonden') + '</span>' +
+            '</div>' +
+            '<div class="teams-meetbar__group">' +
+              mbtn('data-tmmpanel="chat"', 'chat', 'Chat', ui.meetPanel === 'chat') +
+              mbtn('data-tmmpanel="people"', 'teams', 'Personen', ui.meetPanel === 'people') +
+              mbtn('data-tmact="toggle-hand" title="Hand opsteken (Ctrl+Shift+K)"', 'hand', m.handRaised ? 'Hand omlaag' : 'Hand opsteken', m.handRaised) +
+              mbtn('data-tmlayout="toggle"', 'layout', 'Weergave', ui.meetLayout === 'speaker') +
+              mbtn('data-tmact="breakout"', 'apps', 'Ruimten', m.breakoutRoomsCreated) +
+            '</div>' +
+            '<div class="teams-meetbar__group">' +
+              mbtn('data-tmact="toggle-camera" title="Camera (Ctrl+Shift+O)"', m.cameraOn ? 'video' : 'videoOff', 'Camera', m.cameraOn) +
+              mbtn('data-tmact="toggle-mute" title="Microfoon dempen (Ctrl+Shift+M)"', m.micMuted ? 'micOff' : 'mic', m.micMuted ? 'Dempen opheffen' : 'Microfoon dempen', m.micMuted) +
+              mbtn('data-tmmshare="toggle" aria-expanded="' + ui.shareTray + '"', 'share', 'Delen', m.shareMode !== 'none') +
+            '</div>' +
+            (m.joined
+              ? '<button type="button" class="teams-leave" data-tmact="toggle-join" aria-pressed="true">' + icon('leave') + '<span>Verlaten</span></button>'
+              : '<button type="button" class="teams-joinbtn" data-tmact="toggle-join" aria-pressed="false">' + icon('video') + '<span>Deelnemen aan vergadering</span></button>') +
           '</div>' +
-          '<div class="collab-drop">' +
-            '<button type="button" class="collab-drop-btn" data-tmdrop="view" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'view') + '"><span>Beeld &amp; Indeling ▾</span></button>' +
-            (ui.openMenu === 'view' ? '<div class="collab-menu" role="menu" aria-label="Beeld menu">' + viewMenu + '</div>' : '') +
+          (ui.shareTray
+            ? '<div class="teams-sharetray" role="group" aria-label="Inhoud delen">' +
+                '<span class="teams-sharetray__title">Inhoud delen</span>' +
+                '<button type="button" class="teams-sharecard teams-sharecard--safe" data-tmact="share-window" aria-pressed="' + (m.shareMode === 'window') + '"><span class="teams-sharecard__thumb teams-sharecard__thumb--win" aria-hidden="true"></span><span><strong>Venster</strong><small>🪟 Alleen app-venster delen (AVG-veilig)</small></span></button>' +
+                '<button type="button" class="teams-sharecard teams-sharecard--danger" data-tmact="share-screen"><span class="teams-sharecard__thumb" aria-hidden="true"></span><span><strong>Scherm</strong><small>🖥 Volledig bureaublad delen (incl. e-mail/chat)</small></span></button>' +
+              '</div>'
+            : '') +
+          '<div class="teams-meetbody' + (sidePanel ? ' has-panel' : '') + '">' +
+            '<div class="teams-stage-grid teams-stage' + (ui.meetLayout === 'speaker' || m.shareMode === 'window' ? ' teams-stage--speaker' : '') + '" aria-label="Teams vergaderpodium">' +
+              shareTile + othersHtml + meTile + breakoutTile +
+              (!m.joined ? '<div class="teams-prejoin" role="status">Je bent nog niet verbonden. Kies je audio- en video-instellingen en klik op <strong>Deelnemen aan vergadering</strong>.</div>' : '') +
+            '</div>' +
+            sidePanel +
           '</div>' +
-          '<div class="collab-drop">' +
-            '<button type="button" class="collab-drop-btn" data-tmdrop="meet" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'meet') + '"><span>Vergadering ▾</span></button>' +
-            (ui.openMenu === 'meet' ? '<div class="collab-menu" role="menu" aria-label="Vergadering menu">' + meetMenu + '</div>' : '') +
+          '<div class="teams-meetopts" role="group" aria-label="Vergaderopties">' +
+            '<span class="teams-meetopts__title">Vergaderopties &amp; opname</span>' +
+            '<button type="button" class="teams-btn" data-tmact="toggle-lobby" aria-pressed="' + m.lobbyEnabled + '">' + icon('shield') + 'Lobby inschakelen</button>' +
+            '<button type="button" class="teams-btn" data-tmact="ask-consent" aria-pressed="' + m.recordingConsentAsked + '">' + icon('check') + 'Toestemming opname vragen</button>' +
+            '<button type="button" class="teams-btn" data-tmact="start-rec" aria-pressed="' + m.recordingStarted + '">' + icon('rec') + 'Opname starten</button>' +
+          '</div>' +
+          '<div class="teams-schedule">' +
+            icon('calendar') +
+            '<input type="text" class="teams-field" data-tminput="sched-title" value="' + escapeHtml(ui.drafts['sched-title'] !== undefined ? ui.drafts['sched-title'] : m.scheduledTitle) + '" placeholder="Vergadering inplannen (titel)..." aria-label="Titel vergadering">' +
+            '<button type="button" class="teams-btn" data-tmact="schedule-meeting">Vergadering plannen</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderGovernance() {
+      const teamInitials = initialsOf(state.teamName.replace(/^Team\s+/i, ''));
+      return (
+        '<div class="teams-gov">' +
+          '<div class="teams-gov__head">' +
+            '<span class="teams-teamtile" aria-hidden="true">' + escapeHtml(teamInitials) + '</span>' +
+            '<span><strong>' + escapeHtml(state.teamName) + '</strong><small>Team beheren · Teambeheer, Rollen &amp; Digitale Identiteit (Governance)</small></span>' +
+          '</div>' +
+          '<div class="teams-gov__pivot" aria-hidden="true"><span class="is-active">Leden</span><span>Kanalen</span><span>Instellingen</span><span>Analyse</span></div>' +
+          '<div class="teams-gov__members" role="table" aria-label="Leden en gasten">' +
+            '<div class="teams-gov__mrow teams-gov__mrow--head" role="row"><span role="columnheader">Naam</span><span role="columnheader">Rol</span></div>' +
+            '<div class="teams-gov__mrow" role="row"><span role="cell">' + avatarHtml('Stagebegeleider', 'sm') + 'Stagebegeleider</span><span role="cell">Eigenaar</span></div>' +
+            '<div class="teams-gov__mrow" role="row"><span role="cell">' + avatarHtml('Jij (Student)', 'sm') + 'Jij (Student)</span><span role="cell">Lid</span></div>' +
+            '<div class="teams-gov__mrow" role="row"><span role="cell">' + avatarHtml('Gast extern', 'sm') + 'gast@extern-mail.nl</span><span role="cell">Gast' + (state.memberRolesConfigured ? ' · beperkt' : '') + '</span></div>' +
+          '</div>' +
+          '<div class="teams-gov__actions">' +
+            '<button type="button" class="teams-btn" data-tmact="set-roles" aria-pressed="' + state.memberRolesConfigured + '">Rollen &amp; gastmachtigingen beperken (Alleen eigenaren maken kanalen)</button>' +
+            '<button type="button" class="teams-btn teams-btn--primary" data-tmact="save-gov" aria-pressed="' + state.governancePolicySaved + '">Teamafspraken &amp; nettiquette vastleggen</button>' +
           '</div>' +
         '</div>'
       );
@@ -246,186 +774,76 @@
     function render() {
       if (isRendering || destroyed) return;
       isRendering = true;
+      let focusKey = null;
+      let hadFocus = false;
+      try {
+        if (typeof document !== 'undefined' && document.activeElement && containerEl.contains(document.activeElement)) {
+          hadFocus = true;
+          focusKey = document.activeElement.getAttribute('data-tminput');
+        }
+      } catch (_err) {}
       try {
         renderInternal();
+        restoreFocus(hadFocus, focusKey);
       } finally {
         isRendering = false;
       }
     }
 
+    function restoreFocus(hadFocus, focusKey) {
+      if (!hadFocus) return;
+      try {
+        let el = null;
+        if (focusKey) {
+          el = containerEl.querySelector('[data-tminput="' + focusKey + '"]');
+        }
+        if (!el) el = containerEl.querySelector('[data-teams-root="true"]');
+        if (el && typeof el.focus === 'function') el.focus({ preventScroll: true });
+      } catch (_err) {}
+    }
+
     function renderInternal() {
       const ch = curChannel();
-      const tabs = [
-        { id: 'posts', label: 'Berichten' },
-        { id: 'files', label: 'Bestanden & Tabs' },
-        { id: 'meeting', label: 'Vergadering' },
-        { id: 'governance', label: 'Teambeheer' },
-      ];
-      const tabsHtml = tabs.map(function (t) {
-        return '<button type="button" class="collab-tab" role="tab" aria-selected="' + (state.activeSection === t.id) + '" data-tmsec="' + t.id + '">' + t.label + '</button>';
-      }).join('');
-
-      const chanList = state.channels.map(function (c) {
-        return '<button type="button" class="collab-nav-btn' + (c.id === state.activeChannelId ? ' is-active' : '') + '" data-tmch="' + escapeHtml(c.id) + '"><span># ' + escapeHtml(c.name) + '</span>' + (c.isPrivate ? '<span class="collab-badge">Privé</span>' : '') + '</button>';
-      }).join('');
-
+      // Net als in echte Teams krijgt een vergadering het volledige venster (kanaallijst verborgen)
+      const showList = ui.showChannels && state.activeSection !== 'meeting';
       let mainHtml = '';
-
       if (state.activeSection === 'posts') {
-        const chThreads = state.threads.filter(function (t) { return t.channelId === ch.id; });
-        const threadsHtml = chThreads.map(function (t) {
-          const repHtml = (t.replies || []).map(function (r) {
-            return '<div style="margin-left:16px;padding:6px 10px;border-left:3px solid var(--app-teams);background:var(--roc-surface-subtle);border-radius:4px;"><strong>' + escapeHtml(r.author) + ':</strong> ' + formatTeamsMentions(r.text) + '</div>';
-          }).join('');
-          return (
-            '<div class="collab-card">' +
-              '<div>' + (t.type === 'announcement' ? '<span class="collab-badge collab-badge--warn">Aankondiging</span> ' : '') + '<strong>' + escapeHtml(t.author) + '</strong></div>' +
-              '<p style="margin:0;">' + formatTeamsMentions(t.text) + '</p>' +
-              repHtml +
-              '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-                '<input type="text" class="collab-input" style="flex:1 1 200px;" data-tminput="reply-' + escapeHtml(t.id) + '" placeholder="Antwoord in deze thread (gebruik evt. @naam)..." aria-label="Antwoord op thread">' +
-                '<button type="button" class="collab-btn collab-btn--primary" data-tmact="reply" data-tid="' + escapeHtml(t.id) + '">Beantwoorden</button>' +
-              '</div>' +
-            '</div>'
-          );
-        }).join('');
-
-        mainHtml =
-          threadsHtml +
-          '<div class="collab-card collab-card--subtle">' +
-            '<strong>Nieuw gesprek of aankondiging starten in #' + escapeHtml(ch.name) + '</strong>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-              '<select class="collab-select" data-tminput="post-type" aria-label="Berichttype">' +
-                '<option value="post">Standaard bericht</option>' +
-                '<option value="announcement">Aankondiging (met banner)</option>' +
-              '</select>' +
-              '<input type="text" class="collab-input" style="flex:1 1 220px;" data-tminput="post-text" placeholder="Typ bericht of @vermelding (bijv. @Team)..." aria-label="Nieuw kanaalbericht">' +
-              '<button type="button" class="collab-btn collab-btn--primary" data-tmact="new-post">Plaatsen</button>' +
-            '</div>' +
-          '</div>';
+        mainHtml = renderPosts(ch);
       } else if (state.activeSection === 'files') {
-        const coFile = ui.coauthorFileId ? state.files.find(function (x) { return x.id === ui.coauthorFileId; }) : null;
-        mainHtml =
-          '<div class="collab-card">' +
-            '<strong>Actieve tabbladen in #' + escapeHtml(ch.name) + ':</strong> ' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + ch.tabs.map(function (tb) { return '<span class="collab-badge collab-badge--ok">' + escapeHtml(tb) + '</span>'; }).join('') + '</div>' +
-            '<div class="collab-list">' +
-              state.files.map(function (f) {
-                return (
-                  '<div class="collab-row">' +
-                    '<span><strong>' + escapeHtml(f.name) + '</strong> ' +
-                      (f.edited ? '<span class="collab-badge collab-badge--ok">Samen bewerkt</span> ' : '') +
-                      (f.pinnedAsTab ? '<span class="collab-badge collab-badge--ok">Vastgepind als tabblad</span>' : '') +
-                    '</span>' +
-                    '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-                      '<button type="button" class="collab-btn" data-tmact="edit-file" data-fid="' + escapeHtml(f.id) + '">' + (coFile && coFile.id === f.id ? 'Bewerken actief' : 'Samen bewerken') + '</button>' +
-                      '<button type="button" class="collab-btn collab-btn--primary" data-tmact="pin-file" data-fid="' + escapeHtml(f.id) + '">Vastpinnen als tabblad</button>' +
-                    '</div>' +
-                  '</div>'
-                );
-              }).join('') +
-            '</div>' +
-            (coFile
-              ? '<div class="teams-coauthor-box">' +
-                  '<div class="teams-coauthor-head">' +
-                    '<strong>📄 Live samenwerken in Teams — ' + escapeHtml(coFile.name) + '</strong>' +
-                    '<span class="collab-badge collab-badge--ok">● Sanne (collega) bewerkt mee · Automatisch opgeslagen</span>' +
-                  '</div>' +
-                  '<textarea class="teams-coauthor-textarea" data-tminput="coauthor-body" aria-label="Samen bewerken in ' + escapeHtml(coFile.name) + '" placeholder="Typ hier direct samen met je team in het bestand...">' + escapeHtml(ui.coauthorDrafts[coFile.id] || 'Projectplanning Week 1 — Gedeelde afspraken:\n• Taakverdeling goedgekeurd door het team.\n• Deadline inleveren: vrijdag 15:00 uur.') + '</textarea>' +
-                '</div>'
-              : '') +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
-              '<input type="text" class="collab-input" data-tminput="new-tab" placeholder="App-tab toevoegen (bijv. Planner of OneNote)" aria-label="Nieuw tabblad">' +
-              '<button type="button" class="collab-btn" data-tmact="add-tab">+ Tabblad koppelen</button>' +
-            '</div>' +
-          '</div>';
+        mainHtml = renderFiles(ch);
       } else if (state.activeSection === 'meeting') {
-        const m = state.meeting;
-        mainHtml =
-          '<div class="collab-card">' +
-            '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">' +
-              '<strong>Online vergadering — Bediening &amp; Schermdeel-hygiëne</strong>' +
-              (m.recordingStarted ? '<span class="teams-rec-pill" role="status">● OPNAME ACTIEF</span>' : '') +
-            '</div>' +
-            '<div class="teams-stage-grid" aria-label="Teams vergaderpodium">' +
-              '<div class="teams-video-tile">' +
-                '<span class="teams-avatar">SB</span>' +
-                '<strong>Stagebegeleider</strong>' +
-                '<span class="collab-badge">Presentator' + (m.lobbyEnabled ? ' · Lobby AAN' : '') + '</span>' +
-              '</div>' +
-              '<div class="teams-video-tile">' +
-                '<span class="teams-avatar" style="background:#0078D4;">JIJ</span>' +
-                '<strong>Jij (' + (m.joined ? 'Verbonden' : 'Wachtkamer') + ')</strong>' +
-                '<span class="collab-badge">' + (m.micMuted ? 'Microfoon gedempt' : 'Microfoon open') + (m.handRaised ? ' · Hand opgestoken' : '') + '</span>' +
-              '</div>' +
-              (m.shareMode === 'window'
-                ? '<div class="teams-video-tile teams-video-tile--sharing">' +
-                    '<strong>Gedeeld app-venster</strong>' +
-                    '<span class="collab-badge collab-badge--ok">AVG-veilig: e-mail &amp; chat verborgen</span>' +
-                  '</div>'
-                : '') +
-              (m.breakoutRoomsCreated
-                ? '<div class="teams-video-tile">' +
-                    '<strong>Breakout rooms actief</strong>' +
-                    '<span class="collab-badge collab-badge--ok">Groep 1 &amp; Groep 2 klaar</span>' +
-                  '</div>'
-                : '') +
-            '</div>' +
-            '<div class="teams-callbar" role="toolbar" aria-label="Teams vergaderbediening">' +
-              '<button type="button" class="teams-call-btn" data-tmact="toggle-join" aria-pressed="' + m.joined + '">' + (m.joined ? '● In vergadering' : 'Deelnemen aan vergadering') + '</button>' +
-              '<button type="button" class="teams-call-btn" data-tmact="toggle-mute" aria-pressed="' + m.micMuted + '">' + (m.micMuted ? '🔇 Microfoon gedempt' : '🎙 Microfoon dempen') + '</button>' +
-              '<button type="button" class="teams-call-btn" data-tmact="toggle-hand" aria-pressed="' + m.handRaised + '">' + (m.handRaised ? '✋ Hand opgestoken' : '✋ Hand opsteken') + '</button>' +
-              '<button type="button" class="teams-call-btn" data-tmact="toggle-lobby" aria-pressed="' + m.lobbyEnabled + '">🛡 Lobby inschakelen</button>' +
-              '<button type="button" class="teams-call-btn teams-call-btn--safe" data-tmact="share-window" aria-pressed="' + (m.shareMode === 'window') + '">🪟 Alleen app-venster delen (AVG-veilig)</button>' +
-              '<button type="button" class="teams-call-btn teams-call-btn--danger" data-tmact="share-screen">🖥 Volledig bureaublad delen (incl. e-mail/chat)</button>' +
-              '<button type="button" class="teams-call-btn" data-tmact="ask-consent" aria-pressed="' + m.recordingConsentAsked + '">✓ Toestemming opname vragen</button>' +
-              '<button type="button" class="teams-call-btn" data-tmact="start-rec" aria-pressed="' + m.recordingStarted + '">⏺ Opname starten</button>' +
-              '<button type="button" class="teams-call-btn" data-tmact="breakout" aria-pressed="' + m.breakoutRoomsCreated + '">🧩 Breakout rooms aanmaken</button>' +
-            '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
-              '<input type="text" class="collab-input" data-tminput="sched-title" value="' + escapeHtml(m.scheduledTitle) + '" placeholder="Vergadering inplannen (titel)..." aria-label="Titel vergadering">' +
-              '<button type="button" class="collab-btn" data-tmact="schedule-meeting">Vergadering plannen</button>' +
-            '</div>' +
-          '</div>';
+        mainHtml = renderMeeting(ch);
       } else {
-        mainHtml =
-          '<div class="collab-card">' +
-            '<strong>Teambeheer, Rollen &amp; Digitale Identiteit (Governance)</strong>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
-              '<button type="button" class="collab-btn" data-tmact="set-roles" aria-pressed="' + state.memberRolesConfigured + '">Rollen &amp; gastmachtigingen beperken (Alleen eigenaren maken kanalen)</button>' +
-              '<button type="button" class="collab-btn collab-btn--primary" data-tmact="save-gov" aria-pressed="' + state.governancePolicySaved + '">Teamafspraken &amp; nettiquette vastleggen</button>' +
-            '</div>' +
-          '</div>';
+        mainHtml = renderGovernance();
       }
 
       containerEl.innerHTML =
-        '<div class="collab-app" data-teams-root="true" style="--collab-accent: ' + ACCENT_COLOR + ';">' +
-          '<div class="collab-header">' +
-            '<span class="collab-header__title">' + DISPLAY_NAME + ' — ' + escapeHtml(state.teamName) + '</span>' +
-            '<span class="collab-header__meta">Kanaal: #' + escapeHtml(ch.name) + ' · Kanalen: ' + state.channels.length + '</span>' +
-          '</div>' +
-          renderMenuBar() +
-          '<div class="collab-tabs" role="tablist" aria-label="Teams secties">' + tabsHtml + '</div>' +
-          '<div class="collab-split' + (!ui.showChannels ? ' collab-split--no-nav' : '') + '">' +
-            (ui.showChannels
-              ? '<aside class="collab-nav" aria-label="Teams-kanalen">' +
-                  chanList +
-                  '<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">' +
-                    '<input type="text" class="collab-input" data-tminput="new-chan" placeholder="Nieuw kanaal..." aria-label="Nieuwe kanaalnaam">' +
-                    '<label style="display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:12px;"><input type="checkbox" data-tminput="new-chan-priv"> Privékanaal (beperkte toegang)</label>' +
-                    '<button type="button" class="collab-btn" data-tmact="add-chan">+ Kanaal toevoegen</button>' +
-                  '</div>' +
-                '</aside>'
-              : '') +
-            '<div class="collab-body">' + mainHtml + '</div>' +
-          '</div>' +
-          '<div class="collab-status">' +
-            '<span>Status vergadering: ' + (state.meeting.joined ? 'Actief' : 'Niet gestart') + (state.meeting.micMuted ? ' · Gedempt' : '') + '</span>' +
-            '<span>Tip: druk op Enter om direct te antwoorden · Gebruik Status ▾ of Beeld &amp; Indeling ▾ in de bovenbalk.</span>' +
+        '<div class="collab-app teams-app" data-teams-root="true" tabindex="-1" style="--collab-accent: ' + ACCENT_COLOR + ';">' +
+          renderTitleBar() +
+          '<div class="teams-shell' + (!showList ? ' teams-shell--no-list' : '') + '">' +
+            renderRail() +
+            (showList ? renderListPane() : '') +
+            '<main class="teams-main" aria-label="Kanaal ' + escapeHtml(ch.name) + '">' +
+              renderChannelHeader(ch) +
+              '<div class="teams-main__body teams-main__body--' + escapeHtml(state.activeSection) + '">' + mainHtml + '</div>' +
+            '</main>' +
           '</div>' +
         '</div>';
 
       wireEvents();
+    }
+
+    function insertIntoComposer(txt) {
+      const ta = containerEl.querySelector('[data-tminput="post-text"]');
+      if (!ta) return;
+      const cur = ta.value;
+      const sep = cur && !/\s$/.test(cur) ? ' ' : '';
+      ta.value = cur + sep + txt;
+      ui.drafts['post-text'] = ta.value;
+      try {
+        ta.focus({ preventScroll: true });
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      } catch (_err) {}
     }
 
     function wireEvents() {
@@ -456,6 +874,36 @@
             render();
           }
         });
+
+        // Echte Teams-sneltoetsen (alleen Ctrl/Meta-combinaties, typen blijft ongestoord)
+        rootApp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Escape' && (ui.openMenu || ui.shareTray)) {
+            ui.openMenu = null;
+            ui.shareTray = false;
+            render();
+            return;
+          }
+          if (!(ev.ctrlKey || ev.metaKey)) return;
+          const k = String(ev.key || '').toLowerCase();
+          if (!ev.shiftKey && k === 'e') {
+            ev.preventDefault();
+            const s = containerEl.querySelector('[data-tminput="search"]');
+            if (s) s.focus();
+          } else if (ev.shiftKey && k === 'm' && state.activeSection === 'meeting') {
+            ev.preventDefault();
+            runAction('toggle-mute', null, null);
+          } else if (ev.shiftKey && k === 'k' && state.activeSection === 'meeting') {
+            ev.preventDefault();
+            runAction('toggle-hand', null, null);
+          } else if (ev.shiftKey && k === 'o' && state.activeSection === 'meeting') {
+            ev.preventDefault();
+            runAction('toggle-camera', null, null);
+          } else if (ev.shiftKey && k === 'x' && state.activeSection === 'posts') {
+            ev.preventDefault();
+            ui.composerExpanded = !ui.composerExpanded;
+            render();
+          }
+        });
       }
 
       const dropBtns = containerEl.querySelectorAll('[data-tmdrop]');
@@ -473,7 +921,16 @@
         secBtns[i].addEventListener('click', function (ev) {
           ev.stopPropagation();
           state.activeSection = this.getAttribute('data-tmsec');
+          const railId = this.getAttribute('data-tmrail');
+          if (railId) {
+            ui.rail = railId;
+          } else if (state.activeSection === 'meeting') {
+            if (ui.rail !== 'oproepen') ui.rail = 'agenda';
+          } else {
+            ui.rail = 'teams';
+          }
           ui.openMenu = null;
+          ui.shareTray = false;
           render();
         });
       }
@@ -483,6 +940,44 @@
         chBtns[i].addEventListener('click', function () {
           state.activeChannelId = this.getAttribute('data-tmch');
           ui.openMenu = null;
+          if (state.activeSection === 'governance') state.activeSection = 'posts';
+          ui.rail = 'teams';
+          render();
+        });
+      }
+
+      // Bewaar concepten in invoervelden zodat tekst niet verdwijnt bij een her-render
+      const draftInputs = containerEl.querySelectorAll('[data-tminput]');
+      for (let d = 0; d < draftInputs.length; d += 1) {
+        const key = draftInputs[d].getAttribute('data-tminput');
+        if (key === 'coauthor-body' || key === 'new-chan-priv' || key === 'search') continue;
+        draftInputs[d].addEventListener('input', function () {
+          ui.drafts[key] = this.value;
+        });
+        draftInputs[d].addEventListener('change', function () {
+          ui.drafts[key] = this.value;
+        });
+      }
+
+      // Zoeken in de titelbalk
+      const searchInp = containerEl.querySelector('[data-tminput="search"]');
+      if (searchInp) {
+        searchInp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            ui.search = this.value;
+            if (ui.search.trim()) {
+              state.activeSection = 'posts';
+              ui.rail = 'teams';
+            }
+            render();
+          } else if (ev.key === 'Escape') {
+            ui.search = '';
+            render();
+          }
+        });
+        searchInp.addEventListener('search', function () {
+          ui.search = this.value;
           render();
         });
       }
@@ -518,7 +1013,8 @@
         const inpEl = containerEl.querySelector('[data-tminput="' + pair.inp + '"]');
         if (inpEl) {
           inpEl.addEventListener('keydown', function (ev) {
-            if (ev.key === 'Enter') {
+            // Shift+Enter = nieuwe regel in het berichtvak (zoals in echte Teams)
+            if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
               ev.preventDefault();
               const btn = containerEl.querySelector('[data-tmact="' + pair.act + '"]');
               if (btn) btn.click();
@@ -527,134 +1023,231 @@
         }
       }
 
+      // Composer-werkbalk (Opmaak, Emoji, GIF, Bijlage, @)
+      const compBtns = containerEl.querySelectorAll('[data-tmcomp]');
+      for (let c = 0; c < compBtns.length; c += 1) {
+        compBtns[c].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const what = this.getAttribute('data-tmcomp');
+          ui.openMenu = null;
+          if (what === 'format') {
+            ui.composerExpanded = !ui.composerExpanded;
+            render();
+            const ta = containerEl.querySelector('[data-tminput="post-text"]');
+            if (ta) ta.focus({ preventScroll: true });
+          } else if (what === 'emoji') {
+            insertIntoComposer('🙂');
+          } else if (what === 'mention') {
+            insertIntoComposer('@');
+          } else if (what === 'gif') {
+            feedback('GIF\'s zijn in deze oefenomgeving uitgeschakeld door je organisatie.');
+          } else if (what === 'attach') {
+            feedback('Bijlagen deel je via het tabblad Bestanden van dit kanaal (één centrale versie in SharePoint).');
+          }
+        });
+      }
+
+      // Vergadering: zijpanelen, weergave en deel-lade
+      const panelBtns = containerEl.querySelectorAll('[data-tmmpanel]');
+      for (let p = 0; p < panelBtns.length; p += 1) {
+        panelBtns[p].addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const pid = this.getAttribute('data-tmmpanel');
+          ui.meetPanel = ui.meetPanel === pid ? null : pid;
+          render();
+        });
+      }
+      const layoutBtn = containerEl.querySelector('[data-tmlayout]');
+      if (layoutBtn) {
+        layoutBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ui.meetLayout = ui.meetLayout === 'speaker' ? 'gallery' : 'speaker';
+          render();
+        });
+      }
+      const shareBtn = containerEl.querySelector('[data-tmmshare]');
+      if (shareBtn) {
+        shareBtn.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          ui.shareTray = !ui.shareTray;
+          render();
+        });
+      }
+
       const actBtns = containerEl.querySelectorAll('[data-tmact]');
       for (let i = 0; i < actBtns.length; i += 1) {
         actBtns[i].addEventListener('click', function (ev) {
           ev.stopPropagation();
-          const act = this.getAttribute('data-tmact');
-          const val = this.getAttribute('data-val');
-          const ch = curChannel();
-          ui.openMenu = null;
-          if (act === 'set-presence') {
-            ui.presence = val || 'available';
-            sync('Aanwezigheidsstatus ingesteld op ' + (ui.presence === 'dnd' ? 'Niet storen (meldingen gedempt)' : ui.presence === 'busy' ? 'Bezet' : 'Beschikbaar') + '.');
-          } else if (act === 'toggle-channels') {
-            ui.showChannels = !ui.showChannels;
-            render();
-          } else if (act === 'add-chan') {
-            const inp = containerEl.querySelector('[data-tminput="new-chan"]');
-            const priv = containerEl.querySelector('[data-tminput="new-chan-priv"]');
-            const nm = inp ? inp.value.trim() : '';
-            if (!nm) {
-              recordErr('Vul eerst een duidelijke kanaalnaam in.');
-              return;
-            }
-            const id = 'ch_' + (state.channels.length + 1);
-            state.channels.push({ id, name: nm, isPrivate: Boolean(priv && priv.checked), tabs: ['Berichten', 'Bestanden'] });
-            state.activeChannelId = id;
-            sync('Kanaal "#' + nm + '" aangemaakt.');
-          } else if (act === 'reply') {
-            const tid = this.getAttribute('data-tid');
-            const inp = containerEl.querySelector('[data-tminput="reply-' + tid + '"]');
-            const txt = inp ? inp.value.trim() : '';
-            if (txt.length < 3) {
-              recordErr('Typ eerst een duidelijk zakelijk antwoord in de thread.');
-              return;
-            }
-            const th = state.threads.find(function (t) { return t.id === tid; });
-            if (th) {
-              th.replies.push({ author: 'Jij (Student)', text: txt });
-              sync('Antwoord netjes geplaatst in de bestaande thread.', 'success');
-            }
-          } else if (act === 'new-post') {
-            const tSel = containerEl.querySelector('[data-tminput="post-type"]');
-            const inp = containerEl.querySelector('[data-tminput="post-text"]');
-            const txt = inp ? inp.value.trim() : '';
-            if (txt.length < 5) {
-              recordErr('Schrijf een volledig bericht voordat je het in het kanaal plaatst.');
-              return;
-            }
-            state.threads.push({
-              id: 'th_' + (state.threads.length + 1),
-              channelId: ch.id,
-              author: 'Jij (Student)',
-              type: tSel ? tSel.value : 'post',
-              text: txt,
-              replies: [],
-            });
-            sync('Bericht geplaatst in #' + ch.name + '.', 'success');
-          } else if (act === 'edit-file') {
-            const fid = this.getAttribute('data-fid');
-            const f = state.files.find(function (x) { return x.id === fid; });
-            if (f) {
-              f.edited = true;
-              ui.coauthorFileId = f.id;
-              sync('Bestand "' + f.name + '" geopend om direct in Teams samen te bewerken.');
-            }
-          } else if (act === 'pin-file') {
-            const fid = this.getAttribute('data-fid');
-            const f = state.files.find(function (x) { return x.id === fid; });
-            if (f) {
-              f.pinnedAsTab = true;
-              if (ch.tabs.indexOf(f.name) === -1) ch.tabs.push(f.name);
-              sync('Bestand "' + f.name + '" vastgepind als tabblad in #' + ch.name + '.', 'success');
-            }
-          } else if (act === 'add-tab') {
-            const inp = containerEl.querySelector('[data-tminput="new-tab"]');
-            const nm = inp ? inp.value.trim() : '';
-            if (!nm) {
-              recordErr('Vul eerst de naam van de app of het tabblad in (bijv. Planner).');
-              return;
-            }
-            ch.tabs.push(nm);
-            sync('Tabblad "' + nm + '" gekoppeld aan #' + ch.name + '.');
-          } else if (act === 'toggle-join') {
-            state.meeting.joined = !state.meeting.joined;
-            sync(state.meeting.joined ? 'Deelgenomen aan de Teams-vergadering.' : 'Vergadering verlaten.');
-          } else if (act === 'toggle-mute') {
-            state.meeting.micMuted = !state.meeting.micMuted;
-            sync(state.meeting.micMuted ? 'Microfoon gedempt (goede vergaderetiquette!).' : 'Microfoon ingeschakeld.');
-          } else if (act === 'toggle-hand') {
-            state.meeting.handRaised = !state.meeting.handRaised;
-            sync(state.meeting.handRaised ? 'Hand opgestoken om het woord te vragen.' : 'Hand omlaag.');
-          } else if (act === 'toggle-lobby') {
-            state.meeting.lobbyEnabled = !state.meeting.lobbyEnabled;
-            sync(state.meeting.lobbyEnabled ? 'Lobby ingeschakeld zodat externen eerst worden toegelaten.' : 'Lobby uitgeschakeld.');
-          } else if (act === 'share-screen') {
-            recordErr('Privacyrisico! Als je je volledige bureaublad deelt kunnen vertrouwelijke e-mails of chatmeldingen in beeld komen. Kies "Alleen app-venster delen"!');
-          } else if (act === 'share-window') {
-            state.meeting.shareMode = 'window';
-            sync('Alleen het specifieke app-venster gedeeld (AVG-veilige schermdeel-hygiëne).', 'success');
-          } else if (act === 'ask-consent') {
-            state.meeting.recordingConsentAsked = true;
-            sync('Alle deelnemers hebben toestemming gegeven voor de opname (AVG).');
-          } else if (act === 'start-rec') {
-            if (!state.meeting.recordingConsentAsked) {
-              recordErr('AVG-regel: vraag eerst expliciet toestemming aan alle deelnemers voordat je een opname start!');
-              return;
-            }
-            state.meeting.recordingStarted = true;
-            sync('Vergaderopname gestart met toestemming van deelnemers.', 'success');
-          } else if (act === 'breakout') {
-            state.meeting.breakoutRoomsCreated = true;
-            sync('Breakout rooms aangemaakt en deelnemers verdeeld.', 'success');
-          } else if (act === 'schedule-meeting') {
-            const inp = containerEl.querySelector('[data-tminput="sched-title"]');
-            const nm = inp ? inp.value.trim() : '';
-            if (!nm) {
-              recordErr('Geef de geplande vergadering een duidelijke titel.');
-              return;
-            }
-            state.meeting.scheduledTitle = nm;
-            sync('Teams-vergadering "' + nm + '" ingepland.');
-          } else if (act === 'set-roles') {
-            state.memberRolesConfigured = true;
-            sync('Kanaal- en gastmachtigingen veilig ingericht.');
-          } else if (act === 'save-gov') {
-            state.governancePolicySaved = true;
-            sync('Teamafspraken voor samenwerking en digitale identiteit vastgelegd.', 'success');
-          }
+          runAction(this.getAttribute('data-tmact'), this.getAttribute('data-val'), this.getAttribute('data-tid'), this);
         });
+      }
+    }
+
+    function runAction(act, val, tidAttr, btnEl) {
+      const ch = curChannel();
+      ui.openMenu = null;
+      if (act === 'set-presence') {
+        ui.presence = val || 'available';
+        sync('Aanwezigheidsstatus ingesteld op ' + (ui.presence === 'dnd' ? 'Niet storen (meldingen gedempt)' : ui.presence === 'busy' ? 'Bezet' : ui.presence === 'away' ? 'Afwezig' : 'Beschikbaar') + '.');
+      } else if (act === 'toggle-channels') {
+        ui.showChannels = !ui.showChannels;
+        render();
+      } else if (act === 'react') {
+        const tid = tidAttr;
+        if (!tid || !val) return;
+        ui.reactions[tid] = ui.reactions[tid] || {};
+        ui.reactions[tid][val] = !ui.reactions[tid][val];
+        render();
+      } else if (act === 'focus-reply') {
+        const inp = containerEl.querySelector('[data-tminput="reply-' + tidAttr + '"]');
+        if (inp) inp.focus();
+      } else if (act === 'clear-search') {
+        ui.search = '';
+        render();
+      } else if (act === 'focus-add-tab') {
+        state.activeSection = 'files';
+        ui.rail = 'teams';
+        render();
+        const inp = containerEl.querySelector('[data-tminput="new-tab"]');
+        if (inp) inp.focus();
+      } else if (act === 'meet-now') {
+        state.activeSection = 'meeting';
+        ui.rail = 'agenda';
+        if (!state.meeting.joined) {
+          state.meeting.joined = true;
+          sync('Nu vergaderen gestart in #' + ch.name + ': je neemt deel aan de Teams-vergadering.');
+        } else {
+          render();
+        }
+      } else if (act === 'add-chan') {
+        const inp = containerEl.querySelector('[data-tminput="new-chan"]');
+        const priv = containerEl.querySelector('[data-tminput="new-chan-priv"]');
+        const nm = inp ? inp.value.trim() : '';
+        if (!nm) {
+          recordErr('Vul eerst een duidelijke kanaalnaam in.');
+          return;
+        }
+        const id = 'ch_' + (state.channels.length + 1);
+        state.channels.push({ id, name: nm, isPrivate: Boolean(priv && priv.checked), tabs: ['Berichten', 'Bestanden'] });
+        state.activeChannelId = id;
+        ui.drafts['new-chan'] = '';
+        sync('Kanaal "#' + nm + '" aangemaakt.');
+      } else if (act === 'reply') {
+        const tid = tidAttr;
+        const inp = containerEl.querySelector('[data-tminput="reply-' + tid + '"]');
+        const txt = inp ? inp.value.trim() : '';
+        if (txt.length < 3) {
+          recordErr('Typ eerst een duidelijk zakelijk antwoord in de thread.');
+          return;
+        }
+        const th = state.threads.find(function (t) { return t.id === tid; });
+        if (th) {
+          th.replies.push({ author: 'Jij (Student)', text: txt });
+          ui.times[th.id + ':' + (th.replies.length - 1)] = nowLabel();
+          ui.drafts['reply-' + tid] = '';
+          sync('Antwoord netjes geplaatst in de bestaande thread.', 'success');
+        }
+      } else if (act === 'new-post') {
+        const tSel = containerEl.querySelector('[data-tminput="post-type"]');
+        const inp = containerEl.querySelector('[data-tminput="post-text"]');
+        const txt = inp ? inp.value.trim() : '';
+        if (txt.length < 5) {
+          recordErr('Schrijf een volledig bericht voordat je het in het kanaal plaatst.');
+          return;
+        }
+        const newId = 'th_' + (state.threads.length + 1);
+        state.threads.push({
+          id: newId,
+          channelId: ch.id,
+          author: 'Jij (Student)',
+          type: tSel ? tSel.value : 'post',
+          text: txt,
+          replies: [],
+        });
+        ui.times[newId] = nowLabel();
+        ui.drafts['post-text'] = '';
+        ui.drafts['post-type'] = 'post';
+        ui.search = '';
+        sync('Bericht geplaatst in #' + ch.name + '.', 'success');
+      } else if (act === 'edit-file') {
+        const fid = btnEl ? btnEl.getAttribute('data-fid') : null;
+        const f = state.files.find(function (x) { return x.id === fid; });
+        if (f) {
+          f.edited = true;
+          ui.coauthorFileId = f.id;
+          sync('Bestand "' + f.name + '" geopend om direct in Teams samen te bewerken.');
+        }
+      } else if (act === 'pin-file') {
+        const fid = btnEl ? btnEl.getAttribute('data-fid') : null;
+        const f = state.files.find(function (x) { return x.id === fid; });
+        if (f) {
+          f.pinnedAsTab = true;
+          if (ch.tabs.indexOf(f.name) === -1) ch.tabs.push(f.name);
+          sync('Bestand "' + f.name + '" vastgepind als tabblad in #' + ch.name + '.', 'success');
+        }
+      } else if (act === 'add-tab') {
+        const inp = containerEl.querySelector('[data-tminput="new-tab"]');
+        const nm = inp ? inp.value.trim() : '';
+        if (!nm) {
+          recordErr('Vul eerst de naam van de app of het tabblad in (bijv. Planner).');
+          return;
+        }
+        ch.tabs.push(nm);
+        ui.drafts['new-tab'] = '';
+        sync('Tabblad "' + nm + '" gekoppeld aan #' + ch.name + '.');
+      } else if (act === 'toggle-join') {
+        state.meeting.joined = !state.meeting.joined;
+        if (!state.meeting.joined) ui.shareTray = false;
+        sync(state.meeting.joined ? 'Deelgenomen aan de Teams-vergadering.' : 'Vergadering verlaten.');
+      } else if (act === 'toggle-mute') {
+        state.meeting.micMuted = !state.meeting.micMuted;
+        sync(state.meeting.micMuted ? 'Microfoon gedempt (goede vergaderetiquette!).' : 'Microfoon ingeschakeld.');
+      } else if (act === 'toggle-camera') {
+        state.meeting.cameraOn = !state.meeting.cameraOn;
+        sync(state.meeting.cameraOn ? 'Camera ingeschakeld (achtergrond vervaagd).' : 'Camera uitgeschakeld.');
+      } else if (act === 'toggle-hand') {
+        state.meeting.handRaised = !state.meeting.handRaised;
+        sync(state.meeting.handRaised ? 'Hand opgestoken om het woord te vragen.' : 'Hand omlaag.');
+      } else if (act === 'toggle-lobby') {
+        state.meeting.lobbyEnabled = !state.meeting.lobbyEnabled;
+        sync(state.meeting.lobbyEnabled ? 'Lobby ingeschakeld zodat externen eerst worden toegelaten.' : 'Lobby uitgeschakeld.');
+      } else if (act === 'share-screen') {
+        ui.shareTray = false;
+        render();
+        recordErr('Privacyrisico! Als je je volledige bureaublad deelt kunnen vertrouwelijke e-mails of chatmeldingen in beeld komen. Kies "Alleen app-venster delen"!');
+      } else if (act === 'share-window') {
+        state.meeting.shareMode = 'window';
+        ui.shareTray = false;
+        sync('Alleen het specifieke app-venster gedeeld (AVG-veilige schermdeel-hygiëne).', 'success');
+      } else if (act === 'ask-consent') {
+        state.meeting.recordingConsentAsked = true;
+        sync('Alle deelnemers hebben toestemming gegeven voor de opname (AVG).');
+      } else if (act === 'start-rec') {
+        if (!state.meeting.recordingConsentAsked) {
+          recordErr('AVG-regel: vraag eerst expliciet toestemming aan alle deelnemers voordat je een opname start!');
+          return;
+        }
+        state.meeting.recordingStarted = true;
+        sync('Vergaderopname gestart met toestemming van deelnemers.', 'success');
+      } else if (act === 'breakout') {
+        state.meeting.breakoutRoomsCreated = true;
+        sync('Breakout rooms aangemaakt en deelnemers verdeeld.', 'success');
+      } else if (act === 'schedule-meeting') {
+        const inp = containerEl.querySelector('[data-tminput="sched-title"]');
+        const nm = inp ? inp.value.trim() : '';
+        if (!nm) {
+          recordErr('Geef de geplande vergadering een duidelijke titel.');
+          return;
+        }
+        state.meeting.scheduledTitle = nm;
+        delete ui.drafts['sched-title'];
+        sync('Teams-vergadering "' + nm + '" ingepland.');
+      } else if (act === 'set-roles') {
+        state.memberRolesConfigured = true;
+        sync('Kanaal- en gastmachtigingen veilig ingericht.');
+      } else if (act === 'save-gov') {
+        state.governancePolicySaved = true;
+        sync('Teamafspraken voor samenwerking en digitale identiteit vastgelegd.', 'success');
       }
     }
 
@@ -664,11 +1257,7 @@
       reset: function () {
         state = createInitialState(cfg);
         completed = false;
-        ui.openMenu = null;
-        ui.presence = 'available';
-        ui.showChannels = true;
-        ui.coauthorFileId = null;
-        ui.coauthorDrafts = {};
+        ui = freshUi();
         render();
       },
       destroy: function () {
