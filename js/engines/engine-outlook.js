@@ -237,6 +237,69 @@
     return { statusMap, allPassed };
   }
 
+  function folderDisplayLabel(folderName) {
+    const low = String(folderName || '').toLowerCase();
+    if (low === 'inbox') return 'Postvak IN';
+    if (low === 'sent' || low === 'verzonden') return 'Verzonden items';
+    if (low === 'junk' || low === 'ongewenst') return 'Ongewenste e-mail';
+    if (low === 'drafts' || low === 'concepten') return 'Concepten';
+    if (low === 'archive' || low === 'archief') return 'Archief';
+    if (low === 'deleted' || low === 'verwijderd') return 'Verwijderde items';
+    return folderName;
+  }
+
+  const OUTLOOK_LABELS = {
+    calAccess: {
+      busy: 'Alleen beschikbaarheid',
+      titles: 'Titels en locaties',
+      details: 'Alle details',
+      edit: 'Kan bewerken',
+    },
+  };
+
+  function formatOutlookLabel(category, value) {
+    if (category === 'folder') return folderDisplayLabel(value);
+    const map = OUTLOOK_LABELS[category];
+    const key = String(value === null || value === undefined ? '' : value);
+    return (map && map[key]) || key;
+  }
+
+  function getOpenTabsForMission(state, config) {
+    const cfg = config && typeof config === 'object' ? config : {};
+    const rules = cfg.checks && typeof cfg.checks === 'object' ? cfg.checks : {};
+    const openTabs = {};
+    const keys = Object.keys(rules);
+    for (let i = 0; i < keys.length; i += 1) {
+      const rule = rules[keys[i]];
+      if (!rule || evaluateSingleRule(state, rule)) continue;
+      switch (rule.type) {
+        case 'emailSent':
+        case 'emailCategorized':
+        case 'emailFlagged':
+        case 'emailReplied':
+        case 'phishingReported':
+        case 'headersInspected':
+        case 'incidentEscalated':
+          openTabs.start = true;
+          break;
+        case 'emailInFolder':
+        case 'ruleCreated':
+        case 'folderCreated':
+          openTabs.map = true;
+          break;
+        case 'eventScheduled':
+        case 'sharedCalendar':
+        case 'contactGroupCreated':
+        case 'taskCreated':
+          openTabs.beeld = true;
+          break;
+        default:
+          break;
+      }
+    }
+    return openTabs;
+  }
+
   function mount(containerEl, mission, api) {
     const cfg = (mission && mission.config) || {};
     let state = createInitialState(cfg);
@@ -256,6 +319,7 @@
       focusReply: false,
       focusSearch: false,
       taskDone: {},
+      composeFmt: { bold: false, italic: false, underline: false },
     };
 
     if (state.selectedEmailId) {
@@ -267,14 +331,6 @@
       const parts = clean.split(/[\s._-]+/).filter(Boolean);
       if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
       return (clean.slice(0, 2) || 'ON').toUpperCase();
-    }
-
-    function folderDisplayLabel(folderName) {
-      const low = String(folderName || '').toLowerCase();
-      if (low === 'inbox') return 'Postvak IN';
-      if (low === 'verzonden') return 'Verzonden items';
-      if (low === 'ongewenst') return 'Ongewenste e-mail';
-      return folderName;
     }
 
     function folderIcon(folderName) {
@@ -359,14 +415,17 @@
               '<div class="outlook-compose-row"><input id="ol-subj" type="text" class="outlook-compose-inline-input outlook-compose-inline-input--subject" data-oinput="subject" value="' + escapeHtml(state.compose.subject) + '" placeholder="Onderwerp toevoegen" aria-label="Onderwerp"></div>' +
               '<div class="outlook-compose-fmtbar" role="toolbar" aria-label="Berichtopmaak">' +
                 '<span class="outlook-fmt-meta">Aptos · 11</span><span class="outlook-fmt-sep" aria-hidden="true"></span>' +
-                '<button type="button" class="outlook-fmt-btn" data-oact="fmt-body" data-val="bold" title="Vet" aria-label="Vet"><strong>B</strong></button>' +
-                '<button type="button" class="outlook-fmt-btn" data-oact="fmt-body" data-val="italic" title="Cursief" aria-label="Cursief"><em>I</em></button>' +
-                '<button type="button" class="outlook-fmt-btn" data-oact="fmt-body" data-val="underline" title="Onderstrepen" aria-label="Onderstrepen"><u>U</u></button>' +
+                '<button type="button" class="outlook-fmt-btn" data-oact="fmt-body" data-val="bold" aria-pressed="' + ui.composeFmt.bold + '" title="Vet" aria-label="Vet"><strong>B</strong></button>' +
+                '<button type="button" class="outlook-fmt-btn" data-oact="fmt-body" data-val="italic" aria-pressed="' + ui.composeFmt.italic + '" title="Cursief" aria-label="Cursief"><em>I</em></button>' +
+                '<button type="button" class="outlook-fmt-btn" data-oact="fmt-body" data-val="underline" aria-pressed="' + ui.composeFmt.underline + '" title="Onderstrepen" aria-label="Onderstrepen"><u>U</u></button>' +
                 '<span class="outlook-fmt-sep" aria-hidden="true"></span>' +
                 '<button type="button" class="outlook-fmt-btn outlook-fmt-btn--wide" data-oact="fmt-body" data-val="bullet" title="Opsommingsteken invoegen" aria-label="Opsommingsteken invoegen">• Lijst</button>' +
+                ((ui.composeFmt.bold || ui.composeFmt.italic || ui.composeFmt.underline)
+                  ? '<span class="outlook-fmt-active-pill" data-ofmt-indicator="true">' + [ui.composeFmt.bold ? 'Vet' : '', ui.composeFmt.italic ? 'Cursief' : '', ui.composeFmt.underline ? 'Onderstreept' : ''].filter(Boolean).join(' · ') + '</span>'
+                  : '') +
                 '<span class="outlook-fmt-hint">Ctrl+Enter om te verzenden</span>' +
               '</div>' +
-              '<textarea id="ol-body" class="outlook-compose-body" data-oinput="body" placeholder="Typ hier je zakelijke e-mailbericht (Geachte...,)..." aria-label="Berichttekst">' + escapeHtml(state.compose.body) + '</textarea>' +
+              '<textarea id="ol-body" class="outlook-compose-body' + (ui.composeFmt.bold ? ' is-bold' : '') + (ui.composeFmt.italic ? ' is-italic' : '') + (ui.composeFmt.underline ? ' is-underline' : '') + '" data-oinput="body" placeholder="Typ hier je zakelijke e-mailbericht (Geachte...,)..." aria-label="Berichttekst">' + escapeHtml(state.compose.body) + '</textarea>' +
               (state.compose.useSignature
                 ? '<div class="outlook-sig-preview" data-osig-preview="true">--<br>' + escapeHtml(sigText) + '</div>'
                 : '') +
@@ -615,19 +674,20 @@
       );
     }
 
-    function renderFileMenu() {
-      const isOpen = ui.openMenu === 'top-file';
-      const menuHtml =
+    function renderFileMenuBody() {
+      return (
         '<div class="ribbon-menu__section">Bestand — Account &amp; Postvak</div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-oview="compose"><span class="ribbon-menu__item-text"><span>Nieuw bericht opstellen</span><span class="ribbon-menu__sub">E-mail en handtekening instellen</span></span></button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-oview="rules"><span class="ribbon-menu__item-text"><span>Regels en waarschuwingen beheren</span><span class="ribbon-menu__sub">Automatische postvakregels</span></span></button>' +
         '<div class="ribbon-menu__divider"></div>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-oview="calendar"><span class="ribbon-menu__item-text"><span>Agenda delen &amp; machtigingen</span><span class="ribbon-menu__sub">Bezet/beschikbaar of details</span></span></button>';
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-oview="calendar"><span class="ribbon-menu__item-text"><span>Agenda delen &amp; machtigingen</span><span class="ribbon-menu__sub">Bezet/beschikbaar of details</span></span></button>'
+      );
+    }
+
+    function renderFileMenu(hasOpen) {
+      const isOpen = ui.openMenu === 'top-file';
       return (
-        '<div class="ribbon-drop">' +
-          '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-odrop="top-file" aria-haspopup="menu" aria-expanded="' + isOpen + '">Bestand <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>' +
-          (isOpen ? '<div class="ribbon-menu ribbon-menu--topbar" role="menu" aria-label="Bestand menu">' + menuHtml + '</div>' : '') +
-        '</div>'
+        '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-odrop="top-file" aria-haspopup="menu" aria-expanded="' + isOpen + '"' + (hasOpen ? ' data-has-open-step="true" title="Bestand — hier staat een openstaande opdrachtstap"' : '') + '>Bestand' + (hasOpen ? '<span class="sim-tab-dot" aria-hidden="true"></span>' : '') + ' <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>'
       );
     }
 
@@ -638,7 +698,7 @@
           '<div class="ribbon-menu__section">Ga naar e-mailmap</div>' +
           state.folders.map(function (f) {
             const isAct = state.activeFolder.toLowerCase() === f.toLowerCase();
-            return '<button type="button" class="ribbon-menu__item' + (isAct ? ' is-selected' : '') + '" role="menuitem" data-ofolder="' + escapeHtml(f) + '"><span>' + escapeHtml(f) + '</span>' + (isAct ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+            return '<button type="button" class="ribbon-menu__item' + (isAct ? ' is-selected' : '') + '" role="menuitem" data-ofolder="' + escapeHtml(f) + '"><span>' + escapeHtml(folderDisplayLabel(f)) + '</span>' + (isAct ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
           }).join('') +
           '<div class="ribbon-menu__divider"></div>' +
           '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="focus-new-folder"><span>+ Nieuwe map maken…</span></button>' +
@@ -677,12 +737,12 @@
       const sel = state.emails.find(function (e) { return e.id === state.selectedEmailId; }) || null;
       if (ui.ribbonTab === 'map') {
         const folderJumpMenu = '<div class="ribbon-menu__section">Ga naar e-mailmap</div>' + state.folders.map(function (f) {
-          return '<button type="button" class="ribbon-menu__item' + (state.activeFolder.toLowerCase() === f.toLowerCase() ? ' is-selected' : '') + '" role="menuitem" data-ofolder="' + escapeHtml(f) + '"><span>' + escapeHtml(f) + '</span>' + (state.activeFolder.toLowerCase() === f.toLowerCase() ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+          return '<button type="button" class="ribbon-menu__item' + (state.activeFolder.toLowerCase() === f.toLowerCase() ? ' is-selected' : '') + '" role="menuitem" data-ofolder="' + escapeHtml(f) + '"><span>' + escapeHtml(folderDisplayLabel(f)) + '</span>' + (state.activeFolder.toLowerCase() === f.toLowerCase() ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
         }).join('');
         return (
           '<div class="sim-toolbar" role="toolbar" aria-label="Outlook Map-werkbalk">' +
             '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-              ribbonDrop('jumpfolder', 'Map openen: ' + state.activeFolder, folderJumpMenu) +
+              ribbonDrop('jumpfolder', 'Map openen: ' + folderDisplayLabel(state.activeFolder), folderJumpMenu) +
               '<button type="button" class="sim-btn" data-oact="focus-new-folder">+ Nieuwe map</button>' +
             '</div><span class="sim-toolbar-group__label">Mappen</span></div>' +
             '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
@@ -796,18 +856,28 @@
         { id: 'map', label: 'Map' },
         { id: 'beeld', label: 'Beeld' },
       ];
-      const ribbonTabsHtml = renderFileMenu() + ribbonTabs.map(function (rt) {
+      const openTabs = getOpenTabsForMission(state, cfg);
+      const ribbonTabsHtml = renderFileMenu(Boolean(openTabs.file)) + ribbonTabs.map(function (rt) {
         const menuId = 'top-' + rt.id;
         const isOpen = ui.openMenu === menuId;
+        const hasOpen = Boolean(openTabs[rt.id]);
         return (
-          '<div class="ribbon-drop">' +
-            '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (ui.ribbonTab === rt.id) + '" aria-haspopup="menu" aria-expanded="' + isOpen + '" data-ortab="' + rt.id + '">' +
-              '<span>' + rt.label + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
-            '</button>' +
-            (isOpen ? '<div class="ribbon-menu ribbon-menu--topbar" role="menu" aria-label="' + escapeHtml(rt.label) + ' menu">' + renderOutlookTopDropdown(rt.id) + '</div>' : '') +
-          '</div>'
+          '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (ui.ribbonTab === rt.id) + '" aria-haspopup="menu" aria-expanded="' + isOpen + '" data-ortab="' + rt.id + '"' + (hasOpen ? ' data-has-open-step="true" title="' + escapeHtml(rt.label) + ' — hier staat een openstaande opdrachtstap"' : '') + '>' +
+            '<span>' + rt.label + '</span>' + (hasOpen ? '<span class="sim-tab-dot" aria-hidden="true"></span>' : '') + '<span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
+          '</button>'
         );
       }).join('');
+
+      let topMenuPortalHtml = '';
+      if (ui.openMenu === 'top-file') {
+        topMenuPortalHtml = '<div class="ribbon-menu ribbon-menu--topbar" data-top-trigger="[data-odrop=&quot;top-file&quot;]" role="menu" aria-label="Bestand menu">' + renderFileMenuBody() + '</div>';
+      } else if (ui.openMenu && ui.openMenu.indexOf('top-') === 0) {
+        const openTabId = ui.openMenu.slice(4);
+        const tabMeta = ribbonTabs.find(function (x) { return x.id === openTabId; });
+        if (tabMeta) {
+          topMenuPortalHtml = '<div class="ribbon-menu ribbon-menu--topbar" data-top-trigger="[data-ortab=&quot;' + escapeHtml(openTabId) + '&quot;]" role="menu" aria-label="' + escapeHtml(tabMeta.label) + ' menu">' + renderOutlookTopDropdown(openTabId) + '</div>';
+        }
+      }
 
       const railItems = [
         { id: 'mail', icon: ico('mail'), label: 'E-mail' },
@@ -840,10 +910,12 @@
                 '<input type="search" class="outlook-search-input" data-oinput="mail-search" value="' + escapeHtml(ui.searchQuery) + '" placeholder="Zoeken in ' + escapeHtml(folderDisplayLabel(state.activeFolder)) + ' (Ctrl+E)" aria-label="Zoeken in e-mailberichten">' +
               '</label>' +
               '<span class="sim-profile-badge" aria-hidden="true">MBO</span>' +
-              '<span class="sim-winctl" aria-hidden="true"><span>—</span><span>▢</span><span>✕</span></span>' +
             '</div>' +
           '</div>' +
-          '<div class="sim-ribbon-tabs" role="tablist" aria-label="Outlook-lint">' + ribbonTabsHtml + '</div>' +
+          '<div class="sim-ribbon-bar">' +
+            '<div class="sim-ribbon-tabs" role="tablist" aria-label="Outlook-lint">' + ribbonTabsHtml + '</div>' +
+            topMenuPortalHtml +
+          '</div>' +
           renderRibbon() +
           '<div class="outlook-shell outlook-shell--with-rail' + (!ui.showFolders ? ' outlook-shell--no-folders' : '') + '">' +
             railHtml +
@@ -893,9 +965,20 @@
           menuEl.classList.remove('ribbon-menu--right');
           menuEl.style.left = '';
           menuEl.style.right = '';
+          const trigSel = menuEl.getAttribute('data-top-trigger');
+          if (trigSel && menuEl.parentElement) {
+            const trigEl = containerEl.querySelector(trigSel);
+            if (trigEl) {
+              const tRect = trigEl.getBoundingClientRect();
+              const pRect = menuEl.parentElement.getBoundingClientRect();
+              const desiredLeft = Math.max(6, Math.round(tRect.left - pRect.left));
+              menuEl.style.left = desiredLeft + 'px';
+            }
+          }
           const mRect = menuEl.getBoundingClientRect();
           if (mRect.right > appRect.right - 6) {
             menuEl.classList.add('ribbon-menu--right');
+            menuEl.style.left = '';
             const rRect = menuEl.getBoundingClientRect();
             if (rRect.left < appRect.left + 6) {
               menuEl.classList.remove('ribbon-menu--right');
@@ -925,11 +1008,11 @@
           const tid = this.getAttribute('data-ortab');
           const menuId = 'top-' + tid;
           ui.contextMenu = null;
-          if (ui.ribbonTab === tid && ui.openMenu === menuId) {
+          if (ui.ribbonTab !== tid) {
+            ui.ribbonTab = tid;
             ui.openMenu = null;
           } else {
-            ui.ribbonTab = tid;
-            ui.openMenu = menuId;
+            ui.openMenu = ui.openMenu === menuId ? null : menuId;
           }
           render();
         });
@@ -976,7 +1059,7 @@
           if (em && destFolder) {
             em.folder = destFolder;
             ui.contextMenu = null;
-            sync('Bericht "' + em.subject + '" naar map "' + destFolder + '" gesleept.', 'success');
+            sync('Bericht "' + em.subject + '" naar map "' + folderDisplayLabel(destFolder) + '" gesleept.', 'success');
           }
         });
       }
@@ -1057,7 +1140,7 @@
             sync(em.headersVisible ? 'E-mailheaders geopend: controleer Return-Path en SPF/DKIM.' : 'Headers verborgen.');
           } else if (act === 'move' && val) {
             em.folder = val;
-            sync('Bericht verplaatst naar map "' + val + '" via contextmenu.', 'success');
+            sync('Bericht verplaatst naar map "' + folderDisplayLabel(val) + '" via contextmenu.', 'success');
           } else if (act === 'report-phishing') {
             if (!em.isPhishing) {
               recordErr('Dit is een legitieme zakelijke e-mail van ' + em.from + ', geen phishing!');
@@ -1235,26 +1318,33 @@
             render();
           } else if (act === 'discard-draft') {
             state.compose = { to: '', cc: '', bcc: '', subject: '', body: '', attachment: '', useSignature: state.compose.useSignature };
+            ui.composeFmt = { bold: false, italic: false, underline: false };
             state.activeView = 'mail';
             sync('Concept verwijderd.');
           } else if (act === 'fmt-body') {
             const bodyEl = containerEl.querySelector('[data-oinput="body"]');
-            if (!bodyEl) return;
-            const cur = bodyEl.value || '';
-            const s = typeof bodyEl.selectionStart === 'number' ? bodyEl.selectionStart : cur.length;
-            const e = typeof bodyEl.selectionEnd === 'number' ? bodyEl.selectionEnd : cur.length;
-            const picked = cur.slice(s, e);
-            let inserted = '';
-            if (val === 'bold') inserted = '**' + (picked || 'vet') + '**';
-            else if (val === 'italic') inserted = '*' + (picked || 'cursief') + '*';
-            else if (val === 'underline') inserted = '_' + (picked || 'onderstreept') + '_';
-            else if (val === 'bullet') inserted = (s > 0 && cur.charAt(s - 1) !== '\n' ? '\n' : '') + '• ' + (picked || '');
-            const nextVal = cur.slice(0, s) + inserted + cur.slice(e);
-            bodyEl.value = nextVal;
-            state.compose.body = nextVal;
-            bodyEl.focus();
-            const caret = s + inserted.length;
-            bodyEl.setSelectionRange(caret, caret);
+            if (val === 'bold' || val === 'italic' || val === 'underline') {
+              ui.composeFmt[val] = !ui.composeFmt[val];
+              const fmtNames = { bold: 'Vet', italic: 'Cursief', underline: 'Onderstrepen' };
+              render();
+              const nextBody = containerEl.querySelector('[data-oinput="body"]');
+              if (nextBody) nextBody.focus();
+              if (api && typeof api.showFeedback === 'function') {
+                api.showFeedback('Berichtopmaak: ' + fmtNames[val] + (ui.composeFmt[val] ? ' ingeschakeld.' : ' uitgeschakeld.'), 'info');
+              }
+            } else if (val === 'bullet' && bodyEl) {
+              const cur = bodyEl.value || '';
+              const s = typeof bodyEl.selectionStart === 'number' ? bodyEl.selectionStart : cur.length;
+              const e = typeof bodyEl.selectionEnd === 'number' ? bodyEl.selectionEnd : cur.length;
+              const picked = cur.slice(s, e);
+              const inserted = (s > 0 && cur.charAt(s - 1) !== '\n' ? '\n' : '') + '• ' + (picked || '');
+              const nextVal = cur.slice(0, s) + inserted + cur.slice(e);
+              bodyEl.value = nextVal;
+              state.compose.body = nextVal;
+              bodyEl.focus();
+              const caret = s + inserted.length;
+              bodyEl.setSelectionRange(caret, caret);
+            }
           } else if (act === 'reading-pane') {
             ui.readingPane = val === 'bottom' || val === 'off' ? val : 'right';
             state.activeView = 'mail';
@@ -1269,7 +1359,7 @@
             if (nfInp) nfInp.focus();
           } else if (act === 'move-direct' && sel && val) {
             sel.folder = val;
-            sync('Bericht verplaatst naar map "' + val + '" via lintmenu.', 'success');
+            sync('Bericht verplaatst naar map "' + folderDisplayLabel(val) + '" via lintmenu.', 'success');
           } else if (act === 'add-folder') {
             const inp = containerEl.querySelector('[data-oinput="new-folder"]');
             const nm = inp ? inp.value.trim() : '';
@@ -1401,7 +1491,7 @@
             const dest = selFolder ? selFolder.value : '';
             if (dest) {
               sel.folder = dest;
-              sync('Bericht verplaatst naar map "' + dest + '".');
+              sync('Bericht verplaatst naar map "' + folderDisplayLabel(dest) + '".');
             }
           } else if (act === 'add-rule') {
             const cEl = containerEl.querySelector('[data-oinput="rule-cond"]');
@@ -1455,7 +1545,7 @@
             sync('Afspraak "' + title + '" toegevoegd aan de agenda.', 'success');
           } else if (act === 'share-cal') {
             state.sharedCalendarAccess = val;
-            sync('Agendamachtiging ingesteld op: ' + val + '.');
+            sync('Agendamachtiging ingesteld op: ' + formatOutlookLabel('calAccess', val) + '.');
           } else if (act === 'add-group') {
             const gEl = containerEl.querySelector('[data-oinput="group-name"]');
             const nm = gEl ? gEl.value.trim() : '';
@@ -1537,6 +1627,7 @@
         ui.focusReply = false;
         ui.focusSearch = false;
         ui.taskDone = {};
+        ui.composeFmt = { bold: false, italic: false, underline: false };
         if (state.selectedEmailId) ui.readIds[state.selectedEmailId] = true;
         render();
       },
@@ -1565,6 +1656,9 @@
     createInitialState,
     evaluateMission,
     checkAvgBccViolation,
+    folderDisplayLabel,
+    formatOutlookLabel,
+    getOpenTabsForMission,
   };
 
   const ns = (global.O365 = global.O365 || {});

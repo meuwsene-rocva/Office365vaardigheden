@@ -30,6 +30,14 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  function getRocvaMark(size) {
+    const icons = global.O365 && global.O365.Icons;
+    if (icons && typeof icons.rocvaMark === 'function') {
+      return icons.rocvaMark({ size: size || 16, variant: 'light' });
+    }
+    return '<span class="collab-rocva-fallback" aria-hidden="true">R</span>';
+  }
+
   function makeHistory(limit) {
     const sim = global.O365 && global.O365.SimUI;
     if (sim && typeof sim.createHistory === 'function') {
@@ -274,6 +282,7 @@
         addOpen: false,
         newQType: 'choice',
         sharePanel: hasRuleType('formsShare'),
+        previewAnswers: {},
         plannerPivot: 'board', // 'board' | 'charts' | 'schedule'
         addCardBucket: null,
       };
@@ -451,6 +460,7 @@
             (ui.openMenu === 'app' ? '<div class="collab-menu" role="menu" aria-label="App menu">' + appMenuHtml() + '</div>' : '') +
           '</div>' +
           '<span class="prod-suitebar__app"><span class="prod-glyph prod-glyph--' + state.activeTool + '" aria-hidden="true">' + meta.glyph + '</span>' + meta.name + '</span>' +
+          '<span class="prod-suitebar__tenant" title="ROC van Amsterdam">' + getRocvaMark(16) + '<span>ROCvA</span></span>' +
           '<span class="prod-suitebar__doc" data-prod-docname="true" title="' + escapeHtml(docName()) + '">' + escapeHtml(docName()) + '</span>' +
           '<input type="search" class="prod-suitebar__search" data-prinput="suite-search" value="' + escapeHtml(ui.searchQuery) + '" placeholder="⌕ ' + searchPh + '" aria-label="' + searchPh + '">' +
           '<span class="prod-avatar" title="Student (jij)" aria-label="Aangemeld als student">ST</span>' +
@@ -599,10 +609,15 @@
           '<div class="prod-fq__opts">' +
             opts.map(function (opt, oIdx) {
               return (
-                '<label class="prod-fq__opt">' +
-                  '<span class="prod-fq__radio" aria-hidden="true"></span>' +
-                  '<input type="text" class="forms-inline-opt" data-prinput="fm-opt" data-qid="' + escapeHtml(q.id) + '" data-oidx="' + oIdx + '" value="' + escapeHtml(opt) + '" aria-label="Optie ' + (oIdx + 1) + '">' +
-                '</label>'
+                '<div class="prod-fq__opt-row">' +
+                  '<label class="prod-fq__opt">' +
+                    '<span class="prod-fq__radio" aria-hidden="true"></span>' +
+                    '<input type="text" class="forms-inline-opt" data-prinput="fm-opt" data-qid="' + escapeHtml(q.id) + '" data-oidx="' + oIdx + '" value="' + escapeHtml(opt) + '" aria-label="Optie ' + (oIdx + 1) + '">' +
+                  '</label>' +
+                  (opts.length > 2
+                    ? '<button type="button" class="collab-btn prod-fq__delopt" data-pract="fm-del-opt" data-qid="' + escapeHtml(q.id) + '" data-oidx="' + oIdx + '" aria-label="Optie ' + (oIdx + 1) + ' verwijderen" title="Optie verwijderen">✕</button>'
+                    : '') +
+                '</div>'
               );
             }).join('') +
             '<button type="button" class="collab-btn prod-fq__addopt" data-pract="fm-add-opt" data-qid="' + escapeHtml(q.id) + '">+ Optie toevoegen</button>' +
@@ -650,7 +665,7 @@
               '<button type="button" class="prod-switch" role="switch" data-pract="fm-req" data-qid="' + escapeHtml(q.id) + '" aria-checked="' + q.required + '" aria-pressed="' + q.required + '"><span class="prod-switch__track" aria-hidden="true"><span class="prod-switch__thumb"></span></span><span>Verplicht</span></button>' +
               '<button type="button" class="collab-btn prod-fq__del" data-pract="fm-del-q" data-qid="' + escapeHtml(q.id) + '" aria-label="Vraag ' + (idx + 1) + ' verwijderen" title="Vraag verwijderen"' + (f.questions.length <= 1 ? ' disabled' : '') + '>🗑</button>' +
               '<div class="collab-drop">' +
-                '<button type="button" class="collab-drop-btn prod-fq__more" data-prdrop="' + escapeHtml(menuId) + '" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === menuId) + '" aria-label="Meer instellingen voor vraag ' + (idx + 1) + '" title="Meer instellingen voor vraag">⋯</button>' +
+                '<button type="button" class="collab-drop-btn prod-fq__more" data-prdrop="' + escapeHtml(menuId) + '" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === menuId) + '" aria-label="Validatie en vertakking voor vraag ' + (idx + 1) + '" title="Validatie en vertakking instellen">⋯ Validatie / Vertakking</button>' +
                 (ui.openMenu === menuId
                   ? '<div class="collab-menu collab-menu--right" role="menu" aria-label="Vraaginstellingen">' +
                       menuItem('data-pract="fm-val" data-qid="' + escapeHtml(q.id) + '" aria-pressed="' + Boolean(q.validation) + '"', 'Beperkingen: Validatie (1–10)', Boolean(q.validation)) +
@@ -687,18 +702,38 @@
         : '';
 
       const preview = f.previewSubmitted
-        ? '<div class="forms-preview-card" role="status" aria-label="Voorbeeldweergave respondent">' +
+        ? '<div class="forms-preview-card" role="region" aria-label="Interactieve voorbeeldweergave respondent">' +
             '<div class="prod-fprev__head">' +
-              '<strong>👁 Voorbeeld — ' + escapeHtml(f.title) + '</strong>' +
+              '<strong>👁 Voorbeeld (respondentweergave) — ' + escapeHtml(f.title) + '</strong>' +
               '<span class="collab-badge collab-badge--ok">✓ Testinzending ontvangen</span>' +
             '</div>' +
             f.questions.map(function (q, idx) {
-              const optsHint = q.qType === 'choice' ? getQuestionOptions(q).map(function (o) { return '○ ' + escapeHtml(o); }).join('  ') : '';
-              const typeHint = q.qType === 'rating' ? '★★★★★ (Beoordeling)' : q.qType === 'choice' ? optsHint : q.qType === 'date' ? '📅 Datumkiezer' : '✎ Open tekstveld';
+              const ans = ui.previewAnswers[q.id];
+              let ctrlHtml = '';
+              if (q.qType === 'choice') {
+                ctrlHtml = '<div class="prod-fprev__choices">' +
+                  getQuestionOptions(q).map(function (o) {
+                    const isPicked = ans === o;
+                    return '<button type="button" class="collab-btn prod-fprev__opt' + (isPicked ? ' is-picked' : '') + '" data-pract="fm-prev-pick" data-qid="' + escapeHtml(q.id) + '" data-val="' + escapeHtml(o) + '" aria-pressed="' + isPicked + '">' + (isPicked ? '◉ ' : '○ ') + escapeHtml(o) + '</button>';
+                  }).join('') +
+                '</div>';
+              } else if (q.qType === 'rating') {
+                const pickedStar = Number(ans) || 4;
+                ctrlHtml = '<div class="prod-fprev__choices">' +
+                  [1, 2, 3, 4, 5].map(function (n) {
+                    return '<button type="button" class="collab-btn prod-fprev__star' + (n <= pickedStar ? ' is-picked' : '') + '" data-pract="fm-prev-pick" data-qid="' + escapeHtml(q.id) + '" data-val="' + n + '" aria-label="Beoordeling ' + n + ' van 5">' + (n <= pickedStar ? '★' : '☆') + '</button>';
+                  }).join('') +
+                '</div>';
+              } else if (q.qType === 'date') {
+                ctrlHtml = '<input type="date" class="collab-input" data-prinput="fm-prev-inp" data-qid="' + escapeHtml(q.id) + '" value="' + escapeHtml(ans || '') + '" aria-label="Testantwoord voor vraag ' + (idx + 1) + '">';
+              } else {
+                ctrlHtml = '<input type="text" class="collab-input" data-prinput="fm-prev-inp" data-qid="' + escapeHtml(q.id) + '" value="' + escapeHtml(ans || '') + '" placeholder="Typ een testantwoord…" aria-label="Testantwoord voor vraag ' + (idx + 1) + '">';
+              }
               return (
                 '<div class="prod-fprev__q">' +
                   '<div><strong>' + (idx + 1) + '. ' + escapeHtml(q.text) + '</strong>' + (q.required ? ' <span class="prod-fq__req" aria-label="Verplicht">*</span>' : '') + '</div>' +
-                  '<div class="prod-fprev__hint">' + typeHint + (q.validation ? ' · Beperking: ' + escapeHtml(q.validation) : '') + '</div>' +
+                  ctrlHtml +
+                  (q.validation ? '<div class="prod-fprev__hint">Beperking: ' + escapeHtml(q.validation) + '</div>' : '') +
                 '</div>'
               );
             }).join('') +
@@ -992,10 +1027,22 @@
         { id: 'charts', label: 'Grafieken' },
         { id: 'schedule', label: 'Planning' },
       ];
+      const quickMoveBar = selCard && ui.plannerPivot === 'board'
+        ? '<div class="prod-pl-quickbar" role="region" aria-label="Snel verplaatsen van geselecteerde taak">' +
+            '<span class="prod-pl-quickbar__hint"><strong>2-tap verplaatsen:</strong> klik op een taak en kies direct een bucket (of sleep de kaart).</span>' +
+            '<div class="prod-pl-quickbar__row">' +
+              '<span class="prod-pl-quickbar__label">Verplaats <strong>' + escapeHtml(selCard.title) + '</strong> naar:</span>' +
+              pl.buckets.map(function (b) {
+                const isHere = selCard.bucketId === b.id;
+                return '<button type="button" class="collab-btn prod-pl-quickbar__btn' + (isHere ? ' is-current' : '') + '" data-pract="pl-quick-move" data-bucket="' + escapeHtml(b.id) + '" aria-pressed="' + isHere + '"' + (isHere ? ' disabled' : '') + '>' + (isHere ? '✓ ' : '→ ') + escapeHtml(b.name) + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>'
+        : '';
       let body = '';
       if (ui.plannerPivot === 'charts') body = renderPlannerCharts();
       else if (ui.plannerPivot === 'schedule') body = renderPlannerSchedule();
-      else body = '<div class="prod-pl-wrap">' + renderPlannerBoard(selCard) + renderPlannerDetail(selCard) + '</div>';
+      else body = quickMoveBar + '<div class="prod-pl-wrap">' + renderPlannerBoard(selCard) + renderPlannerDetail(selCard) + '</div>';
       return (
         '<div class="prod-plbar" role="toolbar" aria-label="Planner opdrachtbalk">' +
           '<span class="prod-plbar__plan"><span class="prod-plbar__ico" aria-hidden="true">' + escapeHtml(initialsOf(docName()) || 'SP') + '</span><strong>' + escapeHtml(docName()) + '</strong></span>' +
@@ -1050,6 +1097,12 @@
           ? renderForms()
           : renderPlanner();
 
+      const statusHelpByTool = {
+        onenote: 'Tip: maak links secties en pagina\'s aan, voeg tags toe of koppel vergaderdetails.',
+        forms: 'Tip: gebruik + Nieuwe toevoegen, stel Verplicht / Validatie / Vertakking in en test via Voorbeeld.',
+        planner: 'Tip: selecteer een taak, gebruik de 2-tap bucketknoppen boven het bord of bewerk details rechts.',
+      };
+
       containerEl.innerHTML =
         '<div class="collab-app prod-app prod-app--' + tool + '" data-prod-root="true" tabindex="-1" style="--collab-accent: ' + meta.accent + ';">' +
           '<div class="collab-tabs prod-apptabs" role="tablist" aria-label="Productiviteitsapps">' + tabsHtml + '</div>' +
@@ -1057,7 +1110,7 @@
           '<div class="prod-main">' + bodyHtml + '</div>' +
           '<div class="collab-status prod-status">' +
             '<span>OneNote secties: ' + state.onenote.sections.length + ' · Forms vragen: ' + state.forms.questions.length + ' · Planner taken: ' + state.planner.cards.length + '</span>' +
-            '<span>✓ Automatisch opgeslagen in Microsoft 365</span>' +
+            '<span>' + escapeHtml(statusHelpByTool[tool] || statusHelpByTool.onenote) + '</span>' +
           '</div>' +
         '</div>';
 
@@ -1068,23 +1121,27 @@
       const rootApp = containerEl.querySelector('[data-prod-root="true"]');
       if (rootApp) {
         const openMenus = containerEl.querySelectorAll('.collab-menu');
-        const appRect = rootApp.getBoundingClientRect();
         for (let m = 0; m < openMenus.length; m += 1) {
           const menuEl = openMenus[m];
-          const forcedRight = menuEl.classList.contains('collab-menu--right');
-          if (!forcedRight) menuEl.classList.remove('collab-menu--right');
-          menuEl.style.left = '';
-          menuEl.style.right = '';
-          const mRect = menuEl.getBoundingClientRect();
-          if (mRect.right > appRect.right - 6) {
-            menuEl.classList.add('collab-menu--right');
-          }
-          const rRect = menuEl.getBoundingClientRect();
-          if (rRect.left < appRect.left + 6) {
-            menuEl.classList.remove('collab-menu--right');
-            const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
-            menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
-            menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
+          if (global.O365 && global.O365.SimUI && typeof global.O365.SimUI.clampPopup === 'function') {
+            global.O365.SimUI.clampPopup(menuEl, rootApp);
+          } else {
+            const appRect = rootApp.getBoundingClientRect();
+            const forcedRight = menuEl.classList.contains('collab-menu--right');
+            if (!forcedRight) menuEl.classList.remove('collab-menu--right');
+            menuEl.style.left = '';
+            menuEl.style.right = '';
+            const mRect = menuEl.getBoundingClientRect();
+            if (mRect.right > appRect.right - 6) {
+              menuEl.classList.add('collab-menu--right');
+            }
+            const rRect = menuEl.getBoundingClientRect();
+            if (rRect.left < appRect.left + 6) {
+              menuEl.classList.remove('collab-menu--right');
+              const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
+              menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
+              menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
+            }
           }
         }
         rootApp.addEventListener('click', function () {
@@ -1463,6 +1520,14 @@
         }
       }
 
+      const prevInps = containerEl.querySelectorAll('[data-prinput="fm-prev-inp"]');
+      for (let pi = 0; pi < prevInps.length; pi += 1) {
+        prevInps[pi].addEventListener('input', function () {
+          const qid = this.getAttribute('data-qid');
+          if (qid) ui.previewAnswers[qid] = this.value;
+        });
+      }
+
       const actBtns = containerEl.querySelectorAll('[data-pract]');
       for (let i = 0; i < actBtns.length; i += 1) {
         actBtns[i].addEventListener('click', function (ev) {
@@ -1487,14 +1552,18 @@
           } else if (act === 'on-fmt') {
             const pg = currentPage();
             if (!pg) return;
-            const prefix = val === 'heading' ? '## Kop\n' : val === 'bullet' ? '• ' : '☐ ';
+            const prefix = val === 'heading' ? 'KOP: Belangrijk onderwerp\n' : val === 'bullet' ? '• ' : '☐ ';
             pg.content = (pg.content ? pg.content.replace(/\s+$/, '') + '\n' : '') + prefix;
             pushOnHistory();
             sync('Opmaak toegevoegd aan OneNote-pagina.');
           } else if (act === 'on-add-sec') {
             const inp = containerEl.querySelector('[data-prinput="on-new-sec"]');
             const nm = inp ? inp.value.trim() : '';
-            if (!nm) { recordErr('Vul een naam in voor de nieuwe OneNote-sectie.'); return; }
+            if (!nm) {
+              info('Typ eerst een naam voor de nieuwe OneNote-sectie en klik daarna opnieuw op + Sectie toevoegen.', 'info');
+              if (inp) inp.focus();
+              return;
+            }
             const sid = 'sec' + (state.onenote.sections.length + 1);
             const pid = 'p_' + sid + '_1';
             state.onenote.sections.push({ id: sid, name: nm, pages: [{ id: pid, title: 'Overzicht ' + nm, content: '', tags: [], meetingLinked: false }] });
@@ -1505,7 +1574,11 @@
           } else if (act === 'on-add-page') {
             const inp = containerEl.querySelector('[data-prinput="on-new-page"]');
             const nm = inp ? inp.value.trim() : '';
-            if (!nm) { recordErr('Vul een paginatitel in.'); return; }
+            if (!nm) {
+              info('Typ eerst een paginatitel en klik daarna opnieuw op + Pagina toevoegen.', 'info');
+              if (inp) inp.focus();
+              return;
+            }
             const sec = currentSection();
             const pid = 'p_' + Date.now().toString(36);
             sec.pages.push({ id: pid, title: nm, content: '', tags: [], meetingLinked: false });
@@ -1581,6 +1654,22 @@
               ui.activeQ = qid;
               sync('Keuzeoptie toegevoegd aan de vraag.');
             }
+          } else if (act === 'fm-del-opt') {
+            const qid = this.getAttribute('data-qid');
+            const oidx = Number(this.getAttribute('data-oidx'));
+            const q = state.forms.questions.find(function (x) { return x.id === qid; });
+            if (q && Array.isArray(q.options) && q.options.length > 2 && Number.isInteger(oidx) && oidx >= 0 && oidx < q.options.length) {
+              q.options.splice(oidx, 1);
+              ui.activeQ = qid;
+              sync('Keuzeoptie verwijderd.');
+            }
+          } else if (act === 'fm-prev-pick') {
+            const qid = this.getAttribute('data-qid');
+            if (qid) {
+              ui.previewAnswers[qid] = val;
+              render();
+              info('Testantwoord geselecteerd in de Voorbeeldweergave.', 'info');
+            }
           } else if (act === 'fm-del-q') {
             const qid = this.getAttribute('data-qid');
             if (state.forms.questions.length <= 1) return;
@@ -1616,14 +1705,27 @@
             info('Koppeling naar het formulier gekopieerd.');
           } else if (act === 'fm-preview') {
             state.forms.previewSubmitted = true;
-            sync('Testinzending via Voorbeeld succesvol verwerkt!', 'success');
+            sync('Testinzending via Voorbeeld succesvol verwerkt! Je kunt de vragen hieronder ook interactief uitproberen.', 'success');
           } else if (act === 'fm-link-planner') {
             state.forms.linkedToPlanner = true;
             sync('Forms-antwoorden gekoppeld aan een automatische Planner-taakstroom!', 'success');
+          } else if (act === 'pl-quick-move') {
+            const card = state.planner.cards.find(function (c) { return c.id === state.planner.selectedCardId; }) || state.planner.cards[0];
+            const targetBucket = this.getAttribute('data-bucket');
+            const bucket = state.planner.buckets.find(function (b) { return b.id === targetBucket; });
+            if (card && bucket) {
+              card.bucketId = bucket.id;
+              if (card.bucketId !== 'todo' && card.overdue) card.overdue = false;
+              sync('Planner-taak "' + card.title + '" verplaatst naar bucket "' + bucket.name + '".', 'success');
+            }
           } else if (act === 'pl-add-bucket') {
             const inp = containerEl.querySelector('[data-prinput="pl-new-bucket"]');
             const nm = inp ? inp.value.trim() : '';
-            if (!nm) { recordErr('Vul een naam in voor de nieuwe Planner-bucket.'); return; }
+            if (!nm) {
+              info('Typ eerst een naam voor de nieuwe bucket en klik daarna opnieuw op + Bucket toevoegen.', 'info');
+              if (inp) inp.focus();
+              return;
+            }
             state.planner.buckets.push({ id: 'bk_' + (state.planner.buckets.length + 1), name: nm });
             sync('Bucket "' + nm + '" toegevoegd aan het Planner-bord.');
           } else if (act === 'pl-open-add') {
@@ -1637,7 +1739,11 @@
           } else if (act === 'pl-add-card') {
             const inp = containerEl.querySelector('[data-prinput="pl-new-card"]');
             const nm = inp ? inp.value.trim() : '';
-            if (!nm) { recordErr('Geef de nieuwe Planner-taak een titel.'); return; }
+            if (!nm) {
+              info('Typ eerst een taaktitel en klik daarna opnieuw op Taak toevoegen.', 'info');
+              if (inp) inp.focus();
+              return;
+            }
             const targetBucket = this.getAttribute('data-bucket');
             const bucketOk = state.planner.buckets.some(function (b) { return b.id === targetBucket; });
             const cid = 'k_' + (state.planner.cards.length + 1);

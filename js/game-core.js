@@ -953,6 +953,63 @@
     };
   }
 
+  function getChecklistProgress(missionState) {
+    if (!missionState || !Array.isArray(missionState.checklistOrder)) {
+      return {
+        total: 0,
+        completed: 0,
+        percent: 0,
+        nextId: null,
+        nextIndex: -1,
+        nextLabel: '',
+        allDone: false,
+      };
+    }
+    const order = missionState.checklistOrder;
+    const total = order.length;
+    let completed = 0;
+    let nextId = null;
+    let nextIndex = -1;
+    let nextLabel = '';
+
+    for (let i = 0; i < total; i += 1) {
+      const id = order[i];
+      if (missionState.checklist && missionState.checklist[id] === true) {
+        completed += 1;
+      } else if (nextId === null) {
+        nextId = id;
+        nextIndex = i;
+        nextLabel = (missionState.checklistLabels && missionState.checklistLabels[id]) || id;
+      }
+    }
+
+    const percent = total > 0 ? Math.round((completed / total) * 100) : 0;
+    return {
+      total,
+      completed,
+      percent,
+      nextId,
+      nextIndex,
+      nextLabel,
+      allDone: total > 0 && completed === total,
+    };
+  }
+
+  function buildStartFeedback(missionState) {
+    const progress = getChecklistProgress(missionState);
+    if (progress.nextId !== null && progress.total > 0) {
+      return (
+        'Start met stap ' +
+        (progress.nextIndex + 1) +
+        '/' +
+        progress.total +
+        ': ' +
+        progress.nextLabel
+      );
+    }
+    return 'Voer de stappen uit in de Windows 11 / Microsoft 365 werkomgeving hieronder. De controlelijst werkt direct live bij.';
+  }
+
   // Headless lesson session controller (testable directly in Node without DOM)
   function createLessonSession(lessonDef, options) {
     const opts = isPlainObject(options) ? options : {};
@@ -1688,9 +1745,10 @@
         const tabIndex = idx === 0 ? '0' : '-1';
         return (
           '<button type="button" class="mission-tab" role="tab" aria-selected="' + selected + '" tabindex="' + tabIndex + '"' +
+          ' title="' + escapeHtml(m.title) + '"' +
           ' data-mission-tab="' + escapeHtml(m.id) + '" data-mission-index="' + idx + '" data-completed="false">' +
           '<span class="mission-tab__badge" data-role="tab-badge">' + (idx + 1) + '</span>' +
-          '<span>' + escapeHtml(m.title) + '</span>' +
+          '<span class="mission-tab__label">' + escapeHtml(m.title) + '</span>' +
           '</button>'
         );
       })
@@ -1762,8 +1820,23 @@
       '<p class="mission-briefing__text" data-role="mission-briefing"></p>' +
       '</div>' +
       '<div class="mission-checklist">' +
-      '<h3 class="mission-checklist__heading">Live controlelijst</h3>' +
+      '<h3 class="mission-checklist__heading">' +
+      '<span>Live controlelijst</span>' +
+      '<span class="mission-checklist__counter" data-role="checklist-counter" aria-live="polite">0 van 0 stappen klaar</span>' +
+      '</h3>' +
+      '<div class="mission-checklist__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Voortgang controlelijst" data-role="checklist-progress">' +
+      '<div class="mission-checklist__progress-bar" data-role="checklist-progress-bar" style="width: 0%;"></div>' +
+      '</div>' +
       '<ul class="checklist-list" data-role="checklist"></ul>' +
+      '</div>' +
+      '<div class="mission-hint" data-role="inline-hint-wrap">' +
+      '<button type="button" class="mission-hint__toggle" data-action="toggle-inline-hint" aria-expanded="false" aria-controls="o365-inline-hint-body">' +
+      '<span class="mission-hint__toggle-label">💡 Hint voor deze opdracht</span>' +
+      '<span class="mission-hint__chevron" aria-hidden="true">▾</span>' +
+      '</button>' +
+      '<div id="o365-inline-hint-body" class="mission-hint__body" data-role="inline-hint-body" hidden>' +
+      '<p class="mission-hint__text" data-role="inline-hint-text"></p>' +
+      '</div>' +
       '</div>' +
       '<div class="mission-next-wrap" data-role="next-mission-wrap" hidden>' +
       '<button type="button" class="shell-btn shell-btn--primary" data-action="next-mission">Volgende opdracht ' + getUiIconHtml('chevron-right', 18) + '</button>' +
@@ -1793,7 +1866,6 @@
               '<div class="win11-titlebar__left">' +
                 '<span class="win11-titlebar__icon" data-win11-role="win-icon"></span>' +
                 '<span class="win11-titlebar__title" data-win11-role="win-title">Windows 11 — Microsoft 365</span>' +
-                '<span class="win11-titlebar__badge">Windows 11 Simulatie</span>' +
               '</div>' +
               '<div class="win11-titlebar__controls">' +
                 '<button type="button" class="win11-winbtn" data-win11-action="minimize" aria-label="Venster minimaliseren" title="Minimaliseren">─</button>' +
@@ -1901,6 +1973,12 @@
     const missionTitleEl = appEl.querySelector('[data-role="mission-title"]');
     const missionBriefingEl = appEl.querySelector('[data-role="mission-briefing"]');
     const checklistEl = appEl.querySelector('[data-role="checklist"]');
+    const checklistCounterEl = appEl.querySelector('[data-role="checklist-counter"]');
+    const checklistProgressEl = appEl.querySelector('[data-role="checklist-progress"]');
+    const checklistProgressBarEl = appEl.querySelector('[data-role="checklist-progress-bar"]');
+    const inlineHintBtn = appEl.querySelector('[data-action="toggle-inline-hint"]');
+    const inlineHintBody = appEl.querySelector('[data-role="inline-hint-body"]');
+    const inlineHintTextEl = appEl.querySelector('[data-role="inline-hint-text"]');
     const feedbackEl = appEl.querySelector('[data-role="feedback"]');
     const simulatorHost = appEl.querySelector('.simulator-host');
     const winDesktopEl = appEl.querySelector('[data-win11-desktop="true"]');
@@ -1933,14 +2011,42 @@
       certNameDisplay.textContent = savedName || 'Nog niet ingevuld';
     }
 
-    function setFeedback(message, type) {
+    function setInlineHintOpen(isOpen) {
+      if (!inlineHintBtn || !inlineHintBody) {
+        return;
+      }
+      const open = Boolean(isOpen);
+      inlineHintBody.hidden = !open;
+      inlineHintBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function setFeedback(message, type, options) {
       if (!feedbackEl) {
         return;
       }
+      const opts = isPlainObject(options) ? options : {};
       const safeType = type === 'success' || type === 'error' || type === 'warning' ? type : 'info';
       feedbackEl.setAttribute('data-feedback-type', safeType);
       feedbackEl.setAttribute('role', safeType === 'error' ? 'alert' : 'status');
-      feedbackEl.textContent = safeString(message);
+
+      let ctaHtml = '';
+      if (opts.cta === 'certificate') {
+        ctaHtml =
+          '<button type="button" class="feedback-banner__cta feedback-banner__cta--primary" data-action="scroll-to-certificate">Bekijk &amp; download je PDF-certificaat →</button>';
+      } else if (opts.cta === 'next-mission') {
+        ctaHtml =
+          '<button type="button" class="feedback-banner__cta feedback-banner__cta--primary" data-action="feedback-next-mission">Volgende opdracht →</button>';
+      } else if (opts.showHintNudge) {
+        ctaHtml =
+          '<button type="button" class="feedback-banner__cta" data-action="open-inline-hint">💡 Hint openen</button>';
+      }
+
+      if (ctaHtml) {
+        feedbackEl.innerHTML =
+          '<span class="feedback-banner__text">' + escapeHtml(safeString(message)) + '</span>' + ctaHtml;
+      } else {
+        feedbackEl.textContent = safeString(message);
+      }
     }
 
     function renderSpiekbriefjeContent() {
@@ -1999,19 +2105,36 @@
       }
     }
 
+    function syncChecklistProgressDom(progress) {
+      if (checklistCounterEl) {
+        const unit = progress.total === 1 ? 'stap' : 'stappen';
+        checklistCounterEl.textContent = progress.completed + ' van ' + progress.total + ' ' + unit + ' klaar';
+      }
+      if (checklistProgressEl) {
+        checklistProgressEl.setAttribute('aria-valuenow', String(progress.percent));
+      }
+      if (checklistProgressBarEl) {
+        checklistProgressBarEl.style.width = progress.percent + '%';
+      }
+    }
+
     function updateChecklistDom(missionState) {
       if (!checklistEl || !missionState) {
         return;
       }
+      const progress = getChecklistProgress(missionState);
+      syncChecklistProgressDom(progress);
       const items = checklistEl.querySelectorAll('[data-check-id]');
       for (let i = 0; i < items.length; i += 1) {
         const li = items[i];
         const chkId = li.getAttribute('data-check-id');
         const isDone = Boolean(chkId && missionState.checklist[chkId] === true);
+        const isNext = !isDone && chkId === progress.nextId;
         li.setAttribute('data-done', isDone ? 'true' : 'false');
+        li.setAttribute('data-next', isNext ? 'true' : 'false');
         const stateLabel = li.querySelector('[data-role="check-state"]');
         if (stateLabel) {
-          stateLabel.textContent = isDone ? 'Voltooid' : 'Open';
+          stateLabel.textContent = isDone ? 'Voltooid' : (isNext ? 'Volgende stap' : 'Open');
         }
       }
     }
@@ -2020,19 +2143,26 @@
       if (!checklistEl || !missionState) {
         return;
       }
+      const progress = getChecklistProgress(missionState);
+      syncChecklistProgressDom(progress);
       if (missionState.checklistOrder.length === 0) {
         checklistEl.innerHTML = '<li class="checklist-item"><span>Voltooi de praktijkopdracht in de simulator.</span></li>';
         return;
       }
       checklistEl.innerHTML = missionState.checklistOrder
-        .map(function (chkId) {
+        .map(function (chkId, idx) {
           const isDone = missionState.checklist[chkId] === true;
+          const isNext = !isDone && chkId === progress.nextId;
+          const stateText = isDone ? 'Voltooid' : (isNext ? 'Volgende stap' : 'Open');
           return (
-            '<li class="checklist-item" data-check-id="' + escapeHtml(chkId) + '" data-done="' + (isDone ? 'true' : 'false') + '">' +
+            '<li class="checklist-item" data-check-id="' + escapeHtml(chkId) + '" data-done="' + (isDone ? 'true' : 'false') + '" data-next="' + (isNext ? 'true' : 'false') + '">' +
             '<span class="checklist-item__icon" aria-hidden="true">' + getUiIconHtml('check', 14) + '</span>' +
             '<div class="checklist-item__body">' +
+            '<div class="checklist-item__meta">' +
+            '<span class="checklist-item__step">Stap ' + (idx + 1) + '</span>' +
+            '<span class="checklist-item__state" data-role="check-state">' + stateText + '</span>' +
+            '</div>' +
             '<span class="checklist-item__label">' + escapeHtml(missionState.checklistLabels[chkId]) + '</span>' +
-            '<span class="checklist-item__state" data-role="check-state">' + (isDone ? 'Voltooid' : 'Open') + '</span>' +
             '</div></li>'
           );
         })
@@ -2167,7 +2297,13 @@
       for (let i = 0; i < tbBtns.length; i += 1) {
         const isCurrent = tbBtns[i].getAttribute('data-win11-tbapp') === engineKey;
         tbBtns[i].classList.toggle('is-active', isCurrent);
+        tbBtns[i].classList.toggle('is-inactive', !isCurrent);
         tbBtns[i].classList.toggle('win11-tb-btn--secondary', !isCurrent);
+        tbBtns[i].setAttribute('aria-current', isCurrent ? 'true' : 'false');
+        tbBtns[i].setAttribute(
+          'title',
+          isCurrent ? meta.short + ' (actieve app)' : 'In deze opdracht werk je in ' + meta.short
+        );
       }
       const startBtns = appEl.querySelectorAll('[data-win11-startapp]');
       for (let j = 0; j < startBtns.length; j += 1) {
@@ -2202,14 +2338,26 @@
       if (missionBriefingEl) {
         missionBriefingEl.textContent = m.briefing;
       }
+      if (inlineHintTextEl) {
+        inlineHintTextEl.textContent =
+          m.hint || 'Werk stap voor stap de controlelijst hierboven af. Elke voltooide stap wordt direct groen afgevinkt.';
+      }
+      setInlineHintOpen(false);
       renderChecklistForMission(m);
       renderSpiekbriefjeContent();
-      updateHudAndCertificate();
+      const status = updateHudAndCertificate();
 
       if (m.completed) {
-        setFeedback(m.summary || 'Opdracht voltooid! Je kunt verder naar de volgende opdracht.', 'success');
+        const doneCta = status.gate.unlocked
+          ? 'certificate'
+          : (state.activeIndex < state.missions.length - 1 ? 'next-mission' : '');
+        setFeedback(
+          m.summary || 'Opdracht voltooid! Je kunt verder naar de volgende opdracht.',
+          'success',
+          { cta: doneCta }
+        );
       } else {
-        setFeedback('Voer de stappen uit in de Windows 11 / Microsoft 365 werkomgeving hieronder. De controlelijst werkt direct live bij.', 'info');
+        setFeedback(buildStartFeedback(m), 'info');
       }
 
       if (!simulatorHost) {
@@ -2240,6 +2388,24 @@
           }
           if (res.newlyCheckedCount > 0) {
             audio.playTone('tick');
+            if (!m.completed) {
+              const progress = getChecklistProgress(m);
+              if (progress.nextId !== null && progress.total > 0) {
+                setFeedback(
+                  'Goed bezig! (' +
+                  progress.completed +
+                  '/' +
+                  progress.total +
+                  ' klaar) — Volgende stap ' +
+                  (progress.nextIndex + 1) +
+                  '/' +
+                  progress.total +
+                  ': ' +
+                  progress.nextLabel,
+                  'info'
+                );
+              }
+            }
           }
         },
         showFeedback: function (message, type) {
@@ -2255,7 +2421,12 @@
           const res = applyMissionError(state, m.id);
           if (res.recorded) {
             updateHudAndCertificate();
-            setFeedback(vakFeedbackMessage || 'Let op: deze actie klopt nog niet helemaal. Probeer het opnieuw.', 'error');
+            const baseMsg = vakFeedbackMessage || 'Let op: deze actie klopt nog niet helemaal. Probeer het opnieuw.';
+            const showHintNudge = m.errors >= 2;
+            const msg = showHintNudge
+              ? baseMsg + ' Kom je er niet uit? Bekijk de hint voor een stap-voor-stap tip.'
+              : baseMsg;
+            setFeedback(msg, 'error', { showHintNudge });
             audio.playTone('error');
           }
         },
@@ -2269,22 +2440,26 @@
             return;
           }
           updateChecklistDom(m);
-          const status = updateHudAndCertificate();
+          const compStatus = updateHudAndCertificate();
+          const compCta = compStatus.gate.unlocked
+            ? 'certificate'
+            : (state.activeIndex < state.missions.length - 1 ? 'next-mission' : '');
           setFeedback(
             summary || 'Uitstekend! Je hebt "' + m.title + '" volledig afgerond.',
-            'success'
+            'success',
+            { cta: compCta }
           );
           if (storage && typeof storage.saveLessonResult === 'function' && mergedLesson.id) {
             storage.saveLessonResult(mergedLesson.id, {
-              score: status.metrics.score,
-              passed: status.metrics.passed,
-              errors: status.metrics.totalErrors,
-              completedMissions: status.metrics.completedMissions,
-              totalMissions: status.metrics.totalMissions,
+              score: compStatus.metrics.score,
+              passed: compStatus.metrics.passed,
+              errors: compStatus.metrics.totalErrors,
+              completedMissions: compStatus.metrics.completedMissions,
+              totalMissions: compStatus.metrics.totalMissions,
               timestamp: new Date().toISOString(),
             });
           }
-          audio.playTone(status.gate.unlocked ? 'complete' : 'success');
+          audio.playTone(compStatus.gate.unlocked ? 'complete' : 'success');
         },
         getMissionState: function () {
           return {
@@ -2340,6 +2515,44 @@
       if (lastSpiekTrigger && typeof lastSpiekTrigger.focus === 'function') {
         lastSpiekTrigger.focus();
       }
+    }
+
+    // Wire Inline Hint toggle
+    if (inlineHintBtn && inlineHintBody) {
+      inlineHintBtn.addEventListener('click', function () {
+        setInlineHintOpen(inlineHintBody.hidden);
+      });
+    }
+
+    // Wire delegated Feedback Banner CTAs (inline hint nudge, next mission, certificate scroll)
+    if (feedbackEl) {
+      feedbackEl.addEventListener('click', function (event) {
+        const btn = event && event.target && typeof event.target.closest === 'function'
+          ? event.target.closest('[data-action]')
+          : null;
+        if (!btn) {
+          return;
+        }
+        const act = btn.getAttribute('data-action');
+        if (act === 'open-inline-hint') {
+          setInlineHintOpen(true);
+          if (inlineHintBody && typeof inlineHintBody.scrollIntoView === 'function') {
+            inlineHintBody.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        } else if (act === 'feedback-next-mission') {
+          if (state.activeIndex < state.missions.length - 1) {
+            mountMission(state.activeIndex + 1);
+          }
+        } else if (act === 'scroll-to-certificate') {
+          const targetEl = certNameInput || certPanel;
+          if (targetEl && typeof targetEl.scrollIntoView === 'function') {
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          if (certNameInput && typeof certNameInput.focus === 'function') {
+            certNameInput.focus();
+          }
+        }
+      });
     }
 
     // Wire Lesplan toggle
@@ -2797,6 +3010,8 @@
     calculateScore,
     canUnlockCertificate,
     validateCertificatePrint,
+    getChecklistProgress,
+    buildStartFeedback,
     createLessonSession,
     formatDutchDate,
     mount,
@@ -2855,6 +3070,8 @@
       calculateScore,
       canUnlockCertificate,
       validateCertificatePrint,
+      getChecklistProgress,
+      buildStartFeedback,
       createLessonSession,
       formatDutchDate,
     };

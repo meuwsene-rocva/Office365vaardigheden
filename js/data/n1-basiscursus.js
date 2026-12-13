@@ -396,12 +396,12 @@
         "id": "n1-basis-w2-m3",
         "title": "Opdracht 3: Nepmail (phishing) herkennen en melden",
         "engine": "outlook",
-        "briefing": "In je Postvak IN staat een verdacht bericht met een neplink en een .exe-bijlage. Klik NIET op de bijlage, maar open de headers om het adres te controleren en meld het nepbericht met \"Phishing melden\".",
-        "hint": "Selecteer het verdachte bericht in Postvak IN, bekijk eventueel de headers en klik op \"Phishing melden\".",
+        "briefing": "In je Postvak IN staat een verdacht bericht met een neplink en een gevaarlijk programmabestand (.exe) als bijlage. Klik NIET op de bijlage, maar open de afzendergegevens (headers) om het adres te controleren en meld het nepbericht met \"Phishing melden\".",
+        "hint": "Selecteer het verdachte bericht in Postvak IN, bekijk de afzendergegevens (headers) en klik op \"Phishing melden\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "E-mailheaders van het verdachte bericht gecontroleerd"
+            "label": "Afzendergegevens (headers) van het verdachte bericht gecontroleerd"
           },
           {
             "id": "c2",
@@ -732,12 +732,12 @@
         "id": "n1-basis-w4-m1",
         "title": "Opdracht 1: Netjes antwoorden in de juiste Teams-thread",
         "engine": "teams",
-        "briefing": "Je SLB-docent vraagt in kanaal #Algemeen of iedereen klaar is voor de praktijkdag. Reageer direct in dezelfde thread (niet als los bericht) met een beleefd antwoord (≥10 tekens) én vermeld je docent met @ (bijv. \"@Docent\").",
+        "briefing": "Je SLB-docent vraagt in kanaal #Algemeen of iedereen klaar is voor de praktijkdag. Reageer direct in dezelfde gesprekslijn (thread) onder het bericht — niet als los bericht — met een beleefd antwoord (≥10 tekens) én vermeld je docent met @ (bijv. \"@Docent\").",
         "hint": "Klik onder het bericht in #Algemeen op het reactieveld, typ bijv. \"@Docent Ja, ik ben helemaal klaar!\" en klik op Antwoorden.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Antwoord (≥10 tekens) geplaatst in de bestaande thread van de docent"
+            "label": "Antwoord (≥10 tekens) geplaatst in dezelfde gesprekslijn (thread) van de docent"
           },
           {
             "id": "c2",

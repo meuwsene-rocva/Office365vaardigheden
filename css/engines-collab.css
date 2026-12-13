@@ -4996,8 +4996,306 @@ input.prod-suitebar__search {
 }
 
 @media (max-width: 680px) {
-  .teams-titlebar__org {
+  .teams-titlebar__org,
+  .prod-suitebar__tenant {
     display: none;
   }
 }
+
+/* ============================================================================
+   Round 2 — Workstream C: Cloud/Collab/Productivity/Security-AI Realism & UX
+   ============================================================================ */
+
+/* OneDrive: 2-tap move banner, paste-ready folders, local Deze pc & SP metadata */
+.wex-move-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 8px;
+  border: 2px solid #038387;
+  background: #e6f7f8;
+  color: #0f172a;
+  font-size: 13px;
+}
+
+.wex-move-banner__text {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.wex-move-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wex-tile.is-paste-ready,
+.wex-details-row.is-paste-ready {
+  border-color: #038387;
+  background: #f0fdfa;
+  box-shadow: 0 0 0 2px rgba(3, 131, 135, 0.16);
+}
+
+.wex-tree-btn--local {
+  opacity: 0.9;
+}
+
+.wex-sp-meta-badge {
+  background: #eef2ff;
+  color: #3730a3;
+  border-color: #c7d2fe;
+}
+
+.wex-status-tip {
+  color: #475569;
+}
+
+/* Security-AI: AVG top guide, Phishing why-external button & counter, Copilot labels */
+.sec-a4__guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 12.5px;
+  color: #1e293b;
+}
+
+.sec-ol-ext {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sec-ol-ext__btn {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #d97706;
+  border-radius: 6px;
+  background: #fffbeb;
+  color: #92400e;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sec-ol-ext__btn:hover {
+  background: #fef3c7;
+}
+
+.sec-ol-why {
+  margin: 6px 0 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #fbbf24;
+  border-left: 3px solid #d97706;
+  background: #fffbeb;
+  color: #78350f;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.sec-ph__panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sec-cop-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sec-cop-field__label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+
+.sec-cop-field__label small {
+  font-weight: 500;
+  color: #64748b;
+}
+
+/* Productivity: ROCvA tenant badge, Forms opt delete + preview + Validatie/Vertakking, Planner 2-tap bar */
+.prod-suitebar__tenant {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.prod-fq__opt-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.prod-fq__opt-row .prod-fq__opt {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.prod-fq__delopt {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  flex: 0 0 auto;
+}
+
+.prod-fq__more {
+  width: auto;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
+.prod-fprev__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.prod-fprev__opt.is-picked,
+.prod-fprev__star.is-picked {
+  border-color: #008272;
+  background: #e6f4f1;
+  color: #005b50;
+  font-weight: 700;
+}
+
+.prod-fprev__star {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 18px;
+}
+
+.prod-pl-quickbar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  color: #14532d;
+  font-size: 12.5px;
+}
+
+.prod-pl-quickbar__hint {
+  line-height: 1.4;
+}
+
+.prod-pl-quickbar__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.prod-pl-quickbar__label {
+  font-size: 12.5px;
+  color: #1e293b;
+}
+
+.prod-pl-quickbar__btn {
+  min-height: 44px;
+  padding: 6px 12px;
+}
+
+.prod-pl-quickbar__btn.is-current {
+  border-color: #31752f;
+  background: #dcfce7;
+  color: #166534;
+  font-weight: 700;
+}
+
+/* Teams: larger 18x18px checkboxes, extension file icons, rail context banners & status bar */
+.teams-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #5b5fc7;
+  flex: 0 0 auto;
+}
+
+.teams-fico--docx {
+  background: #185abd;
+  color: #ffffff;
+}
+
+.teams-fico--xlsx {
+  background: #107c41;
+  color: #ffffff;
+}
+
+.teams-fico--pptx {
+  background: #c43e1c;
+  color: #ffffff;
+}
+
+.teams-fico--pdf {
+  background: #c50f1f;
+  color: #ffffff;
+  font-size: 10px;
+}
+
+.teams-rail-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 12.5px;
+  color: #1e293b;
+}
+
+.teams-rail-banner--activity {
+  background: #eef2ff;
+  border-left: 3px solid #5b5fc7;
+}
+
+.teams-rail-banner--chat {
+  background: #f0f9ff;
+  border-left: 3px solid #0284c7;
+}
+
+.teams-rail-banner--calls {
+  background: #f0fdf4;
+  border-left: 3px solid #16a34a;
+}
+
+.teams-status {
+  border-top: 1px solid #e2e8f0;
+}
+
 

@@ -26,6 +26,7 @@
     { id: 'address', label: 'Adres / postcode', re: /\b\d{4}\s?[A-Z]{2}\b|\b[a-z]+(straat|laan|weg|plein|gracht)\s\d+/i },
     { id: 'birth', label: 'Geboortedatum', re: /\b\d{1,2}[-/]\d{1,2}[-/](19|20)\d{2}\b|geboren/i },
   ];
+  const COPILOT_PII_RE = /\bbsn\b|\b\d{9}\b|@prive|wachtwoord/i;
   const COPILOT_SUGGESTIONS = [
     'Vat de veiligheidsregels samen voor nieuwe stagiairs',
     'Schrijf een korte welkomstmail voor nieuwe stagiairs',
@@ -170,8 +171,10 @@
         const srcOk = !rule.requireSource || c.source.trim().length >= 4;
         const expOk = !rule.requireExpectation || c.expectation.trim().length >= 6;
         const piiOk = !rule.requirePiiScrub || c.piiScrubbed === true;
+        const combined = (c.goal || '') + ' ' + (c.context || '') + ' ' + (c.source || '') + ' ' + (c.expectation || '');
+        const noPiiLeak = !COPILOT_PII_RE.test(combined);
         const runOk = c.promptExecuted === true;
-        return gOk && ctxOk && srcOk && expOk && piiOk && runOk;
+        return gOk && ctxOk && srcOk && expOk && piiOk && noPiiLeak && runOk;
       }
       case 'copilotHallucinationsFlagged': {
         const halls = state.copilot.aiOutputs.filter(function (o) { return o.isHallucination; });
@@ -269,6 +272,7 @@
         showGuideBanner: false,
         showPw: false,
         showHeaders: false,
+        showWhyExternal: false,
         testPending: false,
         testNumber: randomTwoDigit(),
         testInput: '',
@@ -279,6 +283,28 @@
       };
     }
     const ui = freshUi();
+
+    function getCopilotPromptRequirements() {
+      const rules = cfg.checks && typeof cfg.checks === 'object' ? Object.values(cfg.checks) : [];
+      const reqs = {
+        requireContext: false,
+        requireSource: false,
+        requireExpectation: false,
+        requirePiiScrub: false,
+      };
+      rules.forEach(function (r) {
+        if (!r || typeof r !== 'object') return;
+        if (r.type === 'copilotPromptBuilt') {
+          if (r.requireContext) reqs.requireContext = true;
+          if (r.requireSource) reqs.requireSource = true;
+          if (r.requireExpectation) reqs.requireExpectation = true;
+          if (r.requirePiiScrub) reqs.requirePiiScrub = true;
+        } else if (r.type === 'copilotPiiScrubbed') {
+          reqs.requirePiiScrub = true;
+        }
+      });
+      return reqs;
+    }
 
     const cleanupOutside = (global.O365 && global.O365.SimUI && typeof global.O365.SimUI.bindOutsideAndEscape === 'function')
       ? global.O365.SimUI.bindOutsideAndEscape(containerEl, function () {
@@ -517,6 +543,9 @@
       const detected = detectPii();
       const label = SENS_LABELS.find(function (l) { return l.id === ui.sensLabel; }) || SENS_LABELS[1];
       const needsHigher = detected.length > 0 && (ui.sensLabel === 'Openbaar' || ui.sensLabel === 'Algemeen');
+      const totalPii = state.avg.spans.filter(function (s) { return s.isPii; }).length;
+      const redactedPii = state.avg.spans.filter(function (s) { return s.isPii && s.redacted; }).length;
+      const allPiiRedacted = totalPii > 0 && redactedPii === totalPii;
       const spansHtml = state.avg.spans.map(function (sp) {
         return (
           '<button type="button" class="sec-span-btn sec-doc-span' + (sp.redacted ? ' is-redacted' : '') + '" data-sact="toggle-redact" data-spid="' + escapeHtml(sp.id) + '" aria-pressed="' + sp.redacted + '" title="' + (sp.redacted ? 'Redactie ongedaan maken' : 'Markeren voor redactie') + '">' +
@@ -548,8 +577,11 @@
               '<div class="sec-doc-box sec-a4">' +
                 (ui.sensLabel === 'Vertrouwelijk' || ui.sensLabel === 'Zeer vertrouwelijk' ? '<div class="sec-a4__mark" aria-hidden="true">' + escapeHtml(ui.sensLabel.toUpperCase()) + '</div>' : '') +
                 '<div class="sec-memo-head"><span>VERTROUWELIJK · BPV-DOSSIER · AVG-CONTROLE</span><span>Status: ' + (state.avg.verified ? 'GEANONIMISEERD ✓' : 'TE CONTROLEREN') + '</span></div>' +
+                '<div class="sec-a4__guide" role="status">' +
+                  '<span>Klik op een persoonsgegeven in het document om het zwart te lakken (AVG-redactie).</span>' +
+                  '<span class="collab-badge' + (allPiiRedacted ? ' collab-badge--ok' : '') + '" data-avg-count="true">Zwartgelakt: ' + redactedPii + ' / ' + totalPii + '</span>' +
+                '</div>' +
                 '<div class="sec-a4__text">' + spansHtml + '</div>' +
-                '<div class="sec-a4__foot">Klik op een tekstfragment om het te markeren voor redactie (zwarte balk).</div>' +
               '</div>' +
             '</div>' +
             '<aside class="sec-purview" aria-label="Gevoelige gegevens">' +
@@ -687,7 +719,13 @@
             '</div>' +
             '<div class="sec-ol-read">' +
               '<div class="sec-ol-subject"><span class="sec-ol-ext-tag">[EXTERN]</span> ' + escapeHtml((/^[^.!?]*[.!?]?/.exec(p.message) || [''])[0].slice(0, 70)) + '</div>' +
-              '<div class="sec-ol-ext" role="note">⚠ Sommige personen die dit bericht hebben ontvangen, ontvangen niet vaak e-mail van ' + escapeHtml(sp.address || p.sender) + '. <u>Waarom dit belangrijk is</u></div>' +
+              '<div class="sec-ol-ext" role="note">' +
+                '<span>⚠ Sommige personen die dit bericht hebben ontvangen, ontvangen niet vaak e-mail van ' + escapeHtml(sp.address || p.sender) + '.</span>' +
+                '<button type="button" class="sec-ol-ext__btn" data-sact="ph-why" aria-expanded="' + Boolean(ui.showWhyExternal) + '">Waarom dit belangrijk is</button>' +
+              '</div>' +
+              (ui.showWhyExternal
+                ? '<div class="sec-ol-why" role="status"><strong>Waarom waarschuwt Microsoft Outlook hiervoor?</strong> Aanvallers gebruiken vaak een onbekend extern e-maildomein dat lijkt op een echte afzender (spoofing / CEO-fraude). Controleer altijd het volledige adres, open <em>Berichtkoptekst (Headers)</em> en verifieer spoedverzoeken telefonisch via een bekend officieel nummer.</div>'
+                : '') +
               '<div class="sec-ol-from">' +
                 '<span class="sec-ol-av" aria-hidden="true">' + escapeHtml(initialsOf(sp.name)) + '</span>' +
                 '<div class="sec-ol-from__meta">' +
@@ -701,6 +739,10 @@
             '</div>' +
           '</div>';
       }
+
+      const totalRedFlags = p.flags.filter(function (fl) { return fl.isRedFlag; }).length;
+      const markedRedFlags = p.flags.filter(function (fl) { return fl.isRedFlag && fl.marked; }).length;
+      const allRedFlagsFound = totalRedFlags > 0 && markedRedFlags === totalRedFlags;
 
       const flagsHtml = p.flags.map(function (fl) {
         return (
@@ -717,7 +759,10 @@
             viewer +
           '</div>' +
           '<aside class="collab-card sec-ph__panel" aria-label="Rode vlaggen en vervolgactie">' +
-            '<strong>Markeer alle echte rode vlaggen:</strong>' +
+            '<div class="sec-ph__panel-head">' +
+              '<strong>Markeer alle echte rode vlaggen:</strong>' +
+              '<span class="collab-badge' + (allRedFlagsFound ? ' collab-badge--ok' : '') + '" data-ph-count="true">Gevonden: ' + markedRedFlags + ' / ' + totalRedFlags + '</span>' +
+            '</div>' +
             '<div class="sec-ph__flags">' + flagsHtml + '</div>' +
             '<strong>Kies de veilige vervolgactie:</strong>' +
             '<div class="sec-ph__actions">' +
@@ -732,8 +777,13 @@
 
     function renderCopilot() {
       const c = state.copilot;
+      const reqs = getCopilotPromptRequirements();
       const preview = buildCopilotPromptPreview();
       const srcName = c.source.trim() || 'Handboek Westpoort.docx';
+      const goalOk = c.goal.trim().length >= 8;
+      const ctxOk = c.context.trim().length >= 8;
+      const srcOk = c.source.trim().length >= 4;
+      const expOk = c.expectation.trim().length >= 6;
       const claims = c.aiOutputs.map(function (o, idx) {
         return (
           '<button type="button" class="sec-span-btn sec-cop-claim' + (o.flagged ? ' is-flagged' : '') + '" data-sact="toggle-hall" data-aoid="' + escapeHtml(o.id) + '" aria-pressed="' + o.flagged + '" title="' + (o.flagged ? 'Markering als onjuist opheffen' : 'Markeren als onjuist / hallucinatie') + '">' +
@@ -789,17 +839,29 @@
             '</div>' +
           '</div>' +
           '<div class="sec-cop-composer">' +
-            '<input type="text" class="collab-input sec-cop-composer__main" data-sinput="cp-goal" value="' + escapeHtml(c.goal) + '" placeholder="Vraag Copilot iets of typ / voor opties" aria-label="Prompt Doel">' +
+            '<div class="sec-cop-field">' +
+              '<label class="sec-cop-field__label" for="sec-cp-goal"><span>1. Doel <small>(vereist, ≥8 tekens)</small></span><span class="collab-badge' + (goalOk ? ' collab-badge--ok' : '') + '" data-cp-status="goal">' + (goalOk ? '✓ Ingevuld' : '○ Nog invullen') + '</span></label>' +
+              '<input id="sec-cp-goal" type="text" class="collab-input sec-cop-composer__main" data-sinput="cp-goal" value="' + escapeHtml(c.goal) + '" placeholder="Vraag Copilot iets of typ / voor opties" aria-label="Prompt Doel">' +
+            '</div>' +
             '<div class="sec-cop-composer__parts">' +
-              '<input type="text" class="collab-input" data-sinput="cp-context" value="' + escapeHtml(c.context) + '" placeholder="Context (bijv. Voor nieuwe MBO-stagiairs)" aria-label="Prompt Context">' +
-              '<input type="text" class="collab-input" data-sinput="cp-source" value="' + escapeHtml(c.source) + '" placeholder="/ Bron (bijv. Handboek Westpoort.docx)" aria-label="Prompt Bron">' +
-              '<input type="text" class="collab-input" data-sinput="cp-expect" value="' + escapeHtml(c.expectation) + '" placeholder="Verwachting (bijv. 5 bullets op B1-niveau)" aria-label="Prompt Verwachting">' +
+              '<div class="sec-cop-field">' +
+                '<label class="sec-cop-field__label" for="sec-cp-context"><span>2. Context' + (reqs.requireContext ? ' <small>(vereist)</small>' : '') + '</span><span class="collab-badge' + (ctxOk ? ' collab-badge--ok' : '') + '" data-cp-status="context">' + (ctxOk ? '✓' : '○') + '</span></label>' +
+                '<input id="sec-cp-context" type="text" class="collab-input" data-sinput="cp-context" value="' + escapeHtml(c.context) + '" placeholder="Context (bijv. Voor nieuwe MBO-stagiairs)" aria-label="Prompt Context">' +
+              '</div>' +
+              '<div class="sec-cop-field">' +
+                '<label class="sec-cop-field__label" for="sec-cp-source"><span>3. Bron' + (reqs.requireSource ? ' <small>(vereist)</small>' : '') + '</span><span class="collab-badge' + (srcOk ? ' collab-badge--ok' : '') + '" data-cp-status="source">' + (srcOk ? '✓' : '○') + '</span></label>' +
+                '<input id="sec-cp-source" type="text" class="collab-input" data-sinput="cp-source" value="' + escapeHtml(c.source) + '" placeholder="/ Bron (bijv. Handboek Westpoort.docx)" aria-label="Prompt Bron">' +
+              '</div>' +
+              '<div class="sec-cop-field">' +
+                '<label class="sec-cop-field__label" for="sec-cp-expect"><span>4. Verwachting' + (reqs.requireExpectation ? ' <small>(vereist)</small>' : '') + '</span><span class="collab-badge' + (expOk ? ' collab-badge--ok' : '') + '" data-cp-status="expect">' + (expOk ? '✓' : '○') + '</span></label>' +
+                '<input id="sec-cp-expect" type="text" class="collab-input" data-sinput="cp-expect" value="' + escapeHtml(c.expectation) + '" placeholder="Verwachting (bijv. 5 bullets op B1-niveau)" aria-label="Prompt Verwachting">' +
+              '</div>' +
             '</div>' +
             '<div class="copilot-prompt-preview' + (preview.hasRisk ? ' copilot-prompt-preview--warn' : '') + '" data-cp-preview="true">' +
               '<strong>' + (preview.hasRisk ? '⚠ AVG-let op in prompt:' : 'Live Copilot-prompt:') + '</strong> ' + escapeHtml(preview.text) +
             '</div>' +
             '<div class="sec-cop-composer__bar">' +
-              '<button type="button" class="collab-btn sec-cop-scrub" data-sact="cp-scrub" aria-pressed="' + c.piiScrubbed + '">🛡 AVG-check: geen persoonsgegevens in prompt</button>' +
+              '<button type="button" class="collab-btn sec-cop-scrub" data-sact="cp-scrub" aria-pressed="' + c.piiScrubbed + '">' + (c.piiScrubbed ? '✓ ' : '🛡 ') + 'AVG-check: geen persoonsgegevens in prompt' + (reqs.requirePiiScrub ? ' (vereist)' : '') + '</button>' +
               '<button type="button" class="collab-btn sec-cop-send" data-sact="cp-run"><span>Prompt uitvoeren in Copilot</span><span aria-hidden="true">➤</span></button>' +
             '</div>' +
           '</div>' +
@@ -840,6 +902,13 @@
         ? '<div class="collab-toolbar" role="note"><strong>Richtlijn MBO Raad 3.1 / AVG:</strong> Gebruik unieke wachtwoordzinnen (≥12 tekens) + 2FA, anonimiseer altijd BSN/namen vóór AI-gebruik of delen, en factcheck AI-output op bronnen.</div>'
         : '';
 
+      const statusHelpByMode = {
+        mfa: 'Tip: maak een wachtwoordzin van ≥12 tekens, schakel 2FA in en weiger onbekende pushmeldingen.',
+        avg: 'Tip: klik alle persoonsgegevens zwart in het A4-document en klik op Redactie controleren.',
+        phishing: 'Tip: markeer de rode vlaggen in het bericht, bekijk de Headers en kies een veilige vervolgactie.',
+        copilot: 'Tip: vul alle vereiste promptvelden in, bevestig de AVG-check en controleer de AI-output op fouten.',
+      };
+
       const meta = MODE_META[state.activeMode] || MODE_META.mfa;
       containerEl.innerHTML =
         '<div class="collab-app sec-app sec-app--' + escapeHtml(state.activeMode) + '" data-sec-root="true" tabindex="-1" style="--collab-accent: ' + meta.accent + ';">' +
@@ -849,7 +918,7 @@
           bodyHtml +
           '<div class="collab-status sec-status">' +
             '<span>' + escapeHtml(DISPLAY_NAME) + ' · MBO Raad 3.1 (AVG, Veiligheid &amp; Verantwoorde AI)</span>' +
-            '<span>Gebruik Werkbank ▾ of Beeld &amp; AVG-audit ▾ in de bovenbalk.</span>' +
+            '<span>' + escapeHtml(statusHelpByMode[state.activeMode] || statusHelpByMode.mfa) + '</span>' +
           '</div>' +
         '</div>';
 
@@ -871,21 +940,25 @@
       const rootApp = containerEl.querySelector('[data-sec-root="true"]');
       if (rootApp) {
         const openMenus = containerEl.querySelectorAll('.collab-menu');
-        const appRect = rootApp.getBoundingClientRect();
         for (let m = 0; m < openMenus.length; m += 1) {
           const menuEl = openMenus[m];
-          menuEl.classList.remove('collab-menu--right');
-          menuEl.style.left = '';
-          menuEl.style.right = '';
-          const mRect = menuEl.getBoundingClientRect();
-          if (mRect.right > appRect.right - 6) {
-            menuEl.classList.add('collab-menu--right');
-            const rRect = menuEl.getBoundingClientRect();
-            if (rRect.left < appRect.left + 6) {
-              menuEl.classList.remove('collab-menu--right');
-              const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
-              menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
-              menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
+          if (global.O365 && global.O365.SimUI && typeof global.O365.SimUI.clampPopup === 'function') {
+            global.O365.SimUI.clampPopup(menuEl, rootApp);
+          } else {
+            const appRect = rootApp.getBoundingClientRect();
+            menuEl.classList.remove('collab-menu--right');
+            menuEl.style.left = '';
+            menuEl.style.right = '';
+            const mRect = menuEl.getBoundingClientRect();
+            if (mRect.right > appRect.right - 6) {
+              menuEl.classList.add('collab-menu--right');
+              const rRect = menuEl.getBoundingClientRect();
+              if (rRect.left < appRect.left + 6) {
+                menuEl.classList.remove('collab-menu--right');
+                const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
+                menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
+                menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
+              }
             }
           }
         }
@@ -992,6 +1065,16 @@
               const p = buildCopilotPromptPreview();
               prevEl.classList.toggle('copilot-prompt-preview--warn', p.hasRisk);
               prevEl.innerHTML = '<strong>' + (p.hasRisk ? '⚠ AVG-let op in prompt:' : 'Live Copilot-prompt:') + '</strong> ' + escapeHtml(p.text);
+            }
+            const statusBadge = containerEl.querySelector('[data-cp-status="' + k + '"]');
+            if (statusBadge) {
+              const minLen = k === 'source' ? 4 : (k === 'expect' ? 6 : 8);
+              const ok = this.value.trim().length >= minLen;
+              statusBadge.classList.toggle('collab-badge--ok', ok);
+              statusBadge.textContent = k === 'goal' ? (ok ? '✓ Ingevuld' : '○ Nog invullen') : (ok ? '✓' : '○');
+            }
+            if (state.copilot.promptExecuted) {
+              evaluateLive();
             }
           });
           el.addEventListener('keydown', function (ev) {
@@ -1112,6 +1195,12 @@
             sync('Mogelijk datalek direct gemeld bij de Functionaris Gegevensbescherming (binnen 72 uur-protocol).', 'success');
           } else if (act === 'toggle-flag') {
             toggleFlag(this.getAttribute('data-flid'));
+          } else if (act === 'ph-why') {
+            ui.showWhyExternal = !ui.showWhyExternal;
+            render();
+            if (ui.showWhyExternal) {
+              info('Uitleg geopend: controleer bij onbekende externe afzenders altijd het domein en de Berichtkoptekst (Headers).', 'info');
+            }
           } else if (act === 'ph-unsafe') {
             recordErr('Onveilige actie! Klik nooit op verdachte links en maak nooit geld over zonder verificatie via een apart officieel telefoonnummer.');
           } else if (act === 'ph-reply') {
@@ -1156,13 +1245,39 @@
             state.copilot.piiScrubbed = !state.copilot.piiScrubbed;
             sync('AVG-controle bevestigd: prompt bevat geen persoonsgegevens van klanten of studenten.');
           } else if (act === 'cp-run') {
-            const combined = (state.copilot.goal + ' ' + state.copilot.context + ' ' + state.copilot.source + ' ' + state.copilot.expectation).toLowerCase();
-            if (/\bbsn\b|\b\d{9}\b|@prive|wachtwoord/i.test(combined)) {
+            const combined = state.copilot.goal + ' ' + state.copilot.context + ' ' + state.copilot.source + ' ' + state.copilot.expectation;
+            if (COPILOT_PII_RE.test(combined)) {
               recordErr('AVG-blokkade! Je prompt bevat gevoelige gegevens (zoals een BSN of privégegevens). Verwijder deze eerst!');
               return;
             }
             if (state.copilot.goal.trim().length < 8) {
               recordErr('Formuleer eerst een duidelijk Doel (minimaal 8 tekens) voor je Copilot-prompt.');
+              return;
+            }
+            const reqs = getCopilotPromptRequirements();
+            const missing = [];
+            let firstMissingInput = null;
+            if (reqs.requireContext && state.copilot.context.trim().length < 8) {
+              missing.push('Context (minimaal 8 tekens)');
+              if (!firstMissingInput) firstMissingInput = 'cp-context';
+            }
+            if (reqs.requireSource && state.copilot.source.trim().length < 4) {
+              missing.push('Bron (minimaal 4 tekens)');
+              if (!firstMissingInput) firstMissingInput = 'cp-source';
+            }
+            if (reqs.requireExpectation && state.copilot.expectation.trim().length < 6) {
+              missing.push('Verwachting (minimaal 6 tekens)');
+              if (!firstMissingInput) firstMissingInput = 'cp-expect';
+            }
+            if (reqs.requirePiiScrub && !state.copilot.piiScrubbed) {
+              missing.push('de AVG-check knop ("🛡 AVG-check: geen persoonsgegevens in prompt")');
+            }
+            if (missing.length > 0) {
+              info('Je Copilot-prompt is nog niet compleet. Vul eerst aan: ' + missing.join(', ') + '.', 'info');
+              if (firstMissingInput) {
+                const targetInp = containerEl.querySelector('[data-sinput="' + firstMissingInput + '"]');
+                if (targetInp) targetInp.focus();
+              }
               return;
             }
             state.copilot.promptExecuted = true;

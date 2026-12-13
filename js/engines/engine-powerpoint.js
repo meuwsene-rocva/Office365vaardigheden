@@ -18,6 +18,41 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  const PPT_LABELS = {
+    theme: {
+      default: 'Standaard',
+      rocva: 'ROCvA Westpoort',
+      dark: 'Donker zakelijk',
+      light: 'Licht modern',
+    },
+    layout: {
+      title: 'Titeldia',
+      content: 'Titel en inhoud',
+      'two-column': 'Twee kolommen',
+      comparison: 'Vergelijking',
+    },
+    transition: {
+      none: 'Geen',
+      fade: 'Vervagen',
+      push: 'Duwen',
+      wipe: 'Vegen',
+      morph: 'Morphing',
+    },
+    animation: {
+      none: 'Geen',
+      appear: 'Verschijnen',
+      fade: 'Vervagen',
+      'fly-in': 'Binnenvliegen',
+      'motion-path': 'Animatiepad',
+    },
+  };
+
+  function formatPptLabel(category, value) {
+    const map = PPT_LABELS[category];
+    const key = String(value === null || value === undefined ? '' : value);
+    return (map && map[key]) || key;
+  }
+
   function ico(name) {
     const map = {
       save: '<path d="M3 2.5h8l2.5 2.5v8.5H2.5V2.5H3zm1.5 1.5v3h6V4h-6zm0 5.5v3h7v-3h-7z" fill="currentColor"/>',
@@ -284,6 +319,50 @@
     return { statusMap, allPassed };
   }
 
+  function getOpenTabsForMission(state, config) {
+    const cfg = config && typeof config === 'object' ? config : {};
+    const rules = cfg.checks && typeof cfg.checks === 'object' ? cfg.checks : {};
+    const openTabs = {};
+    const keys = Object.keys(rules);
+    for (let i = 0; i < keys.length; i += 1) {
+      const rule = rules[keys[i]];
+      if (!rule || evaluateSingleRule(state, rule)) continue;
+      switch (rule.type) {
+        case 'minSlides':
+        case 'slideTitleIncludes':
+        case 'slideLayout':
+        case 'slideReordered':
+        case 'sectionExists':
+        case 'slideNotesMinLength':
+          openTabs.start = true;
+          break;
+        case 'objectTypeExists':
+        case 'objectAltText':
+        case 'objectsAligned':
+        case 'objectsGrouped':
+        case 'zoomOrHyperlink':
+          openTabs.invoegen = true;
+          break;
+        case 'masterConfig':
+          openTabs.diamodel = true;
+          break;
+        case 'transitionApplied':
+          openTabs.overgangen = true;
+          break;
+        case 'animationApplied':
+          openTabs.animaties = true;
+          break;
+        case 'slideHidden':
+        case 'presenterOrExport':
+          openTabs.presenteren = true;
+          break;
+        default:
+          break;
+      }
+    }
+    return openTabs;
+  }
+
   function mount(containerEl, mission, api) {
     const cfg = (mission && mission.config) || {};
     let state = createInitialState(cfg);
@@ -295,6 +374,11 @@
       openMenu: null,
       dragSlideIdx: null,
       focusAlt: false,
+      findOpen: false,
+      findQuery: '',
+      focusFind: false,
+      shareOpen: false,
+      shareCopied: false,
       viewMode: 'normal', // 'normal' | 'sorter' | 'reading'
       showGuides: false,
       showNotes: true,
@@ -468,19 +552,20 @@
       );
     }
 
-    function renderFileMenu() {
-      const isOpen = ui.openMenu === 'top-file';
-      const menuHtml =
+    function renderFileMenuBody() {
+      return (
         '<div class="ribbon-menu__section">Bestand — ' + escapeHtml(state.deckTitle) + '</div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="export" data-val="pdf"><span class="ribbon-menu__item-text"><span>Exporteren als PDF</span><span class="ribbon-menu__sub">Presentatie vastleggen voor delen</span></span>' + (state.exportedFormat === 'pdf' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="export" data-val="handout"><span class="ribbon-menu__item-text"><span>Hand-out (3 dia’s per pagina)</span><span class="ribbon-menu__sub">Printklare deelnemershand-out</span></span>' + (state.exportedFormat === 'handout' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<div class="ribbon-menu__divider"></div>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="check-a11y"><span class="ribbon-menu__item-text"><span>Toegankelijkheid controleren</span><span class="ribbon-menu__sub">Alt-teksten en contrast nalopen</span></span>' + (state.accessibilityChecked ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="check-a11y"><span class="ribbon-menu__item-text"><span>Toegankelijkheid controleren</span><span class="ribbon-menu__sub">Alt-teksten en contrast nalopen</span></span>' + (state.accessibilityChecked ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>'
+      );
+    }
+
+    function renderFileMenu(hasOpen) {
+      const isOpen = ui.openMenu === 'top-file';
       return (
-        '<div class="ribbon-drop">' +
-          '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-pdrop="top-file" aria-haspopup="menu" aria-expanded="' + isOpen + '">Bestand <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>' +
-          (isOpen ? '<div class="ribbon-menu ribbon-menu--topbar" role="menu" aria-label="Bestand menu">' + menuHtml + '</div>' : '') +
-        '</div>'
+        '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-pdrop="top-file" aria-haspopup="menu" aria-expanded="' + isOpen + '"' + (hasOpen ? ' data-has-open-step="true" title="Bestand — hier staat een openstaande opdrachtstap"' : '') + '>Bestand' + (hasOpen ? '<span class="sim-tab-dot" aria-hidden="true"></span>' : '') + ' <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>'
       );
     }
 
@@ -653,7 +738,7 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Ontwerp en Diamodel">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('themes', 'Thema: ' + state.master.theme, m.themeMenu) +
+                ribbonDrop('themes', 'Thema: ' + formatPptLabel('theme', state.master.theme), m.themeMenu) +
               '</div><span class="sim-toolbar-group__label">Thema’s</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-pinput="master-footer" value="' + escapeHtml(state.master.footerText) + '" placeholder="Voettekst op alle dia’s..." aria-label="Diamodel voettekst">' +
@@ -672,7 +757,7 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="PowerPoint Overgangen">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('trans', 'Overgang: ' + sl.transition, m.transMenu) +
+                ribbonDrop('trans', 'Overgang: ' + formatPptLabel('transition', sl.transition), m.transMenu) +
                 '<button type="button" class="sim-btn" data-pact="transition-all">Overal toepassen</button>' +
               '</div><span class="sim-toolbar-group__label">Overgang naar deze dia</span></div>' +
             '</div>'
@@ -685,7 +770,7 @@
                 ribbonDrop('anim', 'Animatie toevoegen', m.animMenu) +
               '</div><span class="sim-toolbar-group__label">Animatie</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('anim-trans', 'Overgang: ' + sl.transition, m.transMenu) +
+                ribbonDrop('anim-trans', 'Overgang: ' + formatPptLabel('transition', sl.transition), m.transMenu) +
               '</div><span class="sim-toolbar-group__label">Overgangen</span></div>' +
             '</div>'
           );
@@ -742,7 +827,7 @@
       });
       state.selectedSlideIndex = state.slides.length - 1;
       state.selectedObjectId = state.slides[state.selectedSlideIndex].objects[0].id;
-      sync('Nieuwe dia toegevoegd' + (layoutOpt ? ' (' + layoutOpt + ')' : '') + '.');
+      sync('Nieuwe dia toegevoegd' + (layoutOpt ? ' (' + formatPptLabel('layout', layoutOpt) + ')' : '') + '.');
     }
 
     function duplicateCurrentSlide() {
@@ -813,7 +898,7 @@
           '</div>' +
           '<div class="ppt-presenter-grid">' +
             '<div class="ppt-presenter-current">' +
-              '<span class="sim-badge">Huidige dia (' + escapeHtml(pSlide.layout) + ')</span>' +
+              '<span class="sim-badge">Huidige dia (' + escapeHtml(formatPptLabel('layout', pSlide.layout)) + ')</span>' +
               '<h4 style="margin:0;font-size:18px;">' + escapeHtml(pSlide.title) + '</h4>' +
               bodyItems +
             '</div>' +
@@ -886,18 +971,28 @@
         { id: 'presenteren', label: 'Diavoorstelling' },
         { id: 'beeld', label: 'Beeld' },
       ];
-      const tabsHtml = renderFileMenu() + tabs.map(function (t) {
+      const openTabs = getOpenTabsForMission(state, cfg);
+      const tabsHtml = renderFileMenu(Boolean(openTabs.file)) + tabs.map(function (t) {
         const menuId = 'top-' + t.id;
         const isOpen = ui.openMenu === menuId;
+        const hasOpen = Boolean(openTabs[t.id]);
         return (
-          '<div class="ribbon-drop">' +
-            '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (state.activeTab === t.id) + '" aria-haspopup="menu" aria-expanded="' + isOpen + '" data-ptab="' + t.id + '">' +
-              '<span>' + t.label + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
-            '</button>' +
-            (isOpen ? '<div class="ribbon-menu ribbon-menu--topbar" role="menu" aria-label="' + escapeHtml(t.label) + ' menu">' + renderTopTabDropdown(t.id, sl, obj) + '</div>' : '') +
-          '</div>'
+          '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (state.activeTab === t.id) + '" aria-haspopup="menu" aria-expanded="' + isOpen + '" data-ptab="' + t.id + '"' + (hasOpen ? ' data-has-open-step="true" title="' + escapeHtml(t.label) + ' — hier staat een openstaande opdrachtstap"' : '') + '>' +
+            '<span>' + t.label + '</span>' + (hasOpen ? '<span class="sim-tab-dot" aria-hidden="true"></span>' : '') + '<span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
+          '</button>'
         );
       }).join('');
+
+      let topMenuPortalHtml = '';
+      if (ui.openMenu === 'top-file') {
+        topMenuPortalHtml = '<div class="ribbon-menu ribbon-menu--topbar" data-top-trigger="[data-pdrop=&quot;top-file&quot;]" role="menu" aria-label="Bestand menu">' + renderFileMenuBody() + '</div>';
+      } else if (ui.openMenu && ui.openMenu.indexOf('top-') === 0) {
+        const openTabId = ui.openMenu.slice(4);
+        const tabMeta = tabs.find(function (x) { return x.id === openTabId; });
+        if (tabMeta) {
+          topMenuPortalHtml = '<div class="ribbon-menu ribbon-menu--topbar" data-top-trigger="[data-ptab=&quot;' + escapeHtml(openTabId) + '&quot;]" role="menu" aria-label="' + escapeHtml(tabMeta.label) + ' menu">' + renderTopTabDropdown(openTabId, sl, obj) + '</div>';
+        }
+      }
 
       const thumbsHtml = state.slides.map(function (s, idx) {
         const previewBars = s.objects.slice(0, 2).map(function (o) {
@@ -909,7 +1004,7 @@
             '<span class="ppt-thumb__preview' + (state.master.theme !== 'default' ? ' ppt-thumb__preview--' + state.master.theme : '') + '">' +
               '<strong class="ppt-thumb__mini-title">' + (idx + 1) + '. ' + escapeHtml(s.title || 'Naamloze dia') + '</strong>' +
               '<span class="ppt-thumb__mini-body">' + (previewBars || '<span class="ppt-thumb__mini-bar">Klik om tekst toe te voegen</span>') + '</span>' +
-              '<span class="ppt-thumb__mini-meta">Sectie: ' + escapeHtml(s.section) + (s.hidden ? ' · Verborgen' : '') + (s.transition !== 'none' ? ' · ' + escapeHtml(s.transition) : '') + '</span>' +
+              '<span class="ppt-thumb__mini-meta">Sectie: ' + escapeHtml(s.section) + (s.hidden ? ' · Verborgen' : '') + (s.transition !== 'none' ? ' · ' + escapeHtml(formatPptLabel('transition', s.transition)) : '') + '</span>' +
             '</span>' +
           '</button>'
         );
@@ -935,7 +1030,7 @@
           '<div class="ppt-obj ppt-obj--editable' + (isSel ? ' is-selected' : '') + (o.grouped ? ' is-grouped' : '') + '" data-obj-id="' + escapeHtml(o.id) + '" title="Klik om direct op de dia te typen · Rechtermuisknop voor objectmenu">' +
             '<div class="ppt-obj__meta">' +
               '<span>' + escapeHtml(o.label) + '</span>' +
-              '<span class="sim-badge ' + (o.altText ? 'sim-badge--ok' : 'sim-badge--warn') + '">' + (o.altText ? 'Alt-tekst OK' : 'Geen alt-tekst') + (o.aligned ? ' · Uitgelijnd' : '') + (o.grouped ? ' · Gegroepeerd' : '') + (o.animation !== 'none' ? ' · Anim: ' + escapeHtml(o.animation) : '') + '</span>' +
+              '<span class="sim-badge ' + (o.altText ? 'sim-badge--ok' : 'sim-badge--warn') + '">' + (o.altText ? 'Alt-tekst OK' : 'Geen alt-tekst') + (o.aligned ? ' · Uitgelijnd' : '') + (o.grouped ? ' · Gegroepeerd' : '') + (o.animation !== 'none' ? ' · Animatie: ' + escapeHtml(formatPptLabel('animation', o.animation)) : '') + '</span>' +
             '</div>' +
             visualHtml +
             '<div class="ppt-obj__editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-pedit-obj="' + escapeHtml(o.id) + '" data-placeholder="Klik om tekst toe te voegen" aria-label="' + escapeHtml(o.label) + ' direct op dia bewerken">' + escapeHtml(o.content) + '</div>' +
@@ -950,6 +1045,37 @@
           '</div>'
         : '';
 
+      const findBarHtml = ui.findOpen
+        ? '<div class="office-inline-dialog" role="region" aria-label="Zoeken in presentatie">' +
+            '<div class="office-inline-dialog__row">' +
+              '<label style="font-size:12px;font-weight:700;" for="ppt-find-inp">Zoeken in dia’s:</label>' +
+              '<input id="ppt-find-inp" type="search" class="sim-input" style="flex:1 1 180px;" data-pinput="find-query" value="' + escapeHtml(ui.findQuery) + '" placeholder="Zoek op titel, inhoud of notities..." aria-label="Zoekterm presentatie">' +
+              '<button type="button" class="sim-btn sim-btn--primary" data-pact="find-next">Volgende zoeken</button>' +
+              '<button type="button" class="sim-btn" data-pact="close-find" aria-label="Zoeken sluiten" title="Sluiten">✕</button>' +
+            '</div>' +
+          '</div>'
+        : '';
+
+      const shareDialogHtml = ui.shareOpen
+        ? '<div class="office-inline-dialog" role="dialog" aria-modal="true" aria-label="Presentatie delen">' +
+            '<div class="office-inline-dialog__head">' +
+              '<strong>' + ico('share') + ' ‘' + escapeHtml(state.deckTitle) + '’ delen</strong>' +
+              '<button type="button" class="sim-btn" data-pact="share-close" aria-label="Delen sluiten" title="Sluiten">✕</button>' +
+            '</div>' +
+            '<div class="office-inline-dialog__row">' +
+              '<input type="text" class="sim-input" style="flex:1 1 200px;" data-pinput="share-recipient" placeholder="Voeg een naam, groep of e-mailadres toe" aria-label="Naam, groep of e-mailadres">' +
+              '<select class="sim-select" data-pinput="share-perm" aria-label="Machtiging">' +
+                '<option value="edit">Kan bewerken</option><option value="view">Kan weergeven</option>' +
+              '</select>' +
+            '</div>' +
+            '<p class="word-share__info">Alleen personen in <strong>ROC van Amsterdam</strong> met de koppeling kunnen deze presentatie openen.</p>' +
+            '<div class="office-inline-dialog__row">' +
+              '<button type="button" class="sim-btn sim-btn--primary" data-pact="share-send">Verzenden</button>' +
+              '<button type="button" class="sim-btn" data-pact="share-copy">' + (ui.shareCopied ? '✓ Koppeling gekopieerd' : 'Koppeling kopiëren') + '</button>' +
+            '</div>' +
+          '</div>'
+        : '';
+
       const showSubtitle = sl.layout === 'title' || Boolean(sl.subtitle);
       const subtitleHtml = showSubtitle
         ? '<input type="text" class="ppt-slide-subtitle-input" data-pinput="slide-subtitle" value="' + escapeHtml(sl.subtitle || '') + '" placeholder="Klik om ondertitel toe te voegen" aria-label="Ondertitel direct op de dia bewerken">'
@@ -960,9 +1086,9 @@
             state.slides.map(function (s, idx) {
               return (
                 '<button type="button" class="ppt-sorter-card' + (idx === state.selectedSlideIndex ? ' is-selected' : '') + (s.hidden ? ' is-hidden-slide' : '') + '" draggable="true" data-slide-idx="' + idx + '">' +
-                  '<span class="sim-badge">Dia ' + (idx + 1) + ' · ' + escapeHtml(s.layout) + '</span>' +
+                  '<span class="sim-badge">Dia ' + (idx + 1) + ' · ' + escapeHtml(formatPptLabel('layout', s.layout)) + '</span>' +
                   '<strong>' + escapeHtml(s.title) + '</strong>' +
-                  '<span>Sectie: ' + escapeHtml(s.section) + (s.transition !== 'none' ? ' · ' + escapeHtml(s.transition) : '') + '</span>' +
+                  '<span>Sectie: ' + escapeHtml(s.section) + (s.transition !== 'none' ? ' · ' + escapeHtml(formatPptLabel('transition', s.transition)) : '') + '</span>' +
                 '</button>'
               );
             }).join('') +
@@ -1018,26 +1144,30 @@
               (ui.savedFlag ? '<span class="sim-saved-flag" data-ppt-saved="true">' + escapeHtml(ui.savedFlag) + '</span>' : '') +
             '</div>' +
             '<div class="sim-titlebar__meta">' +
-              '<span class="sim-titlebar__search">' + ico('search') + '<span>Zoeken</span></span>' +
+              '<button type="button" class="sim-titlebar__search ppt-title-search" data-pact="toggle-find" aria-expanded="' + ui.findOpen + '" title="Zoeken in dia’s (Ctrl+F)" aria-label="Zoeken in dia’s (Ctrl+F)">' + ico('search') + '<span>Zoeken</span></button>' +
               (state.master.logoAdded ? '<span>Diamodel-logo actief</span>' : '') +
               '<span class="sim-profile-badge" aria-hidden="true">MBO</span>' +
-              '<span class="sim-winctl" aria-hidden="true"><span>—</span><span>▢</span><span>✕</span></span>' +
             '</div>' +
           '</div>' +
-          '<div class="sim-ribbon-tabs" role="tablist" aria-label="PowerPoint-lint">' +
-            tabsHtml +
-            '<div class="sim-tabbar-actions">' +
-              '<button type="button" class="sim-comments-btn" data-pact="toggle-comments" aria-pressed="' + ui.showComments + '" title="Opmerkingen weergeven of verbergen">' + ico('comment') + '<span>Opmerkingen</span></button>' +
-              '<button type="button" class="sim-share-btn" data-pact="share-deck" title="Presentatie delen via OneDrive">' + ico('share') + '<span>Delen</span></button>' +
+          '<div class="sim-ribbon-bar">' +
+            '<div class="sim-ribbon-tabs" role="tablist" aria-label="PowerPoint-lint">' +
+              tabsHtml +
+              '<div class="sim-tabbar-actions">' +
+                '<button type="button" class="sim-comments-btn" data-pact="toggle-comments" aria-pressed="' + ui.showComments + '" title="Opmerkingen weergeven of verbergen">' + ico('comment') + '<span>Opmerkingen</span></button>' +
+                '<button type="button" class="sim-share-btn" data-pact="share-deck" aria-expanded="' + ui.shareOpen + '" title="Presentatie delen via OneDrive">' + ico('share') + '<span>Delen</span></button>' +
+              '</div>' +
             '</div>' +
+            topMenuPortalHtml +
           '</div>' +
           renderToolbar() +
+          findBarHtml +
+          shareDialogHtml +
           renderPresenterOverlay() +
           renderA11yPanel() +
           mainWorkspaceHtml +
           renderContextMenu() +
           '<div class="sim-statusbar">' +
-            '<span>Dia ' + (state.selectedSlideIndex + 1) + ' van ' + state.slides.length + ' · Nederlands (Nederland) · Thema: ' + escapeHtml(state.master.theme) + '</span>' +
+            '<span>Dia ' + (state.selectedSlideIndex + 1) + ' van ' + state.slides.length + ' · Nederlands (Nederland) · Thema: ' + escapeHtml(formatPptLabel('theme', state.master.theme)) + '</span>' +
             '<div class="sim-statusbar__right">' +
               '<button type="button" class="sim-viewbtn" data-pact="toggle-notes" aria-pressed="' + ui.showNotes + '" title="Sprekersnotities tonen of verbergen" aria-label="Notities">Notities</button>' +
               '<button type="button" class="sim-viewbtn" data-pact="view-mode" data-val="normal" aria-pressed="' + (ui.viewMode === 'normal') + '" title="Normaal" aria-label="Weergave: Normaal">' + ico('viewNormal') + '</button>' +
@@ -1055,7 +1185,14 @@
         '</div>';
 
       wireEvents();
-      if (ui.focusAlt) {
+      if (ui.focusFind) {
+        ui.focusFind = false;
+        const findInp = containerEl.querySelector('[data-pinput="find-query"]');
+        if (findInp) {
+          findInp.focus();
+          findInp.select();
+        }
+      } else if (ui.focusAlt) {
         ui.focusAlt = false;
         const altInp = containerEl.querySelector('[data-pinput="obj-alt"]');
         if (altInp) {
@@ -1081,9 +1218,20 @@
           menuEl.classList.remove('ribbon-menu--right');
           menuEl.style.left = '';
           menuEl.style.right = '';
+          const trigSel = menuEl.getAttribute('data-top-trigger');
+          if (trigSel && menuEl.parentElement) {
+            const trigEl = containerEl.querySelector(trigSel);
+            if (trigEl) {
+              const tRect = trigEl.getBoundingClientRect();
+              const pRect = menuEl.parentElement.getBoundingClientRect();
+              const desiredLeft = Math.max(6, Math.round(tRect.left - pRect.left));
+              menuEl.style.left = desiredLeft + 'px';
+            }
+          }
           const mRect = menuEl.getBoundingClientRect();
           if (mRect.right > appRect.right - 6) {
             menuEl.classList.add('ribbon-menu--right');
+            menuEl.style.left = '';
             const rRect = menuEl.getBoundingClientRect();
             if (rRect.left < appRect.left + 6) {
               menuEl.classList.remove('ribbon-menu--right');
@@ -1113,11 +1261,11 @@
           const tid = this.getAttribute('data-ptab');
           const menuId = 'top-' + tid;
           ui.contextMenu = null;
-          if (state.activeTab === tid && ui.openMenu === menuId) {
+          if (state.activeTab !== tid) {
+            state.activeTab = tid;
             ui.openMenu = null;
           } else {
-            state.activeTab = tid;
-            ui.openMenu = menuId;
+            ui.openMenu = ui.openMenu === menuId ? null : menuId;
           }
           render();
         });
@@ -1278,7 +1426,7 @@
             sync('Diavolgorde aangepast (omlaag verplaatst).');
           } else if (act === 'transition') {
             sl.transition = val;
-            sync('Dia-overgang "' + val + '" toegepast via contextmenu.');
+            sync('Dia-overgang "' + formatPptLabel('transition', val) + '" toegepast via contextmenu.');
           } else if (act === 'align-obj' && obj) {
             for (let k = 0; k < sl.objects.length; k += 1) {
               sl.objects[k].aligned = true;
@@ -1295,7 +1443,7 @@
             sync('Objecten op de dia gegroepeerd via contextmenu.');
           } else if (act === 'animate' && obj) {
             obj.animation = val;
-            sync('Animatie "' + val + '" gekoppeld aan ' + obj.label + ' via contextmenu.');
+            sync('Animatie "' + formatPptLabel('animation', val) + '" gekoppeld aan ' + obj.label + ' via contextmenu.');
           } else if (act === 'edit-alt') {
             ui.focusAlt = true;
             render();
@@ -1326,10 +1474,20 @@
             evaluateLive('Presentatie opgeslagen in OneDrive (Ctrl+S).', 'success');
             return;
           }
-          if (ev.key === 'Escape' && (ui.contextMenu || ui.openMenu || ui.presenterActive)) {
+          if (mod && !ev.altKey && k === 'f') {
+            ev.preventDefault();
+            ui.findOpen = true;
+            ui.shareOpen = false;
+            ui.focusFind = true;
+            render();
+            return;
+          }
+          if (ev.key === 'Escape' && (ui.contextMenu || ui.openMenu || ui.presenterActive || ui.findOpen || ui.shareOpen)) {
             ev.preventDefault();
             ui.contextMenu = null;
             ui.openMenu = null;
+            ui.findOpen = false;
+            ui.shareOpen = false;
             if (ui.presenterActive) {
               stopPresenterTimer();
               ui.presenterActive = false;
@@ -1509,6 +1667,55 @@
         });
       }
 
+      const findQueryInp = containerEl.querySelector('[data-pinput="find-query"]');
+      if (findQueryInp) {
+        findQueryInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        findQueryInp.addEventListener('input', function () { ui.findQuery = this.value; });
+        findQueryInp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const btn = containerEl.querySelector('[data-pact="find-next"]');
+            if (btn) btn.click();
+          }
+        });
+      }
+
+      const shareRecInp = containerEl.querySelector('[data-pinput="share-recipient"]');
+      if (shareRecInp) {
+        shareRecInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
+      }
+
+      function runSlideFind(queryStr) {
+        const needle = String(queryStr || '').trim().toLowerCase();
+        if (!needle) {
+          if (api && typeof api.showFeedback === 'function') {
+            api.showFeedback('Vul eerst een zoekterm in om in de dia’s te zoeken.', 'info');
+          }
+          return -1;
+        }
+        for (let step = 1; step <= state.slides.length; step += 1) {
+          const idx = (state.selectedSlideIndex + step) % state.slides.length;
+          const cand = state.slides[idx];
+          const objText = (cand.objects || []).map(function (o) {
+            return (o.label || '') + ' ' + (o.content || '') + ' ' + (o.altText || '');
+          }).join(' ');
+          const hay = [cand.title || '', cand.subtitle || '', cand.notes || '', cand.section || '', objText].join(' ').toLowerCase();
+          if (hay.indexOf(needle) !== -1) {
+            state.selectedSlideIndex = idx;
+            state.selectedObjectId = cand.objects && cand.objects[0] ? cand.objects[0].id : null;
+            render();
+            if (api && typeof api.showFeedback === 'function') {
+              api.showFeedback('Overeenkomst voor "' + queryStr.trim() + '" gevonden op dia ' + (idx + 1) + ' (' + cand.title + ').', 'info');
+            }
+            return idx;
+          }
+        }
+        if (api && typeof api.showFeedback === 'function') {
+          api.showFeedback('Geen dia gevonden met "' + queryStr.trim() + '".', 'info');
+        }
+        return -1;
+      }
+
       const actBtns = containerEl.querySelectorAll('[data-pact]');
       for (let i = 0; i < actBtns.length; i += 1) {
         actBtns[i].addEventListener('click', function (ev) {
@@ -1524,6 +1731,20 @@
             ui.savedFlag = 'Opgeslagen in OneDrive';
             render();
             evaluateLive('Presentatie opgeslagen in OneDrive (Ctrl+S).', 'success');
+          } else if (act === 'toggle-find') {
+            ui.findOpen = !ui.findOpen;
+            if (ui.findOpen) {
+              ui.shareOpen = false;
+              ui.focusFind = true;
+            }
+            render();
+          } else if (act === 'close-find') {
+            ui.findOpen = false;
+            render();
+          } else if (act === 'find-next') {
+            const qEl = containerEl.querySelector('[data-pinput="find-query"]');
+            ui.findQuery = qEl ? qEl.value : ui.findQuery;
+            runSlideFind(ui.findQuery);
           } else if (act === 'qat-undo') {
             doUndo();
           } else if (act === 'qat-redo') {
@@ -1532,8 +1753,33 @@
             ui.showComments = !ui.showComments;
             render();
           } else if (act === 'share-deck') {
+            ui.shareOpen = !ui.shareOpen;
+            ui.shareCopied = false;
+            if (ui.shareOpen) ui.findOpen = false;
+            render();
+          } else if (act === 'share-close') {
+            ui.shareOpen = false;
+            render();
+          } else if (act === 'share-copy') {
+            ui.shareCopied = true;
+            render();
             if (api && typeof api.showFeedback === 'function') {
-              api.showFeedback('Delen: "' + state.deckTitle + '" staat in OneDrive. Kies personen of kopieer een koppeling om samen te werken.', 'info');
+              api.showFeedback('Koppeling naar "' + state.deckTitle + '" (ROC van Amsterdam) gekopieerd.', 'success');
+            }
+          } else if (act === 'share-send') {
+            const recEl = containerEl.querySelector('[data-pinput="share-recipient"]');
+            const permEl = containerEl.querySelector('[data-pinput="share-perm"]');
+            const who = recEl ? recEl.value.trim() : '';
+            const permLbl = permEl && permEl.value === 'view' ? 'Kan weergeven' : 'Kan bewerken';
+            ui.shareOpen = false;
+            render();
+            if (api && typeof api.showFeedback === 'function') {
+              api.showFeedback(
+                who
+                  ? 'Presentatie "' + state.deckTitle + '" gedeeld met ' + who + ' (' + permLbl + ').'
+                  : 'Deelinstellingen voor "' + state.deckTitle + '" bijgewerkt (' + permLbl + ').',
+                'success',
+              );
             }
           } else if (act === 'start-slideshow') {
             startSlideshow(state.selectedSlideIndex);
@@ -1546,10 +1792,10 @@
             addNewSlide(val || 'content');
           } else if (act === 'set-layout') {
             sl.layout = val || 'content';
-            sync('Dia-indeling gewijzigd naar ' + sl.layout + '.');
+            sync('Dia-indeling gewijzigd naar ' + formatPptLabel('layout', sl.layout) + '.');
           } else if (act === 'set-theme') {
             state.master.theme = val || 'default';
-            sync('Diamodel-thema gewijzigd naar ' + state.master.theme + '.');
+            sync('Diamodel-thema gewijzigd naar ' + formatPptLabel('theme', state.master.theme) + '.');
           } else if (act === 'view-mode') {
             ui.viewMode = (val === 'sorter' || val === 'reading') ? val : 'normal';
             const modeLabel = ui.viewMode === 'sorter' ? 'Diasorteerder' : (ui.viewMode === 'reading' ? 'Leesweergave' : 'Normaal');
@@ -1656,17 +1902,17 @@
             sync('Hand-outmodel koptekst opgeslagen.');
           } else if (act === 'transition') {
             sl.transition = val;
-            sync('Dia-overgang "' + val + '" toegepast op huidige dia.');
+            sync('Dia-overgang "' + formatPptLabel('transition', val) + '" toegepast op huidige dia.');
           } else if (act === 'transition-all') {
             const chosen = sl.transition !== 'none' ? sl.transition : 'fade';
             for (let k = 0; k < state.slides.length; k += 1) {
               state.slides[k].transition = chosen;
             }
-            sync('Overgang "' + chosen + '" consequent op alle dia’s toegepast.', 'success');
+            sync('Overgang "' + formatPptLabel('transition', chosen) + '" consequent op alle dia’s toegepast.', 'success');
           } else if (act === 'animate') {
             if (!obj) return;
             obj.animation = val;
-            sync('Animatie "' + val + '" gekoppeld aan ' + obj.label + '.');
+            sync('Animatie "' + formatPptLabel('animation', val) + '" gekoppeld aan ' + obj.label + '.');
           } else if (act === 'presenter-view') {
             state.presenterViewOpened = true;
             ui.presenterActive = true;
@@ -1799,6 +2045,11 @@
         ui.openMenu = null;
         ui.dragSlideIdx = null;
         ui.focusAlt = false;
+        ui.findOpen = false;
+        ui.findQuery = '';
+        ui.focusFind = false;
+        ui.shareOpen = false;
+        ui.shareCopied = false;
         ui.viewMode = 'normal';
         ui.showGuides = false;
         ui.showNotes = true;
@@ -1836,6 +2087,8 @@
     mount,
     createInitialState,
     evaluateMission,
+    formatPptLabel,
+    getOpenTabsForMission,
   };
 
   const ns = (global.O365 = global.O365 || {});

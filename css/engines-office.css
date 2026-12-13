@@ -24,31 +24,36 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: 0.45rem var(--space-3);
+  padding: 0.2rem var(--space-3);
+  min-height: 44px;
   color: #ffffff;
   background: var(--sim-app-accent, var(--sim-accent, #185ABD));
   border-radius: var(--radius-md) var(--radius-md) 0 0;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .sim-titlebar__left {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
-  flex-wrap: wrap;
+  gap: 0.45rem;
+  flex-wrap: nowrap;
   min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
 }
 
 .sim-autosave-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.15rem 0.55rem;
+  gap: 0.3rem;
+  padding: 0.15rem 0.5rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.16);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .sim-autosave-dot {
@@ -62,30 +67,52 @@
 .sim-titlebar__title {
   font-weight: 700;
   font-size: var(--text-sm);
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .sim-titlebar__search {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.4rem;
-  padding: 0.25rem 0.7rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.68rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.2);
-  color: rgba(255, 255, 255, 0.94);
+  color: rgba(255, 255, 255, 0.96);
+  font: inherit;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sim-titlebar__search:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.sim-titlebar__search:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 1px;
 }
 
 .sim-titlebar__meta {
   font-size: var(--text-xs);
-  opacity: 0.94;
+  opacity: 0.96;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  flex-wrap: wrap;
+  gap: 0.4rem;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .sim-profile-badge {
@@ -99,26 +126,47 @@
   border: 1px solid rgba(255, 255, 255, 0.45);
   font-size: 10px;
   font-weight: 800;
+  flex-shrink: 0;
 }
 
-.sim-ribbon-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.1rem;
-  padding: 0.25rem var(--space-3) 0;
+.sim-ribbon-bar {
+  position: relative;
+  overflow: visible;
   background: #f3f2f1;
   border-bottom: 1px solid #d6d3d1;
 }
 
+.sim-ribbon-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: 0.1rem;
+  padding: 0.2rem var(--space-2) 0;
+  background: #f3f2f1;
+  border-bottom: 1px solid #d6d3d1;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+
+.sim-ribbon-bar > .sim-ribbon-tabs {
+  border-bottom: none;
+}
+
+.sim-ribbon-tabs > .ribbon-drop,
+.sim-ribbon-tabs > .sim-ribbon-tab {
+  flex: 0 0 auto;
+}
+
 .sim-ribbon-tab {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.22rem;
   min-height: 44px;
   min-width: 44px;
-  padding: 0.4rem 0.62rem;
+  padding: 0.35rem 0.56rem;
   border: 1px solid transparent;
   border-bottom: 3px solid transparent;
   background: transparent;
@@ -130,6 +178,22 @@
   border-radius: 5px 5px 0 0;
   white-space: nowrap;
   transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.sim-tab-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--roc-red, #ED1A3B);
+  flex-shrink: 0;
+  margin-left: 1px;
+  box-shadow: 0 0 0 2px rgba(237, 26, 59, 0.16);
+}
+
+.sim-ribbon-tab--file .sim-tab-dot {
+  background: #fde047;
+  box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.3);
 }
 
 .sim-ribbon-tab:hover {
@@ -327,15 +391,25 @@
 
 .sim-statusbar {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  padding: 0.45rem var(--space-3);
+  padding: 0.1rem var(--space-3);
+  min-height: 36px;
   background: var(--roc-surface-subtle);
   border-top: 1px solid var(--roc-border);
   font-size: var(--text-xs);
   color: var(--roc-slate);
+}
+
+.sim-statusbar > span:first-child,
+.word-statusbar__left,
+.excel-status-left {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ------------------ Word Simulator ------------------ */
@@ -2098,30 +2172,13 @@
   white-space: nowrap;
 }
 
-.sim-winctl {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 2px;
-}
-
-.sim-winctl span {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 28px;
-  font-size: 13px;
-  line-height: 1;
-  opacity: 0.92;
-  user-select: none;
-}
-
 .sim-tabbar-actions {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin-left: auto;
-  padding: 0 0 4px;
+  padding: 0 0 2px;
+  flex-shrink: 0;
 }
 
 .sim-share-btn,
@@ -2132,11 +2189,12 @@
   gap: 0.35rem;
   min-width: 44px;
   min-height: 44px;
-  padding: 0 0.85rem;
+  padding: 0 0.72rem;
   border-radius: 4px;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .sim-share-btn {
@@ -2167,7 +2225,8 @@
   align-items: center;
   gap: 2px;
   margin-left: auto;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .sim-viewbtn {
@@ -2223,14 +2282,14 @@
 }
 
 .sim-zoom__range {
-  width: 110px;
+  width: 82px;
   min-height: 44px;
   accent-color: #605e5c;
   cursor: pointer;
 }
 
 .sim-zoom__pct {
-  min-width: 44px;
+  min-width: 40px;
   text-align: right;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -2242,10 +2301,26 @@
   color: #605e5c;
 }
 
-@media (max-width: 640px) {
-  .sim-winctl,
+@media (max-width: 1180px) {
+  .sim-autosave-pill,
   .sim-saved-flag {
     display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .sim-saved-flag,
+  .sim-autosave-pill {
+    display: none;
+  }
+
+  .sim-titlebar,
+  .sim-statusbar {
+    flex-wrap: wrap;
+  }
+
+  .sim-statusbar__right {
+    flex-wrap: wrap;
   }
 
   .sim-zoom__range {
@@ -2284,7 +2359,8 @@
 }
 
 .excel-title-search {
-  min-width: 180px;
+  min-width: 44px;
+  max-width: 160px;
 }
 
 .excel-title-orient {
@@ -2664,7 +2740,6 @@
 @media (max-width: 640px) {
   .excel-act-lbl,
   .excel-title-app,
-  .excel-title-search,
   .excel-status-a11y,
   .excel-sheet-nav {
     display: none;
@@ -2730,8 +2805,9 @@
 .word-search {
   min-width: 44px;
   min-height: 44px;
-  width: clamp(44px, 26vw, 300px);
-  justify-content: flex-start;
+  width: auto;
+  max-width: 160px;
+  justify-content: center;
   border: 1px solid rgba(255, 255, 255, 0.28);
   cursor: pointer;
   font-family: inherit;
@@ -3531,6 +3607,43 @@
   background: #edf4fc;
   border-color: #0078d4;
   color: #005a9e;
+}
+
+.outlook-fmt-btn[aria-pressed="true"] {
+  background: #0078d4;
+  border-color: #0078d4;
+  color: #ffffff;
+}
+
+.outlook-fmt-active-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: #005a9e;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.outlook-compose-body.is-bold {
+  font-weight: 700;
+}
+
+.outlook-compose-body.is-italic {
+  font-style: italic;
+}
+
+.outlook-compose-body.is-underline {
+  text-decoration: underline;
+}
+
+[data-outlook-root] input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--app-outlook, #0078d4);
+  cursor: pointer;
+  flex-shrink: 0;
 }
 
 .outlook-fmt-btn--wide {

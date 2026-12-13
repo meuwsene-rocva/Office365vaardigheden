@@ -426,4 +426,198 @@ test('OutlookEngine (OPT-4): Ctrl+E via document focuses mail-search after Inbox
   }
 });
 
+test('Core Office Engines (R-04): translate all internal enum keys to official Dutch M365 terms', () => {
+  // Word
+  assert.equal(WordEngine.formatWordLabel('style', 'heading1'), 'Kop 1');
+  assert.equal(WordEngine.formatWordLabel('style', 'heading2'), 'Kop 2');
+  assert.equal(WordEngine.formatWordLabel('style', 'normal'), 'Standaard');
+  assert.equal(WordEngine.formatWordLabel('margins', 'narrow'), 'Smal');
+  assert.equal(WordEngine.formatWordLabel('margins', 'wide'), 'Breed');
+  assert.equal(WordEngine.formatWordLabel('orientation', 'portrait'), 'Staand');
+  assert.equal(WordEngine.formatWordLabel('orientation', 'landscape'), 'Liggend');
+
+  // Excel
+  assert.equal(ExcelEngine.formatExcelLabel('format', 'currency'), 'Valuta');
+  assert.equal(ExcelEngine.formatExcelLabel('format', 'percent'), 'Percentage');
+  assert.equal(ExcelEngine.formatExcelLabel('format', 'number'), 'Getal');
+  assert.equal(ExcelEngine.formatExcelLabel('format', 'date'), 'Datum');
+  assert.equal(ExcelEngine.formatExcelLabel('agg', 'SUM'), 'Som');
+  assert.equal(ExcelEngine.formatExcelLabel('agg', 'AVERAGE'), 'Gemiddelde');
+  assert.equal(ExcelEngine.formatExcelLabel('agg', 'COUNT'), 'Aantal');
+
+  // PowerPoint
+  assert.equal(PowerPointEngine.formatPptLabel('theme', 'default'), 'Standaard');
+  assert.equal(PowerPointEngine.formatPptLabel('transition', 'fade'), 'Vervagen');
+  assert.equal(PowerPointEngine.formatPptLabel('transition', 'push'), 'Duwen');
+  assert.equal(PowerPointEngine.formatPptLabel('transition', 'wipe'), 'Vegen');
+  assert.equal(PowerPointEngine.formatPptLabel('layout', 'two-column'), 'Twee kolommen');
+  assert.equal(PowerPointEngine.formatPptLabel('layout', 'title'), 'Titeldia');
+  assert.equal(PowerPointEngine.formatPptLabel('layout', 'content'), 'Titel en inhoud');
+  assert.equal(PowerPointEngine.formatPptLabel('animation', 'motion-path'), 'Animatiepad');
+
+  // Outlook
+  assert.equal(OutlookEngine.folderDisplayLabel('inbox'), 'Postvak IN');
+  assert.equal(OutlookEngine.folderDisplayLabel('sent'), 'Verzonden items');
+  assert.equal(OutlookEngine.formatOutlookLabel('calAccess', 'busy'), 'Alleen beschikbaarheid');
+});
+
+test('ExcelEngine (R-01, R-02, R-05, R-07, R-08): interactive Search, inline Share, dynamic AutoSum, Fluent SVGs, no .sim-winctl', () => {
+  // Dynamic AutoSum range detection (column above & row left)
+  const computed = {
+    C2: { value: 10 },
+    C3: { value: 20 },
+    C4: { value: 30 },
+    A6: { value: 5 },
+    B6: { value: 7 },
+  };
+  assert.equal(ExcelEngine.detectAutoRange('C5', computed), 'C2:C4');
+  assert.equal(ExcelEngine.detectAutoRange('D6', computed), 'A6:B6');
+  assert.equal(ExcelEngine.detectAutoRange('F9', computed), null);
+
+  const feedbackLog = [];
+  const container = createOfficeMockContainer();
+  const ctrl = ExcelEngine.mount(container, {
+    config: {
+      cells: {
+        A1: { raw: 'Product' }, B1: { raw: 'Prijs' },
+        A2: { raw: 'Laptop' }, B2: { raw: 800 },
+        A3: { raw: 'Muis' }, B3: { raw: 25 },
+      },
+      checks: {
+        c1: { type: 'chart', chartType: 'bar' },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg) { feedbackLog.push(msg); },
+    recordError() {},
+    completeMission() {},
+  });
+
+  // No duplicate .sim-winctl and no Unicode emojis in ribbon
+  assert.equal(container.innerHTML.includes('sim-winctl'), false);
+  assert.equal(/[📊❄▦▤⬇⇅]/.test(container.innerHTML), false);
+
+  // Subtle open-step route indicator on Invoegen tab for open chart check
+  const invTab = container.querySelector('[data-xtab="invoegen"]');
+  assert.ok(invTab, 'Invoegen tab should exist');
+  assert.equal(invTab.getAttribute('data-has-open-step'), 'true');
+
+  // Clicking inactive tab switches directly without opening topbar dropdown over toolbar
+  invTab.click();
+  assert.equal(container.querySelector('.ribbon-menu--topbar'), null);
+  // Clicking already active tab toggles its topbar dropdown
+  container.querySelector('[data-xtab="invoegen"]').click();
+  assert.ok(container.querySelector('.ribbon-menu--topbar'));
+
+  // Interactive Search finds "Muis" in A3
+  container.querySelector('[data-xact="toggle-find"]').click();
+  const findInp = container.querySelector('[data-xinput="find-query"]');
+  assert.ok(findInp, 'Excel find input should open');
+  findInp.value = 'Muis';
+  findInp.dispatchEvent({ type: 'input' });
+  container.querySelector('[data-xact="find-next"]').click();
+  assert.equal(ctrl.getState().selectedCell, 'A3');
+  assert.ok(feedbackLog.some((m) => m.includes('A3')));
+
+  // Inline Share dialog opens and copies link with checkmark
+  container.querySelector('[data-xact="share"]').click();
+  assert.ok(container.innerHTML.includes('ROC van Amsterdam'));
+  container.querySelector('[data-xact="share-copy"]').click();
+  assert.ok(container.innerHTML.includes('✓ Koppeling gekopieerd'));
+
+  ctrl.destroy();
+});
+
+test('PowerPointEngine (R-01, R-02, R-04, R-05): interactive Search, inline Share, Dutch UI labels, no .sim-winctl', () => {
+  const feedbackLog = [];
+  const container = createOfficeMockContainer();
+  const ctrl = PowerPointEngine.mount(container, {
+    config: {
+      slides: [
+        { id: 's1', title: 'Welkom', subtitle: 'ROCvA', layout: 'title', section: 'Start', transition: 'none', notes: '', objects: [] },
+        { id: 's2', title: 'Stageplan', subtitle: '', layout: 'two-column', section: 'Inhoud', transition: 'fade', notes: 'Bespreek veiligheid', objects: [] },
+      ],
+      checks: {
+        c1: { type: 'transitionApplied', allSlides: true },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg) { feedbackLog.push(msg); },
+    recordError() {},
+    completeMission() {},
+  });
+
+  // No duplicate .sim-winctl and Dutch labels instead of raw English keys
+  assert.equal(container.innerHTML.includes('sim-winctl'), false);
+  assert.ok(container.innerHTML.includes('Thema: Standaard'));
+  assert.ok(container.innerHTML.includes('Vervagen'));
+  assert.equal(container.innerHTML.includes('Thema: default'), false);
+
+  // Subtle open-step route indicator on Overgangen tab
+  const transTab = container.querySelector('[data-ptab="overgangen"]');
+  assert.equal(transTab.getAttribute('data-has-open-step'), 'true');
+
+  // Interactive Search jumps to slide 2 via notes match
+  container.querySelector('[data-pact="toggle-find"]').click();
+  const findInp = container.querySelector('[data-pinput="find-query"]');
+  assert.ok(findInp, 'PowerPoint find input should open');
+  findInp.value = 'veiligheid';
+  findInp.dispatchEvent({ type: 'input' });
+  container.querySelector('[data-pact="find-next"]').click();
+  assert.equal(ctrl.getState().selectedSlideIndex, 1);
+  assert.ok(feedbackLog.some((m) => m.includes('dia 2')));
+
+  // Inline Share dialog opens and copies link
+  container.querySelector('[data-pact="share-deck"]').click();
+  assert.ok(container.innerHTML.includes('ROC van Amsterdam'));
+  container.querySelector('[data-pact="share-copy"]').click();
+  assert.ok(container.innerHTML.includes('✓ Koppeling gekopieerd'));
+
+  ctrl.destroy();
+});
+
+test('OutlookEngine (R-01, R-04, R-06): B/I/U toggles rich formatting without injecting raw Markdown and no .sim-winctl', () => {
+  const feedbackLog = [];
+  const container = createOfficeMockContainer();
+  const ctrl = OutlookEngine.mount(container, {
+    config: { initialView: 'compose' },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg) { feedbackLog.push(msg); },
+    recordError() {},
+    completeMission() {},
+  });
+
+  assert.equal(container.innerHTML.includes('sim-winctl'), false);
+
+  const bodyBefore = container.querySelector('[data-oinput="body"]');
+  assert.ok(bodyBefore, 'textarea[data-oinput="body"] must remain present for E2E compatibility');
+  bodyBefore.value = 'Geachte mevrouw De Vries,';
+  bodyBefore.dispatchEvent({ type: 'input' });
+
+  // Toggle Bold, Italic, Underline
+  container.querySelector('[data-oact="fmt-body"][data-val="bold"]').click();
+  container.querySelector('[data-oact="fmt-body"][data-val="italic"]').click();
+  container.querySelector('[data-oact="fmt-body"][data-val="underline"]').click();
+
+  // Body text must NOT contain raw Markdown markers
+  const bodyAfter = ctrl.getState().compose.body;
+  assert.equal(bodyAfter.includes('**'), false);
+  assert.equal(bodyAfter.includes('*cursief*'), false);
+  assert.equal(bodyAfter.includes('_onderstreept_'), false);
+
+  // Active button state and visual classes must be applied
+  assert.equal(container.querySelector('[data-oact="fmt-body"][data-val="bold"]').getAttribute('aria-pressed'), 'true');
+  const bodyEl = container.querySelector('[data-oinput="body"]');
+  assert.equal(bodyEl.classList.contains('is-bold'), true);
+  assert.equal(bodyEl.classList.contains('is-italic'), true);
+  assert.equal(bodyEl.classList.contains('is-underline'), true);
+  assert.ok(container.innerHTML.includes('Vet · Cursief · Onderstreept'));
+
+  ctrl.destroy();
+});
+
+
 

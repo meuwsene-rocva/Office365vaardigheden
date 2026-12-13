@@ -441,12 +441,16 @@
 .page-hero {
   background: linear-gradient(135deg, var(--roc-anthracite) 0%, var(--roc-charcoal) 100%);
   color: var(--roc-surface);
-  padding-block: var(--space-8);
+  padding-block: var(--space-5);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
+.portal-hero {
+  padding-block: var(--space-4);
+}
+
 .page-hero__brand {
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
   max-width: 100%;
 }
 
@@ -471,7 +475,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 4px 12px;
+  padding: 3px 10px;
   border-radius: var(--radius-pill);
   background-color: rgba(237, 26, 59, 0.22);
   border: 1px solid rgba(249, 198, 207, 0.45);
@@ -479,23 +483,25 @@
   font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: 0.02em;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-2);
 }
 
 .portal-hero h1,
 .page-hero h1 {
   color: var(--roc-surface);
-  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
-  margin-bottom: var(--space-3);
+  font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+  line-height: 1.2;
+  margin-bottom: var(--space-2);
   overflow-wrap: break-word;
 }
 
 .portal-hero__lead,
 .page-hero__lead {
   color: #E2E8F0;
-  font-size: clamp(0.95rem, 1.4vw, 1.075rem);
-  max-width: 74ch;
-  margin-bottom: var(--space-5);
+  font-size: clamp(0.9rem, 1.25vw, 0.98rem);
+  line-height: 1.45;
+  max-width: 78ch;
+  margin-bottom: var(--space-3);
 }
 
 .page-hero__actions {
@@ -518,8 +524,8 @@
 
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
-  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: var(--space-2);
   margin: 0;
 }
 
@@ -527,7 +533,7 @@
   background-color: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-sm);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-2) var(--space-3);
   min-width: 0;
 }
 
@@ -535,12 +541,12 @@
   font-size: var(--text-xs);
   font-weight: 600;
   color: #D1D8E0;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
 }
 
 .kpi-card dd {
   margin: 0;
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 700;
   color: var(--roc-surface);
   font-variant-numeric: tabular-nums;
@@ -551,25 +557,25 @@
   font-size: var(--text-xs);
   font-weight: 500;
   color: #CBD5E1;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 /* --------------------------------------------------------------------------
    5. Student Identity & Actions Bar (index.html)
    -------------------------------------------------------------------------- */
 .student-bar {
-  margin-block: var(--space-6);
+  margin-block: var(--space-3);
 }
 
 .student-bar__card {
   background-color: var(--roc-surface);
   border: 1px solid var(--roc-border);
   border-radius: var(--radius-md);
-  padding: var(--space-5);
+  padding: var(--space-3) var(--space-4);
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .student-bar__row {
@@ -577,7 +583,7 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-3);
 }
 
 .student-bar__field {
@@ -1794,7 +1800,11 @@
 
   .portal-hero,
   .page-hero {
-    padding-block: var(--space-6);
+    padding-block: var(--space-3);
+  }
+
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .student-bar__card,

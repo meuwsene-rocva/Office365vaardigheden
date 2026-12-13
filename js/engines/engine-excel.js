@@ -41,6 +41,69 @@
     return out;
   }
 
+  const EXCEL_LABELS = {
+    format: {
+      general: 'Standaard',
+      currency: 'Valuta',
+      percent: 'Percentage',
+      number: 'Getal',
+      integer: 'Geheel getal',
+      date: 'Datum',
+    },
+    agg: {
+      SUM: 'Som',
+      AVERAGE: 'Gemiddelde',
+      COUNT: 'Aantal',
+      MAX: 'Maximum',
+      MIN: 'Minimum',
+    },
+    chart: {
+      bar: 'Kolomgrafiek',
+      line: 'Lijngrafiek',
+      pie: 'Cirkelgrafiek',
+    },
+    orientation: {
+      portrait: 'Staand',
+      landscape: 'Liggend',
+    },
+  };
+
+  function formatExcelLabel(category, value) {
+    const map = EXCEL_LABELS[category];
+    const key = String(value === null || value === undefined ? '' : value);
+    return (map && map[key]) || key;
+  }
+
+  function parseCellRefStatic(ref) {
+    const m = /^([A-Z]+)(\d+)$/.exec(String(ref || '').toUpperCase());
+    if (!m) return null;
+    let col = 0;
+    for (let i = 0; i < m[1].length; i += 1) col = col * 26 + (m[1].charCodeAt(i) - 64);
+    return { col: col - 1, row: parseInt(m[2], 10) };
+  }
+
+  function detectAutoRange(selectedCell, computed) {
+    const cur = parseCellRefStatic(selectedCell);
+    if (!cur || !computed) return null;
+    const col = colIdxToLetter(cur.col);
+    let r = cur.row - 1;
+    while (r >= 1 && !(computed[col + r] && typeof computed[col + r].value === 'number')) r -= 1;
+    const end = r;
+    while (r >= 1 && computed[col + r] && typeof computed[col + r].value === 'number') r -= 1;
+    const start = r + 1;
+    if (end >= 1 && start <= end) {
+      return col + start + ':' + col + end;
+    }
+    let c = cur.col - 1;
+    while (c >= 0 && !(computed[colIdxToLetter(c) + cur.row] && typeof computed[colIdxToLetter(c) + cur.row].value === 'number')) c -= 1;
+    const cEnd = c;
+    while (c >= 0 && computed[colIdxToLetter(c) + cur.row] && typeof computed[colIdxToLetter(c) + cur.row].value === 'number') c -= 1;
+    if (cEnd >= 0) {
+      return colIdxToLetter(c + 1) + cur.row + ':' + colIdxToLetter(cEnd) + cur.row;
+    }
+    return null;
+  }
+
   function ico(name) {
     const map = {
       save: '<path d="M3 2.5h8l2.5 2.5v8.5H2.5V2.5H3zm1.5 1.5v3h6V4h-6zm0 5.5v3h7v-3h-7z" fill="currentColor"/>',
@@ -52,6 +115,13 @@
       viewNormal: '<rect x="2" y="2.5" width="12" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><line x1="2" y1="6" x2="14" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="6.5" y1="2.5" x2="6.5" y2="13.5" stroke="currentColor" stroke-width="1.2"/>',
       viewLayout: '<rect x="2.5" y="2" width="11" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><line x1="4.5" y1="5" x2="11.5" y2="5" stroke="currentColor" stroke-width="1.2"/><line x1="4.5" y1="8" x2="11.5" y2="8" stroke="currentColor" stroke-width="1.2"/><line x1="4.5" y1="11" x2="9.5" y2="11" stroke="currentColor" stroke-width="1.2"/>',
       viewPagebreak: '<rect x="2" y="2.5" width="12" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.4"/><line x1="8" y1="2.5" x2="8" y2="13.5" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 1.5"/><line x1="2" y1="8" x2="14" y2="8" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2 1.5"/>',
+      chart: '<path d="M2.5 13.5h11M4 11V7.5h2V11H4zm3.5 0V4.5h2V11h-2zm3.5 0V6h2v5h-2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
+      freeze: '<path d="M8 2v12M2.8 5l10.4 6M13.2 5L2.8 11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/>',
+      condfmt: '<rect x="2" y="2.5" width="12" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="3.5" y="4.5" width="4" height="2.5" fill="currentColor"/><rect x="8.5" y="8.5" width="4" height="2.5" fill="currentColor" opacity="0.55"/>',
+      table: '<rect x="2" y="2.5" width="12" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2" y="2.5" width="12" height="3.2" fill="currentColor" opacity="0.8"/><line x1="6.5" y1="5.7" x2="6.5" y2="13.5" stroke="currentColor" stroke-width="1.1"/><line x1="2" y1="9.5" x2="14" y2="9.5" stroke="currentColor" stroke-width="1.1"/>',
+      fill: '<path d="M8 2.5v8.5M4.8 8.2L8 11.5l3.2-3.3M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
+      sort: '<path d="M5 3v10M2.8 10.5L5 13l2.2-2.5M11 13V3M8.8 5.5L11 3l2.2 2.5" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>',
+      pivot: '<rect x="2" y="2.5" width="12" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="2" y1="6" x2="14" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="6" y1="2.5" x2="6" y2="13.5" stroke="currentColor" stroke-width="1.2"/><path d="M9 11h3v-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
     };
     return '<svg class="sim-ico" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">' + (map[name] || '') + '</svg>';
   }
@@ -439,6 +509,48 @@
     return { statusMap, allPassed, computed };
   }
 
+  function getOpenTabsForMission(state, config) {
+    const cfg = config && typeof config === 'object' ? config : {};
+    const rules = cfg.checks && typeof cfg.checks === 'object' ? cfg.checks : {};
+    const computed = computeSheet(state);
+    const openTabs = {};
+    const keys = Object.keys(rules);
+    for (let i = 0; i < keys.length; i += 1) {
+      const rule = rules[keys[i]];
+      if (!rule || evaluateSingleRule(state, computed, rule)) continue;
+      switch (rule.type) {
+        case 'cellFormula':
+          openTabs.formules = true;
+          break;
+        case 'cellFormat':
+        case 'tableFormatted':
+        case 'conditionalFormat':
+          openTabs.start = true;
+          break;
+        case 'chart':
+        case 'pivot':
+          openTabs.invoegen = true;
+          break;
+        case 'sorted':
+        case 'filtered':
+        case 'dataValidation':
+        case 'goalSeek':
+          openTabs.gegevens = true;
+          break;
+        case 'sheetProtected':
+        case 'sheetRenamed':
+          openTabs.controleren = true;
+          break;
+        case 'frozenTopRow':
+          openTabs.beeld = true;
+          break;
+        default:
+          break;
+      }
+    }
+    return openTabs;
+  }
+
   function mount(containerEl, mission, api) {
     const cfg = (mission && mission.config) || {};
     let state = createInitialState(cfg);
@@ -449,6 +561,11 @@
       contextMenu: null,
       openMenu: null,
       activeDialog: null, // null | 'goalseek'
+      findOpen: false,
+      findQuery: '',
+      focusFind: false,
+      shareOpen: false,
+      shareCopied: false,
       inlineEditCell: null,
       inlineDraft: null,
       editingSheetTab: false,
@@ -938,14 +1055,15 @@
         return '<button type="button" class="sim-btn" data-xact="pivot-slicer" data-val="' + escapeHtml(ug) + '" aria-pressed="' + Boolean(active) + '">' + escapeHtml(ug) + '</button>';
       }).join('');
 
+      const aggLabel = formatExcelLabel('agg', state.pivot.agg);
       return (
         '<div class="excel-card">' +
-          '<strong>Draaitabel (' + escapeHtml(state.pivot.agg) + ') + Slicer</strong>' +
+          '<strong>Draaitabel (' + escapeHtml(aggLabel) + ') + Slicer</strong>' +
           '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
             '<button type="button" class="sim-btn" data-xact="pivot-slicer" data-val="" aria-pressed="' + (!state.pivot.slicerValue) + '">Alle</button>' +
             slicerBtns +
           '</div>' +
-          '<table class="word-table"><thead><tr><th>Rijlabel</th><th>Waarde (' + escapeHtml(state.pivot.agg) + ')</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+          '<table class="word-table"><thead><tr><th>Rijlabel</th><th>Waarde (' + escapeHtml(aggLabel) + ')</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
         '</div>'
       );
     }
@@ -962,19 +1080,20 @@
       );
     }
 
-    function renderFileMenu() {
-      const isOpen = ui.openMenu === 'top-file';
-      const menuHtml =
+    function renderFileMenuBody() {
+      return (
         '<div class="ribbon-menu__section">Bestand — ' + escapeHtml(state.sheetName) + '.xlsx</div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="start-sheet-rename"><span class="ribbon-menu__item-text"><span>Werkblad hernoemen…</span><span class="ribbon-menu__sub">Naam van tabblad onderaan wijzigen</span></span></button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="protect-sheet"><span class="ribbon-menu__item-text"><span>Werkblad beveiligen</span><span class="ribbon-menu__sub">Vergrendelde cellen beschermen</span></span>' + (state.sheetProtected ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<div class="ribbon-menu__divider"></div>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="freeze-top"><span class="ribbon-menu__item-text"><span>Bovenste rij blokkeren</span><span class="ribbon-menu__sub">Koprij zichtbaar houden bij scrollen</span></span>' + (state.frozenTopRow ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="freeze-top"><span class="ribbon-menu__item-text"><span>Bovenste rij blokkeren</span><span class="ribbon-menu__sub">Koprij zichtbaar houden bij scrollen</span></span>' + (state.frozenTopRow ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>'
+      );
+    }
+
+    function renderFileMenu(hasOpen) {
+      const isOpen = ui.openMenu === 'top-file';
       return (
-        '<div class="ribbon-drop">' +
-          '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-xdrop="top-file" aria-haspopup="menu" aria-expanded="' + isOpen + '">Bestand <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>' +
-          (isOpen ? '<div class="ribbon-menu ribbon-menu--topbar" role="menu" aria-label="Bestand menu">' + menuHtml + '</div>' : '') +
-        '</div>'
+        '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-xdrop="top-file" aria-haspopup="menu" aria-expanded="' + isOpen + '"' + (hasOpen ? ' data-has-open-step="true" title="Bestand — hier staat een openstaande opdrachtstap"' : '') + '>Bestand' + (hasOpen ? '<span class="sim-tab-dot" aria-hidden="true"></span>' : '') + ' <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>'
       );
     }
 
@@ -1036,13 +1155,14 @@
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="toggle-gridlines"><span>Rasterlijnen weergeven</span>' + (ui.showGridlines ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="toggle-headers"><span>Koppen (A,B,C / 1,2,3)</span>' + (ui.showHeaders ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
 
+      const autoRange = detectAutoRange(state.selectedCell, computeForDisplay()) || 'B2:B4';
       const autoSumMenu =
         '<div class="ribbon-menu__section">AutoSom (NL-functies)</div>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=SOM(B2:B4)"><span>Σ SOM</span><span class="office-ctx-kbd">=SOM(B2:B4)</span></button>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=GEMIDDELDE(B2:B4)"><span>GEMIDDELDE</span><span class="office-ctx-kbd">=GEMIDDELDE(...)</span></button>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=AANTAL(B2:B4)"><span>AANTAL</span><span class="office-ctx-kbd">=AANTAL(...)</span></button>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=MAX(B2:B4)"><span>MAX</span><span class="office-ctx-kbd">=MAX(...)</span></button>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=MIN(B2:B4)"><span>MIN</span><span class="office-ctx-kbd">=MIN(...)</span></button>';
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=SOM(' + autoRange + ')"><span>Σ SOM</span><span class="office-ctx-kbd">=SOM(' + autoRange + ')</span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=GEMIDDELDE(' + autoRange + ')"><span>GEMIDDELDE</span><span class="office-ctx-kbd">=GEMIDDELDE(' + autoRange + ')</span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=AANTAL(' + autoRange + ')"><span>AANTAL</span><span class="office-ctx-kbd">=AANTAL(' + autoRange + ')</span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=MAX(' + autoRange + ')"><span>MAX</span><span class="office-ctx-kbd">=MAX(' + autoRange + ')</span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=MIN(' + autoRange + ')"><span>MIN</span><span class="office-ctx-kbd">=MIN(' + autoRange + ')</span></button>';
 
       const logicMenu =
         '<div class="ribbon-menu__section">Logisch &amp; Zoeken</div>' +
@@ -1142,13 +1262,13 @@
                 '<button type="button" class="sim-btn" data-xact="format" data-val="percent" aria-label="Procent" title="Procentnotatie (Ctrl+Shift+5)">%</button>' +
               '</div><span class="sim-toolbar-group__label">Getal</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('condfmt', '▦ Opmaak', 'Voorwaardelijke opmaak', m.condMenu, '', 'Voorwaardelijke opmaak') +
-                ribbonDrop('fmttbl', '▤ Tabel', 'Opmaken als tabel', m.tableMenu, '', 'Opmaken als tabel (Ctrl+T)') +
+                ribbonDrop('condfmt', ico('condfmt') + ' Opmaak', 'Voorwaardelijke opmaak', m.condMenu, '', 'Voorwaardelijke opmaak') +
+                ribbonDrop('fmttbl', ico('table') + ' Tabel', 'Opmaken als tabel', m.tableMenu, '', 'Opmaken als tabel (Ctrl+T)') +
               '</div><span class="sim-toolbar-group__label">Stijlen</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 ribbonDrop('start-autosum', 'Σ AutoSom', 'AutoSom functie kiezen', m.autoSumMenu, '', 'AutoSom (Alt+=)') +
-                ribbonDrop('fill', '⬇ Doorvoeren', 'Doorvoeren en wissen', m.fillMenu, '', 'Doorvoeren — omlaag (Ctrl+D)') +
-                ribbonDrop('start-sort', '⇅ Sorteren', 'Sorteren en blokkeren', m.sortMenu, '', 'Sorteren en filteren') +
+                ribbonDrop('fill', ico('fill') + ' Doorvoeren', 'Doorvoeren en wissen', m.fillMenu, '', 'Doorvoeren — omlaag (Ctrl+D)') +
+                ribbonDrop('start-sort', ico('sort') + ' Sorteren', 'Sorteren en blokkeren', m.sortMenu, '', 'Sorteren en filteren') +
               '</div><span class="sim-toolbar-group__label">Bewerken</span></div>' +
             '</div>'
           );
@@ -1158,10 +1278,10 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Excel Invoegen-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('pivot', '▦ Draaitabel', 'Draaitabel invoegen', m.pivotMenu, '', 'Draaitabel invoegen') +
+                ribbonDrop('pivot', ico('pivot') + ' Draaitabel', 'Draaitabel invoegen', m.pivotMenu, '', 'Draaitabel invoegen') +
               '</div><span class="sim-toolbar-group__label">Tabellen</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('charts', '📊 Grafieken', 'Grafiek invoegen', m.chartMenu, '', 'Aanbevolen grafieken (Alt+F1)') +
+                ribbonDrop('charts', ico('chart') + ' Grafieken', 'Grafiek invoegen', m.chartMenu, '', 'Aanbevolen grafieken (Alt+F1)') +
               '</div><span class="sim-toolbar-group__label">Grafieken</span></div>' +
             '</div>'
           );
@@ -1192,7 +1312,7 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Excel Gegevens-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('sort', '⇅ Sorteren', 'Sorteren', m.sortMenu, '', 'Sorteren (A→Z / Z→A)') +
+                ribbonDrop('sort', ico('sort') + ' Sorteren', 'Sorteren', m.sortMenu, '', 'Sorteren (A→Z / Z→A)') +
                 '<input type="text" class="sim-input" data-xinput="filter-val" value="' + escapeHtml((state.filterState && state.filterState.value) || '') + '" placeholder="Filter op tekst in A/B..." aria-label="Filterwaarde">' +
                 '<button type="button" class="sim-btn" data-xact="apply-filter">Filter</button>' +
                 '<button type="button" class="sim-btn" data-xact="clear-filter">Wissen</button>' +
@@ -1220,7 +1340,7 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Excel Beeld">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('freeze', '❄ Titels blokkeren', 'Titels blokkeren', m.freezeMenu, '', 'Titels blokkeren — bovenste rij') +
+                ribbonDrop('freeze', ico('freeze') + ' Titels blokkeren', 'Titels blokkeren', m.freezeMenu, '', 'Titels blokkeren — bovenste rij') +
               '</div><span class="sim-toolbar-group__label">Venster</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 ribbonDrop('show', 'Weergeven', 'Weergeven in werkblad', m.showMenu) +
@@ -1307,26 +1427,9 @@
     }
 
     function autoSumAction() {
-      const cur = parseRef(state.selectedCell);
-      if (!cur) return;
       const computed = computeForDisplay();
-      const col = colIdxToLetter(cur.col);
-      let r = cur.row - 1;
-      while (r >= 1 && !(computed[col + r] && typeof computed[col + r].value === 'number')) r -= 1;
-      const end = r;
-      while (r >= 1 && computed[col + r] && typeof computed[col + r].value === 'number') r -= 1;
-      const start = r + 1;
-      let formula;
-      if (end >= 1 && start <= end) {
-        formula = '=SOM(' + col + start + ':' + col + end + ')';
-      } else {
-        // Geen getallen erboven: probeer de rij links van de cel.
-        let c = cur.col - 1;
-        while (c >= 0 && !(computed[colIdxToLetter(c) + cur.row] && typeof computed[colIdxToLetter(c) + cur.row].value === 'number')) c -= 1;
-        const cEnd = c;
-        while (c >= 0 && computed[colIdxToLetter(c) + cur.row] && typeof computed[colIdxToLetter(c) + cur.row].value === 'number') c -= 1;
-        formula = cEnd >= 0 ? '=SOM(' + colIdxToLetter(c + 1) + cur.row + ':' + colIdxToLetter(cEnd) + cur.row + ')' : '=SOM()';
-      }
+      const detected = detectAutoRange(state.selectedCell, computed);
+      const formula = detected ? '=SOM(' + detected + ')' : '=SOM()';
       ui.selRange = null;
       ui.contextMenu = null;
       ui.openMenu = null;
@@ -1386,18 +1489,28 @@
         { id: 'controleren', label: 'Controleren' },
         { id: 'beeld', label: 'Beeld' },
       ];
-      const tabsHtml = renderFileMenu() + tabs.map(function (t) {
+      const openTabs = getOpenTabsForMission(state, cfg);
+      const tabsHtml = renderFileMenu(Boolean(openTabs.file)) + tabs.map(function (t) {
         const menuId = 'top-' + t.id;
         const isOpen = ui.openMenu === menuId;
+        const hasOpen = Boolean(openTabs[t.id]);
         return (
-          '<div class="ribbon-drop">' +
-            '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (state.activeTab === t.id) + '" aria-haspopup="menu" aria-expanded="' + isOpen + '" data-xtab="' + t.id + '">' +
-              '<span>' + t.label + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
-            '</button>' +
-            (isOpen ? '<div class="ribbon-menu ribbon-menu--topbar" role="menu" aria-label="' + escapeHtml(t.label) + ' menu">' + renderTopTabDropdown(t.id, selCellObj) + '</div>' : '') +
-          '</div>'
+          '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (state.activeTab === t.id) + '" aria-haspopup="menu" aria-expanded="' + isOpen + '" data-xtab="' + t.id + '"' + (hasOpen ? ' data-has-open-step="true" title="' + escapeHtml(t.label) + ' — hier staat een openstaande opdrachtstap"' : '') + '>' +
+            '<span>' + t.label + '</span>' + (hasOpen ? '<span class="sim-tab-dot" aria-hidden="true"></span>' : '') + '<span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
+          '</button>'
         );
       }).join('');
+
+      let topMenuPortalHtml = '';
+      if (ui.openMenu === 'top-file') {
+        topMenuPortalHtml = '<div class="ribbon-menu ribbon-menu--topbar" data-top-trigger="[data-xdrop=&quot;top-file&quot;]" role="menu" aria-label="Bestand menu">' + renderFileMenuBody() + '</div>';
+      } else if (ui.openMenu && ui.openMenu.indexOf('top-') === 0) {
+        const openTabId = ui.openMenu.slice(4);
+        const tabMeta = tabs.find(function (x) { return x.id === openTabId; });
+        if (tabMeta) {
+          topMenuPortalHtml = '<div class="ribbon-menu ribbon-menu--topbar" data-top-trigger="[data-xtab=&quot;' + escapeHtml(openTabId) + '&quot;]" role="menu" aria-label="' + escapeHtml(tabMeta.label) + ' menu">' + renderTopTabDropdown(openTabId, selCellObj) + '</div>';
+        }
+      }
 
       const dCols = displayCols();
       const dRows = displayRows();
@@ -1550,6 +1663,37 @@
           '</div>'
         : '';
 
+      const findBarHtml = ui.findOpen
+        ? '<div class="office-inline-dialog" role="region" aria-label="Zoeken in werkblad">' +
+            '<div class="office-inline-dialog__row">' +
+              '<label style="font-size:12px;font-weight:700;" for="xl-find-inp">Zoeken in werkblad:</label>' +
+              '<input id="xl-find-inp" type="search" class="sim-input" style="flex:1 1 180px;" data-xinput="find-query" value="' + escapeHtml(ui.findQuery) + '" placeholder="Zoek tekst of getal in cellen..." aria-label="Zoekterm werkblad">' +
+              '<button type="button" class="sim-btn sim-btn--primary" data-xact="find-next">Volgende zoeken</button>' +
+              '<button type="button" class="sim-btn" data-xact="close-find" aria-label="Zoeken sluiten" title="Sluiten">✕</button>' +
+            '</div>' +
+          '</div>'
+        : '';
+
+      const shareDialogHtml = ui.shareOpen
+        ? '<div class="office-inline-dialog" role="dialog" aria-modal="true" aria-label="Werkmap delen">' +
+            '<div class="office-inline-dialog__head">' +
+              '<strong>' + ico('share') + ' ‘' + escapeHtml(state.sheetName) + '.xlsx’ delen</strong>' +
+              '<button type="button" class="sim-btn" data-xact="share-close" aria-label="Delen sluiten" title="Sluiten">✕</button>' +
+            '</div>' +
+            '<div class="office-inline-dialog__row">' +
+              '<input type="text" class="sim-input" style="flex:1 1 200px;" data-xinput="share-recipient" placeholder="Voeg een naam, groep of e-mailadres toe" aria-label="Naam, groep of e-mailadres">' +
+              '<select class="sim-select" data-xinput="share-perm" aria-label="Machtiging">' +
+                '<option value="edit">Kan bewerken</option><option value="view">Kan weergeven</option>' +
+              '</select>' +
+            '</div>' +
+            '<p class="word-share__info">Alleen personen in <strong>ROC van Amsterdam</strong> met de koppeling kunnen deze werkmap openen.</p>' +
+            '<div class="office-inline-dialog__row">' +
+              '<button type="button" class="sim-btn sim-btn--primary" data-xact="share-send">Verzenden</button>' +
+              '<button type="button" class="sim-btn" data-xact="share-copy">' + (ui.shareCopied ? '✓ Koppeling gekopieerd' : 'Koppeling kopiëren') + '</button>' +
+            '</div>' +
+          '</div>'
+        : '';
+
       containerEl.innerHTML =
         '<div class="sim-app excel-app" data-excel-root="true" tabindex="-1" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
           '<div class="sim-titlebar excel-titlebar">' +
@@ -1562,19 +1706,23 @@
               '</span>' +
             '</div>' +
             '<div class="sim-titlebar__meta">' +
-              '<span class="sim-titlebar__search excel-title-search" title="Zoeken">' + ico('search') + '<span>Zoeken</span></span>' +
+              '<button type="button" class="sim-titlebar__search excel-title-search" data-xact="toggle-find" aria-expanded="' + ui.findOpen + '" title="Zoeken in werkblad (Ctrl+F)" aria-label="Zoeken in werkblad (Ctrl+F)">' + ico('search') + '<span>Zoeken</span></button>' +
               '<span class="excel-title-orient">' + (ui.pageOrientation === 'landscape' ? 'Liggend' : 'Staand') + (state.sheetProtected ? ' · Beveiligd' : '') + '</span>' +
               '<span class="sim-profile-badge" aria-hidden="true" title="Student MBO">MBO</span>' +
-              '<span class="sim-winctl" aria-hidden="true"><span>—</span><span>▢</span><span>✕</span></span>' +
             '</div>' +
           '</div>' +
-          '<div class="sim-ribbon-tabs" role="tablist" aria-label="Excel-lint">' + tabsHtml +
-            '<div class="sim-tabbar-actions excel-tabbar-actions">' +
-              '<button type="button" class="sim-comments-btn" data-xact="toggle-comments" aria-pressed="' + ui.commentsOpen + '" title="Opmerkingen" aria-label="Opmerkingen">' + ico('comment') + '<span class="excel-act-lbl">Opmerkingen</span></button>' +
-              '<button type="button" class="sim-share-btn" data-xact="share" title="Delen" aria-label="Delen">' + ico('share') + '<span class="excel-act-lbl">Delen</span></button>' +
+          '<div class="sim-ribbon-bar">' +
+            '<div class="sim-ribbon-tabs" role="tablist" aria-label="Excel-lint">' + tabsHtml +
+              '<div class="sim-tabbar-actions excel-tabbar-actions">' +
+                '<button type="button" class="sim-comments-btn" data-xact="toggle-comments" aria-pressed="' + ui.commentsOpen + '" title="Opmerkingen" aria-label="Opmerkingen">' + ico('comment') + '<span class="excel-act-lbl">Opmerkingen</span></button>' +
+                '<button type="button" class="sim-share-btn" data-xact="share" aria-expanded="' + ui.shareOpen + '" title="Delen" aria-label="Delen">' + ico('share') + '<span class="excel-act-lbl">Delen</span></button>' +
+              '</div>' +
             '</div>' +
+            topMenuPortalHtml +
           '</div>' +
           renderToolbar() +
+          findBarHtml +
+          shareDialogHtml +
           goalSeekDialogHtml +
           commentsHtml +
           (ui.showFormulaBar
@@ -1626,7 +1774,14 @@
         '</div>';
 
       wireEvents();
-      if (ui.focusFormula) {
+      if (ui.focusFind) {
+        ui.focusFind = false;
+        const findInp = containerEl.querySelector('[data-xinput="find-query"]');
+        if (findInp) {
+          findInp.focus();
+          findInp.select();
+        }
+      } else if (ui.focusFormula) {
         ui.focusFormula = false;
         const fInp = containerEl.querySelector('[data-xinput="formula"]');
         if (fInp) {
@@ -1674,9 +1829,20 @@
           menuEl.classList.remove('ribbon-menu--right');
           menuEl.style.left = '';
           menuEl.style.right = '';
+          const trigSel = menuEl.getAttribute('data-top-trigger');
+          if (trigSel && menuEl.parentElement) {
+            const trigEl = containerEl.querySelector(trigSel);
+            if (trigEl) {
+              const tRect = trigEl.getBoundingClientRect();
+              const pRect = menuEl.parentElement.getBoundingClientRect();
+              const desiredLeft = Math.max(6, Math.round(tRect.left - pRect.left));
+              menuEl.style.left = desiredLeft + 'px';
+            }
+          }
           const mRect = menuEl.getBoundingClientRect();
           if (mRect.right > appRect.right - 6) {
             menuEl.classList.add('ribbon-menu--right');
+            menuEl.style.left = '';
             const rRect = menuEl.getBoundingClientRect();
             if (rRect.left < appRect.left + 6) {
               menuEl.classList.remove('ribbon-menu--right');
@@ -1706,11 +1872,11 @@
           const tid = this.getAttribute('data-xtab');
           const menuId = 'top-' + tid;
           ui.contextMenu = null;
-          if (state.activeTab === tid && ui.openMenu === menuId) {
+          if (state.activeTab !== tid) {
+            state.activeTab = tid;
             ui.openMenu = null;
           } else {
-            state.activeTab = tid;
-            ui.openMenu = menuId;
+            ui.openMenu = ui.openMenu === menuId ? null : menuId;
           }
           render();
         });
@@ -2057,7 +2223,7 @@
             const cell = state.cells[ref] || { raw: '', format: 'general', header: false, locked: false };
             cell.format = val;
             state.cells[ref] = cell;
-            sync('Getalnotatie van ' + ref + ' ingesteld op ' + val + ' via contextmenu.');
+            sync('Getalnotatie van ' + ref + ' ingesteld op ' + formatExcelLabel('format', val) + ' via contextmenu.');
           } else if (act === 'format-table') {
             state.tableFormatted = !state.tableFormatted;
             sync(state.tableFormatted ? 'Gegevensbereik opgemaakt als officiële Excel-tabel.' : 'Tabelopmaak verwijderd.');
@@ -2157,6 +2323,14 @@
             autoSumAction();
             return;
           }
+          if (mod && !ev.altKey && k === 'f') {
+            ev.preventDefault();
+            ui.findOpen = true;
+            ui.shareOpen = false;
+            ui.focusFind = true;
+            render();
+            return;
+          }
           if (ev.key === 'Escape' && ui.selRange && !inField) {
             ev.preventDefault();
             ui.selRange = null;
@@ -2164,11 +2338,13 @@
             render();
             return;
           }
-          if (ev.key === 'Escape' && (ui.contextMenu || ui.openMenu || ui.inlineEditCell || ui.editingSheetTab || ui.activeDialog)) {
+          if (ev.key === 'Escape' && (ui.contextMenu || ui.openMenu || ui.inlineEditCell || ui.editingSheetTab || ui.activeDialog || ui.findOpen || ui.shareOpen)) {
             ev.preventDefault();
             ui.contextMenu = null;
             ui.openMenu = null;
             ui.activeDialog = null;
+            ui.findOpen = false;
+            ui.shareOpen = false;
             ui.inlineEditCell = null;
             ui.inlineDraft = null;
             ui.inlineMode = null;
@@ -2373,6 +2549,64 @@
         });
       }
 
+      const findQueryInp = containerEl.querySelector('[data-xinput="find-query"]');
+      if (findQueryInp) {
+        findQueryInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        findQueryInp.addEventListener('input', function () { ui.findQuery = this.value; });
+        findQueryInp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const btn = containerEl.querySelector('[data-xact="find-next"]');
+            if (btn) btn.click();
+          }
+        });
+      }
+
+      const shareRecInp = containerEl.querySelector('[data-xinput="share-recipient"]');
+      if (shareRecInp) {
+        shareRecInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
+      }
+
+      function runSheetFind(queryStr) {
+        const needle = String(queryStr || '').trim().toLowerCase();
+        if (!needle) {
+          if (api && typeof api.showFeedback === 'function') {
+            api.showFeedback('Vul eerst een zoekterm in om in het werkblad te zoeken.', 'info');
+          }
+          return null;
+        }
+        const computed = computeForDisplay();
+        const refs = [];
+        const dRows = displayRows();
+        const dCols = displayCols();
+        for (let r = 1; r <= dRows; r += 1) {
+          for (let c = 0; c < dCols; c += 1) {
+            refs.push(colIdxToLetter(c) + r);
+          }
+        }
+        const curIdx = refs.indexOf(state.selectedCell);
+        for (let step = 1; step <= refs.length; step += 1) {
+          const ref = refs[(Math.max(0, curIdx) + step) % refs.length];
+          const rawStr = state.cells[ref] && state.cells[ref].raw !== undefined ? String(state.cells[ref].raw) : '';
+          const valStr = computed[ref] && computed[ref].value !== undefined && computed[ref].value !== null ? String(computed[ref].value) : '';
+          if (rawStr.toLowerCase().indexOf(needle) !== -1 || valStr.toLowerCase().indexOf(needle) !== -1) {
+            state.selectedCell = ref;
+            ui.selRange = null;
+            ui.formulaDraft = null;
+            ui.focusCellRef = ref;
+            render();
+            if (api && typeof api.showFeedback === 'function') {
+              api.showFeedback('Overeenkomst voor "' + queryStr.trim() + '" gevonden in cel ' + ref + '.', 'info');
+            }
+            return ref;
+          }
+        }
+        if (api && typeof api.showFeedback === 'function') {
+          api.showFeedback('Geen cel gevonden met "' + queryStr.trim() + '".', 'info');
+        }
+        return null;
+      }
+
       const actBtns = containerEl.querySelectorAll('[data-xact]');
       for (let i = 0; i < actBtns.length; i += 1) {
         actBtns[i].addEventListener('click', function (ev) {
@@ -2386,6 +2620,20 @@
           ui.contextMenu = null;
           if (act === 'qat-save') {
             saveAction();
+          } else if (act === 'toggle-find') {
+            ui.findOpen = !ui.findOpen;
+            if (ui.findOpen) {
+              ui.shareOpen = false;
+              ui.focusFind = true;
+            }
+            render();
+          } else if (act === 'close-find') {
+            ui.findOpen = false;
+            render();
+          } else if (act === 'find-next') {
+            const qEl = containerEl.querySelector('[data-xinput="find-query"]');
+            ui.findQuery = qEl ? qEl.value : ui.findQuery;
+            runSheetFind(ui.findQuery);
           } else if (act === 'focus-fx') {
             const curRaw = String((state.cells[state.selectedCell] && state.cells[state.selectedCell].raw) || '');
             ui.showFormulaBar = true;
@@ -2408,9 +2656,33 @@
             ui.commentsOpen = !ui.commentsOpen;
             render();
           } else if (act === 'share') {
+            ui.shareOpen = !ui.shareOpen;
+            ui.shareCopied = false;
+            if (ui.shareOpen) ui.findOpen = false;
+            render();
+          } else if (act === 'share-close') {
+            ui.shareOpen = false;
+            render();
+          } else if (act === 'share-copy') {
+            ui.shareCopied = true;
             render();
             if (api && typeof api.showFeedback === 'function') {
-              api.showFeedback('Delen: "' + state.sheetName + '.xlsx" staat in OneDrive. Kies personen en stel in of ze mogen bewerken of alleen weergeven.', 'info');
+              api.showFeedback('Koppeling naar "' + state.sheetName + '.xlsx" (ROC van Amsterdam) gekopieerd.', 'success');
+            }
+          } else if (act === 'share-send') {
+            const recEl = containerEl.querySelector('[data-xinput="share-recipient"]');
+            const permEl = containerEl.querySelector('[data-xinput="share-perm"]');
+            const who = recEl ? recEl.value.trim() : '';
+            const permLbl = permEl && permEl.value === 'view' ? 'Kan weergeven' : 'Kan bewerken';
+            ui.shareOpen = false;
+            render();
+            if (api && typeof api.showFeedback === 'function') {
+              api.showFeedback(
+                who
+                  ? 'Werkmap "' + state.sheetName + '.xlsx" gedeeld met ' + who + ' (' + permLbl + ').'
+                  : 'Deelinstellingen voor "' + state.sheetName + '.xlsx" bijgewerkt (' + permLbl + ').',
+                'success',
+              );
             }
           } else if (act === 'new-sheet') {
             render();
@@ -2436,7 +2708,7 @@
             clearCellValue(state.selectedCell);
           } else if (act === 'page-orient') {
             ui.pageOrientation = val === 'landscape' ? 'landscape' : 'portrait';
-            sync('Afdrukstand werkblad ingesteld op ' + (ui.pageOrientation === 'landscape' ? 'Liggend' : 'Staand') + '.');
+            sync('Afdrukstand werkblad ingesteld op ' + formatExcelLabel('orientation', ui.pageOrientation) + '.');
           } else if (act === 'toggle-gridlines') {
             ui.showGridlines = !ui.showGridlines;
             sync(ui.showGridlines ? 'Rasterlijnen weergegeven.' : 'Rasterlijnen verborgen.');
@@ -2458,7 +2730,8 @@
             sync('Opvulkleur van ' + (bgRefs.length > 1 ? 'bereik ' + rangeLabel() : 'cel ' + state.selectedCell) + ' bijgewerkt.');
           } else if (act === 'insert-fx') {
             ui.showFormulaBar = true;
-            ui.formulaDraft = val || '=SOM(B2:B4)';
+            const fallbackRange = detectAutoRange(state.selectedCell, computeForDisplay()) || 'B2:B4';
+            ui.formulaDraft = val || '=SOM(' + fallbackRange + ')';
             ui.focusFormula = true;
             render();
           } else if (act === 'format') {
@@ -2470,7 +2743,7 @@
               cell.format = val;
               state.cells[fRef] = cell;
             }
-            sync('Getalnotatie van ' + (fmtRefs.length > 1 ? 'bereik ' + rangeLabel() : state.selectedCell) + ' ingesteld op ' + val + '.');
+            sync('Getalnotatie van ' + (fmtRefs.length > 1 ? 'bereik ' + rangeLabel() : state.selectedCell) + ' ingesteld op ' + formatExcelLabel('format', val) + '.');
           } else if (act === 'autofill') {
             applyAutoFillDown();
           } else if (act === 'format-table') {
@@ -2489,10 +2762,10 @@
               title: (state.chart && state.chart.title) || 'Overzicht ' + state.sheetName,
               altText: (state.chart && state.chart.altText) || '',
             };
-            sync('Grafiek ingevoegd. Pas eventueel de titel en alt-tekst aan.');
+            sync(formatExcelLabel('chart', state.chart.type) + ' ingevoegd. Pas eventueel de titel en alt-tekst aan.');
           } else if (act === 'pivot') {
             state.pivot = { rowField: 'A', valueField: 'B', agg: val || 'SUM', slicerValue: '' };
-            sync('Draaitabel aangemaakt met aggregatie ' + (val || 'SUM') + '.');
+            sync('Draaitabel aangemaakt met aggregatie ' + formatExcelLabel('agg', state.pivot.agg) + '.');
           } else if (act === 'pivot-slicer') {
             if (state.pivot) {
               state.pivot.slicerValue = val || '';
@@ -2663,6 +2936,11 @@
         ui.contextMenu = null;
         ui.openMenu = null;
         ui.activeDialog = null;
+        ui.findOpen = false;
+        ui.findQuery = '';
+        ui.focusFind = false;
+        ui.shareOpen = false;
+        ui.shareCopied = false;
         ui.inlineEditCell = null;
         ui.inlineDraft = null;
         ui.editingSheetTab = false;
@@ -2714,6 +2992,9 @@
     evaluateMission,
     toggleCellRefAbsolute,
     buildChartSvgMarkup,
+    formatExcelLabel,
+    detectAutoRange,
+    getOpenTabsForMission,
   };
 
   const ns = (global.O365 = global.O365 || {});

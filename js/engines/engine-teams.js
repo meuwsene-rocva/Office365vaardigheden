@@ -255,6 +255,20 @@
     return 'Vandaag ' + hh + ':' + mm;
   }
 
+  function getTeamsFileBadge(filename) {
+    const ext = String(filename || '').split('.').pop().toLowerCase();
+    if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
+      return { label: 'X', cls: 'teams-fico--xlsx' };
+    }
+    if (ext === 'pptx' || ext === 'ppt') {
+      return { label: 'P', cls: 'teams-fico--pptx' };
+    }
+    if (ext === 'pdf') {
+      return { label: 'PDF', cls: 'teams-fico--pdf' };
+    }
+    return { label: 'W', cls: 'teams-fico--docx' };
+  }
+
   function mount(containerEl, mission, api) {
     const cfg = (mission && mission.config) || {};
     let state = createInitialState(cfg);
@@ -294,6 +308,44 @@
     }
 
     let ui = freshUi();
+    let meetingSeconds = 0;
+    let meetingTimerId = null;
+
+    function formatMeetingTimer(totalSec) {
+      const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+      const hh = Math.floor(s / 3600);
+      const mm = Math.floor((s % 3600) / 60);
+      const ss = s % 60;
+      const p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+      return p2(hh) + ':' + p2(mm) + ':' + p2(ss);
+    }
+
+    function stopMeetingTimer() {
+      if (meetingTimerId !== null) {
+        clearInterval(meetingTimerId);
+        meetingTimerId = null;
+      }
+    }
+
+    function syncMeetingTimer() {
+      if (state.meeting.joined && !destroyed) {
+        if (meetingSeconds < 1) meetingSeconds = 1;
+        if (meetingTimerId === null) {
+          meetingTimerId = setInterval(function () {
+            if (destroyed || !state.meeting.joined) {
+              stopMeetingTimer();
+              return;
+            }
+            meetingSeconds += 1;
+            const el = containerEl.querySelector('[data-tm-timer="true"]');
+            if (el) el.textContent = formatMeetingTimer(meetingSeconds);
+          }, 1000);
+        }
+      } else {
+        stopMeetingTimer();
+        meetingSeconds = 0;
+      }
+    }
 
     const cleanupOutside = (global.O365 && global.O365.SimUI && typeof global.O365.SimUI.bindOutsideAndEscape === 'function')
       ? global.O365.SimUI.bindOutsideAndEscape(containerEl, function () {
@@ -309,6 +361,7 @@
 
     function sync(msg, type) {
       if (destroyed) return;
+      syncMeetingTimer();
       render();
       const res = evaluateMission(state, cfg);
       if (api && typeof api.updateChecklist === 'function') {
@@ -664,9 +717,10 @@
           '<div class="teams-ftable" role="table" aria-label="Bestanden in kanaal">' +
             '<div class="teams-ftable__head" role="row"><span role="columnheader">Naam</span><span role="columnheader">Gewijzigd</span><span role="columnheader">Gewijzigd door</span><span role="columnheader">Acties</span></div>' +
             state.files.map(function (f) {
+              const badge = getTeamsFileBadge(f.name);
               return (
                 '<div class="teams-ftable__row" role="row">' +
-                  '<span class="teams-ftable__name" role="cell"><span class="teams-fico" aria-hidden="true">W</span><strong>' + escapeHtml(f.name) + '</strong>' +
+                  '<span class="teams-ftable__name" role="cell"><span class="teams-fico ' + badge.cls + '" aria-hidden="true">' + badge.label + '</span><strong>' + escapeHtml(f.name) + '</strong>' +
                     (f.edited ? ' <span class="collab-badge collab-badge--ok">Samen bewerkt</span>' : '') +
                     (f.pinnedAsTab ? ' <span class="collab-badge collab-badge--ok">Vastgepind als tabblad</span>' : '') +
                   '</span>' +
@@ -761,7 +815,7 @@
             '<div class="teams-meetbar__title">' +
               (m.recordingStarted ? '<span class="teams-rec-pill" role="status">● OPNAME ACTIEF</span>' : '') +
               '<strong>Vergadering in #' + escapeHtml(ch.name) + '</strong>' +
-              '<span class="teams-meetbar__timer">' + (m.joined ? '00:12:48' : 'Niet verbonden') + '</span>' +
+              '<span class="teams-meetbar__timer" data-tm-timer="true">' + (m.joined ? formatMeetingTimer(Math.max(1, meetingSeconds)) : 'Niet verbonden') + '</span>' +
             '</div>' +
             '<div class="teams-meetbar__group">' +
               mbtn('data-tmmpanel="chat"', 'chat', 'Chat', ui.meetPanel === 'chat') +
@@ -904,6 +958,34 @@
       } catch (_err) {}
     }
 
+    function renderRailContextBanner(ch) {
+      if (ui.rail === 'activiteit') {
+        return (
+          '<div class="teams-rail-banner teams-rail-banner--activity" role="region" aria-label="Activiteit overzicht">' +
+            '<strong>🔔 Activiteit — Recente meldingen</strong>' +
+            '<span>• <strong>Stagebegeleider</strong> plaatste een bericht in #' + escapeHtml(ch.name) + ' · • <strong>Sanne de Vries</strong> bewerkte een gedeeld document.</span>' +
+          '</div>'
+        );
+      }
+      if (ui.rail === 'chat') {
+        return (
+          '<div class="teams-rail-banner teams-rail-banner--chat" role="region" aria-label="Chat overzicht">' +
+            '<strong>💬 Chat — Directe gesprekken</strong>' +
+            '<span>Recente 1-op-1 chats: Stagebegeleider (Beschikbaar) · Sanne de Vries. Voor teamopdrachten plaats je een bericht in kanaal #' + escapeHtml(ch.name) + ' hieronder.</span>' +
+          '</div>'
+        );
+      }
+      if (ui.rail === 'oproepen') {
+        return (
+          '<div class="teams-rail-banner teams-rail-banner--calls" role="region" aria-label="Oproepen overzicht">' +
+            '<strong>📞 Oproepen — Snelkiezer</strong>' +
+            '<span>Contacten: Stagebegeleider · Sanne de Vries · Mohamed El Amrani. Klik op <em>Deelnemen aan vergadering</em> om een videogesprek te starten.</span>' +
+          '</div>'
+        );
+      }
+      return '';
+    }
+
     function renderInternal() {
       const ch = curChannel();
       // Net als in echte Teams krijgt een vergadering het volledige venster (kanaallijst verborgen)
@@ -919,6 +1001,13 @@
         mainHtml = renderGovernance();
       }
 
+      const statusHelpBySec = {
+        posts: 'Tip: reageer op een bestaande thread of plaats een nieuw bericht (gebruik @ voor vermeldingen).',
+        files: 'Tip: open een bestand om samen te bewerken, pin het vast als tabblad of koppel een app-tab.',
+        meeting: 'Tip: neem deel, demp je microfoon, deel alleen een app-venster (AVG) en vraag toestemming vóór opname.',
+        governance: 'Tip: stel rol- en gastmachtigingen in en leg teamafspraken vast.',
+      };
+
       containerEl.innerHTML =
         '<div class="collab-app teams-app" data-teams-root="true" tabindex="-1" style="--collab-accent: ' + ACCENT_COLOR + ';">' +
           renderTitleBar() +
@@ -927,8 +1016,13 @@
             (showList ? renderListPane() : '') +
             '<section class="teams-main" aria-label="Kanaal ' + escapeHtml(ch.name) + '">' +
               renderChannelHeader(ch) +
+              renderRailContextBanner(ch) +
               '<div class="teams-main__body teams-main__body--' + escapeHtml(state.activeSection) + '">' + mainHtml + '</div>' +
             '</section>' +
+          '</div>' +
+          '<div class="collab-status teams-status">' +
+            '<span>Microsoft Teams · #' + escapeHtml(ch.name) + ' (' + state.channels.length + ' kanalen)</span>' +
+            '<span>' + escapeHtml(statusHelpBySec[state.activeSection] || statusHelpBySec.posts) + '</span>' +
           '</div>' +
         '</div>';
 
@@ -975,21 +1069,25 @@
       const rootApp = containerEl.querySelector('[data-teams-root="true"]');
       if (rootApp) {
         const openMenus = containerEl.querySelectorAll('.collab-menu');
-        const appRect = rootApp.getBoundingClientRect();
         for (let m = 0; m < openMenus.length; m += 1) {
           const menuEl = openMenus[m];
-          menuEl.classList.remove('collab-menu--right');
-          menuEl.style.left = '';
-          menuEl.style.right = '';
-          const mRect = menuEl.getBoundingClientRect();
-          if (mRect.right > appRect.right - 6) {
-            menuEl.classList.add('collab-menu--right');
-            const rRect = menuEl.getBoundingClientRect();
-            if (rRect.left < appRect.left + 6) {
-              menuEl.classList.remove('collab-menu--right');
-              const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
-              menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
-              menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
+          if (global.O365 && global.O365.SimUI && typeof global.O365.SimUI.clampPopup === 'function') {
+            global.O365.SimUI.clampPopup(menuEl, rootApp);
+          } else {
+            const appRect = rootApp.getBoundingClientRect();
+            menuEl.classList.remove('collab-menu--right');
+            menuEl.style.left = '';
+            menuEl.style.right = '';
+            const mRect = menuEl.getBoundingClientRect();
+            if (mRect.right > appRect.right - 6) {
+              menuEl.classList.add('collab-menu--right');
+              const rRect = menuEl.getBoundingClientRect();
+              if (rRect.left < appRect.left + 6) {
+                menuEl.classList.remove('collab-menu--right');
+                const pRect = menuEl.parentElement ? menuEl.parentElement.getBoundingClientRect() : appRect;
+                menuEl.style.left = Math.round(appRect.left + 6 - pRect.left) + 'px';
+                menuEl.style.maxWidth = Math.max(200, Math.round(appRect.width - 12)) + 'px';
+              }
             }
           }
         }
@@ -1308,7 +1406,8 @@
         const priv = containerEl.querySelector('[data-tminput="new-chan-priv"]');
         const nm = inp ? inp.value.trim() : '';
         if (!nm) {
-          recordErr('Vul eerst een duidelijke kanaalnaam in.');
+          feedback('Typ eerst een duidelijke kanaalnaam in het veld en klik daarna opnieuw op + Kanaal toevoegen.');
+          if (inp) inp.focus();
           return;
         }
         const id = 'ch_' + (state.channels.length + 1);
@@ -1376,7 +1475,8 @@
         const inp = containerEl.querySelector('[data-tminput="new-tab"]');
         const nm = inp ? inp.value.trim() : '';
         if (!nm) {
-          recordErr('Vul eerst de naam van de app of het tabblad in (bijv. Planner).');
+          feedback('Typ eerst de naam van een app of tabblad (bijv. Planner) en klik daarna opnieuw op + Tabblad koppelen.');
+          if (inp) inp.focus();
           return;
         }
         ch.tabs.push(nm);
@@ -1438,17 +1538,22 @@
       }
     }
 
+    syncMeetingTimer();
     render();
 
     return {
       reset: function () {
+        stopMeetingTimer();
+        meetingSeconds = 0;
         state = createInitialState(cfg);
         completed = false;
         ui = freshUi();
+        syncMeetingTimer();
         render();
       },
       destroy: function () {
         destroyed = true;
+        stopMeetingTimer();
         cleanupOutside();
         containerEl.innerHTML = '';
       },
@@ -1469,6 +1574,7 @@
     createInitialState,
     evaluateMission,
     formatTeamsMentions,
+    getTeamsFileBadge,
   };
 
   const ns = (global.O365 = global.O365 || {});

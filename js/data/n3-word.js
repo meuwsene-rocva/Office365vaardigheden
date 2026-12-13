@@ -1017,7 +1017,7 @@
         "title": "Praktijkproef MO-110 (3): Revisies, AVG-controle en eind-PDF",
         "engine": "word",
         "briefing": "Rond het adviesrapport foutloos af: handel de openstaande revisie af, los het AVG-punt in de Documentcontrole op, voeg alt-tekst toe aan de grafiekfiguur en exporteer als PDF.",
-        "hint": "Werk eerst de revisie, Documentcontrole en alt-tekst af voordat je op \"Exporteren als PDF\" klikt.",
+        "hint": "Open tabblad Controleren om de openstaande revisie af te handelen, los het AVG-punt op in de Documentcontrole, vul de alt-tekst van de grafiekfiguur in en klik daarna op \"Exporteren als PDF\" via tabblad Bestand.",
         "checklist": [
           {
             "id": "c1",

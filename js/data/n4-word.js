@@ -881,7 +881,7 @@
         "title": "Praktijkproef MO-111 (2): Formuliervelden, beveiliging en .dotx-sjabloon",
         "engine": "word",
         "briefing": "Plaats 2 formuliervelden via Invoegen, activeer \"Bewerken beperken\" via Controleren en sla het pakket via Bestand op als .dotx-sjabloon.",
-        "hint": "Invoegen → 2× Formulierveld, Controleren → Bewerken beperken, Verzendlijsten → Opslaan als sjabloon (.dotx).",
+        "hint": "Invoegen → 2× Formulierveld, Controleren → Bewerken beperken, Bestand → Opslaan als sjabloon (.dotx).",
         "checklist": [
           {
             "id": "c1",
@@ -920,7 +920,7 @@
         "title": "Praktijkproef MO-111 (3): Mail Merge voltooien en AVG-schone PDF leveren",
         "engine": "word",
         "briefing": "Voeg «Voornaam» en «Bedrijf» in, voer Afdruk samenvoegen uit, verwijder het verborgen AVG-issue in de Documentcontrole en exporteer als PDF.",
-        "hint": "Alle acties staan op tabblad Bestand en in de Documentcontrole onderaan.",
+        "hint": "Ga naar tabblad Verzendlijsten om «Voornaam» en «Bedrijf» in te voegen en Afdruk samenvoegen uit te voeren. Los daarna het AVG-punt op in de Documentcontrole onderaan en exporteer als PDF via tabblad Bestand.",
         "checklist": [
           {
             "id": "c1",

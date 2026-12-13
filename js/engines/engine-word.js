@@ -18,6 +18,21 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  const WORD_LABELS = {
+    style: { normal: 'Standaard', title: 'Titel', heading1: 'Kop 1', heading2: 'Kop 2' },
+    margins: { normal: 'Normaal', narrow: 'Smal', wide: 'Breed' },
+    orientation: { portrait: 'Staand', landscape: 'Liggend' },
+    styleSet: { standaard: 'Standaard', zakelijk: 'Zakelijk', modern: 'Modern' },
+    align: { left: 'Links uitlijnen', center: 'Centreren', right: 'Rechts uitlijnen', justify: 'Uitvullen' },
+    list: { bullet: 'Opsommingstekens', numbered: 'Nummering', none: 'Geen lijst' },
+  };
+
+  function formatWordLabel(category, value) {
+    const map = WORD_LABELS[category];
+    const key = String(value === null || value === undefined ? '' : value);
+    return (map && map[key]) || key;
+  }
+
   // Fluent-achtige lijniconen (inline SVG, geen externe bronnen)
   const ICON_PATHS = {
     save: '<path d="M4 3h10l3 3v11H4z"/><path d="M7 3v4h6V3M7 17v-5h7v5"/>',
@@ -298,6 +313,58 @@
       }
     }
     return { statusMap, allPassed };
+  }
+
+  function getOpenTabsForMission(state, config) {
+    const cfg = config && typeof config === 'object' ? config : {};
+    const rules = cfg.checks && typeof cfg.checks === 'object' ? cfg.checks : {};
+    const openTabs = {};
+    const keys = Object.keys(rules);
+    for (let i = 0; i < keys.length; i += 1) {
+      const rule = rules[keys[i]];
+      if (!rule || evaluateSingleRule(state, rule)) continue;
+      switch (rule.type) {
+        case 'blockStyle':
+        case 'blockProp':
+        case 'blockTextIncludes':
+        case 'blockTextExcludes':
+        case 'minHeadings':
+        case 'minListItems':
+        case 'formatPainterUsed':
+        case 'findReplace':
+          openTabs.start = true;
+          break;
+        case 'tableExists':
+        case 'imageAltText':
+        case 'headerFooter':
+          openTabs.invoegen = true;
+          break;
+        case 'layout':
+          if (rule.styleSet) openTabs.ontwerpen = true;
+          if (rule.hasPageBreak) openTabs.invoegen = true;
+          if (rule.columns || rule.orientation || rule.margins || rule.hasSectionBreak) openTabs.indeling = true;
+          break;
+        case 'references':
+          openTabs.verwijzingen = true;
+          break;
+        case 'mailMerge':
+          openTabs.verzendlijsten = true;
+          break;
+        case 'review':
+          openTabs.controleren = true;
+          break;
+        case 'inspector':
+          openTabs.file = true;
+          break;
+        case 'formsProtection':
+          if (rule.minFormFields || rule.restrictEditing) openTabs.controleren = true;
+          if (rule.savedAsTemplate || rule.exportedPdf || rule.fileNameIncludes) openTabs.file = true;
+          break;
+        default:
+          break;
+      }
+    }
+    return openTabs;
   }
 
   function wildcardToRegex(pattern) {
@@ -645,21 +712,22 @@
       );
     }
 
-    function renderFileMenu() {
-      const isOpen = ui.openMenu === 'top-file';
-      const menuHtml =
+    function renderFileMenuBody() {
+      return (
         '<div class="ribbon-menu__section">Bestand — ' + escapeHtml(state.protection.savedFileName) + '</div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="open-save-dialog"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Opslaan als / Bestandsnaam wijzigen…</span><span class="ribbon-menu__sub">Bestandsnaam aanpassen, .dotx of PDF</span></span></span></button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="save-dotx"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Opslaan als sjabloon (.dotx)</span><span class="ribbon-menu__sub">Herbruikbaar Word-sjabloon</span></span></span>' + (state.protection.savedAsTemplate ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="export-pdf"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Exporteren als PDF</span><span class="ribbon-menu__sub">Definitieve opmaak delen</span></span></span>' + (state.protection.exportedPdf ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<div class="ribbon-menu__divider"></div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="restrict-editing"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Document beveiligen</span><span class="ribbon-menu__sub">Bewerken beperken aan/uit</span></span></span>' + (state.protection.restrictEditing ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-wtab-jump="verzendlijsten"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Verzendlijsten openen…</span><span class="ribbon-menu__sub">Samenvoegvelden &amp; brieven</span></span></span></button>';
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-wtab-jump="verzendlijsten"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Verzendlijsten openen…</span><span class="ribbon-menu__sub">Samenvoegvelden &amp; brieven</span></span></span></button>'
+      );
+    }
+
+    function renderFileMenu(hasOpen) {
+      const isOpen = ui.openMenu === 'top-file';
       return (
-        '<div class="ribbon-drop">' +
-          '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-wdrop="top-file" aria-haspopup="menu" aria-expanded="' + isOpen + '">Bestand <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>' +
-          (isOpen ? '<div class="ribbon-menu ribbon-menu--topbar" role="menu" aria-label="Bestand menu">' + menuHtml + '</div>' : '') +
-        '</div>'
+        '<button type="button" class="sim-ribbon-tab sim-ribbon-tab--file" data-wdrop="top-file" aria-haspopup="menu" aria-expanded="' + isOpen + '"' + (hasOpen ? ' data-has-open-step="true" title="Bestand — hier staat een openstaande opdrachtstap"' : '') + '>Bestand' + (hasOpen ? '<span class="sim-tab-dot" aria-hidden="true"></span>' : '') + ' <span class="ribbon-drop-caret" aria-hidden="true">▾</span></button>'
       );
     }
 
@@ -1084,18 +1152,28 @@
         { id: 'beeld', label: 'Beeld' },
       ];
 
-      const tabsHtml = renderFileMenu() + tabs.map(function (t) {
+      const openTabs = getOpenTabsForMission(state, cfg);
+      const tabsHtml = renderFileMenu(Boolean(openTabs.file)) + tabs.map(function (t) {
         const menuId = 'top-' + t.id;
         const isOpen = ui.openMenu === menuId;
+        const hasOpen = Boolean(openTabs[t.id]);
         return (
-          '<div class="ribbon-drop">' +
-            '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (state.activeTab === t.id) + '" aria-haspopup="menu" aria-expanded="' + isOpen + '" data-wtab="' + t.id + '">' +
-              '<span>' + t.label + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
-            '</button>' +
-            (isOpen ? '<div class="ribbon-menu ribbon-menu--topbar" role="menu" aria-label="' + escapeHtml(t.label) + ' menu">' + renderTopTabDropdown(t.id, sel) + '</div>' : '') +
-          '</div>'
+          '<button type="button" class="sim-ribbon-tab" role="tab" aria-selected="' + (state.activeTab === t.id) + '" aria-haspopup="menu" aria-expanded="' + isOpen + '" data-wtab="' + t.id + '"' + (hasOpen ? ' data-has-open-step="true" title="' + escapeHtml(t.label) + ' — hier staat een openstaande opdrachtstap"' : '') + '>' +
+            '<span>' + t.label + '</span>' + (hasOpen ? '<span class="sim-tab-dot" aria-hidden="true"></span>' : '') + '<span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
+          '</button>'
         );
       }).join('');
+
+      let topMenuPortalHtml = '';
+      if (ui.openMenu === 'top-file') {
+        topMenuPortalHtml = '<div class="ribbon-menu ribbon-menu--topbar" data-top-trigger="[data-wdrop=&quot;top-file&quot;]" role="menu" aria-label="Bestand menu">' + renderFileMenuBody() + '</div>';
+      } else if (ui.openMenu && ui.openMenu.indexOf('top-') === 0) {
+        const openTabId = ui.openMenu.slice(4);
+        const tabMeta = tabs.find(function (x) { return x.id === openTabId; });
+        if (tabMeta) {
+          topMenuPortalHtml = '<div class="ribbon-menu ribbon-menu--topbar" data-top-trigger="[data-wtab=&quot;' + escapeHtml(openTabId) + '&quot;]" role="menu" aria-label="' + escapeHtml(tabMeta.label) + ' menu">' + renderTopTabDropdown(openTabId, sel) + '</div>';
+        }
+      }
 
       const tocHtml = state.hasToc
         ? '<div class="word-hf-bar"><strong>Automatische inhoudsopgave:</strong> ' +
@@ -1396,14 +1474,16 @@
               '<button type="button" class="sim-titlebar__search word-search" data-wsearch="true" title="Zoeken (Ctrl+F)" aria-label="Zoeken in document (Ctrl+F)">' + ico('search') + '<span>Zoeken</span></button>' +
               (state.protection.restrictEditing ? '<span class="sim-badge sim-badge--warn">Beveiligd</span>' : '') +
               '<span class="sim-profile-badge" aria-hidden="true">MBO</span>' +
-              '<span class="sim-winctl" aria-hidden="true"><span>—</span><span>▢</span><span>✕</span></span>' +
             '</div>' +
           '</div>' +
-          '<div class="sim-ribbon-tabs" role="tablist" aria-label="Word-lint">' + tabsHtml +
-            '<div class="sim-tabbar-actions">' +
-              '<button type="button" class="sim-comments-btn" data-wcomments="true" aria-pressed="' + commentsVisible + '" title="Opmerkingen">' + ico('comment') + '<span>Opmerkingen</span></button>' +
-              '<button type="button" class="sim-share-btn" data-wshare="true" aria-expanded="' + ui.shareOpen + '" title="Delen">' + ico('share') + '<span>Delen</span></button>' +
+          '<div class="sim-ribbon-bar">' +
+            '<div class="sim-ribbon-tabs" role="tablist" aria-label="Word-lint">' + tabsHtml +
+              '<div class="sim-tabbar-actions">' +
+                '<button type="button" class="sim-comments-btn" data-wcomments="true" aria-pressed="' + commentsVisible + '" title="Opmerkingen">' + ico('comment') + '<span>Opmerkingen</span></button>' +
+                '<button type="button" class="sim-share-btn" data-wshare="true" aria-expanded="' + ui.shareOpen + '" title="Delen">' + ico('share') + '<span>Delen</span></button>' +
+              '</div>' +
             '</div>' +
+            topMenuPortalHtml +
           '</div>' +
           renderRibbonControls() +
           shareDialogHtml +
@@ -1514,9 +1594,20 @@
           menuEl.classList.remove('ribbon-menu--right');
           menuEl.style.left = '';
           menuEl.style.right = '';
+          const trigSel = menuEl.getAttribute('data-top-trigger');
+          if (trigSel && menuEl.parentElement) {
+            const trigEl = containerEl.querySelector(trigSel);
+            if (trigEl) {
+              const tRect = trigEl.getBoundingClientRect();
+              const pRect = menuEl.parentElement.getBoundingClientRect();
+              const desiredLeft = Math.max(6, Math.round(tRect.left - pRect.left));
+              menuEl.style.left = desiredLeft + 'px';
+            }
+          }
           const mRect = menuEl.getBoundingClientRect();
           if (mRect.right > appRect.right - 6) {
             menuEl.classList.add('ribbon-menu--right');
+            menuEl.style.left = '';
             const rRect = menuEl.getBoundingClientRect();
             if (rRect.left < appRect.left + 6) {
               menuEl.classList.remove('ribbon-menu--right');
@@ -1546,11 +1637,11 @@
           const tid = this.getAttribute('data-wtab');
           const menuId = 'top-' + tid;
           ui.contextMenu = null;
-          if (state.activeTab === tid && ui.openMenu === menuId) {
+          if (state.activeTab !== tid) {
+            state.activeTab = tid;
             ui.openMenu = null;
           } else {
-            state.activeTab = tid;
-            ui.openMenu = menuId;
+            ui.openMenu = ui.openMenu === menuId ? null : menuId;
           }
           render();
         });
@@ -1889,7 +1980,7 @@
           }
           ui.contextMenu = null;
           if (act === 'style') {
-            applyBlockChange(function (b) { b.style = val; }, 'Stijl aangepast naar ' + val + ' via contextmenu.');
+            applyBlockChange(function (b) { b.style = val; }, 'Stijl aangepast naar ' + formatWordLabel('style', val) + ' via contextmenu.');
           } else if (act === 'toggle') {
             applyBlockChange(function (b) { b[prop] = !b[prop]; }, 'Tekenopmaak bijgewerkt via contextmenu.');
           } else if (act === 'list') {
@@ -2140,7 +2231,7 @@
       if (styleSel) {
         styleSel.addEventListener('change', function () {
           state.styleSet = this.value;
-          sync('Documentstijlset ingesteld op ' + state.styleSet + '.');
+          sync('Documentstijlset ingesteld op ' + formatWordLabel('styleSet', state.styleSet) + '.');
         });
       }
 
@@ -2154,10 +2245,10 @@
           ui.contextMenu = null;
           ui.openMenu = null;
           if (act === 'style') {
-            applyBlockChange(function (b) { b.style = val; }, 'Stijl aangepast naar ' + val + '.');
+            applyBlockChange(function (b) { b.style = val; }, 'Stijl aangepast naar ' + formatWordLabel('style', val) + '.');
           } else if (act === 'styleset') {
             state.styleSet = val || 'standaard';
-            sync('Documentstijlset ingesteld op ' + state.styleSet + '.');
+            sync('Documentstijlset ingesteld op ' + formatWordLabel('styleSet', state.styleSet) + '.');
           } else if (act === 'toggle-findbar') {
             ui.findBarOpen = !ui.findBarOpen;
             ui.focusFind = ui.findBarOpen;
@@ -2334,10 +2425,10 @@
             sync('Kolomindeling gewijzigd naar ' + state.columns + ' kolom(men).');
           } else if (act === 'orientation') {
             state.orientation = val === 'landscape' ? 'landscape' : 'portrait';
-            sync('Afdrukstand gewijzigd.');
+            sync('Afdrukstand gewijzigd naar ' + formatWordLabel('orientation', state.orientation) + '.');
           } else if (act === 'margins') {
             state.margins = val;
-            sync('Paginamarges ingesteld op ' + val + '.');
+            sync('Paginamarges ingesteld op ' + formatWordLabel('margins', val) + '.');
           } else if (act === 'insert-toc') {
             const hasHeadings = state.blocks.some(function (b) { return b.style === 'heading1' || b.style === 'heading2'; });
             if (!hasHeadings) {
@@ -2681,6 +2772,8 @@
     mount,
     createInitialState,
     evaluateMission,
+    formatWordLabel,
+    getOpenTabsForMission,
   };
 
   const ns = (global.O365 = global.O365 || {});

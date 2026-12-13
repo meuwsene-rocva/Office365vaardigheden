@@ -581,4 +581,274 @@ test('OneDriveEngine (OPT-4): Ctrl+Z and Ctrl+Y restore focus to [data-od-root="
   ctrl.destroy();
 });
 
+test('OneDriveEngine (R2 B1, B2, B5): direct command-bar buttons, 2-tap move after Cut, version badge fix after v1.0 restore, and clickable Deze pc', () => {
+  const feedbackLog = [];
+  const container = createMockContainer();
+  const ctrl = OneDriveEngine.mount(container, {
+    config: {
+      folders: [
+        { id: 'root', name: 'Mijn bestanden', area: 'onedrive', parentId: null },
+        { id: 'fl_stage', name: 'Stage_2026', area: 'onedrive', parentId: 'root' },
+      ],
+      files: [
+        { id: 'f1', name: 'Verslag.docx', folderId: 'root', version: '2.0', versions: ['1.0 (Goedgekeurd)', '2.0 (Huidig)'], share: { scope: 'private', role: 'view', expiry: '' }, metadata: { status: 'Concept', afdeling: 'Stage' }, deleted: false },
+      ],
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbackLog.push({ msg, type }); },
+    recordError() {},
+    completeMission() {},
+  });
+
+  // Select f1 -> direct Verplaatsen, Versies, Metadata buttons visible on command bar
+  container.querySelector('[data-odselect="f1"]').click();
+  assert.ok(container.querySelector('.wex-commandbar') !== null || container.innerHTML.includes('📁 Verplaatsen'));
+  assert.ok(container.innerHTML.includes('🕒 Versies'), 'Versies button should be directly visible when a file is selected');
+  assert.ok(container.innerHTML.includes('🏷 Metadata'), 'Metadata button should be directly visible when a file is selected');
+
+  // Open Versies dialog -> restore v1.0 -> reopen Versies -> badge must show ✓ Huidig (v1.0) and NOT Huidig on v2.0
+  container.querySelector('[data-odact="open-dialog-versions"]').click();
+  assert.ok(container.innerHTML.includes('✓ Huidig (v2.0)'), 'v2.0 should initially be marked Huidig');
+  container.querySelector('[data-odact="restore-v1"]').click();
+  assert.equal(ctrl.getState().files[0].version, '1.0');
+
+  container.querySelector('[data-odact="open-dialog-versions"]').click();
+  assert.ok(container.innerHTML.includes('✓ Huidig (v1.0)'), 'v1.0 should be marked ✓ Huidig (v1.0) after restore');
+  assert.equal(container.querySelector('[data-odact="restore-v1"]'), null, 'restore-v1 button should not appear once v1.0 is active');
+  assert.ok(!container.innerHTML.includes('2.0 (Huidig)'), 'v2.0 label must not falsely display (Huidig) when v1.0 is active');
+  container.querySelector('[data-odact="close-dialog"]').click();
+
+  // 2-tap move: click Cut -> move banner appears -> 1-tap click on Stage_2026 moves f1 immediately
+  container.querySelector('[data-odact="cut-file"]').click();
+  assert.ok(container.innerHTML.includes('wex-move-banner'), '2-tap move banner should appear after Cut');
+  container.querySelector('[data-odselect-folder="fl_stage"]').click();
+  assert.equal(ctrl.getState().files[0].folderId, 'fl_stage', 'Single tap on folder after Cut should move file directly');
+  assert.equal(ctrl.getState().clipboardFileId, null, 'Clipboard should clear after move');
+
+  // Clickable Deze pc item gives local vs cloud educational feedback
+  const localBtn = container.querySelector('[data-odact="local-pc-info"][data-val="Bureaublad"]');
+  assert.ok(localBtn, 'Deze pc Bureaublad button should be clickable');
+  localBtn.click();
+  assert.ok(feedbackLog.some((f) => f.msg.includes('lokaal') && f.msg.includes('OneDrive')), 'Clicking Deze pc item should explain local vs OneDrive cloud');
+
+  ctrl.destroy();
+});
+
+test('SecurityAiEngine (R2 B3, B9): Copilot cp-run validates required cfg.checks fields and AVG/Phishing show live counters', () => {
+  const feedbackLog = [];
+  const errors = [];
+  let latestChecklist = null;
+  const container = createMockContainer();
+  const ctrl = SecurityAiEngine.mount(container, {
+    config: {
+      initialMode: 'copilot',
+      checks: {
+        c1: { type: 'copilotPromptBuilt', requireContext: true, requireSource: true, requireExpectation: true, requirePiiScrub: true },
+      },
+    },
+  }, {
+    updateChecklist(map) { latestChecklist = map; },
+    showFeedback(msg, type) { feedbackLog.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  // Visible field titles with status badges
+  assert.ok(container.innerHTML.includes('1. Doel'), 'Copilot Doel label should be visible');
+  assert.ok(container.innerHTML.includes('2. Context'), 'Copilot Context label should be visible');
+  assert.ok(container.innerHTML.includes('3. Bron'), 'Copilot Bron label should be visible');
+  assert.ok(container.innerHTML.includes('4. Verwachting'), 'Copilot Verwachting label should be visible');
+
+  // Fill ONLY Doel and click cp-run -> must NOT mark promptExecuted or show green success
+  const goalInp = container.querySelector('[data-sinput="cp-goal"]');
+  goalInp.value = 'Vat de werkafspraken helder samen';
+  goalInp.dispatchEvent({ type: 'input' });
+  container.querySelector('[data-sact="cp-run"]').click();
+
+  assert.equal(ctrl.getState().copilot.promptExecuted, false, 'cp-run must not execute when required Context/Bron/Verwachting/AVG-check are missing');
+  assert.equal(errors.length, 0, 'Missing optional-looking required fields should give helpful info, not punish with error');
+  assert.ok(feedbackLog.some((f) => f.type === 'info' && f.msg.includes('Context') && f.msg.includes('Bron')), 'Feedback should specifically name missing required parts');
+
+  // Fill remaining required parts + AVG check -> now cp-run succeeds and checklist passes
+  const ctxInp = container.querySelector('[data-sinput="cp-context"]');
+  ctxInp.value = 'Voor nieuwe MBO-stagiairs op Westpoort';
+  ctxInp.dispatchEvent({ type: 'input' });
+  const srcInp = container.querySelector('[data-sinput="cp-source"]');
+  srcInp.value = 'Handboek.docx';
+  srcInp.dispatchEvent({ type: 'input' });
+  const expInp = container.querySelector('[data-sinput="cp-expect"]');
+  expInp.value = '5 korte bullets';
+  expInp.dispatchEvent({ type: 'input' });
+  container.querySelector('[data-sact="cp-scrub"]').click();
+  container.querySelector('[data-sact="cp-run"]').click();
+
+  assert.equal(ctrl.getState().copilot.promptExecuted, true);
+  assert.equal(latestChecklist && latestChecklist.c1, true, 'Checklist c1 should pass once all required fields are complete');
+
+  // Post-run input edit should trigger evaluateLive() immediately
+  ctxInp.value = 'kort';
+  ctxInp.dispatchEvent({ type: 'input' });
+  assert.equal(latestChecklist && latestChecklist.c1, false, 'Editing after promptExecuted should re-evaluate live');
+
+  // Switch to AVG mode -> top guide and live redaction counter present
+  container.querySelector('[data-smode="avg"]').click();
+  assert.ok(container.innerHTML.includes('Zwartgelakt: 0 / 3'), 'AVG mode should show live redaction counter');
+
+  // Switch to Phishing mode -> clickable Waarom dit belangrijk is + red-flag counter
+  container.querySelector('[data-smode="phishing"]').click();
+  assert.ok(container.innerHTML.includes('Gevonden: 0 / 3'), 'Phishing mode should show live red-flag counter');
+  const whyBtn = container.querySelector('[data-sact="ph-why"]');
+  assert.ok(whyBtn, 'Waarom dit belangrijk is should be a clickable button');
+  whyBtn.click();
+  assert.ok(container.innerHTML.includes('spoofing / CEO-fraude'), 'Clicking Waarom dit belangrijk is should open explanation');
+
+  ctrl.destroy();
+});
+
+test('ProductivityEngine (R2 B4, B7, B8, B12): Planner 2-tap bucket buttons, Forms option delete & clearer label, OneNote readable heading & no error on empty + clicks', () => {
+  const errors = [];
+  const feedbackLog = [];
+  const container = createMockContainer();
+  const ctrl = ProductivityEngine.mount(container, { config: { initialTool: 'planner' } }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbackLog.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  // ROCvA tenant mark in prod-suitebar
+  assert.ok(container.innerHTML.includes('prod-suitebar__tenant'), 'prod-suitebar should include ROCvA tenant mark');
+
+  // Planner 2-tap bucket quick-move buttons above board
+  const moveDoneBtn = container.querySelector('[data-pract="pl-quick-move"][data-bucket="done"]');
+  assert.ok(moveDoneBtn, 'Planner 2-tap move button for Afgerond bucket should exist');
+  moveDoneBtn.click();
+  assert.equal(ctrl.getState().planner.cards[0].bucketId, 'done', '2-tap bucket button should move selected card directly');
+
+  // Empty + Bucket click gives friendly info + focus, NO error penalty
+  container.querySelector('[data-pract="pl-add-bucket"]').click();
+  assert.equal(errors.length, 0, 'Empty + Bucket click must not record an error');
+  assert.equal(container.lastFocused && container.lastFocused.getAttribute('data-prinput'), 'pl-new-bucket');
+
+  // Switch to Forms: Validatie/Vertakking label + option delete (>2 options)
+  container.querySelector('[data-prtool="forms"]').click();
+  assert.ok(container.innerHTML.includes('⋯ Validatie / Vertakking'), 'Forms more button should clearly label Validatie / Vertakking');
+  const typeSel = container.querySelector('[data-prinput="fm-edit-qtype"]');
+  typeSel.value = 'choice';
+  typeSel.dispatchEvent({ type: 'change' });
+  container.querySelector('[data-pract="fm-add-opt"]').click();
+  assert.equal(ctrl.getState().forms.questions[0].options.length, 3);
+  const delOptBtn = container.querySelector('[data-pract="fm-del-opt"]');
+  assert.ok(delOptBtn, 'Choice option delete button should appear when >2 options exist');
+  delOptBtn.click();
+  assert.equal(ctrl.getState().forms.questions[0].options.length, 2);
+
+  // Switch to OneNote: H1 Kop uses readable Dutch heading without raw ##, empty + Sectie gives info not error
+  container.querySelector('[data-prtool="onenote"]').click();
+  container.querySelector('[data-pract="on-fmt"][data-val="heading"]').click();
+  const noteContent = ctrl.getState().onenote.sections[0].pages[0].content;
+  assert.ok(!noteContent.includes('## '), 'OneNote H1 Kop should not insert raw Markdown ##');
+  assert.ok(noteContent.includes('KOP:'), 'OneNote H1 Kop should insert readable Dutch heading');
+
+  container.querySelector('[data-pract="on-add-sec"]').click();
+  assert.equal(errors.length, 0, 'Empty + Sectie click must not record an error');
+  assert.equal(container.lastFocused && container.lastFocused.getAttribute('data-prinput'), 'on-new-sec');
+
+  ctrl.destroy();
+});
+
+test('TeamsEngine (R2 B6, B8): extension-based file icons, distinct rail banners, and no error on empty + Kanaal', () => {
+  // Pure extension icon helper check
+  assert.deepEqual(TeamsEngine.getTeamsFileBadge('Verslag.docx'), { label: 'W', cls: 'teams-fico--docx' });
+  assert.deepEqual(TeamsEngine.getTeamsFileBadge('Begroting.xlsx'), { label: 'X', cls: 'teams-fico--xlsx' });
+  assert.deepEqual(TeamsEngine.getTeamsFileBadge('Pitch.pptx'), { label: 'P', cls: 'teams-fico--pptx' });
+  assert.deepEqual(TeamsEngine.getTeamsFileBadge('Handleiding.pdf'), { label: 'PDF', cls: 'teams-fico--pdf' });
+
+  const errors = [];
+  const feedbackLog = [];
+  const container = createMockContainer();
+  const ctrl = TeamsEngine.mount(container, {
+    config: {
+      files: [
+        { id: 'f1', name: 'Begroting.xlsx', edited: false, pinnedAsTab: false },
+        { id: 'f2', name: 'Handboek.pdf', edited: false, pinnedAsTab: false },
+      ],
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbackLog.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  // Empty + Kanaal click gives friendly info + focus, NO error penalty
+  container.querySelector('[data-tmact="add-chan"]').click();
+  assert.equal(errors.length, 0, 'Empty + Kanaal click must not record an error');
+  assert.equal(container.lastFocused && container.lastFocused.getAttribute('data-tminput'), 'new-chan');
+  assert.ok(feedbackLog.length > 0, 'Empty + Kanaal click should show helpful info message');
+
+  // Switch to Bestanden -> renders X and PDF icons with extension classes
+  container.querySelector('[data-tmsec="files"]').click();
+  assert.ok(container.innerHTML.includes('teams-fico--xlsx'), 'Excel file should render with teams-fico--xlsx');
+  assert.ok(container.innerHTML.includes('teams-fico--pdf'), 'PDF file should render with teams-fico--pdf');
+
+  // Activiteit rail item renders distinct context banner
+  container.querySelector('[data-tmrail="activiteit"]').click();
+  assert.ok(container.innerHTML.includes('teams-rail-banner--activity'), 'Activiteit rail should show distinct activity banner');
+
+  ctrl.destroy();
+});
+
+test('SecurityAiEngine (R2 Iter 2): typing BSN/PII after successful Copilot cp-run immediately resets copilotPromptBuilt to false', () => {
+  let latestChecklist = null;
+  const container = createMockContainer();
+  const ctrl = SecurityAiEngine.mount(container, {
+    config: {
+      initialMode: 'copilot',
+      checks: {
+        c1: { type: 'copilotPromptBuilt', requireContext: true, requireSource: true, requireExpectation: true, requirePiiScrub: true },
+      },
+    },
+  }, {
+    updateChecklist(map) { latestChecklist = map; },
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+
+  const goalInp = container.querySelector('[data-sinput="cp-goal"]');
+  const ctxInp = container.querySelector('[data-sinput="cp-context"]');
+  const srcInp = container.querySelector('[data-sinput="cp-source"]');
+  const expInp = container.querySelector('[data-sinput="cp-expect"]');
+
+  goalInp.value = 'Vat de werkafspraken helder samen';
+  goalInp.dispatchEvent({ type: 'input' });
+  ctxInp.value = 'Voor nieuwe MBO-stagiairs op Westpoort';
+  ctxInp.dispatchEvent({ type: 'input' });
+  srcInp.value = 'Handboek.docx';
+  srcInp.dispatchEvent({ type: 'input' });
+  expInp.value = '5 korte bullets';
+  expInp.dispatchEvent({ type: 'input' });
+  container.querySelector('[data-sact="cp-scrub"]').click();
+  container.querySelector('[data-sact="cp-run"]').click();
+
+  assert.equal(ctrl.getState().copilot.promptExecuted, true);
+  assert.equal(latestChecklist && latestChecklist.c1, true, 'copilotPromptBuilt should pass after valid cp-run');
+
+  // Typing a BSN into goal after cp-run must immediately invalidate copilotPromptBuilt via live re-evaluation
+  goalInp.value = 'Vat samen voor klant met BSN 123456789';
+  goalInp.dispatchEvent({ type: 'input' });
+  assert.equal(latestChecklist && latestChecklist.c1, false, 'Typing a BSN after cp-run must immediately reset copilotPromptBuilt to false');
+
+  // Removing the BSN restores the valid state on live re-evaluation
+  goalInp.value = 'Vat de werkafspraken helder samen';
+  goalInp.dispatchEvent({ type: 'input' });
+  assert.equal(latestChecklist && latestChecklist.c1, true, 'Removing the BSN should restore copilotPromptBuilt to true');
+
+  ctrl.destroy();
+});
+
+
+
 

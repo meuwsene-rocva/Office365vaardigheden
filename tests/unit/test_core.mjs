@@ -1218,3 +1218,151 @@ describe('SimUI (js/game-core.js)', () => {
     assert.equal(fitsRes.dx, 0);
   });
 });
+
+// =============================================================================
+// 7. Student Guidance, Inline Hint, Checklist Progress & N1/N3/N4 Hint Fixes
+// =============================================================================
+describe('Student Guidance & Lesson Hint Alignment (G-01..G-05, Survey 3 P1)', () => {
+  it('computes live checklist progress, percent, and first open next-step spotlight accurately', () => {
+    const emptyProg = GameCore.getChecklistProgress(null);
+    assert.deepEqual(emptyProg, {
+      total: 0,
+      completed: 0,
+      percent: 0,
+      nextId: null,
+      nextIndex: -1,
+      nextLabel: '',
+      allDone: false,
+    });
+
+    const sampleLesson = {
+      id: 'n1-basis-w1',
+      missions: [
+        {
+          id: 'm1',
+          engine: 'onedrive',
+          hint: 'Klik op Nieuw om een map te maken.',
+          checklist: [
+            { id: 'c1', label: 'Map Stage gemaakt' },
+            { id: 'c2', label: 'Bestand hernoemd' },
+            { id: 'c3', label: 'Bestand verplaatst' },
+          ],
+        },
+      ],
+    };
+
+    const st = GameCore.createShellState(sampleLesson);
+    const m = st.missions[0];
+
+    // Initial state: 0/3 done, next step is c1 (Stap 1)
+    const p0 = GameCore.getChecklistProgress(m);
+    assert.equal(p0.total, 3);
+    assert.equal(p0.completed, 0);
+    assert.equal(p0.percent, 0);
+    assert.equal(p0.nextId, 'c1');
+    assert.equal(p0.nextIndex, 0);
+    assert.equal(p0.nextLabel, 'Map Stage gemaakt');
+    assert.equal(p0.allDone, false);
+    assert.equal(GameCore.buildStartFeedback(m), 'Start met stap 1/3: Map Stage gemaakt');
+
+    // Complete step 1 -> next step shifts to c2 (Stap 2)
+    GameCore.applyChecklistUpdate(st, 'm1', { c1: true });
+    const p1 = GameCore.getChecklistProgress(m);
+    assert.equal(p1.completed, 1);
+    assert.equal(p1.percent, 33);
+    assert.equal(p1.nextId, 'c2');
+    assert.equal(p1.nextIndex, 1);
+    assert.equal(p1.nextLabel, 'Bestand hernoemd');
+    assert.equal(GameCore.buildStartFeedback(m), 'Start met stap 2/3: Bestand hernoemd');
+
+    // Complete out of order (c3 while c2 still open) -> next step remains c2
+    GameCore.applyChecklistUpdate(st, 'm1', { c3: true });
+    const p2 = GameCore.getChecklistProgress(m);
+    assert.equal(p2.completed, 2);
+    assert.equal(p2.percent, 67);
+    assert.equal(p2.nextId, 'c2');
+    assert.equal(p2.nextIndex, 1);
+    assert.equal(p2.allDone, false);
+
+    // Complete remaining step c2 -> 100%, no next step
+    GameCore.applyChecklistUpdate(st, 'm1', { c2: true });
+    const p3 = GameCore.getChecklistProgress(m);
+    assert.equal(p3.completed, 3);
+    assert.equal(p3.percent, 100);
+    assert.equal(p3.nextId, null);
+    assert.equal(p3.nextIndex, -1);
+    assert.equal(p3.allDone, true);
+  });
+
+  it('includes inline hint, checklist progress/next-step, error nudge, completion CTAs, and hides duplicate .sim-winctl', () => {
+    const coreSrc = fs.readFileSync(path.join(ROOT_DIR, 'js', 'game-core.js'), 'utf8');
+    const uiCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'game-ui.css'), 'utf8');
+
+    // G-01: Inline hint toggle + Spiekbriefje preserved
+    assert.ok(coreSrc.includes('data-action="toggle-inline-hint"'));
+    assert.ok(coreSrc.includes('Hint voor deze opdracht'));
+    assert.ok(coreSrc.includes('data-action="toggle-spiekbriefje"'));
+
+    // G-02: Checklist counter, progress bar, step numbers, data-next spotlight
+    assert.ok(coreSrc.includes('data-role="checklist-counter"'));
+    assert.ok(coreSrc.includes('data-role="checklist-progress-bar"'));
+    assert.ok(coreSrc.includes('data-next='));
+    assert.ok(coreSrc.includes('Volgende stap'));
+
+    // G-03 & G-04: Error nudge button & completion CTAs
+    assert.ok(coreSrc.includes('data-action="open-inline-hint"'));
+    assert.ok(coreSrc.includes('data-action="feedback-next-mission"'));
+    assert.ok(coreSrc.includes('data-action="scroll-to-certificate"'));
+    assert.ok(coreSrc.includes('Bekijk &amp; download je PDF-certificaat'));
+
+    // G-05 & R-01: Taskbar dimming/tooltip, no duplicate badge, hide .win11-window .sim-winctl
+    assert.ok(coreSrc.includes('In deze opdracht werk je in '));
+    assert.equal(coreSrc.includes('Windows 11 Simulatie'), false);
+    assert.ok(uiCss.includes('.win11-window .sim-winctl'));
+  });
+
+  it('verifies corrected N1, N3, and N4 lesson hints and jargon clarifications', () => {
+    const n1Lessons = require(path.join(ROOT_DIR, 'js', 'data', 'n1-basiscursus.js'));
+    const n3WordLessons = require(path.join(ROOT_DIR, 'js', 'data', 'n3-word.js'));
+    const n4WordLessons = require(path.join(ROOT_DIR, 'js', 'data', 'n4-word.js'));
+
+    function findMission(lessons, missionId) {
+      for (const lesson of lessons) {
+        for (const m of lesson.missions || []) {
+          if (m.id === missionId) return m;
+        }
+      }
+      return null;
+    }
+
+    // n4-word-w5-m3: explicitly mentions Verzendlijsten, Bestand, and Documentcontrole
+    const n4m3 = findMission(n4WordLessons, 'n4-word-w5-m3');
+    assert.ok(n4m3, 'n4-word-w5-m3 must exist');
+    assert.ok(n4m3.hint.includes('Verzendlijsten'), 'n4-word-w5-m3 hint must mention Verzendlijsten');
+    assert.ok(n4m3.hint.includes('Bestand'), 'n4-word-w5-m3 hint must mention Bestand');
+    assert.ok(n4m3.hint.includes('Documentcontrole'), 'n4-word-w5-m3 hint must mention Documentcontrole');
+
+    // n4-word-w5-m2: harmonized with briefing (Bestand -> Opslaan als sjabloon (.dotx))
+    const n4m2 = findMission(n4WordLessons, 'n4-word-w5-m2');
+    assert.ok(n4m2, 'n4-word-w5-m2 must exist');
+    assert.ok(n4m2.hint.includes('Bestand → Opslaan als sjabloon (.dotx)'), 'n4-word-w5-m2 hint must reference Bestand for .dotx');
+    assert.equal(n4m2.hint.includes('Verzendlijsten'), false, 'n4-word-w5-m2 hint must not contradict briefing with Verzendlijsten');
+
+    // n3-word-w5-m3: mentions Controleren tab
+    const n3m3 = findMission(n3WordLessons, 'n3-word-w5-m3');
+    assert.ok(n3m3, 'n3-word-w5-m3 must exist');
+    assert.ok(n3m3.hint.includes('Controleren'), 'n3-word-w5-m3 hint must mention Controleren');
+
+    // n1-basis-w2-m3: clarifies headers and .exe jargon
+    const n1w2m3 = findMission(n1Lessons, 'n1-basis-w2-m3');
+    assert.ok(n1w2m3, 'n1-basis-w2-m3 must exist');
+    assert.ok(n1w2m3.briefing.includes('afzendergegevens (headers)'), 'n1-basis-w2-m3 briefing must clarify headers');
+    assert.ok(n1w2m3.briefing.includes('gevaarlijk programmabestand (.exe)'), 'n1-basis-w2-m3 briefing must clarify .exe');
+
+    // n1-basis-w4-m1: clarifies thread jargon
+    const n1w4m1 = findMission(n1Lessons, 'n1-basis-w4-m1');
+    assert.ok(n1w4m1, 'n1-basis-w4-m1 must exist');
+    assert.ok(n1w4m1.briefing.includes('gesprekslijn (thread)'), 'n1-basis-w4-m1 briefing must clarify thread');
+  });
+});
+
