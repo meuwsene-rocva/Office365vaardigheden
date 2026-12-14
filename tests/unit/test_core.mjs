@@ -277,14 +277,14 @@ describe('Icons & Offline Static Hygiene', () => {
     const lightLogo = Icons.rocvaLogo({ variant: 'light', compact: false });
     const darkCompact = Icons.rocvaLogo({ variant: 'dark', compact: true });
     assert.ok(lightLogo.startsWith('<svg') && lightLogo.endsWith('</svg>'));
-    assert.ok(lightLogo.includes('ROC van Amsterdam') && lightLogo.includes('MBO College Westpoort'));
+    assert.ok(lightLogo.includes('ROC van Amsterdam') && lightLogo.includes('Flevoland') && lightLogo.includes('MBO College Westpoort'));
     assert.ok(lightLogo.includes('role="img"') && lightLogo.includes('aria-label='));
     assert.ok(lightLogo.includes('viewBox='));
     assert.ok(!/eu-emblem|european union/i.test(lightLogo));
 
     assert.ok(darkCompact.startsWith('<svg') && darkCompact.endsWith('</svg>'));
     assert.ok(darkCompact.includes('rocva-logo--compact') && darkCompact.includes('rocva-logo--dark'));
-    assert.ok(darkCompact.includes('ROC van Amsterdam') && darkCompact.includes('MBO College Westpoort'));
+    assert.ok(darkCompact.includes('ROC van Amsterdam') && darkCompact.includes('Flevoland') && darkCompact.includes('MBO College Westpoort'));
     assert.ok(darkCompact.includes('role="img"') && darkCompact.includes('aria-label='));
     assert.ok(!/eu-emblem|european union/i.test(darkCompact));
 
