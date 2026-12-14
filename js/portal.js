@@ -534,6 +534,23 @@
       const compact = el.getAttribute('data-logo-compact') === 'true';
       el.innerHTML = icons.rocvaLogo({ variant, compact });
     }
+    const heroNodes = doc.querySelectorAll('[data-rocva-hero]');
+    if (typeof icons.rocvaHeroGraphic === 'function') {
+      for (let h = 0; h < heroNodes.length; h += 1) {
+        const el = heroNodes[h];
+        const variant = el.getAttribute('data-rocva-hero') || 'portal';
+        el.innerHTML = icons.rocvaHeroGraphic({ variant });
+      }
+    }
+    const sealNodes = doc.querySelectorAll('[data-rocva-seal]');
+    if (typeof icons.rocvaSeal === 'function') {
+      for (let s = 0; s < sealNodes.length; s += 1) {
+        const el = sealNodes[s];
+        const label = el.getAttribute('data-rocva-seal') || 'PASPOORT';
+        const size = Number(el.getAttribute('data-seal-size')) || 64;
+        el.innerHTML = icons.rocvaSeal({ size, label });
+      }
+    }
     const uiNodes = doc.querySelectorAll('[data-ui-icon]');
     for (let j = 0; j < uiNodes.length; j += 1) {
       const el = uiNodes[j];

@@ -328,6 +328,20 @@ describe('Icons & Offline Static Hygiene', () => {
     assert.ok(Icons.rocvaMark({ size: Symbol('bad') }).includes('width="24"'));
     assert.ok(Icons.appIcon(Symbol('bad'), { size: throwingObj }).startsWith('<svg'));
     assert.ok(Icons.uiIcon('__proto__', { size: Symbol('bad') }).startsWith('<svg'));
+
+    // Bespoke ROC van Amsterdam | Flevoland hero graphics & quality seal
+    for (const variant of ['portal', 'docent', 'embed']) {
+      const heroSvg = Icons.rocvaHeroGraphic({ variant });
+      assert.ok(heroSvg.startsWith('<svg') && heroSvg.endsWith('</svg>'));
+      assert.ok(heroSvg.includes('rocva-hero-graphic--' + variant));
+      assert.ok(heroSvg.includes('#ED1A3B') && heroSvg.includes('aria-hidden="true"'));
+      assert.equal(/\burl\s*\(/i.test(heroSvg), false);
+    }
+    const sealSvg = Icons.rocvaSeal({ size: 68, label: 'PRAKTIJKPROEF' });
+    assert.ok(sealSvg.startsWith('<svg') && sealSvg.endsWith('</svg>'));
+    assert.ok(sealSvg.includes('width="68"') && sealSvg.includes('PRAKTIJKPROEF') && sealSvg.includes('#ED1A3B'));
+    assert.ok(!Icons.rocvaSeal({ label: '<script>' }).includes('<script>'));
+    assert.ok(Icons.rocvaSeal({ size: throwingObj }).includes('width="76"'));
   });
 
   it('maintains exact hex parity across Icons, css/tokens.css, and CURRICULUM', () => {

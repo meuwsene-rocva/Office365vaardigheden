@@ -2520,6 +2520,249 @@ body.is-locked .shell-topbar {
 }
 
 /* --------------------------------------------------------------------------
+   11b. ROC van Amsterdam | Flevoland Huisstijl — App-Shell & Certificaat
+   (Laat .win11-desktop en [data-simulator-engine] volledig in Office 365-stijl)
+   -------------------------------------------------------------------------- */
+.site-header {
+  border-top: 5px solid var(--roc-red);
+  box-shadow: 0 2px 10px rgba(27, 25, 24, 0.06);
+}
+
+.site-footer {
+  background: linear-gradient(120deg, var(--roc-anthracite) 0%, var(--roc-dark-surface) 72%, #33141A 100%);
+  border-top: 5px solid var(--roc-red);
+}
+
+.shell-topbar {
+  border-top: 4px solid var(--roc-red);
+  box-shadow: var(--shadow-sm);
+}
+
+body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
+  display: none;
+}
+
+.shell-topbar__brand {
+  flex-shrink: 0;
+}
+
+.shell-topbar__brand .rocva-logo {
+  height: 28px;
+  width: auto;
+  max-width: 240px;
+}
+
+.shell-topbar__badges {
+  flex-wrap: wrap;
+  overflow: visible;
+}
+
+.shell-topbar__title {
+  letter-spacing: -0.015em;
+  font-weight: 800;
+}
+
+.shell-btn--primary {
+  background-color: var(--roc-red);
+  border-color: var(--roc-red);
+  box-shadow: 0 2px 6px rgba(237, 26, 59, 0.22);
+}
+
+.shell-btn--primary:hover:not(:disabled) {
+  background-color: var(--roc-red-hover);
+  border-color: var(--roc-red-hover);
+  box-shadow: 0 4px 10px rgba(237, 26, 59, 0.3);
+}
+
+.shell-metric {
+  background-color: var(--roc-warm-surface);
+  border-color: var(--roc-border-strong);
+}
+
+.mission-tab {
+  border-color: var(--roc-border);
+  box-shadow: var(--shadow-xs);
+}
+
+.mission-tab:hover {
+  border-color: var(--roc-anthracite);
+  background-color: var(--roc-warm-surface);
+}
+
+.mission-tab[aria-selected="true"] {
+  background: linear-gradient(135deg, var(--roc-surface) 0%, var(--roc-red-soft) 100%);
+  border-color: var(--roc-red);
+  color: var(--roc-anthracite);
+  box-shadow: inset 0 -3px 0 var(--roc-red), 0 3px 10px rgba(237, 26, 59, 0.12);
+}
+
+.mission-tab[aria-selected="true"]:not([data-completed="true"]) .mission-tab__badge {
+  background-color: var(--roc-red);
+  color: #FFFFFF;
+}
+
+.practice-mode-bar {
+  border-left: 4px solid var(--roc-anthracite);
+  background-color: var(--roc-warm-surface);
+}
+
+.mission-briefing {
+  border-left: 4px solid var(--roc-red);
+  box-shadow: var(--shadow-sm);
+}
+
+.mission-briefing__eyebrow {
+  color: var(--roc-red-text);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.session-timer {
+  background-color: var(--roc-anthracite);
+  border-color: var(--roc-anthracite);
+  color: #FFFFFF;
+}
+
+.mission-checklist {
+  border-top: 3px solid var(--roc-anthracite);
+  box-shadow: var(--shadow-sm);
+}
+
+.mission-checklist__counter {
+  background-color: var(--roc-warm-surface);
+  border-color: var(--roc-border-strong);
+}
+
+.checklist-item[data-next="true"] {
+  background-color: var(--roc-red-soft);
+  border-color: var(--roc-red-border);
+  border-left: 4px solid var(--roc-red);
+}
+
+.checklist-item[data-next="true"] .checklist-item__icon {
+  border-color: var(--roc-red);
+}
+
+.checklist-item[data-next="true"] .checklist-item__state {
+  background-color: var(--roc-red);
+  color: #FFFFFF;
+}
+
+.mission-hint {
+  border-left: 4px solid var(--roc-anthracite);
+}
+
+.mission-hint__toggle:hover,
+.mission-hint__toggle[aria-expanded="true"] {
+  background-color: var(--roc-warm-surface);
+  border-bottom-color: var(--roc-border);
+}
+
+.mission-hint__body {
+  background-color: var(--roc-warm-surface);
+}
+
+.mission-hint__text kbd {
+  background-color: #FFFFFF;
+  border: 1px solid var(--roc-border-strong);
+  border-bottom: 2px solid var(--roc-anthracite);
+  color: var(--roc-anthracite);
+  font-weight: 700;
+}
+
+.feedback-banner[data-feedback-type="info"] {
+  background-color: var(--roc-surface);
+  border: 1.5px solid var(--roc-border-strong);
+  border-left: 5px solid var(--roc-red);
+  color: var(--roc-anthracite);
+  box-shadow: var(--shadow-xs);
+}
+
+.lesplan-panel,
+.shell-modal__dialog,
+.debrief-card {
+  border-top: 4px solid var(--roc-red);
+  box-shadow: var(--shadow-md);
+}
+
+.certificate-card {
+  position: relative;
+  border: 2px solid var(--roc-anthracite);
+  border-top: 8px solid var(--roc-red);
+  background:
+    linear-gradient(132deg, var(--roc-surface) 0%, var(--roc-surface) 88%, var(--roc-red-soft) 88.2%, var(--roc-red-soft) 100%);
+  box-shadow: var(--shadow-lg);
+}
+
+.certificate-card__header {
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.certificate-card__logo {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.certificate-card__logo .rocva-logo {
+  display: block;
+  width: 280px;
+  max-width: 100%;
+  height: auto;
+}
+
+.certificate-card__seal-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  flex-shrink: 0;
+}
+
+.certificate-card__seal-wrap .certificate-card__badges {
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.certificate-card__seal-wrap .rocva-seal {
+  display: block;
+  flex-shrink: 0;
+}
+
+.certificate-card__meta {
+  background-color: var(--roc-warm-surface);
+  border-left: 4px solid var(--roc-red);
+}
+
+.certificate-card__footer {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--roc-border);
+}
+
+@media (max-width: 680px) {
+  .shell-topbar__brand .rocva-logo {
+    height: 24px;
+    max-width: 195px;
+  }
+
+  .certificate-card__header {
+    flex-wrap: wrap;
+  }
+
+  .certificate-card__seal-wrap {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .certificate-card__seal-wrap .certificate-card__badges {
+    align-items: flex-start;
+  }
+}
+
+/* --------------------------------------------------------------------------
    12. Print Styles (@media print — A4 Portrait Completion Certificate ONLY)
    -------------------------------------------------------------------------- */
 @media print {
@@ -2582,12 +2825,16 @@ body.is-locked .shell-topbar {
     print-color-adjust: exact;
   }
 
+  .certificate-card__badge,
+  .certificate-card__seal-wrap .rocva-seal {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
   .certificate-card__badge {
     background-color: #ECFDF3 !important;
     color: #09693E !important;
     border: 1pt solid #09693E !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
   }
 
   .certificate-card__student-name {

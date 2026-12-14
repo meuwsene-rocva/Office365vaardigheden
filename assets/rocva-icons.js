@@ -250,12 +250,130 @@
       default:
         return (
           '<rect x="1" y="1" width="26" height="26" rx="6" fill="#ED1A3B"/>' +
+          '<path d="M19 1h2a6 6 0 0 1 6 6v2L19 1z" fill="#B20D27"/>' +
           '<rect x="6.5" y="6.5" width="6.5" height="6.5" rx="1.4" fill="#FFFFFF"/>' +
-          '<rect x="15" y="6.5" width="6.5" height="6.5" rx="1.4" fill="#FFFFFF" fill-opacity="0.78"/>' +
+          '<rect x="15" y="6.5" width="6.5" height="6.5" rx="1.4" fill="#FFFFFF" fill-opacity="0.82"/>' +
           '<rect x="6.5" y="15" width="6.5" height="6.5" rx="1.4" fill="#FFFFFF" fill-opacity="0.9"/>' +
           '<rect x="15" y="15" width="6.5" height="6.5" rx="1.4" fill="#FFFFFF"/>'
         );
     }
+  }
+
+  function rocvaHeroGraphic(options) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const variant = opts.variant === 'docent' || opts.variant === 'embed' ? opts.variant : 'portal';
+
+    if (variant === 'docent') {
+      return (
+        '<svg xmlns="' + SVG_NS + '" viewBox="0 0 360 184" width="360" height="184" aria-hidden="true" focusable="false" class="rocva-hero-graphic rocva-hero-graphic--docent">' +
+        '<path d="M210 8 L352 8 L352 176 L154 176 Z" fill="#ED1A3B" fill-opacity="0.2"/>' +
+        '<path d="M268 8 L352 8 L352 94 Z" fill="#ED1A3B" fill-opacity="0.4"/>' +
+        '<rect x="20" y="16" width="320" height="152" rx="14" fill="#231E1F" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.2"/>' +
+        '<rect x="20" y="16" width="320" height="6" rx="3" fill="#ED1A3B"/>' +
+        '<rect x="36" y="34" width="34" height="34" rx="7" fill="#ED1A3B"/>' +
+        '<path d="M60 34h3a7 7 0 0 1 7 7v3L60 34z" fill="#B20D27"/>' +
+        '<text x="53" y="55" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="13" font-weight="800" letter-spacing="-0.4">roc</text>' +
+        '<rect x="43" y="60" width="20" height="2" rx="1" fill="#FFFFFF" fill-opacity="0.9"/>' +
+        '<text x="82" y="48" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="12.5" font-weight="800">90-Minuten Lesmodel</text>' +
+        '<text x="82" y="64" fill="#D1D5DB" font-family="' + FONT_STACK + '" font-size="10.5" font-weight="600">125 lessen · MBO Niveaus 1–4 · DigComp 3.0</text>' +
+        '<rect x="36" y="82" width="288" height="12" rx="6" fill="#322C2D"/>' +
+        '<rect x="36" y="82" width="34" height="12" rx="6" fill="#64748B"/>' +
+        '<rect x="73" y="82" width="48" height="12" rx="3" fill="#0369A1"/>' +
+        '<rect x="124" y="82" width="146" height="12" rx="3" fill="#ED1A3B"/>' +
+        '<rect x="273" y="82" width="30" height="12" rx="3" fill="#0D8A52"/>' +
+        '<rect x="306" y="82" width="18" height="12" rx="6" fill="#7719AA"/>' +
+        '<rect x="36" y="108" width="90" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.12"/>' +
+        '<text x="44" y="127" fill="#FF8093" font-family="' + FONT_STACK + '" font-size="13.5" font-weight="800">50 min</text>' +
+        '<text x="44" y="142" fill="#E5E7EB" font-family="' + FONT_STACK + '" font-size="8.6" font-weight="600">Praktijksimulator</text>' +
+        '<rect x="135" y="108" width="90" height="44" rx="8" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.12"/>' +
+        '<text x="143" y="127" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="13.5" font-weight="800">17</text>' +
+        '<text x="143" y="142" fill="#E5E7EB" font-family="' + FONT_STACK + '" font-size="8.6" font-weight="600">MBO Raad 3.1</text>' +
+        '<rect x="234" y="108" width="90" height="44" rx="8" fill="#ED1A3B" fill-opacity="0.18" stroke="#ED1A3B" stroke-opacity="0.55"/>' +
+        '<text x="242" y="127" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="13.5" font-weight="800">≥ 80%</text>' +
+        '<text x="242" y="142" fill="#FECDD3" font-family="' + FONT_STACK + '" font-size="8.6" font-weight="600">A4 Certificaat</text>' +
+        '</svg>'
+      );
+    }
+
+    if (variant === 'embed') {
+      return (
+        '<svg xmlns="' + SVG_NS + '" viewBox="0 0 360 184" width="360" height="184" aria-hidden="true" focusable="false" class="rocva-hero-graphic rocva-hero-graphic--embed">' +
+        '<path d="M196 8 L352 8 L352 176 L138 176 Z" fill="#ED1A3B" fill-opacity="0.2"/>' +
+        '<path d="M268 8 L352 8 L352 92 Z" fill="#ED1A3B" fill-opacity="0.38"/>' +
+        '<rect x="20" y="16" width="320" height="152" rx="14" fill="#231E1F" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.2"/>' +
+        '<rect x="20" y="16" width="320" height="30" rx="14" fill="#181415"/>' +
+        '<rect x="20" y="34" width="320" height="12" fill="#181415"/>' +
+        '<circle cx="38" cy="31" r="4" fill="#ED1A3B"/>' +
+        '<circle cx="52" cy="31" r="4" fill="#F59E0B"/>' +
+        '<circle cx="66" cy="31" r="4" fill="#10B981"/>' +
+        '<rect x="84" y="24" width="166" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.1"/>' +
+        '<text x="94" y="34" fill="#E5E7EB" font-family="' + FONT_STACK + '" font-size="8.5" font-weight="700">Canvas LMS · ?embed=true</text>' +
+        '<rect x="262" y="23" width="64" height="16" rx="8" fill="#ED1A3B"/>' +
+        '<text x="294" y="34" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="8.5" font-weight="800">1-KLIK</text>' +
+        '<rect x="34" y="58" width="292" height="96" rx="9" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.14"/>' +
+        '<rect x="34" y="58" width="292" height="4" rx="2" fill="#ED1A3B"/>' +
+        '<rect x="46" y="72" width="26" height="26" rx="6" fill="#ED1A3B"/>' +
+        '<text x="59" y="88.5" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="10" font-weight="800">roc</text>' +
+        '<text x="82" y="84" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="11.5" font-weight="800">Vergrendelde Praktijkles</text>' +
+        '<text x="82" y="98" fill="#D1D5DB" font-family="' + FONT_STACK + '" font-size="9.5" font-weight="600">Geen zijnavigatie · Direct opslaan als PDF</text>' +
+        '<rect x="46" y="112" width="84" height="28" rx="6" fill="#185ABD"/>' +
+        '<text x="88" y="129.5" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="9.5" font-weight="700">Word · Excel</text>' +
+        '<rect x="138" y="112" width="84" height="28" rx="6" fill="#5B5FC7"/>' +
+        '<text x="180" y="129.5" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="9.5" font-weight="700">Teams · Mail</text>' +
+        '<rect x="230" y="112" width="84" height="28" rx="6" fill="#038387"/>' +
+        '<text x="272" y="129.5" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="9.5" font-weight="700">Cloud · AI</text>' +
+        '</svg>'
+      );
+    }
+
+    return (
+      '<svg xmlns="' + SVG_NS + '" viewBox="0 0 360 192" width="360" height="192" aria-hidden="true" focusable="false" class="rocva-hero-graphic rocva-hero-graphic--portal">' +
+      '<path d="M188 6 L354 6 L354 186 L122 186 Z" fill="#ED1A3B" fill-opacity="0.22"/>' +
+      '<path d="M276 6 L354 6 L354 88 Z" fill="#ED1A3B" fill-opacity="0.45"/>' +
+      '<rect x="18" y="16" width="324" height="160" rx="14" fill="#231E1F" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.2"/>' +
+      '<rect x="18" y="16" width="324" height="6" rx="3" fill="#ED1A3B"/>' +
+      '<rect x="34" y="34" width="36" height="36" rx="7.5" fill="#ED1A3B"/>' +
+      '<path d="M60 34h2.5a7.5 7.5 0 0 1 7.5 7.5V44L60 34z" fill="#B20D27"/>' +
+      '<text x="52" y="56.5" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="13.5" font-weight="800" letter-spacing="-0.4">roc</text>' +
+      '<rect x="41" y="61.5" width="22" height="2.2" rx="1.1" fill="#FFFFFF" fill-opacity="0.92"/>' +
+      '<text x="82" y="49" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="13" font-weight="800">ROC van Amsterdam <tspan fill="#FF8093">| Flevoland</tspan></text>' +
+      '<text x="82" y="65" fill="#D1D5DB" font-family="' + FONT_STACK + '" font-size="10.5" font-weight="600">MBO College Westpoort · 8 M365 Simulatoren</text>' +
+      '<g transform="translate(34, 84)">' +
+        '<rect x="0" y="0" width="34" height="34" rx="7" fill="#185ABD"/><text x="17" y="22" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="14" font-weight="800">W</text>' +
+        '<rect x="42" y="0" width="34" height="34" rx="7" fill="#107C41"/><text x="59" y="22" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="14" font-weight="800">X</text>' +
+        '<rect x="84" y="0" width="34" height="34" rx="7" fill="#C43E1C"/><text x="101" y="22" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="14" font-weight="800">P</text>' +
+        '<rect x="126" y="0" width="34" height="34" rx="7" fill="#0078D4"/><text x="143" y="22" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="14" font-weight="800">O</text>' +
+        '<rect x="168" y="0" width="34" height="34" rx="7" fill="#038387"/><path d="M177 22h16a3.5 3.5 0 0 0 .3-7 5 5 0 0 0-9.6-1 4 4 0 0 0-2.7 8z" fill="#FFFFFF"/>' +
+        '<rect x="210" y="0" width="34" height="34" rx="7" fill="#5B5FC7"/><text x="227" y="22" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="14" font-weight="800">T</text>' +
+        '<rect x="252" y="0" width="40" height="34" rx="7" fill="#7719AA"/><text x="272" y="21.5" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="11.5" font-weight="800">AI+</text>' +
+      '</g>' +
+      '<rect x="34" y="132" width="292" height="30" rx="8" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.12"/>' +
+      '<rect x="44" y="141" width="12" height="12" rx="3" fill="#ED1A3B"/>' +
+      '<text x="64" y="150.5" fill="#F3F4F6" font-family="' + FONT_STACK + '" font-size="10.5" font-weight="700">375 praktijkoefeningen · Live feedback · A4 PDF</text>' +
+      '</svg>'
+    );
+  }
+
+  function rocvaSeal(options) {
+    const opts = options && typeof options === 'object' ? options : {};
+    const safeSize = sanitizeSize(opts.size, 76);
+    const label = typeof opts.label === 'string' && opts.label.trim() ? opts.label.trim().slice(0, 14) : 'BEHAALD';
+    const safeLabel = label.replace(/[<>&"]/g, '');
+    const labelFontSize = safeLabel.length > 9 ? '6.6' : '8.2';
+    const labelTracking = safeLabel.length > 9 ? '0.25' : '0.5';
+
+    return (
+      '<svg xmlns="' + SVG_NS + '" viewBox="0 0 88 88" width="' + safeSize + '" height="' + safeSize + '" aria-hidden="true" focusable="false" class="rocva-seal">' +
+      '<circle cx="44" cy="44" r="41" fill="#FEF1F3" stroke="#ED1A3B" stroke-width="3"/>' +
+      '<circle cx="44" cy="44" r="35" fill="#FFFFFF" stroke="#1B1918" stroke-width="1.5" stroke-dasharray="4 3"/>' +
+      '<rect x="26" y="16" width="36" height="25" rx="6" fill="#ED1A3B"/>' +
+      '<path d="M52 16h4a6 6 0 0 1 6 6v4L52 16z" fill="#B20D27"/>' +
+      '<text x="44" y="33" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="13.5" font-weight="800" letter-spacing="-0.4">roc</text>' +
+      '<rect x="12" y="45" width="64" height="16" rx="8" fill="#1B1918"/>' +
+      '<text x="44" y="55.8" text-anchor="middle" fill="#FFFFFF" font-family="' + FONT_STACK + '" font-size="' + labelFontSize + '" font-weight="800" letter-spacing="' + labelTracking + '">' + safeLabel + '</text>' +
+      '<text x="44" y="70.5" text-anchor="middle" fill="#B20D27" font-family="' + FONT_STACK + '" font-size="6.4" font-weight="800" letter-spacing="0.35">WESTPOORT</text>' +
+      '</svg>'
+    );
   }
 
   function appIcon(slugOrEngine, options) {
@@ -290,6 +408,8 @@
     UI_ICON_NAMES,
     rocvaLogo,
     rocvaMark,
+    rocvaHeroGraphic,
+    rocvaSeal,
     appIcon,
     uiIcon,
     getAppColor,

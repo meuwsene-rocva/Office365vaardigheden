@@ -1361,6 +1361,14 @@
     return '';
   }
 
+  function getRocvaSealHtml(opts) {
+    const icons = global.O365 && global.O365.Icons;
+    if (icons && typeof icons.rocvaSeal === 'function') {
+      return icons.rocvaSeal(opts);
+    }
+    return '';
+  }
+
   function getAppColorSafe(slugOrEngine, fallback) {
     const icons = global.O365 && global.O365.Icons;
     if (icons && typeof icons.getAppColor === 'function') {
@@ -2106,9 +2114,12 @@
       '<div class="certificate-card">' +
       '<div class="certificate-card__header">' +
       '<div class="certificate-card__logo">' + getRocvaLogoHtml({ variant: 'light', compact: false }) + '</div>' +
+      '<div class="certificate-card__seal-wrap">' +
       '<div class="certificate-card__badges">' +
       '<span class="certificate-card__badge">' + getUiIconHtml('award', 16) + ' Behaald · ≥ 80%</span>' +
       '<span class="certificate-card__mode-badge" data-role="cert-mode-badge">Voltooid met oefenhulp</span>' +
+      '</div>' +
+      getRocvaSealHtml({ size: 68, label: mergedLesson.isExam ? 'PRAKTIJKPROEF' : 'BEHAALD' }) +
       '</div>' +
       '</div>' +
       '<h2 class="certificate-card__title">' + escapeHtml(certHeading) + '</h2>' +
@@ -2127,7 +2138,7 @@
       '<div class="certificate-card__actions">' +
       '<button type="button" class="shell-btn shell-btn--primary" data-action="print-certificate" disabled>' + getUiIconHtml('printer', 18) + ' Printen / Opslaan als PDF</button>' +
       '</div></div>' +
-      '<p class="certificate-card__footer">ROC van Amsterdam · MBO College Westpoort — Microsoft 365 (Office 365) Studentvaardigheden (90 min praktijkles, slaagnorm ≥ 80%).</p>' +
+      '<p class="certificate-card__footer">ROC van Amsterdam | Flevoland · MBO College Westpoort — Microsoft 365 (Office 365) Studentvaardigheden (90 min praktijkles, slaagnorm ≥ 80%).</p>' +
       '</div>' +
       '</section>';
 
