@@ -19,6 +19,14 @@ const ENGINES = {
 };
 
 const NVT_RE = /(?:^|[^0-9.])(2\.3|2\.5|3\.4|4\.3)(?:[^0-9.]|$)/;
+const W5_CUSTOM_KEYS = {
+  'security-ai': ['mfa', 'phishing', 'avg', 'copilot'],
+  teams: ['channels', 'threads', 'files'],
+  productivity: ['onenote', 'planner', 'forms'],
+  powerpoint: ['slides'],
+  outlook: ['emails', 'events', 'contactGroups', 'tasks'],
+  onedrive: ['folders', 'files'],
+};
 
 test('MBO Niveau 4 (8 onderdelen x 5 weken = 40 lessons, MO-111/211 Expert + Governance) and global uniqueness across all 125 lessons', () => {
   const allTitles = new Set();
@@ -32,10 +40,13 @@ test('MBO Niveau 4 (8 onderdelen x 5 weken = 40 lessons, MO-111/211 Expert + Gov
   assert.equal(allPacks.length, 25);
 
   for (const rel of allPacks) {
+    const raw = fs.readFileSync(path.join(REPO, rel), 'utf8');
+    assert.equal(/https?:\/\//i.test(raw), false, `External URL found in ${rel}`);
     const lessons = require(path.join(REPO, rel));
     for (const l of lessons) {
       assert.ok(!allTitles.has(l.title.toLowerCase()), `Duplicate lesson title: ${l.title}`);
       allTitles.add(l.title.toLowerCase());
+      assert.ok(l.spiekbriefje.length >= 2, `${l.id} must have >=2 spiekbriefje items`);
       for (const m of l.missions) {
         assert.ok(!allMissionIds.has(m.id), `Duplicate mission id: ${m.id}`);
         allMissionIds.add(m.id);
@@ -65,6 +76,28 @@ test('MBO Niveau 4 (8 onderdelen x 5 weken = 40 lessons, MO-111/211 Expert + Gov
       assert.ok(fs.existsSync(path.join(REPO, meta.standaloneUrl)));
       for (const m of l.missions) {
         assert.ok(Array.isArray(m.checklist) && m.checklist.length >= 2, `${m.id} must have >=2 checklist items`);
+        if (m.engine === 'word') {
+          assert.ok(Array.isArray(m.config.blocks) && m.config.blocks.length >= 2, `${m.id} Word mission must have >=2 blocks`);
+        }
+        if (l.isExam) {
+          assert.ok(
+            typeof m.config.completionSummary === 'string' && m.config.completionSummary.trim().length >= 15,
+            `${m.id} Week 5 Praktijkproef must provide workplace completionSummary`
+          );
+          const reqKeys = W5_CUSTOM_KEYS[m.engine];
+          if (reqKeys) {
+            assert.ok(
+              reqKeys.some((k) => m.config && m.config[k] !== undefined),
+              `${m.id} (${m.engine}) Week 5 Praktijkproef must provide custom workspace data`
+            );
+          }
+        }
+        if (m.engine === 'security-ai') {
+          assert.ok(
+            W5_CUSTOM_KEYS['security-ai'].some((k) => m.config && m.config[k] !== undefined),
+            `${m.id} security-ai mission must provide custom workspace data`
+          );
+        }
         const eng = ENGINES[m.engine];
         const init = eng.createInitialState(m.config);
         const res = eng.evaluateMission(init, m.config);
@@ -76,6 +109,12 @@ test('MBO Niveau 4 (8 onderdelen x 5 weken = 40 lessons, MO-111/211 Expert + Gov
     }
   }
 
+  const n4Sec = require('../../js/data/n4-veilig-ai.js');
+  const w1m1 = n4Sec[0].missions.find((m) => m.id === 'n4-veilig-ai-w1-m1');
+  assert.ok(Object.values(w1m1.config.checks).some((c) => c.type === 'mfaEnabled'), 'n4-veilig-ai-w1-m1 must verify mfaEnabled');
+
   assert.equal(allTitles.size, 125);
   assert.equal(allMissionIds.size, 375);
+  assert.equal(allMissionTitles.size, 375);
+  assert.equal(allMissionBriefings.size, 375);
 });

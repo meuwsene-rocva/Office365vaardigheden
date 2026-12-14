@@ -56,6 +56,14 @@
       {
         "titel": "MFA-push-moeheid & Whaling (MBO Raad 4.1 C)",
         "tekst": "Blokkeer herhaalde MFA-bombing direct, meld bij ICT met wachtwoordrotatie en ontmasker gerichte CEO-fraude (whaling)."
+      },
+      {
+        "titel": "MFA-bombing direct stoppen",
+        "tekst": "Keur herhaalde ongevraagde push-meldingen nooit goed uit vermoeidheid: weiger elke melding, meld direct bij ICT, stel een sterke wachtwoordzin (≥80) in en houd 2FA actief."
+      },
+      {
+        "titel": "Whaling / CEO-fraude verifiëren",
+        "tekst": "Laat je nooit opjagen door geheimhouding of een belverbod; verifieer grote betaalopdrachten altijd via een apart, officieel bekend telefoonnummer."
       }
     ],
     "docenttips": "Benadruk de kernregel bij MFA-meldingen: “Heb jij op dit exacte moment niet zelf ingelogd? Altijd WEIGEREN en direct wachtwoord wijzigen + melden!”",
@@ -77,7 +85,11 @@
           },
           {
             "id": "c2",
-            "label": "Nieuwe sterke wachtwoordzin (≥80) en 2FA actief"
+            "label": "Nieuwe sterke wachtwoordzin (≥80) ingesteld"
+          },
+          {
+            "id": "c3",
+            "label": "Tweefactorauthenticatie (2FA) actief ingeschakeld"
           }
         ],
         "config": {
@@ -90,7 +102,14 @@
             "c2": {
               "type": "strongPassphrase",
               "minScore": 80
+            },
+            "c3": {
+              "type": "mfaEnabled"
             }
+          },
+          "mfa": {
+            "authenticatorEnabled": false,
+            "pushPromptVisible": true
           }
         }
       },
@@ -120,6 +139,37 @@
               "type": "phishingFlagsFound",
               "requiredAction": "verify_phone"
             }
+          },
+          "phishing": {
+            "channel": "E-mail (Outlook — Directie-escalatie)",
+            "sender": "ceo-directie@amsteladvies-bestuur.invalid",
+            "message": "Vertrouwelijk — ik zit in een overnamebespreking en kan niet bellen. Boek binnen 20 minuten € 18.750 over naar IBAN NL71FAKE0044991122 voor de notaris en bevestig de betaling via directie-overboeking.invalid/bevestig.",
+            "flags": [
+              {
+                "id": "fl1",
+                "label": "Gespoofd directiedomein (amsteladvies-bestuur.invalid)",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl2",
+                "label": "Geheimhouding + extreme tijdsdruk (\"binnen 20 minuten, niet bellen\")",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl3",
+                "label": "Verdacht verzoek om spoedoverboeking en externe link",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl4",
+                "label": "Vermelding van een lopende bespreking",
+                "isRedFlag": false,
+                "marked": false
+              }
+            ]
           }
         }
       },
@@ -152,6 +202,34 @@
             "c2": {
               "type": "copilotLabeled"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Bij MFA-bombing (push-moeheid) weiger je elke ongevraagde melding, meld je bij ICT en wijzig je direct je wachtwoord.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Om van herhaalde MFA-meldingen af te komen kun je het beste één keer op Goedkeuren klikken.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Een korte teamwaarschuwing via Teams helpt collega’s om dezelfde aanval direct te herkennen.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "CEO-fraude kan alleen plaatsvinden via sms en nooit via zakelijke e-mail.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       }
@@ -211,6 +289,14 @@
       {
         "titel": "Organisatiebrede AVG-risicoanalyse (MBO Raad 4.2 C)",
         "tekst": "Spoor gecombineerde persoonsgegevens op, anonimiseer consequent en escaleer elk serieus datalek binnen 72 uur naar de FG."
+      },
+      {
+        "titel": "72-uurs datalekprotocol (AVG)",
+        "tekst": "Bij een verkeerd gedeelde export met persoonsgegevens geldt directe actie: lek dichten, bewijs anonimiseren en binnen 72 uur formeel melden bij de FG."
+      },
+      {
+        "titel": "Dataminimalisatie bij AI",
+        "tekst": "Verwijder voor elke AI-analyse alle herleidbare persoonsgegevens (BSN, naam, IBAN, adres) zodat alleen geaggregeerde of geanonimiseerde patronen overblijven."
       }
     ],
     "docenttips": "Laat zien dat een medewerker nooit zelf rechtstreeks de AP belt, maar het incident altijd direct en volledig meldt bij het interne datalekloket / de FG van de organisatie.",
@@ -244,6 +330,46 @@
             "c2": {
               "type": "avgVerified"
             }
+          },
+          "avg": {
+            "spans": [
+              {
+                "id": "sp1",
+                "text": "Gecombineerde M365-export Kwartaalaudit — Amstel Advies:",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp2",
+                "text": "Opdrachtgever P. Vermeulen — BSN 692817364",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp3",
+                "text": "dossiernummer ADV-2026-114 voor procesoptimalisatie;",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp4",
+                "text": "privé-contact: p.vermeulen@prive-mail.example (06-91028374)",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp5",
+                "text": "woonadres: Hoofdstraat 48, 1012 AB Amsterdam",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp6",
+                "text": "Status: Gereed voor interne managementbespreking.",
+                "isPii": false,
+                "redacted": false
+              }
+            ]
           }
         }
       },
@@ -272,6 +398,46 @@
             "c2": {
               "type": "datalekGemeld"
             }
+          },
+          "avg": {
+            "spans": [
+              {
+                "id": "sp1",
+                "text": "Incidentlog SharePoint-link (72-uursprotocol AVG):",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp2",
+                "text": "Deelnemer A. Benali (geboren 05-09-1999)",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp3",
+                "text": "stond 3 uur lang in openbare deellink met",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp4",
+                "text": "BSN 748291056 en IBAN NL63RABO0123987654",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp5",
+                "text": "e-mail: a.benali@privepost.example",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp6",
+                "text": "Maatregel: Openbare link ingetrokken; escalatie naar FG vereist.",
+                "isPii": false,
+                "redacted": false
+              }
+            ]
           }
         }
       },
@@ -304,6 +470,34 @@
             "c2": {
               "type": "copilotHallucinationsFlagged"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Dataminimalisatie houdt in dat je niet meer persoonsgegevens verwerkt dan strikt noodzakelijk voor het doel.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "De AVG geeft bedrijven een vrijstelling om volledige klantendatabases naar externe AI-tools te uploaden voor testdoeleinden.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Een geanonimiseerde risicoanalyse bevat categorieën en aantallen in plaats van herleidbare namen.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Het 72-uursmeldprotocol voor ernstige datalekken geldt pas nadat de jaarrekening is goedgekeurd.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       }
@@ -363,6 +557,14 @@
       {
         "titel": "Iteratieve Promptengineering (MBO Raad 2.1 C)",
         "tekst": "Verfijn prompts met strakke context, bronverwijzing, gewenste uitvoerstructuur (tabel/bullets) en strikte AVG-dataminimalisatie."
+      },
+      {
+        "titel": "Iteratieve 4-delige promptengineering",
+        "tekst": "Specificeer Doel, Context, Bron en Verwachting met strikte AVG-check en scherp het resultaat doelgericht aan in plaats van vage vragen te herhalen."
+      },
+      {
+        "titel": "Kwaliteitskader & duurzaamheid",
+        "tekst": "Combineer elke AI-uitvoer met menselijke factcheck, transparant AI-label en spaarzaam promptbeleid om onnodige rekenkracht te vermijden."
       }
     ],
     "docenttips": "Laat Niveau 4-studenten ook een “kritische controle-prompt” schrijven (bijv. “Noem drie mogelijke zwakke punten of ontbrekende aannames in mijn voorstel”).",
@@ -400,6 +602,34 @@
               "requireExpectation": true,
               "requirePiiScrub": true
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Een gestructureerde managementprompt specificeert doelgroep, lengte, toon en bronmateriaal zonder PII.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Copilot garandeert dat alle gegenereerde financiële prognoses juridisch bindend zijn zonder controle.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Iteratief aanscherpen van een prompt verbetert de bruikbaarheid van een samenvatting merkbaar.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "In Microsoft 365 Copilot kun je alleen prompts van maximaal tien woorden invoeren.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       },
@@ -428,6 +658,34 @@
             "c2": {
               "type": "copilotLabeled"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Transparante AI-labeling vergroot het vertrouwen van opdrachtgevers en interne reviewers.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Volgens de Europese AI-verordening hoeven adviesbureaus nooit te controleren of AI-cijfers kloppen.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Een kwaliteitskader combineert broncontrole, AVG-check en menselijke eindredactie.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Zodra je een document als PDF opslaat, verdwijnen eventuele feitelijke fouten automatisch.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       },
@@ -460,6 +718,34 @@
             "c2": {
               "type": "sustainabilityAction"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Gerichte prompts en hergebruik van sjablonen beperken onnodige AI-aanroepen en energieverbruik.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Hoe vaker je exact dezelfde prompt opnieuw draait, hoe minder stroom het datacenter verbruikt.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Duurzaam databeleid combineert spaarzaam AI-gebruik met opschonen van dubbele bestanden.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Duurzame digitalisering heeft niets te maken met opslagbeheer of rekenkracht.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       }
@@ -520,6 +806,14 @@
       {
         "titel": "Hallucinatie-audit & AI-Auteursrecht (MBO Raad 1.2 C & 3.3 C)",
         "tekst": "Controleer elke bron en elk getal in AI-rapporten, voorkom auteursrechtinbreuk en adviseer duurzaam digitaal beleid."
+      },
+      {
+        "titel": "Hallucinatie-audit & broncheck",
+        "tekst": "Controleer elke juridische, financiële of beleidsmatige AI-bewering tegen de officiële bron en markeer verzonnen feiten vóór verspreiding."
+      },
+      {
+        "titel": "Auteursrecht & open licenties",
+        "tekst": "Vraag voor betaalde marktrapporten altijd vooraf toestemming, gebruik CC-BY voor eigen open kennisdeling en borg duurzaam digitaal beleid."
       }
     ],
     "docenttips": "Bespreek expliciet dat elke onnodige generatieve AI-prompt een veelvoud aan stroom kost van een standaard zoekopdracht — een sterke koppeling met MBO Raad 4.4 C.",
@@ -610,6 +904,34 @@
             "c2": {
               "type": "copilotLabeled"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Voor betaalde marktonderzoeken geldt auteursrecht; externe publicatie vereist vooraf schriftelijke toestemming.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Betaalde rapporten mogen vrij gekopieerd worden zolang je ze in PowerPoint zet in plaats van Word.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Het vastleggen van licentie- en AI-herkomst voorkomt juridische claims bij klantpresentaties.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Auteursrecht vervalt automatisch na dertig dagen na publicatie op internet.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       },
@@ -639,6 +961,34 @@
               "type": "licenseSelected",
               "expected": "cc-by"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Met CC-BY kun je eigen kennisdocumenten open delen terwijl naamsvermelding van je organisatie geborgd blijft.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Duurzaam AI-beleid verplicht medewerkers om alle e-mails dubbel op papier uit te printen als back-up.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Bewust kiezen wanneer AI waarde toevoegt en wanneer een standaard sjabloon volstaat bespaart rekenkracht.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Open licenties zoals CC-BY zijn in Nederland niet rechtsgeldig voor digitale documenten.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       }
@@ -699,6 +1049,14 @@
       {
         "titel": "Praktijkproef N4 Security- & AI-Governance Audit",
         "tekst": "Doorloop alle 4 de domeinen als digitaal aanspreekpunt: MFA-bombing stoppen, AVG-datalek dichten, 4-delige prompt + hallucinatie-audit en duurzaam beleid."
+      },
+      {
+        "titel": "MFA-bombing, Whaling & AVG-protocol",
+        "tekst": "Weiger en meld MFA-aanvallen bij ICT, ontmasker CEO-fraude op Phishing & Fraude en anonimiseer + meld datalekken direct bij de FG."
+      },
+      {
+        "titel": "Volledige AI-governance check",
+        "tekst": "Voer een 4-delige AVG-veilige prompt uit, vang alle hallucinaties, activeer het AI-label, kies CC-BY en schakel duurzaam AI-beleid in."
       }
     ],
     "docenttips": "Laat geslaagde Niveau 4-studenten hun belangrijkste adviespunt uit de audit kort pitchen — dat bevestigt hun rol als digitaal aanspreekpunt op de werkvloer.",
@@ -734,7 +1092,43 @@
               "type": "phishingFlagsFound",
               "anySafeAction": true
             }
-          }
+          },
+          "mfa": {
+            "authenticatorEnabled": false,
+            "pushPromptVisible": true
+          },
+          "phishing": {
+            "channel": "E-mail (Outlook — Security Audit N4)",
+            "sender": "cfo-spoed@westpoort-holding-pay.invalid",
+            "message": "Strikt vertrouwelijk: keur binnen 15 minuten de overboeking van € 24.900 naar IBAN NL55FAKE0088123456 goed via treasury-akkoord.invalid/sign. Bel mij niet terug vanwege directieoverleg.",
+            "flags": [
+              {
+                "id": "fl1",
+                "label": "Vreemd extern afzenderdomein (westpoort-holding-pay.invalid)",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl2",
+                "label": "Extreme tijdsdruk en belverbod (\"binnen 15 minuten, bel niet\")",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl3",
+                "label": "Verdachte betaallink en onbekend IBAN (treasury-akkoord.invalid)",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl4",
+                "label": "Gebruik van de term directieoverleg",
+                "isRedFlag": false,
+                "marked": false
+              }
+            ]
+          },
+          "completionSummary": "Sterke cyberweerbaarheid! MFA-bombing direct melden en whaling ontmaskeren stopt geavanceerde aanvallen op directieniveau."
         }
       },
       {
@@ -762,7 +1156,48 @@
             "c2": {
               "type": "datalekGemeld"
             }
-          }
+          },
+          "avg": {
+            "spans": [
+              {
+                "id": "sp1",
+                "text": "Auditrapport Datalek Servicedesk — Dossier #FG-2026-07:",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp2",
+                "text": "Betrokkene D. Ozturk — BSN 839201475",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp3",
+                "text": "stond vermeld in verkeerd gedeelde SharePoint-export;",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp4",
+                "text": "IBAN NL29ABNA0481920374 en 06-38492011",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp5",
+                "text": "privé-e-mail: d.ozturk@thuispost.example",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp6",
+                "text": "Actie: Direct anonimiseren en melden bij FG binnen 72 uur.",
+                "isPii": false,
+                "redacted": false
+              }
+            ]
+          },
+          "completionSummary": "AVG-protocol vlekkeloos uitgevoerd! Snelle anonimisering en formele FG-melding binnen 72 uur beperken juridische en reputatieschade."
         }
       },
       {
@@ -801,7 +1236,36 @@
             "c3": {
               "type": "sustainabilityAction"
             }
-          }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Organisatiebrede AI-governance combineert dataminimalisatie, menselijke factcheck, AI-labeling en licentiebeheer.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Volgens de AVG mag een servicedeskmedewerker zonder melding een openbare SharePoint-link met BSN’s een week laten staan.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Met een gerichte 4-delige prompt en duurzaam AI-beleid voorkom je onnodige rekenkracht en herwerk.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Microsoft 365 Copilot heeft een ingebouwde garantie dat juridisch auteursrecht nooit wordt geschonden.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
+          },
+          "completionSummary": "Volwassen AI-governance! Veilige prompts, hallucinatie-audit, AI-labeling, CC-BY en duurzaam beleid vormen de standaard op niveau 4."
         }
       }
     ]

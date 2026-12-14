@@ -429,6 +429,29 @@
       const prev = Object.prototype.hasOwnProperty.call(results, id) ? results[id] : null;
       const prevAttempts = prev ? (toNonNegativeInt(prev.attempts) || 1) : 0;
       const prevBest = prev ? toClampedScore(prev.bestScore !== undefined ? prev.bestScore : prev.score) : 0;
+      const independentMode =
+        typeof payload.independentMode === 'boolean'
+          ? payload.independentMode
+          : Boolean(prev && prev.independentMode === true);
+      const hintsUsed =
+        payload.hintsUsed !== undefined && payload.hintsUsed !== null
+          ? toNonNegativeInt(payload.hintsUsed)
+          : 0;
+      const attentionPoints = [];
+      if (Array.isArray(payload.attentionPoints)) {
+        const seenPoints = new Set();
+        for (let i = 0; i < payload.attentionPoints.length && attentionPoints.length < 3; i += 1) {
+          const rawPt = payload.attentionPoints[i];
+          if (typeof rawPt !== 'string') {
+            continue;
+          }
+          const cleanedPt = rawPt.trim().slice(0, 120);
+          if (cleanedPt.length > 0 && !seenPoints.has(cleanedPt)) {
+            seenPoints.add(cleanedPt);
+            attentionPoints.push(cleanedPt);
+          }
+        }
+      }
       const next = {
         score,
         passed,
@@ -440,6 +463,9 @@
         bestScore: Math.max(prevBest, score),
         lastScore: score,
         lastTimestamp: timestamp,
+        independentMode,
+        hintsUsed,
+        attentionPoints,
       };
 
       Object.defineProperty(results, id, {

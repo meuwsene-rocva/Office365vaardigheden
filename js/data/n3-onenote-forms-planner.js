@@ -55,6 +55,14 @@
       {
         "titel": "Vergadernotulen in OneNote",
         "tekst": "Koppel vergaderdetails, tag actiepunten en bundel notulen per projectsectie zodat collega’s alles terugvinden."
+      },
+      {
+        "titel": "Vergaderdetails & taaktags",
+        "tekst": "Koppel op tabblad Invoegen de vergaderdetails aan je notulenpagina en markeer actiepunten met Tag: Taak (Ctrl+1) zodat opvolging helder blijft."
+      },
+      {
+        "titel": "Snel structureren in OneNote",
+        "tekst": "Gebruik Ctrl+N voor een nieuwe pagina, Ctrl+B voor kopjes of actienamen en Ctrl+E om direct door het hele projectnotitieblok te zoeken."
       }
     ],
     "docenttips": "Laat de “Wie-Wat-Wanneer”-regel terugkomen bij elk actiepunt in OneNote; een actie zonder eigenaar of datum blijft in de praktijk liggen.",
@@ -213,6 +221,14 @@
       {
         "titel": "Forms met Secties & Validatie",
         "tekst": "Deel langere formulieren op met \"+ Sectie\", valideer cijfervelden en beperk interne enquêtes tot \"Alleen binnen organisatie\"."
+      },
+      {
+        "titel": "Secties & getalvalidatie",
+        "tekst": "Verdeel langere formulieren met + Sectie toevoegen in logische blokken en stel bij cijfervragen validatie (bijv. 1–10) plus Verplicht in."
+      },
+      {
+        "titel": "Organisatiedeling & Planner",
+        "tekst": "Beperk het formulier via Delen tot \"Alleen personen binnen organisatie\" en koppel inzendingen aan Planner voor directe opvolging."
       }
     ],
     "docenttips": "Laat studenten bij het testen expres een ongeldige waarde (bijv. 99 uur of tekst) invoeren zodat ze zelf zien dat hun validatie echt werkt.",
@@ -370,6 +386,14 @@
       {
         "titel": "Projectplanning in Planner",
         "tekst": "Maak per projectfase een bucket (bijv. Voorbereiding, Uitvoering, Oplevering) met eigenaren, deadlines en checklists."
+      },
+      {
+        "titel": "Buckets, checklists & deadlines",
+        "tekst": "Richt aparte Planner-buckets in per projectfase, vul per kaart eigenaar en einddatum in en splits groot werk op in afvinkbare checklist-items."
+      },
+      {
+        "titel": "Overzicht bewaren",
+        "tekst": "Werk kaarten dagelijks bij van Te doen → Bezig → Afgerond zodat je projectleider direct ziet welke taken op schema liggen."
       }
     ],
     "docenttips": "Wijs op het verschil tussen één eigenaar per taak en “iedereen toevoegen”: als zes mensen aan één kaart hangen, voelt niemand zich eindverantwoordelijk.",
@@ -528,6 +552,14 @@
       {
         "titel": "Knelpunten & Verlopen taken",
         "tekst": "Kaarten met een rode rand zijn verlopen! Pak deze direct op, wijs een eigenaar toe en verplaats ze uit Te doen."
+      },
+      {
+        "titel": "Verlopen taken signaleren",
+        "tekst": "Filter op achterstallige (rode) deadlines in Te doen, wijs direct een beschikbare collega toe en verplaats de kaart naar Bezig of Afgerond."
+      },
+      {
+        "titel": "Werkdruk in balans houden",
+        "tekst": "Controleer per teamlid hoeveel kaarten openstaan voordat je nieuwe taken toewijst; zo voorkom je opstoppingen vlak voor oplevering."
       }
     ],
     "docenttips": "Laat studenten eerst de grafiek-/overzichtsstand bekijken voordat ze schuiven — zo leren ze sturen op feiten in plaats van op gevoel.",
@@ -726,6 +758,14 @@
       {
         "titel": "Praktijkproef N3 Klantproject",
         "tekst": "Organiseer het volledige klantproject over OneNote (notulen), Forms (validatie + org-share) en Planner (knelpunt oplossen)."
+      },
+      {
+        "titel": "OneNote + Forms koppelen",
+        "tekst": "Maak de sectie Klantproject met vergaderdetails en Tag: Taak (Ctrl+1), en bouw een Forms-intake met ≥2 secties, validatie en Planner-koppeling."
+      },
+      {
+        "titel": "Planner-knelpunt oplossen",
+        "tekst": "Los achterstallige kaarten op het Planner-bord op door eigenaar, datum en subtaken bij te werken en de taak naar Afgerond te verplaatsen."
       }
     ],
     "docenttips": "Wijs studenten op de duidelijke modus-tabs in de productiviteitssimulator zodat ze geen van de drie onderdelen (OneNote, Forms, Planner) overslaan.",
@@ -762,7 +802,26 @@
               "tag": "Taak",
               "meetingLinked": true
             }
-          }
+          },
+          "onenote": {
+            "notebookName": "Projectnotitieblok Havenkwartier 2026",
+            "sections": [
+              {
+                "id": "sec1",
+                "name": "Overleg & Intake",
+                "pages": [
+                  {
+                    "id": "p1",
+                    "title": "Kick-off notulen projectteam",
+                    "content": "Afspraken over opleverdata, klantcontact en documentbeheer.",
+                    "tags": [],
+                    "meetingLinked": false
+                  }
+                ]
+              }
+            ]
+          },
+          "completionSummary": "Volledige verslaglegging! Gekoppelde vergaderdetails en taaktags maken je OneNote-notulen direct uitvoerbaar voor het projectteam."
         }
       },
       {
@@ -796,7 +855,25 @@
               "scope": "org",
               "linkedToPlanner": true
             }
-          }
+          },
+          "forms": {
+            "title": "Klantintake & Tevredenheidsmeting Havenkwartier",
+            "sections": 1,
+            "questions": [
+              {
+                "id": "q1",
+                "text": "Welk rapportcijfer (1–10) geeft u onze oplevering?",
+                "qType": "text",
+                "required": false,
+                "validation": "",
+                "branchTo": ""
+              }
+            ],
+            "shareScope": "anyone",
+            "previewSubmitted": false,
+            "linkedToPlanner": false
+          },
+          "completionSummary": "Doordachte intake! Secties, validatie en Planner-koppeling zorgen voor schone klantdata die direct als actie wordt opgepakt."
         }
       },
       {
@@ -848,7 +925,8 @@
               "requireDueDate": true,
               "requireAllChecklistDone": true
             }
-          }
+          },
+          "completionSummary": "Knelpunt opgelost! Door achterstallige taken te herverdelen en af te ronden houd je de projectplanning gezond."
         }
       }
     ]

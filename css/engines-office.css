@@ -1979,6 +1979,41 @@
   font-weight: 700;
 }
 
+.excel-syntax-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 5px 10px;
+  background: #f0fdf4;
+  border-bottom: 1px solid #bbf7d0;
+  color: #14532d;
+  font-size: 12px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.excel-syntax-hint__badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #107C41;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.excel-syntax-hint__text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
 /* PowerPoint Authentic Slide Layouts, Presenter View & Accessibility Panel */
 .ppt-canvas--layout-title {
   justify-content: center;

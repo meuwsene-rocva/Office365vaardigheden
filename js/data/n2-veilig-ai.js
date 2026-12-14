@@ -141,11 +141,15 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Sterk wachtwoord en 2FA actief"
+            "label": "Sterke wachtwoordzin (≥80) ingesteld"
           },
           {
             "id": "c2",
             "label": "Verdachte inlogpoging geweigerd"
+          },
+          {
+            "id": "c3",
+            "label": "Tweefactorauthenticatie (2FA) ingeschakeld"
           }
         ],
         "config": {
@@ -157,7 +161,14 @@
             },
             "c2": {
               "type": "pushFatigueBlocked"
+            },
+            "c3": {
+              "type": "mfaEnabled"
             }
+          },
+          "mfa": {
+            "authenticatorEnabled": false,
+            "pushPromptVisible": true
           }
         }
       }
@@ -217,6 +228,14 @@
       {
         "titel": "Phishing, Smishing & QR-fraude",
         "tekst": "Let op vreemde domeinen, extreme tijdsdruk (\"binnen 30 min\") en rare links. Bel bij twijfel altijd via een eigen bekend nummer."
+      },
+      {
+        "titel": "3-seconden phishingcheck",
+        "tekst": "Controleer altijd: (1) klopt het echte afzenderdomein, (2) wordt er extreme haast gezet en (3) wijst de link naar een onbekend adres?"
+      },
+      {
+        "titel": "Twijfel? Verifieer via ander kanaal",
+        "tekst": "Klik nooit op een verdachte link of QR-code; meld het bericht bij ICT-beveiliging of bel de afzender via een officieel bekend telefoonnummer."
       }
     ],
     "docenttips": "Maak het verschil tussen een echte domeinnaam (`mijn.rocva.nl`) en een lookalike (`rocva-login.veilig-check.com`) visueel duidelijk met kleurmarkering.",
@@ -251,6 +270,37 @@
               "type": "phishingFlagsFound",
               "requiredAction": "report_ict"
             }
+          },
+          "phishing": {
+            "channel": "E-mail (Outlook — Stagebalie)",
+            "sender": "it-beheer@rocva-account-herstel.invalid",
+            "message": "Let op! Je school- en stageaccount verloopt over 45 minuten. Bevestig direct je wachtwoord via portaal-rocva-check.invalid/herstel om blokkade te voorkomen.",
+            "flags": [
+              {
+                "id": "fl1",
+                "label": "Vreemd afzenderdomein (rocva-account-herstel.invalid)",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl2",
+                "label": "Extreme tijdsdruk (\"verloopt over 45 minuten\")",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl3",
+                "label": "Vraag om wachtwoord via onbekende link",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl4",
+                "label": "Vermelding van een school- of stageaccount",
+                "isRedFlag": false,
+                "marked": false
+              }
+            ]
           }
         }
       },
@@ -275,7 +325,7 @@
           "phishing": {
             "channel": "SMS-bericht (Smishing)",
             "sender": "+31-6-99887766 (Onbekend)",
-            "message": "Uw pakket staat vast! Betaal direct € 2,49 douanekosten via http://post-snel-betalen.xyz anders wordt het vandaag vernietigd.",
+            "message": "Uw pakket staat vast! Betaal direct € 2,49 douanekosten via post-snel-betalen.xyz anders wordt het vandaag vernietigd.",
             "flags": [
               {
                 "id": "fl1",
@@ -335,7 +385,7 @@
           "phishing": {
             "channel": "QR-code inspectie (Quishing)",
             "sender": "Overgeplakte QR-sticker op balie",
-            "message": "URL achter QR-code: http://rocva-m365-login.fake-auth.top/wachtwoord — vraagt direct om je schoolwachtwoord.",
+            "message": "URL achter QR-code: rocva-m365-login.fake-auth.top/wachtwoord — vraagt direct om je schoolwachtwoord.",
             "flags": [
               {
                 "id": "fl1",
@@ -430,6 +480,14 @@
       {
         "titel": "AVG-basisregels",
         "tekst": "Persoonsgegevens (BSN, naam + telefoon, privé-e-mail) deel je nooit onnodig en haal je weg voordat je een voorbeeld deelt."
+      },
+      {
+        "titel": "Persoonsgegevens herkennen (PII)",
+        "tekst": "BSN, naam + telefoonnummer, privé-e-mail, geboortedatum en IBAN zijn persoonsgegevens die je altijd anonimiseert voordat je een fragment deelt."
+      },
+      {
+        "titel": "Datalek? Direct melden bij de FG",
+        "tekst": "Zie je dat klantgegevens per ongeluk openbaar staan of verkeerd zijn gemaild? Meld dit direct via de datalekprocedure bij de Functionaris Gegevensbescherming."
       }
     ],
     "docenttips": "Gebruik de simpele toetsvraag: “Heeft de ontvanger dit gegeven echt nodig om zijn werk te doen?” Zo niet, dan gaat het eruit.",
@@ -463,6 +521,46 @@
             "c2": {
               "type": "avgVerified"
             }
+          },
+          "avg": {
+            "spans": [
+              {
+                "id": "sp1",
+                "text": "Bezorgbon Magazijn Westpoort — Order #4082:",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp2",
+                "text": "BSN 248910357",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp3",
+                "text": "geplaatst door klant",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp4",
+                "text": "Sanne de Vries (06-44182930)",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp5",
+                "text": "privé-e-mail: sanne.vries92@thuispost.example",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp6",
+                "text": "Aflevering gepland op dinsdagochtend via route West.",
+                "isPii": false,
+                "redacted": false
+              }
+            ]
           }
         }
       },
@@ -491,6 +589,46 @@
             "c2": {
               "type": "datalekGemeld"
             }
+          },
+          "avg": {
+            "spans": [
+              {
+                "id": "sp1",
+                "text": "Inschrijflijst open dag Sportcentrum IJ-Plein:",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp2",
+                "text": "Karel Bakker — geboren 14-03-2004",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp3",
+                "text": "aangemeld voor proefles fitness via",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp4",
+                "text": "karel.bakker@prive-mail.example (06-81234901)",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp5",
+                "text": "IBAN NL42BANK0198273645",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp6",
+                "text": "Groep: Woensdagavond 19:00 uur.",
+                "isPii": false,
+                "redacted": false
+              }
+            ]
           }
         }
       },
@@ -618,6 +756,14 @@
       {
         "titel": "Eerste veilige Copilot-prompt",
         "tekst": "Zet nooit BSN’s of privégegevens in een AI-prompt, controleer altijd het antwoord op fouten en zet erbij dat AI heeft geholpen."
+      },
+      {
+        "titel": "Veilig prompten zonder klantdata",
+        "tekst": "Beschrijf je doel concreet in Copilot, vink de AVG-check aan en plak nooit BSN’s, wachtwoorden of echte klantnamen in een AI-prompt."
+      },
+      {
+        "titel": "Factcheck & transparant label",
+        "tekst": "Controleer AI-antwoorden altijd op verzonnen feiten (hallucinaties) en voeg het AI-label toe zodat collega’s weten hoe de tekst tot stand kwam."
       }
     ],
     "docenttips": "Benadruk dat Copilot een “snelle stagiair zonder werkervaring” is: handig voor een eerste opzet, maar jij controleert elk feit voordat het de deur uitgaat.",
@@ -652,6 +798,34 @@
               "type": "copilotPromptBuilt",
               "requirePiiScrub": true
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Een duidelijke Copilot-prompt benoemt het doel en vermijdt persoonsgegevens van klanten.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Copilot mag altijd zonder toestemming het BSN van collega’s in een openbare nieuwsbrief plaatsen.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "In Microsoft 365 kun je conceptteksten eerst nakijken voordat je ze verzendt.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Elke stagiair is wettelijk verplicht alle werkdocumenten op USB-sticks mee naar huis te nemen.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       },
@@ -680,6 +854,34 @@
             "c2": {
               "type": "copilotLabeled"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Met tweefactorauthenticatie (2FA) heb je naast je wachtwoord een extra bevestiging nodig.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Volgens Microsoft mag je een wachtwoord van vier cijfers gebruiken zolang je het op een briefje schrijft.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "OneDrive bewaart eerdere versies van bestanden zodat je fouten kunt terugdraaien.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Phishingmails komen alleen op vrijdagmiddag binnen en zijn altijd geschreven in het Engels.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       },
@@ -709,6 +911,34 @@
             "c2": {
               "type": "copilotLabeled"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Bij een Creative Commons CC-BY-licentie vermeld je altijd de naam van de maker en de bron.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Elke foto die je via een zoekmachine vindt is automatisch rechtenvrij voor zakelijke folders.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Een transparant AI-label laat lezers weten dat een tekst met behulp van AI is opgesteld en gecontroleerd.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Auteursrecht geldt in Nederland alleen voor gedrukte boeken en nooit voor digitale afbeeldingen.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       }
@@ -769,6 +999,14 @@
       {
         "titel": "Praktijkproef N2 Veilig & AI",
         "tekst": "Doorloop alle vier de werkbanken: Wachtwoord & MFA, Phishing, AVG-redactie en veilig Copilot-gebruik."
+      },
+      {
+        "titel": "Sterke wachtwoordzin + 2FA",
+        "tekst": "Combineer minstens 12 tekens met hoofdletters, cijfers en symbolen, schakel 2FA (Authenticator) in en weiger elke ongevraagde push-melding."
+      },
+      {
+        "titel": "AVG, Phishing & Copilot-check",
+        "tekst": "Anonimiseer alle PII-blokken, meld echte phishing-rode-vlaggen bij ICT en controleer Copilot-output altijd op hallucinaties met een transparant AI-label."
       }
     ],
     "docenttips": "Bespreek na afloop vooral de AVG-anonimisering: één vergeten e-mailadres of BSN in een AI-prompt is een leerzaam gespreksmoment voor de hele groep.",
@@ -779,18 +1017,22 @@
     "missions": [
       {
         "id": "n2-veilig-ai-w5-m1",
-        "title": "Praktijkproef 1: Sterk wachtwoord, 2FA en phishing-detectie",
+        "title": "Praktijkproef 1: Sterk wachtwoord, 2FA en MFA-melding beoordelen",
         "engine": "security-ai",
         "briefing": "Stel een sterke wachtwoordzin (≥80) en 2FA in op tabblad Wachtwoord & MFA, en weiger de onverwachte MFA-melding.",
         "hint": "Wachtwoord opslaan + 2FA aanzetten + Push-melding weigeren.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Sterke wachtwoordzin en 2FA ingeschakeld"
+            "label": "Sterke wachtwoordzin (≥80) ingesteld"
           },
           {
             "id": "c2",
             "label": "Onverwachte MFA-melding geweigerd"
+          },
+          {
+            "id": "c3",
+            "label": "Tweefactorauthenticatie (2FA) ingeschakeld"
           }
         ],
         "config": {
@@ -802,8 +1044,16 @@
             },
             "c2": {
               "type": "pushFatigueBlocked"
+            },
+            "c3": {
+              "type": "mfaEnabled"
             }
-          }
+          },
+          "mfa": {
+            "authenticatorEnabled": false,
+            "pushPromptVisible": true
+          },
+          "completionSummary": "Account veilig vergrendeld! Een sterke wachtwoordzin, 2FA en het weigeren van vreemde push-meldingen stoppen accountovername."
         }
       },
       {
@@ -832,7 +1082,79 @@
               "type": "phishingFlagsFound",
               "anySafeAction": true
             }
-          }
+          },
+          "avg": {
+            "spans": [
+              {
+                "id": "sp1",
+                "text": "Klachtenformulier Balie Westpoort — Melding #2026-19:",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp2",
+                "text": "Mevrouw L. El Amrani (06-55901234)",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp3",
+                "text": "meldt vertraging bij levering; dossier bevat",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp4",
+                "text": "BSN 391827465",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp5",
+                "text": "e-mail: l.elamrani@privepost.example",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp6",
+                "text": "Status: In behandeling bij klantenservice.",
+                "isPii": false,
+                "redacted": false
+              }
+            ]
+          },
+          "phishing": {
+            "channel": "E-mail (Outlook — Praktijkproef)",
+            "sender": "administratie@pakketdienst-nederland-pay.invalid",
+            "message": "Uw zakelijke zending staat vast in het depot. Betaal vandaag binnen 2 uur € 3,95 douanekosten via pakket-vrijgave.invalid/betalen anders wordt het pakket vernietigd.",
+            "flags": [
+              {
+                "id": "fl1",
+                "label": "Verdacht afzenderdomein (pakketdienst-nederland-pay.invalid)",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl2",
+                "label": "Tijdsdruk en dreiging (\"binnen 2 uur vernietigd\")",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl3",
+                "label": "Betaallink op onbekend domein (pakket-vrijgave.invalid)",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl4",
+                "label": "Vermelding van een zakelijke pakketzending",
+                "isRedFlag": false,
+                "marked": false
+              }
+            ]
+          },
+          "completionSummary": "AVG- en phishingproof! Je schermt persoonsgegevens zorgvuldig af en meldt verdachte mails voordat schade ontstaat."
         }
       },
       {
@@ -861,7 +1183,36 @@
             "c2": {
               "type": "copilotHallucinationsFlagged"
             }
-          }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "In Outlook gebruik je BCC wanneer je een aankondiging naar veel externe relaties tegelijk verstuurt.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "De AVG staat toe dat stagiairs klantadressen in een openbare AI-chat plakken voor een nieuwsbrief.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Sterke wachtwoordzinnen combineren lengte (12+ tekens) met hoofdletters, cijfers en symbolen.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Zodra Copilot een antwoord geeft, hoef je cijfers en bronnen nooit meer zelf te controleren.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
+          },
+          "completionSummary": "Verantwoord met AI gewerkt! Door AVG-check, factcheck en transparante labeling benut je Copilot veilig op de werkvloer."
         }
       }
     ]

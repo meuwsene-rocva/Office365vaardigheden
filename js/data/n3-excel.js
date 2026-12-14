@@ -58,6 +58,14 @@
       {
         "titel": "MO-210 Excel-tabellen",
         "tekst": "Gebruik \"Opmaken als tabel\" en \"Bovenste rij blokkeren\" voor professionele gegevenslijsten."
+      },
+      {
+        "titel": "Tabel & blokkeren van koprij",
+        "tekst": "Selecteer je gegevens en druk op Ctrl+T (of Start → Opmaken als tabel). Gebruik Beeld → Titels blokkeren → Bovenste rij blokkeren zodat koppen zichtbaar blijven."
+      },
+      {
+        "titel": "Snel bewerken & navigeren",
+        "tekst": "Druk op F2 om een celformule te wijzigen, Ctrl+Z voor ongedaan maken en Ctrl+Pijltoets om snel naar het einde van een kolom te springen."
       }
     ],
     "docenttips": "Laat zien dat een Excel-tabel automatisch nieuwe rijen opneemt in bestaande SOM-formules — dat overtuigt elke student direct.",
@@ -1353,6 +1361,14 @@
       {
         "titel": "MO-210 Praktijkproef",
         "tekst": "Combineer tabelopmaak, $-verwijzing, ALS, SOM.ALS, VERT.ZOEKEN, voorwaardelijke opmaak en toegankelijke grafiek."
+      },
+      {
+        "titel": "Absolute verwijzingen met F4",
+        "tekst": "Zet vaste tarieven of percentages vast met $-tekens (bijv. $E$1) door op F4 te drukken, zodat doorvoeren naar beneden geen verschuivingsfouten geeft."
+      },
+      {
+        "titel": "ALS, SOM.ALS & VERT.ZOEKEN",
+        "tekst": "Combineer =ALS(...), =SOM.ALS(...) en =VERT.ZOEKEN(...) met ; als scheidingsteken en voeg alt-tekst toe aan je grafiek voor toegankelijke rapportage."
       }
     ],
     "docenttips": "Herinner studenten eraan dat zowel Nederlandse als Engelse functienamen worden goedgekeurd, zolang ze de bijbehorende scheidingstekens consequent gebruiken.",
@@ -1455,7 +1471,8 @@
               ],
               "expectedValue": "Target"
             }
-          }
+          },
+          "completionSummary": "Sterke MO-210 formulebouw! Absolute verwijzingen ($E$1) en ALS-logica zorgen voor foutloze verkoopberekeningen op schaal."
         }
       },
       {
@@ -1558,7 +1575,8 @@
               ],
               "expectedValue": 900
             }
-          }
+          },
+          "completionSummary": "Krachtige data-analyse! Met SOM.ALS en VERT.ZOEKEN koppel en groepeer je verkoopgegevens automatisch zonder handmatig overtypen."
         }
       },
       {
@@ -1620,7 +1638,8 @@
               "titleIncludes": "kwartaal",
               "altTextMinLength": 10
             }
-          }
+          },
+          "completionSummary": "Klaar voor het management! Excel-tabellen, voorwaardelijke opmaak en toegankelijke grafieken maken afwijkingen direct zichtbaar."
         }
       }
     ]

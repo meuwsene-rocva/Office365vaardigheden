@@ -1440,12 +1440,13 @@
           recordErr('Schrijf een volledig bericht voordat je het in het kanaal plaatst.');
           return;
         }
+        const postType = tSel ? tSel.value : 'post';
         const newId = 'th_' + (state.threads.length + 1);
         state.threads.push({
           id: newId,
           channelId: ch.id,
           author: 'Jij (Student)',
-          type: tSel ? tSel.value : 'post',
+          type: postType,
           text: txt,
           replies: [],
         });
@@ -1454,7 +1455,33 @@
         ui.drafts['post-type'] = 'post';
         ui.mentionPickerOpen = false;
         ui.search = '';
-        sync('Bericht geplaatst in #' + ch.name + '.', 'success');
+        const rules = cfg.checks && typeof cfg.checks === 'object' ? Object.values(cfg.checks) : [];
+        const postCheck = rules.find(function (r) { return r && r.type === 'postCreated'; });
+        const threadCheck = rules.find(function (r) { return r && r.type === 'threadReply'; });
+        if (!postCheck && threadCheck) {
+          sync(
+            'Je hebt een nieuw gesprek gestart in #' + ch.name + '. Tip voor Microsoft Teams: reageer bij een bestaand onderwerp via "Beantwoorden" in de bestaande thread, zodat alle reacties overzichtelijk bij elkaar blijven.',
+            'info'
+          );
+        } else if (postCheck && postCheck.channelId && postCheck.channelId !== ch.id) {
+          const expectedCh = state.channels.find(function (c) { return c.id === postCheck.channelId; });
+          sync(
+            'Bericht geplaatst in #' + ch.name + ', maar voor deze opdracht hoort het bericht in #' + (expectedCh ? expectedCh.name : postCheck.channelId) + '. In Microsoft Teams houd je onderwerpen per kanaal gescheiden zodat de juiste collega\'s het direct terugvinden.',
+            'info'
+          );
+        } else if (postCheck && postCheck.postType === 'announcement' && postType !== 'announcement') {
+          sync(
+            'Bericht geplaatst als gewoon bericht in #' + ch.name + '. Kies voor belangrijke teammededelingen het type "Aankondiging" zodat de opvallende banner direct zichtbaar is voor het hele team.',
+            'info'
+          );
+        } else if (postCheck && postCheck.requireMention && txt.indexOf('@') === -1) {
+          sync(
+            'Bericht geplaatst in #' + ch.name + ', maar zonder @vermelding. Gebruik in Microsoft Teams een @vermelding (bijv. @Stagebegeleider) zodat de ontvanger direct een melding ontvangt.',
+            'info'
+          );
+        } else {
+          sync('Bericht geplaatst in #' + ch.name + '.', 'success');
+        }
       } else if (act === 'edit-file') {
         const fid = btnEl ? btnEl.getAttribute('data-fid') : null;
         const f = state.files.find(function (x) { return x.id === fid; });
@@ -1493,6 +1520,10 @@
         state.meeting.cameraOn = !state.meeting.cameraOn;
         sync(state.meeting.cameraOn ? 'Camera ingeschakeld (achtergrond vervaagd).' : 'Camera uitgeschakeld.');
       } else if (act === 'toggle-hand') {
+        if (!state.meeting.joined) {
+          feedback('Klik eerst op "Deelnemen aan vergadering" voordat je je hand opsteekt — net als in echte Microsoft Teams werkt dit pas zodra je in het gesprek zit.');
+          return;
+        }
         state.meeting.handRaised = !state.meeting.handRaised;
         sync(state.meeting.handRaised ? 'Hand opgestoken om het woord te vragen.' : 'Hand omlaag.');
       } else if (act === 'toggle-lobby') {
@@ -1503,6 +1534,12 @@
         render();
         recordErr('Privacyrisico! Als je je volledige bureaublad deelt kunnen vertrouwelijke e-mails of chatmeldingen in beeld komen. Kies "Alleen app-venster delen"!');
       } else if (act === 'share-window') {
+        if (!state.meeting.joined) {
+          ui.shareTray = false;
+          render();
+          feedback('Klik eerst op "Deelnemen aan vergadering" voordat je een venster deelt in Microsoft Teams.');
+          return;
+        }
         state.meeting.shareMode = 'window';
         ui.shareTray = false;
         sync('Alleen het specifieke app-venster gedeeld (AVG-veilige schermdeel-hygiëne).', 'success');
@@ -1510,6 +1547,10 @@
         state.meeting.recordingConsentAsked = true;
         sync('Alle deelnemers hebben toestemming gegeven voor de opname (AVG).');
       } else if (act === 'start-rec') {
+        if (!state.meeting.joined) {
+          feedback('Klik eerst op "Deelnemen aan vergadering" voordat je een vergaderopname start in Microsoft Teams.');
+          return;
+        }
         if (!state.meeting.recordingConsentAsked) {
           recordErr('AVG-regel: vraag eerst expliciet toestemming aan alle deelnemers voordat je een opname start!');
           return;
@@ -1517,6 +1558,10 @@
         state.meeting.recordingStarted = true;
         sync('Vergaderopname gestart met toestemming van deelnemers.', 'success');
       } else if (act === 'breakout') {
+        if (!state.meeting.joined) {
+          feedback('Klik eerst op "Deelnemen aan vergadering" voordat je breakout rooms aanmaakt in Microsoft Teams.');
+          return;
+        }
         state.meeting.breakoutRoomsCreated = true;
         sync('Breakout rooms aangemaakt en deelnemers verdeeld.', 'success');
       } else if (act === 'schedule-meeting') {

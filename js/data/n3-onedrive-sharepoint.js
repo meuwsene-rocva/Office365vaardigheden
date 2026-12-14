@@ -55,6 +55,14 @@
       {
         "titel": "SharePoint-bibliotheken",
         "tekst": "Schakel naar het tabblad SharePoint-bibliotheek om teammappen en status-metadata voor de hele afdeling in te richten."
+      },
+      {
+        "titel": "OneDrive vs. SharePoint",
+        "tekst": "Bewaar persoonlijke concepten in Mijn bestanden (OneDrive) en verplaats gezamenlijke projectdocumenten naar een SharePoint-documentbibliotheek."
+      },
+      {
+        "titel": "Snel mappen maken & hernoemen",
+        "tekst": "Gebruik + Nieuw → Map (Ctrl+Shift+N) voor duidelijke projectmappen en F2 om bestanden volgens teamafspraak te hernoemen."
       }
     ],
     "docenttips": "Laat Niveau 3-studenten benoemen welke bestanden wél in OneDrive horen (concepten, eigen stageverslag) en welke direct in SharePoint thuishoren (alle teambestanden).",
@@ -247,6 +255,14 @@
       {
         "titel": "Verfijnd rechtenbeheer",
         "tekst": "Beperk openbare links, stel altijd een vervaldatum in voor tijdelijke toegang en trek verlopen gastaccounts direct in."
+      },
+      {
+        "titel": "Least-privilege rechtenbeheer",
+        "tekst": "Geef collega’s en externen via Delen alleen de minimaal nodige rechten (\"Alleen weergeven\" i.p.v. Bewerken) en stel een vervaldatum in."
+      },
+      {
+        "titel": "Direct intrekken bij wijziging",
+        "tekst": "Is een stagiair of leverancier klaar met het project? Trek de toegang direct in via Toegang beheren of Externe gasten."
       }
     ],
     "docenttips": "Benadruk dat het verwijderen van een link in “Toegang beheren” direct de toegang stopt zonder het bestand zelf te hoeven verplaatsen of verwijderen.",
@@ -418,6 +434,14 @@
       {
         "titel": "Versiegeschiedenis",
         "tekst": "In OneDrive en SharePoint hoef je geen kopieën als \"v1, v2, v3_def\" te maken: gebruik de ingebouwde versiegeschiedenis!"
+      },
+      {
+        "titel": "Versiegeschiedenis herstellen",
+        "tekst": "Selecteer het overschreven bestand, open Versiegeschiedenis en herstel versie 1.0 zodat goedgekeurde tekst direct terugkomt zonder opnieuw te typen."
+      },
+      {
+        "titel": "Co-creatie zonder kopieën",
+        "tekst": "Werk gezamenlijk in één SharePoint-bestand in plaats van \"v2_def_ECHT.docx\" rond te mailen; zo blijft de versiehistorie altijd betrouwbaar."
       }
     ],
     "docenttips": "Laat zien dat het herstellen van een eerdere versie geen geschiedenis wist — de overschreven versie blijft als voorlaatste nummer zichtbaar.",
@@ -624,6 +648,14 @@
       {
         "titel": "Synchronisatieconflict oplossen",
         "tekst": "Bij een sync-conflict voeg je beide versies samen in OneDrive in plaats van blindelings te overschrijven."
+      },
+      {
+        "titel": "Sync-conflict oplossen",
+        "tekst": "Zie je een synchronisatieconflict in OneDrive? Open de conflictmelding, vergelijk beide versies en bewaar de juiste versie zodat er geen werk verloren gaat."
+      },
+      {
+        "titel": "Prullenbak & opslag opschonen",
+        "tekst": "Verwijderde teamdocumenten herstel je via de Prullenbak; ruim tegelijk verouderde duplicaten op voor een snelle en duurzame cloudopslag."
       }
     ],
     "docenttips": "Koppel het thema “opslag opschonen” expliciet aan MBO Raad 4.4 (milieu): onnodige dubbele gigabytes in de cloud verbruiken continu stroom en koeling.",
@@ -798,6 +830,14 @@
       {
         "titel": "Praktijkproef N3 OneDrive & SharePoint",
         "tekst": "Combineer SharePoint-structuur, rechten met vervaldatum, versieherstel, sync-oplossing en gast-intrekking."
+      },
+      {
+        "titel": "SharePoint, versies & sync-fix",
+        "tekst": "Zet projectmappen op in SharePoint, herstel foutieve overschrijvingen via Versiegeschiedenis en los openstaande sync-conflicten direct op."
+      },
+      {
+        "titel": "Rechten, vervaldatum & gast-audit",
+        "tekst": "Zet klantbestanden op \"Specifieke personen\" + \"Alleen weergeven\" + vervaldatum en trek verlopen externe gasten in via Externe gasten & Beleid."
       }
     ],
     "docenttips": "Herinner studenten eraan om na het aanpassen van een publieke link nog één keer de lijst “Toegang beheren” te openen ter verificatie.",
@@ -850,7 +890,8 @@
               "fileId": "f1",
               "version": "1.0"
             }
-          }
+          },
+          "completionSummary": "Sterk documentbeheer! Via SharePoint-mappen en versiegeschiedenis herstel je fouten zonder teamwerk te verliezen."
         }
       },
       {
@@ -884,7 +925,65 @@
               "role": "view",
               "requireExpiry": true
             }
-          }
+          },
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive",
+              "parentId": null
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Projectteam Havenkwartier",
+              "area": "sharepoint",
+              "parentId": null
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Projectplanning_Q3_Havenkwartier.docx",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": false,
+              "share": {
+                "scope": "org",
+                "role": "edit",
+                "expiry": ""
+              },
+              "version": "2.0",
+              "versions": [
+                "1.0 (Start)",
+                "2.0 (Bijgewerkt)"
+              ],
+              "metadata": {
+                "afdeling": "Projectteam",
+                "status": "Concept"
+              }
+            },
+            {
+              "id": "f2",
+              "name": "Klantdossiers_Onderhoud_PII.xlsx",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": true,
+              "share": {
+                "scope": "anyone",
+                "role": "edit",
+                "expiry": ""
+              },
+              "version": "1.0",
+              "versions": [
+                "1.0 (Export)"
+              ],
+              "metadata": {
+                "afdeling": "Binnendienst",
+                "status": "Vertrouwelijk"
+              }
+            }
+          ],
+          "completionSummary": "Risico verholpen! Door sync-conflicten op te lossen en rechten tot specifieke personen met vervaldatum te beperken blijft klantdata veilig."
         }
       },
       {
@@ -912,7 +1011,58 @@
             "c2": {
               "type": "policySaved"
             }
-          }
+          },
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive",
+              "parentId": null
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Projectteam Havenkwartier",
+              "area": "sharepoint",
+              "parentId": null
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Deelbeleid_Teamomgeving_2026.docx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "containsPii": false,
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              },
+              "version": "1.0",
+              "versions": [
+                "1.0 (Concept)"
+              ],
+              "metadata": {
+                "afdeling": "Projectteam",
+                "status": "In review"
+              }
+            }
+          ],
+          "externalGuests": [
+            {
+              "id": "g1",
+              "name": "extern-ontwerper@bureau-oud.invalid",
+              "access": "Bewerken (verlopen project)",
+              "revoked": false
+            },
+            {
+              "id": "g2",
+              "name": "oud-stagiair2025@privepost.example",
+              "access": "Lezen (stage afgerond)",
+              "revoked": false
+            }
+          ],
+          "completionSummary": "Schone teamomgeving! Verlopen gastaccounts intrekken en deelbeleid vastleggen voorkomt sluimerende datalekken."
         }
       }
     ]

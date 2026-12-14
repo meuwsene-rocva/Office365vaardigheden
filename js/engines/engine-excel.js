@@ -551,6 +551,66 @@
     return openTabs;
   }
 
+  const EXCEL_SYNTAX_HINTS = {
+    SOM: 'SOM(getal1; [getal2]; …) — telt cellen of een bereik op, bijv. =SOM(B2:B5)',
+    SUM: 'SOM(getal1; [getal2]; …) — telt cellen of een bereik op, bijv. =SOM(B2:B5)',
+    GEMIDDELDE: 'GEMIDDELDE(getal1; [getal2]; …) — berekent het rekenkundig gemiddelde van een bereik',
+    AVERAGE: 'GEMIDDELDE(getal1; [getal2]; …) — berekent het rekenkundig gemiddelde van een bereik',
+    ALS: 'ALS(logische_test; waarde_als_waar; [waarde_als_onwaar]) — kiest een uitkomst op basis van een voorwaarde',
+    IF: 'ALS(logische_test; waarde_als_waar; [waarde_als_onwaar]) — kiest een uitkomst op basis van een voorwaarde',
+    'AANTAL.ALS': 'AANTAL.ALS(bereik; criterium) — telt cellen die aan een voorwaarde voldoen',
+    COUNTIF: 'AANTAL.ALS(bereik; criterium) — telt cellen die aan een voorwaarde voldoen',
+    'SOM.ALS': 'SOM.ALS(bereik; criterium; [optelbereik]) — telt alleen waarden op die aan de voorwaarde voldoen',
+    SUMIF: 'SOM.ALS(bereik; criterium; [optelbereik]) — telt alleen waarden op die aan de voorwaarde voldoen',
+    'VERT.ZOEKEN': 'VERT.ZOEKEN(zoekwaarde; tabelmatrix; kolomindex; [benaderen: ONWAAR]) — zoekt in de eerste kolom',
+    VLOOKUP: 'VERT.ZOEKEN(zoekwaarde; tabelmatrix; kolomindex; [benaderen: ONWAAR]) — zoekt in de eerste kolom',
+    'X.ZOEKEN': 'X.ZOEKEN(zoekwaarde; zoekmatrix; matrix_retourneren; [indien_niet_gevonden]) — moderne opzoekfunctie',
+    XLOOKUP: 'X.ZOEKEN(zoekwaarde; zoekmatrix; matrix_retourneren; [indien_niet_gevonden]) — moderne opzoekfunctie',
+    INDEX: 'INDEX(matrix; rij_getal; [kolom_getal]) — haalt een waarde op uit een rij- en kolompositie',
+    VERGELIJKEN: 'VERGELIJKEN(zoekwaarde; zoekmatrix; [overeenkomst: 0]) — geeft de positie in een lijst terug',
+    MATCH: 'VERGELIJKEN(zoekwaarde; zoekmatrix; [overeenkomst: 0]) — geeft de positie in een lijst terug',
+    MIN: 'MIN(getal1; [getal2]; …) — geeft de kleinste waarde in een bereik terug',
+    MAX: 'MAX(getal1; [getal2]; …) — geeft de grootste waarde in een bereik terug',
+    AANTAL: 'AANTAL(waarde1; [waarde2]; …) — telt hoeveel cellen een getal bevatten',
+    COUNT: 'AANTAL(waarde1; [waarde2]; …) — telt hoeveel cellen een getal bevatten',
+  };
+
+  function getExcelSyntaxHint(formulaStr) {
+    const raw = String(formulaStr || '').trim();
+    if (!raw.startsWith('=')) return '';
+    let collapsed = raw;
+    for (let i = 0; i < 16; i += 1) {
+      const next = collapsed.replace(/\([^()]*\)/g, '');
+      if (next === collapsed) break;
+      collapsed = next;
+    }
+    const match = /([A-ZÀ-ÿ0-9_.]+)\s*\([^()]*$/i.exec(collapsed);
+    if (!match) return '';
+    const fnKey = match[1].toUpperCase();
+    return EXCEL_SYNTAX_HINTS[fnKey] || '';
+  }
+
+  function explainExcelError(code, formulaStr, cellRef) {
+    const errCode = String(code || '').trim().toUpperCase();
+    const ref = cellRef ? String(cellRef).toUpperCase() : 'deze cel';
+    const raw = String(formulaStr || '').trim();
+    const formulaCtx = raw ? ' (' + raw + ')' : '';
+    switch (errCode) {
+      case '#NAAM?':
+        return 'Formulefout in ' + ref + ' (#NAAM?)' + formulaCtx + ': Excel herkent de functienaam of losse tekst niet. Controleer de spelling (bijv. =SOM, =ALS, =VERT.ZOEKEN) en zet tekst altijd tussen dubbele aanhalingstekens ("tekst").';
+      case '#DEEL/0!':
+        return 'Formulefout in ' + ref + ' (#DEEL/0!)' + formulaCtx + ': deling door nul of door een lege cel. Controleer je deler of voorkom de fout met =ALS(deler=0;0;teller/deler).';
+      case '#WAARDE!':
+        return 'Formulefout in ' + ref + ' (#WAARDE!)' + formulaCtx + ': er staat tekst of een ongeschikt gegevenstype in een rekensom (bijv. tekst × getal). Controleer of de gebruikte cellen echte getallen bevatten.';
+      case '#VERW!':
+        return 'Formulefout in ' + ref + ' (#VERW!)' + formulaCtx + ': ongeldige of verschoven celverwijzing (of een kringverwijzing / kolomindex buiten het zoekbereik). Controleer je celbereik en kolomnummer.';
+      case '#N/B':
+        return 'Formulefout in ' + ref + ' (#N/B)' + formulaCtx + ': de zoekwaarde is niet gevonden in het opgegeven bereik. Controleer de spelling, het bereik en of je ONWAAR/0 gebruikt voor een exacte match.';
+      default:
+        return 'Formulefout in ' + ref + ' (' + (errCode || 'FOUT') + ')' + formulaCtx + ': controleer je functienaam, celverwijzingen en scheidingstekens (; of ,).';
+    }
+  }
+
   function mount(containerEl, mission, api) {
     const cfg = (mission && mission.config) || {};
     let state = createInitialState(cfg);
@@ -783,6 +843,17 @@
       if (badge) {
         badge.style.display = isFormulaPointMode() ? 'inline-flex' : 'none';
       }
+      const hintEl = containerEl.querySelector('[data-role="excel-syntax-hint"]');
+      if (hintEl) {
+        const hintTxt = getExcelSyntaxHint(str);
+        hintEl.style.display = hintTxt ? 'flex' : 'none';
+        const txtEl = containerEl.querySelector('[data-role="excel-syntax-hint-text"]');
+        if (txtEl) {
+          txtEl.textContent = hintTxt;
+        } else {
+          hintEl.textContent = hintTxt;
+        }
+      }
     }
 
     function clearFillPreviewInPlace() {
@@ -890,11 +961,13 @@
       // Check anti-hardcoding feedback if rule demands formula on this cell
       const checks = (cfg && cfg.checks) || {};
       const checkKeys = Object.keys(checks);
+      const cellFormulaRules = [];
       for (let i = 0; i < checkKeys.length; i += 1) {
         const rule = checks[checkKeys[i]];
-        if (rule && rule.type === 'cellFormula' && String(rule.cell || '').toUpperCase() === key && rule.mustBeFormula !== false) {
-          if (trimmed !== '' && !trimmed.startsWith('=')) {
-            recordErr('Let op: typ geen los getal over, maar gebruik een echte Excel-formule die begint met "=" (bijvoorbeeld =SOM(...) of =ALS(...)).');
+        if (rule && rule.type === 'cellFormula' && String(rule.cell || '').toUpperCase() === key) {
+          cellFormulaRules.push(rule);
+          if (rule.mustBeFormula !== false && trimmed !== '' && !trimmed.startsWith('=')) {
+            recordErr('Let op: typ geen los getal over, maar gebruik een echte Excel-formule die begint met "=" (bijvoorbeeld =SOM(...) of =ALS(...)). Waarom? Losse getallen rekenen niet automatisch mee wanneer bronwaarden in het werkblad veranderen.');
             render();
             return false;
           }
@@ -904,11 +977,42 @@
       const computed = computeSheet(state);
       const cellRes = computed[key];
       if (cellRes && cellRes.error) {
-        recordErr('Formulefout in ' + key + ': ' + cellRes.error + '. Controleer je functienaam, celverwijzingen en scheidingstekens (; of ,).');
+        recordErr(explainExcelError(cellRes.error, trimmed, key));
         render();
         return false;
       }
-      sync('Cel ' + key + ' bijgewerkt.');
+
+      // Targeted coaching tip when a valid formula still misses absolute ref or required function
+      let coachTip = '';
+      if (cellRes && cellRes.isFormula && cellFormulaRules.length > 0) {
+        const fnNlMap = {
+          SUM: 'SOM', AVERAGE: 'GEMIDDELDE', IF: 'ALS', COUNTIF: 'AANTAL.ALS',
+          SUMIF: 'SOM.ALS', VLOOKUP: 'VERT.ZOEKEN', XLOOKUP: 'X.ZOEKEN',
+          MATCH: 'VERGELIJKEN', COUNT: 'AANTAL', ROUND: 'AFRONDEN',
+        };
+        for (let rIdx = 0; rIdx < cellFormulaRules.length; rIdx += 1) {
+          const r = cellFormulaRules[rIdx];
+          if (r.requireAbsoluteRef && trimmed.indexOf('$') === -1) {
+            coachTip = 'Cel ' + key + ' berekend. Tip: gebruik een absolute verwijzing met $ (druk op F4 in de formulebalk, bijv. $E$1) zodat de vaste cel bij doorvoeren naar beneden niet meeschuift.';
+            break;
+          }
+          if (Array.isArray(r.requiredFunctions) && r.requiredFunctions.length > 0) {
+            const missingFns = r.requiredFunctions.filter(function (fn) {
+              return cellRes.usedFunctions.indexOf(String(fn).toUpperCase()) === -1;
+            });
+            if (missingFns.length > 0) {
+              const nlNames = missingFns.map(function (fn) {
+                const up = String(fn).toUpperCase();
+                return fnNlMap[up] || up;
+              }).join(', ');
+              coachTip = 'Cel ' + key + ' bijgewerkt. Tip: voor deze opdracht wordt de functie ' + nlNames + ' verwacht zodat je formule dynamisch blijft werken.';
+              break;
+            }
+          }
+        }
+      }
+
+      sync(coachTip || ('Cel ' + key + ' bijgewerkt.'), 'info');
       return true;
     }
 
@@ -928,6 +1032,7 @@
       const isNumber = !isFormula && typeof srcCell.raw === 'number' && Number.isFinite(srcCell.raw);
       const limitRow = Number.isFinite(maxRowOpt) ? Math.min(displayRows(), maxRowOpt) : state.rows;
       let filled = 0;
+      const filledRefs = [];
       for (let r = startRow + 1; r <= limitRow; r += 1) {
         if (!Number.isFinite(maxRowOpt)) {
           const labelCell = state.cells['A' + r];
@@ -948,11 +1053,42 @@
         state.cells[targetRef] = Object.assign({}, prev, { raw: nextVal, format: srcCell.format });
         if (r > state.rows && r <= displayRows()) state.rows = r;
         state.autoFilledCells.push(targetRef);
+        filledRefs.push(targetRef);
         filled += 1;
       }
       if (filled === 0) {
         recordErr('Er zijn geen onderliggende gegevensrijen gevonden om door te voeren.');
         return;
+      }
+      if (isFormula) {
+        const postComputed = computeSheet(state);
+        const errRef = filledRefs.find(function (ref) {
+          return Boolean(postComputed[ref] && postComputed[ref].error);
+        });
+        const checks = (cfg && cfg.checks) || {};
+        const checkKeys = Object.keys(checks);
+        const needsAbsRef = checkKeys.some(function (k) {
+          const r = checks[k];
+          if (!r || r.type !== 'cellFormula' || !r.requireAbsoluteRef) return false;
+          const targetCell = String(r.cell || '').toUpperCase();
+          return targetCell === state.selectedCell || filledRefs.indexOf(targetCell) !== -1;
+        });
+        const missingDollar = rawStr.indexOf('$') === -1;
+        if (errRef) {
+          const errCode = postComputed[errRef].error;
+          sync();
+          if (missingDollar) {
+            recordErr('Let op bij doorvoeren (vulgreep): ' + errRef + ' geeft ' + errCode + ' doordat relatieve celverwijzingen automatisch meeschuiven naar beneden. Zet een vaste cel (zoals een btw- of tariefcel) vast met dollartekens (bijv. $E$1, sneltoets F4) voordat je doorvoert!');
+          } else {
+            recordErr('Let op bij doorvoeren (vulgreep): ' + explainExcelError(errCode, state.cells[errRef].raw, errRef));
+          }
+          return;
+        }
+        if (needsAbsRef && missingDollar) {
+          sync();
+          recordErr('Let op bij doorvoeren (vulgreep): je bronformule in ' + state.selectedCell + ' gebruikt alleen relatieve verwijzingen zonder dollarteken ($). Daardoor schuift de vaste cel mee naar beneden! Druk op F4 in de formulebalk (bijv. $E$1) om een absolute verwijzing te maken en voer opnieuw door.');
+          return;
+        }
       }
       sync('Vulgreep uitgevoerd: ' + (isFormula ? 'formule' : 'waarde') + ' doorgevoerd naar ' + filled + ' onderliggende cel(len).', 'success');
     }
@@ -1732,7 +1868,14 @@
                 '<input type="text" class="sim-input excel-formula-input" data-xinput="formula" value="' + escapeHtml(formulaValue) + '" placeholder="Typ een getal of formule, bijv. =SOM(B2:B4)" aria-label="Formulebalk voor cel ' + escapeHtml(state.selectedCell) + '">' +
                 '<span class="excel-formula-mode-badge" data-xformula-badge="true" style="display:' + (isFormulaPointMode() ? 'inline-flex' : 'none') + ';">Klik cellen aan</span>' +
                 '<button type="button" class="sim-btn sim-btn--primary" data-xact="commit-formula" title="Invoeren (✓)">Invoeren</button>' +
-              '</div>'
+              '</div>' +
+              (function () {
+                const activeSyntax = getExcelSyntaxHint(getActiveFormulaText() || formulaValue);
+                return '<div class="excel-syntax-hint" data-role="excel-syntax-hint" role="status" aria-live="polite" style="display:' + (activeSyntax ? 'flex' : 'none') + ';">' +
+                  '<span class="excel-syntax-hint__badge" aria-hidden="true">fx</span>' +
+                  '<span class="excel-syntax-hint__text" data-role="excel-syntax-hint-text">' + escapeHtml(activeSyntax) + '</span>' +
+                '</div>';
+              }())
             : '') +
           '<div class="' + gridScrollCls + '">' +
             (ui.sheetView === 'layout' ? '<div class="excel-page-header" aria-hidden="true">Klik om koptekst toe te voegen</div>' : '') +
@@ -2995,6 +3138,8 @@
     formatExcelLabel,
     detectAutoRange,
     getOpenTabsForMission,
+    explainExcelError,
+    getExcelSyntaxHint,
   };
 
   const ns = (global.O365 = global.O365 || {});

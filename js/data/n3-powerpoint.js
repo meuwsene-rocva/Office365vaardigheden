@@ -56,6 +56,14 @@
       {
         "titel": "MO-310 Diamodel (Slide Master)",
         "tekst": "Zet logo, voettekst, thema en dianummers één keer in het Diamodel zodat elke dia automatisch klopt."
+      },
+      {
+        "titel": "Diamodel openen & aanpassen",
+        "tekst": "Ga naar Beeld → Diamodel om thema, logo, voettekst en dianummers eenmalig op masterniveau in te stellen voor alle dia’s tegelijk."
+      },
+      {
+        "titel": "Secties & dia-sneltoetsen",
+        "tekst": "Orden lange presentaties met Start → Sectie → Sectie toevoegen. Gebruik Ctrl+M voor een nieuwe dia en Ctrl+Shift+D om een dia te dupliceren."
       }
     ],
     "docenttips": "Waarschuw studenten om na het bewerken van het Diamodel eerst op “Modelweergave sluiten” te klikken voordat ze normale dia-inhoud typen.",
@@ -215,6 +223,14 @@
       {
         "titel": "MO-310 SmartArt & Grafieken",
         "tekst": "Zet processen om naar SmartArt en onderbouw cijfers met een tabel of grafiek."
+      },
+      {
+        "titel": "SmartArt, tabellen & grafieken",
+        "tekst": "Gebruik Invoegen → SmartArt voor processtappen, Invoegen → Tabel voor kernwaarden en Invoegen → Grafiek voor trends — beperk tekst per dia."
+      },
+      {
+        "titel": "Alt-tekst & leesbaarheid",
+        "tekst": "Geef elke visuele grafiek of afbeelding direct een korte alt-tekst zodat ook collega’s met een schermlezer de kernboodschap meekrijgen."
       }
     ],
     "docenttips": "Leer studenten om een SmartArt-type te kiezen op basis van de relatie (proces = pijlen, hiërarchie = organigram, cyclus = herhaling) in plaats van willekeurig op uiterlijk.",
@@ -391,6 +407,14 @@
       {
         "titel": "MO-310 Uitlijnen & Groeperen",
         "tekst": "Groepeer bij elkaar horende objecten zodat je ze samen kunt verplaatsen of animeren."
+      },
+      {
+        "titel": "Uitlijnen, groeperen & volgorde",
+        "tekst": "Selecteer meerdere objecten met Shift+klik, lijn ze uit via Start → Schikken → Uitlijnen en groepeer ze met Ctrl+G (degroeperen: Ctrl+Shift+G)."
+      },
+      {
+        "titel": "Toegankelijke afbeeldingen",
+        "tekst": "Controleer de laagvolgorde (Naar voren / Naar achteren) zodat tekst nooit achter een afbeelding verdwijnt en vul altijd alt-tekst in."
       }
     ],
     "docenttips": "Wijs erop dat decoratieve vormen gemarkeerd kunnen worden als decoratief, terwijl informatieve beelden altijd een beknopte alt-tekst nodig hebben.",
@@ -572,6 +596,14 @@
       {
         "titel": "MO-310 Morph & Gerichte animaties",
         "tekst": "Gebruik \"Morph\" of \"Vervagen\" voor vloeiende overgangen en \"Verschijnen\" om punten stap voor stap te tonen."
+      },
+      {
+        "titel": "Morph-overgang & subtiele animaties",
+        "tekst": "Kies op tabblad Overgangen voor Vervagen of Morphing voor rustige overgangen en pas op Animaties hooguit één gerichte animatie per hoofdpunt toe."
+      },
+      {
+        "titel": "Controleren vóór verzending",
+        "tekst": "Draai Controleren → Toegankelijkheid controleren, druk op F5 om de hele presentatie door te lopen en exporteer via Bestand → PDF."
       }
     ],
     "docenttips": "Geef als richtlijn: gebruik animatie alleen om het publiek stap voor stap door een verhaal te leiden, nooit om elke regel op elke dia te laten binnenvliegen.",
@@ -730,6 +762,14 @@
       {
         "titel": "MO-310 Praktijkproef",
         "tekst": "Combineer Diamodel (logo + voettekst + dianummers), SmartArt/grafiek, uitlijnen, alt-tekst, overgangen en toegankelijkheidscontrole."
+      },
+      {
+        "titel": "Diamodel, SmartArt & groeperen",
+        "tekst": "Stel thema, logo, voettekst en dianummers in via Beeld → Diamodel, voeg SmartArt toe via Invoegen en groepeer objecten met Ctrl+G."
+      },
+      {
+        "titel": "Toegankelijkheid & PDF-export",
+        "tekst": "Geef afbeeldingen op dia 2 duidelijke alt-tekst, voer Toegankelijkheid controleren uit en sla de definitieve directiepitch op als PDF."
       }
     ],
     "docenttips": "Tip studenten om altijd met het Diamodel en de secties te starten voordat ze losse dia-objecten uitlijnen; anders moeten ze later dubbel werk doen.",
@@ -769,7 +809,50 @@
               "type": "minSlides",
               "count": 3
             }
-          }
+          },
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Directiepitch — Digitalisering Klantservice 2026",
+              "subtitle": "Projectteam Westpoort · MO-310 Praktijkproef",
+              "layout": "title",
+              "section": "Introductie",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Doelstelling",
+                  "content": "Snellere klachtafhandeling en centrale dossieropslag in Microsoft 365.",
+                  "altText": "",
+                  "aligned": false,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Huidige knelpunten en verbeterpotentieel",
+              "subtitle": "",
+              "layout": "content",
+              "section": "Analyse",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Knelpunten",
+                  "content": "Losse Excel-lijsten, dubbele versies en 18% langere doorlooptijd.",
+                  "altText": "",
+                  "aligned": false,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            }
+          ],
+          "completionSummary": "Consistente directiepitch! Via het Diamodel borg je huisstijl, logo en dianummers in één keer voor de hele presentatie."
         }
       },
       {
@@ -800,7 +883,50 @@
               "type": "objectsGrouped",
               "minCount": 2
             }
-          }
+          },
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Nieuwe werkstroom in drie fasen",
+              "subtitle": "Directiepitch — Visuele opbouw",
+              "layout": "content",
+              "section": "Oplossing",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Proceskader",
+                  "content": "Intake via Forms → Opvolging in Planner → Dossier in SharePoint",
+                  "altText": "",
+                  "aligned": false,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Verwachte tijdsbesparing per afdeling",
+              "subtitle": "",
+              "layout": "two-column",
+              "section": "Resultaat",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Kerncijfer",
+                  "content": "Gemiddeld 4,5 uur tijdwinst per medewerker per week vanaf Q3.",
+                  "altText": "",
+                  "aligned": false,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            }
+          ],
+          "completionSummary": "Visueel overtuigend! SmartArt en strak gegroepeerde objecten maken je procesvoorstel in één oogopslag begrijpelijk."
         }
       },
       {
@@ -831,7 +957,73 @@
               "type": "presenterOrExport",
               "exportedFormat": "pdf"
             }
-          }
+          },
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Directiepitch — Definitieve versie",
+              "subtitle": "Klaar voor toegankelijkheidscontrole en export",
+              "layout": "title",
+              "section": "Start",
+              "transition": "none",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Samenvatting",
+                  "content": "Voorstel goedgekeurd door projectteam; wacht op directiebesluit.",
+                  "altText": "",
+                  "aligned": true,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Kwartaalontwikkeling klanttevredenheid",
+              "subtitle": "",
+              "layout": "content",
+              "section": "Cijfers",
+              "transition": "none",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "image",
+                  "label": "Grafiekafbeelding KPI",
+                  "content": "Staafgrafiek stijging klantscore van 7,2 naar 8,4 in Q1-Q2",
+                  "altText": "",
+                  "aligned": true,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Besluitvorming en planning Q3",
+              "subtitle": "",
+              "layout": "content",
+              "section": "Besluit",
+              "transition": "none",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Vervolg",
+                  "content": "Pilotstart 1 september · Evaluatie na 6 weken.",
+                  "altText": "",
+                  "aligned": true,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            }
+          ],
+          "completionSummary": "Toegankelijk en deelklaar! Alt-tekst, toegankelijkheidscontrole en PDF-export zorgen dat iedere stakeholder de pitch probleemloos opent."
         }
       }
     ]

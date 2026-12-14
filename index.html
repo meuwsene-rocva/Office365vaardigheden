@@ -131,13 +131,18 @@
 
           <div class="resume-bar" data-panel="resume-bar" hidden>
             <div class="resume-bar__info">
-              <span class="badge badge--red">Laatst geoefend</span>
+              <span class="badge badge--red" data-role="resume-badge">Laatst geoefend</span>
               <span class="resume-bar__label" data-role="resume-label"></span>
             </div>
-            <a class="btn btn--secondary resume-bar__btn" data-action="resume-lesson" href="les.html">
-              <span>Ga verder waar je gebleven was</span>
-              <span data-ui-icon="chevron-right"></span>
-            </a>
+            <div class="resume-bar__actions">
+              <button type="button" class="btn btn--secondary resume-bar__retry-btn" data-action="jump-retry-filter" hidden>
+                <span data-role="retry-count-label">Oefenpunten (&lt;80%)</span>
+              </button>
+              <a class="btn btn--secondary resume-bar__btn" data-action="resume-lesson" href="les.html">
+                <span data-role="resume-btn-text">Ga verder waar je gebleven was</span>
+                <span data-ui-icon="chevron-right"></span>
+              </a>
+            </div>
           </div>
 
           <p class="sr-only" data-role="portal-status" role="status" aria-live="polite"></p>
@@ -220,6 +225,17 @@
             </span>
             <span class="level-tab__sub">Middenkader · 8 onderdelen</span>
           </button>
+        </div>
+
+        <div class="portal-filter-bar" role="group" aria-label="Filter lessen op voortgangsstatus">
+          <span class="portal-filter-bar__label">Filter:</span>
+          <div class="portal-filter-bar__pills">
+            <button type="button" class="portal-filter-pill" data-portal-filter="alle" aria-pressed="true">Alle</button>
+            <button type="button" class="portal-filter-pill" data-portal-filter="open" aria-pressed="false">Nog te doen</button>
+            <button type="button" class="portal-filter-pill" data-portal-filter="retry" aria-pressed="false">Herkansen (&lt;80%)</button>
+            <button type="button" class="portal-filter-pill" data-portal-filter="passed" aria-pressed="false">Behaald</button>
+          </div>
+          <span class="portal-filter-bar__summary" data-role="portal-filter-summary" aria-live="polite"></span>
         </div>
 
         <div id="level-panels">

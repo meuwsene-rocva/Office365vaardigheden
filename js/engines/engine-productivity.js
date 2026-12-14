@@ -285,6 +285,7 @@
         previewAnswers: {},
         plannerPivot: 'board', // 'board' | 'charts' | 'schedule'
         addCardBucket: null,
+        onTextStyle: { bold: false, italic: false, underline: false },
       };
     }
     const ui = freshUi();
@@ -487,6 +488,10 @@
           '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-fmt" data-val="bullet" title="Opsommingspunt toevoegen">• Opsomming</button>' +
           '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-fmt" data-val="todo" title="Taakregel toevoegen">☐ Taak</button>' +
           '<span class="prod-rb-sep" aria-hidden="true"></span>' +
+          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-style" data-val="bold" aria-pressed="' + Boolean(ui.onTextStyle.bold) + '" title="Vet (Ctrl+B)" aria-label="Vet"><strong>B</strong></button>' +
+          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-style" data-val="italic" aria-pressed="' + Boolean(ui.onTextStyle.italic) + '" title="Cursief (Ctrl+I)" aria-label="Cursief"><em>I</em></button>' +
+          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-style" data-val="underline" aria-pressed="' + Boolean(ui.onTextStyle.underline) + '" title="Onderstrepen (Ctrl+U)" aria-label="Onderstrepen"><u>U</u></button>' +
+          '<span class="prod-rb-sep" aria-hidden="true"></span>' +
           '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-tag" data-val="Taak" aria-pressed="' + hasTag('Taak') + '"><span class="prod-tag-ico prod-tag-ico--todo" aria-hidden="true"></span>Tag: Taak</button>' +
           '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-tag" data-val="Belangrijk" aria-pressed="' + hasTag('Belangrijk') + '"><span class="prod-tag-ico prod-tag-ico--star" aria-hidden="true">★</span>Tag: Belangrijk</button>' +
           '<span class="prod-rb-sep" aria-hidden="true"></span>' +
@@ -558,6 +563,12 @@
         ? '<div class="prod-on-meeting" role="note"><strong>📅 Vergaderdetails</strong><span>' + escapeHtml(page.title) + ' · ' + escapeHtml(formatLongDate(now)) + '</span><span>Deelnemers: jij, praktijkopleider, stagebegeleider</span></div>'
         : '';
 
+      const bodyStyleClasses =
+        (ui.ruled ? '' : ' prod-on-body--plain') +
+        (ui.onTextStyle.bold ? ' prod-on-body--bold' : '') +
+        (ui.onTextStyle.italic ? ' prod-on-body--italic' : '') +
+        (ui.onTextStyle.underline ? ' prod-on-body--underline' : '');
+
       return (
         renderOneNoteRibbon() +
         '<div class="prod-on' + (!ui.showSectionsPane ? ' prod-on--no-nav collab-split--no-nav' : '') + '">' +
@@ -585,7 +596,7 @@
                   '<div class="onenote-datestamp prod-on-stamp"><span>' + escapeHtml(formatLongDate(now)) + '</span><span>' + formatTime(now) + '</span></div>' +
                   tagRow +
                   meetingBlock +
-                  '<textarea class="onenote-body-area' + (ui.ruled ? '' : ' prod-on-body--plain') + '" data-prinput="on-content" placeholder="Klik hier en begin te typen…" aria-label="Notities">' + escapeHtml(page.content) + '</textarea>' +
+                  '<textarea class="onenote-body-area' + bodyStyleClasses + '" data-prinput="on-content" placeholder="Klik hier en begin te typen…" aria-label="Notities">' + escapeHtml(page.content) + '</textarea>' +
                   '<div class="prod-on-saved" aria-live="polite">✓ Alle wijzigingen opgeslagen · Sectie ' + escapeHtml(sec.name) + '</div>' +
                 '</div>'
               : '<div class="prod-empty">Deze sectie heeft nog geen pagina\'s. Klik op <strong>+ Pagina toevoegen</strong>.</div>') +
@@ -1170,6 +1181,14 @@
             } else if (k === 'y' || (ev.shiftKey && k === 'z')) {
               ev.preventDefault();
               applyOneNoteRedo();
+            } else if (!ev.shiftKey && (k === 'b' || k === 'i' || k === 'u')) {
+              ev.preventDefault();
+              const styleKey = k === 'b' ? 'bold' : k === 'i' ? 'italic' : 'underline';
+              const styleLabel = k === 'b' ? 'Vet (Ctrl+B)' : k === 'i' ? 'Cursief (Ctrl+I)' : 'Onderstrepen (Ctrl+U)';
+              ui.onTextStyle[styleKey] = !ui.onTextStyle[styleKey];
+              render();
+              info(styleLabel + (ui.onTextStyle[styleKey] ? ' ingeschakeld' : ' uitgeschakeld') + ' in OneNote.', 'info');
+              focusOneNoteAfterHistory();
             }
           }
         });
@@ -1452,11 +1471,16 @@
         dueInp.addEventListener('change', function () {
           const card = selectedCard();
           if (!card) return;
+          const wasOverdue = Boolean(card.overdue);
           card.dueDate = this.value;
           if (card.dueDate && !isPast(card.dueDate)) {
             card.overdue = false;
           }
-          sync('Einddatum van "' + card.title + '" bijgewerkt.');
+          sync(
+            wasOverdue && !card.overdue
+              ? 'Einddatum van "' + card.title + '" bijgewerkt naar een toekomstige datum — de status "Verlopen" is automatisch gewist in Microsoft Planner.'
+              : 'Einddatum van "' + card.title + '" bijgewerkt.'
+          );
         });
       }
       const moveBucketSel = containerEl.querySelector('[data-prinput="pl-move-bucket"]');
@@ -1464,10 +1488,16 @@
         moveBucketSel.addEventListener('change', function () {
           const card = selectedCard();
           if (!card) return;
+          const wasOverdue = Boolean(card.overdue);
           card.bucketId = this.value;
           if (card.bucketId !== 'todo' && card.overdue) card.overdue = false;
           const b = state.planner.buckets.find(function (x) { return x.id === card.bucketId; });
-          sync('Taak "' + card.title + '" verplaatst naar bucket "' + (b ? b.name : card.bucketId) + '".', 'success');
+          const overdueNote = wasOverdue && !card.overdue
+            ? (card.bucketId === 'done'
+                ? ' De status "Verlopen" is gewist omdat de taak nu is afgerond in Microsoft Planner.'
+                : ' De status "Verlopen" is bijgewerkt omdat je de taak actief hebt opgepakt en uit "Nog te doen" hebt verplaatst.')
+            : '';
+          sync('Taak "' + card.title + '" verplaatst naar bucket "' + (b ? b.name : card.bucketId) + '".' + overdueNote, 'success');
         });
       }
       const prioSel = containerEl.querySelector('[data-prinput="pl-priority"]');
@@ -1556,6 +1586,14 @@
             pg.content = (pg.content ? pg.content.replace(/\s+$/, '') + '\n' : '') + prefix;
             pushOnHistory();
             sync('Opmaak toegevoegd aan OneNote-pagina.');
+          } else if (act === 'on-style') {
+            if (val === 'bold' || val === 'italic' || val === 'underline') {
+              ui.onTextStyle[val] = !ui.onTextStyle[val];
+              const lbl = val === 'bold' ? 'Vet (Ctrl+B)' : val === 'italic' ? 'Cursief (Ctrl+I)' : 'Onderstrepen (Ctrl+U)';
+              render();
+              info(lbl + (ui.onTextStyle[val] ? ' ingeschakeld' : ' uitgeschakeld') + ' in OneNote.', 'info');
+              focusOneNoteAfterHistory();
+            }
           } else if (act === 'on-add-sec') {
             const inp = containerEl.querySelector('[data-prinput="on-new-sec"]');
             const nm = inp ? inp.value.trim() : '';
@@ -1684,16 +1722,44 @@
             const q = state.forms.questions.find(function (x) { return x.id === qid; });
             if (!q) return;
             ui.activeQ = qid;
-            if (act === 'fm-req') q.required = !q.required;
-            if (act === 'fm-val') q.validation = q.validation ? '' : 'Getal 1–10';
-            if (act === 'fm-branch') q.branchTo = q.branchTo ? '' : 'Sectie 2 (Vervolgvraag)';
-            sync('Vraaginstelling in Microsoft Forms bijgewerkt.');
+            if (act === 'fm-req') {
+              q.required = !q.required;
+              sync(
+                q.required
+                  ? 'Vraag gemarkeerd als Verplicht (*): in Microsoft Forms kan een respondent het formulier nu niet indienen zonder deze vraag in te vullen.'
+                  : 'Verplicht (*) uitgeschakeld: respondenten mogen deze vraag nu overslaan.'
+              );
+            } else if (act === 'fm-val') {
+              q.validation = q.validation ? '' : 'Getal 1–10';
+              sync(
+                q.validation
+                  ? 'Validatie ingesteld (' + q.validation + '): Microsoft Forms controleert automatisch of het ingevulde antwoord aan het juiste formaat voldoet.'
+                  : 'Validatie verwijderd: Microsoft Forms accepteert nu elk willekeurig tekstantwoord.'
+              );
+            } else if (act === 'fm-branch') {
+              q.branchTo = q.branchTo ? '' : 'Sectie 2 (Vervolgvraag)';
+              sync(
+                q.branchTo
+                  ? 'Vertakking (Branching) ingesteld naar "' + q.branchTo + '": respondenten zien hierdoor alleen relevante vervolgvragen op basis van hun antwoord.'
+                  : 'Vertakking verwijderd: het formulier volgt nu weer de standaardvolgorde.'
+              );
+            }
           } else if (act === 'fm-share-open') {
             ui.sharePanel = !ui.sharePanel;
             render();
           } else if (act === 'fm-share-anyone') {
             state.forms.shareScope = 'anyone';
-            sync('Iedereen met de koppeling kan nu antwoorden.');
+            const rules = cfg.checks && typeof cfg.checks === 'object' ? Object.values(cfg.checks) : [];
+            const requiresOrg = rules.some(function (r) { return r && r.type === 'formsShare' && r.scope === 'org'; });
+            if (requiresOrg) {
+              render();
+              evaluateLive();
+              recordErr(
+                'Pas op voor overdeling in Microsoft Forms! Een intern ROCvA- of werkplekformulier mag niet op "Iedereen kan antwoorden" staan: buitenstaanders kunnen dan zonder inloggen invullen en je ziet niet wie heeft geantwoord. Kies "Alleen personen in mijn organisatie".'
+              );
+            } else {
+              sync('Iedereen met de koppeling kan nu antwoorden (let op: respondenten hoeven niet in te loggen met een werk- of schoolaccount).');
+            }
           } else if (act === 'fm-share-org') {
             if (val === 'set') {
               state.forms.shareScope = 'org';
@@ -1714,9 +1780,15 @@
             const targetBucket = this.getAttribute('data-bucket');
             const bucket = state.planner.buckets.find(function (b) { return b.id === targetBucket; });
             if (card && bucket) {
+              const wasOverdue = Boolean(card.overdue);
               card.bucketId = bucket.id;
               if (card.bucketId !== 'todo' && card.overdue) card.overdue = false;
-              sync('Planner-taak "' + card.title + '" verplaatst naar bucket "' + bucket.name + '".', 'success');
+              const overdueNote = wasOverdue && !card.overdue
+                ? (card.bucketId === 'done'
+                    ? ' De status "Verlopen" is automatisch gewist omdat de taak nu is afgerond in Microsoft Planner.'
+                    : ' De status "Verlopen" is bijgewerkt omdat je de taak actief hebt opgepakt en uit "Nog te doen" hebt verplaatst.')
+                : '';
+              sync('Planner-taak "' + card.title + '" verplaatst naar bucket "' + bucket.name + '".' + overdueNote, 'success');
             }
           } else if (act === 'pl-add-bucket') {
             const inp = containerEl.querySelector('[data-prinput="pl-new-bucket"]');
@@ -1770,6 +1842,7 @@
           } else if (act === 'pl-save-card') {
             const card = state.planner.cards.find(function (c) { return c.id === state.planner.selectedCardId; });
             if (!card) return;
+            const wasOverdue = Boolean(card.overdue);
             const bkEl = containerEl.querySelector('[data-prinput="pl-move-bucket"]');
             const asEl = containerEl.querySelector('[data-prinput="pl-assignee"]');
             const duEl = containerEl.querySelector('[data-prinput="pl-due"]');
@@ -1777,7 +1850,12 @@
             if (asEl) card.assignee = asEl.value.trim();
             if (duEl) card.dueDate = duEl.value;
             if (card.bucketId !== 'todo' && card.overdue) card.overdue = false;
-            sync('Planner-taak "' + card.title + '" bijgewerkt.', 'success');
+            const overdueNote = wasOverdue && !card.overdue
+              ? (card.bucketId === 'done'
+                  ? ' De status "Verlopen" is automatisch gewist omdat de taak is afgerond.'
+                  : ' De status "Verlopen" is bijgewerkt omdat je de taak hebt opgepakt uit "Nog te doen".')
+              : '';
+            sync('Planner-taak "' + card.title + '" bijgewerkt.' + overdueNote, 'success');
           } else if (act === 'pl-chk') {
             const card = state.planner.cards.find(function (c) { return c.id === state.planner.selectedCardId; });
             const ckid = this.getAttribute('data-ckid');
@@ -1825,9 +1903,15 @@
           const card = state.planner.cards.find(function (c) { return c.id === cid; });
           const bucket = state.planner.buckets.find(function (b) { return b.id === destBucketId; });
           if (card && bucket) {
+            const wasOverdue = Boolean(card.overdue);
             card.bucketId = bucket.id;
             if (card.bucketId !== 'todo' && card.overdue) card.overdue = false;
-            sync('Planner-taak "' + card.title + '" gesleept naar bucket "' + bucket.name + '".', 'success');
+            const overdueNote = wasOverdue && !card.overdue
+              ? (card.bucketId === 'done'
+                  ? ' De status "Verlopen" is automatisch gewist omdat de taak is afgerond in Microsoft Planner.'
+                  : ' De status "Verlopen" is bijgewerkt omdat je de taak actief hebt opgepakt uit "Nog te doen".')
+              : '';
+            sync('Planner-taak "' + card.title + '" gesleept naar bucket "' + bucket.name + '".' + overdueNote, 'success');
           }
         });
       }

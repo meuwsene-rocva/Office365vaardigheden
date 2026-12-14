@@ -342,6 +342,16 @@
               "id": "b1",
               "text": "Bijlage A — Kwartaalplanning projectteam",
               "style": "heading1"
+            },
+            {
+              "id": "b2",
+              "text": "Deze bijlage hoort bij het stageportfolio voor MBO College Westpoort en toont de mijlpalen per sprintweek.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Door alleen deze bijlagesectie liggend en met smalle marges in te stellen blijft de rest van het rapport staand opgemaakt.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -381,6 +391,16 @@
               "id": "b1",
               "text": "Hoofdstuk 1: Beroepsontwikkeling",
               "style": "heading1"
+            },
+            {
+              "id": "b2",
+              "text": "In dit hoofdstuk beschrijf ik mijn werkzaamheden bij het projectteam, de gehanteerde kwaliteitseisen en de samenwerking met opdrachtgevers.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Een consistente koptekst, voettekst en paginanummering maken het portfolio direct herkenbaar bij beoordeling door de examencommissie.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -580,6 +600,16 @@
               "id": "b1",
               "text": "Overzicht kwartaalresultaten",
               "style": "heading1"
+            },
+            {
+              "id": "b2",
+              "text": "Onderstaande KPI-tabel vat de afhandeltijd, klanttevredenheid en omzet per kwartaal samen voor het managementoverleg.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Breid de tabel uit met een duidelijke totaalrij zodat de jaarcijfers in één oogopslag vergelijkbaar zijn.",
+              "style": "normal"
             }
           ],
           "tables": [
@@ -712,6 +742,16 @@
               "id": "b1",
               "text": "Offerte onderhoudscontract 2026",
               "style": "heading1"
+            },
+            {
+              "id": "b2",
+              "text": "Betreft: Jaarlijks preventief onderhoud klimaatinstallaties — Klant: Bedrijvencentrum Havenkwartier.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "De commerciële binnendienst heeft twee tekstvoorstellen gedaan met Wijzigingen bijhouden; controleer welke aanpassing inhoudelijk akkoord is.",
+              "style": "normal"
             }
           ],
           "revisions": [
@@ -764,6 +804,16 @@
               "id": "b1",
               "text": "Leveringsvoorwaarden binnen 14 werkdagen.",
               "style": "normal"
+            },
+            {
+              "id": "b2",
+              "text": "Alle werkzaamheden worden uitgevoerd conform de geldende veiligheidsnormen en vooraf overeengekomen service-uren.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Facturatie vindt plaats binnen dertig dagen na oplevering en ondertekening van de werkbon door de opdrachtgever.",
+              "style": "normal"
             }
           ],
           "comments": [
@@ -815,6 +865,16 @@
               "id": "b1",
               "text": "Definitieve offerte — Extern verzenden",
               "style": "title"
+            },
+            {
+              "id": "b2",
+              "text": "Opdrachtgever: Havenkwartier Vastgoed B.V. · Referentie: OFF-2026-041",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Voordat dit document naar een externe klant wordt gemaild, moeten verborgen persoonsgegevens worden verwijderd en afbeeldingen van alt-tekst worden voorzien.",
+              "style": "normal"
             }
           ],
           "images": [
@@ -914,6 +974,14 @@
       {
         "titel": "MO-110 Praktijkproef",
         "tekst": "Werk systematisch: eerst stijlset + koppen + secties, dan inhoudsopgave, daarna revisies + Documentcontrole + PDF."
+      },
+      {
+        "titel": "Stijlset, koppen & inhoudsopgave",
+        "tekst": "Stel op Indeling de stijlset in, maak hoofdstukken op met Kop 1/Kop 2 op Start en genereer via Verwijzingen → Inhoudsopgave automatisch het overzicht."
+      },
+      {
+        "titel": "Secties, revisies & AVG-controle",
+        "tekst": "Voeg op Indeling een sectie-einde + 2 kolommen in, handel revisies af via Controleren, los AVG-punten op in de Documentcontrole en exporteer als PDF."
       }
     ],
     "docenttips": "Adviseer studenten een vaste werkvolgorde in de praktijkproef: eerst revisies verwerken, dan stijlen/secties, dan inhoudsopgave bijwerken, en als allerlaatste de Documentcontrole.",
@@ -970,7 +1038,8 @@
               "type": "references",
               "hasToc": true
             }
-          }
+          },
+          "completionSummary": "MO-110 waardig! Een consistente stijlset, koppenstructuur en automatische inhoudsopgave maken lange adviesrapporten direct professioneel."
         }
       },
       {
@@ -997,6 +1066,21 @@
               "id": "b1",
               "text": "2.1 Energiebesparing door digitaal archiveren",
               "style": "heading2"
+            },
+            {
+              "id": "b2",
+              "text": "Door werkbonnen en klantrapporten digitaal in SharePoint te verwerken bespaart de vestiging naar schatting 45.000 vel papier per jaar.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Daarnaast verkort centraal digitaal zoeken de gemiddelde zoektijd per medewerker met ruim twintig minuten per werkweek.",
+              "style": "normal"
+            },
+            {
+              "id": "b4",
+              "text": "Onderbouw dit cijfer met een bronverwijzing in een voetnoot en presenteer deze sectie overzichtelijk in twee kolommen.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -1009,7 +1093,8 @@
               "type": "references",
               "minFootnotes": 1
             }
-          }
+          },
+          "completionSummary": "Strakke opmaakcontrole! Met sectie-einden, kolommen en voetnoten presenteer je complexe informatie overzichtelijk en onderbouwd."
         }
       },
       {
@@ -1040,6 +1125,16 @@
               "id": "b1",
               "text": "3. Conclusie en vervolgstappen",
               "style": "heading1"
+            },
+            {
+              "id": "b2",
+              "text": "Op basis van de proefperiode adviseert het projectteam om de digitale werkstroom vanaf kwartaal 3 organisatiebreed uit te rollen.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Rond de laatste review- en AVG-controles af voordat het definitieve adviesrapport als PDF wordt opgeleverd aan de directie.",
+              "style": "normal"
             }
           ],
           "revisions": [
@@ -1078,7 +1173,8 @@
               "type": "formsProtection",
               "exportedPdf": true
             }
-          }
+          },
+          "completionSummary": "Foutloos opgeleverd! Door revisies, AVG-documentcontrole en alt-tekst vóór PDF-export af te ronden voorkom je fouten naar de klant."
         }
       }
     ]

@@ -127,6 +127,17 @@
       .replace(/'/g, '&#39;');
   }
 
+  function formatShortcutsHtml(escapedText) {
+    const text = safeString(escapedText);
+    if (!text) {
+      return '';
+    }
+    return text.replace(
+      /\b((?:Ctrl|Alt|Shift)(?:\+(?:Ctrl|Alt|Shift))*\+(?:F1[0-2]|F[1-9]|[A-Z0-9]|Enter|Tab|Esc|Del|Backspace|Home|End|Space)|F1[0-2]|F[1-9]|Esc|Tab|Enter)\b/g,
+      '<kbd>$1</kbd>'
+    );
+  }
+
   function sanitizeRoot(rawRoot) {
     if (typeof rawRoot !== 'string') {
       return '';
@@ -277,14 +288,35 @@
 
     let embedVal = '';
     let lockVal = '';
+    let modeVal = '';
+    let examVal = '';
     try {
       const params = new URLSearchParams(search);
       embedVal = safeString(params.get('embed')).trim().toLowerCase();
       lockVal = safeString(params.get('lock')).trim().toLowerCase();
+      modeVal = safeString(params.get('mode')).trim().toLowerCase();
+      examVal = safeString(params.get('exam')).trim().toLowerCase();
     } catch (_err) {}
 
     const embedParam = embedVal === 'true' || embedVal === '1';
     const lockParam = lockVal === 'true' || lockVal === '1';
+    const examParam = examVal === 'true' || examVal === '1';
+    const bodyPracticeVal = safeString(bodyDataset.practiceMode).trim().toLowerCase();
+    let practiceModeParam = '';
+    if (
+      modeVal === 'independent' ||
+      modeVal === 'exam' ||
+      modeVal === 'zelfstandig' ||
+      examParam
+    ) {
+      practiceModeParam = 'independent';
+    } else if (modeVal === 'guided' || modeVal === 'oefen') {
+      practiceModeParam = 'guided';
+    } else if (bodyPracticeVal === 'independent') {
+      practiceModeParam = 'independent';
+    } else if (bodyPracticeVal === 'guided') {
+      practiceModeParam = 'guided';
+    }
 
     const bodyEmbedVal = safeString(bodyDataset.embed).trim().toLowerCase();
     const bodyLockedVal = safeString(bodyDataset.locked).trim().toLowerCase();
@@ -318,6 +350,8 @@
       isInIframe,
       embedParam,
       lockParam,
+      examParam,
+      practiceModeParam,
       bodyEmbed,
       bodyLocked,
     };
@@ -614,8 +648,9 @@
     };
   }
 
-  function createShellState(lesson) {
+  function createShellState(lesson, options) {
     const src = isPlainObject(lesson) ? lesson : {};
+    const opts = isPlainObject(options) ? options : {};
     const rawMissions = Array.isArray(src.missions) ? src.missions : [];
     const missions = [];
 
@@ -654,15 +689,29 @@
         checklistLabels,
         checklist,
         errors: 0,
+        errorLog: [],
         completed: false,
         summary: '',
         raw: m,
       });
     }
 
+    let practiceMode = src.isExam === true ? 'independent' : 'guided';
+    if (opts.practiceMode === 'independent' || opts.practiceMode === 'guided') {
+      practiceMode = opts.practiceMode;
+    } else if (
+      isPlainObject(opts.modes) &&
+      (opts.modes.practiceModeParam === 'independent' || opts.modes.practiceModeParam === 'guided')
+    ) {
+      practiceMode = opts.modes.practiceModeParam;
+    }
+
     return {
       lessonId: normalizeLessonKey(src.id),
       activeIndex: 0,
+      practiceMode,
+      hintsUsed: 0,
+      usedSpiekbriefje: false,
       missions,
     };
   }
@@ -793,16 +842,69 @@
     };
   }
 
-  function applyMissionError(state, missionId) {
+  function applyMissionError(state, missionId, message) {
     const m = findMissionState(state, missionId);
     if (!m || m.completed === true) {
       return { recorded: false, metrics: calculateScore(state) };
     }
     m.errors += 1;
+    const cleanMsg = safeString(message).trim();
+    if (cleanMsg.length > 0) {
+      if (!Array.isArray(m.errorLog)) {
+        m.errorLog = [];
+      }
+      let existing = null;
+      for (let i = 0; i < m.errorLog.length; i += 1) {
+        if (m.errorLog[i] && m.errorLog[i].message === cleanMsg) {
+          existing = m.errorLog[i];
+          break;
+        }
+      }
+      if (existing) {
+        existing.count = (safeFiniteNumber(existing.count, 1) || 1) + 1;
+      } else if (m.errorLog.length < 15) {
+        const progress = getChecklistProgress(m);
+        const stepLabel = progress.nextId !== null ? 'Stap ' + (progress.nextIndex + 1) : '';
+        m.errorLog.push({
+          message: cleanMsg,
+          stepLabel,
+          count: 1,
+        });
+      }
+    }
     return {
       recorded: true,
       metrics: calculateScore(state),
     };
+  }
+
+  function collectLessonAttentionPoints(state, maxItems) {
+    const limit = typeof maxItems === 'number' && maxItems > 0 ? Math.round(maxItems) : 3;
+    if (!state || !Array.isArray(state.missions)) {
+      return [];
+    }
+    const counts = new Map();
+    for (let i = 0; i < state.missions.length; i += 1) {
+      const m = state.missions[i];
+      if (!m || !Array.isArray(m.errorLog)) {
+        continue;
+      }
+      for (let j = 0; j < m.errorLog.length; j += 1) {
+        const entry = m.errorLog[j];
+        const msg = entry && typeof entry.message === 'string' ? entry.message.trim().slice(0, 120) : '';
+        if (!msg) {
+          continue;
+        }
+        const addCount = Math.max(1, Math.round(safeFiniteNumber(entry.count, 1)));
+        counts.set(msg, (counts.get(msg) || 0) + addCount);
+      }
+    }
+    const sorted = Array.from(counts.entries()).sort(function (a, b) {
+      return b[1] - a[1];
+    });
+    return sorted.slice(0, limit).map(function (pair) {
+      return pair[0];
+    });
   }
 
   function applyMissionCompletion(state, missionId, summary) {
@@ -827,6 +929,7 @@
       return { reset: false, metrics: calculateScore(state) };
     }
     m.errors = 0;
+    m.errorLog = [];
     m.completed = false;
     m.summary = '';
     for (let i = 0; i < m.checklistOrder.length; i += 1) {
@@ -846,6 +949,8 @@
       applyMissionReset(state, state.missions[i].id);
     }
     state.activeIndex = 0;
+    state.hintsUsed = 0;
+    state.usedSpiekbriefje = false;
     return {
       reset: true,
       metrics: calculateScore(state),
@@ -995,7 +1100,10 @@
     };
   }
 
-  function buildStartFeedback(missionState) {
+  function buildStartFeedback(missionState, practiceMode) {
+    if (practiceMode === 'independent') {
+      return 'Zelfstandig / Praktijkproef-modus: voer de werkopdracht zelfstandig uit zonder stapsgewijze aanwijzingen.';
+    }
     const progress = getChecklistProgress(missionState);
     if (progress.nextId !== null && progress.total > 0) {
       return (
@@ -1010,12 +1118,19 @@
     return 'Voer de stappen uit in de Windows 11 / Microsoft 365 werkomgeving hieronder. De controlelijst werkt direct live bij.';
   }
 
+  function formatElapsedTimer(totalSeconds) {
+    const secs = Math.max(0, Math.floor(safeFiniteNumber(totalSeconds, 0)));
+    const mins = Math.floor(secs / 60);
+    const rem = secs % 60;
+    return String(mins).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+  }
+
   // Headless lesson session controller (testable directly in Node without DOM)
   function createLessonSession(lessonDef, options) {
     const opts = isPlainObject(options) ? options : {};
     const storage = opts.storage || (global.O365 && global.O365.SafeStorage) || null;
     const printFn = typeof opts.printFn === 'function' ? opts.printFn : null;
-    const state = createShellState(lessonDef);
+    const state = createShellState(lessonDef, opts);
     let lastFeedback = { message: '', type: 'info' };
 
     function persistProgress(metrics) {
@@ -1027,6 +1142,9 @@
           completedMissions: metrics.completedMissions,
           totalMissions: metrics.totalMissions,
           timestamp: new Date().toISOString(),
+          independentMode: state.practiceMode === 'independent',
+          hintsUsed: state.hintsUsed,
+          attentionPoints: collectLessonAttentionPoints(state, 3),
         });
       }
     }
@@ -1054,10 +1172,11 @@
           return lastFeedback;
         },
         recordError: function (vakFeedbackMessage) {
-          const res = applyMissionError(state, missionId);
+          const msg = safeString(vakFeedbackMessage) || 'Onjuiste actie. Probeer het opnieuw.';
+          const res = applyMissionError(state, missionId, msg);
           if (res.recorded) {
             lastFeedback = {
-              message: safeString(vakFeedbackMessage) || 'Onjuiste actie. Probeer het opnieuw.',
+              message: msg,
               type: 'error',
             };
           }
@@ -1709,18 +1828,21 @@
       }
     }
     const mergedLesson = resolveLessonMeta(lessonInput && lessonInput.id, curriculum, overlayLessons) || lessonInput;
-    const state = createShellState(mergedLesson);
+    const state = createShellState(mergedLesson, { modes });
     const audio = createAudioHelper(storage);
 
     let shellDestroyed = false;
     let mountToken = 0;
     let activeController = null;
     let lastSpiekTrigger = null;
+    let elapsedSeconds = 0;
+    let worstRetryMissionIndex = 0;
 
     appEl.setAttribute('data-lesson-id', safeString(mergedLesson && mergedLesson.id));
     appEl.setAttribute('data-level', safeString(mergedLesson && mergedLesson.level, '1'));
     appEl.setAttribute('data-onderdeel', safeString(mergedLesson && mergedLesson.onderdeel, 'basis'));
     appEl.setAttribute('data-week', safeString(mergedLesson && mergedLesson.week, '1'));
+    appEl.setAttribute('data-practice-mode', state.practiceMode);
     appEl.setAttribute('data-shell-status', 'ready');
     appEl.style.setProperty('--sim-accent', (mergedLesson && mergedLesson.accentColor) || getAppColorSafe(mergedLesson && mergedLesson.onderdeel));
     applyModesToDom(appEl, modes);
@@ -1815,7 +1937,20 @@
 
       '<div class="shell-workspace">' +
       '<aside class="shell-sidebar" aria-label="Opdrachtbeschrijving en controlelijst">' +
+      '<div class="practice-mode-bar" data-role="practice-mode-bar">' +
+      '<div class="practice-mode-bar__info">' +
+      '<span class="practice-mode-bar__pill" data-role="practice-mode-label">Oefenmodus</span>' +
+      '<span class="practice-mode-bar__sub" data-role="practice-mode-sub">Met stapsgewijze begeleiding</span>' +
+      '</div>' +
+      '<button type="button" class="practice-mode-bar__toggle" data-action="toggle-practice-mode" aria-pressed="' + (state.practiceMode === 'independent' ? 'true' : 'false') + '">' +
+      '<span data-role="practice-mode-btn-text">' + (state.practiceMode === 'independent' ? 'Oefenhulp aan' : 'Zelfstandig') + '</span>' +
+      '</button>' +
+      '</div>' +
       '<div class="mission-briefing">' +
+      '<div class="mission-briefing__eyebrow-row">' +
+      '<span class="mission-briefing__eyebrow">Werkopdracht · ' + escapeHtml(mergedLesson.onderdeelLabel) + ' · Niveau ' + escapeHtml(mergedLesson.level) + '</span>' +
+      '<span class="session-timer" data-role="session-timer" title="Verstreken oefentijd in deze les" aria-label="Verstreken oefentijd">00:00</span>' +
+      '</div>' +
       '<h2 class="mission-briefing__title" data-role="mission-title"></h2>' +
       '<p class="mission-briefing__text" data-role="mission-briefing"></p>' +
       '</div>' +
@@ -1831,11 +1966,20 @@
       '</div>' +
       '<div class="mission-hint" data-role="inline-hint-wrap">' +
       '<button type="button" class="mission-hint__toggle" data-action="toggle-inline-hint" aria-expanded="false" aria-controls="o365-inline-hint-body">' +
-      '<span class="mission-hint__toggle-label">💡 Hint voor deze opdracht</span>' +
+      '<span class="mission-hint__toggle-label" data-role="inline-hint-label">💡 Hint voor deze opdracht</span>' +
       '<span class="mission-hint__chevron" aria-hidden="true">▾</span>' +
       '</button>' +
       '<div id="o365-inline-hint-body" class="mission-hint__body" data-role="inline-hint-body" hidden>' +
       '<p class="mission-hint__text" data-role="inline-hint-text"></p>' +
+      '</div>' +
+      '</div>' +
+      '<div class="mission-error-log" data-role="error-log-wrap" hidden>' +
+      '<button type="button" class="mission-error-log__toggle" data-action="toggle-error-log" aria-expanded="false" aria-controls="o365-error-log-body">' +
+      '<span class="mission-error-log__label" data-role="error-log-label">Aandachtspunten (0)</span>' +
+      '<span class="mission-hint__chevron" aria-hidden="true">▾</span>' +
+      '</button>' +
+      '<div id="o365-error-log-body" class="mission-error-log__body" data-role="error-log-body" hidden>' +
+      '<ul class="mission-error-log__list" data-role="error-log-list"></ul>' +
       '</div>' +
       '</div>' +
       '<div class="mission-next-wrap" data-role="next-mission-wrap" hidden>' +
@@ -1925,15 +2069,47 @@
       '<div class="retry-banner__content">' +
       '<h2 class="retry-banner__title">Nog net onder de slaagnorm van 80%</h2>' +
       '<p class="retry-banner__text" data-role="retry-text"></p>' +
+      '<p class="retry-banner__breakdown" data-role="retry-breakdown" hidden></p>' +
       '</div>' +
-      '<button type="button" class="shell-btn shell-btn--primary" data-action="retry-lesson">' + getUiIconHtml('reset', 18) + ' Hele les opnieuw proberen</button>' +
+      '<div class="retry-banner__actions">' +
+      '<button type="button" class="shell-btn shell-btn--primary" data-action="retry-worst-mission" hidden>' + getUiIconHtml('reset', 18) + ' <span data-role="retry-worst-label">Direct verbeteren</span></button>' +
+      '<button type="button" class="shell-btn" data-action="retry-lesson">' + getUiIconHtml('reset', 18) + ' Hele les opnieuw proberen</button>' +
+      '</div>' +
+      '</section>' +
+
+      '<section class="debrief-panel no-print" data-panel="debrief" aria-label="Terugblik en BPV-zelfcheck" hidden>' +
+      '<div class="debrief-card">' +
+      '<div class="debrief-card__header">' +
+      '<h2 class="debrief-card__title">Terugblik &amp; BPV-zelfcheck</h2>' +
+      '<span class="debrief-card__saved" data-role="bpv-saved-status" aria-live="polite"></span>' +
+      '</div>' +
+      '<div class="debrief-grid">' +
+      '<div class="debrief-block">' +
+      '<h3>Wat je hebt geoefend</h3>' +
+      '<ul class="debrief-list" data-role="debrief-leerdoelen"></ul>' +
+      '<div class="debrief-refs" data-role="debrief-mos-refs"></div>' +
+      '</div>' +
+      '<div class="debrief-block">' +
+      '<h3>Aandachtspunten uit deze les</h3>' +
+      '<div data-role="debrief-errors"></div>' +
+      '</div>' +
+      '</div>' +
+      '<div class="debrief-bpv" data-role="debrief-bpv-wrap" hidden>' +
+      '<h3>BPV-reflectie (stage &amp; werk)</h3>' +
+      '<p class="debrief-bpv__intro">Geef per praktijkvraag aan hoe zeker je bent voor je stage of werkplek en voeg optioneel een korte notitie toe.</p>' +
+      '<div class="debrief-bpv__list" data-role="debrief-bpv-list"></div>' +
+      '</div>' +
+      '</div>' +
       '</section>' +
 
       '<section class="certificate-panel" data-panel="certificate" data-unlocked="false" data-cert-state="locked" aria-label="Voltooiingscertificaat" hidden>' +
       '<div class="certificate-card">' +
       '<div class="certificate-card__header">' +
       '<div class="certificate-card__logo">' + getRocvaLogoHtml({ variant: 'light', compact: false }) + '</div>' +
+      '<div class="certificate-card__badges">' +
       '<span class="certificate-card__badge">' + getUiIconHtml('award', 16) + ' Behaald · ≥ 80%</span>' +
+      '<span class="certificate-card__mode-badge" data-role="cert-mode-badge">Voltooid met oefenhulp</span>' +
+      '</div>' +
       '</div>' +
       '<h2 class="certificate-card__title">' + escapeHtml(certHeading) + '</h2>' +
       '<p class="certificate-card__student-print">Uitgereikt aan: <strong class="certificate-card__student-name" data-role="cert-name-display"></strong></p>' +
@@ -1943,6 +2119,7 @@
       '<div><dt>Eindscore</dt><dd data-role="cert-score">0%</dd></div>' +
       '<div><dt>Datum</dt><dd data-role="cert-date">' + escapeHtml(formatDutchDate()) + '</dd></div>' +
       '</dl>' +
+      '<p class="certificate-card__bpv-summary" data-role="cert-bpv-summary" hidden></p>' +
       '<div class="certificate-card__form">' +
       '<label class="certificate-card__label" for="cert-student-name-input">Volledige naam student (voor Canvas PDF-certificaat)</label>' +
       '<input id="cert-student-name-input" class="certificate-card__input" type="text" maxlength="120" autocomplete="name" placeholder="Voor- en achternaam" data-input="cert-student-name">' +
@@ -1966,8 +2143,16 @@
     const spiekBody = appEl.querySelector('[data-role="spiekbriefje-body"]');
     const resetMissionBtn = appEl.querySelector('[data-action="reset-mission"]');
     const retryLessonBtn = appEl.querySelector('[data-action="retry-lesson"]');
+    const retryWorstBtn = appEl.querySelector('[data-action="retry-worst-mission"]');
+    const retryWorstLabelEl = appEl.querySelector('[data-role="retry-worst-label"]');
+    const retryBreakdownEl = appEl.querySelector('[data-role="retry-breakdown"]');
     const audioBtn = appEl.querySelector('[data-action="toggle-audio"]');
     const fullscreenBtn = appEl.querySelector('[data-action="toggle-fullscreen"]');
+    const practiceModeToggleBtn = appEl.querySelector('[data-action="toggle-practice-mode"]');
+    const practiceModeLabelEl = appEl.querySelector('[data-role="practice-mode-label"]');
+    const practiceModeSubEl = appEl.querySelector('[data-role="practice-mode-sub"]');
+    const practiceModeBtnTextEl = appEl.querySelector('[data-role="practice-mode-btn-text"]');
+    const sessionTimerEl = appEl.querySelector('[data-role="session-timer"]');
     const nextMissionWrap = appEl.querySelector('[data-role="next-mission-wrap"]');
     const nextMissionBtn = appEl.querySelector('[data-action="next-mission"]');
     const missionTitleEl = appEl.querySelector('[data-role="mission-title"]');
@@ -1977,8 +2162,14 @@
     const checklistProgressEl = appEl.querySelector('[data-role="checklist-progress"]');
     const checklistProgressBarEl = appEl.querySelector('[data-role="checklist-progress-bar"]');
     const inlineHintBtn = appEl.querySelector('[data-action="toggle-inline-hint"]');
+    const inlineHintLabelEl = appEl.querySelector('[data-role="inline-hint-label"]');
     const inlineHintBody = appEl.querySelector('[data-role="inline-hint-body"]');
     const inlineHintTextEl = appEl.querySelector('[data-role="inline-hint-text"]');
+    const errorLogWrap = appEl.querySelector('[data-role="error-log-wrap"]');
+    const errorLogBtn = appEl.querySelector('[data-action="toggle-error-log"]');
+    const errorLogLabelEl = appEl.querySelector('[data-role="error-log-label"]');
+    const errorLogBody = appEl.querySelector('[data-role="error-log-body"]');
+    const errorLogListEl = appEl.querySelector('[data-role="error-log-list"]');
     const feedbackEl = appEl.querySelector('[data-role="feedback"]');
     const simulatorHost = appEl.querySelector('.simulator-host');
     const winDesktopEl = appEl.querySelector('[data-win11-desktop="true"]');
@@ -1994,7 +2185,16 @@
     const topbarAppIcon = appEl.querySelector('[data-role="topbar-app-icon"]');
     const retryBanner = appEl.querySelector('[data-panel="retry-banner"]');
     const retryTextEl = appEl.querySelector('[data-role="retry-text"]');
+    const debriefPanel = appEl.querySelector('[data-panel="debrief"]');
+    const debriefLeerdoelenEl = appEl.querySelector('[data-role="debrief-leerdoelen"]');
+    const debriefMosRefsEl = appEl.querySelector('[data-role="debrief-mos-refs"]');
+    const debriefErrorsEl = appEl.querySelector('[data-role="debrief-errors"]');
+    const debriefBpvWrapEl = appEl.querySelector('[data-role="debrief-bpv-wrap"]');
+    const debriefBpvListEl = appEl.querySelector('[data-role="debrief-bpv-list"]');
+    const bpvSavedStatusEl = appEl.querySelector('[data-role="bpv-saved-status"]');
     const certPanel = appEl.querySelector('[data-panel="certificate"]');
+    const certModeBadgeEl = appEl.querySelector('[data-role="cert-mode-badge"]');
+    const certBpvSummaryEl = appEl.querySelector('[data-role="cert-bpv-summary"]');
     const certNameInput = appEl.querySelector('[data-input="cert-student-name"]');
     const certNameDisplay = appEl.querySelector('[data-role="cert-name-display"]');
     const certScoreEl = appEl.querySelector('[data-role="cert-score"]');
@@ -2011,13 +2211,262 @@
       certNameDisplay.textContent = savedName || 'Nog niet ingevuld';
     }
 
-    function setInlineHintOpen(isOpen) {
-      if (!inlineHintBtn || !inlineHintBody) {
+    function getBpvStorageKey() {
+      return mergedLesson && mergedLesson.id ? 'bpv_reflection_' + mergedLesson.id : '';
+    }
+
+    function loadBpvReflection() {
+      const key = getBpvStorageKey();
+      if (!key || !storage || typeof storage.get !== 'function') {
+        return { items: {} };
+      }
+      const saved = storage.get(key, null);
+      if (isPlainObject(saved) && isPlainObject(saved.items)) {
+        return { items: Object.assign({}, saved.items) };
+      }
+      return { items: {} };
+    }
+
+    const bpvReflectionState = loadBpvReflection();
+
+    function saveBpvReflection() {
+      const key = getBpvStorageKey();
+      if (!key || !storage || typeof storage.set !== 'function') {
+        return;
+      }
+      storage.set(key, {
+        items: bpvReflectionState.items,
+        updatedAt: new Date().toISOString(),
+      });
+      if (bpvSavedStatusEl) {
+        bpvSavedStatusEl.textContent = 'Zelfcheck opgeslagen';
+      }
+      updateCertBpvSummary();
+    }
+
+    function updateCertBpvSummary() {
+      if (!certBpvSummaryEl) {
+        return;
+      }
+      const questions = Array.isArray(mergedLesson.bpvReflectie) ? mergedLesson.bpvReflectie : [];
+      if (questions.length === 0) {
+        certBpvSummaryEl.hidden = true;
+        return;
+      }
+      let mastered = 0;
+      let practice = 0;
+      for (let i = 0; i < questions.length; i += 1) {
+        const entry = bpvReflectionState.items[String(i)];
+        if (entry && entry.status === 'mastered') {
+          mastered += 1;
+        } else if (entry && entry.status === 'practice') {
+          practice += 1;
+        }
+      }
+      if (mastered === 0 && practice === 0) {
+        certBpvSummaryEl.hidden = true;
+        return;
+      }
+      certBpvSummaryEl.textContent =
+        'BPV-zelfcheck ingevuld: ' +
+        mastered +
+        ' van ' +
+        questions.length +
+        ' beheerst' +
+        (practice > 0 ? ' · ' + practice + ' nog oefenen op stage' : ' · klaar voor stage/werkplek') +
+        '.';
+      certBpvSummaryEl.hidden = false;
+    }
+
+    function updateCertModeBadge() {
+      if (!certModeBadgeEl) {
+        return;
+      }
+      if (state.practiceMode === 'independent' && state.hintsUsed === 0) {
+        certModeBadgeEl.textContent = 'Zelfstandig behaald (0 hints)';
+        certModeBadgeEl.setAttribute('data-mode-variant', 'independent');
+      } else if (state.practiceMode === 'independent') {
+        certModeBadgeEl.textContent = 'Zelfstandig afgerond (' + state.hintsUsed + '× hulp)';
+        certModeBadgeEl.setAttribute('data-mode-variant', 'assisted');
+      } else {
+        certModeBadgeEl.textContent = 'Voltooid met oefenhulp';
+        certModeBadgeEl.setAttribute('data-mode-variant', 'guided');
+      }
+    }
+
+    function syncPracticeModeDom() {
+      const isIndep = state.practiceMode === 'independent';
+      appEl.setAttribute('data-practice-mode', state.practiceMode);
+      if (practiceModeLabelEl) {
+        practiceModeLabelEl.textContent = isIndep ? 'Zelfstandig / Praktijkproef' : 'Oefenmodus';
+      }
+      if (practiceModeSubEl) {
+        practiceModeSubEl.textContent = isIndep
+          ? 'Zonder stapsgewijze aanwijzingen'
+          : 'Met stapsgewijze begeleiding';
+      }
+      if (practiceModeToggleBtn) {
+        practiceModeToggleBtn.setAttribute('aria-pressed', isIndep ? 'true' : 'false');
+      }
+      if (practiceModeBtnTextEl) {
+        practiceModeBtnTextEl.textContent = isIndep ? 'Oefenhulp aan' : 'Zelfstandig';
+      }
+      if (inlineHintLabelEl) {
+        inlineHintLabelEl.textContent = isIndep
+          ? '🔒 Hint (zelfstandig — klik alleen bij noodhulp)'
+          : '💡 Hint voor deze opdracht';
+      }
+      updateCertModeBadge();
+    }
+
+    function setErrorLogOpen(isOpen) {
+      if (!errorLogBtn || !errorLogBody) {
         return;
       }
       const open = Boolean(isOpen);
+      errorLogBody.hidden = !open;
+      errorLogBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    function renderErrorLogDom(missionState) {
+      if (!errorLogWrap || !errorLogLabelEl || !errorLogListEl) {
+        return;
+      }
+      const entries = missionState && Array.isArray(missionState.errorLog) ? missionState.errorLog : [];
+      if (entries.length === 0) {
+        errorLogWrap.hidden = true;
+        setErrorLogOpen(false);
+        errorLogLabelEl.textContent = 'Aandachtspunten (0)';
+        errorLogListEl.innerHTML = '';
+        return;
+      }
+      let totalCount = 0;
+      for (let i = 0; i < entries.length; i += 1) {
+        totalCount += Math.max(1, Math.round(safeFiniteNumber(entries[i].count, 1)));
+      }
+      errorLogWrap.hidden = false;
+      errorLogLabelEl.textContent = 'Aandachtspunten (' + totalCount + ')';
+      errorLogListEl.innerHTML = entries
+        .map(function (entry) {
+          const countBadge = entry.count > 1
+            ? '<span class="mission-error-log__count">' + entry.count + '×</span>'
+            : '';
+          const stepPrefix = entry.stepLabel
+            ? '<span class="mission-error-log__step">' + escapeHtml(entry.stepLabel) + '</span> '
+            : '';
+          return (
+            '<li class="mission-error-log__item">' +
+            '<span class="mission-error-log__msg">' + stepPrefix + escapeHtml(entry.message) + '</span>' +
+            countBadge +
+            '</li>'
+          );
+        })
+        .join('');
+    }
+
+    function renderDebriefPanel(metrics) {
+      if (!debriefPanel) {
+        return;
+      }
+      const showDebrief = Boolean(metrics && metrics.allMissionsCompleted);
+      debriefPanel.hidden = !showDebrief;
+      if (!showDebrief) {
+        return;
+      }
+
+      if (debriefLeerdoelenEl) {
+        const doelen = Array.isArray(mergedLesson.leerdoelen) ? mergedLesson.leerdoelen : [];
+        debriefLeerdoelenEl.innerHTML = doelen.length > 0
+          ? doelen.map(function (d) { return '<li>' + escapeHtml(d) + '</li>'; }).join('')
+          : '<li>Praktische Microsoft 365-opdrachten zelfstandig uitgevoerd.</li>';
+      }
+
+      if (debriefMosRefsEl) {
+        const refs = Array.isArray(mergedLesson.mosRefs) ? mergedLesson.mosRefs : [];
+        debriefMosRefsEl.innerHTML = refs
+          .map(function (r) { return '<span class="shell-badge shell-badge--accent">' + escapeHtml(r) + '</span>'; })
+          .join('');
+      }
+
+      if (debriefErrorsEl) {
+        const allItems = [];
+        for (let i = 0; i < state.missions.length; i += 1) {
+          const m = state.missions[i];
+          if (m && Array.isArray(m.errorLog)) {
+            for (let j = 0; j < m.errorLog.length; j += 1) {
+              allItems.push({
+                missionNum: i + 1,
+                message: m.errorLog[j].message,
+                count: m.errorLog[j].count || 1,
+              });
+            }
+          }
+        }
+        if (allItems.length === 0) {
+          debriefErrorsEl.innerHTML = '<p class="debrief-perfect">Foutloos gewerkt — sterk!</p>';
+        } else {
+          debriefErrorsEl.innerHTML =
+            '<ul class="debrief-error-list">' +
+            allItems
+              .slice(0, 8)
+              .map(function (item) {
+                const mult = item.count > 1 ? ' (' + item.count + '×)' : '';
+                return (
+                  '<li><strong>Opdracht ' +
+                  item.missionNum +
+                  ':</strong> ' +
+                  escapeHtml(item.message + mult) +
+                  '</li>'
+                );
+              })
+              .join('') +
+            '</ul>';
+        }
+      }
+
+      const bpvQuestions = Array.isArray(mergedLesson.bpvReflectie) ? mergedLesson.bpvReflectie : [];
+      if (debriefBpvWrapEl && debriefBpvListEl) {
+        if (bpvQuestions.length === 0) {
+          debriefBpvWrapEl.hidden = true;
+        } else {
+          debriefBpvWrapEl.hidden = false;
+          if (!debriefBpvListEl.hasAttribute('data-bpv-rendered')) {
+            debriefBpvListEl.setAttribute('data-bpv-rendered', 'true');
+            debriefBpvListEl.innerHTML = bpvQuestions
+              .map(function (q, idx) {
+                const savedEntry = bpvReflectionState.items[String(idx)] || {};
+                const status = savedEntry.status || '';
+                const note = safeString(savedEntry.note);
+                return (
+                  '<div class="debrief-bpv-item" data-bpv-row="' + idx + '">' +
+                  '<p class="debrief-bpv-item__q">' + escapeHtml(q) + '</p>' +
+                  '<div class="debrief-bpv-item__controls" role="group" aria-label="Zelfcheck vraag ' + (idx + 1) + '">' +
+                  '<button type="button" class="debrief-bpv-btn" data-bpv-idx="' + idx + '" data-bpv-status="mastered" aria-pressed="' + (status === 'mastered' ? 'true' : 'false') + '">Beheers ik</button>' +
+                  '<button type="button" class="debrief-bpv-btn" data-bpv-idx="' + idx + '" data-bpv-status="practice" aria-pressed="' + (status === 'practice' ? 'true' : 'false') + '">Nog oefenen op stage</button>' +
+                  '</div>' +
+                  '<input type="text" class="debrief-bpv-note" data-bpv-note-idx="' + idx + '" maxlength="200" placeholder="Optionele notitie voor je BPV / stage..." value="' + escapeHtml(note) + '" aria-label="BPV-notitie voor vraag ' + (idx + 1) + '">' +
+                  '</div>'
+                );
+              })
+              .join('');
+          }
+        }
+      }
+      updateCertBpvSummary();
+    }
+
+    function setInlineHintOpen(isOpen, countAsUsed) {
+      if (!inlineHintBtn || !inlineHintBody) {
+        return;
+      }
+      const wasClosed = inlineHintBody.hidden;
+      const open = Boolean(isOpen);
       inlineHintBody.hidden = !open;
       inlineHintBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open && wasClosed && countAsUsed && state.practiceMode === 'independent') {
+        state.hintsUsed += 1;
+        updateCertModeBadge();
+      }
     }
 
     function setFeedback(message, type, options) {
@@ -2055,10 +2504,15 @@
       }
       const m = state.missions[state.activeIndex];
       const parts = [];
+      if (state.practiceMode === 'independent') {
+        parts.push(
+          '<div class="spiek-exam-notice" role="note"><strong>Let op:</strong> Je werkt in Zelfstandig / Praktijkproef-modus. Gebruik het spiekbriefje alleen als naslagwerk.</div>'
+        );
+      }
       if (m && m.hint) {
         parts.push(
           '<div class="spiek-hint-card"><strong>Hint voor ' + escapeHtml(m.title) + ':</strong><p style="margin: 6px 0 0;">' +
-          escapeHtml(m.hint) + '</p></div>'
+          formatShortcutsHtml(escapeHtml(m.hint)) + '</p></div>'
         );
       }
       const tips = Array.isArray(mergedLesson.spiekbriefje) ? mergedLesson.spiekbriefje : [];
@@ -2071,7 +2525,7 @@
                 '<li class="spiek-tip-item"><strong>' +
                 escapeHtml(t && t.titel ? t.titel : 'Tip') +
                 '</strong><span>' +
-                escapeHtml(t && t.tekst ? t.tekst : '') +
+                formatShortcutsHtml(escapeHtml(t && t.tekst ? t.tekst : '')) +
                 '</span></li>'
               );
             })
@@ -2123,13 +2577,14 @@
         return;
       }
       const progress = getChecklistProgress(missionState);
+      const isIndep = state.practiceMode === 'independent';
       syncChecklistProgressDom(progress);
       const items = checklistEl.querySelectorAll('[data-check-id]');
       for (let i = 0; i < items.length; i += 1) {
         const li = items[i];
         const chkId = li.getAttribute('data-check-id');
         const isDone = Boolean(chkId && missionState.checklist[chkId] === true);
-        const isNext = !isDone && chkId === progress.nextId;
+        const isNext = !isIndep && !isDone && chkId === progress.nextId;
         li.setAttribute('data-done', isDone ? 'true' : 'false');
         li.setAttribute('data-next', isNext ? 'true' : 'false');
         const stateLabel = li.querySelector('[data-role="check-state"]');
@@ -2144,6 +2599,7 @@
         return;
       }
       const progress = getChecklistProgress(missionState);
+      const isIndep = state.practiceMode === 'independent';
       syncChecklistProgressDom(progress);
       if (missionState.checklistOrder.length === 0) {
         checklistEl.innerHTML = '<li class="checklist-item"><span>Voltooi de praktijkopdracht in de simulator.</span></li>';
@@ -2152,7 +2608,7 @@
       checklistEl.innerHTML = missionState.checklistOrder
         .map(function (chkId, idx) {
           const isDone = missionState.checklist[chkId] === true;
-          const isNext = !isDone && chkId === progress.nextId;
+          const isNext = !isIndep && !isDone && chkId === progress.nextId;
           const stateText = isDone ? 'Voltooid' : (isNext ? 'Volgende stap' : 'Open');
           return (
             '<li class="checklist-item" data-check-id="' + escapeHtml(chkId) + '" data-done="' + (isDone ? 'true' : 'false') + '" data-next="' + (isNext ? 'true' : 'false') + '">' +
@@ -2208,9 +2664,42 @@
             metrics.score +
             '% (' +
             metrics.totalErrors +
-            ' fouten). Voor het PDF-certificaat heb je minimaal 80% nodig. Reset een opdracht via "Opnieuw" of start de hele les opnieuw voor een hogere score.';
+            ' fouten). Voor het PDF-certificaat heb je minimaal 80% nodig.';
+
+          const errorParts = [];
+          let worstIdx = -1;
+          let worstErrors = 0;
+          for (let i = 0; i < state.missions.length; i += 1) {
+            const mErr = state.missions[i] ? state.missions[i].errors : 0;
+            if (mErr > 0) {
+              errorParts.push('Opdracht ' + (i + 1) + ': ' + mErr + (mErr === 1 ? ' fout' : ' fouten'));
+              if (mErr > worstErrors) {
+                worstErrors = mErr;
+                worstIdx = i;
+              }
+            }
+          }
+          if (retryBreakdownEl) {
+            if (errorParts.length > 0) {
+              retryBreakdownEl.textContent = 'Fouten per opdracht: ' + errorParts.join(' · ');
+              retryBreakdownEl.hidden = false;
+            } else {
+              retryBreakdownEl.hidden = true;
+            }
+          }
+          if (retryWorstBtn && retryWorstLabelEl) {
+            if (worstIdx >= 0) {
+              worstRetryMissionIndex = worstIdx;
+              retryWorstLabelEl.textContent = 'Direct verbeteren: Opdracht ' + (worstIdx + 1);
+              retryWorstBtn.hidden = false;
+            } else {
+              retryWorstBtn.hidden = true;
+            }
+          }
         }
       }
+
+      renderDebriefPanel(metrics);
 
       if (certPanel) {
         certPanel.setAttribute('data-unlocked', gate.unlocked ? 'true' : 'false');
@@ -2226,6 +2715,8 @@
       if (certDateEl) {
         certDateEl.textContent = formatDutchDate();
       }
+      updateCertModeBadge();
+      updateCertBpvSummary();
       if (!gate.unlocked && certErrorEl) {
         certErrorEl.hidden = true;
         certErrorEl.textContent = '';
@@ -2339,11 +2830,14 @@
         missionBriefingEl.textContent = m.briefing;
       }
       if (inlineHintTextEl) {
-        inlineHintTextEl.textContent =
+        const rawHint =
           m.hint || 'Werk stap voor stap de controlelijst hierboven af. Elke voltooide stap wordt direct groen afgevinkt.';
+        inlineHintTextEl.innerHTML = formatShortcutsHtml(escapeHtml(rawHint));
       }
-      setInlineHintOpen(false);
+      setInlineHintOpen(false, false);
+      syncPracticeModeDom();
       renderChecklistForMission(m);
+      renderErrorLogDom(m);
       renderSpiekbriefjeContent();
       const status = updateHudAndCertificate();
 
@@ -2357,7 +2851,7 @@
           { cta: doneCta }
         );
       } else {
-        setFeedback(buildStartFeedback(m), 'info');
+        setFeedback(buildStartFeedback(m, state.practiceMode), 'info');
       }
 
       if (!simulatorHost) {
@@ -2391,19 +2885,26 @@
             if (!m.completed) {
               const progress = getChecklistProgress(m);
               if (progress.nextId !== null && progress.total > 0) {
-                setFeedback(
-                  'Goed bezig! (' +
-                  progress.completed +
-                  '/' +
-                  progress.total +
-                  ' klaar) — Volgende stap ' +
-                  (progress.nextIndex + 1) +
-                  '/' +
-                  progress.total +
-                  ': ' +
-                  progress.nextLabel,
-                  'info'
-                );
+                if (state.practiceMode === 'independent') {
+                  setFeedback(
+                    'Voortgang: ' + progress.completed + '/' + progress.total + ' onderdelen afgerond.',
+                    'info'
+                  );
+                } else {
+                  setFeedback(
+                    'Goed bezig! (' +
+                    progress.completed +
+                    '/' +
+                    progress.total +
+                    ' klaar) — Volgende stap ' +
+                    (progress.nextIndex + 1) +
+                    '/' +
+                    progress.total +
+                    ': ' +
+                    progress.nextLabel,
+                    'info'
+                  );
+                }
               }
             }
           }
@@ -2418,11 +2919,12 @@
           if (shellDestroyed || token !== mountToken) {
             return;
           }
-          const res = applyMissionError(state, m.id);
+          const baseMsg = vakFeedbackMessage || 'Let op: deze actie klopt nog niet helemaal. Probeer het opnieuw.';
+          const res = applyMissionError(state, m.id, baseMsg);
           if (res.recorded) {
+            renderErrorLogDom(m);
             updateHudAndCertificate();
-            const baseMsg = vakFeedbackMessage || 'Let op: deze actie klopt nog niet helemaal. Probeer het opnieuw.';
-            const showHintNudge = m.errors >= 2;
+            const showHintNudge = state.practiceMode !== 'independent' && m.errors >= 2;
             const msg = showHintNudge
               ? baseMsg + ' Kom je er niet uit? Bekijk de hint voor een stap-voor-stap tip.'
               : baseMsg;
@@ -2457,6 +2959,9 @@
               completedMissions: compStatus.metrics.completedMissions,
               totalMissions: compStatus.metrics.totalMissions,
               timestamp: new Date().toISOString(),
+              independentMode: state.practiceMode === 'independent',
+              hintsUsed: state.hintsUsed,
+              attentionPoints: collectLessonAttentionPoints(state, 3),
             });
           }
           audio.playTone(compStatus.gate.unlocked ? 'complete' : 'success');
@@ -2494,6 +2999,11 @@
         return;
       }
       lastSpiekTrigger = triggerEl || spiekBtn;
+      if (state.practiceMode === 'independent') {
+        state.hintsUsed += 1;
+        state.usedSpiekbriefje = true;
+        updateCertModeBadge();
+      }
       renderSpiekbriefjeContent();
       spiekModal.hidden = false;
       if (spiekBtn) {
@@ -2517,10 +3027,78 @@
       }
     }
 
+    // Wire Practice Mode toggle (Oefenmodus vs. Zelfstandig / Praktijkproef-modus)
+    if (practiceModeToggleBtn) {
+      practiceModeToggleBtn.addEventListener('click', function () {
+        state.practiceMode = state.practiceMode === 'independent' ? 'guided' : 'independent';
+        syncPracticeModeDom();
+        const activeM = state.missions[state.activeIndex];
+        if (activeM) {
+          updateChecklistDom(activeM);
+          if (!activeM.completed) {
+            setFeedback(buildStartFeedback(activeM, state.practiceMode), 'info');
+          }
+        }
+        renderSpiekbriefjeContent();
+      });
+    }
+
     // Wire Inline Hint toggle
     if (inlineHintBtn && inlineHintBody) {
       inlineHintBtn.addEventListener('click', function () {
-        setInlineHintOpen(inlineHintBody.hidden);
+        setInlineHintOpen(inlineHintBody.hidden, true);
+      });
+    }
+
+    // Wire Aandachtspunten error log drawer toggle
+    if (errorLogBtn && errorLogBody) {
+      errorLogBtn.addEventListener('click', function () {
+        setErrorLogOpen(errorLogBody.hidden);
+      });
+    }
+
+    // Wire BPV-reflectie interactive self-check & optional notes
+    if (debriefBpvListEl) {
+      debriefBpvListEl.addEventListener('click', function (event) {
+        const btn = event && event.target && typeof event.target.closest === 'function'
+          ? event.target.closest('[data-bpv-status]')
+          : null;
+        if (!btn) {
+          return;
+        }
+        const idxStr = btn.getAttribute('data-bpv-idx');
+        const nextStatus = btn.getAttribute('data-bpv-status');
+        if (!idxStr || (nextStatus !== 'mastered' && nextStatus !== 'practice')) {
+          return;
+        }
+        const cur = isPlainObject(bpvReflectionState.items[idxStr]) ? bpvReflectionState.items[idxStr] : {};
+        cur.status = nextStatus;
+        bpvReflectionState.items[idxStr] = cur;
+        const row = debriefBpvListEl.querySelector('[data-bpv-row="' + idxStr + '"]');
+        if (row) {
+          const rowBtns = row.querySelectorAll('[data-bpv-status]');
+          for (let i = 0; i < rowBtns.length; i += 1) {
+            rowBtns[i].setAttribute(
+              'aria-pressed',
+              rowBtns[i].getAttribute('data-bpv-status') === nextStatus ? 'true' : 'false'
+            );
+          }
+        }
+        saveBpvReflection();
+      });
+      debriefBpvListEl.addEventListener('input', function (event) {
+        const input = event && event.target ? event.target : null;
+        if (!input || typeof input.getAttribute !== 'function') {
+          return;
+        }
+        const idxStr = input.getAttribute('data-bpv-note-idx');
+        if (!idxStr) {
+          return;
+        }
+        const cur = isPlainObject(bpvReflectionState.items[idxStr]) ? bpvReflectionState.items[idxStr] : {};
+        cur.note = safeString(input.value).slice(0, 200);
+        bpvReflectionState.items[idxStr] = cur;
+        saveBpvReflection();
       });
     }
 
@@ -2535,7 +3113,7 @@
         }
         const act = btn.getAttribute('data-action');
         if (act === 'open-inline-hint') {
-          setInlineHintOpen(true);
+          setInlineHintOpen(true, true);
           if (inlineHintBody && typeof inlineHintBody.scrollIntoView === 'function') {
             inlineHintBody.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
           }
@@ -2633,10 +3211,30 @@
       });
     }
 
+    // Wire Targeted Retry Worst Mission button
+    if (retryWorstBtn) {
+      retryWorstBtn.addEventListener('click', function () {
+        const target = state.missions[worstRetryMissionIndex];
+        if (!target) {
+          return;
+        }
+        applyMissionReset(state, target.id);
+        mountMission(worstRetryMissionIndex);
+        setFeedback(
+          'Opdracht ' + (worstRetryMissionIndex + 1) + ' is gereset. Werk deze opnieuw foutloos uit om op 80% of hoger te komen!',
+          'info'
+        );
+      });
+    }
+
     // Wire Full Lesson Retry button
     if (retryLessonBtn) {
       retryLessonBtn.addEventListener('click', function () {
         applyLessonReset(state);
+        elapsedSeconds = 0;
+        if (sessionTimerEl) {
+          sessionTimerEl.textContent = '00:00';
+        }
         mountMission(0);
         setFeedback('Alle opdrachten zijn gereset. Start opnieuw vanaf Opdracht 1 voor een score van minimaal 80%.', 'info');
       });
@@ -2831,11 +3429,26 @@
     }
 
     const clockInterval = typeof setInterval === 'function' ? setInterval(updateWinClock, 30000) : null;
+    const sessionTimerInterval = typeof setInterval === 'function'
+      ? setInterval(function () {
+          if (shellDestroyed) {
+            return;
+          }
+          if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+            return;
+          }
+          elapsedSeconds += 1;
+          if (sessionTimerEl) {
+            sessionTimerEl.textContent = formatElapsedTimer(elapsedSeconds);
+          }
+        }, 1000)
+      : null;
 
     // Mount Mission 0 immediately if missions exist
     if (state.missions.length > 0) {
       mountMission(0);
     } else {
+      syncPracticeModeDom();
       updateHudAndCertificate();
     }
 
@@ -2850,6 +3463,9 @@
         mountToken += 1;
         if (clockInterval !== null && typeof clearInterval === 'function') {
           clearInterval(clockInterval);
+        }
+        if (sessionTimerInterval !== null && typeof clearInterval === 'function') {
+          clearInterval(sessionTimerInterval);
         }
         teardownActiveController();
         if (typeof document !== 'undefined') {
@@ -2993,6 +3609,7 @@
     registerLessons,
     getLessonDefinition,
     escapeHtml,
+    formatShortcutsHtml,
     sanitizeRoot,
     sanitizeRootPath: sanitizeRoot,
     isSafeRelativeAssetPath,
@@ -3004,6 +3621,7 @@
     createShellState,
     applyChecklistUpdate,
     applyMissionError,
+    collectLessonAttentionPoints,
     applyMissionCompletion,
     applyMissionReset,
     applyLessonReset,
@@ -3012,6 +3630,7 @@
     validateCertificatePrint,
     getChecklistProgress,
     buildStartFeedback,
+    formatElapsedTimer,
     createLessonSession,
     formatDutchDate,
     mount,
@@ -3053,6 +3672,7 @@
       ERROR_PENALTY,
       REQUIRED_LESSON_MINUTES,
       escapeHtml,
+      formatShortcutsHtml,
       sanitizeRoot,
       sanitizeRootPath: sanitizeRoot,
       isSafeRelativeAssetPath,
@@ -3064,6 +3684,7 @@
       createShellState,
       applyChecklistUpdate,
       applyMissionError,
+      collectLessonAttentionPoints,
       applyMissionCompletion,
       applyMissionReset,
       applyLessonReset,
@@ -3072,6 +3693,7 @@
       validateCertificatePrint,
       getChecklistProgress,
       buildStartFeedback,
+      formatElapsedTimer,
       createLessonSession,
       formatDutchDate,
     };

@@ -56,6 +56,14 @@
       {
         "titel": "Informatiearchitectuur (MBO Raad 1.3 C)",
         "tekst": "Scheid openbare, interne en vertrouwelijke documenten in heldere SharePoint-bibliotheken met passende rechten."
+      },
+      {
+        "titel": "Teamsite-architectuur opzetten",
+        "tekst": "Structureer SharePoint op afdeling en proces in plaats van diepe mappenbomen (max. 2–3 niveaus) zodat collega’s en audits bestanden direct vinden."
+      },
+      {
+        "titel": "Sneltoetsen voor bestandsbeheer",
+        "tekst": "Gebruik Ctrl+Shift+N voor nieuwe bibliotheekmappen en F2 voor eenduidige naamconventies zonder speciale tekens."
       }
     ],
     "docenttips": "Laat Niveau 4-studenten het principe “rechten op bibliotheek- of kanaalniveau, niet op elk los bestand” uitleggen aan een medestudent — dat borgt echt beheerniveau C.",
@@ -236,6 +244,14 @@
       {
         "titel": "Metadatakolommen & Weergaven",
         "tekst": "Voeg op tabblad SharePoint-bibliotheek eigen metadatakolommen toe (zoals Bewaartermijn of Klant) en filter je weergave."
+      },
+      {
+        "titel": "Metadatakolommen & weergaven",
+        "tekst": "Voeg kolommen zoals Afdeling en Status toe in SharePoint en sla een gefilterde weergave op zodat reviewers direct alle openstaande of vertrouwelijke dossiers zien."
+      },
+      {
+        "titel": "Minder mappen, sneller filteren",
+        "tekst": "Met metadata kun je hetzelfde document op afdeling, jaar én status filteren zonder het bestand op drie plekken te hoeven kopiëren."
       }
     ],
     "docenttips": "Gebruik de keuzekolom (dropdown) in plaats van vrije tekst voor “Status”; anders ontstaan er varianten zoals “Klaar”, “Definitief” en “Afgerond” die filters breken.",
@@ -428,6 +444,14 @@
       {
         "titel": "Least-Privilege & Kwartaalaudit",
         "tekst": "Geef gebruikers nooit meer rechten dan nodig en trek verlopen externe gastaccounts direct in."
+      },
+      {
+        "titel": "Externe gasten auditen",
+        "tekst": "Open Externe gasten & Beleid, controleer welke accounts verouderde bewerkrechten hebben en trek risicovolle gasttoegang direct in."
+      },
+      {
+        "titel": "Oversharing herstellen",
+        "tekst": "Verander openbare \"Iedereen met de link\"-rechten direct naar \"Specifieke personen\" + \"Alleen weergeven\" mét vervaldatum."
       }
     ],
     "docenttips": "De relatie “Oversharing in SharePoint = direct datalek bij Copilot-zoekopdrachten” is een actueel en zeer sprekend inzicht voor Niveau 4-studenten.",
@@ -595,6 +619,14 @@
       {
         "titel": "Archivering & Duurzaam opslagbeleid (MBO Raad 4.4)",
         "tekst": "Archiveer verouderde bestanden, herstel foutieve overschrijvingen en voorkom nodeloze cloudopslag van dubbele versies."
+      },
+      {
+        "titel": "Bewaartermijnen & beleid borgen",
+        "tekst": "Leg de databeheerprocedure vast met duidelijke bewaartermijnen, versiebeheer en periodieke opschoonmomenten om AVG-risico’s en opslagkosten te verlagen."
+      },
+      {
+        "titel": "Versieherstel bij fouten",
+        "tekst": "Herstel ongeautoriseerde overschrijvingen via Versiegeschiedenis → versie 1.0 herstellen zonder het hele document opnieuw op te bouwen."
       }
     ],
     "docenttips": "Benoem twee concrete wettelijke voorbeelden die direct herkenbaar zijn op stage: sollicitatiebrieven maximaal 4 weken (of 1 jaar met toestemming) vs. facturen 7 jaar bewaren.",
@@ -781,6 +813,14 @@
       {
         "titel": "Praktijkproef N4 Governance & AVG-audit",
         "tekst": "Inrichten van metadata + weergave, AVG-rechten zonder anonieme links, intrekken externe gasten en vastleggen databeleid."
+      },
+      {
+        "titel": "Metadata, AVG-lek & versieherstel",
+        "tekst": "Configureer metadatakolommen en auditweergave, zet het PII-klantbestand op Specifieke personen + Alleen weergeven + vervaldatum en herstel versie 1.0."
+      },
+      {
+        "titel": "Gast-audit & databeheerprocedure",
+        "tekst": "Trek op Externe gasten & Beleid alle verlopen externe accounts in en sla de definitieve databeheerprocedure op."
       }
     ],
     "docenttips": "Laat studenten bij de gastaudit in de praktijkproef ook het effect op externe links mét vervaldatum controleren — niet elke externe partner hoeft weg, zolang rechten strikt kloppen.",
@@ -834,7 +874,8 @@
               "type": "viewFiltered",
               "valueIncludes": "vertrouwelijk"
             }
-          }
+          },
+          "completionSummary": "Sterke informatiearchitectuur! Metadatakolommen en gefilterde auditweergaven maken grote SharePoint-bibliotheken direct beheersbaar."
         }
       },
       {
@@ -869,7 +910,65 @@
               "fileId": "f1",
               "version": "1.0"
             }
-          }
+          },
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive",
+              "parentId": null
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Governance Amstel Advies",
+              "area": "sharepoint",
+              "parentId": null
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Governance_Handboek_AmstelAdvies.docx",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": false,
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              },
+              "version": "2.0",
+              "versions": [
+                "1.0 (Goedgekeurd bestuur)",
+                "2.0 (Foutief overschreven tijdens import)"
+              ],
+              "metadata": {
+                "afdeling": "Governance",
+                "status": "Herstel nodig"
+              }
+            },
+            {
+              "id": "f2",
+              "name": "Klantaudit_Persoonsgegevens_2026.xlsx",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": true,
+              "share": {
+                "scope": "anyone",
+                "role": "edit",
+                "expiry": ""
+              },
+              "version": "1.0",
+              "versions": [
+                "1.0 (Auditbestand)"
+              ],
+              "metadata": {
+                "afdeling": "Compliance",
+                "status": "Zeer vertrouwelijk"
+              }
+            }
+          ],
+          "completionSummary": "Datalek gedicht! Specifieke leesrechten met vervaldatum én versieherstel herstellen integriteit en vertrouwelijkheid direct."
         }
       },
       {
@@ -911,7 +1010,44 @@
             "c2": {
               "type": "policySaved"
             }
-          }
+          },
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive",
+              "parentId": null
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Governance Amstel Advies",
+              "area": "sharepoint",
+              "parentId": null
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Databeheerprocedure_Bewaartermijnen_2026.docx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "containsPii": false,
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              },
+              "version": "1.0",
+              "versions": [
+                "1.0 (Definitief voorstel)"
+              ],
+              "metadata": {
+                "afdeling": "Compliance",
+                "status": "Te borgen"
+              }
+            }
+          ],
+          "completionSummary": "Governance geborgd! Door verlopen gastaccounts in te trekken en de databeheerprocedure vast te leggen voldoe je aan auditnormen."
         }
       }
     ]

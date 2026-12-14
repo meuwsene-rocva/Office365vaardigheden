@@ -55,6 +55,14 @@
       {
         "titel": "OneNote-structuur",
         "tekst": "Een notitieblok bestaat uit Secties (tabbladen) met daarbinnen Pagina’s."
+      },
+      {
+        "titel": "Secties & pagina’s ordenen",
+        "tekst": "Gebruik in OneNote aparte secties per thema of stageweek en geef elke pagina een duidelijke datum- en onderwerptitel."
+      },
+      {
+        "titel": "Snel noteren met sneltoetsen",
+        "tekst": "Gebruik Ctrl+B voor vet, Ctrl+N voor een nieuwe pagina en Ctrl+E om razendsnel door al je secties en aantekeningen te zoeken."
       }
     ],
     "docenttips": "De vergelijking “OneNote = digitale ringband met gekleurde tabbladen” maakt de indeling in secties en pagina’s direct tastbaar.",
@@ -226,6 +234,14 @@
       {
         "titel": "OneNote-tags",
         "tekst": "Markeer actiepunten met \"Tag: Taak\" en belangrijke deadlines met \"Tag: Belangrijk\" zodat je ze direct terugvindt."
+      },
+      {
+        "titel": "Taak- en belangrijk-tags",
+        "tekst": "Markeer actiepunten op het tabblad Start met \"Tag: Taak\" (Ctrl+1) of \"Tag: Belangrijk\" (Ctrl+2) zodat je ze voor een overleg direct terugvindt."
+      },
+      {
+        "titel": "Actiepunten direct opvolgen",
+        "tekst": "Schrijf bij elke taaktag direct wie de actie uitvoert en voor welke datum, zodat je aantekeningen echt resultaat opleveren."
       }
     ],
     "docenttips": "Beperk studenten op Niveau 2 tot drie heldere tags (Taak, Belangrijk, Vraag); te veel verschillende labels maken notities weer onoverzichtelijk.",
@@ -398,6 +414,14 @@
       {
         "titel": "Microsoft Forms",
         "tekst": "Voeg duidelijke vragen toe, zet belangrijke vragen op \"Verplicht\" en test je formulier altijd via \"Voorbeeld testen & indienen\"."
+      },
+      {
+        "titel": "Vragen bouwen & Verplicht aanzetten",
+        "tekst": "Klik op + Nieuwe vraag, kies het juiste vraagtype (Keuze, Tekst of Beoordeling) en schakel Verplicht in voor antwoorden die je niet mag missen."
+      },
+      {
+        "titel": "Testen via Voorbeeld",
+        "tekst": "Klik altijd eerst op Voorbeeld om je formulier zelf in te vullen en controleer via Delen dat alleen de juiste doelgroep kan antwoorden."
       }
     ],
     "docenttips": "Laat studenten hun eigen formulier altijd één keer in de voorbeeldmodus invullen; slordige vraagformuleringen vallen dan direct op.",
@@ -553,6 +577,14 @@
       {
         "titel": "Microsoft Planner Kanban",
         "tekst": "Selecteer een taakkaart, wijs een eigenaar en einddatum toe, vink subtaken af en verplaats naar \"Bezig\" of \"Afgerond\"."
+      },
+      {
+        "titel": "Kaarten toewijzen & checklists",
+        "tekst": "Open een taakkaart in Planner om een eigenaar (Toewijzen), einddatum en controlelijst met subtaken in te vullen."
+      },
+      {
+        "titel": "Voortgang bijwerken op het bord",
+        "tekst": "Verplaats een kaart van \"Te doen\" naar \"Bezig\" en \"Afgerond\" (via slepen of de 2-tap verplaatsknop) zodat het hele team de actuele status ziet."
       }
     ],
     "docenttips": "Wijs iPad-gebruikers op de duidelijke verplaatsknop op elke Planner-kaart als volledig gelijkwaardig alternatief voor slepen.",
@@ -711,6 +743,14 @@
       {
         "titel": "Praktijkproef N2 Productiviteit",
         "tekst": "Schakel tussen de drie tabbladen (OneNote, Microsoft Forms en Microsoft Planner) om de hele keten af te ronden."
+      },
+      {
+        "titel": "Keten: OneNote → Forms → Planner",
+        "tekst": "Leg afspraken vast met OneNote-tags (Ctrl+1), verzamel feedback met een verplicht Forms-formulier en handel acties af op het Planner-bord."
+      },
+      {
+        "titel": "Controle vóór afronding",
+        "tekst": "Test je formulier altijd via Voorbeeld, beperk delen tot je organisatie en vink alle subtaken op je Planner-kaart af vóór verplaatsen naar Afgerond."
       }
     ],
     "docenttips": "Laat studenten bewust zien hoe dezelfde klantcasus door drie apps reist: vastleggen (OneNote) → uitvragen (Forms) → uitvoeren (Planner).",
@@ -764,7 +804,8 @@
               "contentMinLength": 30,
               "tag": "Taak"
             }
-          }
+          },
+          "completionSummary": "Niets meer vergeten! Met gestructureerde OneNote-secties en taaktags houd je al je BPV-afspraken direct terugvindbaar."
         }
       },
       {
@@ -796,7 +837,25 @@
               "scope": "org",
               "previewSubmitted": true
             }
-          }
+          },
+          "forms": {
+            "title": "Korte Stage-evaluatie Balie Westpoort",
+            "sections": 1,
+            "questions": [
+              {
+                "id": "q1",
+                "text": "Hoe duidelijk waren de werkinstructies tijdens je inwerkweek?",
+                "qType": "rating",
+                "required": false,
+                "validation": "",
+                "branchTo": ""
+              }
+            ],
+            "shareScope": "anyone",
+            "previewSubmitted": false,
+            "linkedToPlanner": false
+          },
+          "completionSummary": "Praktisch formulier! Door verplichte vragen, organisatiedeling en een testinzending voorkom je onvolledige reacties."
         }
       },
       {
@@ -830,7 +889,61 @@
               "bucketId": "done",
               "requireAllChecklistDone": true
             }
-          }
+          },
+          "planner": {
+            "buckets": [
+              {
+                "id": "todo",
+                "name": "Te doen"
+              },
+              {
+                "id": "doing",
+                "name": "Bezig"
+              },
+              {
+                "id": "done",
+                "name": "Afgerond"
+              }
+            ],
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "BPV-inwerkdossier en baliecheck afronden",
+                "assignee": "",
+                "dueDate": "",
+                "overdue": false,
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Sleutel- en alarmprotocol doorgenomen",
+                    "done": false
+                  },
+                  {
+                    "id": "ck2",
+                    "text": "Evaluatie besproken met praktijkopleider",
+                    "done": false
+                  }
+                ]
+              },
+              {
+                "id": "k2",
+                "bucketId": "doing",
+                "title": "Voorraad folders bijvullen bij receptie",
+                "assignee": "S. Bakker",
+                "dueDate": "2026-06-20",
+                "overdue": false,
+                "checklist": [
+                  {
+                    "id": "ck3",
+                    "text": "Aantal dozen geteld",
+                    "done": true
+                  }
+                ]
+              }
+            ]
+          },
+          "completionSummary": "Taak professioneel afgerond! Duidelijke eigenaren, deadlines en afgevinkte subtaken maken voortgang zichtbaar voor het hele team."
         }
       }
     ]

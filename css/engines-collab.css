@@ -3562,6 +3562,18 @@
   color: #605e5c;
 }
 
+.prod-on-body--bold {
+  font-weight: 700;
+}
+
+.prod-on-body--italic {
+  font-style: italic;
+}
+
+.prod-on-body--underline {
+  text-decoration: underline;
+}
+
 .prod-on {
   display: grid;
   grid-template-columns: 200px 210px minmax(0, 1fr);

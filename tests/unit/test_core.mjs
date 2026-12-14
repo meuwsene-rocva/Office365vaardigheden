@@ -1366,3 +1366,216 @@ describe('Student Guidance & Lesson Hint Alignment (G-01..G-05, Survey 3 P1)', (
   });
 });
 
+describe('Round 5: Praktijkproef Mode, Mistake Coaching, Shortcuts & Portal Continuity', () => {
+  it('resolves practiceMode defaults (guided vs independent on isExam) and honors ?mode=independent / ?exam=1', () => {
+    const regularLesson = {
+      id: 'n2-word-w2',
+      isExam: false,
+      missions: [{ id: 'm1', engine: 'word', checklist: [{ id: 'c1', label: 'Kop 1 toepassen' }] }],
+    };
+    const examLesson = {
+      id: 'n2-word-w5',
+      isExam: true,
+      missions: [{ id: 'm1', engine: 'word', checklist: [{ id: 'c1', label: 'Inhoudsopgave invoegen' }] }],
+    };
+
+    const stRegular = GameCore.createShellState(regularLesson);
+    assert.equal(stRegular.practiceMode, 'guided');
+    assert.equal(stRegular.hintsUsed, 0);
+
+    const stExam = GameCore.createShellState(examLesson);
+    assert.equal(stExam.practiceMode, 'independent');
+
+    const modesFromParam = GameCore.detectModes({ search: '?embed=true&mode=independent', bodyDataset: {}, isInIframe: false });
+    assert.equal(modesFromParam.practiceModeParam, 'independent');
+    const stFromParam = GameCore.createShellState(regularLesson, { modes: modesFromParam });
+    assert.equal(stFromParam.practiceMode, 'independent');
+
+    const modesFromExam = GameCore.detectModes({ search: '?exam=1', bodyDataset: {}, isInIframe: false });
+    assert.equal(modesFromExam.examParam, true);
+    assert.equal(modesFromExam.practiceModeParam, 'independent');
+
+    // URL query params take precedence over bodyDataset.practiceMode
+    const guidedOverridesBody = GameCore.detectModes({
+      search: '?mode=guided',
+      bodyDataset: { practiceMode: 'independent' },
+      isInIframe: false,
+    });
+    assert.equal(guidedOverridesBody.practiceModeParam, 'guided');
+
+    const independentOverridesBody = GameCore.detectModes({
+      search: '?mode=independent',
+      bodyDataset: { practiceMode: 'guided' },
+      isInIframe: false,
+    });
+    assert.equal(independentOverridesBody.practiceModeParam, 'independent');
+
+    const bodyFallback = GameCore.detectModes({
+      search: '',
+      bodyDataset: { practiceMode: 'independent' },
+      isInIframe: false,
+    });
+    assert.equal(bodyFallback.practiceModeParam, 'independent');
+
+    assert.ok(
+      GameCore.buildStartFeedback(stExam.missions[0], 'independent').includes('Zelfstandig / Praktijkproef-modus'),
+      'independent start feedback must be neutral without step-by-step giveaway'
+    );
+    assert.equal(
+      GameCore.buildStartFeedback(stRegular.missions[0], 'guided'),
+      'Start met stap 1/1: Kop 1 toepassen'
+    );
+  });
+
+  it('captures deduplicated errorLog entries up to 15, clears on reset, and collects top 3 attentionPoints', () => {
+    const lesson = {
+      id: 'n3-excel-w2',
+      isExam: false,
+      missions: [
+        { id: 'm1', engine: 'excel', checklist: [{ id: 'c1', label: 'Formule =SOM(B2:B5)' }] },
+        { id: 'm2', engine: 'excel', checklist: [{ id: 'c2', label: 'Absolute verwijzing $B$1' }] },
+      ],
+    };
+    const st = GameCore.createShellState(lesson);
+    assert.deepEqual(st.missions[0].errorLog, []);
+
+    // Duplicate message increments count
+    GameCore.applyMissionError(st, 'm1', 'Gebruik een formule met = in plaats van een los getal.');
+    GameCore.applyMissionError(st, 'm1', 'Gebruik een formule met = in plaats van een los getal.');
+    GameCore.applyMissionError(st, 'm1', 'Controleer het celbereik B2:B5.');
+    assert.equal(st.missions[0].errors, 3);
+    assert.equal(st.missions[0].errorLog.length, 2);
+    assert.equal(st.missions[0].errorLog[0].count, 2);
+    assert.equal(st.missions[0].errorLog[0].stepLabel, 'Stap 1');
+
+    // Cap at 15 unique entries
+    for (let i = 0; i < 20; i += 1) {
+      GameCore.applyMissionError(st, 'm2', 'Unieke foutmelding nummer ' + i + ' met extra uitleg '.repeat(4));
+    }
+    assert.equal(st.missions[1].errorLog.length, 15);
+
+    const points = GameCore.collectLessonAttentionPoints(st, 3);
+    assert.equal(points.length, 3);
+    assert.equal(points[0], 'Gebruik een formule met = in plaats van een los getal.');
+    for (const pt of points) {
+      assert.ok(pt.length <= 120, 'attentionPoint must be truncated to <= 120 chars');
+    }
+
+    // Backwards compatibility: calling applyMissionError without 3rd param still works
+    GameCore.applyMissionError(st, 'm1');
+    assert.equal(st.missions[0].errors, 4);
+
+    // Reset clears errorLog
+    GameCore.applyMissionReset(st, 'm1');
+    assert.deepEqual(st.missions[0].errorLog, []);
+    assert.equal(st.missions[0].errors, 0);
+
+    st.hintsUsed = 3;
+    GameCore.applyLessonReset(st);
+    assert.deepEqual(st.missions[1].errorLog, []);
+    assert.equal(st.hintsUsed, 0);
+  });
+
+  it('wraps recognized M365 keyboard shortcuts in <kbd> without altering Dutch words', () => {
+    const input = GameCore.escapeHtml(
+      'Gebruik Ctrl+B voor vet, Ctrl+Shift+V om zonder opmaak te plakken, Alt+H, F4 voor $-tekens, F12, Esc, Tab en Enter op de tab Start (geen Tabel of Escape of Enterprise).'
+    );
+    const out = GameCore.formatShortcutsHtml(input);
+    assert.ok(out.includes('<kbd>Ctrl+B</kbd>'));
+    assert.ok(out.includes('<kbd>Ctrl+Shift+V</kbd>'));
+    assert.ok(out.includes('<kbd>Alt+H</kbd>'));
+    assert.ok(out.includes('<kbd>F4</kbd>'));
+    assert.ok(out.includes('<kbd>F12</kbd>'));
+    assert.ok(out.includes('<kbd>Esc</kbd>'));
+    assert.ok(out.includes('<kbd>Tab</kbd>'));
+    assert.ok(out.includes('<kbd>Enter</kbd>'));
+    assert.ok(out.includes('de tab Start'), 'lowercase Dutch word "tab" must not be wrapped');
+    assert.ok(out.includes('Tabel'), 'Dutch word "Tabel" must not be partially wrapped');
+    assert.ok(out.includes('Escape'), '"Escape" must not be partially wrapped');
+    assert.ok(out.includes('Enterprise'), '"Enterprise" must not be partially wrapped');
+  });
+
+  it('persists independentMode, hintsUsed, attentionPoints (<=3, <=120 chars), and BPV reflections in SafeStorage', () => {
+    const store = createStorage(null);
+    const longMsg = 'A'.repeat(160);
+    const saved = store.saveLessonResult('n2-word-w5', {
+      score: 90,
+      passed: true,
+      errors: 2,
+      completedMissions: 3,
+      totalMissions: 3,
+      independentMode: true,
+      hintsUsed: 1,
+      attentionPoints: [longMsg, longMsg, 'Punt 2', 'Punt 3', 'Punt 4'],
+    });
+
+    assert.equal(saved.independentMode, true);
+    assert.equal(saved.hintsUsed, 1);
+    assert.equal(saved.attentionPoints.length, 3);
+    assert.equal(saved.attentionPoints[0].length, 120);
+    assert.equal(saved.attentionPoints[1], 'Punt 2');
+    assert.equal(saved.attentionPoints[2], 'Punt 3');
+
+    const loaded = store.getLessonResult('n2-word-w5');
+    assert.deepEqual(loaded.attentionPoints, saved.attentionPoints);
+    assert.equal(loaded.independentMode, true);
+
+    // BPV reflection persistence & resetAll cleanup
+    store.set('bpv_reflection_n2-word-w5', { items: { '0': { status: 'mastered', note: 'Gebruikt bij stageverslag' } } });
+    const bpv = store.get('bpv_reflection_n2-word-w5', null);
+    assert.equal(bpv.items['0'].status, 'mastered');
+    store.resetAll();
+    assert.equal(store.get('bpv_reflection_n2-word-w5', null), null);
+  });
+
+  it('recommends next uncompleted week and surfaces <80% retry lessons via PortalApp.getNextRecommendedLesson', () => {
+    const store = createStorage(null);
+    assert.equal(PortalApp.getNextRecommendedLesson(store, CURRICULUM), null);
+
+    // Save a <80% lesson first, then a passed Week 2 lesson more recently
+    store.saveLessonResult('n2-excel-w1', {
+      score: 65,
+      passed: false,
+      errors: 7,
+      completedMissions: 3,
+      totalMissions: 3,
+      timestamp: '2026-12-10T10:00:00.000Z',
+    });
+    store.saveLessonResult('n2-word-w2', {
+      score: 95,
+      passed: true,
+      errors: 1,
+      completedMissions: 3,
+      totalMissions: 3,
+      timestamp: '2026-12-14T10:00:00.000Z',
+    });
+
+    const rec = PortalApp.getNextRecommendedLesson(store, CURRICULUM);
+    assert.ok(rec);
+    assert.equal(rec.mode, 'next');
+    assert.equal(rec.lesson.id, 'n2-word-w3');
+    assert.equal(rec.previousLesson.id, 'n2-word-w2');
+    assert.equal(rec.retryLessons.length, 1);
+    assert.equal(rec.retryLessons[0].lesson.id, 'n2-excel-w1');
+  });
+
+  it('keeps buildLessonEmbedUrl byte-identical by default and appends &mode=independent only when examMode is true', () => {
+    const lesson = { level: 3, onderdeel: 'excel', week: 5, title: 'Praktijkproef Excel' };
+    const defaultStandalone = PortalApp.buildLessonEmbedUrl(lesson, '', 'standalone');
+    assert.equal(defaultStandalone, 'lessen/niveau-3/excel/week-5.html?embed=true');
+
+    const examStandalone = PortalApp.buildLessonEmbedUrl(lesson, '', 'standalone', true);
+    assert.equal(examStandalone, 'lessen/niveau-3/excel/week-5.html?embed=true&mode=independent');
+
+    const examPlayer = PortalApp.buildLessonEmbedUrl({ ...lesson, examMode: true }, '', 'player');
+    assert.equal(examPlayer, 'les.html?id=n3-excel-w5&embed=true&lock=1&mode=independent');
+
+    const snippetDefault = PortalApp.buildEmbedSnippet({ lesson, baseUrl: '', mode: 'standalone' });
+    assert.equal(snippetDefault.includes('mode=independent'), false);
+
+    const snippetExam = PortalApp.buildEmbedSnippet({ lesson, baseUrl: '', mode: 'standalone', examMode: true });
+    assert.ok(snippetExam.includes('lessen/niveau-3/excel/week-5.html?embed=true&amp;mode=independent'));
+  });
+});
+
+

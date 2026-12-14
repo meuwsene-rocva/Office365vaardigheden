@@ -55,6 +55,14 @@
       {
         "titel": "Mappenstructuur",
         "tekst": "Nummer je hoofdmappen (bijv. 01_Stage, 02_Opdrachten, 03_Archief) zodat ze altijd in logische volgorde blijven staan."
+      },
+      {
+        "titel": "Nieuwe map in één klik",
+        "tekst": "Klik op + Nieuw → Map (of gebruik Ctrl+Shift+N in Windows Verkenner) en geef elke map een korte, duidelijke naam zonder losse spaties."
+      },
+      {
+        "titel": "Logische hoofd- en submappen",
+        "tekst": "Scheid school, stage en projecten in aparte hoofdmappen zodat je bestanden tijdens een overleg binnen vijf seconden terugvindt."
       }
     ],
     "docenttips": "Laat studenten direct op de sorteerknoppen klikken (Naam, Gewijzigd) — veel MBO-studenten kennen die standaardfunctie nog niet.",
@@ -281,6 +289,14 @@
       {
         "titel": "Eenduidige bestandsnamen",
         "tekst": "Gebruik JJJJ-MM-DD_Onderwerp_v1.docx zonder spaties of vage woorden als \"definitief2\"."
+      },
+      {
+        "titel": "Snel hernoemen met F2",
+        "tekst": "Selecteer een bestand en druk op F2 (of klik op Hernoemen) om vage namen zoals \"oud_def2\" te vervangen door datum + onderwerp."
+      },
+      {
+        "titel": "Verplaatsen zonder dubbele kopieën",
+        "tekst": "Gebruik Ctrl+X (knippen) en Ctrl+V (plakken) of de knop Verplaatsen naar zodat je geen dubbele versies in verschillende mappen krijgt."
       }
     ],
     "docenttips": "Laat op het scherm direct zien dat 2026-03-09 automatisch netjes vóór 2026-11-02 sorteert, terwijl 9-3-2026 door elkaar husselt.",
@@ -496,6 +512,14 @@
       {
         "titel": "Veilig delen",
         "tekst": "Kies \"Alleen personen binnen organisatie\" of \"Specifieke personen\" en geef alleen \"Kan bewerken\" als iemand echt mag wijzigen."
+      },
+      {
+        "titel": "Deelrechten via Delen-dialoog",
+        "tekst": "Klik op een bestand → Delen en kies \"Personen binnen organisatie\" met \"Alleen weergeven\" als collega’s niets mogen overschrijven."
+      },
+      {
+        "titel": "AVG-check bij klantbestanden",
+        "tekst": "Kies bij bestanden met persoonsgegevens nooit \"Iedereen met de link\" en stel waar mogelijk altijd een vervaldatum in."
       }
     ],
     "docenttips": "Laat de foutfeedback op “Iedereen met de link kan bewerken” klassikaal één keer voorbijkomen zodat iedereen de gevaren van anonieme bewerklinks direct herkent.",
@@ -884,6 +908,14 @@
       {
         "titel": "Praktijkproef N2 OneDrive & SharePoint",
         "tekst": "Richt een projectmap in, hernoem netjes, verplaats naar SharePoint, herstel een verwijderd bestand en deel AVG-veilig."
+      },
+      {
+        "titel": "Mappen, hernoemen & Prullenbak",
+        "tekst": "Maak je projectmap met + Nieuw → Map, hernoem bestanden met F2 en herstel verwijderde bestanden via Prullenbak → Herstellen."
+      },
+      {
+        "titel": "Veilig delen & SharePoint",
+        "tekst": "Zet klantbestanden via Delen op \"Alleen personen binnen organisatie\" + \"Alleen weergeven\" met vervaldatum en plaats teamwerk in SharePoint."
       }
     ],
     "docenttips": "Wijs studenten er vóór de start op dat ze de deelrechten pas bevestigen nadat ze zowel doelgroep als Alleen lezen/Bewerken hebben gecontroleerd.",
@@ -933,7 +965,8 @@
               "fileId": "f1",
               "folderNameIncludes": "project"
             }
-          }
+          },
+          "completionSummary": "Goed georganiseerd! Eenduidige bestandsnamen en een logische mappenstructuur besparen jou en je team elke dag zoektijd."
         }
       },
       {
@@ -967,7 +1000,70 @@
               "fileId": "f2",
               "requireExpiry": true
             }
-          }
+          },
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive",
+              "parentId": null
+            },
+            {
+              "id": "fl-bpv",
+              "name": "BPV_Balie_2026",
+              "area": "onedrive",
+              "parentId": "root"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Teamdocumenten",
+              "area": "sharepoint",
+              "parentId": null
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Rooster_Balie_Week25.docx",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": false,
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              },
+              "version": "1.0",
+              "versions": [
+                "1.0 (Definitief)"
+              ],
+              "metadata": {
+                "afdeling": "Balie",
+                "status": "Goedgekeurd"
+              }
+            },
+            {
+              "id": "f2",
+              "name": "Klantcontacten_Westpoort_AVG.xlsx",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": true,
+              "share": {
+                "scope": "anyone",
+                "role": "edit",
+                "expiry": ""
+              },
+              "version": "1.0",
+              "versions": [
+                "1.0 (Initieel)"
+              ],
+              "metadata": {
+                "afdeling": "Klantenservice",
+                "status": "Vertrouwelijk"
+              }
+            }
+          ],
+          "completionSummary": "Veilig gedeeld! Alleen-lezen binnen de organisatie met vervaldatum voorkomt dat klantgegevens ongewenst rondzwerven."
         }
       },
       {
@@ -1011,7 +1107,8 @@
               "fileId": "f1",
               "folderId": "sp-team"
             }
-          }
+          },
+          "completionSummary": "Bestand gered! Via de Prullenbak en SharePoint raak je op stage geen belangrijk teamwerk meer kwijt."
         }
       }
     ]

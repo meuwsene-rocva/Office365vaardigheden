@@ -162,7 +162,7 @@
     });
   }
 
-  function buildLessonEmbedUrl(lessonOrOptions, baseUrlArg, modeArg) {
+  function buildLessonEmbedUrl(lessonOrOptions, baseUrlArg, modeArg, examModeArg) {
     if (!lessonOrOptions || typeof lessonOrOptions !== 'object') {
       return '';
     }
@@ -189,16 +189,18 @@
       : normalizeBaseUrl(chosenBase, DEFAULT_BASE_URL);
     const chosenMode = safeString(modeArg !== undefined ? modeArg : lessonOrOptions.mode).trim().toLowerCase();
     const isPlayer = chosenMode === 'player' || chosenMode === 'universal';
+    const isExamMode = Boolean(examModeArg !== undefined ? examModeArg : lessonOrOptions.examMode);
+    const examSuffix = isExamMode ? '&mode=independent' : '';
 
     if (isPlayer) {
       const lessonId = 'n' + lvl + '-' + slug + '-w' + wk;
-      return base + 'les.html?id=' + lessonId + '&embed=true&lock=1';
+      return base + 'les.html?id=' + lessonId + '&embed=true&lock=1' + examSuffix;
     }
 
     if (lvl === 1) {
-      return base + 'lessen/niveau-1/week-' + wk + '.html?embed=true';
+      return base + 'lessen/niveau-1/week-' + wk + '.html?embed=true' + examSuffix;
     }
-    return base + 'lessen/niveau-' + lvl + '/' + slug + '/week-' + wk + '.html?embed=true';
+    return base + 'lessen/niveau-' + lvl + '/' + slug + '/week-' + wk + '.html?embed=true' + examSuffix;
   }
 
   function clampEmbedHeight(rawHeight) {
@@ -235,9 +237,11 @@
         week: lessonObj.week,
         baseUrl: options.baseUrl,
         mode: options.mode,
+        examMode: Boolean(options.examMode),
       },
       options.baseUrl,
-      options.mode
+      options.mode,
+      Boolean(options.examMode)
     );
     if (!src) {
       return '';
@@ -415,6 +419,90 @@
     return { lesson: bestLesson, result: bestResult };
   }
 
+  function getNextRecommendedLesson(storage, curriculum) {
+    const curr = curriculum || getCurriculum();
+    if (!curr || !storage || typeof storage.getAllResults !== 'function') {
+      return null;
+    }
+    const allResults = storage.getAllResults();
+    if (!allResults || typeof allResults !== 'object') {
+      return null;
+    }
+    const recent = getResumeLesson(storage, curr);
+    const retryLessons = [];
+    const keys = Object.keys(allResults);
+    for (let i = 0; i < keys.length; i += 1) {
+      const lid = keys[i];
+      const res = allResults[lid];
+      const lesson = typeof curr.getLesson === 'function' ? curr.getLesson(lid) : null;
+      if (!lesson || !res || typeof res !== 'object') {
+        continue;
+      }
+      if (res.passed !== true && typeof res.score === 'number' && Number.isFinite(res.score) && res.score < 80) {
+        retryLessons.push({ lesson, result: res });
+      }
+    }
+    retryLessons.sort(function (a, b) {
+      return (a.result.score || 0) - (b.result.score || 0);
+    });
+
+    if (!recent || !recent.lesson) {
+      return null;
+    }
+
+    if (recent.result && recent.result.passed === true) {
+      const modLessons = typeof curr.getLessonsByModule === 'function'
+        ? curr.getLessonsByModule(recent.lesson.level, recent.lesson.onderdeel)
+        : [];
+      for (let w = 0; w < modLessons.length; w += 1) {
+        const cand = modLessons[w];
+        if (cand.week > recent.lesson.week) {
+          const candRes = Object.prototype.hasOwnProperty.call(allResults, cand.id) ? allResults[cand.id] : null;
+          if (!candRes || candRes.passed !== true) {
+            return {
+              mode: 'next',
+              lesson: cand,
+              previousLesson: recent.lesson,
+              previousResult: recent.result,
+              retryLessons,
+            };
+          }
+        }
+      }
+      const levelLessons = Array.isArray(curr.LESSONS)
+        ? curr.LESSONS.filter(function (l) { return l.level === recent.lesson.level; })
+        : [];
+      for (let j = 0; j < levelLessons.length; j += 1) {
+        const cand = levelLessons[j];
+        const candRes = Object.prototype.hasOwnProperty.call(allResults, cand.id) ? allResults[cand.id] : null;
+        if (!candRes || candRes.passed !== true) {
+          return {
+            mode: 'next',
+            lesson: cand,
+            previousLesson: recent.lesson,
+            previousResult: recent.result,
+            retryLessons,
+          };
+        }
+      }
+      return {
+        mode: 'completed',
+        lesson: recent.lesson,
+        previousLesson: recent.lesson,
+        previousResult: recent.result,
+        retryLessons,
+      };
+    }
+
+    return {
+      mode: 'resume',
+      lesson: recent.lesson,
+      previousLesson: recent.lesson,
+      previousResult: recent.result,
+      retryLessons,
+    };
+  }
+
   function parseInitialLevel(searchStr, hashStr) {
     const search = safeString(searchStr);
     if (search) {
@@ -482,6 +570,12 @@
     const resetConfirmBtn = doc.querySelector('[data-action="reset-progress-confirm"]');
     const resetCancelBtn = doc.querySelector('[data-action="reset-progress-cancel"]');
     const levelTabs = Array.from(doc.querySelectorAll('[role="tab"][data-level]'));
+    const filterButtons = Array.from(doc.querySelectorAll('[data-portal-filter]'));
+    const filterSummaryEl = doc.querySelector('[data-role="portal-filter-summary"]');
+    const retryJumpBtn = doc.querySelector('[data-action="jump-retry-filter"]');
+    let activeFilter = 'alle';
+    let currentLevelNum = 1;
+    let lowestRetryLevel = 1;
 
     // Show non-persistent storage warning in sandboxed Canvas iframes
     if (storageNotice && storage && typeof storage.isPersistent === 'function') {
@@ -524,7 +618,7 @@
                 const weekClass = lesson.isExam ? 'lesson-link__week lesson-link__week--exam' : 'lesson-link__week';
                 const weekText = lesson.isExam ? 'Week 5 · Proef' : 'Week ' + lesson.week;
                 return (
-                  '<li>' +
+                  '<li data-lesson-item="' + escapeAttr(lesson.id) + '" data-status="open">' +
                   '<a class="lesson-link" href="' + escapeAttr(lesson.playerUrl) + '"' +
                   ' data-lesson-link="' + escapeAttr(lesson.id) + '"' +
                   ' data-week="' + lesson.week + '"' +
@@ -584,6 +678,7 @@
           '<div class="progress-fill" style="width: 0%;"></div>' +
           '</div></div></div>' +
           '<div class="' + gridClass + '">' + cardsHtml + '</div>' +
+          '<div class="portal-filter-empty" data-level-empty="' + lvl + '" hidden>Geen lessen in dit niveau met dit filter. Kies "Alle" om alle weken te tonen.</div>' +
           '</section>'
         );
       }
@@ -713,47 +808,154 @@
       for (let l = 0; l < curr.LESSONS.length; l += 1) {
         const lesson = curr.LESSONS[l];
         const statusEl = doc.querySelector('[data-lesson-status="' + lesson.id + '"]');
+        const itemEl = doc.querySelector('[data-lesson-item="' + lesson.id + '"]');
         if (!statusEl) {
           continue;
         }
         const res = Object.prototype.hasOwnProperty.call(allResults, lesson.id) ? allResults[lesson.id] : null;
         if (res && res.passed === true) {
+          const displayScore = typeof res.bestScore === 'number' && Number.isFinite(res.bestScore)
+            ? Math.max(res.score, res.bestScore)
+            : res.score;
+          const attemptSuffix = res.attempts && res.attempts > 1 ? ' (' + res.attempts + '×)' : '';
           statusEl.className = 'lesson-link__status lesson-link__status--passed';
-          statusEl.textContent = 'Behaald · ' + res.score + '%';
+          statusEl.textContent = 'Behaald · ' + displayScore + '%' + attemptSuffix;
+          if (itemEl) {
+            itemEl.setAttribute('data-status', 'passed');
+          }
         } else if (res) {
+          const attemptSuffix = res.attempts && res.attempts > 1 ? ' (' + res.attempts + '×)' : '';
           statusEl.className = 'lesson-link__status lesson-link__status--progress';
-          statusEl.textContent = 'Bezig · ' + res.score + '%';
+          statusEl.textContent = 'Herkansen · ' + res.score + '%' + attemptSuffix;
+          if (itemEl) {
+            itemEl.setAttribute('data-status', 'retry');
+          }
         } else {
           statusEl.className = 'lesson-link__status lesson-link__status--open';
           statusEl.textContent = 'Start';
+          if (itemEl) {
+            itemEl.setAttribute('data-status', 'open');
+          }
         }
       }
 
-      // Quick-resume pill for returning students
+      // Smart resume / next-recommended lesson & weak-spot (<80%) bar
       const resumeBar = doc.querySelector('[data-panel="resume-bar"]');
+      const resumeBadge = doc.querySelector('[data-role="resume-badge"]');
       const resumeLabel = doc.querySelector('[data-role="resume-label"]');
       const resumeLink = doc.querySelector('[data-action="resume-lesson"]');
+      const resumeBtnText = doc.querySelector('[data-role="resume-btn-text"]');
+      const retryCountLabel = doc.querySelector('[data-role="retry-count-label"]');
       if (resumeBar && resumeLink) {
-        const recent = getResumeLesson(storage, curr);
-        if (recent && recent.lesson) {
-          const statusWord = recent.result && recent.result.passed ? 'Behaald' : 'Bezig';
-          const scorePart = recent.result && Number.isFinite(recent.result.score) ? ' · ' + recent.result.score + '%' : '';
-          resumeLink.href = recent.lesson.playerUrl;
-          if (resumeLabel) {
-            resumeLabel.textContent =
-              'Niveau ' + recent.lesson.level + ' · ' + recent.lesson.onderdeelLabel +
-              ' (Week ' + recent.lesson.week + ') — ' + recent.lesson.title +
-              ' (' + statusWord + scorePart + ')';
+        const rec = getNextRecommendedLesson(storage, curr);
+        if (rec && rec.lesson) {
+          resumeLink.href = rec.lesson.playerUrl;
+          if (rec.mode === 'next') {
+            if (resumeBadge) {
+              resumeBadge.textContent = 'Volgende aanbevolen les';
+            }
+            if (resumeLabel) {
+              resumeLabel.textContent =
+                'Niveau ' + rec.lesson.level + ' · ' + rec.lesson.onderdeelLabel +
+                ' (Week ' + rec.lesson.week + ') — ' + rec.lesson.title;
+            }
+            if (resumeBtnText) {
+              resumeBtnText.textContent = 'Start volgende week';
+            }
+          } else {
+            const statusWord = rec.previousResult && rec.previousResult.passed ? 'Behaald' : 'Herkansen';
+            const scorePart = rec.previousResult && Number.isFinite(rec.previousResult.score)
+              ? ' · ' + rec.previousResult.score + '%'
+              : '';
+            if (resumeBadge) {
+              resumeBadge.textContent = 'Laatst geoefend';
+            }
+            if (resumeLabel) {
+              resumeLabel.textContent =
+                'Niveau ' + rec.lesson.level + ' · ' + rec.lesson.onderdeelLabel +
+                ' (Week ' + rec.lesson.week + ') — ' + rec.lesson.title +
+                ' (' + statusWord + scorePart + ')';
+            }
+            if (resumeBtnText) {
+              resumeBtnText.textContent = 'Ga verder waar je gebleven was';
+            }
+          }
+          if (retryJumpBtn && retryCountLabel) {
+            const retryCount = Array.isArray(rec.retryLessons) ? rec.retryLessons.length : 0;
+            if (retryCount > 0) {
+              lowestRetryLevel = rec.retryLessons[0].lesson.level || 1;
+              retryCountLabel.textContent = 'Oefenpunten (<80%): ' + retryCount;
+              retryJumpBtn.hidden = false;
+            } else {
+              retryJumpBtn.hidden = true;
+            }
           }
           resumeBar.hidden = false;
         } else {
           resumeBar.hidden = true;
+          if (retryJumpBtn) {
+            retryJumpBtn.hidden = true;
+          }
         }
+      }
+
+      applyPortalFilter();
+    }
+
+    function applyPortalFilter() {
+      for (let i = 0; i < filterButtons.length; i += 1) {
+        const fBtn = filterButtons[i];
+        const fVal = fBtn.getAttribute('data-portal-filter');
+        fBtn.setAttribute('aria-pressed', fVal === activeFilter ? 'true' : 'false');
+      }
+
+      let activeVisibleCount = 0;
+      let activeTotalCount = 0;
+      for (let p = 1; p <= 4; p += 1) {
+        const panel = doc.getElementById('level-panel-' + p);
+        if (!panel) {
+          continue;
+        }
+        let panelVisible = 0;
+        let panelTotal = 0;
+        const cards = panel.querySelectorAll('.module-card');
+        for (let c = 0; c < cards.length; c += 1) {
+          const card = cards[c];
+          const items = card.querySelectorAll('[data-lesson-item]');
+          let cardVisible = 0;
+          for (let j = 0; j < items.length; j += 1) {
+            const li = items[j];
+            const st = li.getAttribute('data-status') || 'open';
+            const matches = activeFilter === 'alle' || st === activeFilter;
+            li.hidden = !matches;
+            panelTotal += 1;
+            if (matches) {
+              cardVisible += 1;
+              panelVisible += 1;
+            }
+          }
+          card.hidden = activeFilter !== 'alle' && cardVisible === 0;
+        }
+        const emptyEl = panel.querySelector('[data-level-empty="' + p + '"]');
+        if (emptyEl) {
+          emptyEl.hidden = activeFilter === 'alle' || panelVisible > 0;
+        }
+        if (p === currentLevelNum) {
+          activeVisibleCount = panelVisible;
+          activeTotalCount = panelTotal;
+        }
+      }
+
+      if (filterSummaryEl) {
+        filterSummaryEl.textContent = activeFilter === 'alle'
+          ? ''
+          : activeVisibleCount + ' van ' + activeTotalCount + ' lessen zichtbaar';
       }
     }
 
     function activateLevel(levelNum, updateUrl) {
       const lvl = normalizeLevelNumber(levelNum) || 1;
+      currentLevelNum = lvl;
       for (let i = 0; i < levelTabs.length; i += 1) {
         const tab = levelTabs[i];
         const tabLvl = Number(tab.getAttribute('data-level'));
@@ -767,6 +969,7 @@
           panel.hidden = p !== lvl;
         }
       }
+      applyPortalFilter();
       if (updateUrl) {
         try {
           if (typeof history !== 'undefined' && typeof history.replaceState === 'function') {
@@ -886,6 +1089,27 @@
           const targetTab = levelTabs[nextIdx];
           activateLevel(Number(targetTab.getAttribute('data-level')), true);
           targetTab.focus();
+        }
+      });
+    }
+
+    // Wire Portal status filter pills (Alle / Nog te doen / Herkansen / Behaald)
+    for (let f = 0; f < filterButtons.length; f += 1) {
+      filterButtons[f].addEventListener('click', function () {
+        const chosen = this.getAttribute('data-portal-filter');
+        if (chosen) {
+          activeFilter = chosen;
+          applyPortalFilter();
+        }
+      });
+    }
+
+    if (retryJumpBtn) {
+      retryJumpBtn.addEventListener('click', function () {
+        activeFilter = 'retry';
+        activateLevel(lowestRetryLevel, true);
+        if (panelsHost && typeof panelsHost.scrollIntoView === 'function') {
+          panelsHost.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
       });
     }
@@ -1312,6 +1536,7 @@
     const baseUrlInput = doc.getElementById('embed-base-url');
     const resetBaseBtn = doc.querySelector('[data-action="reset-base-url"]');
     const modeSelect = doc.getElementById('embed-mode');
+    const examModeInput = doc.getElementById('embed-exam-mode');
     const codeOutput = doc.querySelector('[data-output="embed-code"]');
     const copyBtn = doc.querySelector('[data-action="copy-embed"]');
     const copyStatus = doc.querySelector('[data-role="copy-status"]');
@@ -1430,7 +1655,7 @@
         '</div>';
     }
 
-    function syncLiveIframe(lesson, height) {
+    function syncLiveIframe(lesson, height, examMode) {
       if (!liveFrameWrap) {
         return;
       }
@@ -1440,10 +1665,11 @@
         return;
       }
       const previewHeight = Math.min(height, 640);
+      const examSuffix = examMode ? '&mode=independent' : '';
       liveFrameWrap.hidden = false;
       liveFrameWrap.innerHTML =
         '<iframe class="embed-live-frame" src="' +
-        escapeAttr('les.html?id=' + lesson.id + '&embed=true&lock=1') +
+        escapeAttr('les.html?id=' + lesson.id + '&embed=true&lock=1' + examSuffix) +
         '" title="' +
         escapeAttr('Live voorbeeld: ' + lesson.title) +
         '" style="height: ' + previewHeight + 'px;"></iframe>';
@@ -1457,23 +1683,26 @@
       const height = clampEmbedHeight(heightInput ? heightInput.value : DEFAULT_EMBED_HEIGHT);
       const baseUrl = baseUrlInput ? baseUrlInput.value : DEFAULT_BASE_URL;
       const mode = modeSelect ? modeSelect.value : 'standalone';
+      const examMode = Boolean(examModeInput && examModeInput.checked);
 
-      const embedUrl = buildLessonEmbedUrl(lesson, baseUrl, mode);
+      const embedUrl = buildLessonEmbedUrl(lesson, baseUrl, mode, examMode);
       const snippet = buildEmbedSnippet({
         lesson,
         baseUrl,
         height,
         mode,
+        examMode,
       });
 
       if (codeOutput) {
         codeOutput.value = snippet;
       }
       if (openPlayerLink) {
-        openPlayerLink.href = 'les.html?id=' + encodeURIComponent(lesson.id) + '&embed=true&lock=1';
+        openPlayerLink.href =
+          'les.html?id=' + encodeURIComponent(lesson.id) + '&embed=true&lock=1' + (examMode ? '&mode=independent' : '');
       }
       renderZero404Preview(lesson, embedUrl, height);
-      syncLiveIframe(lesson, height);
+      syncLiveIframe(lesson, height, examMode);
       return snippet;
     }
 
@@ -1607,6 +1836,12 @@
         updateOutput();
       });
     }
+    if (examModeInput) {
+      examModeInput.addEventListener('change', function () {
+        setCopyStatus('');
+        updateOutput();
+      });
+    }
     if (copyBtn) {
       copyBtn.addEventListener('click', copyEmbed);
     }
@@ -1659,6 +1894,7 @@
     formatDutchDate,
     computeOverallStats,
     getResumeLesson,
+    getNextRecommendedLesson,
     parseInitialLevel,
     initPortalPage,
     initDocentPage,

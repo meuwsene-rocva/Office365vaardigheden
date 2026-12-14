@@ -1271,6 +1271,14 @@
       {
         "titel": "Praktijkproef N2 Excel",
         "tekst": "Combineer =SOM, =GEMIDDELDE, vulgreep, valutanotatie, sorteren en een kolomgrafiek."
+      },
+      {
+        "titel": "Formules & celverwijzingen",
+        "tekst": "Begin elke berekening met = (bijv. =SOM(B2:B5) of =GEMIDDELDE(B2:B5)). Druk op F2 om een cel te bewerken en Enter om te bevestigen."
+      },
+      {
+        "titel": "Valuta, sorteren & grafiek",
+        "tekst": "Stel euro’s in via Start → Getalnotatie (€ Valuta), sorteer via Gegevens → Sorteren en voeg een grafiek toe via Invoegen → Grafiek."
       }
     ],
     "docenttips": "Moedig studenten aan om na het invullen van elke formule even één invoergetal mentaal te checken: beweegt de formule mee, dan zit de logica goed.",
@@ -1375,7 +1383,8 @@
               ],
               "expectedValue": 220
             }
-          }
+          },
+          "completionSummary": "Rekenzeker! Door een echte SOM-formule en valuta-opmaak past het weekbudget zich automatisch aan bij wijzigingen."
         }
       },
       {
@@ -1464,7 +1473,8 @@
               ],
               "expectedValue": 500
             }
-          }
+          },
+          "completionSummary": "Goed geanalyseerd! Met GEMIDDELDE en MAX zie je op de werkvloer in één oogopslag wat de piekverkopen zijn."
         }
       },
       {
@@ -1536,7 +1546,8 @@
               "type": "sheetRenamed",
               "includes": "eindoverzicht"
             }
-          }
+          },
+          "completionSummary": "Overzichtelijk opgeleverd! Gesorteerde cijfers met een heldere grafiek overtuigen collega’s veel sneller dan losse getallen."
         }
       }
     ]

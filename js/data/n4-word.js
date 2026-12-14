@@ -58,6 +58,14 @@
       {
         "titel": "MO-111 Sjablonen (.dotx)",
         "tekst": "Een sjabloon (.dotx) zorgt dat collega’s altijd een nieuw document starten zonder het origineel te overschrijven."
+      },
+      {
+        "titel": "Huisstijlsjabloon (.dotx) opslaan",
+        "tekst": "Stel stijlset, koptekst en marges in via Indeling en Invoegen, en kies daarna Bestand → Opslaan als sjabloon (.dotx) zodat collega’s steeds met een schoon startdocument werken."
+      },
+      {
+        "titel": "Opmaak beveiligen",
+        "tekst": "Activeer op tabblad Controleren \"Bewerken beperken\" zodat vaste huisstijlelementen en stijlen niet per ongeluk worden overschreven."
       }
     ],
     "docenttips": "Benadruk het kernverschil tussen .docx en .dotx: dubbelklikken op een .dotx opent automatisch een nieuw naamloos document zodat het bronsjabloon nooit per ongeluk overschreven wordt.",
@@ -89,6 +97,16 @@
               "id": "b1",
               "text": "Adviesrapport Amstel Advies",
               "style": "title"
+            },
+            {
+              "id": "b2",
+              "text": "Standaardsjabloon voor externe adviesrapportages, kwartaalevaluaties en beleidsnotities.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Door dit document als .dotx-sjabloon op te slaan starten alle adviseurs automatisch met dezelfde huisstijl, koptekst en marges.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -171,6 +189,16 @@
               "id": "b1",
               "text": "Standaard contractvoorblad Amstel Advies",
               "style": "title"
+            },
+            {
+              "id": "b2",
+              "text": "Projectnummer: [invullen] · Opdrachtgever: [invullen] · Verantwoordelijk adviseur: [invullen]",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Dit voorblad mag niet vrij worden hergeformatteerd; beveilig het sjabloon tegen ongewenste opmaakwijzigingen voordat het op SharePoint komt.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -242,6 +270,14 @@
       {
         "titel": "MO-111 Jokertekens (Wildcards)",
         "tekst": "Vink \"Jokertekens\" aan en gebruik * (willekeurige reeks) of ? (één teken) om patronen zoals REF-202? in één keer op te schonen."
+      },
+      {
+        "titel": "Wildcards via Ctrl+H",
+        "tekst": "Open Zoeken en vervangen met Ctrl+H, schakel \"Jokertekens gebruiken\" in en gebruik ? voor één willekeurig teken of * voor meerdere tekens (bijv. TMP-??)."
+      },
+      {
+        "titel": "Veilig testen vóór Alles vervangen",
+        "tekst": "Controleer eerst op één treffer of je wildcard-patroon exact de juiste codes pakt en gebruik Ctrl+Z als een vervanging te breed uitpakte."
       }
     ],
     "docenttips": "Laat studenten eerst een eenvoudig cijferpatroon `[0-9]{4}` testen voordat ze hergroepering met `\\1` toepassen; zo groeit het vertrouwen in wildcards snel.",
@@ -476,6 +512,16 @@
               "id": "b1",
               "text": "3. Resultaten klantonderzoek",
               "style": "heading1"
+            },
+            {
+              "id": "b2",
+              "text": "Aan het jaarlijkse klanttevredenheidsonderzoek van Amstel Advies namen 142 zakelijke opdrachtgevers deel (responspercentage 68%).",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "De gemiddelde beoordeling voor bereikbaarheid steeg van een 7,4 naar een 8,3 na de invoering van het nieuwe servicedesk-protocol.",
+              "style": "normal"
             }
           ],
           "images": [
@@ -523,6 +569,16 @@
               "id": "b1",
               "text": "2. Theoretisch kader digitale vaardigheden",
               "style": "heading1"
+            },
+            {
+              "id": "b2",
+              "text": "Professionele digitale geletterdheid in het mbo sluit aan bij het Europese DigComp 3.0-raamwerk en het servicedocument van de MBO Raad.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Onderbouw deze paragraaf met verifieerbare APA-bronnen en genereer onderaan een automatische literatuurlijst.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -672,6 +728,16 @@
               "id": "b1",
               "text": "Digitaal Intakeformulier Klantacceptatie",
               "style": "title"
+            },
+            {
+              "id": "b2",
+              "text": "Vul onderstaande gegevens volledig in voor het opstarten van een nieuw adviestraject bij Amstel Advies.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Na het toevoegen van gestructureerde formuliervelden wordt het document vergrendeld zodat opdrachtgevers alleen de invulvelden kunnen bewerken.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -709,6 +775,16 @@
             {
               "id": "b1",
               "text": "Geachte klant, welkom bij ons nieuwe servicecontract.",
+              "style": "normal"
+            },
+            {
+              "id": "b2",
+              "text": "Met deze brief bevestigen wij de ingangsdatum van uw onderhouds- en adviesovereenkomst en stellen wij uw vaste contactpersoon voor.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Gebruik Afdruk samenvoegen om de brief automatisch te personaliseren voor alle ontvangers uit het relatiebestand.",
               "style": "normal"
             }
           ],
@@ -749,6 +825,16 @@
               "id": "b1",
               "text": "Bevestiging overeenkomst — Amstel Advies",
               "style": "title"
+            },
+            {
+              "id": "b2",
+              "text": "Deze samengevoegde contractbrief wordt extern verzonden naar nieuwe opdrachtgevers en bevat strikte vertrouwelijkheidsafspraken.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Voer een laatste AVG-documentcontrole uit op verborgen metadata en persoonsgegevens voordat je de definitieve PDF exporteert.",
+              "style": "normal"
             }
           ],
           "inspectorIssues": [
@@ -829,6 +915,14 @@
       {
         "titel": "MO-111 Expert Praktijkproef",
         "tekst": "Combineer sjabloon (.dotx), wildcards, APA-bronnen, formuliervelden, beveiliging en Afdruk samenvoegen."
+      },
+      {
+        "titel": "Wildcards, APA & sjabloonbeveiliging",
+        "tekst": "Gebruik Ctrl+H met jokertekens voor snelle opschoning, voeg APA-bronnen + bibliografie toe op Verwijzingen en vergrendel formuliervelden in een .dotx-sjabloon."
+      },
+      {
+        "titel": "Mail Merge & AVG-eindcontrole",
+        "tekst": "Voeg samenvoegvelden in op Verzendlijsten, rond Afdruk samenvoegen af, los alle punten in de Documentcontrole op en exporteer als PDF."
       }
     ],
     "docenttips": "Herinner studenten eraan de documentbeveiliging als laatste stap in te schakelen nadat alle wildcards en samenvoegvelden zijn gecontroleerd.",
@@ -860,6 +954,16 @@
               "id": "b1",
               "text": "Raamovereenkomst TMP-01 en bijlage TMP-02.",
               "style": "normal"
+            },
+            {
+              "id": "b2",
+              "text": "Deze raamovereenkomst regelt de jaarlijkse dienstverlening, rapportageverplichtingen en kwaliteitsnormen tussen opdrachtgever en Amstel Advies.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Verwijder alle voorlopige sjablooncodes met jokertekens en voeg een officiële APA-bronvermelding met bibliografie toe.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -873,7 +977,8 @@
               "minCitations": 1,
               "hasBibliography": true
             }
-          }
+          },
+          "completionSummary": "MO-111 Expert niveau! Met jokertekens schoon je documentpakketten razendsnel op en onderbouw je advies met APA-bronnen."
         }
       },
       {
@@ -900,6 +1005,16 @@
               "id": "b1",
               "text": "Huisstijlsjabloon Contractpakket",
               "style": "title"
+            },
+            {
+              "id": "b2",
+              "text": "Dit pakket vormt de organisatiebrede standaard voor alle nieuwe klantovereenkomsten in 2026.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Voorzie het contract van gestructureerde formuliervelden, activeer bewerkingsbeveiliging en sla het op als herbruikbaar .dotx-sjabloon.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -912,7 +1027,8 @@
               "type": "formsProtection",
               "savedAsTemplate": true
             }
-          }
+          },
+          "completionSummary": "Organisatiebreed inzetbaar! Vergrendelde formuliervelden in een .dotx-sjabloon garanderen foutloze contractinvoer door collega’s."
         }
       },
       {
@@ -939,6 +1055,16 @@
               "id": "b1",
               "text": "Begeleidende contractbrief",
               "style": "heading1"
+            },
+            {
+              "id": "b2",
+              "text": "Bijgaand ontvangt u de definitieve raamovereenkomst inclusief planning voor de kick-off met uw vaste projectleider.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Rond de personalisatie via Afdruk samenvoegen af, los het verborgen AVG-punt op en lever het einddocument als PDF op.",
+              "style": "normal"
             }
           ],
           "inspectorIssues": [
@@ -959,7 +1085,8 @@
               "type": "formsProtection",
               "exportedPdf": true
             }
-          }
+          },
+          "completionSummary": "Geautomatiseerd en AVG-schoon! Mail Merge bespaart uren handwerk terwijl de Documentcontrole datalekken vóór verzending voorkomt."
         }
       }
     ]

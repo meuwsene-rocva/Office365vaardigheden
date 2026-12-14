@@ -1115,6 +1115,10 @@
               render();
               return;
             }
+            const expectsSingle = Object.keys((cfg && cfg.checks) || {}).some(function (k) {
+              const r = cfg.checks[k];
+              return r && r.type === 'emailReplied' && r.mode === 'reply' && (!r.emailId || r.emailId === em.id);
+            });
             em.replied = true;
             em.replyMode = val;
             ui.replyDraft = {
@@ -1126,6 +1130,11 @@
             };
             ui.focusReply = true;
             state.activeView = 'mail';
+            if (val === 'reply-all' && expectsSingle) {
+              sync();
+              recordErr('Let op: je kiest "Allen beantwoorden" terwijl alleen de afzender een antwoord nodig heeft. In echte Microsoft Outlook veroorzaakt dit onnodige mailstromen (reply-all storm) en kan het gevoelige informatie naar het hele team lekken. Gebruik "Beantwoorden".');
+              return;
+            }
             sync(val === 'reply-all' ? 'Allen beantwoord via contextmenu.' : 'Beantwoord via contextmenu.');
           } else if (act === 'forward') {
             openForwardCompose(em);
@@ -1143,7 +1152,7 @@
             sync('Bericht verplaatst naar map "' + folderDisplayLabel(val) + '" via contextmenu.', 'success');
           } else if (act === 'report-phishing') {
             if (!em.isPhishing) {
-              recordErr('Dit is een legitieme zakelijke e-mail van ' + em.from + ', geen phishing!');
+              recordErr('Dit is een legitieme zakelijke e-mail van ' + em.from + ', geen phishing! Controleer altijd het echte afzenderdomein (Return-Path) en of er sprake is van druk, verdachte links of ongevraagde bijlagen voordat je een collega-mail meldt.');
               render();
               return;
             }
@@ -1196,6 +1205,21 @@
             }
           }
           const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
+          const isComposeBody = tag === 'textarea' && state.activeView === 'compose' && ev.target && typeof ev.target.getAttribute === 'function' && ev.target.getAttribute('data-oinput') === 'body';
+          if (isComposeBody && !ev.altKey && (k === 'b' || k === 'i' || k === 'u')) {
+            ev.preventDefault();
+            const fmtMap = { b: 'bold', i: 'italic', u: 'underline' };
+            const fmtNames = { bold: 'Vet', italic: 'Cursief', underline: 'Onderstrepen' };
+            const fmtKey = fmtMap[k];
+            ui.composeFmt[fmtKey] = !ui.composeFmt[fmtKey];
+            render();
+            const nextBody = containerEl.querySelector('[data-oinput="body"]');
+            if (nextBody) nextBody.focus();
+            if (api && typeof api.showFeedback === 'function') {
+              api.showFeedback('Berichtopmaak: ' + fmtNames[fmtKey] + (ui.composeFmt[fmtKey] ? ' ingeschakeld.' : ' uitgeschakeld.'), 'info');
+            }
+            return;
+          }
           if (tag === 'input' || tag === 'textarea' || tag === 'select' || (ev.target && ev.target.isContentEditable)) return;
           if (k === 'n') {
             ev.preventDefault();
@@ -1398,7 +1422,11 @@
               return;
             }
             // AVG bulk check: multiple visible recipients across Aan + CC when BCC is required
-            if (cfg.enforceBccForExternal && checkAvgBccViolation(toVal, ccVal, bccVal)) {
+            const requiresBccRule = Boolean(cfg.enforceBccForExternal) || Object.keys((cfg && cfg.checks) || {}).some(function (k) {
+              const r = cfg.checks[k];
+              return r && r.type === 'sentEmail' && r.requireBcc === true;
+            });
+            if (requiresBccRule && checkAvgBccViolation(toVal, ccVal, bccVal)) {
               recordErr('AVG-waarschuwing: zet externe ontvangers in het veld BCC (niet in Aan of CC) zodat e-mailadressen niet voor anderen zichtbaar zijn!');
               return;
             }
@@ -1421,7 +1449,7 @@
             sync('E-mail succesvol verzonden!', 'success');
           } else if (act === 'open-att' && sel) {
             if (sel.isPhishing || /\.(exe|js|bat|scr|zip)$/i.test(sel.attachment)) {
-              recordErr('Gevaarlijk! Open nooit een verdachte bijlage (' + sel.attachment + ') uit een phishingmail. Meld het bericht als phishing!');
+              recordErr('Gevaarlijk! Open nooit een verdachte bijlage (' + sel.attachment + ') uit een phishingmail. Uitvoerbare bestanden (.exe, .js, .bat, .scr) of onbekende archieven (.zip) kunnen ransomware of malware installeren op het werknetwerk. Meld het bericht als phishing!');
               return;
             }
             sync('Veilige bijlage "' + sel.attachment + '" geopend.');
@@ -1430,7 +1458,7 @@
             sync(sel.headersVisible ? 'E-mailheaders geopend: controleer Return-Path en SPF/DKIM.' : 'Headers verborgen.');
           } else if (act === 'report-phishing' && sel) {
             if (!sel.isPhishing) {
-              recordErr('Dit is een legitieme zakelijke e-mail van ' + sel.from + ', geen phishing!');
+              recordErr('Dit is een legitieme zakelijke e-mail van ' + sel.from + ', geen phishing! Controleer altijd het echte afzenderdomein (Return-Path) en of er sprake is van druk, verdachte links of ongevraagde bijlagen voordat je een collega-mail meldt.');
               return;
             }
             sel.phishingReported = true;
@@ -1450,6 +1478,10 @@
               recordErr('Beantwoord nooit een phishingmail! Meld deze als phishing.');
               return;
             }
+            const expectsSingle = Object.keys((cfg && cfg.checks) || {}).some(function (k) {
+              const r = cfg.checks[k];
+              return r && r.type === 'emailReplied' && r.mode === 'reply' && (!r.emailId || r.emailId === sel.id);
+            });
             sel.replied = true;
             sel.replyMode = val;
             ui.replyDraft = {
@@ -1461,6 +1493,11 @@
             };
             ui.focusReply = true;
             state.activeView = 'mail';
+            if (val === 'reply-all' && expectsSingle) {
+              sync();
+              recordErr('Let op: je kiest "Allen beantwoorden" terwijl alleen de afzender een antwoord nodig heeft. In echte Microsoft Outlook veroorzaakt dit onnodige mailstromen (reply-all storm) en kan het gevoelige informatie naar het hele team lekken. Gebruik "Beantwoorden".');
+              return;
+            }
             sync(val === 'reply-all' ? 'Allen beantwoorden geopend op dit bericht.' : 'Antwoordconcept geopend voor alleen de afzender.');
           } else if (act === 'forward' && sel) {
             openForwardCompose(sel);

@@ -56,6 +56,14 @@
       {
         "titel": "Forms Vertakkingslogica (Branching)",
         "tekst": "Stel per vraag \"Vertakking instellen\" in en verdeel vervolgvragen over meerdere secties zodat gebruikers alleen relevante vragen zien."
+      },
+      {
+        "titel": "Vertakkingslogica (Branching)",
+        "tekst": "Stel bij keuze- of prioriteitsvragen een vertakking in zodat respondenten alleen vervolgvragen zien die bij hun antwoord passen."
+      },
+      {
+        "titel": "Validatie & testinzending",
+        "tekst": "Combineer secties, verplichte velden en getalvalidatie en doorloop altijd alle paden via Voorbeeld voordat je het formulier live zet."
       }
     ],
     "docenttips": "Laat studenten eerst de vertakking op papier als simpel stroomdiagram schetsen (3 minuten); dat halveert de foutkans tijdens het bouwen in Forms.",
@@ -216,6 +224,14 @@
       {
         "titel": "Forms → Planner SLA-stroom",
         "tekst": "Koppel inkomende Forms-meldingen aan Planner-buckets met SLA-deadlines en duidelijke eigenaren."
+      },
+      {
+        "titel": "Forms koppelen aan Planner",
+        "tekst": "Beperk het formulier tot de organisatie, koppel resultaten aan Planner en zorg dat elke nieuwe klantmelding direct een eigenaar en SLA-deadline krijgt."
+      },
+      {
+        "titel": "Geen losse mailtjes meer",
+        "tekst": "Door intake (Forms) en uitvoering (Planner) direct te verbinden voorkom je dat urgente meldingen ongelezen in een mailbox blijven hangen."
       }
     ],
     "docenttips": "Benadruk dat automatisering een rommelig proces alleen maar sneller rommelig maakt: eerst moet de menselijke triage- en SLA-logica 100% kloppen.",
@@ -395,6 +411,14 @@
       {
         "titel": "Overdraagbare OneNote-kennisbank",
         "tekst": "Structureer werkinstructies in standaardsecties (Werkinstructies, Overdracht, FAQ) met zoektags."
+      },
+      {
+        "titel": "Overdraagbare kennisbank bouwen",
+        "tekst": "Maak een aparte sectie Kennisbank aan, gebruik duidelijke paginatitels, markeer kernafspraken met Tag: Belangrijk (Ctrl+2) en koppel vergaderdetails."
+      },
+      {
+        "titel": "Snel vindbaar voor opvolgers",
+        "tekst": "Schrijf werkinstructies concreet genoeg (≥45 tekens) zodat een nieuwe collega of stagiair de procedure zonder mondelinge uitleg kan uitvoeren."
       }
     ],
     "docenttips": "Laat elke werkinstructiepagina eindigen met “Laatst gecontroleerd door … op …”; dat simpele veld houdt een teamwiki jarenlang betrouwbaar.",
@@ -554,6 +578,14 @@
       {
         "titel": "Procesoptimalisatie over de keten",
         "tekst": "Herstel kapotte formuliervertakkingen, werk verlopen Planner-taken weg en documenteer de verbeterde werkwijze in OneNote."
+      },
+      {
+        "titel": "Knelpuntanalyse over de keten",
+        "tekst": "Kijk samen naar Forms-instroom, Planner-achterstanden en OneNote-documentatie om terugkerende fouten bij de bron op te lossen."
+      },
+      {
+        "titel": "Achterstallige taken direct herverdelen",
+        "tekst": "Zorg dat geen enkele verlopen kaart blijft hangen in Te doen: wijs eigenaar en realistische datum toe en sluit afgeronde taken met complete checklist."
       }
     ],
     "docenttips": "Moedig studenten aan om de keten als één klantreis door te lopen van begin (invullen Form) tot eind (afvinken taak volgens bijgewerkte OneNote-instructie).",
@@ -733,6 +765,14 @@
       {
         "titel": "Praktijkproef N4 End-to-End Projectketen",
         "tekst": "Lever een volledig vertakt Forms-formulier, een gebalanceerd Planner-bord zonder achterstand en een overdraagbare OneNote-kennisbank op."
+      },
+      {
+        "titel": "End-to-end keten: Forms → Planner",
+        "tekst": "Configureer Forms met ≥2 secties, verplichte vragen, validatie, vertakking, testinzending en Planner-koppeling en los alle Planner-achterstanden op."
+      },
+      {
+        "titel": "OneNote-kennisbank finaliseren",
+        "tekst": "Richt sectie Kennisbank_Eind in met een complete overdrachtspagina (≥45 tekens), Tag: Belangrijk (Ctrl+2) en gekoppelde vergaderdetails."
       }
     ],
     "docenttips": "Laat studenten bij de Forms-vertakking echt alle antwoordopties één keer in de testmodus doorlopen voordat ze de praktijkproef afronden.",
@@ -774,7 +814,25 @@
               "previewSubmitted": true,
               "linkedToPlanner": true
             }
-          }
+          },
+          "forms": {
+            "title": "Servicedesk Intake & SLA-escalatie Amstel Advies",
+            "sections": 1,
+            "questions": [
+              {
+                "id": "q1",
+                "text": "Wat is de prioriteit van uw melding (1 = laag, 10 = kritiek)?",
+                "qType": "text",
+                "required": false,
+                "validation": "",
+                "branchTo": ""
+              }
+            ],
+            "shareScope": "anyone",
+            "previewSubmitted": false,
+            "linkedToPlanner": false
+          },
+          "completionSummary": "Slimme ketenautomatisering! Vertakte Forms-logica gekoppeld aan Planner zet klantmeldingen direct om in gestructureerde opvolging."
         }
       },
       {
@@ -826,7 +884,8 @@
               "requireDueDate": true,
               "requireAllChecklistDone": true
             }
-          }
+          },
+          "completionSummary": "Proces op orde! Een gebalanceerd Planner-bord zonder achterstallige taken houdt SLA-afspraken en werkdruk onder controle."
         }
       },
       {
@@ -858,7 +917,26 @@
               "tag": "Belangrijk",
               "meetingLinked": true
             }
-          }
+          },
+          "onenote": {
+            "notebookName": "Kennisbank & Overdracht — Amstel Advies",
+            "sections": [
+              {
+                "id": "sec1",
+                "name": "Werkinstructies Q2",
+                "pages": [
+                  {
+                    "id": "p1",
+                    "title": "Standaard intakeprocedure",
+                    "content": "Korte samenvatting van de dagelijkse ticketverdeling.",
+                    "tags": [],
+                    "meetingLinked": false
+                  }
+                ]
+              }
+            ]
+          },
+          "completionSummary": "Duurzame kennisborging! Een gestructureerde OneNote-kennisbank met tags en vergaderdetails maakt projecten naadloos overdraagbaar."
         }
       }
     ]

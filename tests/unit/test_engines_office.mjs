@@ -245,6 +245,12 @@ function createOfficeMockContainer() {
         add(c) { classSet.add(c); },
         remove(c) { classSet.delete(c); },
         contains(c) { return classSet.has(c); },
+        toggle(c, force) {
+          const next = force !== undefined ? Boolean(force) : !classSet.has(c);
+          if (next) classSet.add(c);
+          else classSet.delete(c);
+          return next;
+        },
       },
       getAttribute(name) {
         return Object.prototype.hasOwnProperty.call(attrs, name) ? attrs[name] : null;
@@ -618,6 +624,237 @@ test('OutlookEngine (R-01, R-04, R-06): B/I/U toggles rich formatting without in
 
   ctrl.destroy();
 });
+
+test('ExcelEngine (R5-2): explainExcelError maps all 5 error codes and getExcelSyntaxHint provides Dutch syntax pills', () => {
+  const errNaam = ExcelEngine.explainExcelError('#NAAM?', '=SOOM(B2:B4)', 'B5');
+  assert.match(errNaam, /#NAAM\?/);
+  assert.match(errNaam, /functienaam|aanhalingstekens/i);
+
+  const errDiv = ExcelEngine.explainExcelError('#DEEL/0!', '=B2/C2', 'D2');
+  assert.match(errDiv, /#DEEL\/0!/);
+  assert.match(errDiv, /nul|lege cel/i);
+
+  const errVal = ExcelEngine.explainExcelError('#WAARDE!', '="abc"*2', 'C2');
+  assert.match(errVal, /#WAARDE!/);
+  assert.match(errVal, /tekst/i);
+
+  const errRef = ExcelEngine.explainExcelError('#VERW!', '=VERT.ZOEKEN("A";A1:B2;9;ONWAAR)', 'C2');
+  assert.match(errRef, /#VERW!/);
+  assert.match(errRef, /verwijzing|bereik|kolom/i);
+
+  const errNb = ExcelEngine.explainExcelError('#N/B', '=VERT.ZOEKEN("X";A1:B2;2;ONWAAR)', 'C2');
+  assert.match(errNb, /#N\/B/);
+  assert.match(errNb, /zoekwaarde|niet gevonden/i);
+
+  // Distinct explanations for all 5 error codes
+  assert.equal(new Set([errNaam, errDiv, errVal, errRef, errNb]).size, 5);
+
+  // Live Dutch syntax hints (NL & EN equivalents)
+  assert.match(ExcelEngine.getExcelSyntaxHint('=SOM('), /SOM\(/);
+  assert.match(ExcelEngine.getExcelSyntaxHint('=SUM(B2:'), /SOM\(/);
+  assert.match(ExcelEngine.getExcelSyntaxHint('=ALS(C2>5;'), /ALS\(logische_test/);
+  assert.match(ExcelEngine.getExcelSyntaxHint('=VLOOKUP("P01";'), /VERT\.ZOEKEN\(/);
+  assert.match(ExcelEngine.getExcelSyntaxHint('=X.ZOEKEN('), /X\.ZOEKEN\(/);
+  assert.match(ExcelEngine.getExcelSyntaxHint('=AANTAL.ALS('), /AANTAL\.ALS\(/);
+  assert.match(ExcelEngine.getExcelSyntaxHint('=SOM.ALS('), /SOM\.ALS\(/);
+  assert.match(ExcelEngine.getExcelSyntaxHint('=INDEX('), /INDEX\(/);
+  assert.match(ExcelEngine.getExcelSyntaxHint('=GEMIDDELDE('), /GEMIDDELDE\(/);
+  assert.match(ExcelEngine.getExcelSyntaxHint('=ALS(SOM(B2:B4)>10;'), /ALS\(logische_test/);
+  assert.match(ExcelEngine.getExcelSyntaxHint('=ALS(SOM(B2:B4'), /SOM\(/);
+  assert.equal(ExcelEngine.getExcelSyntaxHint('=ALS(SOM(B2:B4)>10;"Ja";"Nee")'), '');
+  assert.equal(ExcelEngine.getExcelSyntaxHint('gewone tekst'), '');
+});
+
+test('ExcelEngine (R5-2): Auto-Fill Down warns on missing $ and live syntax hint pill updates on formula input', () => {
+  const errors = [];
+  const feedbacks = [];
+  const container = createOfficeMockContainer();
+  const ctrl = ExcelEngine.mount(container, {
+    config: {
+      selectedCell: 'C2',
+      cells: {
+        A1: { raw: 'Product' }, B1: { raw: 'Bedrag' }, C1: { raw: 'Met BTW' }, E1: { raw: 1.21 },
+        A2: { raw: 'Pen' }, B2: { raw: 10 }, C2: { raw: '=B2*E1' },
+        A3: { raw: 'Boek' }, B3: { raw: 20 }, C3: { raw: '' },
+      },
+      checks: {
+        c1: { type: 'cellFormula', cell: 'C2', requireAbsoluteRef: true, expectedValue: 12.1 },
+        c2: { type: 'cellFormula', cell: 'C3', requireAbsoluteRef: true, expectedValue: 24.2 },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbacks.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  // Auto-Fill Down from C2 (=B2*E1 without $) must warn instead of reporting success
+  const fillBtn = container.querySelector('[data-xfill-handle="true"]');
+  assert.ok(fillBtn, 'fill handle should exist on active cell');
+  fillBtn.click();
+  assert.ok(errors.some((e) => e.includes('$') && e.includes('F4')), 'Missing $ on Auto-Fill Down should record diagnostic F4/$ warning');
+  assert.equal(feedbacks.some((f) => f.type === 'success'), false, 'Missing $ Auto-Fill Down must not emit success');
+
+  // Typing =ALS( in formula bar reveals [data-role="excel-syntax-hint"]
+  const fInput = container.querySelector('[data-xinput="formula"]');
+  const hintPill = container.querySelector('[data-role="excel-syntax-hint"]');
+  const hintText = container.querySelector('[data-role="excel-syntax-hint-text"]');
+  assert.ok(fInput && hintPill && hintText, 'Formula input and syntax hint pill should exist');
+  fInput.value = '=ALS(B2>5;';
+  fInput.dispatchEvent({ type: 'input' });
+  assert.equal(hintPill.style.display, 'flex');
+  assert.match(hintText.textContent, /ALS\(logische_test/);
+
+  ctrl.destroy();
+});
+
+test('OutlookEngine (R5-2): reply-all warning on mode:reply, requireBcc AVG guard, and Ctrl+B in compose textarea', () => {
+  const errors = [];
+  const feedbacks = [];
+  const container = createOfficeMockContainer();
+  const ctrl = OutlookEngine.mount(container, {
+    config: {
+      initialView: 'mail',
+      checks: {
+        c1: { type: 'emailReplied', emailId: 'm1', mode: 'reply' },
+        c2: { type: 'sentEmail', requireBcc: true },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbacks.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  // Click Allen beantwoorden when check expects single reply
+  const replyAllBtn = container.querySelector('[data-oact="reply"][data-val="reply-all"]');
+  assert.ok(replyAllBtn, 'reply-all button should exist');
+  replyAllBtn.click();
+  assert.ok(errors.some((e) => /Allen beantwoorden/i.test(e) && /reply-all|lekken/i.test(e)), 'reply-all must trigger diagnostic error when mode:reply is expected');
+
+  // Switch to compose and test Ctrl+B inside textarea
+  const composeNav = container.querySelector('[data-oview="compose"]');
+  assert.ok(composeNav, 'compose nav button should exist');
+  composeNav.click();
+  const rootApp = container.querySelector('.sim-app');
+  const bodyEl = container.querySelector('[data-oinput="body"]');
+  assert.ok(rootApp && bodyEl, 'rootApp and compose body textarea should exist');
+
+  let ctrlBPrevented = false;
+  rootApp.dispatchEvent({
+    type: 'keydown',
+    key: 'b',
+    ctrlKey: true,
+    altKey: false,
+    target: bodyEl,
+    preventDefault() { ctrlBPrevented = true; },
+  });
+  assert.equal(ctrlBPrevented, true, 'Ctrl+B in compose textarea should preventDefault');
+  assert.equal(container.querySelector('[data-oinput="body"]').classList.contains('is-bold'), true, 'Ctrl+B should toggle bold on compose body');
+
+  // AVG BCC guard fires via requireBcc: true even without enforceBccForExternal
+  const toEl = container.querySelector('[data-oinput="to"]');
+  const subjEl = container.querySelector('[data-oinput="subject"]');
+  toEl.value = 'klant1@extern.nl; klant2@extern.nl';
+  toEl.dispatchEvent({ type: 'input' });
+  subjEl.value = 'Uitnodiging';
+  subjEl.dispatchEvent({ type: 'input' });
+  container.querySelector('[data-oact="send-mail"]').click();
+  assert.ok(errors.some((e) => /AVG-waarschuwing/i.test(e) && /BCC/.test(e)), 'requireBcc check must trigger AVG BCC guard');
+
+  ctrl.destroy();
+});
+
+test('WordEngine (R5-2): direct formatting vs Heading Styles info tip and PDF alt-text warning', () => {
+  const errors = [];
+  const feedbacks = [];
+  const container = createOfficeMockContainer();
+  const ctrl = WordEngine.mount(container, {
+    config: {
+      blocks: [
+        { id: 'b1', text: 'Inleiding', style: 'normal' },
+      ],
+      images: [
+        { id: 'img1', caption: 'Figuur 1', altText: '', wrap: 'inline' },
+      ],
+      checks: {
+        c1: { type: 'blockStyle', blockId: 'b1', style: 'heading1' },
+        c2: { type: 'imageAltText', minLength: 8 },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbacks.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  // Toggling Bold on normal block expecting heading1 shows info tip (not an error)
+  const boldBtn = container.querySelector('[data-wact="toggle"][data-prop="bold"]');
+  assert.ok(boldBtn, 'Bold button should exist');
+  boldBtn.click();
+  assert.equal(errors.length, 0, 'Direct formatting tip must NOT penalize via recordError');
+  assert.ok(feedbacks.some((f) => f.type === 'info' && /Kop 1/i.test(f.msg) && /Inhoudsopgave/i.test(f.msg)), 'Bold on heading1 block should show Kopstijlen info tip');
+
+  // Exporting PDF via Bestand menu with missing image alt-text triggers accessibility warning
+  container.querySelector('[data-wdrop="top-file"]').click();
+  const pdfBtn = container.querySelector('[data-wact="export-pdf"]');
+  assert.ok(pdfBtn, 'export-pdf button should exist');
+  pdfBtn.click();
+  assert.ok(errors.some((e) => /Toegankelijkheidswaarschuwing/i.test(e) && /alt-tekst/i.test(e)), 'export-pdf must warn when image altText is missing');
+
+  ctrl.destroy();
+});
+
+test('PowerPointEngine (R5-2): non-silent align/animate on empty slide and accurate a11y copy', () => {
+  const errors = [];
+  const feedbacks = [];
+  const container = createOfficeMockContainer();
+  const ctrl = PowerPointEngine.mount(container, {
+    config: {
+      slides: [
+        { id: 's1', title: '', subtitle: '', layout: 'content', section: 'Start', transition: 'none', notes: '', objects: [] },
+      ],
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbacks.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  // Clicking align-obj on slide with no objects gives guidance instead of silent return
+  container.querySelector('[data-ptab="invoegen"]').click();
+  container.querySelector('[data-pdrop="arrange"]').click();
+  const alignBtn = container.querySelector('[data-pact="align-obj"]');
+  assert.ok(alignBtn, 'align-obj button should exist');
+  alignBtn.click();
+  assert.ok(feedbacks.some((f) => /Selecteer of voeg eerst een object/i.test(f.msg)), 'align-obj with no object must show guidance');
+
+  // Clicking animate on slide with no objects gives guidance instead of silent return
+  container.querySelector('[data-ptab="animaties"]').click();
+  container.querySelector('[data-pdrop="anim"]').click();
+  const animBtn = container.querySelector('[data-pact="animate"]');
+  assert.ok(animBtn, 'animate button should exist');
+  animBtn.click();
+  assert.ok(feedbacks.some((f) => /animatie/i.test(f.msg) && /object/i.test(f.msg)), 'animate with no object must show guidance');
+
+  // Clear slide title so ONLY title is missing, then verify check-a11y reports missing title (not missing alt-text)
+  const titleInp = container.querySelector('[data-pinput="slide-title"]');
+  assert.ok(titleInp, 'slide-title input should exist');
+  titleInp.value = '';
+  titleInp.dispatchEvent({ type: 'input' });
+  container.querySelector('[data-ptab="presenteren"]').click();
+  const a11yBtn = container.querySelector('[data-pact="check-a11y"]');
+  assert.ok(a11yBtn, 'check-a11y button should exist');
+  a11yBtn.click();
+  assert.ok(errors.some((e) => /diatitel/i.test(e) && !/afbeelding zonder/i.test(e)), 'check-a11y should report missing slide title accurately');
+
+  ctrl.destroy();
+});
+
 
 
 

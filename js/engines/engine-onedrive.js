@@ -529,10 +529,16 @@
       sync('Nieuw bestand "' + fileName + '" aangemaakt in huidige map.', 'success');
     }
 
+    const ILLEGAL_FILENAME_RE = /[\\/:*?"<>|]/;
+
     function commitNewFolder(rawName) {
       const nm = String(rawName || '').trim();
       if (!nm) {
         recordErr('Vul eerst een duidelijke mapnaam in en druk op Enter.');
+        return;
+      }
+      if (ILLEGAL_FILENAME_RE.test(nm)) {
+        recordErr('Ongeldige mapnaam: de tekens \\ / : * ? " < > | worden niet ondersteund door Windows en OneDrive en veroorzaken synchronisatiefouten. Gebruik letters, cijfers, koppeltekens (-) of underscores (_).');
         return;
       }
       const curFl = getFolderById(state.currentFolderId);
@@ -568,6 +574,10 @@
         recordErr('Naam mag niet leeg zijn. Typ een geldige naam en druk op Enter.');
         return;
       }
+      if (ILLEGAL_FILENAME_RE.test(nm)) {
+        recordErr('Ongeldige bestands- of mapnaam: de tekens \\ / : * ? " < > | blokkeren Windows- en OneDrive-synchronisatie. Gebruik letters, cijfers, koppeltekens (-) of underscores (_).');
+        return;
+      }
       if (ui.renamingType === 'file') {
         const f = state.files.find(function (x) { return x.id === ui.renamingId; });
         if (f) {
@@ -601,6 +611,9 @@
       if (f.folderId === dest.id) {
         ui.activeDialog = null;
         render();
+        if (api && typeof api.showFeedback === 'function') {
+          api.showFeedback('"' + f.name + '" staat al in de map "' + dest.name + '". Kies een andere doelmap om het bestand te verplaatsen.', 'info');
+        }
         return;
       }
       f.folderId = dest.id;
@@ -1873,9 +1886,31 @@
               recordErr('AVG-datalek geblokkeerd! Dit bestand bevat persoonsgegevens en mag NOOIT gedeeld worden met "Iedereen met de link". Kies "Specifieke personen" of "Alleen organisatie".');
               return;
             }
+            const shareRules = cfg.checks && typeof cfg.checks === 'object' ? Object.values(cfg.checks) : [];
+            const forbidAnyoneRule = shareRules.some(function (r) {
+              return r && r.type === 'fileShared' && r.forbidAnyone && (!r.fileId || r.fileId === selFile.id);
+            });
             selFile.share = { scope, role, expiry };
             ui.activeDialog = null;
-            sync('Deelrechten voor "' + selFile.name + '" veilig opgeslagen.', 'success');
+            if (scope === 'anyone' && (role === 'edit' || forbidAnyoneRule)) {
+              render();
+              const res = evaluateMission(state, cfg);
+              if (api && typeof api.updateChecklist === 'function') {
+                api.updateChecklist(res.statusMap);
+              }
+              recordErr(
+                role === 'edit'
+                  ? 'Pas op voor overdeling! Met "Iedereen met de link" + "Bewerken" kan iedereen met de URL zonder inloggen wijzigingen aanbrengen in "' + selFile.name + '". Kies liever "Alleen organisatie" of "Specifieke personen" met alleen de nodige rechten.'
+                  : 'Pas op voor overdeling! Voor "' + selFile.name + '" is "Iedereen met de link" te ruim — ook buitenstaanders kunnen de link doorsturen en openen. Kies "Alleen organisatie" of "Specifieke personen".'
+              );
+              return;
+            }
+            sync(
+              scope === 'anyone'
+                ? 'Deelrechten voor "' + selFile.name + '" opgeslagen (let op: iedereen met de link kan dit bestand bekijken).'
+                : 'Deelrechten voor "' + selFile.name + '" veilig opgeslagen.',
+              'success'
+            );
           } else if (act === 'restore-v1' && selFile) {
             selFile.version = '1.0';
             ui.activeDialog = null;

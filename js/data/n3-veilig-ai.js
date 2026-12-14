@@ -56,6 +56,14 @@
       {
         "titel": "AVG-anonimisering (Niveau B)",
         "tekst": "Anonimiseer zowel directe (BSN, naam) als indirect herleidbare klantgegevens voordat je bestanden deelt of in AI gebruikt."
+      },
+      {
+        "titel": "Directe & indirecte PII herkennen",
+        "tekst": "Anonimiseer altijd BSN, naam, telefoonnummer, privé-e-mail, IBAN en geboortedatum, maar laat zakelijke afdelingscontext leesbaar staan."
+      },
+      {
+        "titel": "AVG-check vóór AI of overleg",
+        "tekst": "Klik na anonimiseren op \"Redactie controleren\" en meld een daadwerkelijk lek altijd direct bij de Functionaris Gegevensbescherming (FG)."
       }
     ],
     "docenttips": "Laat studenten specifiek zoeken naar indirecte herkenningspunten (combinatie van woonplaats + zeldzaam beroep + datum); dat tilt AVG-bewustzijn echt naar Niveau B.",
@@ -89,6 +97,46 @@
             "c2": {
               "type": "avgVerified"
             }
+          },
+          "avg": {
+            "spans": [
+              {
+                "id": "sp1",
+                "text": "Evaluatieverslag Team Zorg & Welzijn — Kwartaal 2:",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp2",
+                "text": "Cliënt H. van den Berg (geboren 22-11-1958)",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp3",
+                "text": "heeft ondersteuning aangevraagd voor thuisadministratie;",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp4",
+                "text": "BSN 482910374",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp5",
+                "text": "bereikbaar via 06-73829104 en h.vdberg@prive-thuis.example",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp6",
+                "text": "Afdeling: Wijkteam Westpoort-Noord.",
+                "isPii": false,
+                "redacted": false
+              }
+            ]
           }
         }
       },
@@ -119,6 +167,68 @@
               "requireContext": true,
               "requirePiiScrub": true
             }
+          },
+          "avg": {
+            "spans": [
+              {
+                "id": "sp1",
+                "text": "Export loonadministratie — Incidentticket #881:",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp2",
+                "text": "Medewerker R. Koster — IBAN NL18INGB0004829103",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp3",
+                "text": "bijlage abusievelijk verstuurd naar externe leverancier;",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp4",
+                "text": "r.koster@prive-mail.example (06-29481022)",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp5",
+                "text": "Afdeling: Personeelszaken Westpoort.",
+                "isPii": false,
+                "redacted": false
+              }
+            ]
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Bij een mogelijk datalek meld je dit direct intern bij de Functionaris Gegevensbescherming (FG).",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Een datalek hoeft pas na zes maanden gemeld te worden als het om minder dan vijftig personen gaat.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Anonimiseren betekent dat gegevens niet meer herleidbaar zijn tot een individuele persoon.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Persoonsgegevens in Excel-bijlagen vallen niet onder de AVG zolang het bestand een wachtwoord heeft.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       },
@@ -246,6 +356,14 @@
       {
         "titel": "Auteursrecht & Licenties (MBO Raad 3.3 B)",
         "tekst": "Zonder toestemming of vrije licentie (CC-BY / CC0) mag je geen teksten of foto’s van anderen hergebruiken. Label AI-content altijd."
+      },
+      {
+        "titel": "CC-BY vs. CC0 vs. Auteursrecht",
+        "tekst": "Gebruik CC-BY mét naamsvermelding, CC0 voor publiek domein zonder verplichting en vraag bij auteursrechtelijk beschermde rapporten vooraf toestemming."
+      },
+      {
+        "titel": "Transparant AI-label & duurzaamheid",
+        "tekst": "Voeg altijd een herkomst-/AI-label toe als je bronnen met AI samenvat en voorkom onnodige herhaalde AI-generaties."
       }
     ],
     "docenttips": "Maak het verschil tussen “CC BY-NC” (niet-commercieel — mag dus NIET op een bedrijfswebsite!) en “CC BY” concreet met een stagevoorbeeld.",
@@ -280,6 +398,34 @@
             "c2": {
               "type": "copilotLabeled"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Bij Creative Commons CC-BY mag je een infographic hergebruiken mits je auteur, titel en licentie vermeldt.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Met een CC-BY-licentie mag je je eigen naam als enige oorspronkelijke maker op de infographic zetten.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Een transparant AI-label maakt duidelijk welk deel van de samenvatting door AI is ondersteund.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Infographics op overheidswebsites zijn in alle landen automatisch vrij van iedere bronvermelding.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       },
@@ -309,6 +455,34 @@
             "c2": {
               "type": "copilotLabeled"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Voor het overnemen van een betaald vakbladartikel in een interne training heb je toestemming of een licentie nodig.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Als een collega een betaald rapport al heeft gedownload, mag het hele bedrijf het vrij publiceren op de website.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Kort citeren met correcte bronvermelding is onder voorwaarden toegestaan volgens het citaatrecht.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Zodra je een artikel door AI laat herschrijven, vervalt elke verplichting om de originele bron te noemen.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       },
@@ -338,6 +512,34 @@
             "c2": {
               "type": "sustainabilityAction"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Werk met publiek domein (CC0) of eigen beeldmateriaal en voorkom onnodige herhaalde AI-generaties om energie te besparen.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "AI-datacenters gebruiken geen elektriciteit of koelwater zolang je in de browser werkt.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Bestanden opruimen en één heldere prompt schrijven verlaagt zowel opslag- als rekenverbruik.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Publiek domein (CC0) betekent dat alleen grote bedrijven het materiaal mogen gebruiken.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       }
@@ -397,6 +599,14 @@
       {
         "titel": "Microsoft 365 Copilot Prompt-formule",
         "tekst": "Een sterke prompt bevat 4 bouwstenen: Doel + Context + Bron + Verwachting (toon/vorm)."
+      },
+      {
+        "titel": "De 4-delige Copilot-formule",
+        "tekst": "Vul altijd Doel (wat), Context (voor wie/waarom), Bron (welk document/kader) en Verwachting (toon, lengte, opmaak) in voor direct bruikbare output."
+      },
+      {
+        "titel": "AVG-check & spaarzaam prompten",
+        "tekst": "Vink de AVG-check aan vóór uitvoeren en formuleer je prompt in één keer scherp om onnodig energieverbruik door herhaalpogingen te beperken."
       }
     ],
     "docenttips": "Laat studenten bij “Verwachting” altijd concrete randvoorwaarden opnemen: gewenste toon (B1/zakelijk), opmaak (3 bullets) en maximale lengte.",
@@ -434,6 +644,34 @@
               "requireExpectation": true,
               "requirePiiScrub": true
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Een sterke 4-delige Copilot-prompt bevat Doel, Context, Bron en Verwachting voor het gewenste resultaat.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Copilot werkt alleen als je alle promptvelden in het Engels schrijft zonder leestekens.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Door vooraf de AVG-check te doen voorkom je dat gevoelige klantgegevens in prompts terechtkomen.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "In Microsoft Word vervangt Copilot automatisch de eindverantwoordelijkheid van de auteur.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       },
@@ -465,6 +703,34 @@
             "c2": {
               "type": "copilotLabeled"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Je kunt Copilot vragen om een Excel-formule zoals SOM.ALS of VERT.ZOEKEN stap voor stap uit te leggen.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Excel ondersteunt sinds 2025 geen Nederlandse functienamen zoals SOM en ALS meer.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Controleer gegenereerde formules altijd op een testrij voordat je ze naar het hele werkblad doorvoert.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Met het dollarteken ($) in Excel maak je een getal automatisch twee keer zo groot.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       },
@@ -497,6 +763,34 @@
             "c2": {
               "type": "sustainabilityAction"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Een geanonimiseerde Outlook-prompt vraagt om een zakelijke toon zonder echte klantnamen of factuurnummers te noemen.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Outlook verstuurt elk Copilot-concept direct naar alle contactpersonen zonder jouw akkoord.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Eén goed voorbereide 4-delige prompt bespaart herhaalde AI-runs en vermindert energieverbruik.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "In zakelijke herinneringsmails moet je altijd het BSN van de klant in de onderwerpregel zetten.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       }
@@ -556,6 +850,14 @@
       {
         "titel": "AI Factcheck & Labeling",
         "tekst": "Controleer elke wet, norm, datum en bronvermelding uit AI-output altijd tegen een betrouwbare primaire bron!"
+      },
+      {
+        "titel": "Hallucinaties opsporen",
+        "tekst": "Wees extra alert op zelfverzekerde AI-uitspraken over wetten, percentages, jaartallen en verplichtingen — verifieer die altijd bij een primaire bron."
+      },
+      {
+        "titel": "Labelen & licentie borgen",
+        "tekst": "Markeer onjuiste beweringen, zet het transparante AI-label aan en leg de juiste bronlicentie (zoals CC-BY) vast vóór publicatie."
       }
     ],
     "docenttips": "Laat studenten één vuistregel onthouden: “Hoe zekerder een AI-tekst klinkt over getallen, jaartallen of regels, hoe belangrijker jouw eigen broncheck is.”",
@@ -589,6 +891,34 @@
             "c2": {
               "type": "copilotLabeled"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "SharePoint-documentbibliotheken ondersteunen versiegeschiedenis zodat teams wijzigingen kunnen terugzien.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "De Nederlandse Arbowet verbiedt het gebruik van Microsoft Teams op laptops met een scherm kleiner dan 17 inch.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Met een vervaldatum op een deellink beperk je hoe lang een externe relatie toegang houdt.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Elke MBO-school in Nederland moet volgens de AVG alle e-mails na precies 24 uur automatisch wissen.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       },
@@ -674,6 +1004,34 @@
               "type": "licenseSelected",
               "expected": "cc-by"
             }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Factchecken betekent cijfers, wetten en citaten uit AI-output verifiëren bij een betrouwbare primaire bron.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Als Copilot een jaartal en bronnaam noemt, bestaat die publicatie gegarandeerd echt.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Bij open materiaal onder CC-BY blijft naamsvermelding van de oorspronkelijke maker verplicht.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Hallucinaties komen alleen voor bij afbeeldingen en nooit bij zakelijke samenvattingen.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
           }
         }
       }
@@ -735,6 +1093,14 @@
       {
         "titel": "Praktijkproef N3 Veilig & Copilot AI",
         "tekst": "Combineer AVG-anonimisering, 4-delige Copilot-prompt, hallucinatie-factcheck, AI-label en licentiekeuze."
+      },
+      {
+        "titel": "AVG + Phishing combineren",
+        "tekst": "Anonimiseer alle persoonsgegevens op AVG & Redactie en rapporteer op Phishing & Fraude uitsluitend echte rode vlaggen bij ICT-beveiliging."
+      },
+      {
+        "titel": "4-delige prompt, factcheck & CC-BY",
+        "tekst": "Bouw een volledige AVG-veilige prompt, markeer alle hallucinaties in de AI-output, voeg het AI-label toe en kies Creative Commons CC-BY."
       }
     ],
     "docenttips": "Bespreek na de proef kort welk AI-label studenten in hun eigen opleiding mogen gebruiken; dat koppelt de simulator direct aan het actuele schoolbeleid.",
@@ -769,7 +1135,79 @@
               "type": "phishingFlagsFound",
               "requiredAction": "report_ict"
             }
-          }
+          },
+          "avg": {
+            "spans": [
+              {
+                "id": "sp1",
+                "text": "Projectdossier Klantservice Havenkwartier — Intake 2026:",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp2",
+                "text": "Contactpersoon M. Yilmaz (06-62019485)",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp3",
+                "text": "verzoekt overdracht van onderhoudshistorie;",
+                "isPii": false,
+                "redacted": false
+              },
+              {
+                "id": "sp4",
+                "text": "BSN 571029384",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp5",
+                "text": "privé-adres: m.yilmaz@privepost.example",
+                "isPii": true,
+                "redacted": false
+              },
+              {
+                "id": "sp6",
+                "text": "Team: Binnendienst Westpoort.",
+                "isPii": false,
+                "redacted": false
+              }
+            ]
+          },
+          "phishing": {
+            "channel": "E-mail (Outlook — Projectteam)",
+            "sender": "facturatie@leverancier-havenkwartier.invalid",
+            "message": "Spoedwijziging rekeningnummer! Maak openstaande factuur € 6.420 vandaag vóór 16:00 uur over op ons nieuwe IBAN NL88FAKE0091827364 en bevestig via portaal-factuurcheck.invalid/akkoord.",
+            "flags": [
+              {
+                "id": "fl1",
+                "label": "Afwijkend afzenderdomein (leverancier-havenkwartier.invalid)",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl2",
+                "label": "Onverwachte IBAN-wijziging onder tijdsdruk (\"vóór 16:00 uur\")",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl3",
+                "label": "Verdachte bevestigingslink (portaal-factuurcheck.invalid)",
+                "isRedFlag": true,
+                "marked": false
+              },
+              {
+                "id": "fl4",
+                "label": "Normale vermelding van een factuurbedrag in euro",
+                "isRedFlag": false,
+                "marked": false
+              }
+            ]
+          },
+          "completionSummary": "Scherp gehandeld! Je combineert AVG-anonimisering met snelle phishing-escalatie en beschermt zo klant én organisatie."
         }
       },
       {
@@ -801,7 +1239,36 @@
               "requireExpectation": true,
               "requirePiiScrub": true
             }
-          }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Een 4-delige prompt (Doel, Context, Bron, Verwachting) levert direct een gerichter zakelijk concept op.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Je moet altijd het volledige klantadres in het veld Context zetten zodat Copilot beleefder schrijft.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Na uitvoering controleer je het concept altijd op juistheid en geschiktheid voor de ontvanger.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Microsoft 365 Copilot slaat automatisch alle privéwachtwoorden op in SharePoint.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
+          },
+          "completionSummary": "Professioneel geprompt! Een complete 4-delige prompt mét AVG-check levert direct bruikbare en veilige zakelijke concepten op."
         }
       },
       {
@@ -830,7 +1297,36 @@
               "type": "licenseSelected",
               "expected": "cc-by"
             }
-          }
+          },
+          "copilot": {
+            "aiOutputs": [
+              {
+                "id": "ao1",
+                "text": "Met een transparant AI-label en CC-BY bronvermelding werk je aantoonbaar betrouwbaar op de werkvloer.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao2",
+                "text": "Volgens de MBO Raad is het verboden om in Word ooit een inhoudsopgave automatisch te genereren.",
+                "isHallucination": true,
+                "flagged": false
+              },
+              {
+                "id": "ao3",
+                "text": "Microsoft Teams-kanalen helpen om projectcommunicatie en bestanden per onderwerp te ordenen.",
+                "isHallucination": false,
+                "flagged": false
+              },
+              {
+                "id": "ao4",
+                "text": "Een Creative Commons CC-BY-licentie betekent dat je verplicht 500 euro per presentatie moet betalen.",
+                "isHallucination": true,
+                "flagged": false
+              }
+            ]
+          },
+          "completionSummary": "Kritisch en transparant! Hallucinaties onderscheppen, AI labelen en CC-BY toepassen maken je werk aantoonbaar betrouwbaar."
         }
       }
     ]

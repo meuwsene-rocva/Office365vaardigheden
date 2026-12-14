@@ -56,6 +56,14 @@
       {
         "titel": "Zakelijke handtekening",
         "tekst": "Stel een vaste handtekening in (naam, functie/stagiair, organisatie) en voeg deze in bij uitgaande mail."
+      },
+      {
+        "titel": "Nieuwe mail & handtekening",
+        "tekst": "Druk op Ctrl+N (of klik op + Nieuw bericht) voor een zakelijke e-mail. Stel je vaste afsluiting eenmalig in via Handtekening."
+      },
+      {
+        "titel": "Verzenden & opmaaktoetsen",
+        "tekst": "Gebruik Ctrl+B voor vet, Ctrl+Z voor ongedaan maken en controleer altijd Aan, Onderwerp en bijlage voordat je op Verzenden klikt."
       }
     ],
     "docenttips": "Laat studenten het verschil horen tussen “vraagje” en “Bevestiging afspraak donderdag 14:00 uur” als onderwerp; dat blijft direct hangen.",
@@ -398,6 +406,14 @@
       {
         "titel": "Mappen & 2-tap ordenen",
         "tekst": "Maak links een nieuwe map aan, selecteer het bericht, kies de doelmap en klik op \"Verplaatsen naar map\"."
+      },
+      {
+        "titel": "Mappen & snel zoeken",
+        "tekst": "Sleep berichten (of gebruik Verplaatsen naar) naar je map Stage of Archief. Met Ctrl+E spring je direct naar de zoekbalk van Outlook."
+      },
+      {
+        "titel": "Beantwoorden vs. Allen beantwoorden",
+        "tekst": "Kies Beantwoorden (Ctrl+R) als alleen de afzender je reactie nodig heeft; gebruik Allen beantwoorden (Ctrl+Shift+R) alleen als het hele team moet meelezen."
       }
     ],
     "docenttips": "Herinner iPad- en touch-gebruikers eraan dat elk sleepdoel in de Outlook-simulator ook via selecteren en de knop “Verplaats naar map” werkt.",
@@ -585,6 +601,14 @@
       {
         "titel": "Agenda zonder conflict",
         "tekst": "Kijk eerst welke afspraken al op een datum staan (09:00 is bezet!) en kies een vrij tijdslot."
+      },
+      {
+        "titel": "Afspraak met ruimte & Teams-link",
+        "tekst": "Open tabblad Agenda, kies een vrij tijdslot, vul een vergaderruimte in en vink Teams-vergadering aan zodat hybride collega’s kunnen aansluiten."
+      },
+      {
+        "titel": "Phishing direct herkennen",
+        "tekst": "Controleer altijd het echte afzenderdomein, let op extreme tijdsdruk en klik nooit op verdachte bijlagen; gebruik de knop Phishing melden."
       }
     ],
     "docenttips": "Laat studenten altijd eerst het echte domein achter de @-apenstaart voorlezen; een valse naam met een vreemd domein valt dan meteen door de mand.",
@@ -743,6 +767,14 @@
       {
         "titel": "Praktijkproef N2 Outlook",
         "tekst": "Handel de ochtenddienst aan de balie af: phishing melden, mail ordenen, BCC-mail met bijlage verzenden en overleg plannen."
+      },
+      {
+        "titel": "Postvak, BCC & phishingcheck",
+        "tekst": "Meld verdachte mails direct via Phishing melden, orden stageberichten in map Stage en gebruik altijd BCC bij mailings naar meerdere externe klanten."
+      },
+      {
+        "titel": "Agenda & sneltoetsen",
+        "tekst": "Gebruik Ctrl+E om snel berichten te zoeken en controleer in de Agenda eerst bestaande blokken voordat je een overleg met ruimte en Teams-link plant."
       }
     ],
     "docenttips": "Wijs studenten erop dat rustig lezen sneller is dan snel klikken: één verkeerde klik op een phishingbijlage kost direct strafpunten op de foutenteller.",
@@ -779,7 +811,30 @@
               "emailId": "m1",
               "folder": "Stage"
             }
-          }
+          },
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "miriam.balie@westpoortzorg.nl",
+              "returnPath": "miriam.balie@westpoortzorg.nl",
+              "subject": "Rooster ochtenddienst & BPV-evaluatie vrijdag",
+              "body": "Goedemorgen! Wil je dit bericht in je map Stage bewaren en een opvolgvlag zetten zodat we vrijdag om 11:00 uur jouw voortgang bespreken?",
+              "attachment": "Rooster_Week25.pdf",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "veiligheid@m365-balie-herstel.invalid",
+              "returnPath": "bounce@evil-reset-box.invalid",
+              "subject": "SPOED: Je balie-mailbox wordt over 30 minuten gewist!",
+              "body": "Log onmiddellijk in via balie-herstel-check.invalid/wachtwoord en open de bijlage om je account actief te houden.",
+              "attachment": "Bevestiging_Account.exe",
+              "isPhishing": true
+            }
+          ],
+          "completionSummary": "Alert gewerkt aan de balie! Door phishing direct te melden en stageberichten te ordenen houd je het postvak veilig en overzichtelijk."
         }
       },
       {
@@ -813,7 +868,20 @@
               "requireAttachment": true,
               "requireSignature": true
             }
-          }
+          },
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "teamleider@westpoortzorg.nl",
+              "returnPath": "teamleider@westpoortzorg.nl",
+              "subject": "Verzoek: Balie-update sturen naar externe cliënten",
+              "body": "Hoi, wil je vandaag de nieuwsbrief \"Balie-update\" sturen naar de externe cliënten? Let op de AVG: gebruik BCC zodat niemand elkaars e-mailadres ziet, voeg de bijlage toe en sluit af met je handtekening.",
+              "attachment": "",
+              "isPhishing": false
+            }
+          ],
+          "completionSummary": "AVG-proof gemaild! Dankzij BCC, bijlage en een zakelijke handtekening lekken er geen klantadressen en kom je professioneel over."
         }
       },
       {
@@ -846,7 +914,32 @@
               "titleIncludes": "balieoverleg",
               "requireTeamsLink": true
             }
-          }
+          },
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "receptie@westpoortzorg.nl",
+              "returnPath": "receptie@westpoortzorg.nl",
+              "subject": "Inplannen Balieoverleg met klant",
+              "body": "Kun je vandaag een Balieoverleg inplannen met een vergaderruimte én Teams-link? Let op: om 09:00 uur is de ochtendbriefing al bezet.",
+              "attachment": "",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Ochtendbriefing balie",
+              "date": "2026-06-18",
+              "time": "09:00",
+              "room": "Spreekkamer A1",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "balie@westpoortzorg.nl"
+            }
+          ],
+          "completionSummary": "Slim gepland! Door vrije tijd, ruimte en Teams-link direct te combineren voorkom je dubbele boekingen op de werkvloer."
         }
       }
     ]

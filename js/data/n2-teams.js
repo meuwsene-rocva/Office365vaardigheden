@@ -55,6 +55,14 @@
       {
         "titel": "Juiste kanaal kiezen",
         "tekst": "Plaats berichten niet altijd in #Algemeen, maar in het kanaal dat bij het onderwerp hoort."
+      },
+      {
+        "titel": "Kanaal kiezen & snel zoeken",
+        "tekst": "Kijk eerst links in de kanaallijst welk kanaal bij je onderwerp past. Met Ctrl+E zoek je in Teams direct naar eerdere berichten of bestanden."
+      },
+      {
+        "titel": "Reageren in de thread",
+        "tekst": "Klik onder een bestaand bericht op Beantwoorden in plaats van een nieuw gesprek te starten; zo blijft alle uitleg netjes bij elkaar."
       }
     ],
     "docenttips": "Vraag studenten bij elke casus hardop: “Wie moet dit lezen, en wie hoeft hier juist niet door gestoord te worden?”",
@@ -398,6 +406,14 @@
       {
         "titel": "Tabblad Bestanden",
         "tekst": "Bewerk teambestanden direct in Teams via het tabblad Bestanden & Tabs zodat iedereen altijd in dezelfde actuele versie werkt."
+      },
+      {
+        "titel": "Samenwerken op tabblad Bestanden",
+        "tekst": "Open het tabblad Bestanden boven in een kanaal om direct in hetzelfde document te werken zonder losse e-mailbijlagen rond te sturen."
+      },
+      {
+        "titel": "Belangrijk bestand vastpinnen",
+        "tekst": "Klik op een veelgebruikt bestand en kies \"Vastmaken als tabblad\" zodat elke collega het tijdens een dienst meteen bovenaan ziet staan."
       }
     ],
     "docenttips": "Benadruk dat “Downloaden en opnieuw mailen” in Teams bijna altijd een stap terug is; werken in het tabblad Bestanden houdt één waarheid in stand.",
@@ -556,6 +572,14 @@
       {
         "titel": "Online vergaderen",
         "tekst": "Demp je microfoon, steek je hand op om het woord te vragen en deel bij schermdelen altijd alleen het benodigde app-venster!"
+      },
+      {
+        "titel": "Sneltoetsen in Teams-vergadering",
+        "tekst": "Gebruik Ctrl+Shift+M om je microfoon direct te dempen/aan te zetten en Ctrl+Shift+K om digitaal je hand op te steken."
+      },
+      {
+        "titel": "Veilig één venster delen",
+        "tekst": "Kies bij Delen altijd één specifiek app-venster in plaats van je hele bureaublad, zodat privémails of chatmeldingen niet in beeld komen."
       }
     ],
     "docenttips": "Laat studenten het belang van “microfoon uit zodra je niet praat” koppelen aan eigen ervaring met achtergrondgeluid in de klas of op kantoor.",
@@ -710,6 +734,14 @@
       {
         "titel": "Praktijkproef N2 Teams",
         "tekst": "Combineer kanaalcommunicatie in thread, samenwerken in bestanden en professioneel deelnemen aan een online vergadering."
+      },
+      {
+        "titel": "Thread, @vermelding & nieuw kanaal",
+        "tekst": "Reageer in de bestaande thread met @naam zodat je collega direct een melding krijgt, en maak nieuwe thema-kanalen via + Kanaal toevoegen."
+      },
+      {
+        "titel": "Bestanden & vergaderhygiëne",
+        "tekst": "Werk samen via tabblad Bestanden, demp je microfoon met Ctrl+Shift+M bij binnenkomst en deel uitsluitend het juiste app-venster."
       }
     ],
     "docenttips": "Check bij studenten met een foutmelding vooral of ze niet per ongeluk een nieuw gesprek zijn gestart in plaats van in de thread te antwoorden.",
@@ -746,7 +778,48 @@
               "type": "channelCreated",
               "nameIncludes": "dienst"
             }
-          }
+          },
+          "teamName": "Team Balie & Winkel — Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "rooster",
+              "name": "Roosters & Pauzes",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Miriam (Teamleider)",
+              "type": "post",
+              "text": "Goedemorgen team! Plaats hieronder een korte statusupdate van de ochtenddienst en vermeld je collega met @.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Dienstoverdracht_Week25.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
+          "completionSummary": "Heldere teamcommunicatie! Reageren in de juiste thread met @vermelding en een eigen kanaal houdt collega’s op één lijn."
         }
       },
       {
@@ -778,7 +851,38 @@
               "fileId": "tf1",
               "pinnedAsTab": true
             }
-          }
+          },
+          "teamName": "Team Balie & Winkel — Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "dienst",
+              "name": "Dienstoverdracht",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Dienstlogboek_Balie_2026.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
+          "completionSummary": "Efficiënt samengewerkt! Een vastgepind teamdocument is voor iedere collega tijdens de dienst met één klik bereikbaar."
         }
       },
       {
@@ -809,7 +913,48 @@
               "type": "meetingState",
               "shareMode": "window"
             }
-          }
+          },
+          "teamName": "Team Balie & Winkel — Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "dienst",
+              "name": "Dienstoverdracht",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Miriam (Teamleider)",
+              "type": "post",
+              "text": "We starten om 10:00 uur het teamoverleg. Demp je microfoon bij binnenkomst en deel straks alleen het juiste app-venster.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Agenda_Teamoverleg_Juni.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
+          "completionSummary": "Professioneel vergaderd! Gedempt binnenkomen en alleen het juiste venster delen voorkomt ruis en datalekken."
         }
       }
     ]

@@ -320,3 +320,25 @@ To keep E2E tests opaque-box yet deterministic across all 4 levels, 8 simulators
   - `clampPopup(popupEl, boundsEl)`: clamps horizontal position of an open dropdown/popover inside `boundsEl` (or viewport) so `0px` horizontal overflow is guaranteed.
   - `bindOutsideAndEscape(rootEl, onDismiss)`: binds `document` click-outside and `keydown` Escape dismissal; returns `cleanup()` function for `destroy()`.
   - `createHistory(limit = 40)`: returns `{ push(snap), undo(), redo(), canUndo(), canRedo(), reset(initialSnap), current() }`.
+
+---
+
+## Round 5: Realistische Trainingsomgeving & Leskwaliteit (2026-12-14)
+
+### Additional Feature Inventory (Survey-Verified by `explorer_r5_lessons_1`, `explorer_r5_shell_2`, `explorer_r5_simulators_3`)
+| # | Feature | Description | Milestone | Source |
+|---|---|---|---|---|
+| F25 | Oefenmodus vs. Zelfstandig / Praktijkproef-modus, Foutenlogboek & BPV-Reflectie | Toggleable `practiceMode` (`guided` vs. `independent`, default `independent` on Week 5 `isExam: true`, in `.shell-sidebar` for 0px overflow); persistent per-mission `Aandachtspunten` error log + targeted `.retry-banner` CTA; interactive post-lesson debrief & `bpvReflectie` self-check persisted in `SafeStorage`; Werkopdracht framing + session pacing timer + `<kbd>` shortcut formatting; portal weak-spot filters (`Alle`/`Nog te doen`/`Herkansen (<80%)`/`Behaald`) & smart next-lesson bar; opt-in `embed.html` exam-mode toggle | R5-1 | `explorer_r5_shell_2`, `explorer_r5_lessons_1` |
+| F26 | Core Office 4 Simulators M365 "WHY" Diagnostics & Micro-Interactions | Excel specific Dutch explanations for `#NAAM?`/`#DEEL/0!`/`#WAARDE!`/`#VERW!`/`#N/B`, Auto-Fill Down `$` diagnostic warning, anti-hardcoding rationale, live Dutch function-syntax hint pill; Outlook `Allen beantwoorden` warning, AVG BCC guard on `requireBcc`, `Ctrl+B/I/U` in compose textarea; Word direct-formatting vs. Heading Styles tip & PDF alt-text warning; PowerPoint non-silent object actions, accurate a11y copy, section validation & Slide Master rationale | R5-2 | `explorer_r5_simulators_3` |
+| F27 | Cloud, Collab, Productivity & Security/AI M365 "WHY" Diagnostics | Security/AI expanded Dutch PII regex (emails, `06-`, `NL..` IBAN, `geboortedatum`/`pincode`/`paspoort`) with category explanation, `avg-verify` remaining count & AI hallucination rationale; Teams wrong-channel / new-post-instead-of-thread nudges & pre-join meeting guard; OneDrive illegal filename char validation, non-PII `"Iedereen met de link"` warning & same-folder move notice; Productivity Forms `"Iedereen"` org-scope warning, specific question-setting explanations, OneNote `Ctrl+B/I/U` & Planner overdue rationale | R5-3 | `explorer_r5_simulators_3` |
+| F28 | Rich Workplace Lesson Data, Validator Fixes & Spiekbriefje Depth | Fix 4 confirmed briefing/checklist ↔ validator bugs (`n1-basis-w3-m1`, `n2-veilig-ai-w1-m3`, `n2-veilig-ai-w5-m1`, `n4-veilig-ai-w1-m1`); eliminate all 46 default-only Week 5 Praktijkproef workspaces + diversify `veilig-ai` N2–N4 cases; expand all 27 single-block Word missions to 3–5 block workplace documents; enrich all 93 single-tip N2–N4 `spiekbriefje` arrays to ≥2 tips with M365 shortcuts; add workplace `completionSummary` to Week 5 Praktijkproeven | R5-4 | `explorer_r5_lessons_1` |
+
+### Round 5 Milestones (Exclusive File Ownership)
+| # | Name | Scope (Exclusive File Ownership) | Dependencies | Status |
+|---|---|---|---|---|
+| R5-1 | Shell, Praktijkproef Mode, Mistake Coaching, BPV-Reflectie & Portal | `js/game-core.js`, `js/storage.js`, `js/portal.js`, `css/game-ui.css`, `css/portal.css`, `index.html`, `embed.html`, `tests/unit/test_core.mjs` | Survey | DONE (ESLint 0/0, 45/45 unit) |
+| R5-2 | Core Office 4 Simulators Diagnostics & Micro-Interactions | `js/engines/engine-excel.js`, `js/engines/engine-word.js`, `js/engines/engine-outlook.js`, `js/engines/engine-powerpoint.js`, `css/engines-office.css`, `tests/unit/test_engines_office.mjs` | Survey | DONE (ESLint 0/0, 21/21 unit) |
+| R5-3 | Cloud/Collab/Productivity/Security-AI 4 Simulators Diagnostics | `js/engines/engine-security-ai.js`, `js/engines/engine-teams.js`, `js/engines/engine-onedrive.js`, `js/engines/engine-productivity.js`, `css/engines-collab.css`, `tests/unit/test_engines_collab.mjs` | Survey | DONE (ESLint 0/0, 21/21 unit) |
+| R5-4 | Lesson Data Realism, Validator Fixes, Spiekbriefje & Workspaces | `js/data/n1-basiscursus.js`, `js/data/n2-*.js`, `js/data/n3-*.js`, `js/data/n4-*.js`, `tests/unit/test_content_n1_n2.mjs`, `tests/unit/test_content_n3.mjs`, `tests/unit/test_content_n4.mjs` | Survey | DONE (ESLint 0/0, 4/4 content suites, 0 defaults/stubs) |
+| R5-5 | Final Verification Wave & Whole-Project Forensic Audit | Full ESLint, Node unit tests, Playwright E2E Tiers 1–4 (253+ tests), 2 Reviewers + 2 Challengers + 1 Forensic Auditor | R5-1..R5-4 | DONE (Iter 2 PASS: ESLint 0/0, 92/92 unit, 253/253 E2E, 2/2 Reviewers APPROVE, 2/2 Challengers APPROVE, Auditor CLEAN) |
+

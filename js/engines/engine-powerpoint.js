@@ -1795,7 +1795,7 @@
             sync('Dia-indeling gewijzigd naar ' + formatPptLabel('layout', sl.layout) + '.');
           } else if (act === 'set-theme') {
             state.master.theme = val || 'default';
-            sync('Diamodel-thema gewijzigd naar ' + formatPptLabel('theme', state.master.theme) + '.');
+            sync('Diamodel-thema gewijzigd naar ' + formatPptLabel('theme', state.master.theme) + ' — kleuren en huisstijl worden direct op alle dia’s consistent toegepast.');
           } else if (act === 'view-mode') {
             ui.viewMode = (val === 'sorter' || val === 'reading') ? val : 'normal';
             const modeLabel = ui.viewMode === 'sorter' ? 'Diasorteerder' : (ui.viewMode === 'reading' ? 'Leesweergave' : 'Normaal');
@@ -1832,7 +1832,14 @@
             sync(sl.hidden ? 'Dia verborgen voor de presentatie.' : 'Dia weer zichtbaar gemaakt.');
           } else if (act === 'set-section') {
             const inp = containerEl.querySelector('[data-pinput="section"]');
-            sl.section = (inp && inp.value.trim()) || sl.section;
+            const secVal = inp ? inp.value.trim() : '';
+            if (!secVal) {
+              if (api && typeof api.showFeedback === 'function') {
+                api.showFeedback('Vul eerst een duidelijke sectienaam in (bijv. "Inleiding" of "Resultaten") voordat je de sectie opslaat.', 'info');
+              }
+              return;
+            }
+            sl.section = secVal;
             sync('Sectie opgeslagen: ' + sl.section);
           } else if (act === 'add-obj') {
             const newId = 'o' + (sl.objects.length + 1) + '_' + Date.now().toString(36);
@@ -1851,7 +1858,12 @@
             state.selectedObjectId = newId;
             sync(labelMap[val] + ' toegevoegd aan de dia.');
           } else if (act === 'align-obj') {
-            if (!obj) return;
+            if (!obj) {
+              if (api && typeof api.showFeedback === 'function') {
+                api.showFeedback('Selecteer of voeg eerst een object op de dia toe voordat je kunt uitlijnen.', 'info');
+              }
+              return;
+            }
             obj.aligned = true;
             for (let k = 0; k < sl.objects.length; k += 1) {
               sl.objects[k].aligned = true;
@@ -1871,7 +1883,12 @@
             sl.hyperlinkTarget = 's1';
             sync('Interactieve Overzichtszoom / dia-hyperlink ingevoegd.');
           } else if (act === 'save-obj') {
-            if (!obj) return;
+            if (!obj) {
+              if (api && typeof api.showFeedback === 'function') {
+                api.showFeedback('Selecteer of voeg eerst een object op de dia toe om eigenschappen of alt-tekst op te slaan.', 'info');
+              }
+              return;
+            }
             const aInp = containerEl.querySelector('[data-pinput="obj-alt"]');
             if (aInp) {
               const alt = aInp.value.trim();
@@ -1889,13 +1906,13 @@
           } else if (act === 'save-master-footer') {
             const fInp = containerEl.querySelector('[data-pinput="master-footer"]');
             state.master.footerText = fInp ? fInp.value.trim() : '';
-            sync('Voettekst via het Diamodel op alle dia’s toegepast.');
+            sync('Voettekst via het Diamodel op alle dia’s toegepast — zo blijft de huisstijl en voettekst direct op elke dia consistent.');
           } else if (act === 'toggle-slidenum') {
             state.master.showSlideNumbers = !state.master.showSlideNumbers;
-            sync(state.master.showSlideNumbers ? 'Dianummers ingeschakeld in het Diamodel.' : 'Dianummers uitgeschakeld.');
+            sync(state.master.showSlideNumbers ? 'Dianummers ingeschakeld in het Diamodel — nu direct zichtbaar en consistent op alle dia’s.' : 'Dianummers uitgeschakeld in het Diamodel.');
           } else if (act === 'toggle-master-logo') {
             state.master.logoAdded = !state.master.logoAdded;
-            sync(state.master.logoAdded ? 'ROCvA-logo centraal in het Diamodel geplaatst.' : 'Logo verwijderd uit Diamodel.');
+            sync(state.master.logoAdded ? 'ROCvA-logo centraal in het Diamodel geplaatst — zo staat de huisstijl direct op alle dia’s op dezelfde positie.' : 'Logo verwijderd uit Diamodel.');
           } else if (act === 'save-handout') {
             const hInp = containerEl.querySelector('[data-pinput="handout-header"]');
             state.master.handoutHeader = hInp ? hInp.value.trim() : '';
@@ -1910,7 +1927,12 @@
             }
             sync('Overgang "' + formatPptLabel('transition', chosen) + '" consequent op alle dia’s toegepast.', 'success');
           } else if (act === 'animate') {
-            if (!obj) return;
+            if (!obj) {
+              if (api && typeof api.showFeedback === 'function') {
+                api.showFeedback('Selecteer of voeg eerst een object op de dia toe voordat je een animatie koppelt.', 'info');
+              }
+              return;
+            }
             obj.animation = val;
             sync('Animatie "' + formatPptLabel('animation', val) + '" gekoppeld aan ' + obj.label + '.');
           } else if (act === 'presenter-view') {
@@ -1949,14 +1971,18 @@
             }
           } else if (act === 'check-a11y') {
             const issues = [];
+            let missingTitle = false;
+            let missingAlt = false;
             for (let s = 0; s < state.slides.length; s += 1) {
               const sld = state.slides[s];
               if (!sld.title || sld.title.trim().length < 1) {
+                missingTitle = true;
                 issues.push({ slideIdx: s, objId: '', message: 'Dia ' + (s + 1) + ' mist een duidelijke diatitel.' });
               }
               for (let o = 0; o < sld.objects.length; o += 1) {
                 const ob = sld.objects[o];
                 if (ob.type === 'image' && ob.altText.trim().length < 6) {
+                  missingAlt = true;
                   issues.push({ slideIdx: s, objId: ob.id, message: 'Dia ' + (s + 1) + ': afbeelding "' + ob.label + '" mist beschrijvende alt-tekst (min. 6 tekens).' });
                 }
               }
@@ -1964,7 +1990,15 @@
             ui.a11yReport = { issues };
             if (issues.length > 0) {
               render();
-              recordErr('Toegankelijkheidscontrole: er is nog een afbeelding zonder alt-tekst! Klik op "Ga naar dia" om dit direct op te lossen.');
+              let errText;
+              if (missingTitle && missingAlt) {
+                errText = 'Toegankelijkheidscontrole: er ontbreekt een diatitel én een afbeelding mist beschrijvende alt-tekst! Klik op "Ga naar dia" om dit direct op te lossen.';
+              } else if (missingTitle) {
+                errText = 'Toegankelijkheidscontrole: een of meer dia’s missen een duidelijke diatitel (nodig voor schermlezers en overzicht). Klik op "Ga naar dia" om dit direct op te lossen.';
+              } else {
+                errText = 'Toegankelijkheidscontrole: er is nog een afbeelding zonder beschrijvende alt-tekst (min. 6 tekens)! Klik op "Ga naar dia" om dit direct op te lossen.';
+              }
+              recordErr(errText);
               return;
             }
             state.accessibilityChecked = true;

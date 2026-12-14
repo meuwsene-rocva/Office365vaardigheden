@@ -532,6 +532,21 @@
               "id": "b1",
               "text": "Weekrooster Kinderopvang De Kade",
               "style": "title"
+            },
+            {
+              "id": "b2",
+              "text": "Locatie: Amsterdam-Westpoort · Periode: Week 24 (juni 2026)",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Dit rooster geeft per dag aan welke pedagogisch medewerker en stagiair op de groepen staan.",
+              "style": "normal"
+            },
+            {
+              "id": "b4",
+              "text": "Ruilen van diensten gebeurt altijd in overleg met teamleider Miriam voor donderdag 12:00 uur.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -572,6 +587,16 @@
               "id": "b1",
               "text": "Groepsindeling en bereikbaarheid",
               "style": "heading1"
+            },
+            {
+              "id": "b2",
+              "text": "Bij afwezigheid of ziekte bel je voor 07:30 uur de dienstdoende coördinator op de vestiging.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Controleer hieronder of alle groepsnamen en bezettingen voor de vrijdagdienst volledig zijn ingevuld.",
+              "style": "normal"
             }
           ],
           "tables": [
@@ -635,6 +660,16 @@
               "id": "b1",
               "text": "Totaaloverzicht week 24 — Kinderopvang De Kade",
               "style": "heading1"
+            },
+            {
+              "id": "b2",
+              "text": "In dit weekoverzicht staan de openingstijden, groepsbezetting en achterwacht per locatie naast elkaar.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Omdat het overzicht vijf werkdagen en vier groepen bevat, is liggende afdrukstand nodig voor de kantineprint.",
+              "style": "normal"
             }
           ],
           "tables": [
@@ -763,6 +798,21 @@
               "id": "b1",
               "text": "Veiligheidsinstructie bouwplaats Noordzee",
               "style": "title"
+            },
+            {
+              "id": "b2",
+              "text": "Op het volledige bouwterrein van Bouwbedrijf Noordzee geldt een verplichte helm- en veiligheidsschoenenzone.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Bezoekers en nieuwe stagiairs melden zich altijd eerst bij de uitvoerder in de bouwkeet voor instructie en PBM-uitgifte.",
+              "style": "normal"
+            },
+            {
+              "id": "b4",
+              "text": "Plaats hieronder de veiligheidsfoto met duidelijke alt-tekst zodat ook collega’s met een schermlezer de instructie begrijpen.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -802,6 +852,16 @@
               "id": "b1",
               "text": "Persoonlijke beschermingsmiddelen (PBM)",
               "style": "heading1"
+            },
+            {
+              "id": "b2",
+              "text": "Elke medewerker controleert voor aanvang van de dienst of veiligheidshelm, gehoorbescherming en veiligheidsbril onbeschadigd zijn.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Versleten of beschadigde materialen worden direct kosteloos omgeruild bij het magazijn van vestiging Noordzee.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -841,6 +901,21 @@
               "id": "b1",
               "text": "Veiligheidsregels en controlelijst",
               "style": "heading1"
+            },
+            {
+              "id": "b2",
+              "text": "1. Houd vluchtwegen en nooduitgangen rond de werkplaats altijd volledig vrij van pallets en gereedschap.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "2. Meld onveilige situaties of bijna-ongevallen dezelfde werkdag via het veiligheidsformulier bij de uitvoerder.",
+              "style": "normal"
+            },
+            {
+              "id": "b4",
+              "text": "Op de volgende pagina begint de aftekenlijst voor nieuwe medewerkers en BPV-stagiairs.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -912,6 +987,14 @@
       {
         "titel": "Praktijkproef N2 Word",
         "tekst": "Combineer alle vaardigheden uit week 1–4: koppen, opsomming, tabel, afbeelding met alt-tekst, paginanummers en PDF."
+      },
+      {
+        "titel": "Lint-pad stijlen & opsomming",
+        "tekst": "Selecteer een regel en kies Start → Stijlen (Titel of Kop 1) of Start → Opsommingstekens. Gebruik Ctrl+B voor vet en Ctrl+Z als je een stap wilt terugdraaien."
+      },
+      {
+        "titel": "Invoegen & PDF-export",
+        "tekst": "Voeg tabellen, afbeeldingen en paginanummers in via tabblad Invoegen. Exporteer je eindverslag via Bestand → Exporteren als PDF zodat de opmaak vaststaat."
       }
     ],
     "docenttips": "Plan de laatste 10 minuten strak zodat ook studenten die één extra poging nodig hebben voor de 80%-grens hun PDF-certificaat rustig kunnen opslaan en inleveren.",
@@ -976,7 +1059,8 @@
               "prop": "list",
               "value": "bullet"
             }
-          }
+          },
+          "completionSummary": "Sterke basis! Met echte Word-stijlen en een opsomming is je stageverslag direct overzichtelijk voor je praktijkopleider."
         }
       },
       {
@@ -1003,6 +1087,16 @@
               "id": "b1",
               "text": "2. Stage-uren en werkplek",
               "style": "heading1"
+            },
+            {
+              "id": "b2",
+              "text": "Tijdens mijn BPV-periode bij het leerbedrijf houd ik wekelijks mijn gewerkte uren, taken en begeleidingsmomenten bij.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Een overzichtelijke urentabel en een toegankelijke werkplekfoto helpen mijn praktijkopleider en SLB-docent om mijn voortgang snel te beoordelen.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -1015,7 +1109,8 @@
               "type": "imageAltText",
               "minLength": 10
             }
-          }
+          },
+          "completionSummary": "Mooi gedaan! Een duidelijke urentabel en toegankelijke alt-tekst maken je BPV-document professioneel en inclusief."
         }
       },
       {
@@ -1042,6 +1137,16 @@
               "id": "b1",
               "text": "3. Evaluatie en handtekening praktijkopleider",
               "style": "heading1"
+            },
+            {
+              "id": "b2",
+              "text": "In deze eindparagraaf vat ik samen welke Microsoft 365-vaardigheden ik op de werkvloer heb toegepast en welke ontwikkelpunten ik meeneem.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Na akkoord van de praktijkopleider lever ik het definitieve stageverslag als onbewerkbaar PDF-bestand in via Canvas.",
+              "style": "normal"
             }
           ],
           "checks": {
@@ -1054,7 +1159,8 @@
               "type": "formsProtection",
               "exportedPdf": true
             }
-          }
+          },
+          "completionSummary": "Verzendklaar! Met koptekst, paginanummers en een PDF-export blijft je opmaak op elk apparaat exact gelijk."
         }
       }
     ]

@@ -1318,6 +1318,14 @@
       {
         "titel": "MO-211 Expert Praktijkproef",
         "tekst": "Combineer X.ZOEKEN, geneste ALS/EN, gegevensvalidatie, Doelzoeken, Draaitabel + Slicer en werkbladbeveiliging."
+      },
+      {
+        "titel": "X.ZOEKEN & geneste ALS/EN",
+        "tekst": "Gebruik =X.ZOEKEN(...) voor flexibele opzoekacties en combineer =ALS(EN(...);...;...) met F4 ($-tekens) voor foutloze beslisregels."
+      },
+      {
+        "titel": "Validatie, Doelzoeken & Draaitabel",
+        "tekst": "Stel op Gegevens zowel Gegevensvalidatie als Wat-als-analyse → Doelzoeken in, bouw een Draaitabel met Slicer en sluit af met werkbladbeveiliging."
       }
     ],
     "docenttips": "Tip voor de praktijkproef: schakel de werkbladbeveiliging pas als allerlaatste stap in, nadat X.ZOEKEN, Doelzoeken en de Draaitabel volledig geverifieerd zijn.",
@@ -1420,7 +1428,8 @@
               ],
               "expectedValue": "Promoten"
             }
-          }
+          },
+          "completionSummary": "MO-211 Expert analyse! Met X.ZOEKEN en geneste ALS/EN-regels automatiseer je complexe managementbeslissingen zonder foutgevoelig handwerk."
         }
       },
       {
@@ -1493,7 +1502,8 @@
             "c2": {
               "type": "goalSeek"
             }
-          }
+          },
+          "completionSummary": "Betrouwbare stuurinformatie! Gegevensvalidatie voorkomt invoerfouten en met Doelzoeken reken je direct scenario’s voor de directie door."
         }
       },
       {
@@ -1555,7 +1565,8 @@
             "c2": {
               "type": "sheetProtected"
             }
-          }
+          },
+          "completionSummary": "Directieklaar dashboard! Een Draaitabel met Slicer en werkbladbeveiliging geeft managers interactief inzicht zonder risico op kapotte formules."
         }
       }
     ]

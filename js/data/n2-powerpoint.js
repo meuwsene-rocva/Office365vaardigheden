@@ -56,6 +56,14 @@
       {
         "titel": "Dia-indelingen",
         "tekst": "Kies voor de eerste dia \"Titeldia\" en voor inhoudsdia’s \"Titel en inhoud\" of \"Twee kolommen\"."
+      },
+      {
+        "titel": "Nieuwe dia & indeling kiezen",
+        "tekst": "Druk op Ctrl+M voor een nieuwe dia en kies via Start → Indeling direct de juiste structuur (Titeldia, Titel en inhoud of Twee kolommen)."
+      },
+      {
+        "titel": "Snel wisselen & opslaan",
+        "tekst": "Gebruik Ctrl+Z om een fout direct ongedaan te maken en F5 om je presentatie vanaf dia 1 in volledig scherm te testen."
       }
     ],
     "docenttips": "Leer studenten direct om de knop “Indeling” te gebruiken in plaats van steeds handmatig nieuwe tekstvakken op een lege dia te tekenen.",
@@ -462,6 +470,14 @@
       {
         "titel": "Tabellen & Uitlijning",
         "tekst": "Zet cijfers op een dia liever in een compacte tabel en lijn objecten strak uit met \"Netjes uitlijnen\"."
+      },
+      {
+        "titel": "Tabellen & objecten uitlijnen",
+        "tekst": "Voeg een tabel toe via Invoegen → Tabel en zet losse vakken recht met Start → Schikken → Uitlijnen zodat je dia rustig oogt."
+      },
+      {
+        "titel": "Handige sneltoetsen op de dia",
+        "tekst": "Gebruik Ctrl+D om een geselecteerd object direct te dupliceren en Ctrl+Z als een verplaatsing niet naar wens is."
       }
     ],
     "docenttips": "Laat studenten bewust zien dat de knop “Uitlijnen” sneller en preciezer werkt dan op het oog met de muis schuiven.",
@@ -839,6 +855,14 @@
       {
         "titel": "Praktijkproef N2 PowerPoint",
         "tekst": "Zorg voor 3 dia’s, ROCvA-huisstijl, afbeelding met alt-tekst, rustige overgangen, sprekersnotities en PDF-export."
+      },
+      {
+        "titel": "Huisstijl & toegankelijkheid",
+        "tekst": "Kies via Ontwerpen → Thema’s direct de ROCvA-huisstijl en voeg via Afbeeldingsopmaak → Alt-tekst een korte beschrijving toe bij elke foto."
+      },
+      {
+        "titel": "Overgangen, notities & PDF",
+        "tekst": "Stel op Overgangen een rustige overgang (Vervagen) in op alle dia’s, typ sprekersnotities onder de dia en exporteer via Bestand → PDF."
       }
     ],
     "docenttips": "Laat studenten vóór het afronden alle vijf dia’s nog één keer snel doorlopen in de miniatuurbalk om te controleren of titel, contrast en overgang overal kloppen.",
@@ -891,7 +915,8 @@
               "theme": "rocva",
               "showSlideNumbers": true
             }
-          }
+          },
+          "completionSummary": "Strakke start! Een vaste huisstijl en dianummers geven je stagepresentatie meteen een rustige, zakelijke uitstraling."
         }
       },
       {
@@ -923,7 +948,50 @@
               "objectType": "image",
               "minLength": 10
             }
-          }
+          },
+          "slides": [
+            {
+              "id": "s1",
+              "title": "BPV-presentatie — Mijn werkzaamheden bij De Kade",
+              "subtitle": "MBO Niveau 2 · Praktijkproef PowerPoint",
+              "layout": "title",
+              "section": "Introductie",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Korte samenvatting",
+                  "content": "Overzicht van taken, roosters en samenwerking met collega’s.",
+                  "altText": "",
+                  "aligned": false,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Dagelijkse praktijk op mijn stageplek",
+              "subtitle": "",
+              "layout": "content",
+              "section": "Praktijk",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "image",
+                  "label": "Werkplekfoto balie",
+                  "content": "Foto van stagiair bij de ontvangstbalie van De Kade",
+                  "altText": "",
+                  "aligned": false,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            }
+          ],
+          "completionSummary": "Netjes vormgegeven! Uitgelijnde objecten, een tabel en alt-tekst maken je dia’s voor iedereen goed leesbaar."
         }
       },
       {
@@ -955,7 +1023,76 @@
               "type": "presenterOrExport",
               "exportedFormat": "pdf"
             }
-          }
+          },
+          "slides": [
+            {
+              "id": "s1",
+              "title": "BPV-presentatie — Eindoplevering",
+              "subtitle": "MBO College Westpoort · Stagebeoordeling",
+              "layout": "title",
+              "section": "Start",
+              "transition": "none",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Agenda",
+                  "content": "1. Stagebedrijf  2. Mijn taken  3. Wat ik heb geleerd",
+                  "altText": "",
+                  "aligned": true,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Belangrijkste leerresultaten",
+              "subtitle": "",
+              "layout": "content",
+              "section": "Kern",
+              "transition": "none",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Resultaten",
+                  "content": "Zelfstandig klanten ontvangen, voorraad bijhouden en rapportages maken.",
+                  "altText": "",
+                  "aligned": true,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Dank voor uw aandacht & vragen",
+              "subtitle": "",
+              "layout": "content",
+              "section": "Afsluiting",
+              "transition": "none",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Contact",
+                  "content": "Stagebeoordeling bespreken met praktijkopleider en SLB-docent.",
+                  "altText": "",
+                  "aligned": true,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            }
+          ],
+          "completionSummary": "Klaar om te presenteren! Subtiele overgangen, sprekersnotities en een PDF-hand-out helpen je ontspannen voor de groep staan."
         }
       }
     ]

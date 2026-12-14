@@ -56,6 +56,14 @@
       {
         "titel": "Privékanalen & Governance (MBO Raad 2.4 C)",
         "tekst": "Vink \"Privékanaal\" aan voor vertrouwelijke HR- of klantcases en beperk gast-/kanaalmachtigingen in Teambeheer."
+      },
+      {
+        "titel": "Privékanaal & rolrechten",
+        "tekst": "Maak voor vertrouwelijke bestuurs- of HR-zaken een Privékanaal (slotje) aan en stel op Teambeheer strikte lid- en gastrechten plus een teamcharter in."
+      },
+      {
+        "titel": "Duidelijke kanaalafspraken",
+        "tekst": "Leg in het teamcharter vast waar formele besluiten, bestanden en escalaties thuishoren zodat informatie niet versnippert over losse chats."
       }
     ],
     "docenttips": "Benadruk dat leden van een Privékanaal altijd eerst lid van het bovenliggende Team moeten zijn — een subtiel maar belangrijk detail in Teams-beheer.",
@@ -213,6 +221,14 @@
       {
         "titel": "Geïntegreerde Projecthub",
         "tekst": "Verbind SharePoint, Planner, Forms en OneNote in één kanaal zodat co-creatie zonder schakelen verloopt."
+      },
+      {
+        "titel": "Projecthub met geïntegreerde tabs",
+        "tekst": "Koppel op Bestanden & Tabs apps zoals Planner en OneNote als vast tabblad en pin het kerndocument vast zodat het hele projectteam één startpunt heeft."
+      },
+      {
+        "titel": "Snel schakelen met Ctrl+E",
+        "tekst": "Gebruik Ctrl+E om dwars door alle kanalen, tabs en vastgepinde documenten naar besluiten of actiehouders te zoeken."
       }
     ],
     "docenttips": "Laat studenten herkenbare, korte tabnamen kiezen (“Takenbord”, “Notulen”, “Contracten”) in plaats van lange standaardnamen met systeemcodes.",
@@ -371,6 +387,14 @@
       {
         "titel": "Online conferentie & Breakout rooms",
         "tekst": "Combineer Lobby, Breakout rooms, schermdeel-hygiëne (alleen app-venster) en opnametoestemming voor grote workshops."
+      },
+      {
+        "titel": "Lobby, Breakout rooms & AVG-opname",
+        "tekst": "Activeer Lobby voor externe deelnemers, maak Breakout rooms aan voor deelsessies en start een opname pas ná aantoonbare toestemming."
+      },
+      {
+        "titel": "Regie-sneltoetsen",
+        "tekst": "Houd controle tijdens grote sessies met Ctrl+Shift+M (dempen), Ctrl+Shift+K (hand) en deel uitsluitend één geselecteerd app-venster."
       }
     ],
     "docenttips": "Herinner studenten aan het nut van een 2-minutenwaarschuwing via “Aankondiging maken” voordat je breakout rooms sluit — dat voorkomt abrupt afgekapte gesprekken.",
@@ -525,6 +549,14 @@
       {
         "titel": "Digitale identiteit & Coaching (MBO Raad 2.6 C)",
         "tekst": "Stel een helder teamcharter op voor reactietijden, naamgeving, profielbeheer en opname-ethiek en coach nieuwe stagiairs."
+      },
+      {
+        "titel": "Collega’s coachen op werkafspraken",
+        "tekst": "Geef constructieve feedback in threads met @vermelding, stimuleer gebruik van kanalen boven losse groepschats en bewaak schermdeel-hygiëne."
+      },
+      {
+        "titel": "Professionele digitale identiteit",
+        "tekst": "Houd je status actueel, communiceer helder en respectvol en voorkom vermenging van privémeldingen met zakelijke vergaderingen."
       }
     ],
     "docenttips": "Laat Niveau 4-studenten merken dat “regie voeren” niet betekent streng commanderen, maar heldere afspraken maken waar iedereen beter van wordt.",
@@ -691,6 +723,14 @@
       {
         "titel": "Praktijkproef N4 Teams Regie & Governance",
         "tekst": "Combineer privékanaal, rolrechten, gekoppelde apps, schermdeel-hygiëne, AVG-opname en breakout rooms."
+      },
+      {
+        "titel": "Privékanaal, governance & projecthub",
+        "tekst": "Maak Privékanaal Directie_Vertrouwelijk aan, borg rolrechten + teamcharter op Teambeheer en koppel Planner + het bewerkte kerndocument als tabblad."
+      },
+      {
+        "titel": "Conferentieregie op niveau 4",
+        "tekst": "Combineer op Vergadering Lobby, Breakout rooms, vensterdeling en opname met voorafgaande toestemming voor een AVG-veilige conferentie."
       }
     ],
     "docenttips": "Check dat studenten vóór de breakout-room-start alle rollen en de lobby goed hebben gezet; achteraf corrigeren tijdens een live sessie levert strafpunten op.",
@@ -727,7 +767,39 @@
               "memberRoles": true,
               "policySaved": true
             }
-          }
+          },
+          "teamName": "Programma Governance & Directie — Amstel Advies",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "projecthub",
+              "name": "Projecthub Q3",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Programmamanager Sofie",
+              "type": "post",
+              "text": "Richt voor het bestuur een Privékanaal Directie_Vertrouwelijk in en leg direct de rolrechten en het teamcharter vast.",
+              "replies": []
+            }
+          ],
+          "completionSummary": "Stevige teamgovernance! Een vertrouwelijk privékanaal, rolrechten en teamcharter beschermen gevoelige bestuursinformatie."
         }
       },
       {
@@ -759,7 +831,38 @@
               "type": "tabPinned",
               "tabIncludes": "planner"
             }
-          }
+          },
+          "teamName": "Programma Governance & Directie — Amstel Advies",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "projecthub",
+              "name": "Projecthub Q3",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Programmaplan_Governance_Q3.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
+          "completionSummary": "Geïntegreerde projecthub! Gekoppelde Planner-tabs en vastgepinde kerndocumenten versnellen besluitvorming en co-creatie."
         }
       },
       {
@@ -792,7 +895,48 @@
               "shareMode": "window",
               "recordingWithConsent": true
             }
-          }
+          },
+          "teamName": "Programma Governance & Directie — Amstel Advies",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "projecthub",
+              "name": "Projecthub Q3",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Programmamanager Sofie",
+              "type": "post",
+              "text": "Vandaag leiden we de online conferentie met 40 deelnemers. Bereid lobby, breakout rooms, vensterdeling en AVG-opnametoestemming voor.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Conferentie_Draaiboek_2026.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
+          "completionSummary": "Conferentie professioneel geregisseerd! Lobby, breakout rooms, vensterdeling en AVG-opname geven volledige controle over grote sessies."
         }
       }
     ]

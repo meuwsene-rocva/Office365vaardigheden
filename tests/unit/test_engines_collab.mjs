@@ -849,6 +849,287 @@ test('SecurityAiEngine (R2 Iter 2): typing BSN/PII after successful Copilot cp-r
   ctrl.destroy();
 });
 
+test('SecurityAiEngine (R5-3 P0-2): expanded PII categories, avg-verify remaining count, and hallucination rationale', () => {
+  // Pure helper checks across all PII categories + safe prompt
+  assert.equal(SecurityAiEngine.detectCopilotPiiCategory('Stuur naar jan.jansen@gmail.com')?.id, 'email');
+  assert.equal(SecurityAiEngine.detectCopilotPiiCategory('Bel klant op 06-12345678')?.id, 'phone');
+  assert.equal(SecurityAiEngine.detectCopilotPiiCategory('Rekening NL91ABNA0417164300')?.id, 'iban');
+  assert.equal(SecurityAiEngine.detectCopilotPiiCategory('BSN 123456789')?.id, 'bsn');
+  assert.equal(SecurityAiEngine.detectCopilotPiiCategory('Mijn geboortedatum en pincode')?.id, 'secret');
+  assert.equal(SecurityAiEngine.detectCopilotPiiCategory('Vat de veiligheidsregels samen voor nieuwe stagiairs'), null);
+
+  const errors = [];
+  const feedbackLog = [];
+  const container = createMockContainer();
+  const ctrl = SecurityAiEngine.mount(container, {
+    config: { initialMode: 'copilot' },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbackLog.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  // Email in prompt -> blocked with specific category + AVG rationale
+  const goalInp = container.querySelector('[data-sinput="cp-goal"]');
+  goalInp.value = 'Schrijf mail naar klant.test@bedrijf.nl over stage';
+  goalInp.dispatchEvent({ type: 'input' });
+  container.querySelector('[data-sact="cp-run"]').click();
+  assert.equal(ctrl.getState().copilot.promptExecuted, false);
+  assert.ok(errors.some((e) => e.includes('e-mailadres') && e.includes('AVG')), 'Should name e-mailadres and AVG');
+
+  // Dutch IBAN in prompt -> blocked with IBAN category
+  goalInp.value = 'Controleer betaling voor NL91ABNA0417164300';
+  goalInp.dispatchEvent({ type: 'input' });
+  container.querySelector('[data-sact="cp-run"]').click();
+  assert.ok(errors.some((e) => e.includes('IBAN')), 'Should name IBAN category');
+
+  // Safe prompt executes cleanly -> flag hallucination explains WHY
+  goalInp.value = 'Vat de werkafspraken helder samen voor nieuwe stagiairs';
+  goalInp.dispatchEvent({ type: 'input' });
+  container.querySelector('[data-sact="cp-run"]').click();
+  assert.equal(ctrl.getState().copilot.promptExecuted, true);
+
+  const hallBtn = container.querySelector('[data-sact="toggle-hall"][data-aoid="ao2"]');
+  assert.ok(hallBtn, 'Hallucination toggle button should exist');
+  hallBtn.click();
+  assert.ok(feedbackLog.some((f) => f.msg.includes('Hallucinatie') && f.msg.includes('werkdocumenten')), 'Flagging hallucination should explain workplace risk');
+
+  // Switch to AVG -> avg-verify reports exact remaining count (3, then 1)
+  container.querySelector('[data-smode="avg"]').click();
+  container.querySelector('[data-sact="avg-verify"]').click();
+  assert.ok(errors.some((e) => e.includes('3 niet-geanonimiseerde persoonsgegevens')), 'avg-verify should report exact count 3');
+
+  container.querySelector('[data-sact="toggle-redact"][data-spid="sp2"]').click();
+  container.querySelector('[data-sact="toggle-redact"][data-spid="sp4"]').click();
+  container.querySelector('[data-sact="avg-verify"]').click();
+  assert.ok(errors.some((e) => e.includes('1 niet-geanonimiseerd persoonsgegeven')), 'avg-verify should report exact count 1');
+
+  ctrl.destroy();
+});
+
+test('TeamsEngine (R5-3 P0-3): threadReply vs new-post guidance, wrong channel/type/mention nudges, and pre-join meeting guard', () => {
+  // 1. Mission expects threadReply -> starting new-post gives Teams thread guidance (info, not blind success)
+  const fb1 = [];
+  const c1 = createMockContainer();
+  const ctrl1 = TeamsEngine.mount(c1, {
+    config: {
+      checks: {
+        chk1: { type: 'threadReply', threadId: 'th1', minLength: 5 },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { fb1.push({ msg, type }); },
+    recordError() {},
+    completeMission() {},
+  });
+
+  const postInp1 = c1.querySelector('[data-tminput="post-text"]');
+  postInp1.value = 'Dit is een nieuw los gesprek in het kanaal';
+  c1.querySelector('[data-tmact="new-post"]').click();
+  assert.ok(fb1.some((f) => f.type === 'info' && f.msg.includes('Beantwoorden') && f.msg.includes('thread')), 'Should nudge to reply inside existing thread');
+  ctrl1.destroy();
+
+  // 2. Mission expects postCreated in ch2 as announcement with @mention -> wrong channel nudge + meeting pre-join guard
+  const fb2 = [];
+  const c2 = createMockContainer();
+  const ctrl2 = TeamsEngine.mount(c2, {
+    config: {
+      checks: {
+        chk1: { type: 'postCreated', channelId: 'ch2', postType: 'announcement', requireMention: true },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { fb2.push({ msg, type }); },
+    recordError() {},
+    completeMission() {},
+  });
+
+  const postInp2 = c2.querySelector('[data-tminput="post-text"]');
+  postInp2.value = 'Belangrijk bericht in het verkeerde kanaal';
+  c2.querySelector('[data-tmact="new-post"]').click();
+  assert.ok(fb2.some((f) => f.type === 'info' && f.msg.includes('#')), 'Should nudge about expected channel');
+
+  // Switch to meeting tab: pre-join mute/camera work, while raise hand / breakout / start-rec are guarded
+  c2.querySelector('[data-tmsec="meeting"]').click();
+  c2.querySelector('[data-tmact="toggle-mute"]').click();
+  assert.equal(ctrl2.getState().meeting.micMuted, true, 'Pre-join mute should work realistically');
+
+  c2.querySelector('[data-tmact="toggle-hand"]').click();
+  assert.equal(ctrl2.getState().meeting.handRaised, false, 'Raise hand must not activate before joining');
+  c2.querySelector('[data-tmact="breakout"]').click();
+  assert.equal(ctrl2.getState().meeting.breakoutRoomsCreated, false, 'Breakout rooms must not activate before joining');
+  assert.ok(fb2.some((f) => f.msg.includes('Deelnemen aan vergadering')), 'Pre-join guard should direct student to join first');
+
+  ctrl2.destroy();
+});
+
+test('OneDriveEngine (R5-3 P0-6): illegal filename chars rejected, non-PII oversharing warned, and same-folder move informed', () => {
+  const errors = [];
+  const feedbackLog = [];
+  const container = createMockContainer();
+  const ctrl = OneDriveEngine.mount(container, {
+    config: {
+      folders: [
+        { id: 'root', name: 'Mijn bestanden', area: 'onedrive', parentId: null },
+        { id: 'fl_stage', name: 'Stage_2026', area: 'onedrive', parentId: 'root' },
+      ],
+      files: [
+        { id: 'f1', name: 'Verslag.docx', folderId: 'root', containsPii: false, version: '1.0', versions: ['1.0 (Huidig)'], share: { scope: 'private', role: 'view', expiry: '' }, metadata: { status: 'Concept', afdeling: 'Stage' }, deleted: false },
+      ],
+      checks: {
+        c1: { type: 'fileShared', fileId: 'f1', forbidAnyone: true, role: 'view' },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbackLog.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  // Illegal folder name with ':' and '?' -> rejected with OneDrive sync error
+  const initialFolders = ctrl.getState().folders.length;
+  container.querySelector('[data-oddrop="new"]').click();
+  container.querySelector('[data-odact="start-new-folder"]').click();
+  const newFldInp = container.querySelector('[data-odinput="inline-new-folder"]');
+  newFldInp.value = 'Stage:2026?';
+  newFldInp.dispatchEvent({ type: 'keydown', key: 'Enter' });
+  assert.equal(ctrl.getState().folders.length, initialFolders, 'Illegal folder name must not be created');
+  assert.ok(errors.some((e) => e.includes('synchronisatie')), 'Illegal folder error should explain OneDrive sync');
+
+  // Non-PII file shared with 'anyone' when forbidAnyone: true -> oversharing warning via recordError
+  container.querySelector('[data-odselect="f1"]').click();
+  container.querySelector('[data-odact="open-dialog-share"]').click();
+  const scEl = container.querySelector('[data-odinput="share-scope"]');
+  scEl.value = 'anyone';
+  container.querySelector('[data-odact="save-share"]').click();
+  assert.ok(errors.some((e) => e.includes('overdeling')), 'Sharing non-PII file with anyone under forbidAnyone should warn about oversharing');
+  assert.ok(!feedbackLog.some((f) => f.msg.includes('veilig opgeslagen')), 'Must not falsely claim veilig opgeslagen');
+
+  // Moving file to its current folder ('root') -> informs student instead of silent no-op
+  container.querySelector('[data-odact="open-dialog-move"]').click();
+  const mvSel = container.querySelector('[data-odinput="move-dest"]');
+  mvSel.value = 'root';
+  container.querySelector('[data-odact="move-file"]').click();
+  assert.ok(feedbackLog.some((f) => f.type === 'info' && f.msg.includes('staat al in de map')), 'Same-folder move should inform student');
+
+  ctrl.destroy();
+});
+
+test('ProductivityEngine (R5-3 P1-2): Forms org oversharing warning, specific setting feedback, OneNote Ctrl+B/I/U, and Planner overdue rationale', () => {
+  const errors = [];
+  const feedbackLog = [];
+  const container = createMockContainer();
+  const ctrl = ProductivityEngine.mount(container, {
+    config: {
+      initialTool: 'forms',
+      checks: {
+        c1: { type: 'formsShare', scope: 'org' },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbackLog.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  // Specific Microsoft Forms question-setting feedback
+  container.querySelector('[data-pract="fm-req"]').click();
+  assert.ok(feedbackLog.some((f) => f.msg.includes('Verplicht') && f.msg.includes('indienen')), 'fm-req should explain Verplicht');
+  container.querySelector('.prod-fq__more').click();
+  container.querySelector('[data-pract="fm-val"]').click();
+  assert.ok(feedbackLog.some((f) => f.msg.includes('Validatie')), 'fm-val should explain Validatie');
+  container.querySelector('.prod-fq__more').click();
+  container.querySelector('[data-pract="fm-branch"]').click();
+  assert.ok(feedbackLog.some((f) => f.msg.includes('Vertakking')), 'fm-branch should explain Vertakking');
+
+  // Forms share-anyone when org scope required -> warns via recordError
+  const shareAnyoneBtn = container.querySelector('[data-pract="fm-share-anyone"]');
+  assert.ok(shareAnyoneBtn, 'fm-share-anyone button should be visible when sharePanel is open');
+  shareAnyoneBtn.click();
+  assert.ok(errors.some((e) => e.includes('overdeling') && e.includes('organisatie')), 'fm-share-anyone should warn when org scope is required');
+
+  // OneNote Ctrl+B/I/U toggles editor classes and restores focus
+  container.querySelector('[data-prtool="onenote"]').click();
+  container.querySelector('[data-prod-root="true"]').dispatchEvent({ type: 'keydown', key: 'b', ctrlKey: true, shiftKey: false });
+  assert.ok(container.innerHTML.includes('prod-on-body--bold'), 'Ctrl+B should toggle bold class in OneNote');
+  assert.equal(container.lastFocused && container.lastFocused.getAttribute('data-prinput'), 'on-content');
+
+  // Planner: moving an overdue card explains why overdue status is cleared/updated
+  container.querySelector('[data-prtool="planner"]').click();
+  const overdueCard = ctrl.getState().planner.cards.find((c) => c.overdue);
+  if (overdueCard) {
+    const cardBtn = container.querySelector('[data-plcard="' + overdueCard.id + '"]');
+    if (cardBtn) cardBtn.click();
+    container.querySelector('[data-pract="pl-quick-move"][data-bucket="done"]').click();
+    assert.ok(feedbackLog.some((f) => f.msg.includes('Verlopen')), 'Moving overdue Planner card should explain why overdue status cleared');
+  }
+
+  ctrl.destroy();
+});
+
+test('SecurityAiEngine (R5-5 Iter 2): bracketed non-numeric placeholders pass PII check while raw/numeric PII and spaced 06 numbers remain blocked', () => {
+  // Safe bracketed non-numeric anonymization placeholders must pass
+  assert.equal(
+    SecurityAiEngine.detectCopilotPiiCategory('Vat dossier voor [Klantnaam] met [BSN] en [Geboortedatum] samen'),
+    null
+  );
+  assert.equal(
+    SecurityAiEngine.detectCopilotPiiCategory('Gebruik [Pincode], [Paspoort] en [Wachtwoord] als voorbeeldlabels'),
+    null
+  );
+
+  // Raw PII, bracketed numeric PII, unbracketed BSN, and multi-space 06 numbers must still be detected
+  assert.equal(SecurityAiEngine.detectCopilotPiiCategory('BSN 123456789')?.id, 'bsn');
+  assert.equal(SecurityAiEngine.detectCopilotPiiCategory('[123456789]')?.id, 'bsn');
+  assert.equal(SecurityAiEngine.detectCopilotPiiCategory('Geef het BSN nummer')?.id, 'bsn');
+  assert.equal(SecurityAiEngine.detectCopilotPiiCategory('Bel 06 12 34 56 78')?.id, 'phone');
+  assert.equal(SecurityAiEngine.detectCopilotPiiCategory('[06-12345678]')?.id, 'phone');
+  assert.equal(SecurityAiEngine.detectCopilotPiiCategory('[jan.jansen@gmail.com]')?.id, 'email');
+
+  // evaluateMission() marks copilotPromptBuilt (noPiiLeak) true when prompt uses [BSN] / [Klantnaam]
+  const cfg = {
+    initialMode: 'copilot',
+    checks: {
+      c1: { type: 'copilotPromptBuilt', requireContext: true, requireSource: false, requireExpectation: false, requirePiiScrub: false },
+    },
+  };
+  const st = SecurityAiEngine.createInitialState(cfg);
+  st.copilot.goal = 'Vat dossier voor [Klantnaam] met [BSN] samen';
+  st.copilot.context = 'Voor het teamoverleg zonder echte persoonsgegevens';
+  st.copilot.promptExecuted = true;
+  assert.equal(SecurityAiEngine.evaluateMission(st, cfg).statusMap.c1, true, 'evaluateMission should pass noPiiLeak for [Klantnaam]/[BSN]');
+
+  // Mounted cp-run also accepts [Klantnaam] and [BSN] cleanly without triggering AVG-blokkade
+  const errors = [];
+  let latestChecklist = null;
+  const container = createMockContainer();
+  const ctrl = SecurityAiEngine.mount(container, { config: cfg }, {
+    updateChecklist(map) { latestChecklist = map; },
+    showFeedback() {},
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+  const goalInp = container.querySelector('[data-sinput="cp-goal"]');
+  const ctxInp = container.querySelector('[data-sinput="cp-context"]');
+  goalInp.value = 'Vat dossier voor [Klantnaam] met [BSN] en [Geboortedatum] samen';
+  goalInp.dispatchEvent({ type: 'input' });
+  ctxInp.value = 'Voor nieuwe stagiairs op ROC van Amsterdam';
+  ctxInp.dispatchEvent({ type: 'input' });
+  container.querySelector('[data-sact="cp-run"]').click();
+
+  assert.equal(errors.length, 0, 'cp-run must not block anonymized [Klantnaam]/[BSN]/[Geboortedatum] placeholders');
+  assert.equal(ctrl.getState().copilot.promptExecuted, true);
+  assert.equal(latestChecklist && latestChecklist.c1, true);
+
+  ctrl.destroy();
+});
+
+
 
 
 

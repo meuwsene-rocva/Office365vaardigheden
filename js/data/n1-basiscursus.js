@@ -520,7 +520,7 @@
         "id": "n1-basis-w3-m1",
         "title": "Opdracht 1: Korte voorsteltekst netjes opmaken in Word",
         "engine": "word",
-        "briefing": "Maak je voorstelbrief voor Kringloopcentrum De Brug goed leesbaar: zet regel 1 op stijl \"Titel\", maak regel 2 een \"Kop 1\" en maak regel 3 \"Vet\" of een opsomming.",
+        "briefing": "Maak je voorstelbrief voor Kringloopcentrum De Brug goed leesbaar: zet regel 1 op stijl \"Titel\", maak regel 2 een \"Kop 1\" en maak van regel 3 een duidelijke opsomming.",
         "hint": "Klik op elke regel in het witte document en kies daarna de juiste knop op het tabblad Start.",
         "checklist": [
           {
@@ -599,6 +599,16 @@
               "id": "b1",
               "text": "Mijn weekplanning bij De Brug",
               "style": "title"
+            },
+            {
+              "id": "b2",
+              "text": "Stagiair: Entree MBO College Westpoort — Afdeling Winkel & Magazijn",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Hieronder staat mijn overzicht met werktijden, pauzes en taken voor deze stageweek.",
+              "style": "normal"
             }
           ],
           "checks": {

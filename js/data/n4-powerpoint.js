@@ -56,6 +56,14 @@
       {
         "titel": "Maatwerk Diamodel & Hand-outmodel",
         "tekst": "Configureer op Ontwerpen zowel het diamodel als de hand-out koptekst voor consistente distributie."
+      },
+      {
+        "titel": "Diamodel & Hand-outmodel",
+        "tekst": "Open Beeld → Diamodel voor thema, logo, voettekst en dianummers, en stel direct de Hand-out koptekst in voor geprinte of PDF-vergaderstukken."
+      },
+      {
+        "titel": "Eigen indelingen hergebruiken",
+        "tekst": "Gebruik vaste tijdelijke aanduidingen op het diamodel zodat elke nieuwe dia (Ctrl+M) automatisch exact dezelfde marges en typografie volgt."
       }
     ],
     "docenttips": "Laat het verschil zien tussen een los tekstvak in het Diamodel (vast op de achtergrond, niet bewerkbaar op dia’s) en een Plekmarkering (wel invulbaar door de gebruiker).",
@@ -216,6 +224,14 @@
       {
         "titel": "Overzichtszoom & Hyperlinks",
         "tekst": "Met Overzichtszoom (Invoegen) spring je niet-lineair naar precies de sectie die de klant wil zien."
+      },
+      {
+        "titel": "Overzichtszoom & hyperlinks",
+        "tekst": "Voeg via Invoegen → Zoom (Overzichtszoom) of Hyperlink (Ctrl+K) interactieve sprongen toe zodat je in een directiegesprek flexibel van volgorde kunt wisselen."
+      },
+      {
+        "titel": "Structuur via secties",
+        "tekst": "Verdeel je dossier eerst in duidelijke secties op tabblad Start; Overzichtszoom bouwt dan automatisch een overzichtelijke navigatiedia."
       }
     ],
     "docenttips": "Tip studenten om bij Overzichtszoom altijd de optie “Terugkeren naar Zoom” aan te vinken; anders loopt de presentatie na de gekozen sectie gewoon lineair door.",
@@ -374,6 +390,14 @@
       {
         "titel": "Bewegingspaden & Procesanimatie",
         "tekst": "Kies bij Overgangen / Animaties voor \"Bewegingspad\" om een technisch proces gericht in beweging te brengen."
+      },
+      {
+        "titel": "Bewegingspaden & tijdlijn",
+        "tekst": "Kies op tabblad Animaties voor Bewegingspad om een procesroute te visualiseren en stem startvolgorde en duur strak op elkaar af."
+      },
+      {
+        "titel": "Professionele maatvoering",
+        "tekst": "Combineer één functioneel bewegingspad met een rustige Morph-overgang; te veel losse effecten leiden het bestuur af van de inhoud."
       }
     ],
     "docenttips": "Leer studenten om complexe animaties kort te houden (0,5–0,8 seconde per beweging); langzame effecten halen het tempo uit een zakelijke presentatie.",
@@ -530,6 +554,14 @@
       {
         "titel": "Toegankelijkheidsaudit & Distributie",
         "tekst": "Los eerst alle ontbrekende alt-teksten op, kies hoog contrast en draai de toegankelijkheidscontrole vóór export."
+      },
+      {
+        "titel": "Presentatorweergave & WCAG-audit",
+        "tekst": "Test je notities met Alt+F5 (Presentatorweergave), draai Controleren → Toegankelijkheid controleren en verhelp ontbrekende alt-teksten en contrastproblemen."
+      },
+      {
+        "titel": "Beveiligde PDF-distributie",
+        "tekst": "Exporteer het goedgekeurde dossier via Bestand → Exporteren als PDF zodat opmaak en lettertypes bij externe bestuurders intact blijven."
       }
     ],
     "docenttips": "Wijs op de “Leesvolgorde” in de Toegankelijkheidscontrole: voor schermlezers bepaalt die volgorde in welke reeks vakken een dia wordt voorgelezen.",
@@ -689,6 +721,14 @@
       {
         "titel": "MO-310 Gevorderd Praktijkproef",
         "tekst": "Combineer maatwerk Diamodel, Zoom-navigatie, Bewegingspad, alt-tekst, toegankelijkheidsaudit en PDF-export."
+      },
+      {
+        "titel": "Diamodel, Zoom & Bewegingspad",
+        "tekst": "Configureer thema, logo, voettekst en hand-out op Diamodel, activeer Overzichtszoom + Morph en koppel een Bewegingspad aan het hoofdobject."
+      },
+      {
+        "titel": "WCAG-controle, Presentator & PDF",
+        "tekst": "Vul volledige alt-tekst (≥12 tekens) op dia 2 in, rond Toegankelijkheid controleren af, test Presentatorweergave en exporteer als PDF."
       }
     ],
     "docenttips": "Laat studenten bij de eindaudit extra letten op interne sprekersnotities en alt-tekst op alle diagramobjecten voordat ze de export bevestigen.",
@@ -728,7 +768,70 @@
               "type": "masterConfig",
               "handoutHeaderIncludes": "bestuur"
             }
-          }
+          },
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Directiedossier Q3 — Strategische Digitalisering",
+              "subtitle": "Bestuur & Management · Amstel Advies",
+              "layout": "title",
+              "section": "Bestuurssamenvatting",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Kernboodschap",
+                  "content": "Organisatiebrede uitrol M365 Governance, AI-beleid en Servicedesk.",
+                  "altText": "",
+                  "aligned": true,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Investeringskader en ROI 2026–2027",
+              "subtitle": "",
+              "layout": "two-column",
+              "section": "Financiën",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Financieel overzicht",
+                  "content": "Terugverdientijd 11 maanden door reductie licentie- en foutkosten.",
+                  "altText": "",
+                  "aligned": true,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Risicobeheersing en AVG-compliance",
+              "subtitle": "",
+              "layout": "content",
+              "section": "Governance",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Compliance",
+                  "content": "Kwartaalaudit op externe gasten, MFA-handhaving en dataminimalisatie.",
+                  "altText": "",
+                  "aligned": true,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            }
+          ],
+          "completionSummary": "Bestuurskwaliteit! Maatwerk Diamodel en Hand-outmodel zorgen voor maximale herkenbaarheid en professionele vergaderstukken."
         }
       },
       {
@@ -759,7 +862,76 @@
               "type": "animationApplied",
               "animation": "motion-path"
             }
-          }
+          },
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Interactief Directiedossier — Hoofdmenu",
+              "subtitle": "Spring direct naar Financiën, Risico’s of Uitrolplanning",
+              "layout": "title",
+              "section": "Navigatie",
+              "transition": "none",
+              "hasZoom": false,
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Hoofdknooppunt",
+                  "content": "Kies een directie-onderdeel via Overzichtszoom tijdens de vergadering.",
+                  "altText": "",
+                  "aligned": true,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Procesroute van melding naar bestuursverslag",
+              "subtitle": "",
+              "layout": "content",
+              "section": "Proces",
+              "transition": "none",
+              "hasZoom": false,
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Processtappen",
+                  "content": "1. Signaal → 2. Analyse → 3. Bestuursbesluit → 4. Borging",
+                  "altText": "",
+                  "aligned": false,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Mijlpalenkalender 2026",
+              "subtitle": "",
+              "layout": "content",
+              "section": "Planning",
+              "transition": "none",
+              "hasZoom": false,
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Deadlines",
+                  "content": "Q3: Governance live · Q4: Onafhankelijke externe audit.",
+                  "altText": "",
+                  "aligned": true,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            }
+          ],
+          "completionSummary": "Interactief gepresenteerd! Met Overzichtszoom, Morph en bewegingspaden stuur je soepel door elk directiegesprek."
         }
       },
       {
@@ -790,7 +962,73 @@
               "type": "presenterOrExport",
               "exportedFormat": "pdf"
             }
-          }
+          },
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Directiedossier — Eindcontrole & Distributie",
+              "subtitle": "Amstel Advies · WCAG- en Presentatorcheck",
+              "layout": "title",
+              "section": "Start",
+              "notes": "Open met de drie belangrijkste bestuursbesluiten voor Q3.",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Overzicht",
+                  "content": "Controleer alt-tekst, leesvolgorde en presentatorweergave vóór PDF-distributie.",
+                  "altText": "",
+                  "aligned": true,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Visueel overzicht KPI-scores per vestiging",
+              "subtitle": "",
+              "layout": "content",
+              "section": "KPI",
+              "notes": "Licht vestiging Westpoort toe als best practice.",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "image",
+                  "label": "Vestigingsdashboard",
+                  "content": "Overzichtsgrafiek met serviceniveau per regio (Westpoort 94%, Noord 89%)",
+                  "altText": "",
+                  "aligned": true,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Vaststelling en akkoord directie",
+              "subtitle": "",
+              "layout": "content",
+              "section": "Besluit",
+              "notes": "Vraag formeel akkoord op budget en auditplanning.",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Besluitpunten",
+                  "content": "Goedkeuring uitrolplan en mandatering informatiebeveiliging.",
+                  "altText": "",
+                  "aligned": true,
+                  "grouped": false,
+                  "animation": "none",
+                  "zIndex": 1
+                }
+              ]
+            }
+          ],
+          "completionSummary": "Volledig geaudit! Alt-tekst, WCAG-controle, Presentatorweergave en PDF-export borgen toegankelijkheid en foutloze distributie."
         }
       }
     ]

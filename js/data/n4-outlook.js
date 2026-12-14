@@ -56,6 +56,14 @@
       {
         "titel": "Gedeelde agenda & Machtigingen",
         "tekst": "Stel voor een gedeeld afdelingspostvak op tabblad Agenda het juiste machtigingsniveau (\"Bewerker (gedeeld)\" of \"Alle details\") in."
+      },
+      {
+        "titel": "Gedeelde agenda & machtigingen",
+        "tekst": "Stel op tabblad Agenda de juiste rol in (Alleen lezen vs. Bewerker gedeeld) volgens het least-privilege principe zodat alleen bevoegde collega’s wijzigingen maken."
+      },
+      {
+        "titel": "Snel wisselen tussen Mail & Agenda",
+        "tekst": "Gebruik Ctrl+1 (E-mail), Ctrl+2 (Agenda) en Ctrl+3 (Contactpersonen) om op een drukke servicedesk direct te schakelen."
       }
     ],
     "docenttips": "Leg uit dat de standaardinstelling voor een organisatie-agenda “Alleen vrij/bezet” hoort te zijn, en dat alleen gemachtigde collega’s details of bewerkrechten krijgen.",
@@ -224,6 +232,14 @@
       {
         "titel": "Geautomatiseerde mailroutering",
         "tekst": "Combineer speciale mappen met meerdere postvakregels zodat elk klantticket automatisch op de juiste afdeling landt."
+      },
+      {
+        "titel": "Complexe postvakregels testen",
+        "tekst": "Open tabblad Regels, definieer exacte voorwaarden (trefwoord of afzender) en doelmap, en controleer dat urgente escalaties nooit ongemerkt worden weggesorteerd."
+      },
+      {
+        "titel": "Snel filteren met Ctrl+E",
+        "tekst": "Combineer automatische mappen met de zoekbalk (Ctrl+E) om binnen seconden alle tickets van één opdrachtgever of dossiernummer terug te vinden."
       }
     ],
     "docenttips": "Laat studenten regelvolgorde zien als een zeef van fijn naar grof: de meest specifieke uitzonderingsregel (bijv. VIP + Spoed) staat altijd bovenaan met “Stop met verwerken”.",
@@ -410,6 +426,14 @@
       {
         "titel": "AVG-audit uitgaande mail",
         "tekst": "Bij externe bulkcommunicatie altijd BCC verplicht; controleer Reply vs Reply All om datalekken te voorkomen."
+      },
+      {
+        "titel": "AVG BCC-beleid & DLP",
+        "tekst": "Plaats externe groepsontvangers altijd in BCC, controleer bijlagen op verborgen klantgegevens en voorkom datalekken voordat je op Verzenden klikt."
+      },
+      {
+        "titel": "Professionele handtekening",
+        "tekst": "Gebruik een vaste zakelijke handtekening met functie en bereikbaarheid zodat externe ontvangers direct zien dat het bericht legitiem is."
       }
     ],
     "docenttips": "Attendeer Niveau 4-studenten vooral op oude mailhistorie onderaan een doorgestuurde thread — daar zitten vaak ongemerkt gevoelige interne opmerkingen verstopt.",
@@ -577,6 +601,14 @@
       {
         "titel": "Forensische header-analyse",
         "tekst": "Vergelijk altijd het zichtbare Van-adres met Return-Path en SPF/DKIM in de e-mailheaders om CEO-fraude te ontmaskeren."
+      },
+      {
+        "titel": "Forensische header-inspectie",
+        "tekst": "Open de berichtheaders om From, Return-Path en SPF/DKIM-status te vergelijken; een afwijkend Return-Path of SPF FAIL wijst direct op spoofing."
+      },
+      {
+        "titel": "CEO-fraude direct escaleren",
+        "tekst": "Verifieer spoedbetalingen altijd via een apart bekend telefoonnummer, escaleer het incident naar ICT-beveiliging en meld het bericht als phishing."
       }
     ],
     "docenttips": "Focus bij headers op de drie direct herkenbare signalen voor MBO 4: afwijkend `Reply-To`, `SPF: FAIL` / `DKIM: FAIL`, en een lookalike-domein zoals `bedrijff.nl`.",
@@ -749,6 +781,14 @@
       {
         "titel": "MO-400 Gevorderd Praktijkproef",
         "tekst": "Combineer gedeelde agenda, routeringsregel, AVG-veilige BCC-mail en forensische CEO-fraude-escalatie."
+      },
+      {
+        "titel": "Headers, escalatie & phishing",
+        "tekst": "Inspecteer bij CEO-fraude direct de berichtheaders, escaleer naar ICT-beveiliging en rapporteer het bericht als phishing in Postvak IN."
+      },
+      {
+        "titel": "Regels, gedeelde agenda & BCC",
+        "tekst": "Richt de automatische stage-regel in, zet teamagendamachtiging op Bewerker en verstuur het externe Serviceprotocol uitsluitend via BCC met bijlage en handtekening."
       }
     ],
     "docenttips": "Wijs studenten erop dat het negeren van een `SPF: FAIL` of een afwijkend `Reply-To`-adres in de praktijkproef zwaar meetelt op de veiligheidsscore.",
@@ -783,7 +823,30 @@
               "type": "phishingReported",
               "emailId": "m2"
             }
-          }
+          },
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "servicedesk-lead@amsteladvies.nl",
+              "returnPath": "servicedesk-lead@amsteladvies.nl",
+              "subject": "Overdracht piketdienst & openstaande tickets",
+              "body": "Hoi, er lopen nog drie reguliere meldingen over gedeelde agenda’s. Let extra op verdachte directiemails — we zagen vanochtend een CEO-fraude poging.",
+              "attachment": "Ticketoverzicht_Q2.xlsx",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "directie@amsteladvies-spoed.invalid",
+              "returnPath": "bounce-ceo@external-spoof.invalid",
+              "subject": "VERTROUWELIJK: Spoedbetaling leverancier vandaag vóór 14:00",
+              "body": "Ik ben onderweg naar een klant en onbereikbaar. Maak direct € 14.500 over via treasury-spoed.invalid/akkoord en open de bijgevoegde betaalinstructie.",
+              "attachment": "Betaalopdracht_Directie.exe",
+              "isPhishing": true
+            }
+          ],
+          "completionSummary": "Forensisch sterk! Door headers te analyseren, CEO-fraude te escaleren en phishing te melden voorkom je grote financiële schade."
         }
       },
       {
@@ -814,7 +877,32 @@
               "type": "sharedCalendar",
               "level": "editor"
             }
-          }
+          },
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "hr@amsteladvies.nl",
+              "returnPath": "hr@amsteladvies.nl",
+              "subject": "Nieuwe stagiairs & machtigingen teamagenda",
+              "body": "Zet een automatische postvakregel op voor alle stageberichten naar map Stage en geef het servicedeskteam bewerkrechten op de gedeelde teamagenda.",
+              "attachment": "",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Piketoverdracht Servicedesk",
+              "date": "2026-06-22",
+              "time": "08:30",
+              "room": "Servicedesk Hub",
+              "teamsLink": true,
+              "recurring": true,
+              "attendees": "servicedesk@amsteladvies.nl"
+            }
+          ],
+          "completionSummary": "Efficiënte servicedeskregie! Geautomatiseerde mailroutering en gedeelde agendamachtigingen houden het hele team wendbaar."
         }
       },
       {
@@ -848,7 +936,20 @@
               "requireAttachment": true,
               "requireSignature": true
             }
-          }
+          },
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "compliance@amsteladvies.nl",
+              "returnPath": "compliance@amsteladvies.nl",
+              "subject": "AVG-eis externe mailing Serviceprotocol",
+              "body": "Verstuur de externe update met onderwerp \"Serviceprotocol\" uitsluitend met BCC voor alle externe klanten, inclusief bijlage en formele handtekening.",
+              "attachment": "",
+              "isPhishing": false
+            }
+          ],
+          "completionSummary": "AVG-compliant gecommuniceerd! Strikt BCC-beleid met bijlage en formele handtekening voorkomt datalekken bij externe updates."
         }
       }
     ]

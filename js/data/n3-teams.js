@@ -55,6 +55,14 @@
       {
         "titel": "Kanalen & Aankondigingen",
         "tekst": "Maak per projectonderdeel een eigen kanaal en gebruik Aankondigingen met @vermelding voor belangrijke mijlpalen."
+      },
+      {
+        "titel": "Aankondiging met @vermelding",
+        "tekst": "Kies bij Nieuw gesprek het berichttype Aankondiging voor belangrijke projectupdates en gebruik @naam of @kanaal zodat collega’s direct een melding zien."
+      },
+      {
+        "titel": "Kanaalstructuur & Ctrl+E",
+        "tekst": "Maak per klantcase of werkpakket een eigen kanaal via + Kanaal toevoegen en zoek met Ctrl+E razendsnel in eerdere gesprekken."
       }
     ],
     "docenttips": "Laat studenten het verschil ervaren tussen een plat bericht en een Aankondiging met duidelijke kop; op een drukke werkdag vergroot dat de leesbereidheid enorm.",
@@ -211,6 +219,14 @@
       {
         "titel": "Tabs & Co-creatie",
         "tekst": "Koppel Planner of OneNote als kanaaltabblad en pin sleuteldocumenten vast zodat het hele team één centrale plek heeft."
+      },
+      {
+        "titel": "Bestand pinnen & app-tabs",
+        "tekst": "Open tabblad Bestanden om samen te bewerken, pin het hoofddocument vast als tabblad en koppel Planner of OneNote via + Tabblad toevoegen."
+      },
+      {
+        "titel": "Eén centrale waarheid",
+        "tekst": "Door projectbestanden en taken direct als tabblad boven in het kanaal te pinnen bespaart het team dagelijks zoeken in losse mappen."
       }
     ],
     "docenttips": "Wijs erop dat het verwijderen van een kanaaltabblad alleen de snelkoppeling weghaalt en niet het onderliggende SharePoint-bestand wist.",
@@ -367,6 +383,14 @@
       {
         "titel": "Lobby & AVG-opname",
         "tekst": "Zet de Lobby aan voor externe gasten en vraag ALTIJD eerst expliciet toestemming vóór je een vergaderopname start!"
+      },
+      {
+        "titel": "Lobby & AVG-opnameregel",
+        "tekst": "Schakel bij externe deelnemers altijd de Lobby in zodat je bepaalt wie binnenkomt, en vraag aantoonbaar toestemming voordat je een opname start."
+      },
+      {
+        "titel": "Vergader-sneltoetsen",
+        "tekst": "Gebruik Ctrl+Shift+M (microfoon), Ctrl+Shift+O (camera) en Ctrl+Shift+K (hand opsteken) om soepel regie te houden tijdens een online overleg."
       }
     ],
     "docenttips": "Laat studenten onthouden: “Lobby = gesloten spreekkamerdeur”; bij externe klanten zet je “Alleen personen in mijn organisatie” om de lobby te omzeilen.",
@@ -523,6 +547,14 @@
       {
         "titel": "Schermdeel-hygiëne",
         "tekst": "Deel nooit je hele bureaublad als er e-mails, klantdata of chats openstaan; kies altijd voor het specifieke app-venster."
+      },
+      {
+        "titel": "Venster delen i.p.v. volledig scherm",
+        "tekst": "Kies bij Scherm delen altijd het tabblad Venster zodat meldingen uit Outlook of Teams-chats met vertrouwelijke info nooit zichtbaar zijn."
+      },
+      {
+        "titel": "Status & meldingen beheren",
+        "tekst": "Zet je status tijdens klantgesprekken op Niet storen zodat pop-ups je presentatie of schermdeling niet verstoren."
       }
     ],
     "docenttips": "Laat de foutfeedback op “Heel scherm delen terwijl mailbox openstaat” bespreken; dit is in de praktijk één van de meest voorkomende privacy-incidenten.",
@@ -679,6 +711,14 @@
       {
         "titel": "Praktijkproef N3 Teams",
         "tekst": "Combineer projectkanaal, aankondiging met @vermelding, gekoppelde tabbladen, lobby, AVG-opname en veilig venster delen."
+      },
+      {
+        "titel": "Kanaal, aankondiging & tabs",
+        "tekst": "Maak het kanaal Klantcase_2026 aan, plaats een Aankondiging met @vermelding, bewerk en pin het projectbestand en koppel Planner als tabblad."
+      },
+      {
+        "titel": "Klantoverleg met lobby & opname",
+        "tekst": "Activeer Lobby, neem deel, vraag eerst opnametoestemming vóór het opnemen en deel uitsluitend het juiste app-venster."
       }
     ],
     "docenttips": "Controleer of studenten vóór het delen van het venster ook echt de status “Niet storen” hebben aangezet; dat bespaart onnodige foutpunten.",
@@ -715,7 +755,39 @@
               "requireMention": true,
               "minLength": 12
             }
-          }
+          },
+          "teamName": "Projectteam Klantservice Havenkwartier",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "planning",
+              "name": "Sprintplanning Q3",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Projectleider Karim",
+              "type": "post",
+              "text": "Welkom bij de kick-off! Maak het aparte kanaal Klantcase_2026 aan en plaats daar een duidelijke aankondiging met @vermelding.",
+              "replies": []
+            }
+          ],
+          "completionSummary": "Sterke projectstart! Een eigen kanaal met opvallende aankondiging en @vermelding zorgt dat niemand belangrijke afspraken mist."
         }
       },
       {
@@ -747,7 +819,38 @@
               "type": "tabPinned",
               "tabIncludes": "planner"
             }
-          }
+          },
+          "teamName": "Projectteam Klantservice Havenkwartier",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "klantcase",
+              "name": "Klantcase_2026",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Klantcase_Draaiboek_2026.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
+          "completionSummary": "Slimme projecthub! Door het draaiboek en Planner als tabblad vast te pinnen werkt het hele team vanuit één overzicht."
         }
       },
       {
@@ -779,7 +882,48 @@
               "type": "meetingState",
               "shareMode": "window"
             }
-          }
+          },
+          "teamName": "Projectteam Klantservice Havenkwartier",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "klantcase",
+              "name": "Klantcase_2026",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Projectleider Karim",
+              "type": "post",
+              "text": "Externe klant sluit zo aan voor het voortgangsoverleg. Zet de lobby aan, vraag toestemming voor opname en deel alleen het presentatievenster.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Klantpresentatie_Voortgang.pptx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
+          "completionSummary": "Professioneel klantoverleg geleid! Lobby, AVG-opnametoestemming en vensterdeling tonen regie en privacybewustzijn."
         }
       }
     ]

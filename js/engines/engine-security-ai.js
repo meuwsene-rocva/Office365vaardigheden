@@ -26,7 +26,28 @@
     { id: 'address', label: 'Adres / postcode', re: /\b\d{4}\s?[A-Z]{2}\b|\b[a-z]+(straat|laan|weg|plein|gracht)\s\d+/i },
     { id: 'birth', label: 'Geboortedatum', re: /\b\d{1,2}[-/]\d{1,2}[-/](19|20)\d{2}\b|geboren/i },
   ];
-  const COPILOT_PII_RE = /\bbsn\b|\b\d{9}\b|@prive|wachtwoord/i;
+  const COPILOT_PII_RULES = [
+    { id: 'bsn', label: 'BSN (burgerservicenummer)', re: /\bbsn\b|\b\d{9}\b/i },
+    { id: 'iban', label: 'IBAN-bankrekeningnummer', re: /\bNL\d{2}\s?[A-Z]{4}(?:\s?\d){10}\b/i },
+    { id: 'phone', label: '06-nummer (telefoonnummer)', re: /\b06(?:[\s-]?\d){8}\b/ },
+    { id: 'email', label: 'e-mailadres', re: /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|@prive/i },
+    { id: 'secret', label: 'gevoelig persoons- of inloggegeven (wachtwoord, geboortedatum, pincode of paspoort)', re: /\b(?:wachtwoord|geboortedatum|pincode|paspoort)\b/i },
+  ];
+
+  function stripSafeCopilotPlaceholders(text) {
+    return String(text || '').replace(/\[[^[\]\d@]{2,32}\]/g, ' ');
+  }
+
+  function detectCopilotPiiCategory(text) {
+    const s = stripSafeCopilotPlaceholders(text);
+    for (let i = 0; i < COPILOT_PII_RULES.length; i += 1) {
+      if (COPILOT_PII_RULES[i].re.test(s)) {
+        return COPILOT_PII_RULES[i];
+      }
+    }
+    return null;
+  }
+
   const COPILOT_SUGGESTIONS = [
     'Vat de veiligheidsregels samen voor nieuwe stagiairs',
     'Schrijf een korte welkomstmail voor nieuwe stagiairs',
@@ -172,7 +193,7 @@
         const expOk = !rule.requireExpectation || c.expectation.trim().length >= 6;
         const piiOk = !rule.requirePiiScrub || c.piiScrubbed === true;
         const combined = (c.goal || '') + ' ' + (c.context || '') + ' ' + (c.source || '') + ' ' + (c.expectation || '');
-        const noPiiLeak = !COPILOT_PII_RE.test(combined);
+        const noPiiLeak = !Boolean(detectCopilotPiiCategory(combined));
         const runOk = c.promptExecuted === true;
         return gOk && ctxOk && srcOk && expOk && piiOk && noPiiLeak && runOk;
       }
@@ -1182,10 +1203,13 @@
               sync(sp.redacted ? 'Persoonsgegeven veilig geanonimiseerd (AVG).' : 'Anonimisering ongedaan gemaakt.');
             }
           } else if (act === 'avg-verify') {
-            const missed = state.avg.spans.some(function (s) { return s.isPii && !s.redacted; });
-            if (missed) {
+            const missedCount = state.avg.spans.filter(function (s) { return s.isPii && !s.redacted; }).length;
+            if (missedCount > 0) {
               state.avg.verified = false;
-              recordErr('Er staan nog niet-geanonimiseerde persoonsgegevens in de tekst! Controleer elk fragment opnieuw.');
+              recordErr(
+                'Er ' + (missedCount === 1 ? 'staat nog 1 niet-geanonimiseerd persoonsgegeven' : 'staan nog ' + missedCount + ' niet-geanonimiseerde persoonsgegevens') +
+                  ' in de tekst! Controleer elk fragment opnieuw voordat je het document deelt (AVG).'
+              );
               return;
             }
             state.avg.verified = true;
@@ -1246,8 +1270,11 @@
             sync('AVG-controle bevestigd: prompt bevat geen persoonsgegevens van klanten of studenten.');
           } else if (act === 'cp-run') {
             const combined = state.copilot.goal + ' ' + state.copilot.context + ' ' + state.copilot.source + ' ' + state.copilot.expectation;
-            if (COPILOT_PII_RE.test(combined)) {
-              recordErr('AVG-blokkade! Je prompt bevat gevoelige gegevens (zoals een BSN of privégegevens). Verwijder deze eerst!');
+            const piiHit = detectCopilotPiiCategory(combined);
+            if (piiHit) {
+              recordErr(
+                'AVG-blokkade (' + piiHit.label + ' gedetecteerd)! Voer in echte Microsoft 365 Copilot nooit echte persoons- of inloggegevens in (risico op AVG-datalek). Anonimiseer deze eerst naar bijv. [Klantnaam] of [BSN].'
+              );
               return;
             }
             if (state.copilot.goal.trim().length < 8) {
@@ -1291,7 +1318,16 @@
                 return;
               }
               item.flagged = !item.flagged;
-              sync('AI-factcheck bijgewerkt.');
+              const remainingHalls = state.copilot.aiOutputs.filter(function (o) { return o.isHallucination && !o.flagged; }).length;
+              if (item.flagged) {
+                sync(
+                  'Hallucinatie gemarkeerd! AI verzint soms overtuigend klinkende feiten — door beweringen eerst te controleren en fouten te markeren voorkom je dat onjuiste informatie in werkdocumenten belandt.' +
+                    (remainingHalls > 0 ? ' Nog ' + remainingHalls + ' onjuiste bewering(en) te vinden.' : ' Alle onjuiste beweringen gevonden!'),
+                  'success'
+                );
+              } else {
+                sync('Markering verwijderd. Controleer AI-output altijd tegen een betrouwbare bron voordat je het document deelt.');
+              }
             }
           } else if (act === 'cp-label') {
             state.copilot.aiLabelAdded = !state.copilot.aiLabelAdded;
@@ -1337,6 +1373,7 @@
     evaluateMission,
     scorePassphrase,
     buildPhishingHeaders,
+    detectCopilotPiiCategory,
   };
 
   const ns = (global.O365 = global.O365 || {});

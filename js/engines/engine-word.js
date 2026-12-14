@@ -2314,7 +2314,25 @@
             sync('Lettertype gewijzigd naar ' + (ui.fontFamily === 'times' ? 'Times New Roman' : ui.fontFamily.charAt(0).toUpperCase() + ui.fontFamily.slice(1)) + '.');
           } else if (act === 'font-size') {
             ui.fontSize = Number(val) || 11;
-            sync('Tekengrootte ingesteld op ' + ui.fontSize + ' pt.');
+            const curB = findBlock(state, state.selectedBlockId) || state.blocks[0];
+            let expectedHeading = '';
+            if (curB && curB.style === 'normal') {
+              const wChecks = (cfg && cfg.checks) || {};
+              const wKeys = Object.keys(wChecks);
+              for (let wi = 0; wi < wKeys.length; wi += 1) {
+                const wr = wChecks[wKeys[wi]];
+                if (wr && wr.type === 'blockStyle' && wr.blockId === curB.id && (wr.style === 'heading1' || wr.style === 'heading2' || wr.style === 'title')) {
+                  expectedHeading = wr.style;
+                  break;
+                }
+              }
+            }
+            if (expectedHeading) {
+              const styleLbl = formatWordLabel('style', expectedHeading);
+              sync('Tekengrootte ingesteld op ' + ui.fontSize + ' pt. Tip (directe opmaak vs. Kopstijlen): grotere tekst alleen maakt geen echte "' + styleLbl + '". Gebruik de stijl "' + styleLbl + '" onder Start → Stijlen zodat het Navigatievenster, een automatische Inhoudsopgave en schermlezers de structuur herkennen.', 'info');
+            } else {
+              sync('Tekengrootte ingesteld op ' + ui.fontSize + ' pt.');
+            }
           } else if (act === 'text-color') {
             const curB = findBlock(state, state.selectedBlockId) || state.blocks[0];
             if (curB) {
@@ -2325,7 +2343,23 @@
             ui.lineSpacing = val || '115';
             sync('Regelafstand ingesteld op ' + (ui.lineSpacing === '10' ? '1,0' : ui.lineSpacing === '15' ? '1,5' : ui.lineSpacing === '20' ? '2,0' : '1,15') + '.');
           } else if (act === 'toggle') {
-            applyBlockChange(function (b) { b[prop] = !b[prop]; }, 'Tekenopmaak bijgewerkt.');
+            const curB = findBlock(state, state.selectedBlockId) || state.blocks[0];
+            let expectedHeading = '';
+            if (prop === 'bold' && curB && curB.style === 'normal' && !curB.bold) {
+              const wChecks = (cfg && cfg.checks) || {};
+              const wKeys = Object.keys(wChecks);
+              for (let wi = 0; wi < wKeys.length; wi += 1) {
+                const wr = wChecks[wKeys[wi]];
+                if (wr && wr.type === 'blockStyle' && wr.blockId === curB.id && (wr.style === 'heading1' || wr.style === 'heading2' || wr.style === 'title')) {
+                  expectedHeading = wr.style;
+                  break;
+                }
+              }
+            }
+            const toggleMsg = expectedHeading
+              ? 'Tip (directe opmaak vs. Kopstijlen): losse vetdruk maakt deze alinea nog geen echte "' + formatWordLabel('style', expectedHeading) + '". Kies de kopstijl "' + formatWordLabel('style', expectedHeading) + '" bij Start → Stijlen — nodig voor het Navigatievenster, een automatische Inhoudsopgave en schermlezers.'
+              : 'Tekenopmaak bijgewerkt.';
+            applyBlockChange(function (b) { b[prop] = !b[prop]; }, toggleMsg);
           } else if (act === 'align') {
             applyBlockChange(function (b) { b.align = val; }, 'Uitlijning aangepast.');
           } else if (act === 'list') {
@@ -2538,6 +2572,18 @@
             const openPii = state.inspectorIssues.some(function (it) { return it.type === 'pii' && !it.fixed; });
             if (openPii) {
               recordErr('Let op (AVG): verwijder eerst de verborgen persoonsgegevens in de Documentcontrole voordat je het document als PDF deelt!');
+              return;
+            }
+            const wChecks = (cfg && cfg.checks) || {};
+            const hasA11yCheck = Object.keys(wChecks).some(function (k) {
+              const r = wChecks[k];
+              return r && (r.type === 'imageAltText' || r.type === 'inspectorClean');
+            });
+            const missingImgAlt = state.images.some(function (im) {
+              return String(im.altText || '').trim().length < 6;
+            });
+            if (hasA11yCheck && missingImgAlt) {
+              recordErr('Toegankelijkheidswaarschuwing (PDF): een of meer afbeeldingen missen een beschrijvende alt-tekst (min. 6 tekens). Zonder alt-tekst kunnen schermlezers de afbeelding in de PDF niet voorlezen. Vul eerst de alt-tekst in!');
               return;
             }
             const fnEl = containerEl.querySelector('[data-winput="backstage-filename"]') || containerEl.querySelector('[data-winput="filename"]');

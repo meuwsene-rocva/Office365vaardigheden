@@ -56,6 +56,14 @@
       {
         "titel": "MO-400 Postvakregels",
         "tekst": "Op tabblad Regels maak je automatische regels zodat facturen of stageberichten direct in de juiste map belanden."
+      },
+      {
+        "titel": "Postvakregels & categorieën",
+        "tekst": "Open tabblad Regels om inkomende mail met trefwoorden automatisch naar een map te verplaatsen, en gebruik kleurcategorieën voor visuele prioriteit."
+      },
+      {
+        "titel": "Snel zoeken met Ctrl+E",
+        "tekst": "Druk op Ctrl+E om direct op afzender, onderwerp of bijlage te zoeken zonder handmatig door honderden berichten te scrollen."
       }
     ],
     "docenttips": "Waarschuw studenten om geen al te brede regel op één algemeen woord (zoals “factuur”) te maken zonder te checken of belangrijke klachtenmails dan niet per ongeluk uit beeld verdwijnen.",
@@ -234,6 +242,14 @@
       {
         "titel": "MO-400 Vergaderingen & Herhaling",
         "tekst": "Vink op tabblad Agenda zowel een vergaderruimte, Teams-link als \"Wekelijks herhalen\" aan voor vaste teamoverleggen."
+      },
+      {
+        "titel": "Terugkerende vergaderingen & ruimtes",
+        "tekst": "Vink op tabblad Agenda zowel Herhaling als Teams-vergadering aan en kies een vrije vergaderruimte zodat hybride deelnemers direct een link krijgen."
+      },
+      {
+        "titel": "Conflicten voorkomen",
+        "tekst": "Controleer bestaande agendablokken vóór het opslaan en gebruik Ctrl+2 om in Outlook direct naar je Agenda-weergave te schakelen."
       }
     ],
     "docenttips": "Leg het verschil tussen “Vereist” en “Optioneel” uit met een echt voorbeeld: de projectleider moet aanwezig zijn, een meelezende stagiair kan optioneel aansluiten.",
@@ -395,6 +411,14 @@
       {
         "titel": "MO-400 Contactgroepen & Taken",
         "tekst": "Op tabblad Contacten & Taken maak je verzendlijsten (contactgroepen) en koppel je opvolgtaken aan je planning."
+      },
+      {
+        "titel": "Contactgroepen & opvolgvlaggen",
+        "tekst": "Maak op tabblad Contacten & Taken een contactgroep aan voor terugkerende teammails en zet met de vlagknop (Insert) een opvolgactie op belangrijke mails."
+      },
+      {
+        "titel": "Taken overzichtelijk afhandelen",
+        "tekst": "Zet actiepunten uit e-mails direct om in een taak met einddatum zodat afspraken met opdrachtgevers niet wegzakken in Postvak IN."
       }
     ],
     "docenttips": "Laat studenten merken hoe snel je fouten voorkomt met een contactgroep: geen verkeerde naamgenoot meer uit de auto-aanvullijst kiezen.",
@@ -552,6 +576,14 @@
       {
         "titel": "Verdachte bijlagen & Escalatie",
         "tekst": "Open nooit .exe/.zip/.scr-bestanden uit onbekende mails; inspecteer eerst de headers en meld bij ICT-beveiliging."
+      },
+      {
+        "titel": "Verdachte bijlagen & headers",
+        "tekst": "Open nooit .exe-, .scr- of .zip-bijlagen uit onverwachte mails. Inspecteer eerst de e-mailheaders (Return-Path) en meld het bericht direct als phishing."
+      },
+      {
+        "titel": "Professioneel escaleren",
+        "tekst": "Stuur bij mogelijke fraude direct een incidentmelding naar ICT-beveiliging met afzender, tijdstip en onderwerp zonder de verdachte bijlage door te sturen."
       }
     ],
     "docenttips": "Wijs specifiek op het verschil tussen een veilige `.docx`/`.pdf` en een macro-enabled `.docm`/`.xlsm` van een onbekende afzender.",
@@ -711,6 +743,14 @@
       {
         "titel": "MO-400 Praktijkproef",
         "tekst": "Combineer postvakregel, phishingmelding, terugkerende vergadering, contactgroep en AVG-veilige uitgaande mail."
+      },
+      {
+        "titel": "Regels, phishing & agenda",
+        "tekst": "Bouw eerst je postvakregel op tabblad Regels, meld phishing in Postvak IN en plan je terugkerende afdelingsoverleg met ruimte en Teams-link."
+      },
+      {
+        "titel": "AVG-veilige BCC-mailing",
+        "tekst": "Zet externe relaties altijd in BCC (nooit in Aan/CC), voeg de gevraagde bijlage toe en sluit af met je zakelijke handtekening."
       }
     ],
     "docenttips": "Laat studenten eerst de verdachte berichten melden en wegwerken voordat ze inboxregels testen — zo werken ze met een veilige, schone inbox.",
@@ -747,7 +787,40 @@
               "type": "phishingReported",
               "emailId": "m2"
             }
-          }
+          },
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "bpv-bureau@rocva.nl",
+              "returnPath": "bpv-bureau@rocva.nl",
+              "subject": "Bevestiging stagebezoek en beoordelingsformulier",
+              "body": "Beste student, hierbij de planning voor het tussentijdse stagebezoek. Zorg dat alle stageberichten automatisch in je map Stage terechtkomen.",
+              "attachment": "Stagebezoek_2026.pdf",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "factuur@kantoorbeheer-incasso.invalid",
+              "returnPath": "mailer@spoofed-relay.invalid",
+              "subject": "LAATSTE AANMANING: Openstaande factuur binnen 2 uur betalen",
+              "body": "Voorkom deurwaarderskosten en betaal direct via incasso-portaal-check.invalid/factuur of open het uitvoerbare bestand in de bijlage.",
+              "attachment": "Aanmaning_Spoed.scr",
+              "isPhishing": true
+            },
+            {
+              "id": "m3",
+              "folder": "inbox",
+              "from": "facilitair@havenkwartier.nl",
+              "returnPath": "facilitair@havenkwartier.nl",
+              "subject": "Onderhoud vergaderruimtes vrijdagmiddag",
+              "body": "Ter informatie: vrijdag tussen 15:00 en 17:00 uur worden de schermen in vleugel B geüpdatet.",
+              "attachment": "",
+              "isPhishing": false
+            }
+          ],
+          "completionSummary": "Slim kantoorbeheer! Postvakregels besparen dagelijks sorteertijd terwijl snelle phishingmeldingen je organisatie beschermen."
         }
       },
       {
@@ -780,7 +853,32 @@
               "type": "contactGroupCreated",
               "minCount": 1
             }
-          }
+          },
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "manager@havenkwartier.nl",
+              "returnPath": "manager@havenkwartier.nl",
+              "subject": "Wekelijks Afdelingsoverleg + contactgroep Kantoorbeheer",
+              "body": "Wil je het wekelijkse Afdelingsoverleg met ruimte en Teams-link in de agenda zetten en direct een contactgroep aanmaken voor het team?",
+              "attachment": "",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Leveranciersbezoek faciliteiten",
+              "date": "2026-06-19",
+              "time": "09:00",
+              "room": "Zaal C2.01",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "inkoop@havenkwartier.nl"
+            }
+          ],
+          "completionSummary": "Goed georganiseerd! Terugkerende afdelingsoverleggen en contactgroepen stroomlijnen de samenwerking binnen je hele team."
         }
       },
       {
@@ -814,7 +912,20 @@
               "requireAttachment": true,
               "requireSignature": true
             }
-          }
+          },
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "communicatie@havenkwartier.nl",
+              "returnPath": "communicatie@havenkwartier.nl",
+              "subject": "Verzending Kwartaalbericht naar 35 externe relaties",
+              "body": "Het Kwartaalbericht mag vandaag uit. Stuur de mailing via BCC met de bijlage en je zakelijke handtekening zodat geen enkel extern adres lekt.",
+              "attachment": "",
+              "isPhishing": false
+            }
+          ],
+          "completionSummary": "AVG-veilig verzonden! Met BCC, bijlage en zakelijke handtekening verstuur je externe kwartaalberichten zonder privacyrisico."
         }
       }
     ]
