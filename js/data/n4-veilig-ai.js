@@ -641,6 +641,10 @@
         "hint": "Prompt uitvoeren → hallucinaties aanklikken → AI-label toevoegen.",
         "checklist": [
           {
+            "id": "c3",
+            "label": "Volledige AVG-veilige Copilot-prompt uitgevoerd"
+          },
+          {
             "id": "c1",
             "label": "Hallucinaties onderschept uit AI-uitkomst"
           },
@@ -652,6 +656,13 @@
         "config": {
           "initialMode": "copilot",
           "checks": {
+            "c3": {
+              "type": "copilotPromptBuilt",
+              "requireContext": true,
+              "requireSource": true,
+              "requireExpectation": true,
+              "requirePiiScrub": true
+            },
             "c1": {
               "type": "copilotHallucinationsFlagged"
             },
@@ -1074,7 +1085,15 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "MFA-bombing gestopt en account gehardend"
+            "label": "MFA-bombing geweigerd en gemeld bij ICT"
+          },
+          {
+            "id": "c3",
+            "label": "Sterke wachtwoordzin (score ≥80) ingesteld"
+          },
+          {
+            "id": "c4",
+            "label": "Tweefactorauthenticatie (2FA) geactiveerd"
           },
           {
             "id": "c2",
@@ -1087,6 +1106,13 @@
             "c1": {
               "type": "pushFatigueBlocked",
               "requireReport": true
+            },
+            "c3": {
+              "type": "strongPassphrase",
+              "minScore": 80
+            },
+            "c4": {
+              "type": "mfaEnabled"
             },
             "c2": {
               "type": "phishingFlagsFound",
@@ -1213,11 +1239,19 @@
           },
           {
             "id": "c2",
-            "label": "Hallucinaties gevangen en AI-label toegevoegd"
+            "label": "Alle hallucinaties in de AI-output gevangen"
+          },
+          {
+            "id": "c4",
+            "label": "Transparant AI-label toegevoegd"
+          },
+          {
+            "id": "c5",
+            "label": "Bronlicentie CC-BY geselecteerd"
           },
           {
             "id": "c3",
-            "label": "Licentie CC-BY en duurzaam AI-beleid vastgelegd"
+            "label": "Duurzaam AI- & databeleid vastgelegd"
           }
         ],
         "config": {
@@ -1232,6 +1266,13 @@
             },
             "c2": {
               "type": "copilotHallucinationsFlagged"
+            },
+            "c4": {
+              "type": "copilotLabeled"
+            },
+            "c5": {
+              "type": "licenseSelected",
+              "expected": "cc-by"
             },
             "c3": {
               "type": "sustainabilityAction"

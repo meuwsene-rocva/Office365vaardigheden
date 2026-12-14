@@ -262,7 +262,8 @@
         }
         const comOk = !rule.minComments || state.comments.length >= Number(rule.minComments);
         const resOk = !rule.allCommentsResolved || (state.comments.length > 0 && state.comments.every(function (c) { return c.resolved === true; }));
-        return tcOk && revAllOk && revSpecOk && comOk && resOk;
+        const minResOk = !rule.minResolvedComments || state.comments.filter(function (c) { return c.resolved === true; }).length >= Number(rule.minResolvedComments);
+        return tcOk && revAllOk && revSpecOk && comOk && resOk && minResOk;
       }
       case 'inspector': {
         if (rule.allFixed) {
@@ -953,7 +954,7 @@
                 '<button type="button" class="sim-btn word-style-chip" data-wact="style" data-val="heading1" aria-pressed="' + (sel.style === 'heading1') + '" title="Stijl Kop 1">Kop 1</button>' +
               '</div><span class="sim-toolbar-group__label">Stijlen</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn" data-wact="painter" aria-pressed="' + Boolean(state.formatPainter) + '" title="Opmaak kopiëren/plakken">' + ico('painter') + 'Opmaak</button>' +
+                '<button type="button" class="sim-btn" data-wact="painter" aria-pressed="' + Boolean(state.formatPainter) + '" title="Opmaak kopiëren/plakken">' + ico('painter') + 'Opmaak kopiëren</button>' +
                 ribbonDrop('edit-tools', ico('search') + 'Zoeken', 'Zoeken en bewerken', editMenu, '', 'Zoeken en vervangen (Ctrl+H)') +
               '</div><span class="sim-toolbar-group__label">Bewerken</span></div>' +
             '</div>'
@@ -1479,8 +1480,8 @@
           '<div class="sim-ribbon-bar">' +
             '<div class="sim-ribbon-tabs" role="tablist" aria-label="Word-lint">' + tabsHtml +
               '<div class="sim-tabbar-actions">' +
-                '<button type="button" class="sim-comments-btn" data-wcomments="true" aria-pressed="' + commentsVisible + '" title="Opmerkingen">' + ico('comment') + '<span>Opmerkingen</span></button>' +
-                '<button type="button" class="sim-share-btn" data-wshare="true" aria-expanded="' + ui.shareOpen + '" title="Delen">' + ico('share') + '<span>Delen</span></button>' +
+                '<button type="button" class="sim-comments-btn" data-wcomments="true" aria-pressed="' + commentsVisible + '" title="Opmerkingen" aria-label="Opmerkingen">' + ico('comment') + '<span>Opmerkingen</span></button>' +
+                '<button type="button" class="sim-share-btn" data-wshare="true" aria-expanded="' + ui.shareOpen + '" title="Delen" aria-label="Delen">' + ico('share') + '<span>Delen</span></button>' +
               '</div>' +
             '</div>' +
             topMenuPortalHtml +

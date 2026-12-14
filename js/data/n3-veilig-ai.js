@@ -434,7 +434,7 @@
         "title": "Opdracht 2: Auteursrechtelijk beschermd materiaal herkennen",
         "engine": "security-ai",
         "briefing": "Een collega kopieerde zonder bronvermelding een betaald onderzoeksrapport van een vakblad. Kies de juiste juridische actie (\"Auteursrechtelijk beschermd — eerst toestemming vragen\") én voeg het transparante bron-/AI-herkomstlabel toe.",
-        "hint": "Selecteer de juiste auteursrechtkeuze in het keuzemenu en klik op \"AI-herkomstlabel toevoegen\".",
+        "hint": "Selecteer de juiste auteursrechtkeuze in het keuzemenu en klik op \"AI-label toevoegen\".",
         "checklist": [
           {
             "id": "c1",
@@ -495,7 +495,11 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "CC0-licentie en AI-label ingesteld"
+            "label": "Publiek domein (CC0) geselecteerd"
+          },
+          {
+            "id": "c3",
+            "label": "Transparant AI-label toegevoegd"
           },
           {
             "id": "c2",
@@ -508,6 +512,9 @@
             "c1": {
               "type": "licenseSelected",
               "expected": "public-domain"
+            },
+            "c3": {
+              "type": "copilotLabeled"
             },
             "c2": {
               "type": "sustainabilityAction"
@@ -927,7 +934,7 @@
         "title": "Opdracht 2: Verzonnen wetsartikelen in AI-klantadvies vangen",
         "engine": "security-ai",
         "briefing": "Copilot schreef een kort klantadvies over garantie en privacy. Markeer eerst de twee verzonnen/onjuiste beweringen (hallucinaties) en voeg daarna het transparante AI-herkomstlabel toe voordat het document wordt gedeeld.",
-        "hint": "Klik op beide onjuiste AI-beweringen en klik daarna op \"AI-herkomstlabel toevoegen\".",
+        "hint": "Klik op beide onjuiste AI-beweringen en klik daarna op \"AI-label toevoegen\".",
         "checklist": [
           {
             "id": "c1",
@@ -987,7 +994,11 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Hallucinaties onderschept en AI-label actief"
+            "label": "Hallucinaties onderschept in de AI-output"
+          },
+          {
+            "id": "c3",
+            "label": "Transparant AI-label geactiveerd"
           },
           {
             "id": "c2",
@@ -999,6 +1010,9 @@
           "checks": {
             "c1": {
               "type": "copilotHallucinationsFlagged"
+            },
+            "c3": {
+              "type": "copilotLabeled"
             },
             "c2": {
               "type": "licenseSelected",
@@ -1280,7 +1294,11 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Hallucinaties onderschept en AI-label toegevoegd"
+            "label": "Alle hallucinaties in de AI-output onderschept"
+          },
+          {
+            "id": "c3",
+            "label": "Transparant AI-label toegevoegd"
           },
           {
             "id": "c2",
@@ -1292,6 +1310,9 @@
           "checks": {
             "c1": {
               "type": "copilotHallucinationsFlagged"
+            },
+            "c3": {
+              "type": "copilotLabeled"
             },
             "c2": {
               "type": "licenseSelected",

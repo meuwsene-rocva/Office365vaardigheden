@@ -491,7 +491,7 @@
         "title": "Opdracht 1: Compacte overzichtstabel op de dia plaatsen",
         "engine": "powerpoint",
         "briefing": "Voeg via \"Invoegen\" een Tabel toe op dia 1 en zet de dia-indeling via Start op \"Vergelijking\".",
-        "hint": "Invoegen → + Tabel; Start → Indeling: Vergelijking.",
+        "hint": "Invoegen → Illustraties & Media ▾ → + Tabel; Start → Indeling: Vergelijking.",
         "checklist": [
           {
             "id": "c1",
@@ -708,8 +708,8 @@
         "id": "n2-powerpoint-w4-m1",
         "title": "Opdracht 1: Rustige overgang Vervagen op alle dia’s instellen",
         "engine": "powerpoint",
-        "briefing": "Open het tabblad \"Overgangen / Animaties\". Kies de rustige overgang \"Vervagen\" en klik op \"Overal toepassen\" voor een professionele eenheid.",
-        "hint": "Klik eerst op \"Vervagen\" en daarna op \"Overal toepassen\".",
+        "briefing": "Open het tabblad \"Overgangen\". Kies de rustige overgang \"Vervagen\" en klik op \"Overal toepassen\" voor een professionele eenheid.",
+        "hint": "Klik op tabblad Overgangen eerst op \"Vervagen\" en daarna op \"Overal toepassen\".",
         "checklist": [
           {
             "id": "c1",
@@ -722,7 +722,7 @@
         ],
         "config": {
           "deckTitle": "Overgangen_N2.pptx",
-          "initialTab": "animaties",
+          "initialTab": "overgangen",
           "checks": {
             "c1": {
               "type": "transitionApplied",
@@ -740,8 +740,8 @@
         "id": "n2-powerpoint-w4-m2",
         "title": "Opdracht 2: Sprekersnotities schrijven voor je presentatie",
         "engine": "powerpoint",
-        "briefing": "Schrijf in het vak \"Sprekersnotities\" onder dia 1 een duidelijke spreekhint van minimaal 15 tekens, sla deze op en test je notities via tabblad \"Presenteren\" → \"Presentatorweergave\".",
-        "hint": "Sla eerst je sprekersnotitie op en klik op tabblad Presenteren op \"Presentatorweergave\".",
+        "briefing": "Schrijf in het vak \"Sprekersnotities\" onder dia 1 een duidelijke spreekhint van minimaal 15 tekens, sla deze op en test je notities via tabblad \"Diavoorstelling\" → \"Presentatorweergave\".",
+        "hint": "Sla eerst je sprekersnotitie op en klik op tabblad Diavoorstelling op \"Presentatorweergave\".",
         "checklist": [
           {
             "id": "c1",
@@ -880,7 +880,11 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Dia 1 titel bevat \"BPV\" en deck heeft minimaal 3 dia’s"
+            "label": "Deck heeft minimaal 3 dia’s"
+          },
+          {
+            "id": "c3",
+            "label": "Titel van dia 1 bevat \"BPV\""
           },
           {
             "id": "c2",
@@ -910,6 +914,11 @@
               "type": "minSlides",
               "count": 3
             },
+            "c3": {
+              "type": "slideTitleIncludes",
+              "slideIndex": 0,
+              "text": "bpv"
+            },
             "c2": {
               "type": "masterConfig",
               "theme": "rocva",
@@ -924,11 +933,15 @@
         "title": "Praktijkproef 2: Tabel, afbeelding met alt-tekst en uitlijning",
         "engine": "powerpoint",
         "briefing": "Voeg op Invoegen een Tabel toe, voorzie de werkplekfoto op dia 2 van alt-tekst (≥10 tekens) en klik op \"Netjes uitlijnen\".",
-        "hint": "Zet eerst een tabel op dia 1, selecteer de afbeelding op dia 2 voor alt-tekst en lijn uit.",
+        "hint": "Zet eerst een tabel op dia 1 (Invoegen → Illustraties & Media ▾ → + Tabel), selecteer de afbeelding op dia 2 voor alt-tekst en lijn objecten uit.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Tabel toegevoegd en objecten uitgelijnd"
+            "label": "Tabel toegevoegd op een dia"
+          },
+          {
+            "id": "c3",
+            "label": "Objecten netjes uitgelijnd"
           },
           {
             "id": "c2",
@@ -942,6 +955,10 @@
             "c1": {
               "type": "objectTypeExists",
               "objectType": "table"
+            },
+            "c3": {
+              "type": "objectsAligned",
+              "minCount": 1
             },
             "c2": {
               "type": "objectAltText",
@@ -999,11 +1016,15 @@
         "title": "Praktijkproef 3: Overgang, sprekersnotities en eind-PDF",
         "engine": "powerpoint",
         "briefing": "Pas overgang \"Vervagen\" toe op alle dia’s, schrijf sprekersnotities (≥15 tekens) en exporteer de presentatie als PDF.",
-        "hint": "Overgangen / Animaties → Vervagen op alle dia’s; notities opslaan; Diavoorstelling → PDF.",
+        "hint": "Overgangen → Vervagen → Overal toepassen; sprekersnotities (≥15 tekens) opslaan; Diavoorstelling → PDF.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Vervagen op alle dia’s en sprekersnotities opgeslagen"
+            "label": "Overgang Vervagen toegepast op alle dia’s"
+          },
+          {
+            "id": "c3",
+            "label": "Sprekersnotities (≥15 tekens) opgeslagen"
           },
           {
             "id": "c2",
@@ -1012,12 +1033,16 @@
         ],
         "config": {
           "deckTitle": "Stagepresentatie_PDF_N2.pptx",
-          "initialTab": "animaties",
+          "initialTab": "overgangen",
           "checks": {
             "c1": {
               "type": "transitionApplied",
               "allSlides": true,
               "transition": "fade"
+            },
+            "c3": {
+              "type": "slideNotesMinLength",
+              "minLength": 15
             },
             "c2": {
               "type": "presenterOrExport",

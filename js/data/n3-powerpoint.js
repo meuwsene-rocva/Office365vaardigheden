@@ -244,7 +244,7 @@
         "title": "Opdracht 1: Werkproces visualiseren met SmartArt",
         "engine": "powerpoint",
         "briefing": "Vervang droge tekst door een visueel proces: voeg op \"Invoegen\" een \"SmartArt\" toe en schrijf er een duidelijke alt-tekst (≥10 tekens) bij.",
-        "hint": "Klik op \"+ SmartArt\", vul de alt-tekst in en klik op \"Alt-tekst opslaan\".",
+        "hint": "Klik bij Invoegen op \"Illustraties & Media ▾ → + SmartArt\", vul de alt-tekst in en klik op \"Alt-tekst opslaan\".",
         "checklist": [
           {
             "id": "c1",
@@ -285,11 +285,15 @@
         "title": "Opdracht 2: Gegevenstabel en grafiek integreren op een resultatendia",
         "engine": "powerpoint",
         "briefing": "Combineer op dia 1 zowel een \"Tabel\" als een \"Grafiek\" via \"Invoegen\" en lijn de elementen strak uit.",
-        "hint": "Voeg + Tabel en + Grafiek toe en klik op \"Netjes uitlijnen\".",
+        "hint": "Voeg via Invoegen → Illustraties & Media ▾ zowel + Tabel als + Grafiek toe en klik op \"Netjes uitlijnen\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Zowel Tabel als Grafiek op de dia geplaatst"
+            "label": "Tabel op de dia geplaatst"
+          },
+          {
+            "id": "c3",
+            "label": "Grafiek op de dia geplaatst"
           },
           {
             "id": "c2",
@@ -310,6 +314,10 @@
           ],
           "checks": {
             "c1": {
+              "type": "objectTypeExists",
+              "objectType": "table"
+            },
+            "c3": {
               "type": "objectTypeExists",
               "objectType": "chart"
             },
@@ -616,8 +624,8 @@
         "id": "n3-powerpoint-w4-m1",
         "title": "Opdracht 1: Morph-overgang en gerichte animatie Verschijnen instellen",
         "engine": "powerpoint",
-        "briefing": "Stel op \"Overgangen / Animaties\" de overgang \"Morph\" in op alle dia’s en koppel de animatie \"Verschijnen\" aan het geselecteerde object op dia 1.",
-        "hint": "Klik op \"Morph\", dan \"Overal toepassen\" en daarna op \"Animatie: Verschijnen\".",
+        "briefing": "Stel op tabblad \"Overgangen\" de overgang \"Morph\" in op alle dia’s en koppel op tabblad \"Animaties\" de animatie \"Verschijnen\" aan het geselecteerde object op dia 1.",
+        "hint": "Ga naar Overgangen → Morph → Overal toepassen, en kies daarna op Animaties voor \"Animatie: Verschijnen\".",
         "checklist": [
           {
             "id": "c1",
@@ -860,11 +868,15 @@
         "title": "Praktijkproef MO-310 (2): SmartArt, uitlijnen en groeperen",
         "engine": "powerpoint",
         "briefing": "Voeg op dia 1 een SmartArt-object toe, lijn alle objecten uit en groepeer ze tot één strak blok.",
-        "hint": "Invoegen → + SmartArt → Netjes uitlijnen → Objecten groeperen.",
+        "hint": "Invoegen → Illustraties & Media ▾ → + SmartArt; daarna Netjes uitlijnen en Objecten groeperen.",
         "checklist": [
           {
             "id": "c1",
-            "label": "SmartArt toegevoegd en objecten uitgelijnd"
+            "label": "SmartArt-object toegevoegd op dia 1"
+          },
+          {
+            "id": "c3",
+            "label": "Objecten netjes uitgelijnd"
           },
           {
             "id": "c2",
@@ -878,6 +890,10 @@
             "c1": {
               "type": "objectTypeExists",
               "objectType": "smartart"
+            },
+            "c3": {
+              "type": "objectsAligned",
+              "minCount": 1
             },
             "c2": {
               "type": "objectsGrouped",
@@ -934,11 +950,15 @@
         "title": "Praktijkproef MO-310 (3): Overgang, alt-tekst, controle en PDF-export",
         "engine": "powerpoint",
         "briefing": "Zet overgang \"Vervagen\" op alle dia’s, voorzie de afbeelding op dia 2 van alt-tekst (≥10 tekens), draai \"Toegankelijkheid controleren\" en exporteer als PDF.",
-        "hint": "Vergeet niet de alt-tekst op dia 2 in te vullen vóór de toegankelijkheidscontrole.",
+        "hint": "Overgangen → Vervagen → Overal toepassen; vul alt-tekst op dia 2 in vóór Toegankelijkheid controleren; exporteer daarna als PDF.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Overal toepassen en toegankelijkheidscontrole geslaagd"
+            "label": "Overgang Vervagen op alle dia’s toegepast"
+          },
+          {
+            "id": "c3",
+            "label": "Toegankelijkheidscontrole geslaagd (incl. alt-tekst)"
           },
           {
             "id": "c2",
@@ -947,9 +967,14 @@
         ],
         "config": {
           "deckTitle": "Directiepitch_Eind_MO310.pptx",
-          "initialTab": "animaties",
+          "initialTab": "overgangen",
           "checks": {
             "c1": {
+              "type": "transitionApplied",
+              "allSlides": true,
+              "transition": "fade"
+            },
+            "c3": {
               "type": "presenterOrExport",
               "accessibilityChecked": true
             },

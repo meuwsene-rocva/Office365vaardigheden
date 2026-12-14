@@ -109,7 +109,7 @@
         "title": "Opdracht 2: Nieuw werkkanaal aanmaken voor de planning",
         "engine": "teams",
         "briefing": "Maak links onderaan een nieuw openbaar kanaal aan met \"Planning\" in de naam en plaats daarna direct een kort welkomstbericht (≥10 tekens) voor je team.",
-        "hint": "Typ \"Planning\" bij + Kanaal aanmaken (laat Privékanaal uitgevinkt) en plaats daarna een eerste bericht.",
+        "hint": "Typ \"Planning\" bij + Kanaal toevoegen (laat Privékanaal uitgevinkt) en plaats daarna een eerste bericht.",
         "checklist": [
           {
             "id": "c1",
@@ -405,7 +405,7 @@
     "spiekbriefje": [
       {
         "titel": "Tabblad Bestanden",
-        "tekst": "Bewerk teambestanden direct in Teams via het tabblad Bestanden & Tabs zodat iedereen altijd in dezelfde actuele versie werkt."
+        "tekst": "Bewerk teambestanden direct in Teams via het tabblad Bestanden zodat iedereen altijd in dezelfde actuele versie werkt."
       },
       {
         "titel": "Samenwerken op tabblad Bestanden",
@@ -426,8 +426,8 @@
         "id": "n2-teams-w3-m1",
         "title": "Opdracht 1: Gezamenlijk planningsbestand direct in Teams bewerken",
         "engine": "teams",
-        "briefing": "Open het tabblad \"Bestanden & Tabs\", klik bij \"Projectplanning_Q3.docx\" op \"Samen bewerken\" en voeg bovenaan ook het app-tabblad \"Planner\" toe voor je team.",
-        "hint": "Klik op \"Samen bewerken\" bij tf1 en voeg daarna het app-tabblad \"Planner\" toe.",
+        "briefing": "Open het tabblad \"Bestanden\", klik bij \"Projectplanning_Q3.docx\" op \"Samen bewerken\" en voeg bovenaan ook het app-tabblad \"Planner\" toe voor je team.",
+        "hint": "Klik op \"Samen bewerken\" bij \"Projectplanning_Q3.docx\" en voeg daarna het app-tabblad \"Planner\" toe.",
         "checklist": [
           {
             "id": "c1",
@@ -457,16 +457,16 @@
         "id": "n2-teams-w3-m2",
         "title": "Opdracht 2: Belangrijk werkbestand vastpinnen als kanaaltabblad",
         "engine": "teams",
-        "briefing": "Pin het teamdocument (tf1) vast als tabblad zodat elke collega het direct bovenaan het kanaal ziet staan, én bewerk het document samen in de cloud zodat niemand op oude versies werkt.",
+        "briefing": "Pin het teamdocument \"Projectplanning_Q3.docx\" vast als tabblad zodat elke collega het direct bovenaan het kanaal ziet staan, én bewerk het document samen in de cloud zodat niemand op oude versies werkt.",
         "hint": "Klik bij Projectplanning_Q3.docx op \"Vastpinnen als tabblad\" én op \"Samen bewerken\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Werkbestand tf1 vastgepind als kanaaltabblad"
+            "label": "Projectplanning_Q3.docx vastgepind als kanaaltabblad"
           },
           {
             "id": "c2",
-            "label": "Werkbestand tf1 rechtstreeks samen bewerkt in Teams"
+            "label": "Projectplanning_Q3.docx rechtstreeks samen bewerkt in Teams"
           }
         ],
         "config": {
@@ -489,8 +489,8 @@
         "id": "n2-teams-w3-m3",
         "title": "Opdracht 3: Collega’s in de thread melden dat het bestand klaar staat",
         "engine": "teams",
-        "briefing": "Bewerk eerst het bestand op \"Bestanden & Tabs\" en laat daarna in het tabblad \"Berichten\" via een antwoord in de bestaande thread weten dat het bestand is bijgewerkt.",
-        "hint": "Bestanden & Tabs → Samen bewerken; Berichten → Beantwoorden in de bestaande thread.",
+        "briefing": "Bewerk eerst het bestand op \"Bestanden\" en laat daarna in het tabblad \"Berichten\" via een antwoord in de bestaande thread weten dat het bestand is bijgewerkt.",
+        "hint": "Bestanden → Samen bewerken; Berichten → Beantwoorden in de bestaande thread.",
         "checklist": [
           {
             "id": "c1",
@@ -623,8 +623,8 @@
         "id": "n2-teams-w4-m2",
         "title": "Opdracht 2: AVG-veilig een app-venster delen in plaats van bureaublad",
         "engine": "teams",
-        "briefing": "Neem eerst deel aan de vergadering en deel daarna uitsluitend het app-venster (\"Alleen app-venster delen\") zodat collega’s je privéberichten en openstaande e-mail niet zien.",
-        "hint": "Klik op \"Deelnemen aan vergadering\" en kies daarna \"Alleen app-venster delen (AVG-veilig)\".",
+        "briefing": "Neem eerst deel aan de vergadering en deel daarna via \"Delen → Venster\" uitsluitend het app-venster zodat collega’s je privéberichten en openstaande e-mail niet zien.",
+        "hint": "Klik op \"Deelnemen aan vergadering\", open daarna \"Delen\" en kies \"Venster\" (AVG-veilig).",
         "checklist": [
           {
             "id": "c1",
@@ -654,7 +654,7 @@
         "title": "Opdracht 3: Afspraak voor stage-overleg inplannen in Teams",
         "engine": "teams",
         "briefing": "Zet op tabblad Vergadering eerst de \"Lobby inschakelen\" aan zodat externen netjes wachten, en plan onderaan een nieuwe Teams-vergadering in met \"Stage\" in de titel.",
-        "hint": "Activeer de Lobby-schakelaar en vul daarna een vergadertitel met \"Stage\" in → Vergadering inplannen.",
+        "hint": "Activeer de Lobby-schakelaar en vul daarna een vergadertitel met \"Stage\" in → Vergadering plannen.",
         "checklist": [
           {
             "id": "c1",
@@ -826,16 +826,16 @@
         "id": "n2-teams-w5-m2",
         "title": "Praktijkproef 2: Teamdocument bijwerken en vastpinnen",
         "engine": "teams",
-        "briefing": "Open \"Bestanden & Tabs\", bewerk het dienstbestand (tf1) samen in Teams en pin het vast als kanaaltabblad.",
+        "briefing": "Open \"Bestanden\", bewerk het dienstbestand \"Dienstlogboek_Balie_2026.docx\" samen in Teams en pin het vast als kanaaltabblad.",
         "hint": "Klik op \"Samen bewerken\" en \"Vastpinnen als tabblad\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Dienstbestand tf1 samen bewerkt in Microsoft Teams"
+            "label": "Dienstlogboek_Balie_2026.docx samen bewerkt in Microsoft Teams"
           },
           {
             "id": "c2",
-            "label": "Dienstbestand tf1 vastgepind als kanaaltabblad"
+            "label": "Dienstlogboek_Balie_2026.docx vastgepind als kanaaltabblad"
           }
         ],
         "config": {
@@ -889,8 +889,8 @@
         "id": "n2-teams-w5-m3",
         "title": "Praktijkproef 3: Online teamoverleg met AVG-veilig venster delen",
         "engine": "teams",
-        "briefing": "Neem deel aan de vergadering, demp je microfoon en deel veilig alleen het benodigde app-venster.",
-        "hint": "Tabblad Vergadering → Deelnemen → Microfoon dempen → Alleen app-venster delen.",
+        "briefing": "Neem deel aan de vergadering, demp je microfoon en deel veilig alleen het benodigde app-venster via \"Delen → Venster\".",
+        "hint": "Tabblad Vergadering → Deelnemen → Microfoon dempen → Delen → Venster.",
         "checklist": [
           {
             "id": "c1",

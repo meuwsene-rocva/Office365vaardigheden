@@ -355,6 +355,7 @@
         case 'slideHidden':
         case 'presenterOrExport':
           openTabs.presenteren = true;
+          if (rule.accessibilityChecked) openTabs.controleren = true;
           break;
         default:
           break;
@@ -612,10 +613,11 @@
       const arrangeMenu =
         '<div class="ribbon-menu__section">Objecten schikken</div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="align-obj"><span>Netjes uitlijnen</span>' + (obj && obj.aligned ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="group-objs"><span>Objecten groeperen</span>' + (obj && obj.grouped ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="group-objs"><span>Objecten groeperen</span><span class="office-ctx-kbd">Ctrl+G</span>' + (obj && obj.grouped ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="ungroup-objs"><span>Groepering opheffen</span><span class="office-ctx-kbd">Ctrl+Shift+G</span></button>';
       const zoomMenu =
         '<div class="ribbon-menu__section">Koppelingen &amp; Zoom</div>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-zoom"><span class="ribbon-menu__item-text"><span>Overzichtszoom / Dia-hyperlink</span><span class="ribbon-menu__sub">Interactief navigeren tijdens presentatie</span></span>' + (sl.hasZoom ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-zoom"><span class="ribbon-menu__item-text"><span>Overzichtszoom / Dia-hyperlink</span><span class="ribbon-menu__sub">Interactief navigeren tijdens presentatie</span></span><span class="office-ctx-kbd">Ctrl+K</span>' + (sl.hasZoom ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
       const themes = [
         { id: 'default', label: 'Standaard', sub: 'Helder wit zakelijk', color: '#ffffff' },
         { id: 'rocva', label: 'ROCvA Huisstijl', sub: 'Rood accent MBO Westpoort', color: '#E30613' },
@@ -672,7 +674,9 @@
             '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-slide"><span>+ Nieuwe dia</span><span class="office-ctx-kbd">Ctrl+M</span></button>' +
             '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="dup-slide"><span>Dia dupliceren</span><span class="office-ctx-kbd">Ctrl+D</span></button>' +
             '<div class="ribbon-menu__divider"></div>' +
-            m.layoutMenu
+            m.layoutMenu +
+            '<div class="ribbon-menu__divider"></div>' +
+            m.arrangeMenu
           );
         case 'invoegen':
           return m.objMenu + '<div class="ribbon-menu__divider"></div>' + m.arrangeMenu + '<div class="ribbon-menu__divider"></div>' + m.zoomMenu;
@@ -689,6 +693,12 @@
             '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="check-a11y"><span>Toegankelijkheid controleren</span>' + (state.accessibilityChecked ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
             '<div class="ribbon-menu__divider"></div>' +
             m.expMenu
+          );
+        case 'controleren':
+          return (
+            '<div class="ribbon-menu__section">Toegankelijkheid &amp; Opmerkingen</div>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="check-a11y"><span>Toegankelijkheid controleren</span>' + (state.accessibilityChecked ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="toggle-comments"><span>Opmerkingen weergeven</span>' + (ui.showComments ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>'
           );
         case 'beeld':
           return m.viewMenu + '<div class="ribbon-menu__divider"></div>' + m.showMenu + '<div class="ribbon-menu__divider"></div>' + m.masterMenu;
@@ -712,6 +722,9 @@
                 '<button type="button" class="sim-btn" data-pact="dup-slide">Dupliceren</button>' +
                 ribbonDrop('order', 'Volgorde', m.orderMenu) +
               '</div><span class="sim-toolbar-group__label">Dia’s</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('start-arrange', 'Schikken', m.arrangeMenu) +
+              '</div><span class="sim-toolbar-group__label">Tekenen</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-pinput="section" value="' + escapeHtml(sl.section) + '" placeholder="Sectienaam..." aria-label="Sectienaam">' +
                 '<button type="button" class="sim-btn" data-pact="set-section">Sectie</button>' +
@@ -789,6 +802,18 @@
             '</div>'
           );
 
+        case 'controleren':
+          return (
+            '<div class="sim-toolbar" role="toolbar" aria-label="PowerPoint Controleren">' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                '<button type="button" class="sim-btn sim-btn--primary" data-pact="check-a11y" aria-pressed="' + state.accessibilityChecked + '">Toegankelijkheid controleren</button>' +
+              '</div><span class="sim-toolbar-group__label">Toegankelijkheid</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                '<button type="button" class="sim-btn" data-pact="toggle-comments" aria-pressed="' + ui.showComments + '">Opmerkingen</button>' +
+              '</div><span class="sim-toolbar-group__label">Opmerkingen</span></div>' +
+            '</div>'
+          );
+
         case 'beeld':
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="PowerPoint Beeld">' +
@@ -838,6 +863,56 @@
       state.slides.splice(state.selectedSlideIndex + 1, 0, copy);
       state.selectedSlideIndex += 1;
       sync('Dia gedupliceerd.');
+    }
+
+    function duplicateSelectedObject() {
+      const sl = curSlide();
+      const obj = curObj();
+      if (!obj) {
+        duplicateCurrentSlide();
+        return;
+      }
+      const copy = cloneDeep(obj);
+      copy.id = 'o' + (sl.objects.length + 1) + '_' + Date.now().toString(36);
+      copy.label = obj.label + ' (kopie)';
+      copy.zIndex = sl.objects.length + 1;
+      sl.objects.push(copy);
+      state.selectedObjectId = copy.id;
+      sync('Object "' + obj.label + '" gedupliceerd (Ctrl+D).');
+    }
+
+    function groupSlideObjects() {
+      const sl = curSlide();
+      if (sl.objects.length < 2) {
+        recordErr('Voeg eerst minimaal 2 objecten op deze dia toe voordat je ze kunt groeperen.');
+        return;
+      }
+      for (let k = 0; k < sl.objects.length; k += 1) {
+        sl.objects[k].grouped = true;
+      }
+      sync('Objecten op de dia gegroepeerd tot één geheel.');
+    }
+
+    function ungroupSlideObjects() {
+      const sl = curSlide();
+      const hasGrouped = sl.objects.some(function (o) { return o.grouped; });
+      if (!hasGrouped) {
+        if (api && typeof api.showFeedback === 'function') {
+          api.showFeedback('Er zijn geen gegroepeerde objecten op deze dia om te degroeperen.', 'info');
+        }
+        return;
+      }
+      for (let k = 0; k < sl.objects.length; k += 1) {
+        sl.objects[k].grouped = false;
+      }
+      sync('Groepering van objecten opgeheven (Ctrl+Shift+G).');
+    }
+
+    function addSlideZoomOrLink() {
+      const sl = curSlide();
+      sl.hasZoom = true;
+      sl.hyperlinkTarget = 's1';
+      sync('Interactieve Overzichtszoom / dia-hyperlink ingevoegd.');
     }
 
     function renderContextMenu() {
@@ -969,6 +1044,7 @@
         { id: 'overgangen', label: 'Overgangen' },
         { id: 'animaties', label: 'Animaties' },
         { id: 'presenteren', label: 'Diavoorstelling' },
+        { id: 'controleren', label: 'Controleren' },
         { id: 'beeld', label: 'Beeld' },
       ];
       const openTabs = getOpenTabsForMission(state, cfg);
@@ -1026,11 +1102,25 @@
               : o.type === 'table'
                 ? '<div class="ppt-obj__visual" aria-hidden="true"><svg width="84" height="42" viewBox="0 0 84 42"><rect x="2" y="3" width="80" height="36" rx="3" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.2"/><rect x="2" y="3" width="80" height="12" rx="2" fill="#C43E1C"/><line x1="2" y1="27" x2="82" y2="27" stroke="#CBD5E1" stroke-width="1"/><line x1="29" y1="3" x2="29" y2="39" stroke="#CBD5E1" stroke-width="1"/><line x1="56" y1="3" x2="56" y2="39" stroke="#CBD5E1" stroke-width="1"/></svg></div>'
                 : '';
+        const needsAltText = o.type !== 'text';
+        const metaParts = [];
+        if (needsAltText) {
+          metaParts.push(o.altText ? 'Alt-tekst OK' : 'Geen alt-tekst');
+        } else if (o.altText) {
+          metaParts.push('Alt-tekst OK');
+        }
+        if (o.aligned) metaParts.push('Uitgelijnd');
+        if (o.grouped) metaParts.push('Gegroepeerd');
+        if (o.animation !== 'none') metaParts.push('Animatie: ' + formatPptLabel('animation', o.animation));
+        const badgeCls = needsAltText ? (o.altText ? 'sim-badge--ok' : 'sim-badge--warn') : 'sim-badge--ok';
+        const objBadgeHtml = metaParts.length > 0
+          ? '<span class="sim-badge ' + badgeCls + '">' + escapeHtml(metaParts.join(' · ')) + '</span>'
+          : '';
         return (
           '<div class="ppt-obj ppt-obj--editable' + (isSel ? ' is-selected' : '') + (o.grouped ? ' is-grouped' : '') + '" data-obj-id="' + escapeHtml(o.id) + '" title="Klik om direct op de dia te typen · Rechtermuisknop voor objectmenu">' +
             '<div class="ppt-obj__meta">' +
               '<span>' + escapeHtml(o.label) + '</span>' +
-              '<span class="sim-badge ' + (o.altText ? 'sim-badge--ok' : 'sim-badge--warn') + '">' + (o.altText ? 'Alt-tekst OK' : 'Geen alt-tekst') + (o.aligned ? ' · Uitgelijnd' : '') + (o.grouped ? ' · Gegroepeerd' : '') + (o.animation !== 'none' ? ' · Animatie: ' + escapeHtml(formatPptLabel('animation', o.animation)) : '') + '</span>' +
+              objBadgeHtml +
             '</div>' +
             visualHtml +
             '<div class="ppt-obj__editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-pedit-obj="' + escapeHtml(o.id) + '" data-placeholder="Klik om tekst toe te voegen" aria-label="' + escapeHtml(o.label) + ' direct op dia bewerken">' + escapeHtml(o.content) + '</div>' +
@@ -1076,7 +1166,10 @@
           '</div>'
         : '';
 
-      const showSubtitle = sl.layout === 'title' || Boolean(sl.subtitle);
+      const hasSubtitleObj = sl.objects.some(function (o) {
+        return o.type === 'text' && /ondertitel/i.test(String(o.label || ''));
+      });
+      const showSubtitle = (sl.layout === 'title' && !hasSubtitleObj) || Boolean(sl.subtitle);
       const subtitleHtml = showSubtitle
         ? '<input type="text" class="ppt-slide-subtitle-input" data-pinput="slide-subtitle" value="' + escapeHtml(sl.subtitle || '') + '" placeholder="Klik om ondertitel toe te voegen" aria-label="Ondertitel direct op de dia bewerken">'
         : '';
@@ -1153,8 +1246,8 @@
             '<div class="sim-ribbon-tabs" role="tablist" aria-label="PowerPoint-lint">' +
               tabsHtml +
               '<div class="sim-tabbar-actions">' +
-                '<button type="button" class="sim-comments-btn" data-pact="toggle-comments" aria-pressed="' + ui.showComments + '" title="Opmerkingen weergeven of verbergen">' + ico('comment') + '<span>Opmerkingen</span></button>' +
-                '<button type="button" class="sim-share-btn" data-pact="share-deck" aria-expanded="' + ui.shareOpen + '" title="Presentatie delen via OneDrive">' + ico('share') + '<span>Delen</span></button>' +
+                '<button type="button" class="sim-comments-btn" data-pact="toggle-comments" aria-pressed="' + ui.showComments + '" title="Opmerkingen weergeven of verbergen" aria-label="Opmerkingen">' + ico('comment') + '<span>Opmerkingen</span></button>' +
+                '<button type="button" class="sim-share-btn" data-pact="share-deck" aria-expanded="' + ui.shareOpen + '" title="Presentatie delen via OneDrive" aria-label="Delen">' + ico('share') + '<span>Delen</span></button>' +
               '</div>' +
             '</div>' +
             topMenuPortalHtml +
@@ -1538,7 +1631,19 @@
             ev.preventDefault();
             ui.contextMenu = null;
             ui.openMenu = null;
-            duplicateCurrentSlide();
+            if (curObj()) duplicateSelectedObject();
+            else duplicateCurrentSlide();
+          } else if (mod && !ev.altKey && k === 'g') {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            ui.openMenu = null;
+            if (ev.shiftKey) ungroupSlideObjects();
+            else groupSlideObjects();
+          } else if (mod && !ev.altKey && k === 'k') {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            ui.openMenu = null;
+            addSlideZoomOrLink();
           }
         });
       }
@@ -1870,18 +1975,11 @@
             }
             sync('Objecten op deze dia strak uitgelijnd.');
           } else if (act === 'group-objs') {
-            if (sl.objects.length < 2) {
-              recordErr('Voeg eerst minimaal 2 objecten op deze dia toe voordat je ze kunt groeperen.');
-              return;
-            }
-            for (let k = 0; k < sl.objects.length; k += 1) {
-              sl.objects[k].grouped = true;
-            }
-            sync('Objecten op de dia gegroepeerd tot één geheel.');
+            groupSlideObjects();
+          } else if (act === 'ungroup-objs') {
+            ungroupSlideObjects();
           } else if (act === 'add-zoom') {
-            sl.hasZoom = true;
-            sl.hyperlinkTarget = 's1';
-            sync('Interactieve Overzichtszoom / dia-hyperlink ingevoegd.');
+            addSlideZoomOrLink();
           } else if (act === 'save-obj') {
             if (!obj) {
               if (api && typeof api.showFeedback === 'function') {

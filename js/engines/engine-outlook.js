@@ -1180,9 +1180,20 @@
             render();
             return;
           }
+          const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
+          const isInputEl = tag === 'input' || tag === 'textarea' || tag === 'select' || Boolean(ev.target && ev.target.isContentEditable);
+          if (ev.key === 'Insert' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !isInputEl) {
+            const sel = state.emails.find(function (e) { return e.id === state.selectedEmailId; }) || null;
+            if (sel) {
+              ev.preventDefault();
+              sel.flagged = !sel.flagged;
+              sync(sel.flagged ? 'Opvolgvlag geplaatst op dit bericht (Insert).' : 'Opvolgvlag verwijderd (Insert).');
+            }
+            return;
+          }
           const mod = ev.ctrlKey || ev.metaKey;
           if (!mod) return;
-          const k = ev.key.toLowerCase();
+          const k = String(ev.key || '').toLowerCase();
           if (k === 'e' && !ev.altKey) {
             ev.preventDefault();
             state.activeView = 'mail';
@@ -1204,7 +1215,6 @@
               return;
             }
           }
-          const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
           const isComposeBody = tag === 'textarea' && state.activeView === 'compose' && ev.target && typeof ev.target.getAttribute === 'function' && ev.target.getAttribute('data-oinput') === 'body';
           if (isComposeBody && !ev.altKey && (k === 'b' || k === 'i' || k === 'u')) {
             ev.preventDefault();
@@ -1220,7 +1230,19 @@
             }
             return;
           }
-          if (tag === 'input' || tag === 'textarea' || tag === 'select' || (ev.target && ev.target.isContentEditable)) return;
+          if (isInputEl) return;
+          if (!ev.altKey && (k === '1' || k === '2' || k === '3')) {
+            ev.preventDefault();
+            ui.contextMenu = null;
+            ui.openMenu = null;
+            state.activeView = k === '1' ? 'mail' : k === '2' ? 'calendar' : 'contacts';
+            render();
+            if (api && typeof api.showFeedback === 'function') {
+              const viewNames = { mail: 'E-mail', calendar: 'Agenda', contacts: 'Personen' };
+              api.showFeedback('Weergave gewijzigd naar ' + viewNames[state.activeView] + ' (Ctrl+' + k + ').', 'info');
+            }
+            return;
+          }
           if (k === 'n') {
             ev.preventDefault();
             state.activeView = 'compose';

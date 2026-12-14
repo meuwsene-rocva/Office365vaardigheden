@@ -87,6 +87,12 @@
   box-shadow: var(--shadow-xs);
 }
 
+@media (max-width: 768px) {
+  .site-header {
+    position: static;
+  }
+}
+
 .site-header__inner {
   display: flex;
   flex-wrap: wrap;

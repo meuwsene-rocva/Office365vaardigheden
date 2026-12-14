@@ -19,6 +19,13 @@ const ENGINES = {
 };
 
 const NVT_RE = /(?:^|[^0-9.])(2\.3|2\.5|3\.4|4\.3)(?:[^0-9.]|$)/;
+const FORBIDDEN_COPY_PATTERNS = [
+  { re: /Bestanden & Tabs/i, label: 'Bestanden & Tabs' },
+  { re: /tabblad\s+["']?Presenteren["']?/i, label: 'tabblad "Presenteren"' },
+  { re: /Overgangen \/ Animaties/i, label: 'Overgangen / Animaties' },
+  { re: /\+ Nieuw bericht/i, label: '+ Nieuw bericht' },
+  { re: /100 pagina['’]s printen/i, label: "100 pagina's printen" },
+];
 const W5_CUSTOM_KEYS = {
   'security-ai': ['mfa', 'phishing', 'avg', 'copilot'],
   teams: ['channels', 'threads', 'files'],
@@ -27,6 +34,21 @@ const W5_CUSTOM_KEYS = {
   outlook: ['emails', 'events', 'contactGroups', 'tasks'],
   onedrive: ['folders', 'files'],
 };
+
+function assertCleanStudentCopy(lesson) {
+  const texts = [
+    lesson.title,
+    lesson.subtitle,
+    ...lesson.spiekbriefje.flatMap((s) => [s.titel, s.tekst]),
+    ...lesson.missions.flatMap((m) => [m.title, m.briefing, m.hint, ...m.checklist.map((c) => c.label)]),
+  ];
+  for (const txt of texts) {
+    assert.equal(/\btf1\b/.test(txt), false, `${lesson.id} leaks internal ID tf1 in student copy: ${txt}`);
+    for (const pat of FORBIDDEN_COPY_PATTERNS) {
+      assert.equal(pat.re.test(txt), false, `${lesson.id} contains outdated UI copy (${pat.label}): ${txt}`);
+    }
+  }
+}
 
 test('MBO Niveau 4 (8 onderdelen x 5 weken = 40 lessons, MO-111/211 Expert + Governance) and global uniqueness across all 125 lessons', () => {
   const allTitles = new Set();
@@ -47,6 +69,7 @@ test('MBO Niveau 4 (8 onderdelen x 5 weken = 40 lessons, MO-111/211 Expert + Gov
       assert.ok(!allTitles.has(l.title.toLowerCase()), `Duplicate lesson title: ${l.title}`);
       allTitles.add(l.title.toLowerCase());
       assert.ok(l.spiekbriefje.length >= 2, `${l.id} must have >=2 spiekbriefje items`);
+      assertCleanStudentCopy(l);
       for (const m of l.missions) {
         assert.ok(!allMissionIds.has(m.id), `Duplicate mission id: ${m.id}`);
         allMissionIds.add(m.id);
@@ -54,6 +77,9 @@ test('MBO Niveau 4 (8 onderdelen x 5 weken = 40 lessons, MO-111/211 Expert + Gov
         allMissionTitles.add(m.title.toLowerCase());
         assert.ok(!allMissionBriefings.has(m.briefing.toLowerCase()), `Duplicate mission briefing in ${m.id}`);
         allMissionBriefings.add(m.briefing.toLowerCase());
+        const chkIds = m.checklist.map((c) => c.id).sort();
+        const ruleIds = Object.keys(m.config.checks || {}).sort();
+        assert.deepEqual(chkIds, ruleIds, `${m.id} checklist IDs must match config.checks 1-to-1`);
       }
     }
   }
@@ -112,6 +138,18 @@ test('MBO Niveau 4 (8 onderdelen x 5 weken = 40 lessons, MO-111/211 Expert + Gov
   const n4Sec = require('../../js/data/n4-veilig-ai.js');
   const w1m1 = n4Sec[0].missions.find((m) => m.id === 'n4-veilig-ai-w1-m1');
   assert.ok(Object.values(w1m1.config.checks).some((c) => c.type === 'mfaEnabled'), 'n4-veilig-ai-w1-m1 must verify mfaEnabled');
+  const w5m1 = n4Sec[4].missions.find((m) => m.id === 'n4-veilig-ai-w5-m1');
+  assert.ok(Object.values(w5m1.config.checks).some((c) => c.type === 'strongPassphrase' && c.minScore === 80), 'n4-veilig-ai-w5-m1 must verify strongPassphrase');
+  assert.ok(Object.values(w5m1.config.checks).some((c) => c.type === 'mfaEnabled'), 'n4-veilig-ai-w5-m1 must verify mfaEnabled');
+  const w5m3 = n4Sec[4].missions.find((m) => m.id === 'n4-veilig-ai-w5-m3');
+  assert.ok(Object.values(w5m3.config.checks).some((c) => c.type === 'copilotLabeled'), 'n4-veilig-ai-w5-m3 must verify copilotLabeled');
+  assert.ok(Object.values(w5m3.config.checks).some((c) => c.type === 'licenseSelected' && c.expected === 'cc-by'), 'n4-veilig-ai-w5-m3 must verify licenseSelected cc-by');
+
+  const n4Teams = require('../../js/data/n4-teams.js');
+  const tw2m1 = n4Teams[1].missions.find((m) => m.id === 'n4-teams-w2-m1');
+  assert.ok(Object.values(tw2m1.config.checks).some((c) => c.type === 'tabPinned' && c.tabIncludes === 'forms'), 'n4-teams-w2-m1 must verify Forms tabPinned');
+  const tw3m2 = n4Teams[2].missions.find((m) => m.id === 'n4-teams-w3-m2');
+  assert.ok(Object.values(tw3m2.config.checks).some((c) => c.type === 'meetingState' && c.joined === true), 'n4-teams-w3-m2 must verify joined: true');
 
   assert.equal(allTitles.size, 125);
   assert.equal(allMissionIds.size, 375);

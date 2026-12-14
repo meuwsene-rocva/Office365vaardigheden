@@ -56,7 +56,7 @@
     "spiekbriefje": [
       {
         "titel": "MO-110 Stijlsets",
-        "tekst": "Via Indeling → Stijlset geef je een heel rapport in één klik een zakelijke huisstijl."
+        "tekst": "Via Ontwerpen → Stijlset geef je een heel rapport in één klik een zakelijke huisstijl."
       },
       {
         "titel": "Opmaak kopiëren",
@@ -73,8 +73,8 @@
         "id": "n3-word-w1-m1",
         "title": "Opdracht 1: Stijlset Zakelijk toepassen en koppen uniformeren (MO-110)",
         "engine": "word",
-        "briefing": "Uniformeer het beleidsdocument van Wijkteam Gezond West: kies op tabblad Indeling de stijlset \"Zakelijk\" en pas op alinea 1 en 2 de stijl \"Kop 1\" toe.",
-        "hint": "Indeling → Stijlset: Zakelijk; daarna op Start alinea 1 en 2 op Kop 1 zetten.",
+        "briefing": "Uniformeer het beleidsdocument van Wijkteam Gezond West: kies op tabblad Ontwerpen de stijlset \"Zakelijk\" en pas op alinea 1 en 2 de stijl \"Kop 1\" toe.",
+        "hint": "Ontwerpen → Stijlset: Zakelijk; daarna op Start alinea 1 en 2 op Kop 1 zetten.",
         "checklist": [
           {
             "id": "c1",
@@ -581,7 +581,7 @@
         "title": "Opdracht 3: Toegankelijke datatabel uitbreiden met samenvatting",
         "engine": "word",
         "briefing": "Voeg via Invoegen een nieuwe rij toe aan de KPI-tabel, vul daarin het trefwoord \"Totaal\" in en sla het rapport op in de stijlset \"Modern\".",
-        "hint": "Klik op \"Rij toevoegen\" bij Invoegen, typ \"Totaal\" in een cel en kies bij Indeling de stijlset \"Modern\".",
+        "hint": "Klik bij Invoegen op \"Tabel ▾ → + Rij toevoegen\", typ \"Totaal\" in een cel en kies bij Ontwerpen de stijlset \"Modern\".",
         "checklist": [
           {
             "id": "c1",
@@ -793,7 +793,7 @@
           },
           {
             "id": "c2",
-            "label": "Bestaande opmerking verwerkt en alle opmerkingen opgelost"
+            "label": "Bestaande opmerking van je collega opgelost"
           }
         ],
         "config": {
@@ -832,7 +832,7 @@
             },
             "c2": {
               "type": "review",
-              "allCommentsResolved": true
+              "minResolvedComments": 1
             }
           }
         }
@@ -977,7 +977,7 @@
       },
       {
         "titel": "Stijlset, koppen & inhoudsopgave",
-        "tekst": "Stel op Indeling de stijlset in, maak hoofdstukken op met Kop 1/Kop 2 op Start en genereer via Verwijzingen → Inhoudsopgave automatisch het overzicht."
+        "tekst": "Stel op Ontwerpen de stijlset in, maak hoofdstukken op met Kop 1/Kop 2 op Start en genereer via Verwijzingen → Inhoudsopgave automatisch het overzicht."
       },
       {
         "titel": "Secties, revisies & AVG-controle",
@@ -994,8 +994,8 @@
         "id": "n3-word-w5-m1",
         "title": "Praktijkproef MO-110 (1): Adviesrapport met stijlset, koppen en inhoudsopgave",
         "engine": "word",
-        "briefing": "Richt het adviesrapport in: stel de stijlset \"ROCvA Huisstijl\" in op tabblad Indeling, maak alinea 1 en 2 \"Kop 1\" en genereer op tabblad Verwijzingen de \"Automatische inhoudsopgave\".",
-        "hint": "Indeling → ROCvA Huisstijl, Start → Kop 1 op alinea 1 en 2, Verwijzingen → Automatische inhoudsopgave.",
+        "briefing": "Richt het adviesrapport in: stel de stijlset \"ROCvA Huisstijl\" in op tabblad Ontwerpen, maak alinea 1 en 2 \"Kop 1\" en genereer op tabblad Verwijzingen de \"Automatische inhoudsopgave\".",
+        "hint": "Ontwerpen → ROCvA Huisstijl, Start → Kop 1 op alinea 1 en 2, Verwijzingen → Automatische inhoudsopgave.",
         "checklist": [
           {
             "id": "c1",
@@ -1114,7 +1114,11 @@
           },
           {
             "id": "c3",
-            "label": "Alt-tekst ingevuld en geëxporteerd als PDF"
+            "label": "Alt-tekst (≥10 tekens) ingevuld bij de grafiekfiguur"
+          },
+          {
+            "id": "c4",
+            "label": "Adviesrapport geëxporteerd als PDF"
           }
         ],
         "config": {
@@ -1170,6 +1174,11 @@
               "allFixed": true
             },
             "c3": {
+              "type": "imageAltText",
+              "imageId": "img1",
+              "minLength": 10
+            },
+            "c4": {
               "type": "formsProtection",
               "exportedPdf": true
             }

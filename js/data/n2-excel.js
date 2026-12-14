@@ -204,8 +204,8 @@
         "id": "n2-excel-w1-m3",
         "title": "Opdracht 3: Koprij blokkeren en opmaken als tabel",
         "engine": "excel",
-        "briefing": "Zorg dat de kolomkoppen altijd zichtbaar blijven: klik op Start op \"Bovenste rij blokkeren\" en klik op \"Opmaken als tabel\".",
-        "hint": "Beide knoppen vind je op het tabblad Start.",
+        "briefing": "Zorg dat de kolomkoppen altijd zichtbaar blijven: kies op tabblad Beeld voor \"Titels blokkeren → Bovenste rij blokkeren\" en maak het bereik op tabblad Start op via \"Tabel ▾ → Opmaken als tabel\".",
+        "hint": "Ga naar Beeld → Titels blokkeren voor de koprij en Start → Tabel ▾ → Opmaken als tabel (of Ctrl+T).",
         "checklist": [
           {
             "id": "c1",
@@ -660,7 +660,7 @@
     "spiekbriefje": [
       {
         "titel": "Vulgreep (Doorvoeren)",
-        "tekst": "Zet een formule in rij 2 (bijv. =B2*C2) en klik op \"Doorvoeren (Vulgreep)\" om alle rijen eronder automatisch in te vullen."
+        "tekst": "Zet een formule in rij 2 (bijv. =B2*C2) en klik op Start op \"Doorvoeren ▾\" om alle rijen eronder automatisch in te vullen."
       },
       {
         "titel": "Foutcodes herkennen",
@@ -677,8 +677,8 @@
         "id": "n2-excel-w3-m1",
         "title": "Opdracht 1: Regelbedragen uitrekenen en doorvoeren met de vulgreep",
         "engine": "excel",
-        "briefing": "Reken in cel D2 het regelbedrag uit met =B2*C2 en gebruik daarna de knop \"Doorvoeren (Vulgreep)\" om D3 en D4 automatisch te laten berekenen.",
-        "hint": "Typ =B2*C2 in D2, druk op Enter en klik op \"Doorvoeren (Vulgreep)\" op tabblad Start.",
+        "briefing": "Reken in cel D2 het regelbedrag uit met =B2*C2 en gebruik daarna op tabblad Start de knop \"Doorvoeren ▾\" om D3 en D4 automatisch te laten berekenen.",
+        "hint": "Typ =B2*C2 in D2, druk op Enter en klik op \"Doorvoeren ▾\" op tabblad Start.",
         "checklist": [
           {
             "id": "c1",
@@ -867,7 +867,7 @@
         "title": "Opdracht 3: Nettoprijs met vaste korting berekenen over alle rijen",
         "engine": "excel",
         "briefing": "Bereken in cel C2 de prijs na 10% korting (=B2*0,9 of =B2*0.9) en voer de formule door naar C3 en C4 met de vulgreep.",
-        "hint": "Typ =B2*0.9 in C2, druk op Enter en klik op \"Doorvoeren (Vulgreep)\".",
+        "hint": "Typ =B2*0.9 in C2, druk op Enter en klik op Start op \"Doorvoeren ▾\".",
         "checklist": [
           {
             "id": "c1",
@@ -1010,8 +1010,8 @@
         "id": "n2-excel-w4-m1",
         "title": "Opdracht 1: Verkooplijst sorteren van hoog naar laag",
         "engine": "excel",
-        "briefing": "Zet eerst op tabblad \"Gegevens\" de koprij vast via \"Bovenste rij blokkeren\" zodat de kolomnamen in beeld blijven, en sorteer daarna kolom B van hoog naar laag (\"Sorteer B (Z-A / 9-0)\").",
-        "hint": "Op tabblad Gegevens staan zowel \"Bovenste rij blokkeren\" als \"Sorteer B (Z-A / 9-0)\".",
+        "briefing": "Zet eerst op tabblad \"Beeld\" de koprij vast via \"Titels blokkeren → Bovenste rij blokkeren\" zodat de kolomnamen in beeld blijven, en sorteer daarna op tabblad \"Gegevens\" kolom B van hoog naar laag (\"Sorteer B (Z-A / 9-0)\").",
+        "hint": "Gebruik Beeld → Titels blokkeren voor het vastzetten van rij 1 en Gegevens → Sorteren voor \"Sorteer B (Z-A / 9-0)\".",
         "checklist": [
           {
             "id": "c1",
@@ -1094,8 +1094,8 @@
         "id": "n2-excel-w4-m2",
         "title": "Opdracht 2: Filteren op specifieke categorie in verkoopoverzicht",
         "engine": "excel",
-        "briefing": "Maak van het verkoopoverzicht op tabblad \"Gegevens\" eerst een overzichtelijke Excel-tabel (\"Opmaak als tabel\") en filter daarna op \"Bakkerij\" zodat alleen de relevante regel in beeld blijft.",
-        "hint": "Klik op tabblad Gegevens op \"Opmaak als tabel\" (of Start → Opmaak als tabel) en filter daarna op \"Bakkerij\".",
+        "briefing": "Maak van het verkoopoverzicht op tabblad \"Start\" eerst een overzichtelijke Excel-tabel (\"Tabel ▾ → Opmaken als tabel\", of Ctrl+T) en filter daarna op tabblad \"Gegevens\" op \"Bakkerij\" zodat alleen de relevante regel in beeld blijft.",
+        "hint": "Klik op tabblad Start op \"Tabel ▾ → Opmaken als tabel\" (of druk op Ctrl+T) en filter daarna op tabblad Gegevens op \"Bakkerij\".",
         "checklist": [
           {
             "id": "c1",
@@ -1292,7 +1292,7 @@
         "title": "Praktijkproef 1: Weekbudget optellen en valuta opmaken",
         "engine": "excel",
         "briefing": "Bereken de regelbedragen (D2 =B2*C2 en doorvoeren t/m D4), bereken het totaal in D5 met =SOM(D2:D4) en maak D5 op als € Valuta.",
-        "hint": "Vul =B2*C2 in D2, klik Doorvoeren, zet =SOM(D2:D4) in D5 en klik op € Valuta.",
+        "hint": "Vul =B2*C2 in D2, klik op Start op \"Doorvoeren ▾\", zet =SOM(D2:D4) in D5 en klik op € Valuta.",
         "checklist": [
           {
             "id": "c1",
@@ -1300,7 +1300,11 @@
           },
           {
             "id": "c2",
-            "label": "Totaal in D5 via =SOM(D2:D4) (uitkomst 220) als € Valuta"
+            "label": "Totaal in D5 berekend via =SOM(D2:D4) (uitkomst 220)"
+          },
+          {
+            "id": "c3",
+            "label": "Cel D5 opgemaakt als € Valuta"
           }
         ],
         "config": {
@@ -1382,6 +1386,11 @@
                 "SUM"
               ],
               "expectedValue": 220
+            },
+            "c3": {
+              "type": "cellFormat",
+              "cell": "D5",
+              "format": "currency"
             }
           },
           "completionSummary": "Rekenzeker! Door een echte SOM-formule en valuta-opmaak past het weekbudget zich automatisch aan bij wijzigingen."

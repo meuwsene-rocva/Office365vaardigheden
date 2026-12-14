@@ -77,7 +77,7 @@
         "title": "Opdracht 1: Dynamisch intakeformulier met vertakkingslogica bouwen",
         "engine": "productivity",
         "briefing": "Bouw in Microsoft Forms een dynamisch meldingsformulier: voeg een tweede sectie toe, maak minimaal 2 verplichte vragen aan en activeer \"Vertakking instellen\" op vraag 1.",
-        "hint": "+ Sectie → + Vraag toevoegen → zet vragen op Verplicht → klik \"Vertakking instellen\".",
+        "hint": "+ Nieuwe toevoegen (+ Sectie / + Vraag toevoegen) → zet vragen op Verplicht → klik op vraag 1 op \"•••\" → \"Vertakking instellen\".",
         "checklist": [
           {
             "id": "c1",
@@ -110,7 +110,7 @@
         "title": "Opdracht 2: Branching-paden testen en AVG-deling beperken",
         "engine": "productivity",
         "briefing": "Stel getalvalidatie (1–10) in, zet het formulier op \"Alleen binnen organisatie delen\" en doorloop de testinzending via \"Voorbeeld testen & indienen\".",
-        "hint": "Validatie + Alleen binnen organisatie + Voorbeeld testen & indienen.",
+        "hint": "Klik op een vraag op \"•••\" voor Validatie (1–10), open bovenaan \"Verzamelen van antwoorden\" voor \"Alleen personen in mijn organisatie\" en test via \"Voorbeeld\".",
         "checklist": [
           {
             "id": "c1",
@@ -142,7 +142,7 @@
         "title": "Opdracht 3: Vertakte meldingen doorzetten naar Planner-keten",
         "engine": "productivity",
         "briefing": "Activeer zowel vertakkingslogica als \"Resultaten koppelen aan Planner\" zodat spoedmeldingen direct een taak triggeren.",
-        "hint": "Zet Vertakking aan op een vraag en klik op \"Resultaten koppelen aan Planner\".",
+        "hint": "Klik op een vraag op \"•••\" voor Vertakking instellen en open bovenaan \"Verzamelen van antwoorden\" (of tab Antwoorden) voor \"Resultaten koppelen aan Planner\".",
         "checklist": [
           {
             "id": "c1",
@@ -599,7 +599,7 @@
         "title": "Opdracht 1: Kapotte formuliervertakking en validatie repareren",
         "engine": "productivity",
         "briefing": "In het klachtenformulier ontbreken validatie en vertakking, waardoor meldingen vastlopen. Schakel in Forms \"Vertakking instellen\", \"Validatie (1–10)\" en \"Resultaten koppelen aan Planner\" in.",
-        "hint": "Zet op vraag 1 zowel Validatie als Vertakking aan en klik op Resultaten koppelen aan Planner.",
+        "hint": "Klik op vraag 1 op \"•••\" voor Validatie en Vertakking, en open bovenaan \"Verzamelen van antwoorden\" voor \"Resultaten koppelen aan Planner\".",
         "checklist": [
           {
             "id": "c1",
@@ -840,11 +840,15 @@
         "title": "Praktijkproef 2: Gebalanceerd Planner-bord zonder achterstand",
         "engine": "productivity",
         "briefing": "Werk op Microsoft Planner de verlopen taak volledig weg (eigenaar + datum + subtaken afgevinkt + naar Afgerond) en maak een bucket \"Evaluatie\" aan.",
-        "hint": "Bucket Evaluatie aanmaken en de taakkaart volledig afhandelen naar Afgerond.",
+        "hint": "Klik rechts op \"+ Bucket toevoegen\" voor \"Evaluatie\" en handel de taakkaart volledig af naar Afgerond.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Bucket Evaluatie aangemaakt en nul achterstand in Te doen"
+            "label": "Nul verlopen achterstandstaken meer in Te doen"
+          },
+          {
+            "id": "c3",
+            "label": "Bucket \"Evaluatie\" aangemaakt op het Planner-bord"
           },
           {
             "id": "c2",
@@ -875,6 +879,10 @@
           "checks": {
             "c1": {
               "type": "plannerNoOverdueInTodo"
+            },
+            "c3": {
+              "type": "plannerBucket",
+              "nameIncludes": "evaluatie"
             },
             "c2": {
               "type": "plannerCard",

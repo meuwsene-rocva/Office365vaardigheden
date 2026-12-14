@@ -463,7 +463,7 @@
           '<span class="prod-suitebar__app"><span class="prod-glyph prod-glyph--' + state.activeTool + '" aria-hidden="true">' + meta.glyph + '</span>' + meta.name + '</span>' +
           '<span class="prod-suitebar__tenant" title="ROC van Amsterdam">' + getRocvaMark(16) + '<span>ROCvA</span></span>' +
           '<span class="prod-suitebar__doc" data-prod-docname="true" title="' + escapeHtml(docName()) + '">' + escapeHtml(docName()) + '</span>' +
-          '<input type="search" class="prod-suitebar__search" data-prinput="suite-search" value="' + escapeHtml(ui.searchQuery) + '" placeholder="⌕ ' + searchPh + '" aria-label="' + searchPh + '">' +
+          '<input type="search" class="prod-suitebar__search" data-prinput="suite-search" value="' + escapeHtml(ui.searchQuery) + '" placeholder="⌕ ' + searchPh + '" aria-label="' + searchPh + '" title="' + searchPh + (state.activeTool === 'onenote' ? ' (Ctrl+E)' : '') + '">' +
           '<span class="prod-avatar" title="Student (jij)" aria-label="Aangemeld als student">ST</span>' +
         '</div>'
       );
@@ -492,8 +492,8 @@
           '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-style" data-val="italic" aria-pressed="' + Boolean(ui.onTextStyle.italic) + '" title="Cursief (Ctrl+I)" aria-label="Cursief"><em>I</em></button>' +
           '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-style" data-val="underline" aria-pressed="' + Boolean(ui.onTextStyle.underline) + '" title="Onderstrepen (Ctrl+U)" aria-label="Onderstrepen"><u>U</u></button>' +
           '<span class="prod-rb-sep" aria-hidden="true"></span>' +
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-tag" data-val="Taak" aria-pressed="' + hasTag('Taak') + '"><span class="prod-tag-ico prod-tag-ico--todo" aria-hidden="true"></span>Tag: Taak</button>' +
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-tag" data-val="Belangrijk" aria-pressed="' + hasTag('Belangrijk') + '"><span class="prod-tag-ico prod-tag-ico--star" aria-hidden="true">★</span>Tag: Belangrijk</button>' +
+          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-tag" data-val="Taak" aria-pressed="' + hasTag('Taak') + '" title="Tag: Taak (Ctrl+1)"><span class="prod-tag-ico prod-tag-ico--todo" aria-hidden="true"></span>Tag: Taak</button>' +
+          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-tag" data-val="Belangrijk" aria-pressed="' + hasTag('Belangrijk') + '" title="Tag: Belangrijk (Ctrl+2)"><span class="prod-tag-ico prod-tag-ico--star" aria-hidden="true">★</span>Tag: Belangrijk</button>' +
           '<span class="prod-rb-sep" aria-hidden="true"></span>' +
           '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-link-meeting" aria-pressed="' + Boolean(page && page.meetingLinked) + '"><span aria-hidden="true">📅</span>Vergaderdetails koppelen</button>';
       } else if (ui.ribbonTab === 'invoegen') {
@@ -593,7 +593,7 @@
             (page
               ? '<div class="onenote-sheet prod-on-sheet">' +
                   '<input type="text" class="onenote-title-input" data-prinput="on-title" value="' + escapeHtml(page.title) + '" placeholder="Paginatitel" aria-label="Paginatitel">' +
-                  '<div class="onenote-datestamp prod-on-stamp"><span>' + escapeHtml(formatLongDate(now)) + '</span><span>' + formatTime(now) + '</span></div>' +
+                  '<div class="onenote-datestamp prod-on-stamp"><span>' + escapeHtml(formatLongDate(now)) + '</span><span class="prod-on-stamp__sep" aria-hidden="true"> · </span><span>' + formatTime(now) + '</span></div>' +
                   tagRow +
                   meetingBlock +
                   '<textarea class="onenote-body-area' + bodyStyleClasses + '" data-prinput="on-content" placeholder="Klik hier en begin te typen…" aria-label="Notities">' + escapeHtml(page.content) + '</textarea>' +
@@ -757,7 +757,7 @@
             '<div class="prod-ftitle__band" aria-hidden="true"></div>' +
             '<div class="prod-ftitle__body">' +
               '<input type="text" class="forms-inline-title" data-prinput="fm-title" value="' + escapeHtml(f.title) + '" placeholder="Formuliertitel" aria-label="Formuliertitel bewerken">' +
-              '<div class="prod-ftitle__meta">' + f.questions.length + ' vragen · ' + f.sections + (f.sections === 1 ? ' sectie' : ' secties') + ' · ' + (f.shareScope === 'org' ? 'Alleen personen in mijn organisatie' : 'Iedereen kan antwoorden') + '</div>' +
+              '<div class="prod-ftitle__meta">' + f.questions.length + (f.questions.length === 1 ? ' vraag' : ' vragen') + ' · ' + f.sections + (f.sections === 1 ? ' sectie' : ' secties') + ' · ' + (f.shareScope === 'org' ? 'Alleen personen in mijn organisatie' : 'Iedereen kan antwoorden') + '</div>' +
             '</div>' +
           '</div>' +
           '<div class="collab-list prod-flist">' + qHtml + '</div>' +
@@ -1111,7 +1111,7 @@
       const statusHelpByTool = {
         onenote: 'Tip: maak links secties en pagina\'s aan, voeg tags toe of koppel vergaderdetails.',
         forms: 'Tip: gebruik + Nieuwe toevoegen, stel Verplicht / Validatie / Vertakking in en test via Voorbeeld.',
-        planner: 'Tip: selecteer een taak, gebruik de 2-tap bucketknoppen boven het bord of bewerk details rechts.',
+        planner: 'Tip: selecteer een taak, gebruik de 2-tap bucketknoppen boven het bord of bewerk de taakdetails hieronder.',
       };
 
       containerEl.innerHTML =
@@ -1189,6 +1189,28 @@
               render();
               info(styleLabel + (ui.onTextStyle[styleKey] ? ' ingeschakeld' : ' uitgeschakeld') + ' in OneNote.', 'info');
               focusOneNoteAfterHistory();
+            } else if (!ev.shiftKey && (k === '1' || k === '2')) {
+              ev.preventDefault();
+              const pg = currentPage();
+              if (!pg) return;
+              const tEl = containerEl.querySelector('[data-prinput="on-title"]');
+              const cEl = containerEl.querySelector('[data-prinput="on-content"]');
+              if (tEl && tEl.value.trim()) pg.title = tEl.value.trim();
+              if (cEl) pg.content = cEl.value;
+              const tagVal = k === '1' ? 'Taak' : 'Belangrijk';
+              const idx = pg.tags.indexOf(tagVal);
+              if (idx === -1) pg.tags.push(tagVal);
+              else pg.tags.splice(idx, 1);
+              pushOnHistory();
+              sync('Tag "' + tagVal + '" (Ctrl+' + k + ') bijgewerkt op pagina "' + pg.title + '".');
+              focusOneNoteAfterHistory();
+            } else if (!ev.shiftKey && k === 'e') {
+              ev.preventDefault();
+              const searchEl = containerEl.querySelector('[data-prinput="suite-search"]');
+              if (searchEl && typeof searchEl.focus === 'function') {
+                searchEl.focus();
+                if (typeof searchEl.select === 'function' && searchEl.value) searchEl.select();
+              }
             }
           }
         });

@@ -67,7 +67,7 @@
         { id: 'tf1', channelId: channels[0].id, name: 'Projectplanning_Q3.docx', edited: false, pinnedAsTab: false },
       ],
       meeting: {
-        joined: false,
+        joined: Boolean(cfg.meeting && cfg.meeting.joined === true),
         micMuted: false,
         cameraOn: false,
         handRaised: false,

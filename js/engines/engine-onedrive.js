@@ -830,7 +830,7 @@
       let sidebarHtml = '<div class="wex-sidebar__section">OneDrive &amp; Cloud</div>';
       rootFolders.forEach(function (rootFl) {
         const cnt = state.files.filter(function (f) { return !f.deleted && f.folderId === rootFl.id; }).length;
-        const isAct = (state.activeArea === 'onedrive' || state.activeArea === 'sharepoint') && state.currentFolderId === rootFl.id;
+        const isAct = state.activeArea === (rootFl.area === 'sharepoint' ? 'sharepoint' : 'onedrive') && state.currentFolderId === rootFl.id;
         sidebarHtml +=
           '<button type="button" class="wex-tree-btn' + (isAct ? ' is-active' : '') + '" data-odfolder="' + escapeHtml(rootFl.id) + '" data-drop-folder="' + escapeHtml(rootFl.id) + '">' +
             '<span class="wex-tree-btn__label">' + folderSvg(18, rootFl.area === 'sharepoint') + '<span>' + escapeHtml(rootFl.name) + '</span></span>' +
@@ -840,7 +840,7 @@
         const children = state.folders.filter(function (ch) { return ch.parentId === rootFl.id; });
         children.forEach(function (ch) {
           const chCnt = state.files.filter(function (f) { return !f.deleted && f.folderId === ch.id; }).length;
-          const chAct = (state.activeArea === 'onedrive' || state.activeArea === 'sharepoint') && state.currentFolderId === ch.id;
+          const chAct = state.activeArea === (ch.area === 'sharepoint' ? 'sharepoint' : 'onedrive') && state.currentFolderId === ch.id;
           sidebarHtml +=
             '<button type="button" class="wex-tree-btn wex-tree-btn--nested' + (chAct ? ' is-active' : '') + '" data-odfolder="' + escapeHtml(ch.id) + '" data-drop-folder="' + escapeHtml(ch.id) + '">' +
               '<span class="wex-tree-btn__label">' + folderSvg(17, ch.area === 'sharepoint') + '<span>' + escapeHtml(ch.name) + '</span></span>' +
@@ -848,6 +848,14 @@
             '</button>';
         });
       });
+
+      const hasSpRoot = rootFolders.some(function (fl) { return fl.area === 'sharepoint'; });
+      if (!hasSpRoot) {
+        sidebarHtml +=
+          '<button type="button" class="wex-tree-btn' + (state.activeArea === 'sharepoint' ? ' is-active' : '') + '" data-odtab="sharepoint">' +
+            '<span class="wex-tree-btn__label">' + folderSvg(18, true) + '<span>SharePoint-bibliotheek</span></span>' +
+          '</button>';
+      }
 
       // Any deeply nested folders beyond level 2
       const shownIds = {};
@@ -860,7 +868,7 @@
       state.folders.forEach(function (fl) {
         if (shownIds[fl.id]) return;
         const cnt = state.files.filter(function (f) { return !f.deleted && f.folderId === fl.id; }).length;
-        const isAct = (state.activeArea === 'onedrive' || state.activeArea === 'sharepoint') && state.currentFolderId === fl.id;
+        const isAct = state.activeArea === (fl.area === 'sharepoint' ? 'sharepoint' : 'onedrive') && state.currentFolderId === fl.id;
         sidebarHtml +=
           '<button type="button" class="wex-tree-btn wex-tree-btn--nested' + (isAct ? ' is-active' : '') + '" data-odfolder="' + escapeHtml(fl.id) + '" data-drop-folder="' + escapeHtml(fl.id) + '">' +
             '<span class="wex-tree-btn__label">' + folderSvg(17, fl.area === 'sharepoint') + '<span>' + escapeHtml(fl.name) + '</span></span>' +
@@ -1269,7 +1277,7 @@
           '<div class="wex-addressbar">' +
             '<div class="wex-nav-arrows">' +
               '<button type="button" class="wex-icon-btn" data-odact="nav-back" aria-label="Terug" title="Terug"' + (ui.history.length > 1 ? '' : ' disabled') + '>←</button>' +
-              '<button type="button" class="wex-icon-btn" data-odact="nav-up" aria-label="Map omhoog" title="Een niveau omhoog"' + (canGoUp ? '' : ' disabled') + '>↑</button>' +
+              '<button type="button" class="wex-icon-btn" data-odact="nav-up" aria-label="Map omhoog" title="Een niveau omhoog (Alt+↑)"' + (canGoUp ? '' : ' disabled') + '>↑</button>' +
             '</div>' +
             '<div class="wex-breadcrumbs" aria-label="Mappad">' + breadcrumbsHtml + '</div>' +
             '<input type="search" class="wex-search" data-odinput="search" value="' + escapeHtml(state.searchQuery) + '" placeholder="Zoeken in map…" aria-label="Zoeken in huidige map">' +
@@ -1283,7 +1291,7 @@
             (selFolder ? '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="open-selected-folder" title="Geselecteerde map openen (Enter)">📂 Openen</button>' : '') +
             '<button type="button" class="wex-icon-btn" data-odact="cut-file" title="Knippen (Ctrl+X)"' + (selFile ? '' : ' disabled') + '>✂ Knippen</button>' +
             '<button type="button" class="wex-icon-btn" data-odact="paste-file" title="Plakken in huidige map (Ctrl+V)"' + (state.clipboardFileId ? '' : ' disabled') + '>📋 Plakken</button>' +
-            '<button type="button" class="wex-icon-btn" data-odact="start-rename" title="Naam wijzigen (F2)"' + (canRename ? '' : ' disabled') + '>✏ Hernoemen</button>' +
+            '<button type="button" class="wex-icon-btn" data-odact="start-rename" title="Naam wijzigen (F2)"' + (canRename ? '' : ' disabled') + '>✏ Naam wijzigen</button>' +
             '<button type="button" class="wex-icon-btn" data-odact="open-dialog-share" title="OneDrive deelrechten instellen"' + (selFile ? '' : ' disabled') + '>🔗 Delen</button>' +
             '<button type="button" class="wex-icon-btn" data-odact="open-dialog-move" title="Bestand verplaatsen naar een andere map"' + (selFile ? '' : ' disabled') + '>📁 Verplaatsen</button>' +
             (showDirectMetaBtns
@@ -1700,7 +1708,7 @@
           } else if (ev.key === 'Enter' && state.selectedFolderId) {
             ev.preventDefault();
             navigateToFolder(state.selectedFolderId);
-          } else if (ev.key === 'Backspace') {
+          } else if (ev.key === 'Backspace' || (ev.altKey && ev.key === 'ArrowUp')) {
             const curFl = getFolderById(state.currentFolderId);
             if (curFl && curFl.parentId) {
               ev.preventDefault();

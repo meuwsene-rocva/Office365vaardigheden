@@ -263,7 +263,7 @@
       },
       {
         "id": "n4-excel-w1-m3",
-        "title": "Opdracht 3: Staffel met ALS.VOORWAARDEN en OF-toets",
+        "title": "Opdracht 3: Kortingstoets met geneste ALS en OF",
         "engine": "excel",
         "briefing": "Zet in C2 een formule met OF: =ALS(OF(A2=\"VIP\";B2>=500);\"Korting\";\"Standaard\") zodat VIP-klanten of grote orders direct korting krijgen.",
         "hint": "Gebruik =ALS(OF(A2=\"VIP\";B2>=500);\"Korting\";\"Standaard\") in C2 en voer door naar C3.",

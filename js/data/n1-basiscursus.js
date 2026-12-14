@@ -59,7 +59,7 @@
       },
       {
         "titel": "Hernoemen met F2 of rechtermuisknop",
-        "tekst": "Selecteer het bestand en druk op F2, klik op \"✏ Hernoemen\" of kies Rechtermuisknop → Naam wijzigen. Vermijd spaties (bijv. \"Werkbon_2026.docx\")."
+        "tekst": "Selecteer het bestand en druk op F2, klik op \"✏ Naam wijzigen\" of kies Rechtermuisknop → Naam wijzigen. Vermijd spaties (bijv. \"Werkbon_2026.docx\")."
       },
       {
         "titel": "Bestand verplaatsen naar een map",
@@ -130,7 +130,7 @@
         "title": "Opdracht 2: Onduidelijk stagebestand netjes hernoemen",
         "engine": "onedrive",
         "briefing": "In Mijn bestanden staat het bestand \"doc1_oud_versie.docx\". Hernoem dit bestand in Windows Verkenner zodat het jaartal \"2026\" en het woord \"Werkbon\" in de naam staan en er geen spaties in zitten (bijv. \"Werkbon_2026.docx\").",
-        "hint": "Klik met de rechtermuisknop op het bestand → Naam wijzigen (of selecteer het bestand en druk op F2 / \"✏ Hernoemen\"), typ de nieuwe naam en druk op Enter.",
+        "hint": "Klik met de rechtermuisknop op het bestand → Naam wijzigen (of selecteer het bestand en druk op F2 / \"✏ Naam wijzigen\"), typ de nieuwe naam en druk op Enter.",
         "checklist": [
           {
             "id": "c1",
@@ -331,8 +331,8 @@
         "id": "n1-basis-w2-m1",
         "title": "Opdracht 1: Ziekmelding of afspraak mailen aan je stagebegeleider",
         "engine": "outlook",
-        "briefing": "Stuur via \"+ Nieuw bericht\" een nette zakelijke e-mail naar \"begeleider@bakkernoord.nl\". Zet \"Rooster\" of \"Stage\" in het onderwerp en schrijf een beleefd bericht van minimaal 25 tekens.",
-        "hint": "Open het tabblad \"+ Nieuw bericht\", vul Aan, Onderwerp en Bericht in en klik op Verzenden.",
+        "briefing": "Stuur via \"+ Nieuwe e-mail\" een nette zakelijke e-mail naar \"begeleider@bakkernoord.nl\". Zet \"Stage\" in het onderwerp (bijv. \"Stage rooster\") en schrijf een beleefd bericht van minimaal 25 tekens.",
+        "hint": "Open het tabblad \"+ Nieuwe e-mail\", vul Aan, Onderwerp (met \"Stage\") en Bericht in en klik op Verzenden.",
         "checklist": [
           {
             "id": "c1",
@@ -743,7 +743,7 @@
         "title": "Opdracht 1: Netjes antwoorden in de juiste Teams-thread",
         "engine": "teams",
         "briefing": "Je SLB-docent vraagt in kanaal #Algemeen of iedereen klaar is voor de praktijkdag. Reageer direct in dezelfde gesprekslijn (thread) onder het bericht — niet als los bericht — met een beleefd antwoord (≥10 tekens) én vermeld je docent met @ (bijv. \"@Docent\").",
-        "hint": "Klik onder het bericht in #Algemeen op het reactieveld, typ bijv. \"@Docent Ja, ik ben helemaal klaar!\" en klik op Antwoorden.",
+        "hint": "Klik onder het bericht in #Algemeen op het reactieveld, typ bijv. \"@Docent Ja, ik ben helemaal klaar!\" en klik op Beantwoorden.",
         "checklist": [
           {
             "id": "c1",
@@ -839,7 +839,7 @@
         "id": "n1-basis-w4-m3",
         "title": "Opdracht 3: Klasbestand openen en samen bewerken in Teams",
         "engine": "teams",
-        "briefing": "Ga naar het tabblad \"Bestanden & Tabs\" in Teams. Open het groepsbestand \"Taakverdeling_Klas1A.docx\" via \"Samen bewerken\" en plan een korte afspraak in bij Vergadering met \"SLB\" in de titel.",
+        "briefing": "Ga naar het tabblad \"Bestanden\" in Teams. Open het groepsbestand \"Taakverdeling_Klas1A.docx\" via \"Samen bewerken\" en plan een korte afspraak in bij Vergadering met \"SLB\" in de titel.",
         "hint": "Klik op \"Samen bewerken\" bij het bestand en vul daarna bij \"Vergadering\" een titel met \"SLB\" in.",
         "checklist": [
           {

@@ -118,7 +118,11 @@
           },
           {
             "id": "c2",
-            "label": "Het bericht gecategoriseerd en verplaatst naar In_Behandeling"
+            "label": "Het bericht gecategoriseerd als Belangrijk"
+          },
+          {
+            "id": "c3",
+            "label": "Het bericht verplaatst naar map In_Behandeling"
           }
         ],
         "config": {
@@ -139,6 +143,11 @@
               "nameIncludes": "in_behandeling"
             },
             "c2": {
+              "type": "emailCategorized",
+              "emailId": "m1",
+              "category": "Belangrijk"
+            },
+            "c3": {
               "type": "emailInFolder",
               "emailId": "m1",
               "folder": "In_Behandeling"
@@ -339,7 +348,11 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Het bericht gevlagd en gecategoriseerd"
+            "label": "Het bericht voorzien van een opvolgvlag"
+          },
+          {
+            "id": "c3",
+            "label": "Het bericht gecategoriseerd als Belangrijk"
           },
           {
             "id": "c2",
@@ -362,6 +375,11 @@
             "c1": {
               "type": "emailFlagged",
               "emailId": "m1"
+            },
+            "c3": {
+              "type": "emailCategorized",
+              "emailId": "m1",
+              "category": "Belangrijk"
             },
             "c2": {
               "type": "taskCreated",
@@ -446,7 +464,7 @@
         "id": "n4-outlook-w3-m1",
         "title": "Opdracht 1: Externe bulkcommunicatie AVG-compliant via BCC versturen",
         "engine": "outlook",
-        "briefing": "Je verzendt een uitnodiging aan een groep externe cursisten. Stuur de mail via \"+ Nieuw bericht\" met alle externe adressen in BCC, onderwerp \"AVG-veilige uitnodiging\" en zakelijke handtekening.",
+        "briefing": "Je verzendt een uitnodiging aan een groep externe cursisten. Stuur de mail via \"+ Nieuwe e-mail\" met alle externe adressen in BCC, onderwerp \"AVG-veilige uitnodiging\" en zakelijke handtekening.",
         "hint": "Zet meerdere ontvangers NOOIT in Aan (dat blokkeert de AVG-guard); gebruik BCC!",
         "checklist": [
           {
@@ -630,7 +648,11 @@
           },
           {
             "id": "c2",
-            "label": "CEO-fraude geëscaleerd bij ICT-beveiliging en gemeld als phishing"
+            "label": "CEO-fraude geëscaleerd bij ICT-beveiliging"
+          },
+          {
+            "id": "c3",
+            "label": "Bericht gemeld als phishing"
           }
         ],
         "config": {
@@ -653,6 +675,9 @@
               "emailId": "m1"
             },
             "c2": {
+              "type": "incidentEscalated"
+            },
+            "c3": {
               "type": "phishingReported",
               "emailId": "m1"
             }
@@ -663,8 +688,8 @@
         "id": "n4-outlook-w4-m2",
         "title": "Opdracht 2: Waarschuwingsmail naar financiële administratie sturen",
         "engine": "outlook",
-        "briefing": "Stuur via \"+ Nieuw bericht\" een korte waarschuwing naar \"administratie@westpoort.nl\" met onderwerp \"Waarschuwing CEO-fraude\" (≥30 tekens) en je handtekening.",
-        "hint": "Gebruik \"+ Nieuw bericht\", vul Aan, Onderwerp, duidelijke waarschuwing en voeg je handtekening in.",
+        "briefing": "Stuur via \"+ Nieuwe e-mail\" een korte waarschuwing naar \"administratie@westpoort.nl\" met onderwerp \"Waarschuwing CEO-fraude\" (≥30 tekens) en je handtekening.",
+        "hint": "Gebruik \"+ Nieuwe e-mail\", vul Aan, Onderwerp, duidelijke waarschuwing en voeg je handtekening in.",
         "checklist": [
           {
             "id": "c1",
@@ -806,7 +831,11 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Headers gecontroleerd en incident geëscaleerd bij ICT"
+            "label": "Headers van het gespoofde bericht geïnspecteerd"
+          },
+          {
+            "id": "c3",
+            "label": "Incident geëscaleerd bij ICT-beveiliging"
           },
           {
             "id": "c2",
@@ -817,6 +846,10 @@
           "initialView": "mail",
           "checks": {
             "c1": {
+              "type": "headersInspected",
+              "emailId": "m2"
+            },
+            "c3": {
               "type": "incidentEscalated"
             },
             "c2": {
@@ -862,7 +895,11 @@
           },
           {
             "id": "c2",
-            "label": "Gedeelde agenda en terugkerend Servicedesk-overleg ingericht"
+            "label": "Gedeelde teamagenda ingesteld op Bewerker (gedeeld)"
+          },
+          {
+            "id": "c3",
+            "label": "Terugkerend Servicedesk-overleg ingepland in de agenda"
           }
         ],
         "config": {
@@ -876,6 +913,11 @@
             "c2": {
               "type": "sharedCalendar",
               "level": "editor"
+            },
+            "c3": {
+              "type": "eventScheduled",
+              "titleIncludes": "servicedesk",
+              "requireRecurring": true
             }
           },
           "emails": [
@@ -909,7 +951,7 @@
         "id": "n4-outlook-w5-m3",
         "title": "Praktijkproef MO-400 Gevorderd (3): AVG-veilige communicatie via BCC",
         "engine": "outlook",
-        "briefing": "Stuur via \"+ Nieuw bericht\" een externe update met onderwerp \"Serviceprotocol\", gebruik BCC voor alle externe ontvangers, voeg een bijlage toe en sluit af met een zakelijke handtekening.",
+        "briefing": "Stuur via \"+ Nieuwe e-mail\" een externe update met onderwerp \"Serviceprotocol\", gebruik BCC voor alle externe ontvangers, voeg een bijlage toe en sluit af met een zakelijke handtekening.",
         "hint": "Vul BCC, Onderwerp, Bijlage en Handtekening in en klik op Verzenden.",
         "checklist": [
           {

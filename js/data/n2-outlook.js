@@ -59,7 +59,7 @@
       },
       {
         "titel": "Nieuwe mail & handtekening",
-        "tekst": "Druk op Ctrl+N (of klik op + Nieuw bericht) voor een zakelijke e-mail. Stel je vaste afsluiting eenmalig in via Handtekening."
+        "tekst": "Druk op Ctrl+N (of klik op + Nieuwe e-mail) voor een zakelijke e-mail. Stel je vaste afsluiting eenmalig in via Handtekening."
       },
       {
         "titel": "Verzenden & opmaaktoetsen",
@@ -76,7 +76,7 @@
         "id": "n2-outlook-w1-m1",
         "title": "Opdracht 1: Zakelijke e-mailhandtekening aanmaken en meesturen",
         "engine": "outlook",
-        "briefing": "Stel bij \"+ Nieuw bericht\" een zakelijke handtekening (≥12 tekens) in, klik op \"Handtekening invoegen\" en stuur een kennismakingsmail met onderwerp \"Kennismaking\" naar \"team@westpoortzorg.nl\".",
+        "briefing": "Stel bij \"+ Nieuwe e-mail\" een zakelijke handtekening (≥12 tekens) in, klik op \"Handtekening invoegen\" en stuur een kennismakingsmail met onderwerp \"Kennismaking\" naar \"team@westpoortzorg.nl\".",
         "hint": "Vul het veld Handtekening in, klik \"Handtekening invoegen\" en verzend je mail.",
         "checklist": [
           {
@@ -109,7 +109,7 @@
         "title": "Opdracht 2: Beleefde afspraakbevestiging schrijven naar klant",
         "engine": "outlook",
         "briefing": "Stuur een korte zakelijke bevestiging naar \"klant@voorbeeld.nl\" met \"Afspraak\" in het onderwerp en een heldere boodschap van minimaal 30 tekens.",
-        "hint": "Gebruik \"+ Nieuw bericht\" en vergeet het onderwerp en een volledige zakelijke zin niet.",
+        "hint": "Gebruik \"+ Nieuwe e-mail\" en vergeet het onderwerp en een volledige zakelijke zin niet.",
         "checklist": [
           {
             "id": "c1",
@@ -796,7 +796,11 @@
           },
           {
             "id": "c2",
-            "label": "Het bericht gevlagd en verplaatst naar map Stage"
+            "label": "Het stagebericht voorzien van een opvolgvlag"
+          },
+          {
+            "id": "c3",
+            "label": "Het stagebericht verplaatst naar map Stage"
           }
         ],
         "config": {
@@ -807,6 +811,10 @@
               "emailId": "m2"
             },
             "c2": {
+              "type": "emailFlagged",
+              "emailId": "m1"
+            },
+            "c3": {
               "type": "emailInFolder",
               "emailId": "m1",
               "folder": "Stage"
@@ -841,7 +849,7 @@
         "id": "n2-outlook-w5-m2",
         "title": "Praktijkproef 2: AVG-veilige klantenmail met bijlage en handtekening",
         "engine": "outlook",
-        "briefing": "Stuur via \"+ Nieuw bericht\" een nieuwsbrief met onderwerp \"Balie-update\" via BCC, voeg de bijlage toe en stuur een zakelijke handtekening mee.",
+        "briefing": "Stuur via \"+ Nieuwe e-mail\" een nieuwsbrief met onderwerp \"Balie-update\" via BCC, voeg de bijlage toe en stuur een zakelijke handtekening mee.",
         "hint": "Vul BCC, Onderwerp, klik Bijlage toevoegen + Handtekening invoegen en klik Verzenden.",
         "checklist": [
           {

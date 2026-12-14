@@ -224,7 +224,7 @@
       },
       {
         "titel": "Projecthub met geïntegreerde tabs",
-        "tekst": "Koppel op Bestanden & Tabs apps zoals Planner en OneNote als vast tabblad en pin het kerndocument vast zodat het hele projectteam één startpunt heeft."
+        "tekst": "Koppel op Bestanden apps zoals Planner en OneNote als vast tabblad en pin het kerndocument vast zodat het hele projectteam één startpunt heeft."
       },
       {
         "titel": "Snel schakelen met Ctrl+E",
@@ -241,7 +241,7 @@
         "id": "n4-teams-w2-m1",
         "title": "Opdracht 1: Planner, Forms en OneNote koppelen als projecttabs",
         "engine": "teams",
-        "briefing": "Richt op \"Bestanden & Tabs\" de complete projecthub in door drie tabbladen te koppelen: \"Planner\", \"Forms\" en \"OneNote\".",
+        "briefing": "Richt op \"Bestanden\" de complete projecthub in door drie tabbladen te koppelen: \"Planner\", \"Forms\" en \"OneNote\".",
         "hint": "Voeg alle drie de app-namen toe via \"+ Tabblad koppelen\".",
         "checklist": [
           {
@@ -250,7 +250,11 @@
           },
           {
             "id": "c2",
-            "label": "Tabblad Forms en OneNote gekoppeld"
+            "label": "Tabblad OneNote gekoppeld"
+          },
+          {
+            "id": "c3",
+            "label": "Tabblad Forms gekoppeld"
           }
         ],
         "config": {
@@ -263,6 +267,10 @@
             "c2": {
               "type": "tabPinned",
               "tabIncludes": "onenote"
+            },
+            "c3": {
+              "type": "tabPinned",
+              "tabIncludes": "forms"
             }
           }
         }
@@ -271,16 +279,16 @@
         "id": "n4-teams-w2-m2",
         "title": "Opdracht 2: Kernbestand voor co-creatie vastpinnen en bewerken",
         "engine": "teams",
-        "briefing": "Open het centrale projectdocument (tf1) via \"Samen bewerken\" en pin het vast als tabblad zodat niemand ooit in een lokale kopie werkt.",
+        "briefing": "Open het centrale projectdocument \"Projectplanning_Q3.docx\" via \"Samen bewerken\" en pin het vast als tabblad zodat niemand ooit in een lokale kopie werkt.",
         "hint": "Klik op \"Samen bewerken\" en \"Vastpinnen als tabblad\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Centrale projectdocument (tf1) samen bewerkt in Teams"
+            "label": "Projectplanning_Q3.docx samen bewerkt in Teams"
           },
           {
             "id": "c2",
-            "label": "Projectdocument (tf1) vastgepind als kanaaltabblad"
+            "label": "Projectplanning_Q3.docx vastgepind als kanaaltabblad"
           }
         ],
         "config": {
@@ -408,7 +416,7 @@
         "title": "Opdracht 1: Workshop openen met Lobby en Breakout rooms",
         "engine": "teams",
         "briefing": "Open het tabblad Vergadering: activeer de Lobby, neem deel aan de conferentie en maak \"Breakout rooms\" aan voor de werkgroepen.",
-        "hint": "Vergadering → Lobby inschakelen → Deelnemen → Breakout rooms aanmaken.",
+        "hint": "Vergadering → Lobby inschakelen → Deelnemen → Ruimten (Breakout rooms).",
         "checklist": [
           {
             "id": "c1",
@@ -438,12 +446,16 @@
         "id": "n4-teams-w3-m2",
         "title": "Opdracht 2: Strikte schermdeel-hygiëne en AVG-opnameregie",
         "engine": "teams",
-        "briefing": "Deel tijdens de plenaire presentatie uitsluitend het app-venster (nooit volledig bureaublad), vraag expliciet toestemming voor opname en start daarna de opname.",
-        "hint": "Alleen app-venster delen + Toestemming opname vragen + Opname starten.",
+        "briefing": "Neem deel aan de plenaire presentatie, deel daarna via \"Delen → Venster\" uitsluitend het app-venster (nooit volledig bureaublad), vraag expliciet toestemming voor opname en start daarna de opname.",
+        "hint": "Klik op \"Deelnemen aan vergadering\" → Delen → Venster → Toestemming opname vragen → Opname starten.",
         "checklist": [
           {
+            "id": "c3",
+            "label": "Deelgenomen aan de vergadering"
+          },
+          {
             "id": "c1",
-            "label": "App-venster veilig gedeeld"
+            "label": "App-venster veilig gedeeld via Delen → Venster"
           },
           {
             "id": "c2",
@@ -453,6 +465,10 @@
         "config": {
           "initialSection": "meeting",
           "checks": {
+            "c3": {
+              "type": "meetingState",
+              "joined": true
+            },
             "c1": {
               "type": "meetingState",
               "shareMode": "window"
@@ -469,7 +485,7 @@
         "title": "Opdracht 3: Conferentiesessie inplannen voor vervolgworkshop",
         "engine": "teams",
         "briefing": "Activeer op tabblad Vergadering eerst de Lobby voor een veilige ontvangst van externe deelnemers en plan onderaan de vervolgsessie met \"Workshop\" in de titel in.",
-        "hint": "Zet de Lobby aan en vul daarna een vergadertitel met \"Workshop\" in → Vergadering inplannen.",
+        "hint": "Zet de Lobby aan en vul daarna een vergadertitel met \"Workshop\" in → Vergadering plannen.",
         "checklist": [
           {
             "id": "c1",
@@ -806,8 +822,8 @@
         "id": "n4-teams-w5-m2",
         "title": "Praktijkproef 2: Projecthub-tabs koppelen en bestand pinnen",
         "engine": "teams",
-        "briefing": "Koppel op \"Bestanden & Tabs\" de app \"Planner\" als tabblad, bewerk het projectbestand (tf1) en pin het vast als tabblad.",
-        "hint": "Bestanden & Tabs → Samen bewerken + Vastpinnen + Tabblad \"Planner\" koppelen.",
+        "briefing": "Koppel op \"Bestanden\" de app \"Planner\" als tabblad, bewerk het projectbestand \"Programmaplan_Governance_Q3.docx\" en pin het vast als tabblad.",
+        "hint": "Bestanden → Samen bewerken + Vastpinnen + Tabblad \"Planner\" koppelen.",
         "checklist": [
           {
             "id": "c1",

@@ -337,8 +337,8 @@
         nextVisited.add(key);
         const res = EF.evaluate(
           raw.trim(),
-          function (depRef, childVis) {
-            const dep = evalCell(depRef, childVis || nextVisited);
+          function (depRef) {
+            const dep = evalCell(depRef, nextVisited);
             return dep.error ? dep.error : dep.value;
           },
           nextVisited
@@ -641,6 +641,7 @@
       zoom: 100,
       fontFamily: 'calibri',
       cellBg: {},
+      cellBold: {},
       lastClickCell: null,
       lastClickAt: 0,
       lastSheetClickAt: 0,
@@ -652,7 +653,7 @@
       inlineMode: null, // 'enter' (getypt op geselecteerde cel) | 'edit' (F2 / dubbelklik)
     };
 
-    // Ongedaan maken / Opnieuw: JSON-momentopnamen van `state` + `ui.cellBg` (max. 50 stappen).
+    // Ongedaan maken / Opnieuw: JSON-momentopnamen van `state` + `ui.cellBg` + `ui.cellBold` (max. 50 stappen).
     const MAX_HISTORY = 50;
     let undoStack = [];
     let redoStack = [];
@@ -660,10 +661,10 @@
       const c = Object.assign({}, s);
       delete c.activeTab;
       delete c.selectedCell;
-      return JSON.stringify({ s: c, bg: ui.cellBg });
+      return JSON.stringify({ s: c, bg: ui.cellBg, b: ui.cellBold });
     }
     function makeHistSnap() {
-      return JSON.stringify({ s: state, bg: ui.cellBg });
+      return JSON.stringify({ s: state, bg: ui.cellBg, b: ui.cellBold });
     }
     let lastHistKey = historyKey(state);
     let lastHistSnap = makeHistSnap();
@@ -693,6 +694,7 @@
       const parsed = JSON.parse(json);
       state = parsed && parsed.s ? parsed.s : parsed;
       ui.cellBg = (parsed && parsed.bg) || {};
+      ui.cellBold = (parsed && parsed.b) || {};
       state.activeTab = keepTab;
       lastHistKey = historyKey(state);
       lastHistSnap = makeHistSnap();
@@ -1327,6 +1329,10 @@
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="goal-seek"><span>Wat-als-analyse: Doelzoeken…</span>' + (state.goalSeek && state.goalSeek.solved ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="clear-filter"><span>Filter wissen</span></button>';
 
+      const whatIfMenu =
+        '<div class="ribbon-menu__section">Wat-als-analyse</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="goal-seek"><span class="ribbon-menu__item-text"><span>Doelzoeken…</span><span class="ribbon-menu__sub">Zoek benodigde invoerwaarde voor doelresultaat</span></span>' + (state.goalSeek && state.goalSeek.solved ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+
       const freezeMenu =
         '<div class="ribbon-menu__section">Titels blokkeren</div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="freeze-top"><span class="ribbon-menu__item-text"><span>Bovenste rij blokkeren</span><span class="ribbon-menu__sub">Rij 1 altijd zichtbaar houden</span></span>' + (state.frozenTopRow ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
@@ -1346,7 +1352,7 @@
       return {
         fontMenu, bgMenu, fmtMenu, condMenu, tableMenu, fillMenu,
         pivotMenu, chartMenu, orientMenu, sheetOptMenu, autoSumMenu,
-        logicMenu, sortMenu, toolsMenu, freezeMenu, showMenu, zoomMenu,
+        logicMenu, sortMenu, toolsMenu, whatIfMenu, freezeMenu, showMenu, zoomMenu,
       };
     }
 
@@ -1383,6 +1389,7 @@
         case 'start': {
           const fmtLabel = selCell.format === 'currency' ? 'Valuta' : selCell.format === 'percent' ? 'Procent' : selCell.format === 'integer' ? 'Geheel' : 'Standaard';
           const fontLabel = ui.fontFamily === 'arial' ? 'Arial' : ui.fontFamily === 'consolas' ? 'Consolas' : 'Calibri';
+          const isSelBold = Boolean(ui.cellBold[state.selectedCell]);
           const curBg = ui.cellBg[state.selectedCell] || 'none';
           const bgHex = curBg === 'green' ? '#4ade80' : curBg === 'yellow' ? '#facc15' : curBg === 'blue' ? '#60a5fa' : curBg === 'rose' ? '#fb7185' : '#cbd5e1';
           const fillSwatchLabel = '<span class="ribbon-color-letter">Opvul<span class="ribbon-color-bar" style="background:' + bgHex + ';"></span></span>';
@@ -1390,6 +1397,7 @@
             '<div class="sim-toolbar" role="toolbar" aria-label="Excel Start-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 ribbonDrop('xfont', fontLabel, 'Lettertype kiezen', m.fontMenu, 'ribbon-drop-btn--font') +
+                '<button type="button" class="sim-btn excel-fmt-btn" data-xact="toggle-bold" aria-pressed="' + isSelBold + '" aria-label="Vet" title="Vet (Ctrl+B)"><strong>B</strong></button>' +
                 ribbonDrop('xbg', fillSwatchLabel, 'Opvulkleur cel', m.bgMenu) +
               '</div><span class="sim-toolbar-group__label">Lettertype</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
@@ -1454,8 +1462,11 @@
                 '<button type="button" class="sim-btn" data-xact="clear-filter">Wissen</button>' +
               '</div><span class="sim-toolbar-group__label">Sorteren en filteren</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('datatools', 'Hulpmiddelen &amp; Analyse', 'Hulpmiddelen voor gegevens', m.toolsMenu) +
-              '</div><span class="sim-toolbar-group__label">Hulpmiddelen</span></div>' +
+                '<button type="button" class="sim-btn" data-xact="data-validation" aria-pressed="' + Boolean(state.dataValidation) + '" title="Gegevensvalidatie (1–100)">Gegevensvalidatie</button>' +
+              '</div><span class="sim-toolbar-group__label">Hulpmiddelen voor gegevens</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('whatif', 'Wat-als-analyse', 'Wat-als-analyse', m.whatIfMenu, '', 'Wat-als-analyse (Doelzoeken)') +
+              '</div><span class="sim-toolbar-group__label">Voorspelling</span></div>' +
             '</div>'
           );
 
@@ -1579,6 +1590,15 @@
       }
     }
 
+    function toggleBoldAction() {
+      const bRefs = rangeRefs();
+      const nextBold = !ui.cellBold[state.selectedCell];
+      for (let bi = 0; bi < bRefs.length; bi += 1) {
+        if (nextBold) ui.cellBold[bRefs[bi]] = true;
+        else delete ui.cellBold[bRefs[bi]];
+      }
+      sync('Vet (B) ' + (nextBold ? 'ingeschakeld' : 'uitgeschakeld') + ' voor ' + (bRefs.length > 1 ? 'bereik ' + rangeLabel() : 'cel ' + state.selectedCell) + '.');
+    }
 
     function renderContextMenu() {
       if (!ui.contextMenu) return '';
@@ -1710,6 +1730,7 @@
           if (typeof comp.value === 'number') classes.push('is-num');
           if (comp.error) classes.push('is-error');
           if (ui.cellBg[ref] && ui.cellBg[ref] !== 'none') classes.push('excel-cell-btn--bg-' + ui.cellBg[ref]);
+          if (ui.cellBold[ref]) classes.push('excel-cell-btn--bold');
           if (state.conditionalFormat && typeof comp.value === 'number' && r > 1) {
             const thr = Number(state.conditionalFormat.threshold);
             if (comp.value >= thr) classes.push('is-cond-pass');
@@ -2414,6 +2435,11 @@
             if (k === 'y' || ev.shiftKey) redoAction(); else undoAction();
             return;
           }
+          if (mod && !ev.altKey && !ev.shiftKey && !inField && k === 'b') {
+            ev.preventDefault();
+            toggleBoldAction();
+            return;
+          }
           if (mod && !ev.altKey && !ev.shiftKey && !inField && k === 't') {
             ev.preventDefault();
             state.tableFormatted = !state.tableFormatted;
@@ -2871,6 +2897,8 @@
             const bgRefs = rangeRefs();
             for (let bi = 0; bi < bgRefs.length; bi += 1) ui.cellBg[bgRefs[bi]] = val || 'none';
             sync('Opvulkleur van ' + (bgRefs.length > 1 ? 'bereik ' + rangeLabel() : 'cel ' + state.selectedCell) + ' bijgewerkt.');
+          } else if (act === 'toggle-bold') {
+            toggleBoldAction();
           } else if (act === 'insert-fx') {
             ui.showFormulaBar = true;
             const fallbackRange = detectAutoRange(state.selectedCell, computeForDisplay()) || 'B2:B4';
@@ -3099,6 +3127,7 @@
         ui.zoom = 100;
         ui.fontFamily = 'calibri';
         ui.cellBg = {};
+        ui.cellBold = {};
         ui.selRange = null;
         ui.commentsOpen = false;
         ui.sheetView = 'normal';

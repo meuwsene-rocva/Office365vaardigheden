@@ -310,7 +310,7 @@
         "title": "Opdracht 2: Verlopen externe gasttoegang intrekken",
         "engine": "onedrive",
         "briefing": "Open het tabblad \"Externe gasten & Beleid\". Een oud-stagiair heeft nog steeds bewerkrechten op de teammap. Trek deze gasttoegang direct in en leg daarna de databeheerprocedure vast.",
-        "hint": "Klik op \"Toegang intrekken\" bij de verlopen gast en druk daarna op \"Databeheerprocedure vastleggen\".",
+        "hint": "Klik op \"Gasttoegang intrekken\" bij de verlopen gast en druk daarna op \"Databeheerprocedure vastleggen\".",
         "checklist": [
           {
             "id": "c1",

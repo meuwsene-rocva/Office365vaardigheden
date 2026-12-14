@@ -292,7 +292,7 @@
       },
       {
         "titel": "Snel hernoemen met F2",
-        "tekst": "Selecteer een bestand en druk op F2 (of klik op Hernoemen) om vage namen zoals \"oud_def2\" te vervangen door datum + onderwerp."
+        "tekst": "Selecteer een bestand en druk op F2 (of klik op Naam wijzigen) om vage namen zoals \"oud_def2\" te vervangen door datum + onderwerp."
       },
       {
         "titel": "Verplaatsen zonder dubbele kopieën",
@@ -310,7 +310,7 @@
         "title": "Opdracht 1: Slordige bestandsnaam omzetten naar standaardnaam zonder spaties",
         "engine": "onedrive",
         "briefing": "Hernoem \"verslag def def oud.docx\" naar een strakke bestandsnaam zonder spaties met \"2026\" en \"Verslag\" erin, zonder het woord \"oud\".",
-        "hint": "Selecteer het bestand, druk op F2 (of Rechtermuisknop → Naam wijzigen / \"✏ Hernoemen\"), typ bijv. 2026-06_Verslag_BPV.docx en druk op Enter.",
+        "hint": "Selecteer het bestand, druk op F2 (of Rechtermuisknop → Naam wijzigen / \"✏ Naam wijzigen\"), typ bijv. 2026-06_Verslag_BPV.docx en druk op Enter.",
         "checklist": [
           {
             "id": "c1",
@@ -357,7 +357,7 @@
         "title": "Opdracht 2: Factuur hernoemen met klantnaam en naar map Facturen verplaatsen",
         "engine": "onedrive",
         "briefing": "Hernoem \"scan0091.pdf\" zodat \"Factuur\" zonder spaties in de naam staat en verplaats het bestand naar de map \"Facturen_2026\".",
-        "hint": "Hernoem eerst via F2 of \"✏ Hernoemen\" naar \"Factuur_2026_091.pdf\" en sleep het bestand daarna naar de gele map Facturen_2026 (of via \"••• Meer ▾ → Verplaatsen naar map…\").",
+        "hint": "Hernoem eerst via F2 of \"✏ Naam wijzigen\" naar \"Factuur_2026_091.pdf\" en sleep het bestand daarna naar de gele map Facturen_2026 (of via \"••• Meer ▾ → Verplaatsen naar map…\").",
         "checklist": [
           {
             "id": "c1",
@@ -824,7 +824,7 @@
         "title": "Opdracht 3: Vorige versie 1.0 terughalen na foutieve bewerking",
         "engine": "onedrive",
         "briefing": "In versie 2.0 van het document zijn per ongeluk belangrijke regels weggehaald. Herstel versie 1.0 via \"Versie 1.0 herstellen\" en geef het bestand daarna een nette naam zonder \"oud\" en zonder spaties (met \"Definitief\" of \"2026\").",
-        "hint": "Selecteer het document, klik op \"••• Meer ▾ → Versiegeschiedenis…\" → \"Versie 1.0 herstellen\" en hernoem het bestand daarna met F2 of \"✏ Hernoemen\" (bijv. \"Werkdocument_2026.docx\").",
+        "hint": "Selecteer het document, klik op \"••• Meer ▾ → Versiegeschiedenis…\" → \"Versie 1.0 herstellen\" en hernoem het bestand daarna met F2 of \"✏ Naam wijzigen\" (bijv. \"Werkdocument_2026.docx\").",
         "checklist": [
           {
             "id": "c1",
@@ -929,7 +929,7 @@
         "title": "Praktijkproef 1: Projectmap aanmaken, bestand hernoemen en verplaatsen",
         "engine": "onedrive",
         "briefing": "Maak een map \"Project_2026\" aan, hernoem \"concept_oud.docx\" naar een nette naam met \"2026\" zonder spaties en zonder \"oud\", en verplaats het bestand naar de nieuwe map.",
-        "hint": "Maak eerst de map via Rechtermuisknop → Nieuw ▸ Map (of + Nieuw ▾), hernoem het bestand met F2 / \"✏ Hernoemen\" en sleep het bestand naar de nieuwe map.",
+        "hint": "Maak eerst de map via Rechtermuisknop → Nieuw ▸ Map (of + Nieuw ▾), hernoem het bestand met F2 / \"✏ Naam wijzigen\" en sleep het bestand naar de nieuwe map.",
         "checklist": [
           {
             "id": "c1",
@@ -937,7 +937,11 @@
           },
           {
             "id": "c2",
-            "label": "Het bestand netjes hernoemd en verplaatst naar Project_2026"
+            "label": "Bestand netjes hernoemd (bevat \"2026\", geen spaties, zonder \"oud\")"
+          },
+          {
+            "id": "c3",
+            "label": "Bestand verplaatst naar map Project_2026"
           }
         ],
         "config": {
@@ -961,6 +965,13 @@
               "nameIncludes": "project"
             },
             "c2": {
+              "type": "fileRenamed",
+              "fileId": "f1",
+              "includes": "2026",
+              "excludes": "oud",
+              "noSpaces": true
+            },
+            "c3": {
               "type": "fileInFolder",
               "fileId": "f1",
               "folderNameIncludes": "project"

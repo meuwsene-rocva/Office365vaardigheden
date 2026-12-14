@@ -183,7 +183,7 @@
         "title": "Opdracht 3: Typfouten vervangen met Zoeken en vervangen",
         "engine": "word",
         "briefing": "In de klantbrief staat twee keer \"IJPlein\" fout geschreven als \"IJ-Plein2024\". Gebruik \"Zoeken en vervangen\" op tabblad Start om dit in één keer te vervangen door \"IJ-Plein\".",
-        "hint": "Vul linksboven bij Zoeken \"IJ-Plein2024\" in, bij Vervangen \"IJ-Plein\" en klik op \"Alles vervangen\".",
+        "hint": "Klik op Start (rechts in groep Bewerken) op Zoeken (of druk op Ctrl+H), vul bij Zoeken \"IJ-Plein2024\" in, bij Vervangen \"IJ-Plein\" en klik op \"Alles vervangen\".",
         "checklist": [
           {
             "id": "c1",
@@ -341,8 +341,8 @@
         "id": "n2-word-w2-m2",
         "title": "Opdracht 2: Stappenplan omzetten naar genummerde lijst",
         "engine": "word",
-        "briefing": "De drie sluitingsstappen van de receptie moeten in vaste volgorde gebeuren. Zet alinea 2, 3 en 4 om naar een genummerde lijst (\"Nummering\").",
-        "hint": "Selecteer één voor één alinea 2, 3 en 4 en klik op de knop \"Nummering\".",
+        "briefing": "De drie sluitingsstappen van de receptie moeten in vaste volgorde gebeuren. Zet alinea 2, 3 en 4 om naar een genummerde lijst via \"Lijsten ▾ → Nummering\".",
+        "hint": "Selecteer één voor één alinea 2, 3 en 4 en klik op Start op \"Lijsten ▾ → Nummering\".",
         "checklist": [
           {
             "id": "c1",
@@ -396,8 +396,8 @@
         "id": "n2-word-w2-m3",
         "title": "Opdracht 3: Controledocument voorzien van opsomming en smalle marges",
         "engine": "word",
-        "briefing": "Zet de twee aandachtspunten (alinea 2 en 3) in een opsomming (\"Opsomming\") en pas via het tabblad \"Indeling\" de marges aan naar \"Smalle marges\" zodat alles op één A4 past.",
-        "hint": "Gebruik \"Opsomming\" op Start en kies daarna bij \"Indeling\" voor \"Smalle marges\".",
+        "briefing": "Zet de twee aandachtspunten (alinea 2 en 3) in een opsomming (\"Lijsten ▾ → Opsomming\") en pas via het tabblad \"Indeling\" de marges aan naar \"Smalle marges\" zodat alles op één A4 past.",
+        "hint": "Gebruik \"Lijsten ▾ → Opsomming\" op Start en kies daarna bij \"Indeling\" voor \"Smalle marges\".",
         "checklist": [
           {
             "id": "c1",
@@ -499,7 +499,7 @@
       },
       {
         "titel": "Extra rijen",
-        "tekst": "Klik op \"Rij toevoegen\" als een extra dienst of medewerker moet worden opgenomen."
+        "tekst": "Klik op Invoegen → Tabel ▾ → + Rij toevoegen als een extra dienst of medewerker moet worden opgenomen."
       }
     ],
     "docenttips": "Waarschuw studenten expliciet tegen het uitlijnen van kolommen met tientallen spaties; laat ze direct het verschil zien zodra één naam langer wordt.",
@@ -513,7 +513,7 @@
         "title": "Opdracht 1: Dienstrooster-tabel invoegen voor Kinderopvang De Kade",
         "engine": "word",
         "briefing": "Voeg op tabblad Invoegen een tabel in voor het weekrooster bij Kinderopvang De Kade en voeg één extra rij toe zodat er minimaal 3 gegevensrijen staan.",
-        "hint": "Ga naar Invoegen → Tabel ▾ → 3×3 en klik daarna op \"Rij toevoegen\".",
+        "hint": "Ga naar Invoegen → Tabel ▾ → 3×3 en klik daarna op \"Tabel ▾ → + Rij toevoegen\".",
         "checklist": [
           {
             "id": "c1",
@@ -567,8 +567,8 @@
         "id": "n2-word-w3-m2",
         "title": "Opdracht 2: Contactgegevens invullen in de roostertabel",
         "engine": "word",
-        "briefing": "Vul in de bestaande tabel bij één van de cellen de naam \"Sanne\" of de groep \"Zeesterren\" in en voeg een extra rij toe voor de vrijdagdienst.",
-        "hint": "Typ \"Zeesterren\" in een tabelcel (druk op Enter of klik erbuiten) en klik bij Invoegen op \"Rij toevoegen\".",
+        "briefing": "Vul in de bestaande tabel bij één van de cellen de groep \"Zeesterren\" in en voeg via Invoegen → Tabel ▾ → + Rij toevoegen een extra rij toe voor de vrijdagdienst.",
+        "hint": "Typ \"Zeesterren\" in een tabelcel (druk op Enter of klik erbuiten) en klik bij Invoegen op \"Tabel ▾ → + Rij toevoegen\".",
         "checklist": [
           {
             "id": "c1",
@@ -881,8 +881,8 @@
         "id": "n2-word-w4-m3",
         "title": "Opdracht 3: Pagina-einde toevoegen en digitaal als PDF exporteren",
         "engine": "word",
-        "briefing": "Voeg op tabblad Invoegen een \"Pagina-einde\" in voor de bijlage en exporteer het document daarna via \"Bestand\" als PDF.",
-        "hint": "Klik eerst op \"Pagina-einde\" bij Invoegen en ga daarna naar \"Bestand\" → \"Exporteren als PDF\".",
+        "briefing": "Voeg op tabblad Invoegen via \"Einden ▾ → Pagina-einde\" een pagina-einde in voor de bijlage en exporteer het document daarna via \"Bestand\" als PDF.",
+        "hint": "Klik eerst bij Invoegen op \"Einden ▾ → Pagina-einde\" en ga daarna naar \"Bestand\" → \"Exporteren als PDF\".",
         "checklist": [
           {
             "id": "c1",
@@ -990,7 +990,7 @@
       },
       {
         "titel": "Lint-pad stijlen & opsomming",
-        "tekst": "Selecteer een regel en kies Start → Stijlen (Titel of Kop 1) of Start → Opsommingstekens. Gebruik Ctrl+B voor vet en Ctrl+Z als je een stap wilt terugdraaien."
+        "tekst": "Selecteer een regel en kies Start → Stijlen (Titel of Kop 1) of Start → Lijsten ▾ → Opsomming. Gebruik Ctrl+B voor vet en Ctrl+Z als je een stap wilt terugdraaien."
       },
       {
         "titel": "Invoegen & PDF-export",
@@ -1008,11 +1008,15 @@
         "title": "Praktijkproef 1: Stageverslag structureren met Titel, Kop 1 en opsomming",
         "engine": "word",
         "briefing": "Geef je BPV-stageverslag een professionele opbouw: maak alinea 1 \"Titel\" (gecentreerd), alinea 2 \"Kop 1\" en zet je stagewerkzaamheden in alinea 3 als opsomming.",
-        "hint": "Gebruik de opmaakknoppen op tabblad Start voor alinea 1, 2 en 3.",
+        "hint": "Gebruik op tabblad Start de stijlen (Titel, Kop 1), Centreren (alinea 1) en Lijsten ▾ → Opsomming (alinea 3).",
         "checklist": [
           {
             "id": "c1",
-            "label": "Titel opgemaakt en gecentreerd (alinea 1)"
+            "label": "Alinea 1 opgemaakt als Titel"
+          },
+          {
+            "id": "c4",
+            "label": "Alinea 1 gecentreerd"
           },
           {
             "id": "c2",
@@ -1047,6 +1051,12 @@
               "type": "blockStyle",
               "blockId": "b1",
               "style": "title"
+            },
+            "c4": {
+              "type": "blockProp",
+              "blockId": "b1",
+              "prop": "align",
+              "value": "center"
             },
             "c2": {
               "type": "blockStyle",

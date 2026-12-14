@@ -62,7 +62,7 @@
       },
       {
         "titel": "Snel structureren in OneNote",
-        "tekst": "Gebruik Ctrl+N voor een nieuwe pagina, Ctrl+B voor kopjes of actienamen en Ctrl+E om direct door het hele projectnotitieblok te zoeken."
+        "tekst": "Gebruik + Pagina toevoegen voor een nieuwe pagina (in de desktop-app van OneNote: Ctrl+N; gebruik hier + Pagina toevoegen), Ctrl+B voor kopjes of actienamen en Ctrl+E om direct door het hele projectnotitieblok te zoeken."
       }
     ],
     "docenttips": "Laat de “Wie-Wat-Wanneer”-regel terugkomen bij elk actiepunt in OneNote; een actie zonder eigenaar of datum blijft in de praktijk liggen.",
@@ -242,7 +242,7 @@
         "title": "Opdracht 1: Intern formulier opdelen in 2 secties met verplichte vragen",
         "engine": "productivity",
         "briefing": "Bouw in Microsoft Forms een intern medewerkersonderzoek: voeg een tweede sectie toe (\"+ Sectie\"), voeg een vraag toe (≥2 vragen) en zet alle vragen op \"Verplicht\".",
-        "hint": "Klik op \"+ Sectie\", voeg een vraag toe en zorg dat elke vraag op \"Verplicht\" staat.",
+        "hint": "Klik op \"+ Nieuwe toevoegen\" voor + Sectie en + Vraag toevoegen, en zet elke vraag op \"Verplicht\".",
         "checklist": [
           {
             "id": "c1",
@@ -274,7 +274,7 @@
         "title": "Opdracht 2: Invoervalidatie en AVG-organisatiedeling configureren",
         "engine": "productivity",
         "briefing": "Zet op vraag 1 \"Validatie (1–10)\" aan, beperk delen tot \"Alleen binnen organisatie delen\" en rond de testinzending via Voorbeeld af.",
-        "hint": "Validatie (1–10) + Alleen binnen organisatie delen + Voorbeeld testen & indienen.",
+        "hint": "Klik bij vraag 1 op \"•••\" voor Validatie (1–10), open bovenaan \"Verzamelen van antwoorden\" voor \"Alleen personen in mijn organisatie\" en test via \"Voorbeeld\".",
         "checklist": [
           {
             "id": "c1",
@@ -306,7 +306,7 @@
         "title": "Opdracht 3: Antwoorden direct koppelen aan Planner-takenbord",
         "engine": "productivity",
         "briefing": "Voeg een vervolgvraag toe (≥2 vragen) en activeer \"Resultaten koppelen aan Planner\" zodat inkomende meldingen direct als taak zichtbaar zijn.",
-        "hint": "Voeg een vraag toe en klik onderaan op \"Resultaten koppelen aan Planner\".",
+        "hint": "Voeg een vraag toe via \"+ Nieuwe toevoegen\" en open bovenaan \"Verzamelen van antwoorden\" (of tab Antwoorden) voor \"Resultaten koppelen aan Planner\".",
         "checklist": [
           {
             "id": "c1",
@@ -407,7 +407,7 @@
         "title": "Opdracht 1: Projectbuckets aanmaken voor Voorbereiding en Oplevering",
         "engine": "productivity",
         "briefing": "Richt op Microsoft Planner twee projectbuckets in: \"Voorbereiding\" en \"Oplevering\".",
-        "hint": "Gebruik \"+ Bucket\" twee keer bovenaan het Planner-bord.",
+        "hint": "Gebruik \"+ Bucket toevoegen\" (rechts naast de kolommen) twee keer op het Planner-bord.",
         "checklist": [
           {
             "id": "c1",
@@ -829,7 +829,7 @@
         "title": "Praktijkproef 2: Klantintake-formulier met secties, validatie & koppeling",
         "engine": "productivity",
         "briefing": "Bouw in Microsoft Forms een formulier met ≥2 secties, ≥2 verplichte vragen, getalvalidatie (1–10), deelbereik organisatie én koppeling aan Planner.",
-        "hint": "Gebruik + Sectie, + Vraag, Verplicht, Validatie, Alleen organisatie en Resultaten koppelen aan Planner.",
+        "hint": "Gebruik + Nieuwe toevoegen (+ Sectie / + Vraag), Verplicht, ••• → Validatie, en bovenaan Verzamelen van antwoorden (Alleen personen in mijn organisatie + Resultaten koppelen aan Planner).",
         "checklist": [
           {
             "id": "c1",

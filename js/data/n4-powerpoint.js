@@ -115,7 +115,11 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Minimaal 3 dia’s met Vergelijkingsindeling op dia 2"
+            "label": "Deck heeft minimaal 3 dia’s"
+          },
+          {
+            "id": "c3",
+            "label": "Vergelijkingsindeling toegepast op dia 2"
           },
           {
             "id": "c2",
@@ -126,6 +130,10 @@
           "deckTitle": "Indelingen_N4.pptx",
           "checks": {
             "c1": {
+              "type": "minSlides",
+              "count": 3
+            },
+            "c3": {
               "type": "slideLayout",
               "slideIndex": 1,
               "layout": "comparison"
@@ -276,7 +284,7 @@
         "title": "Opdracht 2: Verdiepingsdia verbergen maar via Zoom bereikbaar houden",
         "engine": "powerpoint",
         "briefing": "Voeg een derde dia toe voor technische details, verberg die derde dia via \"Dia verbergen\" en schakel Overzichtszoom in zodat de adviseur er alleen op verzoek naartoe springt.",
-        "hint": "Start → + Nieuwe dia → Dia verbergen; Invoegen → Overzichtszoom.",
+        "hint": "Start → + Nieuwe dia; Diavoorstelling → Dia verbergen; Invoegen → Zoom / Koppeling → Overzichtszoom.",
         "checklist": [
           {
             "id": "c1",
@@ -307,7 +315,7 @@
         "title": "Opdracht 3: Interactieve navigatie versterken met Morph-overgang",
         "engine": "powerpoint",
         "briefing": "Stel de vloeiende overgang \"Morph\" in op alle dia’s en plaats sprekersnotities (≥20 tekens) waarin je aangeeft welke Zoom-route je bij vragen kiest.",
-        "hint": "Overgangen / Animaties → Morph → Overal toepassen; daarna sprekersnotities opslaan.",
+        "hint": "Overgangen → Morph → Overal toepassen; daarna sprekersnotities opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -389,7 +397,7 @@
     "spiekbriefje": [
       {
         "titel": "Bewegingspaden & Procesanimatie",
-        "tekst": "Kies bij Overgangen / Animaties voor \"Bewegingspad\" om een technisch proces gericht in beweging te brengen."
+        "tekst": "Kies op tabblad Animaties voor \"Bewegingspad\" om een technisch proces gericht in beweging te brengen."
       },
       {
         "titel": "Bewegingspaden & tijdlijn",
@@ -410,8 +418,8 @@
         "id": "n4-powerpoint-w3-m1",
         "title": "Opdracht 1: Procesanimatie timen met Bewegingspad",
         "engine": "powerpoint",
-        "briefing": "Voeg op Invoegen een SmartArt-procesblok toe en koppel daar op \"Overgangen / Animaties\" het \"Animatie: Bewegingspad\" aan.",
-        "hint": "Voeg + SmartArt toe en klik op tabblad Overgangen / Animaties op \"Animatie: Bewegingspad\".",
+        "briefing": "Voeg op Invoegen een SmartArt-procesblok toe en koppel daar op tabblad \"Animaties\" het \"Animatie: Bewegingspad\" aan.",
+        "hint": "Voeg via Invoegen → Illustraties & Media ▾ + SmartArt toe en klik op tabblad Animaties op \"Animatie: Bewegingspad\".",
         "checklist": [
           {
             "id": "c1",
@@ -442,7 +450,7 @@
         "title": "Opdracht 2: Samengesteld object uitlijnen, groeperen en animeren",
         "engine": "powerpoint",
         "briefing": "Voeg een Grafiek toe naast het bestaande blok op dia 1, lijn beide uit, groepeer ze en pas een animatie toe.",
-        "hint": "Invoegen → + Grafiek → Netjes uitlijnen → Objecten groeperen; daarna Overgangen / Animaties.",
+        "hint": "Invoegen → Illustraties & Media ▾ → + Grafiek → Netjes uitlijnen → Objecten groeperen; daarna Animaties.",
         "checklist": [
           {
             "id": "c1",
@@ -579,7 +587,11 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Hoog Contrast thema en alt-tekst (≥12 tekens) op orde"
+            "label": "Thema Hoog Contrast (WCAG) geactiveerd"
+          },
+          {
+            "id": "c3",
+            "label": "Alt-tekst (≥12 tekens) ingevuld bij de afbeelding op dia 2"
           },
           {
             "id": "c2",
@@ -593,6 +605,11 @@
               "type": "masterConfig",
               "theme": "highcontrast"
             },
+            "c3": {
+              "type": "objectAltText",
+              "objectType": "image",
+              "minLength": 12
+            },
             "c2": {
               "type": "presenterOrExport",
               "accessibilityChecked": true
@@ -604,8 +621,8 @@
         "id": "n4-powerpoint-w4-m2",
         "title": "Opdracht 2: Aangepaste diavoorstelling en vertrouwelijke dia verbergen",
         "engine": "powerpoint",
-        "briefing": "Dia 2 bevat interne begrotingscijfers die niet voor externe gasten zijn. Verberg dia 2 en herorden of voeg een externe slotdia toe.",
-        "hint": "Selecteer dia 2 → Dia verbergen, voeg daarna een nieuwe dia toe.",
+        "briefing": "Dia 2 bevat interne begrotingscijfers die niet voor externe gasten zijn. Verberg dia 2 via Diavoorstelling → Dia verbergen en voeg een externe slotdia toe.",
+        "hint": "Selecteer dia 2 → Diavoorstelling → Dia verbergen; voeg daarna via Start → + Nieuwe dia een nieuwe slotdia toe.",
         "checklist": [
           {
             "id": "c1",
@@ -839,7 +856,7 @@
         "title": "Praktijkproef MO-310 Gevorderd (2): Zoom-navigatie & Bewegingspad",
         "engine": "powerpoint",
         "briefing": "Activeer Overzichtszoom / Hyperlink op Invoegen, pas overgang \"Morph\" toe op alle dia’s en koppel \"Animatie: Bewegingspad\" aan het hoofdobject.",
-        "hint": "Invoegen → Overzichtszoom; Overgangen / Animaties → Morph (alle dia’s) + Bewegingspad.",
+        "hint": "Invoegen → Overzichtszoom; Overgangen → Morph → Overal toepassen; Animaties → Bewegingspad.",
         "checklist": [
           {
             "id": "c1",
@@ -847,7 +864,11 @@
           },
           {
             "id": "c2",
-            "label": "Morph op alle dia’s en Bewegingspad toegepast"
+            "label": "Overgang Morph toegepast op alle dia’s"
+          },
+          {
+            "id": "c3",
+            "label": "Animatie Bewegingspad toegepast"
           }
         ],
         "config": {
@@ -859,6 +880,11 @@
               "requireZoom": true
             },
             "c2": {
+              "type": "transitionApplied",
+              "allSlides": true,
+              "transition": "morph"
+            },
+            "c3": {
               "type": "animationApplied",
               "animation": "motion-path"
             }

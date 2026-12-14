@@ -165,7 +165,7 @@
         "title": "Opdracht 3: Organisatiebreed databeheerprotocol vastleggen",
         "engine": "onedrive",
         "briefing": "Controleer op \"Externe gasten & Beleid\" de oude gasttoegang (trek verlopen gast in) en leg daarna de centrale databeheerprocedure vast zodat alle teamleden dezelfde structuur en bewaarregels volgen.",
-        "hint": "Klik eerst op \"Toegang intrekken\" bij de verlopen gast en druk daarna op \"Databeheerprocedure vastleggen\".",
+        "hint": "Klik eerst op \"Gasttoegang intrekken\" bij de verlopen gast en druk daarna op \"Databeheerprocedure vastleggen\".",
         "checklist": [
           {
             "id": "c1",
@@ -541,7 +541,7 @@
         "title": "Opdracht 3: Organisatiebreed anti-oversharing beleid vastleggen",
         "engine": "onedrive",
         "briefing": "Borg op \"Externe gasten & Beleid\" het anti-oversharing beleid: trek resterende verlopen gastrechten in en leg de centrale databeheerprocedure vast zodat anonieme links geblokkeerd blijven.",
-        "hint": "Klik op \"Toegang intrekken\" en sla het beleid op via \"Databeheerprocedure vastleggen\".",
+        "hint": "Klik op \"Gasttoegang intrekken\" en sla het beleid op via \"Databeheerprocedure vastleggen\".",
         "checklist": [
           {
             "id": "c1",
@@ -648,7 +648,11 @@
           },
           {
             "id": "c2",
-            "label": "Het dossier gearchiveerd en gefilterd weergegeven"
+            "label": "Status van het 2024-rapport op \"Gearchiveerd\" gezet"
+          },
+          {
+            "id": "c3",
+            "label": "Weergave gefilterd op \"Gearchiveerd\""
           }
         ],
         "config": {
@@ -677,6 +681,12 @@
               "nameIncludes": "bewaar"
             },
             "c2": {
+              "type": "fileMetadata",
+              "fileId": "f1",
+              "field": "status",
+              "valueIncludes": "gearchiveerd"
+            },
+            "c3": {
               "type": "viewFiltered",
               "valueIncludes": "gearchiveerd"
             }
@@ -842,7 +852,11 @@
           },
           {
             "id": "c2",
-            "label": "Het dossier op Vertrouwelijk gezet en gefilterd weergegeven"
+            "label": "Status van het auditdossier op \"Vertrouwelijk\" gezet"
+          },
+          {
+            "id": "c3",
+            "label": "Weergave gefilterd op \"Vertrouwelijk\""
           }
         ],
         "config": {
@@ -871,6 +885,12 @@
               "nameIncludes": "classificatie"
             },
             "c2": {
+              "type": "fileMetadata",
+              "fileId": "f1",
+              "field": "status",
+              "valueIncludes": "vertrouwelijk"
+            },
+            "c3": {
               "type": "viewFiltered",
               "valueIncludes": "vertrouwelijk"
             }

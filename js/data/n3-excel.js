@@ -78,8 +78,8 @@
         "id": "n3-excel-w1-m1",
         "title": "Opdracht 1: Gegevensbereik omzetten naar Excel-tabel met totaalrij (MO-210)",
         "engine": "excel",
-        "briefing": "Zet de orderlijst op tabblad Start om met \"Opmaken als tabel\", blokkeer de bovenste koprij en bereken het subtotaal in B6 met =SOM(B2:B5).",
-        "hint": "Start → Opmaken als tabel + Bovenste rij blokkeren, daarna =SOM(B2:B5) in B6.",
+        "briefing": "Zet de orderlijst op tabblad Start om met \"Tabel ▾ → Opmaken als tabel\", blokkeer de bovenste koprij via \"Beeld → Titels blokkeren\" en bereken het subtotaal in B6 met =SOM(B2:B5).",
+        "hint": "Start → Tabel ▾ → Opmaken als tabel, Beeld → Titels blokkeren → Bovenste rij blokkeren, en daarna =SOM(B2:B5) in B6.",
         "checklist": [
           {
             "id": "c1",
@@ -415,8 +415,8 @@
         "id": "n3-excel-w2-m1",
         "title": "Opdracht 1: BTW berekenen met absolute verwijzing $D$1 en Vulgreep",
         "engine": "excel",
-        "briefing": "In cel D1 staat het vaste btw-tarief (0,21). Schrijf in C2 de formule =B2*$D$1 met $-tekens en voer deze met \"Doorvoeren (Vulgreep)\" door naar C3 en C4.",
-        "hint": "Zonder $D$1 schuift D1 door naar D2 en D3! Gebruik =B2*$D$1 in C2 en klik op Doorvoeren.",
+        "briefing": "In cel D1 staat het vaste btw-tarief (0,21). Schrijf in C2 de formule =B2*$D$1 met $-tekens en voer deze via \"Doorvoeren ▾\" op tabblad Start door naar C3 en C4.",
+        "hint": "Zonder $D$1 schuift D1 door naar D2 en D3! Gebruik =B2*$D$1 in C2 en klik op Start op \"Doorvoeren ▾\".",
         "checklist": [
           {
             "id": "c1",
@@ -1069,8 +1069,8 @@
         "id": "n3-excel-w4-m1",
         "title": "Opdracht 1: Voorwaardelijke opmaak toepassen op KPI-scores",
         "engine": "excel",
-        "briefing": "Activeer op tabblad Start \"Voorwaardelijke opmaak\" op het KPI-overzicht (groen bij ≥7,0) en bereken het gemiddelde van alle afdelingen in B6 met =GEMIDDELDE(B2:B5).",
-        "hint": "Klik op Start op \"Voorwaardelijke opmaak\" en voer in B6 =GEMIDDELDE(B2:B5) in.",
+        "briefing": "Activeer op tabblad Start via \"Opmaak ▾ → Voorwaardelijke opmaak\" de voorwaardelijke opmaak op het KPI-overzicht (groen bij ≥7,0) en bereken het gemiddelde van alle afdelingen in B6 met =GEMIDDELDE(B2:B5).",
+        "hint": "Klik op Start op \"Opmaak ▾ → Voorwaardelijke opmaak\" en voer in B6 =GEMIDDELDE(B2:B5) in.",
         "checklist": [
           {
             "id": "c1",
@@ -1584,11 +1584,15 @@
         "title": "Praktijkproef MO-210 (3): Tabelopmaak, voorwaardelijke opmaak en toegankelijke grafiek",
         "engine": "excel",
         "briefing": "Rond de kwartaalrapportage af: maak het bereik op als Excel-tabel, activeer Voorwaardelijke opmaak en voeg een kolomgrafiek met titel \"Kwartaal\" én alt-tekst (≥10 tekens) toe.",
-        "hint": "Start → Opmaken als tabel + Voorwaardelijke opmaak; Invoegen → Kolomgrafiek + titel & alt-tekst.",
+        "hint": "Start → Tabel ▾ → Opmaken als tabel + Opmaak ▾ → Voorwaardelijke opmaak; Invoegen → Kolomgrafiek + titel & alt-tekst.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Excel-tabel en voorwaardelijke opmaak actief"
+            "label": "Gegevensbereik opgemaakt als Excel-tabel"
+          },
+          {
+            "id": "c3",
+            "label": "Voorwaardelijke opmaak geactiveerd"
           },
           {
             "id": "c2",
@@ -1631,6 +1635,9 @@
           "checks": {
             "c1": {
               "type": "tableFormatted"
+            },
+            "c3": {
+              "type": "conditionalFormat"
             },
             "c2": {
               "type": "chart",

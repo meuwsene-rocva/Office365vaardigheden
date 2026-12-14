@@ -1129,6 +1129,144 @@ test('SecurityAiEngine (R5-5 Iter 2): bracketed non-numeric placeholders pass PI
   ctrl.destroy();
 });
 
+test('ProductivityEngine (R6-2): OneNote Ctrl+1/Ctrl+2/Ctrl+E shortcuts, datestamp separator, Forms singular "1 vraag", and Planner footer tip', () => {
+  const container = createMockContainer();
+  const ctrl = ProductivityEngine.mount(container, {
+    config: {
+      initialTool: 'onenote',
+      forms: {
+        title: 'Korte Stagecheck',
+        questions: [
+          { id: 'q1', text: 'Hoe bevalt je stageplek?', qType: 'text', required: false, validation: '', branchTo: '' },
+        ],
+      },
+      checks: {
+        c1: { type: 'onenoteTag', tag: 'Taak' },
+        c2: { type: 'onenoteTag', tag: 'Belangrijk' },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+
+  // OneNote tooltips include (Ctrl+1), (Ctrl+2), (Ctrl+E)
+  const taakBtn = container.querySelector('[data-pract="on-tag"][data-val="Taak"]');
+  const belBtn = container.querySelector('[data-pract="on-tag"][data-val="Belangrijk"]');
+  const searchInp = container.querySelector('[data-prinput="suite-search"]');
+  assert.ok(taakBtn && taakBtn.getAttribute('title').includes('Ctrl+1'), 'Taak button should advertise (Ctrl+1)');
+  assert.ok(belBtn && belBtn.getAttribute('title').includes('Ctrl+2'), 'Belangrijk button should advertise (Ctrl+2)');
+  assert.ok(searchInp && searchInp.getAttribute('title').includes('Ctrl+E'), 'Suite search should advertise (Ctrl+E)');
+
+  // OneNote datestamp has separator between date and time (never glued digits)
+  assert.ok(container.innerHTML.includes('prod-on-stamp__sep'), 'OneNote datestamp should render explicit separator span');
+  assert.ok(!/\d{4}\d{2}:\d{2}/.test(container.innerHTML), 'OneNote date and time must never be glued without separator');
+
+  // Ctrl+1 toggles Taak, Ctrl+2 toggles Belangrijk
+  container.querySelector('[data-prod-root="true"]').dispatchEvent({ type: 'keydown', key: '1', ctrlKey: true, shiftKey: false });
+  assert.ok(ctrl.getState().onenote.sections[0].pages[0].tags.includes('Taak'), 'Ctrl+1 should add Tag: Taak');
+  container.querySelector('[data-prod-root="true"]').dispatchEvent({ type: 'keydown', key: '2', ctrlKey: true, shiftKey: false });
+  assert.ok(ctrl.getState().onenote.sections[0].pages[0].tags.includes('Belangrijk'), 'Ctrl+2 should add Tag: Belangrijk');
+  // Pressing Ctrl+1 again toggles Taak off
+  container.querySelector('[data-prod-root="true"]').dispatchEvent({ type: 'keydown', key: '1', ctrlKey: true, shiftKey: false });
+  assert.ok(!ctrl.getState().onenote.sections[0].pages[0].tags.includes('Taak'), 'Second Ctrl+1 should toggle Tag: Taak off');
+
+  // Ctrl+E focuses suite search
+  container.querySelector('[data-prod-root="true"]').dispatchEvent({ type: 'keydown', key: 'e', ctrlKey: true, shiftKey: false });
+  assert.equal(container.lastFocused && container.lastFocused.getAttribute('data-prinput'), 'suite-search', 'Ctrl+E should focus suite-search');
+
+  // Forms singular "1 vraag"
+  container.querySelector('[data-prtool="forms"]').click();
+  assert.ok(container.innerHTML.includes('1 vraag ·'), 'Forms with 1 question should display singular "1 vraag"');
+  assert.ok(!container.innerHTML.includes('1 vragen'), 'Forms with 1 question must not display "1 vragen"');
+
+  // Planner footer tip
+  container.querySelector('[data-prtool="planner"]').click();
+  assert.ok(container.innerHTML.includes('of bewerk de taakdetails hieronder'), 'Planner status tip should refer to taakdetails hieronder');
+  assert.ok(!container.innerHTML.includes('bewerk details rechts'), 'Planner status tip must not say "bewerk details rechts"');
+
+  ctrl.destroy();
+});
+
+test('OneDriveEngine (R6-2): SharePoint-bibliotheek in left nav, Alt+ArrowUp navigation, tooltip (Alt+↑), and ✏ Naam wijzigen', () => {
+  const container = createMockContainer();
+  const ctrl = OneDriveEngine.mount(container, {
+    config: {
+      folders: [
+        { id: 'root', name: 'Mijn bestanden', area: 'onedrive', parentId: null },
+        { id: 'sub1', name: 'Stage_2026', area: 'onedrive', parentId: 'root' },
+      ],
+      initialFolderId: 'sub1',
+      files: [
+        { id: 'f1', name: 'Verslag.docx', folderId: 'sub1', containsPii: false, version: '1.0', versions: ['1.0'], share: { scope: 'private', role: 'view', expiry: '' }, metadata: { status: 'Concept', afdeling: 'Stage' }, deleted: false },
+      ],
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+
+  // Left nav includes SharePoint-bibliotheek synced via data-odtab="sharepoint"
+  const navSpBtn = container.querySelectorAll('[data-odtab="sharepoint"]').find((el) => el.classList.contains('wex-tree-btn'));
+  assert.ok(navSpBtn, 'Left nav pane should include SharePoint-bibliotheek button');
+
+  // Command bar label & nav-up tooltip
+  assert.ok(container.innerHTML.includes('✏ Naam wijzigen'), 'Rename button should read ✏ Naam wijzigen');
+  assert.ok(!container.innerHTML.includes('✏ Hernoemen'), 'Old ✏ Hernoemen label should be replaced');
+  const navUpBtn = container.querySelector('[data-odact="nav-up"]');
+  assert.ok(navUpBtn && navUpBtn.getAttribute('title').includes('Alt+↑'), 'Nav-up tooltip should include (Alt+↑)');
+
+  // Alt+ArrowUp navigates from sub1 up to root
+  assert.equal(ctrl.getState().currentFolderId, 'sub1');
+  container.querySelector('[data-od-root="true"]').dispatchEvent({ type: 'keydown', key: 'ArrowUp', altKey: true });
+  assert.equal(ctrl.getState().currentFolderId, 'root', 'Alt+ArrowUp should navigate up to parent folder');
+
+  // Clicking SharePoint-bibliotheek in left nav switches activeArea to sharepoint
+  const navSpAfter = container.querySelectorAll('[data-odtab="sharepoint"]').find((el) => el.classList.contains('wex-tree-btn'));
+  assert.ok(navSpAfter, 'SharePoint-bibliotheek should stay present in left nav after navigating up');
+  navSpAfter.click();
+  assert.equal(ctrl.getState().activeArea, 'sharepoint', 'Left nav SharePoint-bibliotheek should activate sharepoint area');
+
+  ctrl.destroy();
+});
+
+test('TeamsEngine (R6-2): createInitialState honors optional config.meeting.joined === true', () => {
+  const defaultState = TeamsEngine.createInitialState({});
+  assert.equal(defaultState.meeting.joined, false, 'Default meeting.joined should remain false');
+
+  const joinedState = TeamsEngine.createInitialState({ meeting: { joined: true } });
+  assert.equal(joinedState.meeting.joined, true, 'config.meeting.joined === true should initialize meeting.joined as true');
+
+  const container = createMockContainer();
+  const ctrl = TeamsEngine.mount(container, {
+    config: {
+      initialSection: 'meeting',
+      meeting: { joined: true },
+      checks: {
+        c1: { type: 'meetingState', joined: true, shareMode: 'window' },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    // With joined: true, share-window works directly without pre-join guard blocking it
+    container.querySelector('[data-tmmshare="toggle"]').click();
+    container.querySelector('[data-tmact="share-window"]').click();
+    assert.equal(ctrl.getState().meeting.shareMode, 'window', 'Pre-joined meeting should allow share-window immediately');
+  } finally {
+    ctrl.destroy();
+  }
+});
+
 
 
 

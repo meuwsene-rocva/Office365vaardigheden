@@ -855,6 +855,291 @@ test('PowerPointEngine (R5-2): non-silent align/animate on empty slide and accur
   ctrl.destroy();
 });
 
+test('WordEngine (R6-1): minResolvedComments review rule and Opmaak kopiëren button label', () => {
+  const cfg = {
+    blocks: [{ id: 'b1', text: 'Inleiding stageverslag', style: 'normal' }],
+    comments: [{ id: 'cm1', blockId: 'b1', author: 'Collega', text: 'Check spelling', resolved: false }],
+    checks: {
+      c1: { type: 'review', minComments: 2 },
+      c2: { type: 'review', minResolvedComments: 1 },
+    },
+  };
+  const st = WordEngine.createInitialState(cfg);
+  assert.equal(WordEngine.evaluateMission(st, cfg).allPassed, false);
+
+  // Resolve existing comment AND add a new unresolved comment (like n3-word-w4-m2)
+  st.comments[0].resolved = true;
+  st.comments.push({ id: 'cm2', blockId: 'b1', author: 'Student', text: 'Nieuwe opmerking', resolved: false });
+  assert.equal(WordEngine.evaluateMission(st, cfg).allPassed, true, 'minResolvedComments: 1 must pass even with a new unresolved comment');
+
+  // Verify Start tab renders "Opmaak kopiëren" button
+  const container = createOfficeMockContainer();
+  const ctrl = WordEngine.mount(container, { config: cfg }, {
+    updateChecklist() {}, showFeedback() {}, recordError() {}, completeMission() {},
+  });
+  const painterBtn = container.querySelector('[data-wact="painter"]');
+  assert.ok(painterBtn, 'painter button should exist on Start tab');
+  assert.match(container.innerHTML, /data-wact="painter"[^>]*>.*?Opmaak kopiëren<\/button>/, 'Button label must be Opmaak kopiëren');
+  ctrl.destroy();
+});
+
+test('ExcelEngine (R6-1): Gegevens split into Gegevensvalidatie & Wat-als-analyse and Start Bold toggle', () => {
+  const container = createOfficeMockContainer();
+  const ctrl = ExcelEngine.mount(container, {
+    config: {
+      cells: { A1: { raw: 'Product' }, B1: { raw: 'Prijs' }, A2: { raw: 'Pen' }, B2: { raw: 5 } },
+    },
+  }, {
+    updateChecklist() {}, showFeedback() {}, recordError() {}, completeMission() {},
+  });
+
+  // Start -> Lettertype has Bold (B) button that toggles bold on active cell
+  const activeRef = ctrl.getState().selectedCell;
+  const boldBtn = container.querySelector('[data-xact="toggle-bold"]');
+  assert.ok(boldBtn, 'Bold (B) button should exist in Start -> Lettertype');
+  assert.equal(boldBtn.getAttribute('aria-pressed'), 'false');
+  boldBtn.click();
+  assert.equal(container.querySelector('[data-xact="toggle-bold"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(container.querySelector('[data-cell-ref="' + activeRef + '"]').classList.contains('excel-cell-btn--bold'), true, 'Active cell should get bold class');
+
+  // Switch to Gegevens tab and verify Gegevensvalidatie + Wat-als-analyse -> Doelzoeken
+  container.querySelector('[data-xtab="gegevens"]').click();
+  const valBtn = container.querySelector('[data-xact="data-validation"]');
+  assert.ok(valBtn, 'Gegevensvalidatie button should exist on Gegevens tab');
+  assert.match(container.innerHTML, /data-xact="data-validation"[^>]*>Gegevensvalidatie<\/button>/);
+
+  const whatIfDrop = container.querySelector('[data-xdrop="whatif"]');
+  assert.ok(whatIfDrop, 'Wat-als-analyse dropdown should exist on Gegevens tab');
+  assert.match(container.innerHTML, /data-xdrop="whatif"[^>]*>.*?Wat-als-analyse/);
+  whatIfDrop.click();
+  const goalSeekItem = container.querySelector('[data-xact="goal-seek"]');
+  assert.ok(goalSeekItem, 'Doelzoeken item should exist inside Wat-als-analyse menu');
+  assert.match(container.innerHTML, /data-xact="goal-seek"[^>]*>.*?Doelzoeken/);
+
+  ctrl.destroy();
+});
+
+test('PowerPointEngine (R6-1): clean Title Slide, Start Schikken, Controleren tab, and Ctrl+G/Shift+G/K/D shortcuts', () => {
+  const container = createOfficeMockContainer();
+  const ctrl = PowerPointEngine.mount(container, {
+    config: {
+      slides: [
+        {
+          id: 's1',
+          title: 'Stagepresentatie',
+          subtitle: '',
+          layout: 'title',
+          section: 'Start',
+          transition: 'none',
+          notes: '',
+          objects: [
+            { id: 'o1', type: 'text', label: 'Ondertitel', content: 'MBO Niveau 2', altText: '' },
+            { id: 'o2', type: 'image', label: 'Afbeelding', content: 'Logo', altText: '' },
+          ],
+        },
+      ],
+    },
+  }, {
+    updateChecklist() {}, showFeedback() {}, recordError() {}, completeMission() {},
+  });
+
+  // Title Slide with Ondertitel object must NOT render duplicate subtitle input
+  assert.equal(container.querySelector('[data-pinput="slide-subtitle"]'), null, 'No duplicate subtitle input when Ondertitel object exists');
+
+  // Plain textbox must NOT show "Geen alt-tekst", whereas image object MUST show "Geen alt-tekst"
+  const o1Idx = container.innerHTML.indexOf('data-obj-id="o1"');
+  const o2Idx = container.innerHTML.indexOf('data-obj-id="o2"');
+  assert.ok(o1Idx !== -1 && o2Idx > o1Idx, 'Both objects must render');
+  const o1Html = container.innerHTML.slice(o1Idx, o2Idx);
+  const o2Html = container.innerHTML.slice(o2Idx, o2Idx + 900);
+  assert.ok(!/Geen alt-tekst/.test(o1Html), 'Plain textbox must not show Geen alt-tekst warning');
+  assert.ok(/Geen alt-tekst/.test(o2Html), 'Image object without altText must still show Geen alt-tekst');
+
+  // Schikken exists on Start tab
+  assert.ok(container.querySelector('[data-pdrop="start-arrange"]'), 'Schikken dropdown must exist on Start tab');
+
+  // Controleren tab exists with Toegankelijkheid controleren
+  const revTab = container.querySelector('[data-ptab="controleren"]');
+  assert.ok(revTab, 'Controleren tab must exist');
+  revTab.click();
+  const a11yBtn = container.querySelector('[data-pact="check-a11y"]');
+  assert.ok(a11yBtn && /Toegankelijkheid controleren/.test(container.innerHTML), 'Toegankelijkheid controleren must exist on Controleren tab');
+
+  // Shortcuts: Ctrl+G (group), Ctrl+Shift+G (ungroup), Ctrl+K (hyperlink/zoom), Ctrl+D (duplicate object)
+  const root = container.querySelector('[data-ppt-root="true"]');
+  root.dispatchEvent({ type: 'keydown', key: 'g', ctrlKey: true, shiftKey: false, altKey: false, target: root, preventDefault() {} });
+  assert.equal(ctrl.getState().slides[0].objects.every((o) => o.grouped), true, 'Ctrl+G must group slide objects');
+
+  container.querySelector('[data-ppt-root="true"]').dispatchEvent({ type: 'keydown', key: 'g', ctrlKey: true, shiftKey: true, altKey: false, target: root, preventDefault() {} });
+  assert.equal(ctrl.getState().slides[0].objects.every((o) => !o.grouped), true, 'Ctrl+Shift+G must ungroup slide objects');
+
+  container.querySelector('[data-ppt-root="true"]').dispatchEvent({ type: 'keydown', key: 'k', ctrlKey: true, shiftKey: false, altKey: false, target: root, preventDefault() {} });
+  assert.equal(ctrl.getState().slides[0].hasZoom, true, 'Ctrl+K must add hyperlink/zoom to current slide');
+
+  const countBeforeD = ctrl.getState().slides[0].objects.length;
+  container.querySelector('[data-ppt-root="true"]').dispatchEvent({ type: 'keydown', key: 'd', ctrlKey: true, shiftKey: false, altKey: false, target: root, preventDefault() {} });
+  assert.equal(ctrl.getState().slides[0].objects.length, countBeforeD + 1, 'Ctrl+D with selected object must duplicate the object');
+  assert.equal(ctrl.getState().slides.length, 1, 'Ctrl+D with selected object must not duplicate the whole slide');
+
+  // When no object is selected (slide with 0 objects), Ctrl+D duplicates the slide
+  const emptyContainer = createOfficeMockContainer();
+  const emptyCtrl = PowerPointEngine.mount(emptyContainer, {
+    config: { slides: [{ id: 's1', title: 'Leeg', layout: 'content', objects: [] }] },
+  }, {
+    updateChecklist() {}, showFeedback() {}, recordError() {}, completeMission() {},
+  });
+  const emptyRoot = emptyContainer.querySelector('[data-ppt-root="true"]');
+  emptyRoot.dispatchEvent({ type: 'keydown', key: 'd', ctrlKey: true, shiftKey: false, altKey: false, target: emptyRoot, preventDefault() {} });
+  assert.equal(emptyCtrl.getState().slides.length, 2, 'Ctrl+D with no selected object must duplicate the slide');
+
+  ctrl.destroy();
+  emptyCtrl.destroy();
+});
+
+test('OutlookEngine (R6-1): Ctrl+1/2/3 view switching and Insert follow-up flag toggle', () => {
+  const container = createOfficeMockContainer();
+  const ctrl = OutlookEngine.mount(container, {
+    config: {
+      emails: [
+        { id: 'e1', from: 'docent@rocva.nl', subject: 'Stagebezoek', body: 'Planning volgende week.', folder: 'Inbox', flagged: false },
+      ],
+    },
+  }, {
+    updateChecklist() {}, showFeedback() {}, recordError() {}, completeMission() {},
+  });
+
+  // Insert toggles follow-up flag on selected email
+  const root1 = container.querySelector('[data-outlook-root="true"]');
+  root1.dispatchEvent({ type: 'keydown', key: 'Insert', ctrlKey: false, metaKey: false, altKey: false, target: root1, preventDefault() {} });
+  assert.equal(ctrl.getState().emails[0].flagged, true, 'Insert must toggle follow-up flag ON');
+
+  const root2 = container.querySelector('[data-outlook-root="true"]');
+  root2.dispatchEvent({ type: 'keydown', key: 'Insert', ctrlKey: false, metaKey: false, altKey: false, target: root2, preventDefault() {} });
+  assert.equal(ctrl.getState().emails[0].flagged, false, 'Second Insert must toggle follow-up flag OFF');
+
+  // Ctrl+2 -> calendar, Ctrl+3 -> contacts, Ctrl+1 -> mail
+  const root3 = container.querySelector('[data-outlook-root="true"]');
+  root3.dispatchEvent({ type: 'keydown', key: '2', ctrlKey: true, altKey: false, target: root3, preventDefault() {} });
+  assert.equal(ctrl.getState().activeView, 'calendar', 'Ctrl+2 must switch to calendar');
+
+  const root4 = container.querySelector('[data-outlook-root="true"]');
+  root4.dispatchEvent({ type: 'keydown', key: '3', ctrlKey: true, altKey: false, target: root4, preventDefault() {} });
+  assert.equal(ctrl.getState().activeView, 'contacts', 'Ctrl+3 must switch to contacts');
+
+  const root5 = container.querySelector('[data-outlook-root="true"]');
+  root5.dispatchEvent({ type: 'keydown', key: '1', ctrlKey: true, altKey: false, target: root5, preventDefault() {} });
+  assert.equal(ctrl.getState().activeView, 'mail', 'Ctrl+1 must switch back to mail');
+
+  ctrl.destroy();
+});
+
+test('ExcelEngine (R6-Iter2): chained formulas evaluate accurately (n2-excel-w5-m1, n3-excel-w3-m3) while circular refs still return #VERW!', () => {
+  // 1. n2-excel-w5-m1 (Praktijkproef): D2:D4 =B2*C2..B4*C4, D5 =SOM(D2:D4) -> 220, format: currency
+  const n2Excel = require('../../js/data/n2-excel.js');
+  const m1 = n2Excel[4].missions[0];
+  assert.equal(m1.id, 'n2-excel-w5-m1');
+  const s1 = ExcelEngine.createInitialState(m1.config);
+  s1.cells.D2.raw = '=B2*C2';
+  s1.cells.D3.raw = '=B3*C3';
+  s1.cells.D4.raw = '=B4*C4';
+  s1.cells.D5.raw = '=SOM(D2:D4)';
+  s1.cells.D5.format = 'currency';
+  const r1 = ExcelEngine.evaluateMission(s1, m1.config);
+  assert.equal(r1.computed.D2.value, 80);
+  assert.equal(r1.computed.D3.value, 60);
+  assert.equal(r1.computed.D4.value, 80);
+  assert.equal(r1.computed.D5.error, null);
+  assert.equal(r1.computed.D5.value, 220);
+  assert.equal(r1.allPassed, true, 'n2-excel-w5-m1 must pass with chained SOM(D2:D4)');
+
+  // 2. n3-excel-w3-m3: C2 =LINKS(A2;3), D2 =TEKST.SAMENV(C2;"-";B2) -> "Log-2026"
+  const n3Excel = require('../../js/data/n3-excel.js');
+  const m2 = n3Excel[2].missions[2];
+  assert.equal(m2.id, 'n3-excel-w3-m3');
+  const s2 = ExcelEngine.createInitialState(m2.config);
+  s2.cells.C2 = { raw: '=LINKS(A2;3)', format: 'general' };
+  s2.cells.D2 = { raw: '=TEKST.SAMENV(C2;"-";B2)', format: 'general' };
+  const r2 = ExcelEngine.evaluateMission(s2, m2.config);
+  assert.equal(r2.computed.C2.value, 'Log');
+  assert.equal(r2.computed.D2.error, null);
+  assert.equal(r2.computed.D2.value, 'Log-2026');
+  assert.equal(r2.allPassed, true, 'n3-excel-w3-m3 must pass with chained TEKST.SAMENV');
+
+  // 3. True circular references must still return #VERW!
+  const s3 = ExcelEngine.createInitialState({ rows: 2, cols: 3 });
+  s3.cells.A1 = { raw: '=B1', format: 'general' };
+  s3.cells.B1 = { raw: '=A1', format: 'general' };
+  s3.cells.C1 = { raw: '=C1+1', format: 'general' };
+  const comp3 = ExcelEngine.computeSheet(s3);
+  assert.equal(comp3.A1.error, '#VERW!', 'Mutual circular ref A1->B1->A1 must return #VERW!');
+  assert.equal(comp3.B1.error, '#VERW!', 'Mutual circular ref B1->A1->B1 must return #VERW!');
+  assert.equal(comp3.C1.error, '#VERW!', 'Self-reference C1->C1 must return #VERW!');
+});
+
+test('ExcelEngine (R6-Iter2): Ctrl+B shortcut toggles bold on active cell with undo/redo and respects inField guard', () => {
+  const container = createOfficeMockContainer();
+  const ctrl = ExcelEngine.mount(container, {
+    config: {
+      cells: { A1: { raw: 'Product' }, B1: { raw: 'Prijs' }, A2: { raw: 'Pen' }, B2: { raw: 5 } },
+    },
+  }, {
+    updateChecklist() {}, showFeedback() {}, recordError() {}, completeMission() {},
+  });
+
+  const activeRef = ctrl.getState().selectedCell;
+  assert.equal(container.querySelector('[data-xact="toggle-bold"]').getAttribute('aria-pressed'), 'false');
+
+  // Ctrl+B toggles bold ON
+  let prevented = false;
+  const root1 = container.querySelector('[data-excel-root="true"]');
+  root1.dispatchEvent({
+    type: 'keydown', key: 'b', ctrlKey: true, shiftKey: false, altKey: false,
+    target: root1, preventDefault() { prevented = true; },
+  });
+  assert.equal(prevented, true, 'Ctrl+B outside input field must preventDefault');
+  assert.equal(container.querySelector('[data-xact="toggle-bold"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(container.querySelector('[data-cell-ref="' + activeRef + '"]').classList.contains('excel-cell-btn--bold'), true);
+
+  // Ctrl+Z undoes bold
+  const root2 = container.querySelector('[data-excel-root="true"]');
+  root2.dispatchEvent({
+    type: 'keydown', key: 'z', ctrlKey: true, shiftKey: false, altKey: false,
+    target: root2, preventDefault() {},
+  });
+  assert.equal(container.querySelector('[data-xact="toggle-bold"]').getAttribute('aria-pressed'), 'false');
+  assert.equal(container.querySelector('[data-cell-ref="' + activeRef + '"]').classList.contains('excel-cell-btn--bold'), false);
+
+  // Ctrl+Y redoes bold
+  const root3 = container.querySelector('[data-excel-root="true"]');
+  root3.dispatchEvent({
+    type: 'keydown', key: 'y', ctrlKey: true, shiftKey: false, altKey: false,
+    target: root3, preventDefault() {},
+  });
+  assert.equal(container.querySelector('[data-xact="toggle-bold"]').getAttribute('aria-pressed'), 'true');
+
+  // Ctrl+B toggles bold OFF
+  const root4 = container.querySelector('[data-excel-root="true"]');
+  root4.dispatchEvent({
+    type: 'keydown', key: 'b', ctrlKey: true, shiftKey: false, altKey: false,
+    target: root4, preventDefault() {},
+  });
+  assert.equal(container.querySelector('[data-xact="toggle-bold"]').getAttribute('aria-pressed'), 'false');
+
+  // Ctrl+B inside an INPUT field must NOT toggle bold
+  let inFieldPrevented = false;
+  const root5 = container.querySelector('[data-excel-root="true"]');
+  root5.dispatchEvent({
+    type: 'keydown', key: 'b', ctrlKey: true, shiftKey: false, altKey: false,
+    target: { tagName: 'INPUT' }, preventDefault() { inFieldPrevented = true; },
+  });
+  assert.equal(inFieldPrevented, false, 'Ctrl+B inside INPUT field must not be intercepted');
+  assert.equal(container.querySelector('[data-xact="toggle-bold"]').getAttribute('aria-pressed'), 'false');
+
+  ctrl.destroy();
+});
+
+
+
 
 
 

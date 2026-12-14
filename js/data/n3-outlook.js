@@ -327,7 +327,7 @@
         "id": "n3-outlook-w2-m3",
         "title": "Opdracht 3: Bevestigingsmail met vergaderagenda versturen",
         "engine": "outlook",
-        "briefing": "Verstuur via \"+ Nieuw bericht\" de vergaderagenda naar \"projectteam@westpoort.nl\" met onderwerp \"Agenda projectoverleg\" en bijlage.",
+        "briefing": "Verstuur via \"+ Nieuwe e-mail\" de vergaderagenda naar \"projectteam@westpoort.nl\" met onderwerp \"Agenda projectoverleg\" en bijlage.",
         "hint": "Vergeet de bijlage niet toe te voegen voordat je verzendt.",
         "checklist": [
           {
@@ -492,7 +492,7 @@
         "title": "Opdracht 3: Zakelijke statusupdate met handtekening verzenden",
         "engine": "outlook",
         "briefing": "Stel een zakelijke handtekening (≥12 tekens) in en stuur een statusupdate met onderwerp \"Voortgang\" naar \"manager@westpoort.nl\".",
-        "hint": "Tabblad \"+ Nieuw bericht\" → handtekening invullen & invoegen → verzenden.",
+        "hint": "Tabblad \"+ Nieuwe e-mail\" → handtekening invullen & invoegen → verzenden.",
         "checklist": [
           {
             "id": "c1",
@@ -605,7 +605,11 @@
           },
           {
             "id": "c2",
-            "label": "Phishing gemeld en geëscaleerd bij ICT-beveiliging"
+            "label": "Verdachte e-mail gemeld als phishing"
+          },
+          {
+            "id": "c3",
+            "label": "Incident geëscaleerd bij ICT-beveiliging"
           }
         ],
         "config": {
@@ -616,6 +620,10 @@
               "emailId": "m2"
             },
             "c2": {
+              "type": "phishingReported",
+              "emailId": "m2"
+            },
+            "c3": {
               "type": "incidentEscalated"
             }
           }
@@ -625,7 +633,7 @@
         "id": "n3-outlook-w4-m2",
         "title": "Opdracht 2: Zakelijke escalatiemail schrijven naar leverancier",
         "engine": "outlook",
-        "briefing": "Een zending is drie dagen te laat. Schrijf een nette, zakelijke escalatiemail aan \"service@leverancier.nl\" met \"Escalatie\" of \"Levering\" in het onderwerp (≥35 tekens tekst) en je handtekening.",
+        "briefing": "Een zending is drie dagen te laat. Schrijf een nette, zakelijke escalatiemail aan \"service@leverancier.nl\" met \"Levering\" in het onderwerp (bijv. \"Escalatie levering\", ≥35 tekens tekst) en je handtekening.",
         "hint": "Zorg voor een feitelijke toon zonder emotie en vergeet je handtekening niet.",
         "checklist": [
           {
@@ -836,7 +844,11 @@
           },
           {
             "id": "c2",
-            "label": "Contactgroep en opvolgtaak aangemaakt"
+            "label": "Contactgroep aangemaakt op Contacten & Taken"
+          },
+          {
+            "id": "c3",
+            "label": "Opvolgtaak aangemaakt op Contacten & Taken"
           }
         ],
         "config": {
@@ -851,6 +863,10 @@
             },
             "c2": {
               "type": "contactGroupCreated",
+              "minCount": 1
+            },
+            "c3": {
+              "type": "taskCreated",
               "minCount": 1
             }
           },
@@ -886,7 +902,7 @@
         "title": "Praktijkproef MO-400 (3): AVG-veilige BCC-mail met bijlage en handtekening",
         "engine": "outlook",
         "briefing": "Verstuur een externe mailing met onderwerp \"Kwartaalbericht\" via BCC, met bijlage en zakelijke handtekening.",
-        "hint": "Gebruik \"+ Nieuw bericht\", vul BCC, voeg bijlage en handtekening toe en verzend.",
+        "hint": "Gebruik \"+ Nieuwe e-mail\", vul BCC, voeg bijlage en handtekening toe en verzend.",
         "checklist": [
           {
             "id": "c1",

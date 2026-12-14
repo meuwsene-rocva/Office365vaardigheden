@@ -105,7 +105,7 @@
         "title": "Opdracht 2: Onverwachte MFA-melding om 23:14 veilig weigeren",
         "engine": "security-ai",
         "briefing": "Je krijgt midden in de nacht een inlogverzoek terwijl je slaapt. Klik NIET op Goedkeuren, maar weiger de aanvraag en meld dit bij ICT!",
-        "hint": "Klik op \"Weigeren — Ik was dit niet!\" en daarna op \"Melden bij ICT & wachtwoord wijzigen\".",
+        "hint": "Klik op \"Nee, ik ben het niet\" en daarna op \"Melden bij ICT & wachtwoord wijzigen\".",
         "checklist": [
           {
             "id": "c1",
@@ -368,7 +368,7 @@
         "id": "n2-veilig-ai-w2-m3",
         "title": "Opdracht 3: Valse QR-code (Quishing) bij de receptie controleren",
         "engine": "security-ai",
-        "briefing": "Op een parkeerbord bij het bedrijf is een sticker met een QR-code geplakt die naar een vreemde inlogpagina leidt. Markeer de rode vlaggen en bel of meld bij ICT.",
+        "briefing": "Op een parkeerbord bij het bedrijf is een sticker met een QR-code geplakt die naar een vreemde inlogpagina leidt. Markeer de rode vlaggen en meld bij ICT-beveiliging.",
         "hint": "Markeer de echte quishing-kenmerken en klik op \"Blokkeren & melden bij ICT-beveiliging\".",
         "checklist": [
           {
@@ -833,8 +833,8 @@
         "id": "n2-veilig-ai-w4-m2",
         "title": "Opdracht 2: Foute AI-beweringen (hallucinaties) herkennen",
         "engine": "security-ai",
-        "briefing": "AI klinkt vaak overtuigend maar verzint soms feiten. Klik in blok 2 op alle onjuiste beweringen (hallucinaties) en klik daarna op \"AI-label toevoegen\".",
-        "hint": "Klik de 2 foute beweringen over BSN en 100 pagina’s printen aan, en voeg het AI-label toe.",
+        "briefing": "AI klinkt vaak overtuigend maar verzint soms feiten. Klik in het Copilot-antwoord op alle onjuiste beweringen (hallucinaties) en klik daarna op \"AI-label toevoegen\".",
+        "hint": "Klik de 2 foute beveiligingsbeweringen aan (over een 4-cijferig wachtwoord op een briefje en dat phishingmails alleen op vrijdag in het Engels voorkomen), en klik op \"AI-label toevoegen\".",
         "checklist": [
           {
             "id": "c1",
@@ -1170,7 +1170,11 @@
           },
           {
             "id": "c2",
-            "label": "Hallucinaties gevonden en AI-label toegevoegd"
+            "label": "Hallucinaties in het Copilot-antwoord gemarkeerd"
+          },
+          {
+            "id": "c3",
+            "label": "Transparant AI-label toegevoegd"
           }
         ],
         "config": {
@@ -1182,6 +1186,9 @@
             },
             "c2": {
               "type": "copilotHallucinationsFlagged"
+            },
+            "c3": {
+              "type": "copilotLabeled"
             }
           },
           "copilot": {

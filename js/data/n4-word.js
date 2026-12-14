@@ -61,7 +61,7 @@
       },
       {
         "titel": "Huisstijlsjabloon (.dotx) opslaan",
-        "tekst": "Stel stijlset, koptekst en marges in via Indeling en Invoegen, en kies daarna Bestand → Opslaan als sjabloon (.dotx) zodat collega’s steeds met een schoon startdocument werken."
+        "tekst": "Stel stijlset (Ontwerpen), koptekst (Invoegen) en marges (Indeling) in, en kies daarna Bestand → Opslaan als sjabloon (.dotx) zodat collega’s steeds met een schoon startdocument werken."
       },
       {
         "titel": "Opmaak beveiligen",
@@ -78,12 +78,16 @@
         "id": "n4-word-w1-m1",
         "title": "Opdracht 1: Huisstijlsjabloon Amstel Advies opbouwen (.dotx)",
         "engine": "word",
-        "briefing": "Ontwerp het huisstijlsjabloon voor Amstel Advies: stel op Indeling de stijlset \"ROCvA Huisstijl\" in, voorzie het sjabloon van koptekst \"Amstel Advies\" en sla het op als \".dotx\" via Bestand.",
-        "hint": "Indeling → ROCvA Huisstijl, Invoegen → Koptekst, Bestand → Opslaan als sjabloon (.dotx).",
+        "briefing": "Ontwerp het huisstijlsjabloon voor Amstel Advies: stel op Ontwerpen de stijlset \"ROCvA Huisstijl\" in, voorzie het sjabloon van koptekst \"Amstel Advies\" en sla het op als \".dotx\" via Bestand.",
+        "hint": "Ontwerpen → ROCvA Huisstijl, Invoegen → Koptekst, Bestand → Opslaan als sjabloon (.dotx).",
         "checklist": [
           {
             "id": "c1",
-            "label": "Stijlset ROCvA Huisstijl en koptekst \"Amstel Advies\" ingesteld"
+            "label": "Stijlset \"ROCvA Huisstijl\" ingesteld op tabblad Ontwerpen"
+          },
+          {
+            "id": "c3",
+            "label": "Koptekst \"Amstel Advies\" ingesteld"
           },
           {
             "id": "c2",
@@ -111,6 +115,10 @@
           ],
           "checks": {
             "c1": {
+              "type": "layout",
+              "styleSet": "rocva"
+            },
+            "c3": {
               "type": "headerFooter",
               "headerIncludes": "amstel"
             },
@@ -381,7 +389,11 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Opmaak kopiëren toegepast op alinea 3 (Kop 1)"
+            "label": "Opmaak kopiëren gebruikt vanaf alinea 1"
+          },
+          {
+            "id": "c3",
+            "label": "Alinea 3 opgemaakt als Kop 1"
           },
           {
             "id": "c2",
@@ -411,6 +423,11 @@
           "checks": {
             "c1": {
               "type": "formatPainterUsed"
+            },
+            "c3": {
+              "type": "blockStyle",
+              "blockId": "b3",
+              "style": "heading1"
             },
             "c2": {
               "type": "layout",
@@ -597,7 +614,7 @@
         "id": "n4-word-w3-m3",
         "title": "Opdracht 3: Volledige navigatiestructuur met inhoudsopgave",
         "engine": "word",
-        "briefing": "Maak alinea 1 en 2 koppen (Kop 1 en Kop 2), voeg de automatische inhoudsopgave in en zet het rapport op een tweekoloms samenvatting of met paginanummering.",
+        "briefing": "Maak alinea 1 en 2 koppen (Kop 1 en Kop 2), voeg de automatische inhoudsopgave in en voorzie het rapport van paginanummering via Invoegen.",
         "hint": "Zet alinea 1 op Kop 1, alinea 2 op Kop 2, voeg bij Verwijzingen de Inhoudsopgave in en zet bij Invoegen Paginanummer aan.",
         "checklist": [
           {
@@ -695,7 +712,7 @@
       },
       {
         "titel": "Formulierbeveiliging",
-        "tekst": "Plaats formuliervelden via Invoegen en vergrendel de rest via Controleren → Bewerken beperken."
+        "tekst": "Plaats formuliervelden via Invoegen en vergrendel de rest via Controleren → Bewerken beperken. In echte Word schakel je hiervoor eerst het tabblad Ontwikkelaars in via Bestand → Opties → Lint aanpassen."
       }
     ],
     "docenttips": "Laat studenten het verschil testen tussen “bewerken onbeperkt” en “alleen formuliervelden invullen” zodat ze direct merken waarom beveiliging een formulier pas echt bruikbaar maakt.",
@@ -1044,7 +1061,11 @@
           },
           {
             "id": "c2",
-            "label": "AVG-issue verholpen en geëxporteerd als PDF"
+            "label": "AVG-issue verholpen in de Documentcontrole"
+          },
+          {
+            "id": "c3",
+            "label": "Einddocument geëxporteerd als PDF"
           }
         ],
         "config": {
@@ -1082,6 +1103,10 @@
               "merged": true
             },
             "c2": {
+              "type": "inspector",
+              "allFixed": true
+            },
+            "c3": {
               "type": "formsProtection",
               "exportedPdf": true
             }

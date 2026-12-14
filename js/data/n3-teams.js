@@ -239,16 +239,16 @@
         "id": "n3-teams-w2-m1",
         "title": "Opdracht 1: Projectplanning samen bewerken en vastpinnen als tabblad",
         "engine": "teams",
-        "briefing": "Bewerk op \"Bestanden & Tabs\" het bestand Projectplanning_Q3.docx (tf1) en pin het vast als tabblad in het kanaal.",
+        "briefing": "Bewerk op \"Bestanden\" het bestand Projectplanning_Q3.docx en pin het vast als tabblad in het kanaal.",
         "hint": "Klik op \"Samen bewerken\" en \"Vastpinnen als tabblad\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Projectplanning_Q3.docx (tf1) samen bewerkt in Teams"
+            "label": "Projectplanning_Q3.docx samen bewerkt in Teams"
           },
           {
             "id": "c2",
-            "label": "Bestand tf1 vastgepind als kanaaltabblad"
+            "label": "Projectplanning_Q3.docx vastgepind als kanaaltabblad"
           }
         ],
         "config": {
@@ -271,7 +271,7 @@
         "id": "n3-teams-w2-m2",
         "title": "Opdracht 2: Planner en OneNote als kanaal-tabs integreren",
         "engine": "teams",
-        "briefing": "Koppel op \"Bestanden & Tabs\" twee nieuwe app-tabbladen aan het kanaal: \"Planner\" en \"OneNote\".",
+        "briefing": "Koppel op \"Bestanden\" twee nieuwe app-tabbladen aan het kanaal: \"Planner\" en \"OneNote\".",
         "hint": "Typ eerst \"Planner\" → + Tabblad koppelen; daarna \"OneNote\" → + Tabblad koppelen.",
         "checklist": [
           {
@@ -301,7 +301,7 @@
         "id": "n3-teams-w2-m3",
         "title": "Opdracht 3: Team informeren via aankondiging over de nieuwe tabs",
         "engine": "teams",
-        "briefing": "Koppel tabblad \"Forms\" bij Bestanden & Tabs en plaats daarna op Berichten een aankondiging (≥12 tekens) zodat het team de nieuwe tab weet te vinden.",
+        "briefing": "Koppel tabblad \"Forms\" bij Bestanden en plaats daarna op Berichten een aankondiging (≥12 tekens) zodat het team de nieuwe tab weet te vinden.",
         "hint": "Voeg eerst tabblad Forms toe en plaats daarna een Aankondiging.",
         "checklist": [
           {
@@ -465,7 +465,7 @@
         "title": "Opdracht 3: Breakout rooms voorbereiden voor groepssessie",
         "engine": "teams",
         "briefing": "Neem deel aan de online workshop, activeer de Lobby en maak \"Breakout rooms\" aan voor de deelgroepen.",
-        "hint": "Vergadering → Deelnemen + Lobby + Breakout rooms aanmaken.",
+        "hint": "Vergadering → Deelnemen + Lobby + Ruimten (Breakout rooms).",
         "checklist": [
           {
             "id": "c1",
@@ -567,8 +567,8 @@
         "id": "n3-teams-w4-m1",
         "title": "Opdracht 1: Schermdeel-hygiëne toepassen tijdens klantdemo",
         "engine": "teams",
-        "briefing": "Neem deel aan de demo-vergadering, demp je microfoon wanneer een collega spreekt en kies \"Alleen app-venster delen (AVG-veilig)\" in plaats van het volledige bureaublad.",
-        "hint": "Volledig bureaublad delen geeft een privacy-waarschuwing; kies \"Alleen app-venster delen\".",
+        "briefing": "Neem deel aan de demo-vergadering, demp je microfoon wanneer een collega spreekt en kies via \"Delen → Venster\" voor alleen het app-venster (AVG-veilig) in plaats van het volledige bureaublad.",
+        "hint": "Volledig bureaublad delen geeft een privacy-waarschuwing; klik op \"Delen\" en kies \"Venster\".",
         "checklist": [
           {
             "id": "c1",
@@ -794,8 +794,8 @@
         "id": "n3-teams-w5-m2",
         "title": "Praktijkproef 2: Projectbestand pinnen en Planner-tab koppelen",
         "engine": "teams",
-        "briefing": "Bewerk het projectbestand (tf1) samen in Teams, pin het vast als tabblad en koppel daarnaast de app \"Planner\" als tabblad.",
-        "hint": "Bestanden & Tabs → Samen bewerken + Vastpinnen + nieuw tabblad \"Planner\".",
+        "briefing": "Bewerk het projectbestand \"Klantcase_Draaiboek_2026.docx\" samen in Teams, pin het vast als tabblad en koppel daarnaast de app \"Planner\" als tabblad.",
+        "hint": "Bestanden → Samen bewerken + Vastpinnen + nieuw tabblad \"Planner\".",
         "checklist": [
           {
             "id": "c1",
@@ -858,7 +858,7 @@
         "title": "Praktijkproef 3: Klantoverleg leiden met lobby, AVG-opname en venster delen",
         "engine": "teams",
         "briefing": "Open Vergadering: schakel Lobby in, neem deel, vraag toestemming en start de opname, en deel veilig alleen het app-venster.",
-        "hint": "Zorg dat je eerst toestemming vraagt vóór \"Opname starten\" en kies \"Alleen app-venster delen\".",
+        "hint": "Zorg dat je eerst toestemming vraagt vóór \"Opname starten\" en kies \"Delen → Venster\".",
         "checklist": [
           {
             "id": "c1",

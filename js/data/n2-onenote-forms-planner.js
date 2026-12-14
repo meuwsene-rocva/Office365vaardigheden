@@ -62,7 +62,7 @@
       },
       {
         "titel": "Snel noteren met sneltoetsen",
-        "tekst": "Gebruik Ctrl+B voor vet, Ctrl+N voor een nieuwe pagina en Ctrl+E om razendsnel door al je secties en aantekeningen te zoeken."
+        "tekst": "Gebruik Ctrl+B voor vet, + Pagina toevoegen voor een nieuwe pagina (in de desktop-app van OneNote: Ctrl+N; gebruik hier + Pagina toevoegen) en Ctrl+E om razendsnel door al je secties en aantekeningen te zoeken."
       }
     ],
     "docenttips": "De vergelijking “OneNote = digitale ringband met gekleurde tabbladen” maakt de indeling in secties en pagina’s direct tastbaar.",
@@ -302,7 +302,7 @@
         "title": "Opdracht 2: Belangrijke deadline markeren en vergaderdetails koppelen",
         "engine": "productivity",
         "briefing": "Markeer de notitiepagina met \"Tag: Belangrijk\" en klik op \"Vergaderdetails koppelen\" zodat datum en deelnemers vastliggen.",
-        "hint": "Gebruik de knoppen \"Tag: Belangrijk\" en \"Vergaderdetails koppelen\" onder het tekstvak.",
+        "hint": "Gebruik de knoppen \"Tag: Belangrijk\" (Start) en \"Vergaderdetails koppelen\" (Invoegen) in het OneNote-lint bovenaan.",
         "checklist": [
           {
             "id": "c1",
@@ -466,7 +466,7 @@
         "title": "Opdracht 2: Intern formulier veilig delen en testen via Voorbeeld",
         "engine": "productivity",
         "briefing": "Beperk de toegang tot \"Alleen binnen organisatie delen\" (AVG-veilig voor interne enquêtes) en klik op \"Voorbeeld testen & indienen\".",
-        "hint": "Beide knoppen staan onderaan in de Microsoft Forms werkruimte.",
+        "hint": "Open in de opdrachtbalk bovenaan \"Verzamelen van antwoorden\" voor \"Alleen personen in mijn organisatie\" en klik daarna bovenaan op \"Voorbeeld\".",
         "checklist": [
           {
             "id": "c1",
@@ -496,7 +496,7 @@
         "title": "Opdracht 3: Aanmeldformulier met 3 vragen en validatie opleveren",
         "engine": "productivity",
         "briefing": "Voeg twee vragen toe (totaal ≥3 vragen) en stel op één vraag \"Validatie (1–10)\" in zodat alleen geldige cijfers worden geaccepteerd.",
-        "hint": "Voeg vragen toe en klik bij een vraag op \"Validatie (1–10)\".",
+        "hint": "Voeg vragen toe via \"+ Nieuwe toevoegen\" en klik op een vraagkaart op \"•••\" voor \"Beperkingen: Validatie (1–10)\".",
         "checklist": [
           {
             "id": "c1",
@@ -663,7 +663,7 @@
         "title": "Opdracht 3: Nieuwe bucket en extra projecttaak aanmaken",
         "engine": "productivity",
         "briefing": "Voeg een nieuwe bucket \"Controle\" toe aan het Planner-bord en maak een nieuwe taak aan (minimaal 2 kaarten op het bord).",
-        "hint": "Gebruik \"+ Bucket\" en \"+ Taak toevoegen\" bovenaan het Planner-bord.",
+        "hint": "Gebruik \"+ Bucket toevoegen\" (rechts naast de kolommen) en \"+ Taak toevoegen\" (onderaan de bucketkolom).",
         "checklist": [
           {
             "id": "c1",
