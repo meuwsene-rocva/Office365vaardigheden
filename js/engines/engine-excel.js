@@ -104,7 +104,7 @@
     return null;
   }
 
-  function ico(name) {
+  function ico(name, size) {
     const map = {
       save: '<path d="M3 2.5h8l2.5 2.5v8.5H2.5V2.5H3zm1.5 1.5v3h6V4h-6zm0 5.5v3h7v-3h-7z" fill="currentColor"/>',
       undo: '<path d="M6.2 4.2L2.8 7.5l3.4 3.3V8.6h3.2c1.8 0 3.1 1 3.1 2.5 0 .7-.2 1.3-.6 1.8.9-.6 1.6-1.6 1.6-2.9 0-2.3-1.8-3.8-4.2-3.8H6.2V4.2z" fill="currentColor"/>',
@@ -122,8 +122,56 @@
       fill: '<path d="M8 2.5v8.5M4.8 8.2L8 11.5l3.2-3.3M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
       sort: '<path d="M5 3v10M2.8 10.5L5 13l2.2-2.5M11 13V3M8.8 5.5L11 3l2.2 2.5" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>',
       pivot: '<rect x="2" y="2.5" width="12" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><line x1="2" y1="6" x2="14" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="6" y1="2.5" x2="6" y2="13.5" stroke="currentColor" stroke-width="1.2"/><path d="M9 11h3v-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+      paste: '<rect x="2.5" y="2.5" width="8.5" height="11.5" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="4.8" y="1.3" width="4" height="2.4" rx=".7" fill="currentColor"/><rect x="7.6" y="6.4" width="6.4" height="8.3" rx="1" fill="#ffffff" stroke="currentColor" stroke-width="1.2"/><path d="M9.2 9h3.2M9.2 11h3.2M9.2 13h2" stroke="currentColor" stroke-width=".9"/>',
+      cut: '<circle cx="4.6" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="11.4" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5.9 10.4L11 2.2M10.1 10.4L5 2.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>',
+      copy: '<rect x="5.2" y="4.8" width="8.3" height="9.4" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.3 11.2V3.2c0-.7.5-1.3 1.2-1.3h5.9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>',
+      painter: '<rect x="2.3" y="1.8" width="10" height="4.2" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M12.3 3.9h1.3v3.6H8v2.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><rect x="6.8" y="9.6" width="2.4" height="5" rx=".8" fill="currentColor"/>',
+      borders: '<rect x="2.5" y="2.5" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="1.4 1.4"/><path d="M8 2.5v11M2.5 8h11" stroke="currentColor" stroke-width="1" stroke-dasharray="1.4 1.4"/><path d="M2 13.5h12" stroke="currentColor" stroke-width="2"/>',
+      bucket: '<path d="M6.8 1.8l5 5-4.7 4.7a1 1 0 01-1.4 0L2.2 8a1 1 0 010-1.4z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M2.6 7.3h8.6" stroke="currentColor" stroke-width="1.1"/><path d="M13.3 8.6s1.3 1.6 1.3 2.4a1.3 1.3 0 01-2.6 0c0-.8 1.3-2.4 1.3-2.4z" fill="currentColor"/>',
+      fontColor: '<path d="M4.2 11.6L8 2.2l3.8 9.4M5.6 8.3h4.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
+      alignLeft: '<path d="M2.5 3.5h11M2.5 6.5h7M2.5 9.5h11M2.5 12.5h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+      alignCenter: '<path d="M2.5 3.5h11M4.5 6.5h7M2.5 9.5h11M4.5 12.5h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+      alignRight: '<path d="M2.5 3.5h11M6.5 6.5h7M2.5 9.5h11M6.5 12.5h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+      alignTop: '<path d="M2.5 2.5h11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M8 13.5V5.2M5.6 7.6L8 5.2l2.4 2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+      alignMiddle: '<path d="M2.5 8h11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M8 1.8v4M6.2 4L8 5.8 9.8 4M8 14.2v-4M6.2 12L8 10.2 9.8 12" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>',
+      alignBottom: '<path d="M2.5 13.5h11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M8 2.5v8.3M5.6 8.4L8 10.8l2.4-2.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+      wrap: '<path d="M2.5 3.5h11M2.5 7.5h9a2 2 0 010 4H8.2M9.8 9.8l-1.7 1.7 1.7 1.7M2.5 11.5h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+      merge: '<rect x="1.5" y="3.5" width="13" height="9" rx="1" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M4 8h8M5.8 6.2L4 8l1.8 1.8M10.2 6.2L12 8l-1.8 1.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>',
+      currency: '<path d="M11.6 4.3A4.2 4.2 0 004.8 8a4.2 4.2 0 006.8 3.7M3 7h6.2M3 9.1h6.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+      percent: '<path d="M12.6 3.4l-9.2 9.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="4.7" cy="4.7" r="1.7" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="11.3" cy="11.3" r="1.7" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+      thousands: '<text x="8" y="10.8" font-size="6.6" font-weight="700" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" fill="currentColor">000</text>',
+      decInc: '<path d="M1.3 4.2h4M2.9 2.6L1.3 4.2l1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><text x="7" y="6.4" font-size="5.6" font-weight="700" font-family="Segoe UI, Arial, sans-serif" fill="currentColor">,0</text><text x="4.6" y="14.2" font-size="5.6" font-weight="700" font-family="Segoe UI, Arial, sans-serif" fill="currentColor">,00</text>',
+      decDec: '<text x="4.6" y="6.4" font-size="5.6" font-weight="700" font-family="Segoe UI, Arial, sans-serif" fill="currentColor">,00</text><path d="M10.7 12.2h4M13.1 10.6l1.6 1.6-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><text x="3.6" y="14.2" font-size="5.6" font-weight="700" font-family="Segoe UI, Arial, sans-serif" fill="currentColor">,0</text>',
+      cellStyles: '<rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="3.3" y="4.3" width="4.2" height="3.2" fill="#c6efce"/><rect x="8.5" y="4.3" width="4.2" height="3.2" fill="#ffeb9c"/><rect x="3.3" y="8.5" width="4.2" height="3.2" fill="#ffc7ce"/><rect x="8.5" y="8.5" width="4.2" height="3.2" fill="currentColor" opacity=".45"/>',
+      insertCells: '<rect x="1.8" y="2.5" width="12.4" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M1.8 8h12.4M6.5 2.5v11" stroke="currentColor" stroke-width="1"/><path d="M10.6 4.3v6.4M7.4 7.5h6.4" stroke="#107C41" stroke-width="1.6" stroke-linecap="round"/>',
+      deleteCells: '<rect x="1.8" y="2.5" width="12.4" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M1.8 8h12.4M6.5 2.5v11" stroke="currentColor" stroke-width="1"/><path d="M8.4 5.2l4.4 4.6M12.8 5.2l-4.4 4.6" stroke="#C42B1C" stroke-width="1.6" stroke-linecap="round"/>',
+      formatCells: '<rect x="1.8" y="2.5" width="12.4" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M1.8 6h12.4M1.8 9.6h12.4M6.5 2.5v11" stroke="currentColor" stroke-width="1"/><rect x="6.5" y="6" width="7.7" height="3.6" fill="currentColor" opacity=".3"/>',
+      autosum: '<path d="M12.2 3.2H4l4.6 4.8L4 12.8h8.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+      eraser: '<path d="M9.4 2.6l3.9 3.9-6.4 6.4H4.3l-1.6-1.6a1 1 0 010-1.4z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M5.8 6.2l3.9 3.9M7.4 12.9h6.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>',
+      sortFilter: '<path d="M1.8 3h7.4L6.4 6.5v4.2l-1.8 1V6.5z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12.2 3.5v9.2M10.2 10.7l2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>',
+      sortAZ: '<text x="1.4" y="7" font-size="6.6" font-weight="700" font-family="Segoe UI, Arial, sans-serif" fill="currentColor">A</text><text x="1.4" y="14.6" font-size="6.6" font-weight="700" font-family="Segoe UI, Arial, sans-serif" fill="currentColor">Z</text><path d="M12 2.5v10.8M9.8 11.1l2.2 2.3 2.2-2.3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>',
+      sortZA: '<text x="1.4" y="7" font-size="6.6" font-weight="700" font-family="Segoe UI, Arial, sans-serif" fill="currentColor">Z</text><text x="1.4" y="14.6" font-size="6.6" font-weight="700" font-family="Segoe UI, Arial, sans-serif" fill="currentColor">A</text><path d="M12 2.5v10.8M9.8 11.1l2.2 2.3 2.2-2.3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>',
+      filter: '<path d="M2.2 3h11.6L9.4 8.3v4.4l-2.8 1.4V8.3z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>',
+      filterClear: '<path d="M2.2 3h9.6L8.2 7.6v4.6l-2.4 1.2V7.6z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M10.6 9.4l3.4 3.4M14 9.4l-3.4 3.4" stroke="#C42B1C" stroke-width="1.3" stroke-linecap="round"/>',
+      check: '<path d="M3 8.6l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>',
+      cancel: '<path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+      chartLine: '<path d="M2.5 13.5h11M3 11l3.4-4 3 2.4L13.5 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+      chartPie: '<path d="M7.4 3a5.4 5.4 0 105.6 5.6H7.4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9 1.6a5.2 5.2 0 015.4 5.4H9z" fill="currentColor"/>',
+      chartRec: '<rect x="1.8" y="2.5" width="12.4" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M4.5 11V8.5M7 11V5.5M9.5 11V7M12 11V4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+      tableIns: '<rect x="1.8" y="2.5" width="12.4" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.1"/><rect x="1.8" y="2.5" width="12.4" height="3" fill="currentColor" opacity=".75"/><path d="M1.8 9h12.4M6 5.5v8M10 5.5v8" stroke="currentColor" stroke-width="1"/>',
+      orient: '<rect x="4" y="1.5" width="8" height="13" rx="1" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="1.5" y="6" width="11" height="7" rx="1" fill="#ffffff" stroke="currentColor" stroke-width="1.2" opacity=".9"/>',
+      gridlines: '<rect x="2" y="2.5" width="12" height="11" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M2 6.2h12M2 9.8h12M6 2.5v11M10 2.5v11" stroke="currentColor" stroke-width=".8"/>',
+      validation: '<rect x="1.8" y="2.5" width="9.4" height="10" rx="1" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M8.6 11.2l2 2 3.8-4.6" fill="none" stroke="#107C41" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+      whatif: '<rect x="1.8" y="2.5" width="12.4" height="11" rx="1" fill="none" stroke="currentColor" stroke-width="1.1"/><path d="M4.4 10.5l2.4-3 2 1.6 2.8-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+      logic: '<path d="M2.5 4h5l2.5 4-2.5 4h-5M10 8h3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+      fxIco: '<text x="8" y="12" font-size="10" font-style="italic" font-family="Cambria, Georgia, serif" text-anchor="middle" fill="currentColor">fx</text>',
+      lock: '<rect x="3.5" y="7" width="9" height="7" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 7V5a2.5 2.5 0 015 0v2" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+      rename: '<path d="M2.5 13.5l.6-2.8 7.6-7.6 2.2 2.2-7.6 7.6z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M9.6 4.2l2.2 2.2" stroke="currentColor" stroke-width="1.2"/>',
+      eye: '<path d="M1.5 8s2.5-4.4 6.5-4.4S14.5 8 14.5 8s-2.5 4.4-6.5 4.4S1.5 8 1.5 8z" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="8" cy="8" r="2" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+      zoomIco: '<circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10.4 10.4L14 14M5 7h4M7 5v4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
     };
-    return '<svg class="sim-ico" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">' + (map[name] || '') + '</svg>';
+    const px = size || 14;
+    return '<svg class="sim-ico" width="' + px + '" height="' + px + '" viewBox="0 0 16 16" aria-hidden="true">' + (map[name] || '') + '</svg>';
   }
 
   function toggleCellRefAbsolute(formulaStr, caretPos) {
@@ -365,7 +413,15 @@
     return computed;
   }
 
-  function formatDisplayValue(val, fmt) {
+  // Nederlandse notatie met duizendtalscheidingsteken (1.234,50), zoals Excel met landinstelling NL.
+  function formatNlThousands(num, decimals) {
+    const fixed = Math.abs(num).toFixed(decimals);
+    const parts = fixed.split('.');
+    const intPart = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    return (num < 0 ? '-' : '') + intPart + (parts[1] ? ',' + parts[1] : '');
+  }
+
+  function formatDisplayValue(val, fmt, decOverride) {
     if (Array.isArray(val)) {
       return val.slice(0, 4).join(', ') + (val.length > 4 ? '…' : '');
     }
@@ -376,15 +432,20 @@
       return val ? 'WAAR' : 'ONWAAR';
     }
     if (typeof val === 'number' && Number.isFinite(val)) {
+      const hasDec = Number.isInteger(decOverride) && decOverride >= 0;
       if (fmt === 'currency') {
-        return '€ ' + val.toFixed(2).replace('.', ',');
+        return '€ ' + formatNlThousands(val, hasDec ? decOverride : 2);
       }
       if (fmt === 'percent') {
-        return (val * 100).toFixed(1).replace('.', ',') + '%';
+        return (val * 100).toFixed(hasDec ? decOverride : 1).replace('.', ',') + '%';
+      }
+      if (fmt === 'number') {
+        return formatNlThousands(val, hasDec ? decOverride : 2);
       }
       if (fmt === 'integer') {
-        return String(Math.round(val));
+        return hasDec ? val.toFixed(decOverride).replace('.', ',') : String(Math.round(val));
       }
+      if (hasDec) return val.toFixed(decOverride).replace('.', ',');
       return Number.isInteger(val) ? String(val) : String(Math.round(val * 100) / 100).replace('.', ',');
     }
     return String(val);
@@ -642,6 +703,10 @@
       fontFamily: 'calibri',
       cellBg: {},
       cellBold: {},
+      cellItalic: {},
+      cellUnderline: {},
+      cellAlign: {},
+      cellDec: {},
       lastClickCell: null,
       lastClickAt: 0,
       lastSheetClickAt: 0,
@@ -1387,32 +1452,45 @@
       const m = renderExcelMenus(selCell);
       switch (state.activeTab) {
         case 'start': {
-          const fmtLabel = selCell.format === 'currency' ? 'Valuta' : selCell.format === 'percent' ? 'Procent' : selCell.format === 'integer' ? 'Geheel' : 'Standaard';
+          const fmtLabel = selCell.format === 'currency' ? 'Valuta' : selCell.format === 'percent' ? 'Procent' : selCell.format === 'number' ? 'Getal' : selCell.format === 'integer' ? 'Geheel' : 'Standaard';
           const fontLabel = ui.fontFamily === 'arial' ? 'Arial' : ui.fontFamily === 'consolas' ? 'Consolas' : 'Calibri';
           const isSelBold = Boolean(ui.cellBold[state.selectedCell]);
+          const isSelItalic = Boolean(ui.cellItalic[state.selectedCell]);
+          const isSelUl = Boolean(ui.cellUnderline[state.selectedCell]);
+          const curAlign = ui.cellAlign[state.selectedCell] || '';
           const curBg = ui.cellBg[state.selectedCell] || 'none';
-          const bgHex = curBg === 'green' ? '#4ade80' : curBg === 'yellow' ? '#facc15' : curBg === 'blue' ? '#60a5fa' : curBg === 'rose' ? '#fb7185' : '#cbd5e1';
-          const fillSwatchLabel = '<span class="ribbon-color-letter">Opvul<span class="ribbon-color-bar" style="background:' + bgHex + ';"></span></span>';
+          const bgHex = curBg === 'green' ? '#4ade80' : curBg === 'yellow' ? '#facc15' : curBg === 'blue' ? '#60a5fa' : curBg === 'rose' ? '#fb7185' : '#eab308';
+          const fillSwatchLabel = '<span class="ribbon-color-letter xl-paint-btn">' + ico('bucket', 15) + '<span class="ribbon-color-bar" style="background:' + bgHex + ';"></span></span>';
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="Excel Start-werkbalk">' +
+            '<div class="sim-toolbar xl-ribbon" role="toolbar" aria-label="Excel Start-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 ribbonDrop('xfont', fontLabel, 'Lettertype kiezen', m.fontMenu, 'ribbon-drop-btn--font') +
                 '<button type="button" class="sim-btn excel-fmt-btn" data-xact="toggle-bold" aria-pressed="' + isSelBold + '" aria-label="Vet" title="Vet (Ctrl+B)"><strong>B</strong></button>' +
-                ribbonDrop('xbg', fillSwatchLabel, 'Opvulkleur cel', m.bgMenu) +
+                '<button type="button" class="sim-btn excel-fmt-btn" data-xact="toggle-italic" aria-pressed="' + isSelItalic + '" aria-label="Cursief" title="Cursief (Ctrl+I)"><em>I</em></button>' +
+                '<button type="button" class="sim-btn excel-fmt-btn" data-xact="toggle-underline" aria-pressed="' + isSelUl + '" aria-label="Onderstrepen" title="Onderstrepen (Ctrl+U)"><u>U</u></button>' +
+                ribbonDrop('xbg', fillSwatchLabel, 'Opvulkleur cel', m.bgMenu, 'xl-idrop', 'Opvulkleur') +
               '</div><span class="sim-toolbar-group__label">Lettertype</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                '<button type="button" class="sim-btn excel-fmt-btn" data-xact="cell-align" data-val="left" aria-pressed="' + (curAlign === 'left') + '" aria-label="Links uitlijnen" title="Links uitlijnen">' + ico('alignLeft', 15) + '</button>' +
+                '<button type="button" class="sim-btn excel-fmt-btn" data-xact="cell-align" data-val="center" aria-pressed="' + (curAlign === 'center') + '" aria-label="Centreren" title="Centreren">' + ico('alignCenter', 15) + '</button>' +
+                '<button type="button" class="sim-btn excel-fmt-btn" data-xact="cell-align" data-val="right" aria-pressed="' + (curAlign === 'right') + '" aria-label="Rechts uitlijnen" title="Rechts uitlijnen">' + ico('alignRight', 15) + '</button>' +
+              '</div><span class="sim-toolbar-group__label">Uitlijning</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 ribbonDrop('numfmt', fmtLabel, 'Getalnotatie kiezen', m.fmtMenu) +
-                '<button type="button" class="sim-btn" data-xact="format" data-val="currency" aria-label="Valuta" title="Financiële getalnotatie (Ctrl+Shift+4)">€</button>' +
-                '<button type="button" class="sim-btn" data-xact="format" data-val="percent" aria-label="Procent" title="Procentnotatie (Ctrl+Shift+5)">%</button>' +
+                '<button type="button" class="sim-btn excel-fmt-btn" data-xact="format" data-val="currency" aria-label="Valuta" title="Financiële getalnotatie (Ctrl+Shift+4)">€</button>' +
+                '<button type="button" class="sim-btn excel-fmt-btn" data-xact="format" data-val="percent" aria-label="Procent" title="Procentnotatie (Ctrl+Shift+5)">%</button>' +
+                '<button type="button" class="sim-btn excel-fmt-btn" data-xact="format" data-val="number" aria-label="Duizendtalscheidingsteken" title="Duizendtalscheidingsteken (1.234,50)">' + ico('thousands', 15) + '</button>' +
+                '<button type="button" class="sim-btn excel-fmt-btn" data-xact="dec-step" data-val="1" aria-label="Meer decimalen" title="Meer decimalen">' + ico('decInc', 15) + '</button>' +
+                '<button type="button" class="sim-btn excel-fmt-btn" data-xact="dec-step" data-val="-1" aria-label="Minder decimalen" title="Minder decimalen">' + ico('decDec', 15) + '</button>' +
               '</div><span class="sim-toolbar-group__label">Getal</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('condfmt', ico('condfmt') + ' Opmaak', 'Voorwaardelijke opmaak', m.condMenu, '', 'Voorwaardelijke opmaak') +
-                ribbonDrop('fmttbl', ico('table') + ' Tabel', 'Opmaken als tabel', m.tableMenu, '', 'Opmaken als tabel (Ctrl+T)') +
+                ribbonDrop('condfmt', ico('condfmt', 15) + ' Opmaak', 'Voorwaardelijke opmaak', m.condMenu, '', 'Voorwaardelijke opmaak') +
+                ribbonDrop('fmttbl', ico('table', 15) + ' Tabel', 'Opmaken als tabel', m.tableMenu, '', 'Opmaken als tabel (Ctrl+T)') +
               '</div><span class="sim-toolbar-group__label">Stijlen</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('start-autosum', 'Σ AutoSom', 'AutoSom functie kiezen', m.autoSumMenu, '', 'AutoSom (Alt+=)') +
-                ribbonDrop('fill', ico('fill') + ' Doorvoeren', 'Doorvoeren en wissen', m.fillMenu, '', 'Doorvoeren — omlaag (Ctrl+D)') +
-                ribbonDrop('start-sort', ico('sort') + ' Sorteren', 'Sorteren en blokkeren', m.sortMenu, '', 'Sorteren en filteren') +
+                ribbonDrop('start-autosum', ico('autosum', 15) + ' AutoSom', 'AutoSom functie kiezen', m.autoSumMenu, '', 'AutoSom (Alt+=)') +
+                ribbonDrop('fill', ico('fill', 15) + ' Doorvoeren', 'Doorvoeren en wissen', m.fillMenu, '', 'Doorvoeren — omlaag (Ctrl+D)') +
+                ribbonDrop('start-sort', ico('sortFilter', 15) + ' Sorteren', 'Sorteren en blokkeren', m.sortMenu, '', 'Sorteren en filteren') +
               '</div><span class="sim-toolbar-group__label">Bewerken</span></div>' +
             '</div>'
           );
@@ -1420,80 +1498,85 @@
 
         case 'invoegen':
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="Excel Invoegen-werkbalk">' +
+            '<div class="sim-toolbar xl-ribbon" role="toolbar" aria-label="Excel Invoegen-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('pivot', ico('pivot') + ' Draaitabel', 'Draaitabel invoegen', m.pivotMenu, '', 'Draaitabel invoegen') +
+                ribbonDrop('pivot', ico('pivot', 15) + ' Draaitabel', 'Draaitabel invoegen', m.pivotMenu, '', 'Draaitabel invoegen') +
+                '<button type="button" class="sim-btn" data-xact="format-table" aria-pressed="' + Boolean(state.tableFormatted) + '" title="Tabel (Ctrl+T)">' + ico('tableIns', 15) + '<span>Tabel</span></button>' +
               '</div><span class="sim-toolbar-group__label">Tabellen</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('charts', ico('chart') + ' Grafieken', 'Grafiek invoegen', m.chartMenu, '', 'Aanbevolen grafieken (Alt+F1)') +
+                ribbonDrop('charts', ico('chartRec', 15) + ' Grafieken', 'Grafiek invoegen', m.chartMenu, '', 'Aanbevolen grafieken (Alt+F1)') +
+                '<button type="button" class="sim-btn" data-xact="chart" data-val="bar" title="Kolomgrafiek invoegen">' + ico('chart', 15) + '<span>Kolom</span></button>' +
+                '<button type="button" class="sim-btn" data-xact="chart" data-val="line" title="Lijngrafiek invoegen">' + ico('chartLine', 15) + '<span>Lijn</span></button>' +
+                '<button type="button" class="sim-btn" data-xact="chart" data-val="pie" title="Cirkelgrafiek invoegen">' + ico('chartPie', 15) + '<span>Cirkel</span></button>' +
               '</div><span class="sim-toolbar-group__label">Grafieken</span></div>' +
             '</div>'
           );
 
         case 'indeling':
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="Excel Pagina-indeling">' +
+            '<div class="sim-toolbar xl-ribbon" role="toolbar" aria-label="Excel Pagina-indeling">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('orient', 'Afdrukstand', 'Afdrukstand', m.orientMenu) +
+                ribbonDrop('orient', ico('orient', 15) + ' Afdrukstand', 'Afdrukstand', m.orientMenu) +
               '</div><span class="sim-toolbar-group__label">Pagina-instelling</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('sheetopts', 'Bladopties', 'Bladopties', m.sheetOptMenu) +
+                ribbonDrop('sheetopts', ico('gridlines', 15) + ' Bladopties', 'Bladopties', m.sheetOptMenu) +
               '</div><span class="sim-toolbar-group__label">Bladopties</span></div>' +
             '</div>'
           );
 
         case 'formules':
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="Excel Formules">' +
+            '<div class="sim-toolbar xl-ribbon" role="toolbar" aria-label="Excel Formules">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('autosum', 'Σ AutoSom', 'AutoSom functies', m.autoSumMenu, '', 'AutoSom (Alt+=)') +
-                ribbonDrop('logic', 'Logisch &amp; Zoeken', 'Logische en zoekfuncties', m.logicMenu) +
+                '<button type="button" class="sim-btn" data-xact="focus-fx" title="Functie invoegen">' + ico('fxIco', 15) + '<span>Functie invoegen</span></button>' +
+                ribbonDrop('autosum', ico('autosum', 15) + ' AutoSom', 'AutoSom functies', m.autoSumMenu, '', 'AutoSom (Alt+=)') +
+                ribbonDrop('logic', ico('logic', 15) + ' Logisch &amp; Zoeken', 'Logische en zoekfuncties', m.logicMenu) +
               '</div><span class="sim-toolbar-group__label">Functiebibliotheek</span></div>' +
             '</div>'
           );
 
         case 'gegevens':
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="Excel Gegevens-werkbalk">' +
+            '<div class="sim-toolbar xl-ribbon" role="toolbar" aria-label="Excel Gegevens-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('sort', ico('sort') + ' Sorteren', 'Sorteren', m.sortMenu, '', 'Sorteren (A→Z / Z→A)') +
+                ribbonDrop('sort', ico('sortFilter', 15) + ' Sorteren', 'Sorteren', m.sortMenu, '', 'Sorteren (A→Z / Z→A)') +
                 '<input type="text" class="sim-input" data-xinput="filter-val" value="' + escapeHtml((state.filterState && state.filterState.value) || '') + '" placeholder="Filter op tekst in A/B..." aria-label="Filterwaarde">' +
-                '<button type="button" class="sim-btn" data-xact="apply-filter">Filter</button>' +
-                '<button type="button" class="sim-btn" data-xact="clear-filter">Wissen</button>' +
+                '<button type="button" class="sim-btn" data-xact="apply-filter">' + ico('filter', 15) + '<span>Filter</span></button>' +
+                '<button type="button" class="sim-btn" data-xact="clear-filter">' + ico('filterClear', 15) + '<span>Wissen</span></button>' +
               '</div><span class="sim-toolbar-group__label">Sorteren en filteren</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<button type="button" class="sim-btn" data-xact="data-validation" aria-pressed="' + Boolean(state.dataValidation) + '" title="Gegevensvalidatie (1–100)">Gegevensvalidatie</button>' +
               '</div><span class="sim-toolbar-group__label">Hulpmiddelen voor gegevens</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('whatif', 'Wat-als-analyse', 'Wat-als-analyse', m.whatIfMenu, '', 'Wat-als-analyse (Doelzoeken)') +
+                ribbonDrop('whatif', ico('whatif', 15) + ' Wat-als-analyse', 'Wat-als-analyse', m.whatIfMenu, '', 'Wat-als-analyse (Doelzoeken)') +
               '</div><span class="sim-toolbar-group__label">Voorspelling</span></div>' +
             '</div>'
           );
 
         case 'controleren':
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="Excel Controleren en Werkblad">' +
+            '<div class="sim-toolbar xl-ribbon" role="toolbar" aria-label="Excel Controleren en Werkblad">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-xinput="sheet-name" value="' + escapeHtml(state.sheetName) + '" aria-label="Werkbladnaam">' +
-                '<button type="button" class="sim-btn" data-xact="rename-sheet">Tabblad hernoemen</button>' +
+                '<button type="button" class="sim-btn" data-xact="rename-sheet">' + ico('rename', 15) + '<span>Tabblad hernoemen</span></button>' +
               '</div><span class="sim-toolbar-group__label">Werkblad</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn" data-xact="protect-sheet" aria-pressed="' + state.sheetProtected + '">Blad beveiligen</button>' +
+                '<button type="button" class="sim-btn" data-xact="protect-sheet" aria-pressed="' + state.sheetProtected + '">' + ico('lock', 15) + '<span>Blad beveiligen</span></button>' +
               '</div><span class="sim-toolbar-group__label">Beveiligen</span></div>' +
             '</div>'
           );
 
         case 'beeld':
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="Excel Beeld">' +
+            '<div class="sim-toolbar xl-ribbon" role="toolbar" aria-label="Excel Beeld">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('freeze', ico('freeze') + ' Titels blokkeren', 'Titels blokkeren', m.freezeMenu, '', 'Titels blokkeren — bovenste rij') +
+                ribbonDrop('freeze', ico('freeze', 15) + ' Titels blokkeren', 'Titels blokkeren', m.freezeMenu, '', 'Titels blokkeren — bovenste rij') +
               '</div><span class="sim-toolbar-group__label">Venster</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('show', 'Weergeven', 'Weergeven in werkblad', m.showMenu) +
+                ribbonDrop('show', ico('eye', 15) + ' Weergeven', 'Weergeven in werkblad', m.showMenu) +
               '</div><span class="sim-toolbar-group__label">Weergeven</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('zoom', 'Zoomen (' + ui.zoom + '%)', 'Zoomniveau', m.zoomMenu) +
+                ribbonDrop('zoom', ico('zoomIco', 15) + ' Zoomen (' + ui.zoom + '%)', 'Zoomniveau', m.zoomMenu) +
               '</div><span class="sim-toolbar-group__label">Zoomen</span></div>' +
             '</div>'
           );
@@ -1720,7 +1803,7 @@
               rangeSum += comp.value;
             }
           }
-          const disp = comp.error ? comp.error : formatDisplayValue(comp.value, cellObj.format);
+          const disp = comp.error ? comp.error : formatDisplayValue(comp.value, cellObj.format, ui.cellDec[ref]);
           const classes = ['excel-cell-btn'];
           if (ref === state.selectedCell) classes.push('is-selected');
           if (inRange && ref !== state.selectedCell) classes.push('excel-cell-btn--in-range');
@@ -1731,6 +1814,9 @@
           if (comp.error) classes.push('is-error');
           if (ui.cellBg[ref] && ui.cellBg[ref] !== 'none') classes.push('excel-cell-btn--bg-' + ui.cellBg[ref]);
           if (ui.cellBold[ref]) classes.push('excel-cell-btn--bold');
+          if (ui.cellItalic[ref]) classes.push('excel-cell-btn--italic');
+          if (ui.cellUnderline[ref]) classes.push('excel-cell-btn--underline');
+          if (ui.cellAlign[ref]) classes.push('excel-cell-btn--align-' + ui.cellAlign[ref]);
           if (state.conditionalFormat && typeof comp.value === 'number' && r > 1) {
             const thr = Number(state.conditionalFormat.threshold);
             if (comp.value >= thr) classes.push('is-cond-pass');
@@ -1885,10 +1971,13 @@
           (ui.showFormulaBar
             ? '<div class="excel-formulabar">' +
                 '<input type="text" class="sim-input excel-namebox" data-xinput="namebox" data-xnamebox="true" value="' + escapeHtml(rangeLabel()) + '" aria-label="Naamvak: typ cel of bereik (bijv. C4 of A1:B4) en druk op Enter" title="Naamvak: typ cel of bereik en druk op Enter">' +
-                '<button type="button" class="excel-fx" data-xact="focus-fx" title="Functie invoegen (=)" aria-label="Functie invoegen">fx</button>' +
+                '<div class="excel-fb-tools" role="group" aria-label="Formulebalk knoppen">' +
+                  '<button type="button" class="excel-fx excel-fx--cancel" data-xact="cancel-formula" title="Annuleren (Esc)" aria-label="Bewerking annuleren">' + ico('cancel', 13) + '</button>' +
+                  '<button type="button" class="excel-fx" data-xact="focus-fx" title="Functie invoegen (=)" aria-label="Functie invoegen">fx</button>' +
+                '</div>' +
                 '<input type="text" class="sim-input excel-formula-input" data-xinput="formula" value="' + escapeHtml(formulaValue) + '" placeholder="Typ een getal of formule, bijv. =SOM(B2:B4)" aria-label="Formulebalk voor cel ' + escapeHtml(state.selectedCell) + '">' +
                 '<span class="excel-formula-mode-badge" data-xformula-badge="true" style="display:' + (isFormulaPointMode() ? 'inline-flex' : 'none') + ';">Klik cellen aan</span>' +
-                '<button type="button" class="sim-btn sim-btn--primary" data-xact="commit-formula" title="Invoeren (✓)">Invoeren</button>' +
+                '<button type="button" class="sim-btn sim-btn--primary excel-fb-commit" data-xact="commit-formula" title="Invoeren (✓)">' + ico('check', 14) + '<span>Invoeren</span></button>' +
               '</div>' +
               (function () {
                 const activeSyntax = getExcelSyntaxHint(getActiveFormulaText() || formulaValue);
@@ -2782,13 +2871,19 @@
           ev.stopPropagation();
           const act = this.getAttribute('data-xact');
           const val = this.getAttribute('data-val');
-          if (act !== 'commit-formula' && act !== 'cancel-sheet-tab' && act !== 'undo' && act !== 'redo' && act !== 'focus-fx') {
+          if (act !== 'commit-formula' && act !== 'cancel-formula' && act !== 'cancel-sheet-tab' && act !== 'undo' && act !== 'redo' && act !== 'focus-fx') {
             flushPendingCellDraft();
           }
           ui.openMenu = null;
           ui.contextMenu = null;
           if (act === 'qat-save') {
             saveAction();
+          } else if (act === 'cancel-formula') {
+            ui.formulaDraft = null;
+            ui.inlineEditCell = null;
+            ui.inlineDraft = null;
+            ui.inlineMode = null;
+            render();
           } else if (act === 'toggle-find') {
             ui.findOpen = !ui.findOpen;
             if (ui.findOpen) {
@@ -2899,6 +2994,38 @@
             sync('Opvulkleur van ' + (bgRefs.length > 1 ? 'bereik ' + rangeLabel() : 'cel ' + state.selectedCell) + ' bijgewerkt.');
           } else if (act === 'toggle-bold') {
             toggleBoldAction();
+          } else if (act === 'toggle-italic') {
+            const itRefs = rangeRefs();
+            const nextIt = !ui.cellItalic[state.selectedCell];
+            for (let ii = 0; ii < itRefs.length; ii += 1) {
+              if (nextIt) ui.cellItalic[itRefs[ii]] = true;
+              else delete ui.cellItalic[itRefs[ii]];
+            }
+            sync(nextIt ? 'Cursief ingeschakeld.' : 'Cursief uitgeschakeld.');
+          } else if (act === 'toggle-underline') {
+            const ulRefs = rangeRefs();
+            const nextUl = !ui.cellUnderline[state.selectedCell];
+            for (let uiIdx = 0; uiIdx < ulRefs.length; uiIdx += 1) {
+              if (nextUl) ui.cellUnderline[ulRefs[uiIdx]] = true;
+              else delete ui.cellUnderline[ulRefs[uiIdx]];
+            }
+            sync(nextUl ? 'Onderstrepen ingeschakeld.' : 'Onderstrepen uitgeschakeld.');
+          } else if (act === 'cell-align') {
+            const alRefs = rangeRefs();
+            for (let ai = 0; ai < alRefs.length; ai += 1) {
+              ui.cellAlign[alRefs[ai]] = ui.cellAlign[alRefs[ai]] === val ? '' : val;
+            }
+            sync('Celuitlijning aangepast.');
+          } else if (act === 'dec-step') {
+            const dRefs = rangeRefs();
+            const step = Number(val) || 0;
+            for (let di = 0; di < dRefs.length; di += 1) {
+              const dRef = dRefs[di];
+              const curFmt = (state.cells[dRef] && state.cells[dRef].format) || 'general';
+              const baseDec = Number.isInteger(ui.cellDec[dRef]) ? ui.cellDec[dRef] : (curFmt === 'currency' || curFmt === 'number' ? 2 : curFmt === 'percent' ? 1 : 0);
+              ui.cellDec[dRef] = Math.max(0, Math.min(4, baseDec + step));
+            }
+            sync(step > 0 ? 'Extra decimaal weergegeven.' : 'Aantal decimalen verminderd.');
           } else if (act === 'insert-fx') {
             ui.showFormulaBar = true;
             const fallbackRange = detectAutoRange(state.selectedCell, computeForDisplay()) || 'B2:B4';
@@ -3128,6 +3255,10 @@
         ui.fontFamily = 'calibri';
         ui.cellBg = {};
         ui.cellBold = {};
+        ui.cellItalic = {};
+        ui.cellUnderline = {};
+        ui.cellAlign = {};
+        ui.cellDec = {};
         ui.selRange = null;
         ui.commentsOpen = false;
         ui.sheetView = 'normal';

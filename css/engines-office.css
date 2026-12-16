@@ -3796,3 +3796,535 @@
   }
 }
 
+/* ==== R7 Office 365 Visual Fidelity (Word, PowerPoint, Excel, Outlook) ==== */
+
+/* --- Word Fluent 2 Ribbon, Style Gallery & Document Canvas --- */
+[data-word-root] .wr-ribbon {
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px 10px 6px;
+  background-color: #f3f2f1;
+}
+
+[data-word-root] .wr-group {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  padding-right: 10px;
+  border-right: 1px solid #d6d3d1;
+}
+
+[data-word-root] .wr-group:last-child {
+  border-right: 0;
+  padding-right: 0;
+}
+
+[data-word-root] .wr-group__body {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+[data-word-root] .wr-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+[data-word-root] .wr-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+[data-word-root] .wr-big {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 6px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.15;
+  background-color: #ffffff;
+  border: 1px solid #e1dfdd;
+  border-radius: 5px;
+}
+
+[data-word-root] .wr-big:hover,
+[data-word-root] .wr-sbtn:hover,
+[data-word-root] .wr-ibtn:hover,
+[data-word-root] .wr-check:hover {
+  background-color: #eff6fc;
+  border-color: #b4d6fa;
+  color: #185abd;
+}
+
+[data-word-root] .wr-big[aria-pressed="true"],
+[data-word-root] .wr-sbtn[aria-pressed="true"],
+[data-word-root] .wr-ibtn[aria-pressed="true"],
+[data-word-root] .wr-check[aria-pressed="true"] {
+  background-color: #cfe4fa;
+  border-color: #185abd;
+  color: #0f3d85;
+}
+
+[data-word-root] .wr-ico-lg {
+  width: 20px;
+  height: 20px;
+}
+
+[data-word-root] .wr-sbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  background-color: #ffffff;
+  border: 1px solid #e1dfdd;
+  border-radius: 5px;
+}
+
+[data-word-root] .wr-ibtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px;
+  background-color: #ffffff;
+  border: 1px solid #e1dfdd;
+  border-radius: 5px;
+}
+
+[data-word-root] .wr-idrop {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 7px;
+}
+
+[data-word-root] .wr-sdrop {
+  min-height: 44px;
+  padding: 4px 10px;
+}
+
+[data-word-root] .wr-glyph {
+  font-size: 14px;
+  line-height: 1;
+}
+
+[data-word-root] .wr-glyph--b {
+  font-weight: 800;
+}
+
+[data-word-root] .wr-glyph--i {
+  font-style: italic;
+  font-family: Georgia, Cambria, serif;
+}
+
+[data-word-root] .wr-glyph--u {
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+[data-word-root] .wr-glyph--s {
+  text-decoration: line-through;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+[data-word-root] .wr-hl {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+[data-word-root] .wr-hl__bar {
+  display: block;
+  width: 16px;
+  height: 3px;
+  border-radius: 1px;
+  background-color: #facc15;
+}
+
+[data-word-root] .wr-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 4px;
+  padding: 3px;
+  background-color: #ffffff;
+  border: 1px solid #d6d3d1;
+  border-radius: 5px;
+}
+
+[data-word-root] .wr-style-tile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 62px;
+  min-height: 44px;
+  padding: 4px 8px;
+  background-color: #ffffff;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+[data-word-root] .wr-style-tile:hover {
+  background-color: #eff6fc;
+  border-color: #b4d6fa;
+}
+
+[data-word-root] .wr-style-tile[aria-pressed="true"] {
+  background-color: #e6f0fb;
+  border-color: #185abd;
+  box-shadow: inset 0 -2px 0 #185abd;
+}
+
+[data-word-root] .wr-style-tile__pv {
+  font-size: 13px;
+  line-height: 1.1;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+[data-word-root] .wr-style-tile--heading1 .wr-style-tile__pv {
+  color: #185abd;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+[data-word-root] .wr-style-tile--heading2 .wr-style-tile__pv {
+  color: #2563eb;
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+[data-word-root] .wr-style-tile--title .wr-style-tile__pv {
+  color: #0f3d85;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+[data-word-root] .wr-style-tile__name {
+  font-size: 10px;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.1;
+}
+
+[data-word-root] .wr-gallery-more {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 8px;
+}
+
+[data-word-root] .wr-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+[data-word-root] .wr-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background-color: #ffffff;
+  border: 1px solid #e1dfdd;
+  border-radius: 5px;
+}
+
+[data-word-root] .wr-check__box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid #64748b;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  background-color: #ffffff;
+  color: #185abd;
+}
+
+[data-word-root] .wr-check[aria-pressed="true"] .wr-check__box {
+  background-color: #185abd;
+  border-color: #185abd;
+  color: #ffffff;
+}
+
+[data-word-root] .word-block--strike .word-block__text {
+  text-decoration: line-through;
+}
+
+[data-word-root] .word-block--underline.word-block--strike .word-block__text {
+  text-decoration: underline line-through;
+}
+
+[data-word-root] .word-block--highlight .word-block__text {
+  background-color: #fef08a;
+  padding-inline: 3px;
+  border-radius: 2px;
+}
+
+[data-word-root] .word-block--nospacing {
+  margin-bottom: 0;
+  line-height: 1.15;
+}
+
+[data-word-root] .word-block--level-1 {
+  padding-left: 26px;
+}
+
+[data-word-root] .word-block--level-2 {
+  padding-left: 48px;
+}
+
+/* --- PowerPoint Fluent 2 Ribbon, Theme Gallery & 16:9 Stage --- */
+[data-ppt-root] .pr-ribbon {
+  background-color: #f3f2f1;
+}
+
+[data-ppt-root] .pr-ribbon .sim-btn,
+[data-ppt-root] .pr-ribbon .ribbon-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+[data-ppt-root] .pr-theme-gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+[data-ppt-root] .pr-theme-swatch {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 58px;
+  min-height: 44px;
+  padding: 4px 6px;
+  background-color: #ffffff;
+  border: 1px solid #d6d3d1;
+  border-radius: 5px;
+}
+
+[data-ppt-root] .pr-theme-swatch[aria-pressed="true"] {
+  border-color: #c43e1c;
+  box-shadow: 0 0 0 2px rgba(196, 62, 28, 0.22);
+}
+
+[data-ppt-root] .pr-theme-swatch__card {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid #cbd5e1;
+  font-size: 10px;
+  font-weight: 700;
+  color: #334155;
+}
+
+[data-ppt-root] .pr-theme-swatch[data-val="highcontrast"] .pr-theme-swatch__card {
+  color: #facc15;
+}
+
+[data-ppt-root] .pr-theme-swatch__lbl {
+  font-size: 10px;
+  font-weight: 600;
+  color: #475569;
+  line-height: 1.1;
+}
+
+[data-ppt-root] .ppt-canvas {
+  aspect-ratio: 16 / 9;
+  min-height: 280px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+
+[data-ppt-root] .ppt-thumb__preview {
+  aspect-ratio: 16 / 9;
+}
+
+/* --- Excel Fluent 2 Ribbon, Formula Bar & Grid Polish --- */
+[data-excel-root] .xl-ribbon {
+  background-color: #f3f2f1;
+}
+
+[data-excel-root] .xl-ribbon .sim-btn,
+[data-excel-root] .xl-ribbon .ribbon-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+[data-excel-root] .xl-paint-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+[data-excel-root] .xl-idrop {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 7px;
+}
+
+[data-excel-root] .excel-fb-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+[data-excel-root] .excel-fx--cancel {
+  color: #b91c1c;
+}
+
+[data-excel-root] .excel-fx--cancel:hover {
+  background-color: #fee2e2;
+  border-color: #fca5a5;
+}
+
+[data-excel-root] .excel-fb-commit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+[data-excel-root] .excel-cell-btn--italic {
+  font-style: italic;
+}
+
+[data-excel-root] .excel-cell-btn--underline {
+  text-decoration: underline;
+}
+
+[data-excel-root] .excel-cell-btn--align-left {
+  text-align: left;
+  justify-content: flex-start;
+}
+
+[data-excel-root] .excel-cell-btn--align-center {
+  text-align: center;
+  justify-content: center;
+}
+
+[data-excel-root] .excel-cell-btn--align-right {
+  text-align: right;
+  justify-content: flex-end;
+}
+
+[data-excel-root] .excel-grid th.is-active-hdr {
+  background-color: #e6f4ea;
+  color: #107c41;
+  box-shadow: inset 0 -2px 0 #107c41;
+}
+
+[data-excel-root] .excel-grid tbody th.is-active-hdr {
+  box-shadow: inset -2px 0 0 #107c41;
+}
+
+/* --- Outlook Fluent 2 Ribbon & Avatar Message List --- */
+[data-outlook-root] .ol-ribbon {
+  background-color: #f3f2f1;
+}
+
+[data-outlook-root] .ol-ribbon .sim-btn,
+[data-outlook-root] .ol-ribbon .ribbon-drop-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+[data-outlook-root] .outlook-msg-item {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+[data-outlook-root] .outlook-msg-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffff;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+[data-outlook-root] .outlook-msg-avatar--0 {
+  background-color: #0078d4;
+}
+
+[data-outlook-root] .outlook-msg-avatar--1 {
+  background-color: #038387;
+}
+
+[data-outlook-root] .outlook-msg-avatar--2 {
+  background-color: #5b5fc7;
+}
+
+[data-outlook-root] .outlook-msg-avatar--3 {
+  background-color: #107c41;
+}
+
+[data-outlook-root] .outlook-msg-avatar--warn {
+  background-color: #c43e1c;
+}
+
+[data-outlook-root] .outlook-msg-item__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  [data-word-root] .wr-group {
+    border-right: 0;
+    padding-right: 0;
+  }
+
+  [data-ppt-root] .ppt-canvas {
+    aspect-ratio: auto;
+  }
+}

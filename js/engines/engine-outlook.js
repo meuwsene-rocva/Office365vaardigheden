@@ -41,8 +41,11 @@
       flag: '<path d="M3.5 2.5v11M3.5 3h8.5l-2 3 2 3H3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
       tag: '<path d="M2.5 8.2V3h5.2l5.8 5.8-5.2 5.2-5.8-5.8z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="5.5" cy="5.8" r="1" fill="currentColor"/>',
       shield: '<path d="M8 2L13 4v4c0 3.2-2.2 5.4-5 6.3-2.8-.9-5-3.1-5-6.3V4l5-2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+      compose: '<path d="M2.5 4a1.2 1.2 0 011.2-1.2h8.6A1.2 1.2 0 0113.5 4v6.2M2.5 4.5L8 8.6l5.5-4.1M2.5 4v7.6a1.2 1.2 0 001.2 1.2h4.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 9.8v4.2M9.4 11.9h4.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+      move: '<path d="M2 4.5a1 1 0 011-1h3.2l1.4 1.4H13a1 1 0 011 1v6.2a1 1 0 01-1 1H3a1 1 0 01-1-1z" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6.5 8.8h4.2M9.2 7.2l1.8 1.6-1.8 1.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+      layout: '<rect x="2" y="3" width="12" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6.5 3v10" stroke="currentColor" stroke-width="1.2"/>',
     };
-    return '<svg class="sim-ico" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">' + (map[name] || '') + '</svg>';
+    return '<svg class="sim-ico" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">' + (map[name] || '') + '</svg>';
   }
 
   function checkAvgBccViolation(toVal, ccVal, bccVal) {
@@ -579,21 +582,25 @@
             const isSel = sel && sel.id === e.id;
             const isUnread = !ui.readIds[e.id] && !isSel;
             const snippet = String(e.body || '').replace(/\s+/g, ' ').trim().slice(0, 68);
+            const avTone = e.isPhishing ? 'outlook-msg-avatar--warn' : 'outlook-msg-avatar--' + (idx % 4);
             return (
               '<button type="button" class="outlook-msg-item' + (isSel ? ' is-selected' : '') + (isUnread ? ' is-unread' : '') + '" draggable="true" data-drag-email="' + escapeHtml(e.id) + '" data-email-id="' + escapeHtml(e.id) + '" title="Sleep naar een map links of klik om te openen">' +
-                '<div class="outlook-msg-item__top">' +
-                  '<span class="outlook-msg-item__sender">' + escapeHtml(e.from) + '</span>' +
-                  '<span class="outlook-msg-item__time">' + (e.attachment ? ico('attach') + ' ' : '') + (e.flagged ? ico('flag') + ' ' : '') + fakeMailTime(idx) + '</span>' +
-                '</div>' +
-                '<strong class="outlook-msg-item__subj">' + escapeHtml(e.subject) + '</strong>' +
-                '<span class="outlook-msg-item__snippet">' + escapeHtml(snippet) + (snippet.length >= 68 ? '…' : '') + '</span>' +
-                (e.category || e.flagged || e.phishingReported
-                  ? '<span class="outlook-msg-item__tags">' +
-                      (e.category ? '<span class="sim-badge">' + escapeHtml(e.category) + '</span> ' : '') +
-                      (e.flagged ? '<span class="sim-badge sim-badge--warn">Vlag</span> ' : '') +
-                      (e.phishingReported ? '<span class="sim-badge sim-badge--ok">Phishing gemeld</span>' : '') +
-                    '</span>'
-                  : '') +
+                '<span class="outlook-msg-avatar ' + avTone + '" aria-hidden="true">' + escapeHtml(senderInitials(e.from)) + '</span>' +
+                '<span class="outlook-msg-item__body">' +
+                  '<span class="outlook-msg-item__top">' +
+                    '<span class="outlook-msg-item__sender">' + escapeHtml(e.from) + '</span>' +
+                    '<span class="outlook-msg-item__time">' + (e.attachment ? ico('attach') + ' ' : '') + (e.flagged ? ico('flag') + ' ' : '') + fakeMailTime(idx) + '</span>' +
+                  '</span>' +
+                  '<strong class="outlook-msg-item__subj">' + escapeHtml(e.subject) + '</strong>' +
+                  '<span class="outlook-msg-item__snippet">' + escapeHtml(snippet) + (snippet.length >= 68 ? '…' : '') + '</span>' +
+                  (e.category || e.flagged || e.phishingReported
+                    ? '<span class="outlook-msg-item__tags">' +
+                        (e.category ? '<span class="sim-badge">' + escapeHtml(e.category) + '</span> ' : '') +
+                        (e.flagged ? '<span class="sim-badge sim-badge--warn">Vlag</span> ' : '') +
+                        (e.phishingReported ? '<span class="sim-badge sim-badge--ok">Phishing gemeld</span>' : '') +
+                      '</span>'
+                    : '') +
+                '</span>' +
               '</button>'
             );
           }).join('')
@@ -662,12 +669,12 @@
       return '<div class="' + mailGridCls + '"><div class="outlook-msg-list">' + listHtml + '</div>' + (ui.readingPane === 'off' ? '' : detailHtml) + '</div>';
     }
 
-    function ribbonDrop(id, label, menuHtml) {
+    function ribbonDrop(id, label, menuHtml, iconName) {
       const isOpen = ui.openMenu === id;
       return (
         '<div class="ribbon-drop">' +
           '<button type="button" class="ribbon-drop-btn" data-odrop="' + id + '" aria-haspopup="menu" aria-expanded="' + isOpen + '">' +
-            '<span>' + label + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
+            (iconName ? ico(iconName) : '') + '<span>' + label + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
           '</button>' +
           (isOpen ? '<div class="ribbon-menu" role="menu" aria-label="' + escapeHtml(label) + '">' + menuHtml + '</div>' : '') +
         '</div>'
@@ -740,13 +747,13 @@
           return '<button type="button" class="ribbon-menu__item' + (state.activeFolder.toLowerCase() === f.toLowerCase() ? ' is-selected' : '') + '" role="menuitem" data-ofolder="' + escapeHtml(f) + '"><span>' + escapeHtml(folderDisplayLabel(f)) + '</span>' + (state.activeFolder.toLowerCase() === f.toLowerCase() ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
         }).join('');
         return (
-          '<div class="sim-toolbar" role="toolbar" aria-label="Outlook Map-werkbalk">' +
+          '<div class="sim-toolbar ol-ribbon" role="toolbar" aria-label="Outlook Map-werkbalk">' +
             '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-              ribbonDrop('jumpfolder', 'Map openen: ' + folderDisplayLabel(state.activeFolder), folderJumpMenu) +
-              '<button type="button" class="sim-btn" data-oact="focus-new-folder">+ Nieuwe map</button>' +
+              ribbonDrop('jumpfolder', 'Map openen: ' + folderDisplayLabel(state.activeFolder), folderJumpMenu, 'folder') +
+              '<button type="button" class="sim-btn" data-oact="focus-new-folder">' + ico('folder') + '<span>+ Nieuwe map</span></button>' +
             '</div><span class="sim-toolbar-group__label">Mappen</span></div>' +
             '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-              '<button type="button" class="sim-btn" data-oview="rules">Postvakregels beheren</button>' +
+              '<button type="button" class="sim-btn" data-oview="rules">' + ico('rules') + '<span>Postvakregels beheren</span></button>' +
             '</div><span class="sim-toolbar-group__label">Opschonen &amp; Regels</span></div>' +
           '</div>'
         );
@@ -763,15 +770,15 @@
           '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="toggle-folders"><span>Mappenvenster weergeven</span>' + (ui.showFolders ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
         const rpLabel = ui.readingPane === 'bottom' ? 'Onder' : ui.readingPane === 'off' ? 'Uit' : 'Rechts';
         return (
-          '<div class="sim-toolbar" role="toolbar" aria-label="Outlook Beeld-werkbalk">' +
+          '<div class="sim-toolbar ol-ribbon" role="toolbar" aria-label="Outlook Beeld-werkbalk">' +
             '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-              ribbonDrop('readpane', 'Leesvenster: ' + rpLabel, rpMenu) +
-              ribbonDrop('folderpane', 'Mappenvenster', folderPaneMenu) +
+              ribbonDrop('readpane', 'Leesvenster: ' + rpLabel, rpMenu, 'layout') +
+              ribbonDrop('folderpane', 'Mappenvenster', folderPaneMenu, 'folder') +
             '</div><span class="sim-toolbar-group__label">Indeling</span></div>' +
             '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-              '<button type="button" class="sim-btn" data-oview="mail" aria-pressed="' + (state.activeView === 'mail') + '">Postvak</button>' +
-              '<button type="button" class="sim-btn" data-oview="calendar" aria-pressed="' + (state.activeView === 'calendar') + '">Agenda</button>' +
-              '<button type="button" class="sim-btn" data-oview="contacts" aria-pressed="' + (state.activeView === 'contacts') + '">Contacten &amp; Taken</button>' +
+              '<button type="button" class="sim-btn" data-oview="mail" aria-pressed="' + (state.activeView === 'mail') + '">' + ico('mail') + '<span>Postvak</span></button>' +
+              '<button type="button" class="sim-btn" data-oview="calendar" aria-pressed="' + (state.activeView === 'calendar') + '">' + ico('calendar') + '<span>Agenda</span></button>' +
+              '<button type="button" class="sim-btn" data-oview="contacts" aria-pressed="' + (state.activeView === 'contacts') + '">' + ico('contacts') + '<span>Contacten &amp; Taken</span></button>' +
             '</div><span class="sim-toolbar-group__label">Onderdelen</span></div>' +
           '</div>'
         );
@@ -791,22 +798,22 @@
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="report-phishing"><span>Phishing melden</span></button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-oact="escalate"><span>Melden bij ICT-beveiliging</span></button>';
       return (
-        '<div class="sim-toolbar" role="toolbar" aria-label="Outlook Start-werkbalk">' +
+        '<div class="sim-toolbar ol-ribbon" role="toolbar" aria-label="Outlook Start-werkbalk">' +
           '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-            '<button type="button" class="sim-btn sim-btn--primary" data-oview="compose">+ Nieuwe e-mail</button>' +
+            '<button type="button" class="sim-btn sim-btn--primary" data-oview="compose">' + ico('compose') + '<span>+ Nieuwe e-mail</span></button>' +
           '</div><span class="sim-toolbar-group__label">Nieuw</span></div>' +
           '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-            '<button type="button" class="sim-btn" data-oact="reply" data-val="reply">Beantwoorden</button>' +
-            '<button type="button" class="sim-btn" data-oact="reply" data-val="reply-all">Allen</button>' +
-            '<button type="button" class="sim-btn" data-oact="forward">Doorsturen</button>' +
+            '<button type="button" class="sim-btn" data-oact="reply" data-val="reply" title="Beantwoorden (Ctrl+R)">' + ico('reply') + '<span>Beantwoorden</span></button>' +
+            '<button type="button" class="sim-btn" data-oact="reply" data-val="reply-all" title="Allen beantwoorden">' + ico('replyAll') + '<span>Allen</span></button>' +
+            '<button type="button" class="sim-btn" data-oact="forward" title="Doorsturen">' + ico('forward') + '<span>Doorsturen</span></button>' +
           '</div><span class="sim-toolbar-group__label">Reageren</span></div>' +
           '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-            ribbonDrop('move', 'Verplaatsen', moveMenu) +
-            '<button type="button" class="sim-btn" data-oview="rules">Regels</button>' +
+            ribbonDrop('move', 'Verplaatsen', moveMenu, 'move') +
+            '<button type="button" class="sim-btn" data-oview="rules">' + ico('rules') + '<span>Regels</span></button>' +
           '</div><span class="sim-toolbar-group__label">Verplaatsen</span></div>' +
           '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-            ribbonDrop('labels', 'Labels', labelsMenu) +
-            ribbonDrop('security', 'Beveiliging', secMenu) +
+            ribbonDrop('labels', 'Labels', labelsMenu, 'tag') +
+            ribbonDrop('security', 'Beveiliging', secMenu, 'shield') +
           '</div><span class="sim-toolbar-group__label">Labels &amp; Veiligheid</span></div>' +
         '</div>'
       );

@@ -80,50 +80,150 @@
     };
   }
 
-  function folderSvg(size, isSharePoint) {
-    const s = size || 38;
-    if (isSharePoint) {
-      return (
-        '<svg width="' + s + '" height="' + s + '" viewBox="0 0 40 40" aria-hidden="true">' +
-          '<path d="M4 11a3 3 0 0 1 3-3h9l3 3.5h14a3 3 0 0 1 3 3V31a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V11z" fill="#038387"/>' +
-          '<path d="M4 15.5h32V31a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V15.5z" fill="#14B8A6"/>' +
-          '<circle cx="20" cy="24.5" r="4.2" fill="#FFFFFF" opacity="0.9"/>' +
-        '</svg>'
-      );
-    }
+  /* Windows 11 Verkenner-pictogrammen (Fluent-stijl, 20x20, lijnpictogrammen in currentColor). */
+  const WEX_ICON_PATHS = {
+    cut: '<circle cx="6" cy="14.5" r="2.4"/><circle cx="14" cy="14.5" r="2.4"/><path d="M7.6 12.7 14.5 3M12.4 12.7 5.5 3"/>',
+    copy: '<rect x="7" y="6.5" width="9" height="11" rx="1.6"/><path d="M5 13.5V4.6C5 3.7 5.7 3 6.6 3H13"/>',
+    paste: '<rect x="4.5" y="4" width="11" height="13.5" rx="1.6"/><rect x="7.5" y="2.5" width="5" height="3" rx="1"/><path d="M7.5 10h5M7.5 13h3.5"/>',
+    rename: '<rect x="2.5" y="6" width="12" height="8" rx="1.4"/><path d="M5.5 10h4M17 4v12M15.5 4h3M15.5 16h3"/>',
+    share: '<path d="M11.5 4.5 16 9l-4.5 4.5M16 9H9.5C6.5 9 4 11.5 4 14.5V16"/>',
+    trash: '<path d="M3.5 5.5h13M8 5.5V4c0-.6.4-1 1-1h2c.6 0 1 .4 1 1v1.5M5 5.5l.8 10.6c.1.8.7 1.4 1.5 1.4h5.4c.8 0 1.4-.6 1.5-1.4L15 5.5M8.5 9v5M11.5 9v5"/>',
+    sort: '<path d="M6 3.5v13M3 13.5l3 3 3-3M14 16.5v-13M11 6.5l3-3 3 3"/>',
+    view: '<rect x="3" y="3.5" width="14" height="13" rx="1.6"/><path d="M3 8h14M8 8v8.5"/>',
+    more: '<circle cx="4.5" cy="10" r=".9"/><circle cx="10" cy="10" r=".9"/><circle cx="15.5" cy="10" r=".9"/>',
+    move: '<path d="M2.5 6.2c0-.9.7-1.7 1.7-1.7h3.2l1.6 1.8h6.8c.9 0 1.7.7 1.7 1.7v6.8c0 .9-.7 1.7-1.7 1.7H4.2c-.9 0-1.7-.7-1.7-1.7z"/><path d="M8 11.2h5M11 9l2 2.2-2 2.2"/>',
+    history: '<path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6M3.5 3.5v3.2h3.2"/><path d="M10 6.5V10l2.5 1.8"/>',
+    tag: '<path d="M10.6 3H16c.6 0 1 .4 1 1v5.4c0 .3-.1.5-.3.7l-6.6 6.6c-.4.4-1 .4-1.4 0L3.3 11.3c-.4-.4-.4-1 0-1.4l6.6-6.6c.2-.2.4-.3.7-.3z"/><circle cx="13.3" cy="6.7" r="1.1"/>',
+    undo: '<path d="M7 4.5 3.5 8 7 11.5M3.5 8H12a4.5 4.5 0 0 1 0 9H9"/>',
+    redo: '<path d="M13 4.5 16.5 8 13 11.5M16.5 8H8a4.5 4.5 0 0 0 0 9h3"/>',
+    back: '<path d="M16 10H4.5M9.5 4.8 4.3 10l5.2 5.2"/>',
+    forward: '<path d="M4 10h11.5M10.5 4.8l5.2 5.2-5.2 5.2"/>',
+    up: '<path d="M10 16V4.5M4.8 9.5 10 4.3l5.2 5.2"/>',
+    refresh: '<path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3.3h-3.3"/>',
+    chevronRight: '<path d="m7.5 4.5 5.5 5.5-5.5 5.5"/>',
+    chevronDown: '<path d="m5 7.5 5 5 5-5"/>',
+    search: '<circle cx="8.5" cy="8.5" r="5"/><path d="m12.3 12.3 4.2 4.2"/>',
+    close: '<path d="m5 5 10 10M15 5 5 15"/>',
+    check: '<path d="m4.5 10.5 3.5 3.5 7.5-8"/>',
+    open: '<path d="M11 3.5h5.5V9M16.5 3.5 9 11M14 12v3.5c0 .6-.4 1-1 1H4.5c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1H8"/>',
+    link: '<path d="M8.5 11.5a3.2 3.2 0 0 0 4.6 0l2.6-2.6a3.2 3.2 0 0 0-4.6-4.6l-.9.9M11.5 8.5a3.2 3.2 0 0 0-4.6 0l-2.6 2.6a3.2 3.2 0 0 0 4.6 4.6l.9-.9"/>',
+    people: '<circle cx="7.5" cy="7" r="2.8"/><path d="M2.5 16.5c.4-2.6 2.5-4.3 5-4.3s4.6 1.7 5 4.3"/><circle cx="14" cy="7.8" r="2.1"/><path d="M13.6 12.3c2 .1 3.6 1.6 3.9 3.7"/>',
+    shield: '<path d="M10 2.8 4 5v4.6c0 3.6 2.6 6.4 6 7.6 3.4-1.2 6-4 6-7.6V5z"/><path d="m7.4 10 1.8 1.8 3.5-3.6"/>',
+    warning: '<path d="M10 3.2 2.8 16h14.4z"/><path d="M10 8.2v3.8M10 14.2v.1"/>',
+    restore: '<path d="M3.5 10a6.5 6.5 0 1 0 1.9-4.6M3.5 3.5v3.2h3.2"/>',
+    info: '<circle cx="10" cy="10" r="7"/><path d="M10 9v4.5M10 6.5v.1"/>',
+    plus: '<path d="M10 4v12M4 10h12"/>',
+    laptop: '<rect x="4" y="4.5" width="12" height="8.5" rx="1.2"/><path d="M2 15.5h16"/>',
+    cloudOutline: '<path d="M6 15.5h8.5a3.5 3.5 0 0 0 .4-7A4.8 4.8 0 0 0 5.8 8 3.8 3.8 0 0 0 6 15.5z"/>',
+    sync: '<path d="M15.5 8a6 6 0 0 0-10.8-1.6M4.5 12a6 6 0 0 0 10.8 1.6M4.6 3.5v3h3M15.4 16.5v-3h-3"/>',
+    details: '<path d="M3 5h14M3 10h14M3 15h14"/>',
+    tiles: '<rect x="3" y="3" width="5.8" height="5.8" rx="1"/><rect x="11.2" y="3" width="5.8" height="5.8" rx="1"/><rect x="3" y="11.2" width="5.8" height="5.8" rx="1"/><rect x="11.2" y="11.2" width="5.8" height="5.8" rx="1"/>',
+    filter: '<path d="M3 4.5h14l-5.3 6.2v4.8l-3.4 1.5v-6.3z"/>',
+    column: '<rect x="3" y="3.5" width="14" height="13" rx="1.5"/><path d="M9 3.5v13M12 10h4M14 8v4"/>',
+    upload: '<path d="M10 13V3.5M5.8 7.5 10 3.3l4.2 4.2M4 13.5v2c0 .6.4 1 1 1h10c.6 0 1-.4 1-1v-2"/>',
+    lock: '<rect x="4.5" y="9" width="11" height="8" rx="1.5"/><path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>',
+    globe: '<circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2 2 2.8 4.4 2.8 7s-.8 5-2.8 7c-2-2-2.8-4.4-2.8-7S8 5 10 3z"/>',
+  };
+
+  function wexIcon(name, size, cls) {
+    const s = size || 16;
+    const body = WEX_ICON_PATHS[name] || WEX_ICON_PATHS.info;
     return (
-      '<svg width="' + s + '" height="' + s + '" viewBox="0 0 40 40" aria-hidden="true">' +
-        '<path d="M4 11a3 3 0 0 1 3-3h9.5l3 3.5H33a3 3 0 0 1 3 3V31a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V11z" fill="#E3A008"/>' +
-        '<path d="M4 15.5h32V31a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V15.5z" fill="#FACC15"/>' +
-        '<path d="M4 15.5h32v2H4z" fill="#FEF08A" opacity="0.75"/>' +
+      '<svg class="wex-ico' + (cls ? ' ' + cls : '') + '" width="' + s + '" height="' + s + '" viewBox="0 0 20 20" fill="none" ' +
+        'stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+        body +
       '</svg>'
     );
+  }
+
+  /* Gekleurde navigatiepictogrammen zoals in het Windows 11-navigatiedeelvenster. */
+  function wexNavIcon(name, size) {
+    const s = size || 18;
+    const open = '<svg class="wex-navico" width="' + s + '" height="' + s + '" viewBox="0 0 20 20" aria-hidden="true" focusable="false">';
+    const bodies = {
+      home: '<path d="M3 9.2 10 3.5l7 5.7V16c0 .6-.4 1-1 1h-3.5v-4.5h-5V17H4c-.6 0-1-.4-1-1z" fill="#F2B233"/><path d="M2.2 9.6 10 3.2l7.8 6.4" fill="none" stroke="#C17A0B" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
+      gallery: '<rect x="2.5" y="4" width="15" height="12" rx="2" fill="#4CA3E8"/><path d="m2.5 14 4.2-4.2 3.3 3.3 2.3-2.3 5.2 4.6V14c0 1.1-.9 2-2 2h-11c-1.1 0-2-.9-2-2z" fill="#1F6FB8"/><circle cx="13.5" cy="7.6" r="1.6" fill="#FFE27A"/>',
+      cloud: '<path d="M8.3 6.2a4.6 4.6 0 0 1 7.6 2.6 3.4 3.4 0 0 1-.6 6.7H8z" fill="#0364B8"/><path d="M5.6 8.4a4.4 4.4 0 0 1 7.1 1.3l.3.1a3.1 3.1 0 0 1 4.6 2.4 3.4 3.4 0 0 1-2.3 3.3H5.2a3.2 3.2 0 0 1 .4-6.4z" fill="#28A8EA"/><path d="M5.2 15.5h10.1a3.3 3.3 0 0 0 2.3-3.3L10 13.9z" fill="#1490DF"/>',
+      desktop: '<rect x="2.5" y="3.5" width="15" height="10" rx="1.5" fill="#3A96DD"/><rect x="3.8" y="4.8" width="12.4" height="7.4" rx=".6" fill="#7FC4F5"/><path d="M7.5 16.5h5M10 13.5v3" stroke="#475569" stroke-width="1.5" stroke-linecap="round"/>',
+      documents: '<path d="M5 2.5h6.8L15.5 6v10.5c0 .6-.4 1-1 1H5c-.6 0-1-.4-1-1v-13c0-.6.4-1 1-1z" fill="#5B8DEF"/><path d="M11.8 2.5V6h3.7" fill="#A9C4FA"/><path d="M6.6 9.5h6.3M6.6 12h6.3M6.6 14.5h4" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round"/>',
+      downloads: '<circle cx="10" cy="10" r="7.5" fill="#1AAB8A"/><path d="M10 5.6v7M6.9 9.7 10 12.8l3.1-3.1" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.6 14.6h6.8" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>',
+      pictures: '<rect x="2.5" y="3.5" width="15" height="13" rx="2" fill="#2AA6A0"/><path d="m2.5 14.5 4.5-4.5 3.4 3.4 2.2-2.2 4.9 4.4c-.2.6-.8.9-1.5.9h-11.5c-1.1 0-2-.9-2-2z" fill="#0E7A74"/><circle cx="13.6" cy="7.4" r="1.6" fill="#FFF3B0"/>',
+      recycle: '<path d="M5 6h10l-.9 10.2c-.1.7-.7 1.3-1.4 1.3H7.3c-.7 0-1.3-.6-1.4-1.3z" fill="#9CC9F2"/><rect x="4" y="4" width="12" height="2.4" rx="1" fill="#5A9BD8"/><path d="M8 9v6M10 9v6M12 9v6" stroke="#3E7CB8" stroke-width="1" stroke-linecap="round"/>',
+      pc: '<rect x="2.5" y="3.5" width="15" height="10" rx="1.5" fill="#3A96DD"/><path d="M7 16.5h6M10 13.5v3" stroke="#475569" stroke-width="1.5" stroke-linecap="round"/>',
+      sharepoint: '<circle cx="8.6" cy="7.4" r="5" fill="#036C70"/><circle cx="13.2" cy="11.6" r="4.2" fill="#1A9BA1"/><circle cx="9" cy="15.2" r="3" fill="#37C6D0"/><rect x="2" y="6" width="8.2" height="8.2" rx="1.4" fill="#03787C"/><path d="M7.7 8.3c-.4-.4-1-.6-1.6-.6-.9 0-1.6.5-1.6 1.2 0 1.5 3.2.9 3.2 2.4 0 .7-.7 1.2-1.6 1.2-.7 0-1.3-.3-1.7-.7" fill="none" stroke="#FFFFFF" stroke-width="1.05" stroke-linecap="round"/>',
+      shield: '<path d="M10 2.5 4 4.8v4.7c0 3.7 2.6 6.5 6 7.8 3.4-1.3 6-4.1 6-7.8V4.8z" fill="#7160E8"/><path d="m7.3 10 1.9 1.9 3.6-3.7" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+      music: '<circle cx="10" cy="10" r="7.5" fill="#E8618C"/><path d="M8.4 13.4V6.6l4.6-1v6.6" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7.4" cy="13.4" r="1.4" fill="#FFFFFF"/><circle cx="12" cy="12.2" r="1.4" fill="#FFFFFF"/>',
+    };
+    return open + (bodies[name] || bodies.documents) + '</svg>';
+  }
+
+  function folderSvg(size, isSharePoint) {
+    const s = size || 38;
+    /* Windows 11-map: donkergele achterkant met tab, lichtgele voorkant met glanslijn. */
+    let svg =
+      '<svg class="wex-folder-svg" width="' + s + '" height="' + s + '" viewBox="0 0 40 40" aria-hidden="true">' +
+        '<path d="M3 9.5A2.5 2.5 0 0 1 5.5 7h9.2c.7 0 1.3.3 1.8.8l2.4 2.4H34.5A2.5 2.5 0 0 1 37 12.7V31a2.5 2.5 0 0 1-2.5 2.5h-29A2.5 2.5 0 0 1 3 31z" fill="#E8A01C"/>' +
+        '<path d="M3 15.2c0-1.4 1.1-2.5 2.5-2.5h29c1.4 0 2.5 1.1 2.5 2.5V31a2.5 2.5 0 0 1-2.5 2.5h-29A2.5 2.5 0 0 1 3 31z" fill="#FFC83D"/>' +
+        '<path d="M5.5 12.7h29c1.4 0 2.5 1.1 2.5 2.5v.9c0-1.4-1.1-2.5-2.5-2.5h-29C4.1 13.6 3 14.7 3 16.1v-.9c0-1.4 1.1-2.5 2.5-2.5z" fill="#FFE08A"/>';
+    if (isSharePoint) {
+      svg +=
+        '<circle cx="29.5" cy="27" r="6.2" fill="#FFFFFF"/>' +
+        '<circle cx="29.5" cy="27" r="5" fill="#038387"/>' +
+        '<path d="M27.4 25.2c.9-.9 2.6-.9 3.2 0M26.6 28.5c1.2 1.4 4.4 1.4 5.6-.2" fill="none" stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round"/>';
+    }
+    return svg + '</svg>';
   }
 
   function fileSvg(fileName, size) {
     const s = size || 38;
     const low = String(fileName || '').toLowerCase();
-    let badge = 'DOC';
+    let badge = 'W';
     let bg = '#185ABD';
+    let line = '#41A5EE';
+    let kind = 'office';
     if (low.endsWith('.xlsx') || low.endsWith('.xls') || low.endsWith('.csv')) {
-      badge = 'XLS';
+      badge = 'X';
       bg = '#107C41';
+      line = '#33C481';
     } else if (low.endsWith('.pdf')) {
       badge = 'PDF';
-      bg = '#C81E1E';
+      bg = '#D13438';
+      line = '#F1707B';
     } else if (low.endsWith('.pptx') || low.endsWith('.ppt')) {
-      badge = 'PPT';
+      badge = 'P';
       bg = '#C43E1C';
+      line = '#FF8F6B';
+    } else if (/\.(png|jpe?g|gif|bmp|webp|svg)$/.test(low)) {
+      kind = 'image';
     } else if (!low.endsWith('.docx') && !low.endsWith('.doc')) {
-      badge = 'FILE';
-      bg = '#475569';
+      kind = 'generic';
     }
+    const page =
+      '<path d="M10 3.5h13.2c.5 0 1 .2 1.4.6l6.8 6.8c.4.4.6.9.6 1.4V35a1.9 1.9 0 0 1-1.9 1.9H10A1.9 1.9 0 0 1 8.1 35V5.4A1.9 1.9 0 0 1 10 3.5z" fill="#FFFFFF" stroke="#C4C4C4" stroke-width="1.1"/>' +
+      '<path d="M23.5 3.8v6.3c0 .9.7 1.6 1.6 1.6h6.3" fill="#EDEBE9" stroke="#C4C4C4" stroke-width="1.1"/>';
+    if (kind === 'image') {
+      return (
+        '<svg class="wex-file-svg" width="' + s + '" height="' + s + '" viewBox="0 0 40 40" aria-hidden="true">' + page +
+          '<rect x="11.5" y="16" width="16.5" height="14" rx="1.6" fill="#7FC4F5"/>' +
+          '<path d="m11.5 27.5 4.6-4.8 3.6 3.6 2.4-2.4 5.9 5.4v.1c-.2.5-.7.6-1.2.6H13.1c-.9 0-1.6-.7-1.6-1.6z" fill="#2E8540"/>' +
+          '<circle cx="24" cy="19.8" r="1.8" fill="#FFE27A"/>' +
+        '</svg>'
+      );
+    }
+    if (kind === 'generic') {
+      return (
+        '<svg class="wex-file-svg" width="' + s + '" height="' + s + '" viewBox="0 0 40 40" aria-hidden="true">' + page +
+          '<path d="M12.5 17h14M12.5 21h14M12.5 25h14M12.5 29h9" stroke="#A19F9D" stroke-width="1.3" stroke-linecap="round"/>' +
+        '</svg>'
+      );
+    }
+    const wide = badge.length > 1;
     return (
-      '<svg width="' + s + '" height="' + s + '" viewBox="0 0 40 40" aria-hidden="true">' +
-        '<path d="M9 5a2.5 2.5 0 0 1 2.5-2.5H24l8.5 8.5v24A2.5 2.5 0 0 1 30 37.5H11.5A2.5 2.5 0 0 1 9 35V5z" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.6"/>' +
-        '<path d="M24 2.5V11h8.5" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.4"/>' +
-        '<rect x="6" y="21" width="23" height="11" rx="2.5" fill="' + bg + '"/>' +
-        '<text x="17.5" y="29" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFFFFF" font-family="sans-serif">' + badge + '</text>' +
+      '<svg class="wex-file-svg" width="' + s + '" height="' + s + '" viewBox="0 0 40 40" aria-hidden="true">' + page +
+        '<path d="M17 17h11.5M17 21h11.5M17 25h11.5M17 29h8" stroke="' + line + '" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<rect x="4" y="' + (wide ? 18 : 16) + '" width="' + (wide ? 21 : 15) + '" height="' + (wide ? 12 : 15) + '" rx="2" fill="' + bg + '"/>' +
+        '<text x="' + (wide ? 14.5 : 11.5) + '" y="' + (wide ? 27 : 27.6) + '" text-anchor="middle" font-size="' + (wide ? 8 : 11) + '" font-weight="700" fill="#FFFFFF" ' +
+          'font-family="Segoe UI, Arial, sans-serif">' + badge + '</text>' +
       '</svg>'
     );
   }
@@ -380,6 +480,7 @@
       activeDialog: null, // 'share' | 'versions' | 'move' | 'meta' | null
       contextMenu: null, // { x, y, targetType: 'canvas' | 'file' | 'folder', targetId }
       history: [state.currentFolderId],
+      forward: [],
       sortBy: 'name', // 'name' | 'type' | 'modified' | 'size'
       sortDir: 'asc', // 'asc' | 'desc'
       iconSize: 'medium', // 'large' | 'medium'
@@ -412,6 +513,7 @@
         activeDialog: null,
         contextMenu: null,
         history: [state.currentFolderId],
+        forward: [],
         sortBy: 'name',
         sortDir: 'asc',
         iconSize: 'medium',
@@ -463,9 +565,10 @@
       return trail;
     }
 
-    function navigateToFolder(fid) {
+    function navigateToFolder(fid, keepForward) {
       const fl = getFolderById(fid);
       if (!fl) return;
+      if (!keepForward) ui.forward = [];
       state.currentFolderId = fl.id;
       state.activeArea = fl.area === 'sharepoint' ? 'sharepoint' : 'onedrive';
       state.selectedFolderId = null;
@@ -853,7 +956,7 @@
       if (!hasSpRoot) {
         sidebarHtml +=
           '<button type="button" class="wex-tree-btn' + (state.activeArea === 'sharepoint' ? ' is-active' : '') + '" data-odtab="sharepoint">' +
-            '<span class="wex-tree-btn__label">' + folderSvg(18, true) + '<span>SharePoint-bibliotheek</span></span>' +
+            '<span class="wex-tree-btn__label">' + wexNavIcon('sharepoint', 18) + '<span>SharePoint-bibliotheek</span></span>' +
           '</button>';
       }
 
@@ -879,21 +982,21 @@
       sidebarHtml +=
         '<div class="wex-sidebar__section">Beheer</div>' +
         '<button type="button" class="wex-tree-btn' + (state.activeArea === 'recycle' ? ' is-active' : '') + '" data-odtab="recycle">' +
-          '<span class="wex-tree-btn__label"><span>🗑 Prullenbak</span></span>' +
+          '<span class="wex-tree-btn__label">' + wexNavIcon('recycle', 18) + '<span>Prullenbak</span></span>' +
           '<span class="collab-badge">' + deletedFiles.length + '</span>' +
         '</button>' +
         '<button type="button" class="wex-tree-btn' + (state.activeArea === 'guests' ? ' is-active' : '') + '" data-odtab="guests">' +
-          '<span class="wex-tree-btn__label"><span>🛡 Externe gasten &amp; Beleid</span></span>' +
+          '<span class="wex-tree-btn__label">' + wexNavIcon('shield', 18) + '<span>Externe gasten &amp; Beleid</span></span>' +
         '</button>' +
         '<div class="wex-sidebar__section">Deze pc</div>' +
         '<button type="button" class="wex-tree-btn wex-tree-btn--local" data-odact="local-pc-info" data-val="Bureaublad">' +
-          '<span class="wex-tree-btn__label"><span>🖥 Bureaublad</span></span><span class="collab-badge">Lokaal</span>' +
+          '<span class="wex-tree-btn__label">' + wexNavIcon('desktop', 18) + '<span>Bureaublad</span></span><span class="collab-badge">Lokaal</span>' +
         '</button>' +
         '<button type="button" class="wex-tree-btn wex-tree-btn--local" data-odact="local-pc-info" data-val="Documenten">' +
-          '<span class="wex-tree-btn__label"><span>📄 Documenten</span></span><span class="collab-badge">Lokaal</span>' +
+          '<span class="wex-tree-btn__label">' + wexNavIcon('documents', 18) + '<span>Documenten</span></span><span class="collab-badge">Lokaal</span>' +
         '</button>' +
         '<button type="button" class="wex-tree-btn wex-tree-btn--local" data-odact="local-pc-info" data-val="Downloads">' +
-          '<span class="wex-tree-btn__label"><span>⬇ Downloads</span></span><span class="collab-badge">Lokaal</span>' +
+          '<span class="wex-tree-btn__label">' + wexNavIcon('downloads', 18) + '<span>Downloads</span></span><span class="collab-badge">Lokaal</span>' +
         '</button>';
 
       // Breadcrumbs
@@ -901,17 +1004,17 @@
       const crumbs = getBreadcrumbs(state.currentFolderId);
       let breadcrumbsHtml = '';
       if (state.activeArea === 'recycle') {
-        breadcrumbsHtml = '<span class="wex-crumb">Windows 11 ▸ Prullenbak</span>';
+        breadcrumbsHtml = '<span class="wex-crumb">' + wexNavIcon('recycle', 16) + '<span>Windows 11</span>' + wexIcon('chevronRight', 13, 'wex-crumb-sep') + '<span>Prullenbak</span></span>';
       } else if (state.activeArea === 'guests') {
-        breadcrumbsHtml = '<span class="wex-crumb">' + getRocvaMark(15) + ' Microsoft 365 Beheer ▸ Externe gasten &amp; Beleid</span>';
+        breadcrumbsHtml = '<span class="wex-crumb">' + getRocvaMark(15) + '<span>Microsoft 365 Beheer</span>' + wexIcon('chevronRight', 13, 'wex-crumb-sep') + '<span>Externe gasten &amp; Beleid</span></span>';
       } else {
         breadcrumbsHtml =
           '<button type="button" class="wex-crumb wex-crumb--tenant" data-odtab="' + (state.activeArea === 'sharepoint' ? 'sharepoint' : 'onedrive') + '">' +
-            getRocvaMark(15) +
-            '<span>' + (state.activeArea === 'sharepoint' ? 'SharePoint - ROCvA' : 'OneDrive - ROCvA') + '</span>' +
+            wexNavIcon(state.activeArea === 'sharepoint' ? 'sharepoint' : 'cloud', 16) +
+            '<span>' + (state.activeArea === 'sharepoint' ? 'SharePoint - ROC van Amsterdam' : 'OneDrive - ROC van Amsterdam') + '</span>' +
           '</button>' +
           crumbs.map(function (c) {
-            return '<span class="wex-crumb-sep">▸</span><button type="button" class="wex-crumb" data-odfolder="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</button>';
+            return '<span class="wex-crumb-sep" aria-hidden="true">' + wexIcon('chevronRight', 13) + '</span><button type="button" class="wex-crumb" data-odfolder="' + escapeHtml(c.id) + '">' + escapeHtml(c.name) + '</button>';
           }).join('');
       }
 
@@ -933,7 +1036,7 @@
                   return (
                     '<div class="collab-row">' +
                       '<span style="display:inline-flex;align-items:center;gap:8px;">' + fileSvg(f.name, 26) + '<strong>' + escapeHtml(f.name) + '</strong></span>' +
-                      '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="restore-file" data-fid="' + escapeHtml(f.id) + '">Herstellen</button>' +
+                      '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="restore-file" data-fid="' + escapeHtml(f.id) + '">' + wexIcon('restore', 15) + '<span>Herstellen</span></button>' +
                     '</div>'
                   );
                 }).join('')
@@ -955,7 +1058,7 @@
               );
             }).join('') +
             '<div style="display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid var(--roc-border);">' +
-              '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="save-policy" aria-pressed="' + state.policySaved + '">Databeheerprocedure vastleggen (geen anonieme links, vervaldatum 30 dgn)</button>' +
+              '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="save-policy" aria-pressed="' + state.policySaved + '">' + wexIcon('shield', 15) + '<span>Databeheerprocedure vastleggen (geen anonieme links, vervaldatum 30 dgn)</span></button>' +
             '</div>' +
           '</div>';
       } else {
@@ -1000,12 +1103,12 @@
         const syncBanner = state.hasSyncConflict && !state.syncConflictResolved
           ? '<div class="collab-card" style="border-color:var(--roc-warning);background:var(--roc-warning-bg);">' +
               '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">' +
-                '<strong>⚠ OneDrive synchronisatieconflict gedetecteerd</strong>' +
-                '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="resolve-sync">Versies samenvoegen &amp; oplossen</button>' +
+                '<strong class="wex-inline-lbl">' + wexIcon('warning', 16) + '<span>OneDrive synchronisatieconflict gedetecteerd</span></strong>' +
+                '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="resolve-sync">' + wexIcon('sync', 15) + '<span>Versies samenvoegen &amp; oplossen</span></button>' +
               '</div>' +
               '<div class="wex-sync-compare">' +
-                '<div class="wex-sync-ver"><strong>💻 Laptop-versie (lokaal)</strong><span>Gewijzigd: vandaag 10:14 · offline bewerkt</span><span>Bevat jouw laatste paragraaf-updates.</span></div>' +
-                '<div class="wex-sync-ver"><strong>☁ OneDrive Cloud-versie</strong><span>Gewijzigd: vandaag 10:18 · collega op SharePoint</span><span>Bevat opmerkingen van je stagebegeleider.</span></div>' +
+                '<div class="wex-sync-ver"><strong class="wex-inline-lbl">' + wexIcon('laptop', 15) + '<span>Laptop-versie (lokaal)</span></strong><span>Gewijzigd: vandaag 10:14 · offline bewerkt</span><span>Bevat jouw laatste paragraaf-updates.</span></div>' +
+                '<div class="wex-sync-ver"><strong class="wex-inline-lbl">' + wexNavIcon('cloud', 16) + '<span>OneDrive Cloud-versie</span></strong><span>Gewijzigd: vandaag 10:18 · collega op SharePoint</span><span>Bevat opmerkingen van je stagebegeleider.</span></div>' +
               '</div>' +
             '</div>'
           : '';
@@ -1016,9 +1119,9 @@
 
         const moveBannerHtml = cutFile
           ? '<div class="wex-move-banner" role="status">' +
-              '<span class="wex-move-banner__text">✂ <strong>' + escapeHtml(cutFile.name) + '</strong> geselecteerd — klik op een map om direct te verplaatsen, of gebruik <em>Hier plakken</em>.</span>' +
+              '<span class="wex-move-banner__text wex-inline-lbl">' + wexIcon('cut', 15) + '<span><strong>' + escapeHtml(cutFile.name) + '</strong> geselecteerd — klik op een map om direct te verplaatsen, of gebruik <em>Hier plakken</em>.</span></span>' +
               '<div class="wex-move-banner__actions">' +
-                '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="paste-file">📋 Hier plakken</button>' +
+                '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="paste-file">' + wexIcon('paste', 15) + '<span>Hier plakken</span></button>' +
                 '<button type="button" class="wex-icon-btn" data-odact="cancel-cut">Annuleren</button>' +
               '</div>' +
             '</div>'
@@ -1083,8 +1186,8 @@
               '<div class="wex-details-row wex-details-row--win11' + (isSel ? ' is-selected' : '') + pasteReadyCls + '" data-ctx-type="folder" data-ctx-id="' + escapeHtml(fl.id) + '" data-drop-folder="' + escapeHtml(fl.id) + '">' +
                 (isRenaming
                   ? '<div class="wex-dialog__row"><input type="text" class="wex-inline-edit__input" data-odinput="inline-rename" value="' + escapeHtml(fl.name) + '" aria-label="Mapnaam wijzigen"><button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="commit-rename">✓</button><button type="button" class="wex-icon-btn" data-odact="cancel-inline">✕</button></div>'
-                  : '<button type="button" class="wex-icon-btn wex-details-name" data-odselect-folder="' + escapeHtml(fl.id) + '" data-odopen-dbl="' + escapeHtml(fl.id) + '">' + folderSvg(20, fl.area === 'sharepoint') + '<strong>' + escapeHtml(fl.name) + '</strong>' + (cutFile ? ' <span class="collab-badge collab-badge--ok">📋 Plak hier</span>' : '') + '</button>') +
-                '<span class="wex-sync-pill" title="Gesynchroniseerd met OneDrive">✔</span>' +
+                  : '<button type="button" class="wex-icon-btn wex-details-name" data-odselect-folder="' + escapeHtml(fl.id) + '" data-odopen-dbl="' + escapeHtml(fl.id) + '">' + folderSvg(20, fl.area === 'sharepoint') + '<strong>' + escapeHtml(fl.name) + '</strong>' + (cutFile ? ' <span class="collab-badge collab-badge--ok wex-inline-lbl">' + wexIcon('paste', 13) + '<span>Plak hier</span></span>' : '') + '</button>') +
+                '<span class="wex-sync-pill" title="Gesynchroniseerd met OneDrive">' + wexIcon('check', 14, 'wex-sync-ok') + '</span>' +
                 '<span class="wex-details-cell wex-col-modified">12-12-2026 09:40</span>' +
                 '<span class="wex-details-cell wex-col-type">Bestandsmap</span>' +
                 '<span class="wex-details-cell wex-col-size">' + flCount + ' item(s)</span>' +
@@ -1107,7 +1210,7 @@
                     folderSvg(tileSvgSize, fl.area === 'sharepoint') +
                     '<span class="wex-tile__name">' + escapeHtml(fl.name) + '</span>' +
                     '<span class="wex-tile__meta">' +
-                      (cutFile ? '<span class="collab-badge collab-badge--ok">📋 Plak hier</span>' : '<span class="collab-badge">' + flCount + ' item(s)</span>') +
+                      (cutFile ? '<span class="collab-badge collab-badge--ok wex-inline-lbl">' + wexIcon('paste', 13) + '<span>Plak hier</span></span>' : '<span class="collab-badge">' + flCount + ' item(s)</span>') +
                     '</span>' +
                   '</button>') +
             '</div>'
@@ -1124,7 +1227,9 @@
           const typeLabel = lowExt === 'xlsx' ? 'Microsoft Excel-werkblad' : (lowExt === 'pptx' ? 'Microsoft PowerPoint' : (lowExt === 'pdf' ? 'PDF-document' : 'Microsoft Word-document'));
           const sizeLabel = getFileSizeKb(f) + ' kB';
           const modMin = getFileModifiedMinute(f);
-          const syncIcon = f.share && f.share.scope === 'anyone' ? '🌐' : '☁';
+          const syncIcon = f.share && f.share.scope === 'anyone'
+            ? wexIcon('globe', 14, 'wex-sync-public')
+            : wexIcon('cloudOutline', 15, 'wex-sync-cloud');
           const spBadgesHtml = renderSharePointMetaBadges(f);
 
           if (state.viewMode === 'details') {
@@ -1202,7 +1307,7 @@
           moveBannerHtml +
           spMetaBar +
           '<div class="wex-canvas-hint">' +
-            '<span>Windows 11 Verkenner: selecteer een bestand voor <strong>📁 Verplaatsen</strong>, <strong>🔗 Delen</strong>, <strong>🕒 Versies</strong> en <strong>🏷 Metadata</strong>, of gebruik <strong>✂ Knippen</strong> → klik op een map.</span>' +
+            '<span>Windows 11 Verkenner: selecteer een bestand voor <strong>Verplaatsen</strong>, <strong>Delen</strong>, <strong>Versies</strong> en <strong>Metadata</strong>, of gebruik <strong>Knippen</strong> → klik op een map.</span>' +
           '</div>' +
           renderActiveDialog(selFile) +
           itemsContainerHtml;
@@ -1239,19 +1344,19 @@
 
       const moreMenuHtml =
         '<div class="wex-menu__section">Bestandsopties' + (selFile ? ' (' + escapeHtml(selFile.name) + ')' : '') + '</div>' +
-        '<button type="button" class="wex-menu-item" role="menuitem" data-odact="open-dialog-move"' + (selFile ? '' : ' disabled') + '><span>📁 Verplaatsen naar map…</span></button>' +
-        '<button type="button" class="wex-menu-item" role="menuitem" data-odact="open-dialog-versions"' + (selFile ? '' : ' disabled') + '><span>🕒 Versiegeschiedenis…</span></button>' +
-        '<button type="button" class="wex-menu-item" role="menuitem" data-odact="open-dialog-meta"' + (selFile ? '' : ' disabled') + '><span>🏷 Eigenschappen &amp; Metadata…</span></button>' +
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odact="open-dialog-move"' + (selFile ? '' : ' disabled') + '><span class="wex-inline-lbl">' + wexIcon('move', 15) + '<span>Verplaatsen naar map…</span></span></button>' +
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odact="open-dialog-versions"' + (selFile ? '' : ' disabled') + '><span class="wex-inline-lbl">' + wexIcon('history', 15) + '<span>Versiegeschiedenis…</span></span></button>' +
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odact="open-dialog-meta"' + (selFile ? '' : ' disabled') + '><span class="wex-inline-lbl">' + wexIcon('tag', 15) + '<span>Eigenschappen &amp; Metadata…</span></span></button>' +
         '<div class="wex-menu-divider"></div>' +
         '<div class="wex-menu__section">Locaties</div>' +
-        '<button type="button" class="wex-menu-item" role="menuitem" data-odtab="sharepoint"><span>SharePoint-bibliotheek openen</span></button>' +
-        '<button type="button" class="wex-menu-item" role="menuitem" data-odtab="recycle"><span>Prullenbak openen (' + deletedFiles.length + ')</span></button>';
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odtab="sharepoint"><span class="wex-inline-lbl">' + wexNavIcon('sharepoint', 15) + '<span>SharePoint-bibliotheek openen</span></span></button>' +
+        '<button type="button" class="wex-menu-item" role="menuitem" data-odtab="recycle"><span class="wex-inline-lbl">' + wexNavIcon('recycle', 15) + '<span>Prullenbak openen (' + deletedFiles.length + ')</span></span></button>';
 
       const selectionStatusText = selFile
         ? ' · 1 item geselecteerd (' + escapeHtml(selFile.name) + ', ' + getFileSizeKb(selFile) + ' kB)'
         : (selFolder ? ' · 1 map geselecteerd (' + escapeHtml(selFolder.name) + ')' : '');
 
-      let statusHelpText = 'Tip: klik op een bestand voor opties, of gebruik + Nieuw ▾ voor een map.';
+      let statusHelpText = 'Tip: klik op een bestand voor opties, of gebruik + Nieuw voor een map.';
       if (state.clipboardFileId) {
         statusHelpText = 'Tip: klik op een map om het geknipte bestand direct te verplaatsen.';
       } else if (state.activeArea === 'recycle') {
@@ -1259,11 +1364,11 @@
       } else if (state.activeArea === 'guests') {
         statusHelpText = 'Tip: trek onveilige gasttoegang in en leg de databeheerprocedure vast.';
       } else if (state.activeArea === 'sharepoint') {
-        statusHelpText = 'Tip: voeg metadatakolommen toe of open 🏷 Metadata bij een bestand.';
+        statusHelpText = 'Tip: voeg metadatakolommen toe of open Metadata bij een bestand.';
       } else if (selFile) {
-        statusHelpText = 'Tip: gebruik 📁 Verplaatsen, 🔗 Delen, 🕒 Versies of 🏷 Metadata.';
+        statusHelpText = 'Tip: gebruik Verplaatsen, Delen, Versies of Metadata in de opdrachtbalk.';
       } else if (selFolder) {
-        statusHelpText = 'Tip: klik op 📂 Openen (of dubbelklik) om deze map te openen.';
+        statusHelpText = 'Tip: klik op Openen (of dubbelklik) om deze map te openen.';
       }
 
       const showDirectMetaBtns = Boolean(selFile || state.activeArea === 'sharepoint');
@@ -1276,43 +1381,43 @@
           '</div>' +
           '<div class="wex-addressbar">' +
             '<div class="wex-nav-arrows">' +
-              '<button type="button" class="wex-icon-btn" data-odact="nav-back" aria-label="Terug" title="Terug"' + (ui.history.length > 1 ? '' : ' disabled') + '>←</button>' +
-              '<button type="button" class="wex-icon-btn" data-odact="nav-up" aria-label="Map omhoog" title="Een niveau omhoog (Alt+↑)"' + (canGoUp ? '' : ' disabled') + '>↑</button>' +
+              '<button type="button" class="wex-icon-btn" data-odact="nav-back" aria-label="Terug" title="Terug"' + (ui.history.length > 1 ? '' : ' disabled') + '>' + wexIcon('back', 15) + '</button>' +
+              '<button type="button" class="wex-icon-btn" data-odact="nav-up" aria-label="Map omhoog" title="Een niveau omhoog (Alt+↑)"' + (canGoUp ? '' : ' disabled') + '>' + wexIcon('up', 15) + '</button>' +
             '</div>' +
             '<div class="wex-breadcrumbs" aria-label="Mappad">' + breadcrumbsHtml + '</div>' +
             '<input type="search" class="wex-search" data-odinput="search" value="' + escapeHtml(state.searchQuery) + '" placeholder="Zoeken in map…" aria-label="Zoeken in huidige map">' +
           '</div>' +
           '<div class="wex-commandbar" role="toolbar" aria-label="Bestandsverkenner opdrachtbalk">' +
             '<div class="wex-dropdown-wrap">' +
-              '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-oddrop="new" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'new') + '">+ Nieuw ▾</button>' +
+              '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-oddrop="new" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'new') + '">' + wexIcon('plus', 15) + '<span>Nieuw</span><span class="wex-caret" aria-hidden="true">▾</span></button>' +
               (ui.openMenu === 'new' ? '<div class="wex-menu" role="menu" aria-label="Nieuw menu">' + newMenuHtml + '</div>' : '') +
             '</div>' +
             '<span class="wex-cmd-sep" aria-hidden="true"></span>' +
-            (selFolder ? '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="open-selected-folder" title="Geselecteerde map openen (Enter)">📂 Openen</button>' : '') +
-            '<button type="button" class="wex-icon-btn" data-odact="cut-file" title="Knippen (Ctrl+X)"' + (selFile ? '' : ' disabled') + '>✂ Knippen</button>' +
-            '<button type="button" class="wex-icon-btn" data-odact="paste-file" title="Plakken in huidige map (Ctrl+V)"' + (state.clipboardFileId ? '' : ' disabled') + '>📋 Plakken</button>' +
-            '<button type="button" class="wex-icon-btn" data-odact="start-rename" title="Naam wijzigen (F2)"' + (canRename ? '' : ' disabled') + '>✏ Naam wijzigen</button>' +
-            '<button type="button" class="wex-icon-btn" data-odact="open-dialog-share" title="OneDrive deelrechten instellen"' + (selFile ? '' : ' disabled') + '>🔗 Delen</button>' +
-            '<button type="button" class="wex-icon-btn" data-odact="open-dialog-move" title="Bestand verplaatsen naar een andere map"' + (selFile ? '' : ' disabled') + '>📁 Verplaatsen</button>' +
+            (selFolder ? '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="open-selected-folder" title="Geselecteerde map openen (Enter)">' + wexIcon('open', 15) + '<span>Openen</span></button>' : '') +
+            '<button type="button" class="wex-icon-btn" data-odact="cut-file" title="Knippen (Ctrl+X)"' + (selFile ? '' : ' disabled') + '>' + wexIcon('cut', 15) + '<span>Knippen</span></button>' +
+            '<button type="button" class="wex-icon-btn" data-odact="paste-file" title="Plakken in huidige map (Ctrl+V)"' + (state.clipboardFileId ? '' : ' disabled') + '>' + wexIcon('paste', 15) + '<span>Plakken</span></button>' +
+            '<button type="button" class="wex-icon-btn" data-odact="start-rename" title="Naam wijzigen (F2)"' + (canRename ? '' : ' disabled') + '>' + wexIcon('rename', 15) + '<span aria-hidden="true">Naam wijzigen</span><span class="wex-vh">✏ Naam wijzigen</span></button>' +
+            '<button type="button" class="wex-icon-btn" data-odact="open-dialog-share" title="OneDrive deelrechten instellen"' + (selFile ? '' : ' disabled') + '>' + wexIcon('share', 15) + '<span>Delen</span></button>' +
+            '<button type="button" class="wex-icon-btn" data-odact="open-dialog-move" title="Bestand verplaatsen naar een andere map"' + (selFile ? '' : ' disabled') + '>' + wexIcon('move', 15) + '<span>Verplaatsen</span></button>' +
             (showDirectMetaBtns
-              ? '<button type="button" class="wex-icon-btn" data-odact="open-dialog-versions" title="Versiegeschiedenis bekijken of herstellen"' + (selFile ? '' : ' disabled') + '>🕒 Versies</button>' +
-                '<button type="button" class="wex-icon-btn" data-odact="open-dialog-meta" title="Eigenschappen en SharePoint-metadata bewerken"' + (selFile ? '' : ' disabled') + '>🏷 Metadata</button>'
+              ? '<button type="button" class="wex-icon-btn" data-odact="open-dialog-versions" title="Versiegeschiedenis bekijken of herstellen"' + (selFile ? '' : ' disabled') + '>' + wexIcon('history', 15) + '<span aria-hidden="true">Versies</span><span class="wex-vh">🕒 Versies</span></button>' +
+                '<button type="button" class="wex-icon-btn" data-odact="open-dialog-meta" title="Eigenschappen en SharePoint-metadata bewerken"' + (selFile ? '' : ' disabled') + '>' + wexIcon('tag', 15) + '<span aria-hidden="true">Metadata</span><span class="wex-vh">🏷 Metadata</span></button>'
               : '') +
-            '<button type="button" class="wex-icon-btn wex-icon-btn--danger" data-odact="delete-file" title="Naar Prullenbak (Del)"' + (selFile ? '' : ' disabled') + '>🗑 Verwijderen</button>' +
+            '<button type="button" class="wex-icon-btn wex-icon-btn--danger" data-odact="delete-file" title="Naar Prullenbak (Del)"' + (selFile ? '' : ' disabled') + '>' + wexIcon('trash', 15) + '<span>Verwijderen</span></button>' +
             '<span class="wex-cmd-sep" aria-hidden="true"></span>' +
-            '<button type="button" class="wex-icon-btn" data-odact="undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken"' + (undoHistory.canUndo() ? '' : ' disabled') + '>↩</button>' +
-            '<button type="button" class="wex-icon-btn" data-odact="redo" title="Opnieuw uitvoeren (Ctrl+Y)" aria-label="Opnieuw uitvoeren"' + (undoHistory.canRedo() ? '' : ' disabled') + '>↪</button>' +
+            '<button type="button" class="wex-icon-btn" data-odact="undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken"' + (undoHistory.canUndo() ? '' : ' disabled') + '>' + wexIcon('undo', 15) + '</button>' +
+            '<button type="button" class="wex-icon-btn" data-odact="redo" title="Opnieuw uitvoeren (Ctrl+Y)" aria-label="Opnieuw uitvoeren"' + (undoHistory.canRedo() ? '' : ' disabled') + '>' + wexIcon('redo', 15) + '</button>' +
             '<span class="wex-cmd-sep" aria-hidden="true"></span>' +
             '<div class="wex-dropdown-wrap">' +
-              '<button type="button" class="wex-icon-btn" data-oddrop="sort" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'sort') + '">⇅ Sorteren ▾</button>' +
+              '<button type="button" class="wex-icon-btn" data-oddrop="sort" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'sort') + '">' + wexIcon('sort', 15) + '<span>Sorteren</span><span class="wex-caret" aria-hidden="true">▾</span></button>' +
               (ui.openMenu === 'sort' ? '<div class="wex-menu" role="menu" aria-label="Sorteren menu">' + sortMenuHtml + '</div>' : '') +
             '</div>' +
             '<div class="wex-dropdown-wrap">' +
-              '<button type="button" class="wex-icon-btn" data-oddrop="view" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'view') + '">☰ Weergeven ▾</button>' +
+              '<button type="button" class="wex-icon-btn" data-oddrop="view" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'view') + '">' + wexIcon('view', 15) + '<span>Weergeven</span><span class="wex-caret" aria-hidden="true">▾</span></button>' +
               (ui.openMenu === 'view' ? '<div class="wex-menu" role="menu" aria-label="Weergeven menu">' + viewMenuHtml + '</div>' : '') +
             '</div>' +
             '<div class="wex-dropdown-wrap">' +
-              '<button type="button" class="wex-icon-btn" data-oddrop="more" aria-label="Meer bestandsacties" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'more') + '">••• Meer ▾</button>' +
+              '<button type="button" class="wex-icon-btn" data-oddrop="more" aria-label="Meer bestandsacties" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'more') + '">' + wexIcon('more', 15) + '<span>Meer</span><span class="wex-caret" aria-hidden="true">▾</span></button>' +
               (ui.openMenu === 'more' ? '<div class="wex-menu" role="menu" aria-label="Meer acties menu">' + moreMenuHtml + '</div>' : '') +
             '</div>' +
           '</div>' +
@@ -1330,9 +1435,9 @@
               ' · <span class="wex-status-tip">' + escapeHtml(statusHelpText) + '</span>' +
             '</span>' +
             '<div class="wex-statusbar__right">' +
-              '<span class="wex-tenant-badge">' + getRocvaMark(15) + '<span>☁ OneDrive – ROCvA · Gesynchroniseerd</span></span>' +
-              '<button type="button" class="wex-view-toggle' + (state.viewMode === 'details' ? ' is-active' : '') + '" data-odact="set-view" data-val="details" aria-pressed="' + (state.viewMode === 'details') + '" title="Detailsweergave" aria-label="Detailsweergave">☰</button>' +
-              '<button type="button" class="wex-view-toggle' + (state.viewMode === 'tiles' ? ' is-active' : '') + '" data-odact="set-view" data-val="tiles" aria-pressed="' + (state.viewMode === 'tiles') + '" title="Grote pictogrammen" aria-label="Pictogramweergave">⊞</button>' +
+              '<span class="wex-tenant-badge">' + wexNavIcon('cloud', 16) + '<span>OneDrive – ROC van Amsterdam · Gesynchroniseerd</span></span>' +
+              '<button type="button" class="wex-view-toggle' + (state.viewMode === 'details' ? ' is-active' : '') + '" data-odact="set-view" data-val="details" aria-pressed="' + (state.viewMode === 'details') + '" title="Detailsweergave" aria-label="Detailsweergave">' + wexIcon('details', 15) + '</button>' +
+              '<button type="button" class="wex-view-toggle' + (state.viewMode === 'tiles' ? ' is-active' : '') + '" data-odact="set-view" data-val="tiles" aria-pressed="' + (state.viewMode === 'tiles') + '" title="Grote pictogrammen" aria-label="Pictogramweergave">' + wexIcon('tiles', 15) + '</button>' +
             '</div>' +
           '</div>' +
         '</div>';
@@ -1837,9 +1942,24 @@
             if (cur && cur.parentId) navigateToFolder(cur.parentId);
           } else if (act === 'nav-back') {
             if (ui.history.length > 1) {
-              ui.history.pop();
+              const leftId = ui.history.pop();
               const prevId = ui.history[ui.history.length - 1];
-              if (prevId) navigateToFolder(prevId);
+              if (prevId) {
+                if (leftId) ui.forward.push(leftId);
+                navigateToFolder(prevId, true);
+              }
+            }
+          } else if (act === 'nav-forward') {
+            const nextId = ui.forward.pop();
+            if (nextId) navigateToFolder(nextId, true);
+          } else if (act === 'refresh') {
+            const curFl = getFolderById(state.currentFolderId);
+            sync('"' + (curFl ? curFl.name : 'Deze map') + '" is vernieuwd — alle bestanden zijn gesynchroniseerd met OneDrive.', 'info');
+          } else if (act === 'copy-link' && selFile) {
+            if (!selFile.share || selFile.share.scope === 'private') {
+              sync('Er is nog geen koppeling: kies eerst wie toegang krijgt en klik op "Deelrechten opslaan".', 'info');
+            } else {
+              sync('Koppeling naar "' + selFile.name + '" gekopieerd. ' + describeShare(selFile.share.scope, selFile.share.role, selFile.share.expiry, selFile.containsPii) + '.', 'success');
             }
           } else if (act === 'toggle-view') {
             state.viewMode = state.viewMode === 'tiles' ? 'details' : 'tiles';

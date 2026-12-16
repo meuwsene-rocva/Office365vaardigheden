@@ -6896,3 +6896,449 @@ input.prod-suitebar__search {
   flex: 1 1 auto;
   min-width: 0;
 }
+
+/* ==== R7 Collab Visual Fidelity (OneDrive Verkenner, Teams, Productivity, Security/AI) ==== */
+
+/* Hide duplicate inner min/max/close controls when hosted inside .win11-window */
+.win11-window .wex-winctl,
+.win11-window .teams-winctl {
+  display: none;
+}
+
+/* OneDrive / Windows 11 Verkenner */
+.wex-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wex-inline-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wex-ico,
+.wex-navico,
+.wex-caret {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.wex-caret {
+  opacity: 0.72;
+  margin-left: 2px;
+}
+
+.wex-sync-ok {
+  color: #107c10;
+}
+
+.wex-sync-cloud {
+  color: #0078d4;
+}
+
+.wex-sync-public {
+  color: #c50f1f;
+}
+
+[data-od-root] .wex-crumb,
+[data-od-root] .wex-sync-pill,
+[data-od-root] .wex-tenant-badge,
+[data-od-root] .wex-view-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-od-root] .wex-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-od-root] .wex-tree-btn__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+[data-od-root] .wex-folder-svg,
+[data-od-root] .wex-file-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+/* Microsoft Teams */
+.teams-inline-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.teams-ico--sm {
+  width: 15px;
+  height: 15px;
+  flex: none;
+}
+
+[data-teams-root] .teams-chan__lock {
+  display: inline-flex;
+  align-items: center;
+  color: #616161;
+  flex-shrink: 0;
+}
+
+[data-teams-root] .teams-tile__hand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #d97706;
+}
+
+[data-teams-root] .teams-sharecard__thumb {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* OneNote / Forms / Planner */
+.r7-ico,
+.r7-prog {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+[data-prod-root] .prod-rb-btn--ico {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 8px;
+  justify-content: center;
+}
+
+[data-prod-root] .prod-rb-letter {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+[data-prod-root] .prod-rb-letter--i {
+  font-style: italic;
+  font-weight: 600;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 15px;
+}
+
+[data-prod-root] .prod-rb-gallery {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 2px;
+  border: 1px solid #e1dfdd;
+  border-radius: 6px;
+  background: #faf9f8;
+}
+
+[data-prod-root] .prod-rb-style {
+  background: #ffffff;
+  border-color: transparent;
+  padding: 0 10px;
+}
+
+[data-prod-root] .prod-rb-style:hover {
+  border-color: #c8c6c4;
+  background: #f3f2f1;
+}
+
+[data-prod-root] .prod-rb-style--h1 {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1f4e79;
+}
+
+[data-prod-root] .prod-rb-style--h2 {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2e75b5;
+}
+
+[data-prod-root] .prod-rb-tag {
+  background: #ffffff;
+  border-color: transparent;
+}
+
+[data-prod-root] .prod-rb-tag[aria-pressed="true"] {
+  background: #f3e8ff;
+  border-color: #7719aa;
+  color: #4c1d95;
+}
+
+[data-prod-root] .prod-tag-ico.r7-tagico {
+  width: 16px;
+  height: 16px;
+  border: none;
+  background: transparent;
+}
+
+[data-prod-root] .prod-tag-ico--todo.r7-tagico {
+  color: #7719aa;
+}
+
+[data-prod-root] .prod-tag-ico--star.r7-tagico {
+  color: #d97706;
+}
+
+[data-prod-root] .prod-tag-ico--q.r7-tagico {
+  color: #0f6cbd;
+}
+
+[data-prod-root] .prod-on-tag--todo {
+  background: #f5f3ff;
+  border-color: #ddd6fe;
+  color: #5b21b6;
+}
+
+[data-prod-root] .prod-on-tag--star {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+[data-prod-root] .prod-on-tag--q {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+[data-prod-root] .prod-rb-ink--pen[aria-pressed="true"] {
+  border-color: #1f2937;
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+[data-prod-root] .prod-rb-ink--marker[aria-pressed="true"] {
+  border-color: #eab308;
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+[data-prod-root] .prod-rb-ink--eraser[aria-pressed="true"] {
+  border-color: #db2777;
+  background: #fce7f3;
+  color: #9d174d;
+}
+
+[data-prod-root] .prod-on-meeting strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-prod-root] .prod-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-prod-root] .prod-fq__tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+[data-prod-root] .prod-fq__tool {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+  background: #ffffff;
+  border-color: #e1dfdd;
+  color: #323130;
+}
+
+[data-prod-root] .prod-fq__tool:hover:not(:disabled) {
+  background: #e6f4f1;
+  border-color: #008272;
+  color: #005a4f;
+}
+
+[data-prod-root] .prod-fq__tool:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+[data-prod-root] .prod-fq__delopt {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
+}
+
+[data-prod-root] .prod-fq__star,
+[data-prod-root] .prod-fprev__star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+[data-prod-root] .prod-fresp-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  vertical-align: middle;
+}
+
+[data-prod-root] .prod-fresp-empty__ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #e6f4f1;
+  color: #008272;
+}
+
+[data-prod-root] .prod-fshare__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-prod-root] .prod-pl-prog,
+[data-prod-root] .prod-pl-prog--doing,
+[data-prod-root] .prod-pl-prog--done {
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+[data-prod-root] .prod-pl-warn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+[data-prod-root] .prod-pl-quickbar__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+}
+
+/* Security / AVG / Phishing / Copilot AI */
+.sec-ico {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.sec-inline-lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-sec-root] .sec-appbar__url,
+[data-sec-root] .sec-word-cmd,
+[data-sec-root] .sec-cop-scrub,
+[data-sec-root] .sec-cop-cite,
+[data-sec-root] .sec-purview__head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-sec-root] .sec-auth-logo,
+[data-sec-root] .sec-signin__eye,
+[data-sec-root] .sec-label-bar__ico,
+[data-sec-root] .sec-hot__flag,
+[data-sec-root] .sec-cop-claim__flag,
+[data-sec-root] .sec-sms-av,
+[data-sec-root] .sec-sms-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+[data-sec-root] .sec-cop-resp__head,
+[data-sec-root] .sec-cop-hello {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+[data-sec-root] .sec-cop-glyph--svg {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+[data-sec-root] .sec-cop-glyph--sm.sec-cop-glyph--svg {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+}
+
+[data-sec-root] .sec-cop-svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+[data-sec-root] .sec-cop-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+[data-sec-root] .sec-cop-icon--text {
+  padding: 6px 12px;
+}
+
+[data-sec-root] .sec-flag-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  opacity: 0.65;
+  flex-shrink: 0;
+}
+
+[data-sec-root] .collab-menu__item,
+[data-prod-root] .collab-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (max-width: 640px) {
+  [data-prod-root] .prod-rb-gallery {
+    max-width: 100%;
+  }
+
+  [data-prod-root] .prod-fq__tools {
+    margin-left: 0;
+  }
+}
+

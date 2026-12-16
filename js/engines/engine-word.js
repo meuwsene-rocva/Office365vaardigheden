@@ -19,7 +19,7 @@
   }
 
   const WORD_LABELS = {
-    style: { normal: 'Standaard', title: 'Titel', heading1: 'Kop 1', heading2: 'Kop 2' },
+    style: { normal: 'Standaard', nospacing: 'Geen afstand', title: 'Titel', heading1: 'Kop 1', heading2: 'Kop 2' },
     margins: { normal: 'Normaal', narrow: 'Smal', wide: 'Breed' },
     orientation: { portrait: 'Staand', landscape: 'Liggend' },
     styleSet: { standaard: 'Standaard', zakelijk: 'Zakelijk', modern: 'Modern' },
@@ -71,6 +71,35 @@
     print: '<rect x="5" y="2.5" width="10" height="15" rx="1"/><path d="M7.5 6h5M7.5 9h5M7.5 12h5"/>',
     web: '<rect x="2.5" y="4" width="15" height="12" rx="1"/><path d="M2.5 7.5h15M5 5.8h.01M7 5.8h.01"/>',
     add: '<path d="M10 4v12M4 10h12"/>',
+    paste: '<path d="M7 4H5.5A1.5 1.5 0 0 0 4 5.5v10A1.5 1.5 0 0 0 5.5 17H8.5"/><path d="M13 4h1.5A1.5 1.5 0 0 1 16 5.5V8"/><rect x="7" y="2.5" width="6" height="3" rx="1"/><rect x="10" y="9.5" width="7" height="8" rx="1"/>',
+    cut: '<circle cx="6" cy="14.5" r="2.5"/><circle cx="14" cy="14.5" r="2.5"/><path d="M7.5 12.5L14 3M12.5 12.5L6 3"/>',
+    copy: '<rect x="7" y="6" width="9" height="11" rx="1.5"/><path d="M13 6V4.5A1.5 1.5 0 0 0 11.5 3h-6A1.5 1.5 0 0 0 4 4.5v8A1.5 1.5 0 0 0 5.5 14H7"/>',
+    marker: '<path d="M5.5 12.5l7-7 2.5 2.5-7 7H5.5z"/><path d="M11 7l2.5 2.5M5.5 15h-2"/>',
+    grow: '<path d="M2.5 16l4-11 4 11M4 12h5"/><path d="M13 8l2.5-3 2.5 3M15.5 5v6"/>',
+    shrink: '<path d="M2.5 16l4-11 4 11M4 12h5"/><path d="M13 8l2.5 3 2.5-3M15.5 11V5"/>',
+    clearfmt: '<path d="M4 5h9M8.5 5L6 15"/><path d="M11.5 11.5l5 5M16.5 11.5l-5 5"/>',
+    numbering: '<path d="M8.5 5.5h9M8.5 10h9M8.5 14.5h9"/><path d="M3 4.3l1.2-.8v4"/><path d="M2.8 12.2a1.1 1.1 0 0 1 2.2.2c0 .9-2.2 1.6-2.2 2.6H5"/>',
+    multilevel: '<path d="M3 5h2M7.5 5h9.5M5.5 10h2M10 10h7M8 15h2M12.5 15h4.5"/>',
+    alignleft: '<path d="M3 5h14M3 8.5h9M3 12h14M3 15.5h9"/>',
+    aligncenter: '<path d="M3 5h14M5.5 8.5h9M3 12h14M5.5 15.5h9"/>',
+    alignright: '<path d="M3 5h14M8 8.5h9M3 12h14M8 15.5h9"/>',
+    justify: '<path d="M3 5h14M3 8.5h14M3 12h14M3 15.5h14"/>',
+    outdent: '<path d="M9 6h8M9 10h8M9 14h8M3 3.5h14M3 16.5h14"/><path d="M6.5 7.5L4 10l2.5 2.5"/>',
+    indent: '<path d="M9 6h8M9 10h8M9 14h8M3 3.5h14M3 16.5h14"/><path d="M3.5 7.5L6 10l-2.5 2.5"/>',
+    replace: '<path d="M4 7.5h10.5L12 5M16 12.5H5.5L8 15"/>',
+    select: '<path d="M6 3l9 7.2-4.2.6 2.4 4.6-1.8.9-2.4-4.6L6 14.5z"/>',
+    accept: '<rect x="3" y="3" width="14" height="14" rx="2"/><path d="M6.5 10.2l2.4 2.4 4.6-5"/>',
+    reject: '<rect x="3" y="3" width="14" height="14" rx="2"/><path d="M7 7l6 6M13 7l-6 6"/>',
+    pagebreak: '<path d="M5 8V3h7l3 3v2M5 12v5h10v-5"/><path d="M2.5 10h2M7 10h2M11 10h2M15.5 10h2"/>',
+    textbox: '<rect x="3" y="4" width="14" height="12" rx="1"/><path d="M7 8h6M10 8v5"/>',
+    spelling: '<path d="M2.5 13l3-8 3 8M3.6 10.5h3.8"/><path d="M10.5 12.5l2.2 2.2 4.8-5.2"/>',
+    ruler: '<rect x="2.5" y="6.5" width="15" height="7" rx="1"/><path d="M5.5 6.5v3M8.5 6.5v2M11.5 6.5v3M14.5 6.5v2"/>',
+    grid: '<rect x="3" y="3" width="14" height="14" rx="1"/><path d="M3 7.7h14M3 12.3h14M7.7 3v14M12.3 3v14"/>',
+    navpane: '<rect x="2.5" y="4" width="15" height="12" rx="1"/><path d="M7.5 4v12M4 7h2M4 9.5h2"/>',
+    onepage: '<rect x="5" y="2.5" width="10" height="15" rx="1"/><path d="M7.5 6h5M7.5 9h5M7.5 12h3"/>',
+    merge: '<rect x="2.5" y="5" width="9" height="10" rx="1"/><path d="M2.5 5.5L7 9.5l4.5-4"/><path d="M13 10h4.5M15.5 7.5L18 10l-2.5 2.5"/>',
+    caption: '<rect x="3" y="3" width="14" height="9" rx="1"/><path d="M4 15h12M4 17.5h8"/>',
+    pagecolor: '<path d="M4 16l6-12 6 12z"/><path d="M6.5 11h7"/>',
   };
 
   function ico(name, cls) {
@@ -635,18 +664,20 @@
         const isCur = blocks[i].getAttribute('data-block-id') === bid;
         blocks[i].classList.toggle('is-selected', isCur);
       }
-      const boldBtn = containerEl.querySelector('[data-wact="toggle"][data-prop="bold"]');
-      if (boldBtn) boldBtn.setAttribute('aria-pressed', String(Boolean(b.bold)));
-      const italicBtn = containerEl.querySelector('[data-wact="toggle"][data-prop="italic"]');
-      if (italicBtn) italicBtn.setAttribute('aria-pressed', String(Boolean(b.italic)));
-      const ulBtn = containerEl.querySelector('[data-wact="toggle"][data-prop="underline"]');
-      if (ulBtn) ulBtn.setAttribute('aria-pressed', String(Boolean(b.underline)));
-      const h1Btn = containerEl.querySelector('[data-wact="style"][data-val="heading1"]');
-      if (h1Btn) h1Btn.setAttribute('aria-pressed', String(b.style === 'heading1'));
-      const styleBtnSpan = containerEl.querySelector('[data-wdrop="styles"] > span:first-child');
+      const pressBtns = containerEl.querySelectorAll('[data-wact][aria-pressed]');
+      for (let pi = 0; pi < pressBtns.length; pi += 1) {
+        const pAct = pressBtns[pi].getAttribute('data-wact');
+        const pVal = pressBtns[pi].getAttribute('data-val');
+        let pressed = null;
+        if (pAct === 'toggle') pressed = Boolean(b[pressBtns[pi].getAttribute('data-prop')]);
+        else if (pAct === 'style') pressed = b.style === pVal;
+        else if (pAct === 'align') pressed = b.align === pVal;
+        else if (pAct === 'list') pressed = b.list === pVal;
+        if (pressed !== null) pressBtns[pi].setAttribute('aria-pressed', String(pressed));
+      }
+      const styleBtnSpan = containerEl.querySelector('[data-wdrop="styles"] [data-wstyle-current]');
       if (styleBtnSpan) {
-        const styleLabel = b.style === 'heading1' ? 'Kop 1' : b.style === 'heading2' ? 'Kop 2' : b.style === 'title' ? 'Titel' : 'Standaard';
-        styleBtnSpan.textContent = 'Stijl: ' + styleLabel;
+        styleBtnSpan.textContent = 'Stijl: ' + formatWordLabel('style', b.style);
       }
       const colorBar = containerEl.querySelector('[data-wdrop="text-color"] .ribbon-color-bar');
       if (colorBar) {
@@ -711,6 +742,32 @@
           (isOpen ? '<div class="ribbon-menu" role="menu" aria-label="' + escapeHtml(ariaLabel) + '">' + menuHtml + '</div>' : '') +
         '</div>'
       );
+    }
+
+    // --- Lint-bouwstenen zoals in Word (groep met label onderaan, grote/kleine knoppen) ---
+    function rbPressedAttr(pressed) {
+      return pressed === undefined || pressed === null ? '' : ' aria-pressed="' + Boolean(pressed) + '"';
+    }
+    function rbGroup(label, body, extraCls) {
+      return '<div class="sim-toolbar-group wr-group' + (extraCls ? ' ' + extraCls : '') + '"><div class="sim-toolbar-group__row wr-group__body">' + body + '</div><span class="sim-toolbar-group__label">' + label + '</span></div>';
+    }
+    function rbCol(html, extraCls) {
+      return '<div class="wr-col' + (extraCls ? ' ' + extraCls : '') + '">' + html + '</div>';
+    }
+    function rbRow(html) {
+      return '<div class="wr-row">' + html + '</div>';
+    }
+    function rbBig(attrs, icon, label, title, pressed) {
+      return '<button type="button" class="sim-btn wr-big" ' + attrs + rbPressedAttr(pressed) + ' title="' + escapeHtml(title || label) + '">' + ico(icon, 'word-ico wr-ico-lg') + '<span class="wr-big__label">' + label + '</span></button>';
+    }
+    function rbSmall(attrs, icon, label, title, pressed) {
+      return '<button type="button" class="sim-btn wr-sbtn" ' + attrs + rbPressedAttr(pressed) + ' title="' + escapeHtml(title || label) + '">' + ico(icon) + label + '</button>';
+    }
+    function rbIcon(attrs, iconHtml, label, title, pressed) {
+      return '<button type="button" class="sim-btn wr-ibtn" ' + attrs + rbPressedAttr(pressed) + ' aria-label="' + escapeHtml(label) + '" title="' + escapeHtml(title || label) + '">' + iconHtml + '</button>';
+    }
+    function rbCheck(attrs, label, checked) {
+      return '<button type="button" class="sim-btn wr-check" ' + attrs + ' aria-pressed="' + Boolean(checked) + '" title="' + escapeHtml(label) + '"><span class="wr-check__box" aria-hidden="true">' + (checked ? '✓' : '') + '</span>' + label + '</button>';
     }
 
     function renderFileMenuBody() {
@@ -781,6 +838,7 @@
       const styleMenu =
         '<div class="ribbon-menu__section">Stijlengalerij</div>' +
         '<button type="button" class="ribbon-menu__item' + (sel.style === 'normal' ? ' is-selected' : '') + '" role="menuitem" data-wact="style" data-val="normal"><span>Standaard</span>' + (sel.style === 'normal' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (sel.style === 'nospacing' ? ' is-selected' : '') + '" role="menuitem" data-wact="style" data-val="nospacing"><span>Geen afstand</span>' + (sel.style === 'nospacing' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item' + (sel.style === 'title' ? ' is-selected' : '') + '" role="menuitem" data-wact="style" data-val="title"><span style="font-size:15px;font-weight:800;color:#185ABD;">Titel</span>' + (sel.style === 'title' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item' + (sel.style === 'heading1' ? ' is-selected' : '') + '" role="menuitem" data-wact="style" data-val="heading1"><span style="font-size:14.5px;font-weight:700;color:#185ABD;">Kop 1</span>' + (sel.style === 'heading1' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item' + (sel.style === 'heading2' ? ' is-selected' : '') + '" role="menuitem" data-wact="style" data-val="heading2"><span style="font-size:13px;font-weight:700;color:#2563eb;">Kop 2</span>' + (sel.style === 'heading2' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
@@ -924,8 +982,8 @@
       const m = renderWordMenus(sel);
       switch (state.activeTab) {
         case 'start': {
-          const styleLabel = sel.style === 'heading1' ? 'Kop 1' : sel.style === 'heading2' ? 'Kop 2' : sel.style === 'title' ? 'Titel' : 'Standaard';
-          const fontLabel = ui.fontFamily === 'calibri' ? 'Calibri' : ui.fontFamily === 'arial' ? 'Arial' : ui.fontFamily === 'times' ? 'Times' : 'Aptos';
+          const styleLabel = formatWordLabel('style', sel.style);
+          const fontLabel = ui.fontFamily === 'calibri' ? 'Calibri' : ui.fontFamily === 'arial' ? 'Arial' : ui.fontFamily === 'times' ? 'Times New Roman' : 'Aptos (Hoofdtekst)';
           const selColor = ui.blockColors[sel.id] || 'default';
           const colorHex = selColor === 'blue' ? '#185ABD' : selColor === 'red' ? '#C81E1E' : selColor === 'green' ? '#107C41' : '#1e293b';
           const colorLabelHtml = '<span class="ribbon-color-letter">A<span class="ribbon-color-bar" style="background:' + colorHex + ';"></span></span>';
@@ -934,29 +992,70 @@
             '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="toggle-findbar"><span>Zoeken &amp; vervangen</span><span class="office-ctx-kbd">Ctrl+H</span></button>' +
             '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="painter"><span>Opmaak kopiëren</span>' + (state.formatPainter ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
             '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="add-block"><span>+ Nieuwe alinea</span></button>';
+          const styleTiles = [
+            ['normal', 'Standaard', 'AaBbCcDd'],
+            ['nospacing', 'Geen afstand', 'AaBbCcDd'],
+            ['heading1', 'Kop 1', 'AaBbCc'],
+            ['heading2', 'Kop 2', 'AaBbCcD'],
+            ['title', 'Titel', 'AaB'],
+          ].map(function (t) {
+            return '<button type="button" class="sim-btn wr-style-tile wr-style-tile--' + t[0] + '" data-wact="style" data-val="' + t[0] + '" aria-pressed="' + (sel.style === t[0]) + '" title="Stijl ' + t[1] + '"><span class="wr-style-tile__pv" aria-hidden="true">' + t[2] + '</span><span class="wr-style-tile__name">' + t[1] + '</span></button>';
+          }).join('');
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="Start-werkbalk">' +
-              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('font-family', fontLabel, 'Lettertype kiezen', m.fontFamilyMenu, 'ribbon-drop-btn--font', 'Lettertype') +
-                ribbonDrop('font-size', String(ui.fontSize), 'Tekengrootte kiezen', m.fontSizeMenu, 'ribbon-drop-btn--size', 'Tekengrootte') +
-                '<button type="button" class="sim-btn word-fmt-btn" data-wact="toggle" data-prop="bold" aria-pressed="' + sel.bold + '" aria-label="Vet" title="Vet (Ctrl+B)"><strong>B</strong></button>' +
-                '<button type="button" class="sim-btn word-fmt-btn" data-wact="toggle" data-prop="italic" aria-pressed="' + sel.italic + '" aria-label="Cursief" title="Cursief (Ctrl+I)"><em>I</em></button>' +
-                '<button type="button" class="sim-btn word-fmt-btn" data-wact="toggle" data-prop="underline" aria-pressed="' + sel.underline + '" aria-label="Onderstrepen" title="Onderstrepen (Ctrl+U)"><u>U</u></button>' +
-                ribbonDrop('text-color', colorLabelHtml, 'Tekstkleur kiezen', m.colorMenu, '', 'Tekstkleur') +
-              '</div><span class="sim-toolbar-group__label">Lettertype</span></div>' +
-              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('align', ico('align') + 'Uitlijning', 'Uitlijning kiezen', m.alignMenu, '', 'Uitlijning (Ctrl+L / Ctrl+E / Ctrl+R / Ctrl+J)') +
-                ribbonDrop('list', ico('list') + 'Lijsten', 'Lijst kiezen', m.listMenu, '', 'Opsommingstekens en nummering') +
-                ribbonDrop('leading', ico('spacing'), 'Regelafstand kiezen', m.leadingMenu, '', 'Regel- en alinea-afstand') +
-              '</div><span class="sim-toolbar-group__label">Alinea</span></div>' +
-              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('styles', 'Stijl: ' + styleLabel, 'Stijl kiezen', m.styleMenu, '', 'Stijlen') +
-                '<button type="button" class="sim-btn word-style-chip" data-wact="style" data-val="heading1" aria-pressed="' + (sel.style === 'heading1') + '" title="Stijl Kop 1">Kop 1</button>' +
-              '</div><span class="sim-toolbar-group__label">Stijlen</span></div>' +
-              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn" data-wact="painter" aria-pressed="' + Boolean(state.formatPainter) + '" title="Opmaak kopiëren/plakken">' + ico('painter') + 'Opmaak kopiëren</button>' +
-                ribbonDrop('edit-tools', ico('search') + 'Zoeken', 'Zoeken en bewerken', editMenu, '', 'Zoeken en vervangen (Ctrl+H)') +
-              '</div><span class="sim-toolbar-group__label">Bewerken</span></div>' +
+            '<div class="sim-toolbar wr-ribbon" role="toolbar" aria-label="Start-werkbalk">' +
+              rbGroup('Klembord',
+                rbBig('data-wact="paste"', 'paste', 'Plakken', 'Plakken (Ctrl+V)') +
+                rbCol(
+                  rbRow(
+                    rbIcon('data-wact="cut"', ico('cut'), 'Knippen', 'Knippen (Ctrl+X)') +
+                    rbIcon('data-wact="copy"', ico('copy'), 'Kopiëren', 'Kopiëren (Ctrl+C)')
+                  ) +
+                  '<button type="button" class="sim-btn wr-sbtn" data-wact="painter" aria-pressed="' + Boolean(state.formatPainter) + '" title="Opmaak kopiëren/plakken">' + ico('painter') + 'Opmaak kopiëren</button>'
+                ), 'wr-group--clipboard') +
+              rbGroup('Lettertype',
+                rbCol(
+                  rbRow(
+                    ribbonDrop('font-family', fontLabel, 'Lettertype kiezen', m.fontFamilyMenu, 'ribbon-drop-btn--font wr-combo wr-combo--font', 'Lettertype') +
+                    ribbonDrop('font-size', String(ui.fontSize), 'Tekengrootte kiezen', m.fontSizeMenu, 'ribbon-drop-btn--size wr-combo wr-combo--size', 'Tekengrootte') +
+                    rbIcon('data-wact="font-step" data-val="1"', ico('grow'), 'Tekengrootte vergroten', 'Tekengrootte vergroten (Ctrl+])') +
+                    rbIcon('data-wact="font-step" data-val="-1"', ico('shrink'), 'Tekengrootte verkleinen', 'Tekengrootte verkleinen (Ctrl+[)') +
+                    rbIcon('data-wact="clear-format"', ico('clearfmt'), 'Alle opmaak wissen', 'Alle opmaak wissen')
+                  ) +
+                  rbRow(
+                    '<button type="button" class="sim-btn word-fmt-btn wr-ibtn" data-wact="toggle" data-prop="bold" aria-pressed="' + Boolean(sel.bold) + '" aria-label="Vet" title="Vet (Ctrl+B)"><span class="wr-glyph wr-glyph--b" aria-hidden="true">B</span></button>' +
+                    '<button type="button" class="sim-btn word-fmt-btn wr-ibtn" data-wact="toggle" data-prop="italic" aria-pressed="' + Boolean(sel.italic) + '" aria-label="Cursief" title="Cursief (Ctrl+I)"><span class="wr-glyph wr-glyph--i" aria-hidden="true">I</span></button>' +
+                    '<button type="button" class="sim-btn word-fmt-btn wr-ibtn" data-wact="toggle" data-prop="underline" aria-pressed="' + Boolean(sel.underline) + '" aria-label="Onderstrepen" title="Onderstrepen (Ctrl+U)"><span class="wr-glyph wr-glyph--u" aria-hidden="true">U</span></button>' +
+                    '<button type="button" class="sim-btn word-fmt-btn wr-ibtn" data-wact="toggle" data-prop="strike" aria-pressed="' + Boolean(sel.strike) + '" aria-label="Doorhalen" title="Doorhalen"><span class="wr-glyph wr-glyph--s" aria-hidden="true">ab</span></button>' +
+                    '<button type="button" class="sim-btn word-fmt-btn wr-ibtn" data-wact="toggle" data-prop="highlight" aria-pressed="' + Boolean(sel.highlight) + '" aria-label="Markeren" title="Tekstmarkeringskleur (geel)"><span class="wr-hl" aria-hidden="true">' + ico('marker') + '<span class="wr-hl__bar"></span></span></button>' +
+                    ribbonDrop('text-color', colorLabelHtml, 'Tekstkleur kiezen', m.colorMenu, 'wr-idrop', 'Tekstkleur')
+                  )
+                ), 'wr-group--font') +
+              rbGroup('Alinea',
+                rbCol(
+                  rbRow(
+                    rbIcon('data-wact="list" data-val="bullet"', ico('list'), 'Opsommingstekens', 'Opsommingstekens', sel.list === 'bullet') +
+                    rbIcon('data-wact="list" data-val="numbered"', ico('numbering'), 'Nummering', 'Nummering', sel.list === 'numbered') +
+                    ribbonDrop('list', ico('multilevel'), 'Lijst met meerdere niveaus', m.listMenu, 'wr-idrop', 'Lijst met meerdere niveaus') +
+                    rbIcon('data-wact="indent" data-val="-1"', ico('outdent'), 'Inspringing verkleinen', 'Inspringing verkleinen (Shift+Tab)') +
+                    rbIcon('data-wact="indent" data-val="1"', ico('indent'), 'Inspringing vergroten', 'Inspringing vergroten (Tab)')
+                  ) +
+                  rbRow(
+                    rbIcon('data-wact="align" data-val="left"', ico('alignleft'), 'Links uitlijnen', 'Links uitlijnen (Ctrl+L)', sel.align === 'left') +
+                    rbIcon('data-wact="align" data-val="center"', ico('aligncenter'), 'Centreren', 'Centreren (Ctrl+E)', sel.align === 'center') +
+                    rbIcon('data-wact="align" data-val="right"', ico('alignright'), 'Rechts uitlijnen', 'Rechts uitlijnen (Ctrl+R)', sel.align === 'right') +
+                    rbIcon('data-wact="align" data-val="justify"', ico('justify'), 'Uitvullen', 'Uitvullen (Ctrl+J)', sel.align === 'justify') +
+                    ribbonDrop('leading', ico('spacing'), 'Regelafstand kiezen', m.leadingMenu, 'wr-idrop', 'Regel- en alinea-afstand')
+                  )
+                ), 'wr-group--para') +
+              rbGroup('Stijlen',
+                '<div class="wr-gallery" role="group" aria-label="Stijlengalerie">' + styleTiles + '</div>' +
+                ribbonDrop('styles', '<span class="wr-vh" data-wstyle-current="true">Stijl: ' + styleLabel + '</span>', 'Stijl kiezen', m.styleMenu, 'wr-gallery-more', 'Meer stijlen'),
+                'wr-group--styles') +
+              rbGroup('Bewerken',
+                rbCol(
+                  ribbonDrop('edit-tools', ico('search') + 'Zoeken', 'Zoeken en bewerken', editMenu, 'wr-sdrop', 'Zoeken en vervangen (Ctrl+H)') +
+                  rbSmall('data-wact="toggle-findbar"', 'replace', 'Vervangen', 'Vervangen (Ctrl+H)')
+                ), 'wr-group--edit') +
             '</div>'
           );
         }
@@ -1087,16 +1186,24 @@
 
         case 'beeld':
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="Beeld-werkbalk">' +
-              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('viewmode', ico('view') + 'Weergaven', 'Documentweergaven', m.viewMenu) +
-              '</div><span class="sim-toolbar-group__label">Weergaven</span></div>' +
-              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('show', ico('show') + 'Weergeven', 'Weergeven in venster', m.showMenu) +
-              '</div><span class="sim-toolbar-group__label">Weergeven</span></div>' +
-              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('zoom', ico('zoom') + 'Zoomen (' + ui.zoom + '%)', 'Zoomniveau', m.zoomMenu) +
-              '</div><span class="sim-toolbar-group__label">Zoomen</span></div>' +
+            '<div class="sim-toolbar wr-ribbon" role="toolbar" aria-label="Beeld-werkbalk">' +
+              rbGroup('Weergaven',
+                rbBig('data-wact="view-mode" data-val="read"', 'read', 'Leesmodus', 'Leesmodus', ui.viewMode === 'read') +
+                rbBig('data-wact="view-mode" data-val="print"', 'print', 'Afdruk', 'Afdrukweergave', ui.viewMode === 'print') +
+                rbBig('data-wact="view-mode" data-val="web"', 'web', 'Webindeling', 'Webindeling', ui.viewMode === 'web') +
+                ribbonDrop('viewmode', ico('view') + 'Weergaven', 'Documentweergaven', m.viewMenu, 'wr-sdrop'),
+                'wr-group--views') +
+              rbGroup('Weergeven',
+                rbCol(
+                  rbCheck('data-wact="toggle-ruler"', 'Liniaal', ui.showRuler) +
+                  rbCheck('data-wact="toggle-gridlines"', 'Rasterlijnen', ui.showGridlines) +
+                  rbCheck('data-wact="toggle-navpane"', 'Navigatievenster', ui.showNavPane)
+                ) +
+                ribbonDrop('show', ico('show') + 'Weergeven', 'Weergeven in venster', m.showMenu, 'wr-sdrop'),
+                'wr-group--show') +
+              rbGroup('Zoomen',
+                ribbonDrop('zoom', ico('zoom') + 'Zoomen (' + ui.zoom + '%)', 'Zoomniveau', m.zoomMenu, 'wr-sdrop'),
+                'wr-group--zoom') +
             '</div>'
           );
 
@@ -1211,14 +1318,16 @@
           b.bold ? 'word-block--bold' : '',
           b.italic ? 'word-block--italic' : '',
           b.underline ? 'word-block--underline' : '',
+          b.strike ? 'word-block--strike' : '',
+          b.highlight ? 'word-block--highlight' : '',
           b.align !== 'left' ? 'word-block--align-' + b.align : '',
           b.list !== 'none' ? 'word-block--' + b.list : '',
-          b.list !== 'none' && lvl > 0 ? 'word-block--level-' + lvl : '',
+          lvl > 0 ? 'word-block--level-' + lvl : '',
           bColor !== 'default' ? 'word-block--color-' + bColor : '',
           b.id === state.selectedBlockId ? 'is-selected' : '',
           state.formatPainter ? 'word-block--painter-ready' : '',
         ].filter(Boolean).join(' ');
-        const tagLabel = b.style === 'heading1' ? 'Kop 1' : b.style === 'heading2' ? 'Kop 2' : b.style === 'title' ? 'Titel' : 'Standaard';
+        const tagLabel = formatWordLabel('style', b.style);
         return (
           '<div class="' + cls + '" data-block-id="' + escapeHtml(b.id) + '">' +
             markerHtml +
@@ -1262,7 +1371,7 @@
 
       const formFieldsHtml = state.formFields.length > 0
         ? '<div class="word-hf-bar" style="flex-wrap:wrap;gap:6px;"><strong>Formuliervelden (' + state.formFields.length + '):</strong>' +
-            state.formFields.map(function (f) { return '<span class="word-form-control">📝 ' + escapeHtml(f.label) + '</span>'; }).join('') +
+            state.formFields.map(function (f) { return '<span class="word-form-control">' + ico('field') + ' ' + escapeHtml(f.label) + '</span>'; }).join('') +
           '</div>'
         : '';
 
@@ -1440,10 +1549,10 @@
                 '<option value="edit">Kan bewerken</option><option value="view">Kan weergeven</option>' +
               '</select>' +
             '</div>' +
-            '<p class="word-share__info">🔒 Alleen personen in <strong>ROC van Amsterdam</strong> met de koppeling kunnen dit document openen.</p>' +
+            '<p class="word-share__info">' + ico('lock', 15) + ' <span>Alleen personen in <strong>ROC van Amsterdam</strong> met de koppeling kunnen dit document openen.</span></p>' +
             '<div class="office-inline-dialog__row">' +
               '<button type="button" class="sim-btn sim-btn--primary" data-wshare-act="send">Verzenden</button>' +
-              '<button type="button" class="sim-btn" data-wshare-act="copy">' + (ui.shareCopied ? '✓ Koppeling gekopieerd' : '🔗 Koppeling kopiëren') + '</button>' +
+              '<button type="button" class="sim-btn" data-wshare-act="copy">' + (ui.shareCopied ? '✓ Koppeling gekopieerd' : ico('copy', 15) + '<span>Koppeling kopiëren</span>') + '</button>' +
             '</div>' +
           '</div>'
         : '';
@@ -2365,6 +2474,61 @@
             applyBlockChange(function (b) { b.align = val; }, 'Uitlijning aangepast.');
           } else if (act === 'list') {
             applyBlockChange(function (b) { b.list = b.list === val ? 'none' : val; }, 'Lijstopmaak bijgewerkt.');
+          } else if (act === 'indent') {
+            const delta = Number(val) || 0;
+            applyBlockChange(function (b) {
+              const curLvl = Number(b.level) || 0;
+              b.level = Math.max(0, Math.min(2, curLvl + delta));
+            }, delta > 0 ? 'Inspringing vergroot.' : 'Inspringing verkleind.');
+          } else if (act === 'font-step') {
+            const sizes = [10, 11, 12, 14, 16, 20];
+            const idx = sizes.indexOf(ui.fontSize);
+            const cur = idx === -1 ? 1 : idx;
+            const next = Math.max(0, Math.min(sizes.length - 1, cur + (Number(val) || 0)));
+            ui.fontSize = sizes[next];
+            sync('Tekengrootte aangepast naar ' + ui.fontSize + ' pt.');
+          } else if (act === 'clear-format') {
+            applyBlockChange(function (b) {
+              b.style = 'normal';
+              b.bold = false;
+              b.italic = false;
+              b.underline = false;
+              b.strike = false;
+              b.highlight = false;
+              b.align = 'left';
+              b.list = 'none';
+              b.level = 0;
+              delete ui.blockColors[b.id];
+            }, 'Alle directe opmaak van geselecteerde alinea gewist.');
+          } else if (act === 'copy' || act === 'cut') {
+            const cur = findBlock(state, state.selectedBlockId);
+            if (cur) {
+              ui.clipboard = cloneDeep(cur);
+              if (act === 'cut') {
+                if (state.blocks.length > 1 && !isProtectedBlockId(cur.id)) {
+                  const cutIdx = state.blocks.findIndex(function (x) { return x.id === cur.id; });
+                  state.blocks.splice(cutIdx, 1);
+                  state.selectedBlockId = state.blocks[Math.max(0, cutIdx - 1)].id;
+                  sync('Alinea geknipt naar het klembord.');
+                } else {
+                  cur.text = '';
+                  sync('Tekst geknipt naar het klembord.');
+                }
+              } else {
+                sync('Geselecteerde alinea gekopieerd naar het klembord.');
+              }
+            }
+          } else if (act === 'paste') {
+            if (!ui.clipboard) {
+              sync('Het klembord is nog leeg — kopieer of knip eerst een alinea.', 'info');
+            } else {
+              const curIdx = state.blocks.findIndex(function (x) { return x.id === state.selectedBlockId; });
+              const pasted = cloneDeep(ui.clipboard);
+              pasted.id = 'b' + (state.blocks.length + 1) + '_' + Date.now().toString(36).slice(-3);
+              state.blocks.splice(curIdx + 1, 0, pasted);
+              state.selectedBlockId = pasted.id;
+              sync('Inhoud van klembord geplakt als nieuwe alinea.');
+            }
           } else if (act === 'painter') {
             const cur = findBlock(state, state.selectedBlockId);
             state.formatPainter = state.formatPainter ? null : {

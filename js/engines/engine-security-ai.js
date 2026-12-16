@@ -12,6 +12,44 @@
     phishing: { accent: '#0F6CBD', app: 'Outlook', where: 'Postvak IN', glyph: 'O' },
     copilot: { accent: '#6B21A8', app: 'Microsoft 365 Copilot', where: 'Chat · Werk', glyph: 'cp' },
   };
+  const SEC_ICON_PATHS = {
+    key: '<circle cx="6.5" cy="8.5" r="3.2"/><path d="M9.5 8.5H15v2.2M12.5 8.5v2"/>',
+    shield: '<path d="M8 2L13 4.2v4.1c0 3-2.1 5.2-5 6.2-2.9-1-5-3.2-5-6.2V4.2z"/><path d="M5.8 8.3l1.6 1.6 3.1-3.2"/>',
+    phish: '<path d="M10.5 3.5a2 2 0 100 4 2 2 0 000-4zM10.5 7.5v3.2a3.2 3.2 0 01-6.4 0v-.9"/><path d="M4.1 9.8L2.6 11.2M4.1 9.8l1.6 1.3"/>',
+    lock: '<rect x="3.5" y="7.5" width="9" height="6.5" rx="1.4"/><path d="M5.5 7.5V5.3a2.5 2.5 0 015 0v2.2"/>',
+    pin: '<path d="M8 14s4.2-3.6 4.2-6.8a4.2 4.2 0 10-8.4 0C3.8 10.4 8 14 8 14z"/><circle cx="8" cy="7.2" r="1.4"/>',
+    eye: '<path d="M1.8 8s2.4-4.2 6.2-4.2S14.2 8 14.2 8s-2.4 4.2-6.2 4.2S1.8 8 1.8 8z"/><circle cx="8" cy="8" r="1.8"/>',
+    eyeOff: '<path d="M2.2 2.2l11.6 11.6M6.2 4.1A6.6 6.6 0 018 3.8c3.8 0 6.2 4.2 6.2 4.2a11 11 0 01-2.1 2.4M3.9 5.6A10.8 10.8 0 001.8 8s2.4 4.2 6.2 4.2a6.4 6.4 0 002.2-.4"/>',
+    search: '<circle cx="7" cy="7" r="4.3"/><path d="M10.3 10.3L14 14"/>',
+    warn: '<path d="M8 2.4L14.2 13.4H1.8z"/><path d="M8 6.4v3.4M8 11.6v.1"/>',
+    flag: '<path d="M3.8 2.5v11M3.8 3h8.4l-1.9 2.9 1.9 2.9H3.8"/>',
+    reply: '<path d="M6.4 4.2L2.6 8l3.8 3.8V9.2h2.8c2 0 3.3.9 3.7 2.8-.2-3-2-5.2-5-5.2H6.4z"/>',
+    trash: '<path d="M3 4.5h10M6 4.5V3h4v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/>',
+    headers: '<rect x="3" y="2.5" width="10" height="11" rx="1.2"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3.2"/>',
+    block: '<circle cx="8" cy="8" r="5.5"/><path d="M4.2 4.2l7.6 7.6"/>',
+    camera: '<rect x="2" y="4.5" width="12" height="8.5" rx="1.5"/><path d="M5.5 4.5L6.5 3h3l1 1.5"/><circle cx="8" cy="8.8" r="2.2"/>',
+    tag: '<path d="M2.6 8.4V3h5.4l5.4 5.4-5 5-5.8-5z"/><circle cx="5.6" cy="5.8" r="0.9"/>',
+    user: '<circle cx="8" cy="5.4" r="2.5"/><path d="M3.2 13.5c.5-2.6 2.3-4 4.8-4s4.3 1.4 4.8 4"/>',
+    thumbUp: '<path d="M5.2 7.2V13H3a.8.8 0 01-.8-.8V8a.8.8 0 01.8-.8zM5.2 7.2L7.7 3a1.3 1.3 0 012.2 1l-.5 2.4h3.1a1.3 1.3 0 011.3 1.6l-.8 3.6a1.5 1.5 0 01-1.5 1.4H5.2"/>',
+    thumbDown: '<path d="M5.2 8.8V3H3a.8.8 0 00-.8.8V8a.8.8 0 00.8.8zM5.2 8.8L7.7 13a1.3 1.3 0 002.2-1l-.5-2.4h3.1a1.3 1.3 0 001.3-1.6l-.8-3.6A1.5 1.5 0 0011.5 3H5.2"/>',
+    copy: '<rect x="5.5" y="5.5" width="8" height="8" rx="1.2"/><path d="M3.5 10.5V3.7c0-.6.5-1.2 1.2-1.2h6.8"/>',
+    send: '<path d="M2.2 2.8L14 8 2.2 13.2l2.1-4.1L9.5 8 4.3 6.9z"/>',
+  };
+  function secIco(name, size) {
+    const s = size || 15;
+    return '<svg class="sec-ico" width="' + s + '" height="' + s + '" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (SEC_ICON_PATHS[name] || '') + '</svg>';
+  }
+  function copilotMarkSvg(size) {
+    const s = size || 16;
+    return (
+      '<svg class="sec-cop-svg" width="' + s + '" height="' + s + '" viewBox="0 0 20 20" aria-hidden="true">' +
+        '<path d="M10 2.5C7 2.5 5.4 4.3 4.8 7.5L3 13.8c-.4 1.3.6 2.7 2 2.7h3.2c1.1 0 1.9-.7 2.2-1.8l1.2-4.8z" fill="#0078D4"/>' +
+        '<path d="M10 2.5c3 0 4.6 1.8 5.2 5l1.8 6.3c.4 1.3-.6 2.7-2 2.7h-3.2c-1.1 0-1.9-.7-2.2-1.8L8.4 9.9z" fill="#7719AA"/>' +
+        '<path d="M7.2 7.2c.6-1.9 1.6-3.2 2.8-3.2s2.2 1.3 2.8 3.2l.8 2.8H6.4z" fill="#0EA5E9"/>' +
+        '<circle cx="10" cy="11.2" r="2.2" fill="#FFFFFF"/>' +
+      '</svg>'
+    );
+  }
   const SENS_LABELS = [
     { id: 'Openbaar', color: '#107C10' },
     { id: 'Algemeen', color: '#0F6CBD' },
@@ -410,14 +448,14 @@
 
       let glyph = '';
       if (meta.glyph === 'ms') glyph = '<span class="sec-mslogo sec-mslogo--sm" aria-hidden="true"><span></span><span></span><span></span><span></span></span>';
-      else if (meta.glyph === 'cp') glyph = '<span class="sec-cop-glyph sec-cop-glyph--sm" aria-hidden="true"></span>';
+      else if (meta.glyph === 'cp') glyph = '<span class="sec-cop-glyph sec-cop-glyph--sm sec-cop-glyph--svg" aria-hidden="true">' + copilotMarkSvg(18) + '</span>';
       else glyph = '<span class="sec-app-glyph" aria-hidden="true">' + meta.glyph + '</span>';
 
       return (
         '<div class="collab-menubar sec-appbar sec-appbar--' + escapeHtml(state.activeMode) + '" role="toolbar" aria-label="Cyber en AI menubalk">' +
           '<span class="sec-appbar__app">' + glyph + '<strong>' + escapeHtml(meta.app) + '</strong></span>' +
           (state.activeMode === 'mfa'
-            ? '<span class="sec-appbar__url"><span aria-hidden="true">🔒</span>' + escapeHtml(meta.where) + '</span>'
+            ? '<span class="sec-appbar__url">' + secIco('lock', 13) + '<span>' + escapeHtml(meta.where) + '</span></span>'
             : '<span class="sec-appbar__where">' + escapeHtml(meta.where) + '</span>') +
           '<span class="sec-appbar__spacer"></span>' +
           renderDrop('mode', 'Werkbank ▾', modeMenu) +
@@ -466,7 +504,7 @@
 
     function renderAuthenticatorScreen() {
       const m = state.mfa;
-      const head = '<span class="sec-auth-logo" aria-hidden="true">🔐</span>Microsoft Authenticator';
+      const head = '<span class="sec-auth-logo" aria-hidden="true">' + secIco('lock', 14) + '</span><span>Microsoft Authenticator</span>';
       if (ui.testPending) {
         return phoneShell(head,
           '<div class="sec-auth-card">' +
@@ -486,7 +524,7 @@
             '<span class="sec-auth-alert">5 aanvragen in 2 minuten · ' + clockNow() + '</span>' +
             '<strong class="sec-auth-title">Aanmeldingsaanvraag goedkeuren?</strong>' +
             '<span class="sec-auth-acct">ROC van Amsterdam<br>student@rocva.nl</span>' +
-            '<span class="sec-auth-loc">📍 Onbekende locatie · onbekend apparaat</span>' +
+            '<span class="sec-auth-loc sec-inline-lbl">' + secIco('pin', 14) + '<span>Onbekende locatie · onbekend apparaat</span></span>' +
             '<span class="sec-auth-note">Je bent op dit moment zelf níét aan het aanmelden.</span>' +
             '<label class="sec-auth-label" for="sec-push-num">Voer het nummer in dat wordt weergegeven om u aan te melden.</label>' +
             '<input id="sec-push-num" type="text" inputmode="numeric" maxlength="2" class="collab-input sec-auth-num" data-sinput="push-number" value="' + escapeHtml(ui.pushNumber) + '" placeholder="Nummer" aria-label="Nummer uit aanmeldscherm">' +
@@ -533,7 +571,7 @@
             '<p class="sec-signin__sub">Stel een nieuwe, sterke wachtwoordzin in voor je school- en stage-account.</p>' +
             '<div class="sec-signin__pwrow">' +
               '<input type="' + (ui.showPw ? 'text' : 'password') + '" class="collab-input sec-signin__input" data-sinput="passphrase" value="' + escapeHtml(pw) + '" placeholder="Nieuw wachtwoord (bijv. Fiets-Westpoort-2026!)" aria-label="Nieuwe wachtwoordzin" autocomplete="new-password">' +
-              '<button type="button" class="sec-signin__eye" data-sact="pw-show" aria-pressed="' + ui.showPw + '" aria-label="' + (ui.showPw ? 'Wachtwoord verbergen' : 'Wachtwoord weergeven') + '" title="' + (ui.showPw ? 'Verbergen' : 'Weergeven') + '">' + (ui.showPw ? '🙈' : '👁') + '</button>' +
+              '<button type="button" class="sec-signin__eye" data-sact="pw-show" aria-pressed="' + ui.showPw + '" aria-label="' + (ui.showPw ? 'Wachtwoord verbergen' : 'Wachtwoord weergeven') + '" title="' + (ui.showPw ? 'Verbergen' : 'Weergeven') + '">' + secIco(ui.showPw ? 'eyeOff' : 'eye', 16) + '</button>' +
             '</div>' +
             '<div class="pw-meter-track" aria-label="Wachtwoordsterkte ' + score + '%"><div class="pw-meter-fill" data-pw-fill="true" style="width:' + score + '%;background:' + barColor + ';"></div></div>' +
             '<div class="pw-req-row" data-pw-reqs="true">' + pwReqsHtml(pw) + '</div>' +
@@ -580,12 +618,12 @@
           '<div class="sec-word-ribbon" role="toolbar" aria-label="Word Controleren">' +
             '<span class="sec-word-ribbon__tabs" aria-hidden="true"><span>Bestand</span><span>Start</span><span>Invoegen</span><span class="is-active">Controleren</span></span>' +
             '<div class="sec-word-ribbon__cmds">' +
-              '<button type="button" class="collab-btn sec-word-cmd" data-sact="avg-verify"><span aria-hidden="true">🔍</span>Redactie controleren</button>' +
-              '<button type="button" class="collab-btn sec-word-cmd" data-sact="avg-report" aria-pressed="' + state.avg.datalekGemeld + '"><span aria-hidden="true">⚠</span>Datalek-procedure melden bij Functionaris Gegevensbescherming (FG)</button>' +
+              '<button type="button" class="collab-btn sec-word-cmd" data-sact="avg-verify">' + secIco('search', 15) + '<span>Redactie controleren</span></button>' +
+              '<button type="button" class="collab-btn sec-word-cmd" data-sact="avg-report" aria-pressed="' + state.avg.datalekGemeld + '">' + secIco('warn', 15) + '<span>Datalek-procedure melden bij Functionaris Gegevensbescherming (FG)</span></button>' +
             '</div>' +
           '</div>' +
           '<div class="sec-label-bar" style="--sens:' + label.color + ';">' +
-            '<span class="sec-label-bar__ico" aria-hidden="true">🛡</span>' +
+            '<span class="sec-label-bar__ico" aria-hidden="true">' + secIco('shield', 16) + '</span>' +
             '<label class="sec-label-bar__lbl">Vertrouwelijkheid' +
               '<select class="collab-select sec-label-select" data-sinput="sens-label" aria-label="Vertrouwelijkheidslabel">' +
                 SENS_LABELS.map(function (l) { return '<option value="' + escapeHtml(l.id) + '"' + (l.id === ui.sensLabel ? ' selected' : '') + '>' + escapeHtml(l.id) + '</option>'; }).join('') +
@@ -606,7 +644,7 @@
               '</div>' +
             '</div>' +
             '<aside class="sec-purview" aria-label="Gevoelige gegevens">' +
-              '<div class="sec-purview__head"><span aria-hidden="true">🛡</span><strong>Gevoelige gegevens</strong></div>' +
+              '<div class="sec-purview__head">' + secIco('shield', 16) + '<strong>Gevoelige gegevens</strong></div>' +
               '<span class="sec-purview__sub">Microsoft Purview heeft dit document gescand.</span>' +
               (detected.length
                 ? '<ul class="sec-purview__list">' +
@@ -654,7 +692,7 @@
         const fl = hotByClass[r.cls];
         const text = msg.slice(r.start, r.end);
         out += '<span class="sec-hot' + (r.link ? ' sec-hot--link' : '') + (fl.marked ? ' is-marked' : '') + '" role="button" tabindex="0" data-shot="' + escapeHtml(fl.id) + '" aria-pressed="' + fl.marked + '" title="' + (r.link ? 'Werkelijke koppeling: ' + escapeHtml(text) + ' — klik om als verdacht te markeren' : 'Klik om als verdacht te markeren') + '">' +
-          (fl.marked ? '<span class="sec-hot__flag" aria-hidden="true">🚩</span>' : '') + escapeHtml(text) +
+          (fl.marked ? '<span class="sec-hot__flag" aria-hidden="true">' + secIco('flag', 13) + '</span>' : '') + escapeHtml(text) +
           (r.link ? '<span class="sec-hot__tip" aria-hidden="true">' + escapeHtml(text) + '</span>' : '') +
         '</span>';
         pos = r.end;
@@ -665,7 +703,7 @@
 
     function senderHotspot(inner, fl) {
       if (!fl) return '<span class="sec-ol-from__who">' + inner + '</span>';
-      return '<span class="sec-hot sec-hot--sender' + (fl.marked ? ' is-marked' : '') + '" role="button" tabindex="0" data-shot="' + escapeHtml(fl.id) + '" aria-pressed="' + fl.marked + '" title="Klik om de afzender als verdacht te markeren">' + (fl.marked ? '<span class="sec-hot__flag" aria-hidden="true">🚩</span>' : '') + inner + '</span>';
+      return '<span class="sec-hot sec-hot--sender' + (fl.marked ? ' is-marked' : '') + '" role="button" tabindex="0" data-shot="' + escapeHtml(fl.id) + '" aria-pressed="' + fl.marked + '" title="Klik om de afzender als verdacht te markeren">' + (fl.marked ? '<span class="sec-hot__flag" aria-hidden="true">' + secIco('flag', 13) + '</span>' : '') + inner + '</span>';
     }
 
     function renderQrGraphic(fl) {
@@ -697,18 +735,18 @@
 
       let viewer = '';
       if (kind === 'sms') {
-        viewer = phoneShell('<span class="sec-sms-back" aria-hidden="true">‹</span>' + senderHotspot('<span class="sec-sms-av" aria-hidden="true">👤</span><span>' + escapeHtml(p.sender) + '</span>', hotByClass.sender),
+        viewer = phoneShell('<span class="sec-sms-back" aria-hidden="true">‹</span>' + senderHotspot('<span class="sec-sms-av" aria-hidden="true">' + secIco('user', 14) + '</span><span>' + escapeHtml(p.sender) + '</span>', hotByClass.sender),
           '<div class="sec-sms">' +
             '<span class="sec-sms-day">Sms/mms · vandaag ' + clockNow() + '</span>' +
             '<div class="sec-sms-bubble">' + bodyHtml + '</div>' +
             '<span class="sec-sms-warn">Deze afzender staat niet in je contacten.</span>' +
           '</div>', 'sec-phone--sms');
       } else if (kind === 'qr') {
-        viewer = phoneShell('<span aria-hidden="true">📷</span> Camera',
+        viewer = phoneShell(secIco('camera', 14) + '<span>Camera</span>',
           '<div class="sec-qrscan">' +
             '<div class="sec-qrscan__view">' +
               '<span class="sec-qrscan__frame">' + renderQrGraphic(hotByClass.qrcode) + '</span>' +
-              senderHotspot('<span class="sec-qrscan__sticker">🏷 ' + escapeHtml(p.sender) + '</span>', hotByClass.sender) +
+              senderHotspot('<span class="sec-qrscan__sticker sec-inline-lbl">' + secIco('tag', 13) + '<span>' + escapeHtml(p.sender) + '</span></span>', hotByClass.sender) +
             '</div>' +
             '<div class="sec-qrscan__pill">' + bodyHtml + '</div>' +
           '</div>', 'sec-phone--qr');
@@ -716,8 +754,8 @@
         const hdrs = buildPhishingHeaders(p.sender);
         const reportMenu =
           '<div class="collab-menu__section">Rapporteren</div>' +
-          '<button type="button" class="collab-menu__item" role="menuitem" data-sact="ph-safe" data-val="report_ict"><span>🎣 Phishing melden</span>' + (p.actionTaken === 'report_ict' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
-          '<button type="button" class="collab-menu__item" role="menuitem" data-sact="ph-junk"><span>🚫 Ongewenste e-mail melden</span></button>';
+          '<button type="button" class="collab-menu__item" role="menuitem" data-sact="ph-safe" data-val="report_ict"><span class="sec-inline-lbl">' + secIco('phish', 14) + '<span>Phishing melden</span></span>' + (p.actionTaken === 'report_ict' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
+          '<button type="button" class="collab-menu__item" role="menuitem" data-sact="ph-junk"><span class="sec-inline-lbl">' + secIco('block', 14) + '<span>Ongewenste e-mail melden</span></span></button>';
         const headersDrawer = ui.showHeaders
           ? '<div class="sec-ol-headers" role="region" aria-label="Technische berichtkoptekst">' +
               '<div class="sec-ol-headers__row"><span>From:</span><code>' + escapeHtml(hdrs.from) + '</code></div>' +
@@ -730,18 +768,18 @@
         viewer =
           '<div class="sec-ol">' +
             '<div class="sec-ol-cmd" role="toolbar" aria-label="Outlook opdrachten">' +
-              '<button type="button" class="sec-ol-cmd__btn" data-sact="ph-reply">↩ Beantwoorden</button>' +
-              '<button type="button" class="sec-ol-cmd__btn" data-sact="ph-delete">🗑 Verwijderen</button>' +
-              '<button type="button" class="sec-ol-cmd__btn' + (ui.showHeaders ? ' is-active' : '') + '" data-sact="ph-headers" aria-expanded="' + ui.showHeaders + '">📋 Berichtkoptekst (Headers)</button>' +
+              '<button type="button" class="sec-ol-cmd__btn" data-sact="ph-reply">' + secIco('reply', 14) + '<span>Beantwoorden</span></button>' +
+              '<button type="button" class="sec-ol-cmd__btn" data-sact="ph-delete">' + secIco('trash', 14) + '<span>Verwijderen</span></button>' +
+              '<button type="button" class="sec-ol-cmd__btn' + (ui.showHeaders ? ' is-active' : '') + '" data-sact="ph-headers" aria-expanded="' + ui.showHeaders + '">' + secIco('headers', 14) + '<span>Berichtkoptekst (Headers)</span></button>' +
               '<div class="collab-drop">' +
-                '<button type="button" class="collab-drop-btn sec-ol-report" data-sdrop="report" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'report') + '"><span>🛡 Rapporteren ▾</span></button>' +
+                '<button type="button" class="collab-drop-btn sec-ol-report" data-sdrop="report" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'report') + '"><span class="sec-inline-lbl">' + secIco('shield', 14) + '<span>Rapporteren ▾</span></span></button>' +
                 (ui.openMenu === 'report' ? '<div class="collab-menu" role="menu" aria-label="Rapporteren menu">' + reportMenu + '</div>' : '') +
               '</div>' +
             '</div>' +
             '<div class="sec-ol-read">' +
               '<div class="sec-ol-subject"><span class="sec-ol-ext-tag">[EXTERN]</span> ' + escapeHtml((/^[^.!?]*[.!?]?/.exec(p.message) || [''])[0].slice(0, 70)) + '</div>' +
               '<div class="sec-ol-ext" role="note">' +
-                '<span>⚠ Sommige personen die dit bericht hebben ontvangen, ontvangen niet vaak e-mail van ' + escapeHtml(sp.address || p.sender) + '.</span>' +
+                '<span class="sec-inline-lbl">' + secIco('warn', 15) + '<span>Sommige personen die dit bericht hebben ontvangen, ontvangen niet vaak e-mail van ' + escapeHtml(sp.address || p.sender) + '.</span></span>' +
                 '<button type="button" class="sec-ol-ext__btn" data-sact="ph-why" aria-expanded="' + Boolean(ui.showWhyExternal) + '">Waarom dit belangrijk is</button>' +
               '</div>' +
               (ui.showWhyExternal
@@ -768,7 +806,7 @@
       const flagsHtml = p.flags.map(function (fl) {
         return (
           '<button type="button" class="sec-span-btn sec-flag-btn' + (fl.marked ? ' is-flagged' : '') + '" data-sact="toggle-flag" data-flid="' + escapeHtml(fl.id) + '" aria-pressed="' + fl.marked + '">' +
-            (fl.marked ? '🚩 ' : '○ ') + escapeHtml(fl.label) +
+            '<span class="sec-inline-lbl">' + (fl.marked ? secIco('flag', 14) : '<span class="sec-flag-dot" aria-hidden="true"></span>') + '<span>' + escapeHtml(fl.label) + '</span></span>' +
           '</button>'
         );
       }).join('');
@@ -808,8 +846,8 @@
       const claims = c.aiOutputs.map(function (o, idx) {
         return (
           '<button type="button" class="sec-span-btn sec-cop-claim' + (o.flagged ? ' is-flagged' : '') + '" data-sact="toggle-hall" data-aoid="' + escapeHtml(o.id) + '" aria-pressed="' + o.flagged + '" title="' + (o.flagged ? 'Markering als onjuist opheffen' : 'Markeren als onjuist / hallucinatie') + '">' +
-            '<span class="sec-cop-claim__text">' + (o.flagged ? '⚠ Fout/Hallucinatie gemarkeerd: ' : '') + escapeHtml(o.text) + ' <sup class="sec-cop-cite">' + ((idx % 2) + 1) + '</sup></span>' +
-            '<span class="sec-cop-claim__flag" aria-hidden="true">' + (o.flagged ? '⚑' : '⚐') + '</span>' +
+            '<span class="sec-cop-claim__text">' + (o.flagged ? '<strong>Fout/Hallucinatie gemarkeerd:</strong> ' : '') + escapeHtml(o.text) + ' <sup class="sec-cop-cite">' + ((idx % 2) + 1) + '</sup></span>' +
+            '<span class="sec-cop-claim__flag" aria-hidden="true">' + secIco('flag', 14) + '</span>' +
           '</button>'
         );
       }).join('');
@@ -822,7 +860,7 @@
         '<div class="collab-body sec-cop">' +
           '<div class="sec-cop-chat">' +
             (!c.promptExecuted
-              ? '<div class="sec-cop-hello"><span class="sec-cop-glyph" aria-hidden="true"></span><strong>Hallo, waarmee kan ik je vandaag helpen?</strong>' +
+              ? '<div class="sec-cop-hello"><span class="sec-cop-glyph sec-cop-glyph--svg" aria-hidden="true">' + copilotMarkSvg(32) + '</span><strong>Hallo, waarmee kan ik je vandaag helpen?</strong>' +
                   '<div class="sec-cop-sugs">' +
                     COPILOT_SUGGESTIONS.map(function (s) { return '<button type="button" class="sec-cop-sug" data-sact="cp-suggest" data-val="' + escapeHtml(s) + '">' + escapeHtml(s) + '</button>'; }).join('') +
                   '</div>' +
@@ -830,18 +868,18 @@
               : '') +
             '<div class="sec-cop-user"><span class="sec-cop-user__bubble">' + escapeHtml(userPrompt) + '</span><span class="sec-cop-user__av" aria-hidden="true">ST</span></div>' +
             (c.promptExecuted
-              ? '<div class="copilot-response-banner" role="status"><strong>✦ Microsoft 365 Copilot</strong> heeft op basis van jouw prompt een concept opgesteld — controleer elke bewering hieronder kritisch op feiten en hallucinaties.</div>'
+              ? '<div class="copilot-response-banner" role="status"><strong class="sec-inline-lbl">' + copilotMarkSvg(16) + '<span>Microsoft 365 Copilot</span></strong> heeft op basis van jouw prompt een concept opgesteld — controleer elke bewering hieronder kritisch op feiten en hallucinaties.</div>'
               : '') +
             '<div class="sec-cop-resp">' +
-              '<div class="sec-cop-resp__head"><span class="sec-cop-glyph sec-cop-glyph--sm" aria-hidden="true"></span><strong>Copilot</strong><span class="sec-cop-resp__sub">' + (c.promptExecuted ? 'Antwoord op jouw prompt' : 'Eerder antwoord in dit gesprek') + ' · klik op een bewering die niet klopt</span></div>' +
+              '<div class="sec-cop-resp__head"><span class="sec-cop-glyph sec-cop-glyph--sm sec-cop-glyph--svg" aria-hidden="true">' + copilotMarkSvg(20) + '</span><strong>Copilot</strong><span class="sec-cop-resp__sub">' + (c.promptExecuted ? 'Antwoord op jouw prompt' : 'Eerder antwoord in dit gesprek') + ' · klik op een bewering die niet klopt</span></div>' +
               '<div class="sec-cop-claims">' + claims + '</div>' +
               '<div class="sec-cop-sources"><span>Bronnen</span><span class="sec-cop-src"><sup>1</sup> ' + escapeHtml(srcName) + '</span><span class="sec-cop-src"><sup>2</sup> Microsoft 365-documentatie (intranet)</span></div>' +
               '<div class="sec-cop-foot">' +
                 '<span class="sec-cop-disclaimer">Gegenereerd door AI. Controleer op juistheid.</span>' +
                 '<span class="sec-cop-foot__btns">' +
-                  '<button type="button" class="sec-cop-icon" data-sact="cp-fb" data-val="up" aria-pressed="' + (ui.cpFeedback === 'up') + '" aria-label="Leuk" title="Leuk">👍</button>' +
-                  '<button type="button" class="sec-cop-icon" data-sact="cp-fb" data-val="down" aria-pressed="' + (ui.cpFeedback === 'down') + '" aria-label="Niet leuk" title="Niet leuk">👎</button>' +
-                  '<button type="button" class="sec-cop-icon sec-cop-icon--text" data-sact="cp-fb" data-val="copy" title="Kopiëren">⧉ Kopiëren</button>' +
+                  '<button type="button" class="sec-cop-icon" data-sact="cp-fb" data-val="up" aria-pressed="' + (ui.cpFeedback === 'up') + '" aria-label="Leuk" title="Leuk">' + secIco('thumbUp', 15) + '</button>' +
+                  '<button type="button" class="sec-cop-icon" data-sact="cp-fb" data-val="down" aria-pressed="' + (ui.cpFeedback === 'down') + '" aria-label="Niet leuk" title="Niet leuk">' + secIco('thumbDown', 15) + '</button>' +
+                  '<button type="button" class="sec-cop-icon sec-cop-icon--text" data-sact="cp-fb" data-val="copy" title="Kopiëren">' + secIco('copy', 14) + '<span>Kopiëren</span></button>' +
                 '</span>' +
               '</div>' +
             '</div>' +
@@ -879,11 +917,11 @@
               '</div>' +
             '</div>' +
             '<div class="copilot-prompt-preview' + (preview.hasRisk ? ' copilot-prompt-preview--warn' : '') + '" data-cp-preview="true">' +
-              '<strong>' + (preview.hasRisk ? '⚠ AVG-let op in prompt:' : 'Live Copilot-prompt:') + '</strong> ' + escapeHtml(preview.text) +
+              '<strong>' + (preview.hasRisk ? 'AVG-let op in prompt:' : 'Live Copilot-prompt:') + '</strong> ' + escapeHtml(preview.text) +
             '</div>' +
             '<div class="sec-cop-composer__bar">' +
-              '<button type="button" class="collab-btn sec-cop-scrub" data-sact="cp-scrub" aria-pressed="' + c.piiScrubbed + '">' + (c.piiScrubbed ? '✓ ' : '🛡 ') + 'AVG-check: geen persoonsgegevens in prompt' + (reqs.requirePiiScrub ? ' (vereist)' : '') + '</button>' +
-              '<button type="button" class="collab-btn sec-cop-send" data-sact="cp-run"><span>Prompt uitvoeren in Copilot</span><span aria-hidden="true">➤</span></button>' +
+              '<button type="button" class="collab-btn sec-cop-scrub" data-sact="cp-scrub" aria-pressed="' + c.piiScrubbed + '">' + secIco('shield', 15) + '<span>AVG-check: geen persoonsgegevens in prompt' + (reqs.requirePiiScrub ? ' (vereist)' : '') + '</span></button>' +
+              '<button type="button" class="collab-btn sec-cop-send" data-sact="cp-run"><span>Prompt uitvoeren in Copilot</span>' + secIco('send', 14) + '</button>' +
             '</div>' +
           '</div>' +
         '</div>'
@@ -902,13 +940,13 @@
 
     function renderInternal() {
       const modes = [
-        { id: 'mfa', label: 'Wachtwoord & MFA', ico: '🔑' },
-        { id: 'avg', label: 'AVG & Redactie', ico: '🛡' },
-        { id: 'phishing', label: 'Phishing & Fraude', ico: '🎣' },
-        { id: 'copilot', label: 'Copilot AI & Licenties', ico: '✦' },
+        { id: 'mfa', label: 'Wachtwoord & MFA', ico: secIco('key', 15) },
+        { id: 'avg', label: 'AVG & Redactie', ico: secIco('shield', 15) },
+        { id: 'phishing', label: 'Phishing & Fraude', ico: secIco('phish', 15) },
+        { id: 'copilot', label: 'Copilot AI & Licenties', ico: copilotMarkSvg(16) },
       ];
       const tabsHtml = modes.map(function (m) {
-        return '<button type="button" class="collab-tab sec-tab" role="tab" aria-selected="' + (state.activeMode === m.id) + '" data-smode="' + m.id + '"><span class="sec-tab__ico" aria-hidden="true">' + m.ico + '</span>' + escapeHtml(m.label) + '</button>';
+        return '<button type="button" class="collab-tab sec-tab" role="tab" aria-selected="' + (state.activeMode === m.id) + '" data-smode="' + m.id + '"><span class="sec-tab__ico" aria-hidden="true">' + m.ico + '</span><span>' + escapeHtml(m.label) + '</span></button>';
       }).join('');
 
       const bodyHtml = state.activeMode === 'mfa'
@@ -1231,7 +1269,7 @@
             recordErr('Beantwoord een verdachte phishingmail nooit! Daarmee bevestig je aan de aanvaller dat je e-mailadres actief is en lok je verdere oplichting uit.');
           } else if (act === 'ph-delete') {
             render();
-            info('Tip: alleen verwijderen waarschuwt ICT-beveiliging en collega\'s niet. Gebruik liever "🛡 Rapporteren ▾ → Phishing melden" zodat ICT de afzender voor de hele organisatie blokkeert.', 'info');
+            info('Tip: alleen verwijderen waarschuwt ICT-beveiliging en collega\'s niet. Gebruik liever "Rapporteren ▾ → Phishing melden" zodat ICT de afzender voor de hele organisatie blokkeert.', 'info');
           } else if (act === 'ph-headers') {
             ui.showHeaders = !ui.showHeaders;
             render();
@@ -1240,7 +1278,7 @@
             }
           } else if (act === 'ph-junk') {
             render();
-            info('Ongewenste e-mail (spam) is voor reclame. Bij phishing met nep-inloglinks of spoedbetalingen kies je "🎣 Phishing melden" zodat ICT-beveiliging direct actie onderneemt.', 'info');
+            info('Ongewenste e-mail (spam) is voor reclame. Bij phishing met nep-inloglinks of spoedbetalingen kies je "Phishing melden" zodat ICT-beveiliging direct actie onderneemt.', 'info');
           } else if (act === 'ph-safe') {
             state.phishing.actionTaken = val;
             sync(val === 'report_ict' ? 'Bericht gemeld als phishing bij ICT-beveiliging.' : 'Veilige vervolgactie gekozen!', 'success');
@@ -1297,7 +1335,7 @@
               if (!firstMissingInput) firstMissingInput = 'cp-expect';
             }
             if (reqs.requirePiiScrub && !state.copilot.piiScrubbed) {
-              missing.push('de AVG-check knop ("🛡 AVG-check: geen persoonsgegevens in prompt")');
+              missing.push('de AVG-check knop ("AVG-check: geen persoonsgegevens in prompt")');
             }
             if (missing.length > 0) {
               info('Je Copilot-prompt is nog niet compleet. Vul eerst aan: ' + missing.join(', ') + '.', 'info');

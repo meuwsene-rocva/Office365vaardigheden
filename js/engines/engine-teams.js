@@ -527,7 +527,7 @@
         const act = c.id === state.activeChannelId;
         return '<button type="button" class="teams-chan' + (act ? ' is-active' : '') + '" data-tmch="' + escapeHtml(c.id) + '" aria-current="' + (act ? 'true' : 'false') + '">' +
           '<span class="teams-chan__hash" aria-hidden="true">#</span><span class="teams-chan__name">' + escapeHtml(c.name) + '</span>' +
-          (c.isPrivate ? '<span class="teams-chan__lock" title="Privékanaal">🔒</span>' : '') +
+          (c.isPrivate ? '<span class="teams-chan__lock" title="Privékanaal">' + icon('shield', 'teams-ico--xs') + '</span>' : '') +
         '</button>';
       }).join('');
       return (
@@ -565,7 +565,7 @@
         '<div class="teams-chanhead">' +
           '<div class="teams-chanhead__top">' +
             '<span class="teams-teamtile teams-teamtile--sm" aria-hidden="true">' + escapeHtml(teamInitials) + '</span>' +
-            '<span class="teams-chanhead__name">' + escapeHtml(ch.name) + (ch.isPrivate ? ' 🔒' : '') + '</span>' +
+            '<span class="teams-chanhead__name">' + escapeHtml(ch.name) + (ch.isPrivate ? ' <span class="teams-chan__lock" title="Privékanaal">' + icon('shield', 'teams-ico--xs') + '</span>' : '') + '</span>' +
             '<span class="teams-chanhead__spacer"></span>' +
             '<div class="collab-drop teams-meetnow">' +
               '<button type="button" class="teams-meetnow__main" data-tmact="meet-now" title="Nu vergaderen in #' + escapeHtml(ch.name) + '">' + icon('video') + '<span>Nu vergaderen</span></button>' +
@@ -737,7 +737,7 @@
           (coFile
             ? '<div class="teams-coauthor-box">' +
                 '<div class="teams-coauthor-head">' +
-                  '<strong>📄 Live samenwerken in Teams — ' + escapeHtml(coFile.name) + '</strong>' +
+                  '<strong class="teams-inline-lbl">' + icon('file', 'teams-ico--sm') + '<span>Live samenwerken in Teams — ' + escapeHtml(coFile.name) + '</span></strong>' +
                   '<span class="collab-badge collab-badge--ok">● Sanne (collega) bewerkt mee · Automatisch opgeslagen</span>' +
                 '</div>' +
                 '<textarea class="teams-coauthor-textarea" data-tminput="coauthor-body" aria-label="Samen bewerken in ' + escapeHtml(coFile.name) + '" placeholder="Typ hier direct samen met je team in het bestand...">' + escapeHtml(ui.coauthorDrafts[coFile.id] || 'Projectplanning Week 1 — Gedeelde afspraken:\n• Taakverdeling goedgekeurd door het team.\n• Deadline inleveren: vrijdag 15:00 uur.') + '</textarea>' +
@@ -760,7 +760,7 @@
       const meTile =
         '<div class="teams-tile teams-tile--me' + (m.cameraOn ? ' is-cam' : '') + (!m.micMuted && m.joined ? ' is-speaking' : '') + '">' +
           '<span class="teams-tile__avatar" style="background:#0F6CBD;">JS</span>' +
-          (m.handRaised ? '<span class="teams-tile__hand" title="Hand opgestoken">✋</span>' : '') +
+          (m.handRaised ? '<span class="teams-tile__hand" title="Hand opgestoken">' + icon('hand', 'teams-ico--sm') + '</span>' : '') +
           '<span class="teams-tile__name">' + (m.micMuted ? icon('micOff', 'teams-ico--xs') : '') + '<span class="teams-tile__txt">Jij (' + (m.joined ? 'Verbonden' : 'Wachtkamer') + ')</span></span>' +
           '<span class="collab-badge">' + (m.micMuted ? 'Microfoon gedempt' : 'Microfoon open') + (m.handRaised ? ' · Hand opgestoken' : '') + '</span>' +
         '</div>';
@@ -793,7 +793,7 @@
             (m.lobbyEnabled ? '<div class="teams-meetpanel__sec">Wachten in lobby (1)</div><div class="teams-meetpanel__row">' + avatarHtml('Gast extern', 'sm') + '<span>gast@extern-mail.nl</span></div>' : '') +
             '<div class="teams-meetpanel__sec">In deze vergadering</div>' +
             others.map(function (p) { return '<div class="teams-meetpanel__row">' + avatarHtml(p.name, 'sm') + '<span>' + escapeHtml(p.name) + '</span></div>'; }).join('') +
-            (m.joined ? '<div class="teams-meetpanel__row">' + avatarHtml('Jij (Student)', 'sm') + '<span>Jij (Student)' + (m.handRaised ? ' ✋' : '') + '</span></div>' : '') +
+            (m.joined ? '<div class="teams-meetpanel__row">' + avatarHtml('Jij (Student)', 'sm') + '<span class="teams-inline-lbl"><span>Jij (Student)</span>' + (m.handRaised ? icon('hand', 'teams-ico--xs') : '') + '</span></div>' : '') +
           '</aside>'
         : ui.meetPanel === 'chat'
           ? '<aside class="teams-meetpanel" aria-label="Vergaderchat"><strong>Vergaderchat</strong>' +
@@ -836,8 +836,8 @@
           (ui.shareTray
             ? '<div class="teams-sharetray" role="group" aria-label="Inhoud delen">' +
                 '<span class="teams-sharetray__title">Inhoud delen</span>' +
-                '<button type="button" class="teams-sharecard teams-sharecard--safe" data-tmact="share-window" aria-pressed="' + (m.shareMode === 'window') + '"><span class="teams-sharecard__thumb teams-sharecard__thumb--win" aria-hidden="true"></span><span><strong>Venster</strong><small>🪟 Alleen app-venster delen (AVG-veilig)</small></span></button>' +
-                '<button type="button" class="teams-sharecard teams-sharecard--danger" data-tmact="share-screen"><span class="teams-sharecard__thumb" aria-hidden="true"></span><span><strong>Scherm</strong><small>🖥 Volledig bureaublad delen (incl. e-mail/chat)</small></span></button>' +
+                '<button type="button" class="teams-sharecard teams-sharecard--safe" data-tmact="share-window" aria-pressed="' + (m.shareMode === 'window') + '"><span class="teams-sharecard__thumb teams-sharecard__thumb--win" aria-hidden="true"></span><span><strong>Venster</strong><small>Alleen app-venster delen (AVG-veilig)</small></span></button>' +
+                '<button type="button" class="teams-sharecard teams-sharecard--danger" data-tmact="share-screen"><span class="teams-sharecard__thumb" aria-hidden="true"></span><span><strong>Scherm</strong><small>Volledig bureaublad delen (incl. e-mail/chat)</small></span></button>' +
               '</div>'
             : '') +
           '<div class="teams-meetbody' + (sidePanel ? ' has-panel' : '') + '">' +
@@ -876,7 +876,7 @@
           '<div class="teams-gov__members" role="table" aria-label="Overzicht kanalen">' +
             '<div class="teams-gov__mrow teams-gov__mrow--head" role="row"><span role="columnheader">Kanaal</span><span role="columnheader">Type &amp; Tabbladen</span></div>' +
             state.channels.map(function (c) {
-              return '<div class="teams-gov__mrow" role="row"><span role="cell">#' + escapeHtml(c.name) + '</span><span role="cell">' + (c.isPrivate ? '🔒 Privékanaal' : 'Standaard') + ' · ' + escapeHtml((c.tabs || []).join(', ')) + '</span></div>';
+              return '<div class="teams-gov__mrow" role="row"><span role="cell">#' + escapeHtml(c.name) + '</span><span role="cell">' + (c.isPrivate ? '<span class="teams-inline-lbl">' + icon('shield', 'teams-ico--xs') + '<span>Privékanaal</span></span>' : 'Standaard') + ' · ' + escapeHtml((c.tabs || []).join(', ')) + '</span></div>';
             }).join('') +
           '</div>';
       } else if (ui.govTab === 'settings') {
@@ -962,7 +962,7 @@
       if (ui.rail === 'activiteit') {
         return (
           '<div class="teams-rail-banner teams-rail-banner--activity" role="region" aria-label="Activiteit overzicht">' +
-            '<strong>🔔 Activiteit — Recente meldingen</strong>' +
+            '<strong class="teams-inline-lbl">' + icon('bell', 'teams-ico--sm') + '<span>Activiteit — Recente meldingen</span></strong>' +
             '<span>• <strong>Stagebegeleider</strong> plaatste een bericht in #' + escapeHtml(ch.name) + ' · • <strong>Sanne de Vries</strong> bewerkte een gedeeld document.</span>' +
           '</div>'
         );
@@ -970,7 +970,7 @@
       if (ui.rail === 'chat') {
         return (
           '<div class="teams-rail-banner teams-rail-banner--chat" role="region" aria-label="Chat overzicht">' +
-            '<strong>💬 Chat — Directe gesprekken</strong>' +
+            '<strong class="teams-inline-lbl">' + icon('chat', 'teams-ico--sm') + '<span>Chat — Directe gesprekken</span></strong>' +
             '<span>Recente 1-op-1 chats: Stagebegeleider (Beschikbaar) · Sanne de Vries. Voor teamopdrachten plaats je een bericht in kanaal #' + escapeHtml(ch.name) + ' hieronder.</span>' +
           '</div>'
         );
@@ -978,7 +978,7 @@
       if (ui.rail === 'oproepen') {
         return (
           '<div class="teams-rail-banner teams-rail-banner--calls" role="region" aria-label="Oproepen overzicht">' +
-            '<strong>📞 Oproepen — Snelkiezer</strong>' +
+            '<strong class="teams-inline-lbl">' + icon('phone', 'teams-ico--sm') + '<span>Oproepen — Snelkiezer</span></strong>' +
             '<span>Contacten: Stagebegeleider · Sanne de Vries · Mohamed El Amrani. Klik op <em>Deelnemen aan vergadering</em> om een videogesprek te starten.</span>' +
           '</div>'
         );

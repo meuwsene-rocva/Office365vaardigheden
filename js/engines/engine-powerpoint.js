@@ -65,8 +65,33 @@
       viewSorter: '<rect x="2" y="2.5" width="5" height="4.5" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="2.5" width="5" height="4.5" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2" y="9" width="5" height="4.5" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="9" y="9" width="5" height="4.5" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.3"/>',
       viewReading: '<path d="M2.5 3.5h4.8c.7 0 1.2.4 1.2 1v8.2c0-.4-.6-.7-1.2-.7H2.5v-8.5zm11 0H8.7c-.7 0-1.2.4-1.2 1v8.2c0-.4.6-.7 1.2-.7h4.8v-8.5z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
       play: '<path d="M4.5 3L13 8l-8.5 5V3z" fill="currentColor"/>',
+      newSlide: '<rect x="2" y="3" width="12" height="9" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 5.2v4.6M5.7 7.5h4.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+      layout: '<rect x="2" y="3" width="12" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 6.5h12M7.5 6.5V13" stroke="currentColor" stroke-width="1.2"/>',
+      duplicate: '<rect x="4.5" y="4.5" width="9" height="8" rx="1.1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.5 10.5V3.5a1 1 0 011-1h7.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+      order: '<path d="M5 3.5v9M3 5.5l2-2 2 2M11 12.5v-9M9 10.5l2 2 2-2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+      section: '<path d="M2.5 4h11M2.5 8h7M2.5 12h11" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="12.5" cy="8" r="1.5" fill="currentColor"/>',
+      shapes: '<rect x="2.2" y="3" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="10.8" cy="10.2" r="3.2" fill="none" stroke="currentColor" stroke-width="1.3"/>',
+      image: '<rect x="2" y="3" width="12" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="5.5" cy="6.2" r="1.1" fill="currentColor"/><path d="M2.6 12l3.4-3.4 2.5 2.4 2.1-2.2 2.8 3.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>',
+      table: '<rect x="2" y="3" width="12" height="10" rx="1.1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2 6.3h12M2 9.6h12M6 3v10M10 3v10" stroke="currentColor" stroke-width="1"/>',
+      smartart: '<rect x="2" y="5.5" width="3.5" height="5" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="6.3" y="5.5" width="3.5" height="5" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="10.5" y="5.5" width="3.5" height="5" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+      textbox: '<rect x="2.2" y="3" width="11.6" height="10" rx="1.1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-dasharray="2.2 1.2"/><path d="M5.5 6h5M8 6v4.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+      arrange: '<rect x="2.2" y="2.5" width="7" height="6.5" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="6.8" y="7" width="7" height="6.5" rx="1" fill="#ffffff" stroke="currentColor" stroke-width="1.3"/>',
+      link: '<path d="M6.4 9.6l3.2-3.2M5.5 11.8l-1.4-1.4a2.4 2.4 0 010-3.4l2-2a2.4 2.4 0 013.4 0l.7.7M10.5 4.2l1.4 1.4a2.4 2.4 0 010 3.4l-2 2a2.4 2.4 0 01-3.4 0l-.7-.7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+      theme: '<rect x="2" y="3" width="12" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="2" y="3" width="12" height="3.2" fill="currentColor" opacity=".8"/><path d="M4.5 9h7M4.5 11h4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>',
+      footer: '<rect x="2" y="2.5" width="12" height="11" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="3.5" y="10.2" width="9" height="1.8" rx="0.5" fill="currentColor"/>',
+      slidenum: '<rect x="2" y="3" width="12" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><text x="11.2" y="11.4" font-size="6.5" font-weight="700" text-anchor="middle" fill="currentColor">#</text>',
+      logo: '<circle cx="8" cy="8" r="5.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 4.6l1.1 2.4 2.6.3-1.9 1.8.5 2.5L8 10.3l-2.3 1.3.5-2.5-1.9-1.8 2.6-.3z" fill="currentColor"/>',
+      handout: '<rect x="3" y="2" width="10" height="12" rx="1.1" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="5" y="4.2" width="6" height="2.6" fill="none" stroke="currentColor" stroke-width="1"/><rect x="5" y="8.4" width="6" height="2.6" fill="none" stroke="currentColor" stroke-width="1"/>',
+      transition: '<rect x="2" y="3.5" width="8.5" height="9" rx="1.1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M11.5 6l2.5 2-2.5 2M9.5 8h4.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+      animate: '<path d="M8 2.5l1.5 3.4 3.7.4-2.8 2.4.8 3.6L8 10.4 4.8 12.3l.8-3.6-2.8-2.4 3.7-.4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>',
+      presenter: '<rect x="2" y="3" width="12" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6.8 5.4l3.4 1.8-3.4 1.8z" fill="currentColor"/><path d="M8 11v2.5M5.5 13.5h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>',
+      hideSlide: '<rect x="2" y="3" width="12" height="10" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 13L13 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+      a11y: '<circle cx="8" cy="4.2" r="1.4" fill="currentColor"/><path d="M3.5 6.8h9M8 6.8v3.2m0 0l-2 3.5m2-3.5l2 3.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+      exportPdf: '<path d="M4 2.5h5.5L13 6v7.5H4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M8 8v3.6M6.3 10.2L8 12l1.7-1.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>',
+      master: '<rect x="2" y="2.5" width="12" height="11" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.3"/><rect x="4" y="4.5" width="8" height="2" fill="currentColor" opacity=".7"/><rect x="4" y="8" width="3.5" height="3.5" fill="none" stroke="currentColor" stroke-width="1"/><rect x="8.5" y="8" width="3.5" height="3.5" fill="none" stroke="currentColor" stroke-width="1"/>',
+      guides: '<rect x="2" y="3" width="12" height="10" rx="1.1" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 3v10M2 8h12" stroke="currentColor" stroke-width="1.1" stroke-dasharray="2 1.5"/>',
     };
-    return '<svg class="sim-ico" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">' + (map[name] || '') + '</svg>';
+    return '<svg class="sim-ico" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">' + (map[name] || '') + '</svg>';
   }
 
   function getSelectionOffsets(el) {
@@ -541,12 +566,12 @@
       }
     }
 
-    function ribbonDrop(id, label, menuHtml) {
+    function ribbonDrop(id, label, menuHtml, iconName) {
       const isOpen = ui.openMenu === id;
       return (
         '<div class="ribbon-drop">' +
           '<button type="button" class="ribbon-drop-btn" data-pdrop="' + id + '" aria-haspopup="menu" aria-expanded="' + isOpen + '">' +
-            '<span>' + label + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
+            (iconName ? ico(iconName) : '') + '<span>' + label + '</span><span class="ribbon-drop-caret" aria-hidden="true">▾</span>' +
           '</button>' +
           (isOpen ? '<div class="ribbon-menu" role="menu" aria-label="' + escapeHtml(label) + '">' + menuHtml + '</div>' : '') +
         '</div>'
@@ -715,19 +740,20 @@
         case 'start': {
           const layoutLabel = sl.layout === 'title' ? 'Titeldia' : sl.layout === 'two-column' ? '2 kolommen' : sl.layout === 'comparison' ? 'Vergelijking' : 'Titel & inhoud';
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="PowerPoint Start">' +
+            '<div class="sim-toolbar pr-ribbon" role="toolbar" aria-label="PowerPoint Start">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('newslide', '+ Nieuwe dia', m.newSlideMenu) +
-                ribbonDrop('layout', 'Indeling: ' + layoutLabel, m.layoutMenu) +
-                '<button type="button" class="sim-btn" data-pact="dup-slide">Dupliceren</button>' +
-                ribbonDrop('order', 'Volgorde', m.orderMenu) +
+                ribbonDrop('newslide', '+ Nieuwe dia', m.newSlideMenu, 'newSlide') +
+                ribbonDrop('layout', 'Indeling: ' + layoutLabel, m.layoutMenu, 'layout') +
+                '<button type="button" class="sim-btn" data-pact="dup-slide" title="Dia dupliceren (Ctrl+D)">' + ico('duplicate') + '<span>Dupliceren</span></button>' +
+                ribbonDrop('order', 'Volgorde', m.orderMenu, 'order') +
               '</div><span class="sim-toolbar-group__label">Dia’s</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('start-arrange', 'Schikken', m.arrangeMenu) +
+                ribbonDrop('start-arrange', 'Schikken', m.arrangeMenu, 'arrange') +
+                '<button type="button" class="sim-btn" data-pact="add-obj" data-val="text" title="Tekstvak toevoegen">' + ico('textbox') + '<span>Tekstvak</span></button>' +
               '</div><span class="sim-toolbar-group__label">Tekenen</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-pinput="section" value="' + escapeHtml(sl.section) + '" placeholder="Sectienaam..." aria-label="Sectienaam">' +
-                '<button type="button" class="sim-btn" data-pact="set-section">Sectie</button>' +
+                '<button type="button" class="sim-btn" data-pact="set-section" title="Sectienaam opslaan">' + ico('section') + '<span>Sectie</span></button>' +
               '</div><span class="sim-toolbar-group__label">Secties</span></div>' +
             '</div>'
           );
@@ -735,96 +761,126 @@
 
         case 'invoegen':
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="PowerPoint Invoegen">' +
+            '<div class="sim-toolbar pr-ribbon" role="toolbar" aria-label="PowerPoint Invoegen">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('insertobj', 'Illustraties &amp; Media', m.objMenu) +
-                '<button type="button" class="sim-btn" data-pact="add-obj" data-val="image">+ Afbeelding</button>' +
-              '</div><span class="sim-toolbar-group__label">Afbeeldingen &amp; Objecten</span></div>' +
+                ribbonDrop('ins-newslide', 'Nieuwe dia', m.newSlideMenu, 'newSlide') +
+              '</div><span class="sim-toolbar-group__label">Dia’s</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('arrange', 'Schikken', m.arrangeMenu) +
-                ribbonDrop('zoomlink', 'Zoom / Koppeling', m.zoomMenu) +
+                '<button type="button" class="sim-btn" data-pact="add-obj" data-val="image" title="Afbeelding invoegen">' + ico('image') + '<span>+ Afbeelding</span></button>' +
+                '<button type="button" class="sim-btn" data-pact="add-obj" data-val="table" title="Tabel invoegen">' + ico('table') + '<span>Tabel</span></button>' +
+              '</div><span class="sim-toolbar-group__label">Tabellen &amp; Afbeeldingen</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('insertobj', 'Illustraties &amp; Media', m.objMenu, 'shapes') +
+                '<button type="button" class="sim-btn" data-pact="add-obj" data-val="smartart" title="SmartArt invoegen">' + ico('smartart') + '<span>SmartArt</span></button>' +
+                '<button type="button" class="sim-btn" data-pact="add-obj" data-val="text" title="Tekstvak invoegen">' + ico('textbox') + '<span>Tekstvak</span></button>' +
+              '</div><span class="sim-toolbar-group__label">Illustraties &amp; Tekst</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                ribbonDrop('arrange', 'Schikken', m.arrangeMenu, 'arrange') +
+                ribbonDrop('zoomlink', 'Zoom / Koppeling', m.zoomMenu, 'link') +
               '</div><span class="sim-toolbar-group__label">Schikken &amp; Koppelingen</span></div>' +
             '</div>'
           );
 
-        case 'diamodel':
+        case 'diamodel': {
+          const themeSwatches = [
+            { id: 'default', label: 'Standaard', bg: '#FFFFFF', accent: '#C43E1C' },
+            { id: 'corporate', label: 'Zakelijk', bg: '#F0F5FF', accent: '#185ABD' },
+            { id: 'rocva', label: 'ROCvA', bg: '#FFF5F6', accent: '#ED1A3B' },
+            { id: 'highcontrast', label: 'Hoog contrast', bg: '#111827', accent: '#FACC15' },
+          ].map(function (th) {
+            return (
+              '<button type="button" class="sim-btn pr-theme-swatch" data-pact="theme" data-val="' + th.id + '" aria-pressed="' + (state.master.theme === th.id) + '" title="Thema ' + th.label + '">' +
+                '<span class="pr-theme-swatch__card" style="background:' + th.bg + ';border-top:4px solid ' + th.accent + ';" aria-hidden="true"><span>Aa</span></span>' +
+                '<span class="pr-theme-swatch__lbl">' + th.label + '</span>' +
+              '</button>'
+            );
+          }).join('');
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="Ontwerp en Diamodel">' +
+            '<div class="sim-toolbar pr-ribbon" role="toolbar" aria-label="Ontwerp en Diamodel">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('themes', 'Thema: ' + formatPptLabel('theme', state.master.theme), m.themeMenu) +
+                '<div class="pr-theme-gallery" role="group" aria-label="Themagalerie">' + themeSwatches + '</div>' +
+                ribbonDrop('themes', 'Thema: ' + formatPptLabel('theme', state.master.theme), m.themeMenu, 'theme') +
               '</div><span class="sim-toolbar-group__label">Thema’s</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-pinput="master-footer" value="' + escapeHtml(state.master.footerText) + '" placeholder="Voettekst op alle dia’s..." aria-label="Diamodel voettekst">' +
-                '<button type="button" class="sim-btn" data-pact="save-master-footer">Voettekst</button>' +
-                '<button type="button" class="sim-btn" data-pact="toggle-slidenum" aria-pressed="' + state.master.showSlideNumbers + '">Dianummers</button>' +
-                '<button type="button" class="sim-btn" data-pact="toggle-master-logo" aria-pressed="' + state.master.logoAdded + '">Logo in Diamodel</button>' +
+                '<button type="button" class="sim-btn" data-pact="save-master-footer">' + ico('footer') + '<span>Voettekst</span></button>' +
+                '<button type="button" class="sim-btn" data-pact="toggle-slidenum" aria-pressed="' + state.master.showSlideNumbers + '">' + ico('slidenum') + '<span>Dianummers</span></button>' +
+                '<button type="button" class="sim-btn" data-pact="toggle-master-logo" aria-pressed="' + state.master.logoAdded + '">' + ico('logo') + '<span>Logo in Diamodel</span></button>' +
               '</div><span class="sim-toolbar-group__label">Diamodel</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-pinput="handout-header" value="' + escapeHtml(state.master.handoutHeader) + '" placeholder="Hand-out koptekst..." aria-label="Hand-outmodel koptekst">' +
-                '<button type="button" class="sim-btn" data-pact="save-handout">Hand-out</button>' +
+                '<button type="button" class="sim-btn" data-pact="save-handout">' + ico('handout') + '<span>Hand-out</span></button>' +
               '</div><span class="sim-toolbar-group__label">Hand-outmodel</span></div>' +
             '</div>'
           );
+        }
 
         case 'overgangen':
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="PowerPoint Overgangen">' +
+            '<div class="sim-toolbar pr-ribbon" role="toolbar" aria-label="PowerPoint Overgangen">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('trans', 'Overgang: ' + formatPptLabel('transition', sl.transition), m.transMenu) +
-                '<button type="button" class="sim-btn" data-pact="transition-all">Overal toepassen</button>' +
+                '<button type="button" class="sim-btn" data-pact="transition" data-val="none" aria-pressed="' + (sl.transition === 'none') + '">' + ico('transition') + '<span>Geen</span></button>' +
+                '<button type="button" class="sim-btn" data-pact="transition" data-val="fade" aria-pressed="' + (sl.transition === 'fade') + '">' + ico('transition') + '<span>Vervagen</span></button>' +
+                '<button type="button" class="sim-btn" data-pact="transition" data-val="push" aria-pressed="' + (sl.transition === 'push') + '">' + ico('transition') + '<span>Duwen</span></button>' +
+                '<button type="button" class="sim-btn" data-pact="transition" data-val="morph" aria-pressed="' + (sl.transition === 'morph') + '">' + ico('transition') + '<span>Morph</span></button>' +
+                ribbonDrop('trans', 'Overgang: ' + formatPptLabel('transition', sl.transition), m.transMenu, 'transition') +
+                '<button type="button" class="sim-btn" data-pact="transition-all">' + ico('duplicate') + '<span>Overal toepassen</span></button>' +
               '</div><span class="sim-toolbar-group__label">Overgang naar deze dia</span></div>' +
             '</div>'
           );
 
         case 'animaties':
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="PowerPoint Animaties">' +
+            '<div class="sim-toolbar pr-ribbon" role="toolbar" aria-label="PowerPoint Animaties">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('anim', 'Animatie toevoegen', m.animMenu) +
+                '<button type="button" class="sim-btn" data-pact="animate" data-val="appear" aria-pressed="' + Boolean(obj && obj.animation === 'appear') + '">' + ico('animate') + '<span>Verschijnen</span></button>' +
+                '<button type="button" class="sim-btn" data-pact="animate" data-val="fade" aria-pressed="' + Boolean(obj && obj.animation === 'fade') + '">' + ico('animate') + '<span>Vervagen</span></button>' +
+                '<button type="button" class="sim-btn" data-pact="animate" data-val="fly-in" aria-pressed="' + Boolean(obj && obj.animation === 'fly-in') + '">' + ico('animate') + '<span>Binnenvliegen</span></button>' +
+                ribbonDrop('anim', 'Animatie toevoegen', m.animMenu, 'animate') +
               '</div><span class="sim-toolbar-group__label">Animatie</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('anim-trans', 'Overgang: ' + formatPptLabel('transition', sl.transition), m.transMenu) +
+                ribbonDrop('anim-trans', 'Overgang: ' + formatPptLabel('transition', sl.transition), m.transMenu, 'transition') +
               '</div><span class="sim-toolbar-group__label">Overgangen</span></div>' +
             '</div>'
           );
 
         case 'presenteren':
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="Diavoorstelling en Controle">' +
+            '<div class="sim-toolbar pr-ribbon" role="toolbar" aria-label="Diavoorstelling en Controle">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn sim-btn--primary" data-pact="presenter-view" aria-pressed="' + state.presenterViewOpened + '">Presentatorweergave</button>' +
-                '<button type="button" class="sim-btn" data-pact="toggle-hide" aria-pressed="' + sl.hidden + '">Dia verbergen</button>' +
+                '<button type="button" class="sim-btn sim-btn--primary" data-pact="presenter-view" aria-pressed="' + state.presenterViewOpened + '">' + ico('presenter') + '<span>Presentatorweergave</span></button>' +
+                '<button type="button" class="sim-btn" data-pact="toggle-hide" aria-pressed="' + sl.hidden + '">' + ico('hideSlide') + '<span>Dia verbergen</span></button>' +
               '</div><span class="sim-toolbar-group__label">Diavoorstelling</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn" data-pact="check-a11y" aria-pressed="' + state.accessibilityChecked + '">Toegankelijkheid</button>' +
-                ribbonDrop('export', 'Exporteren', m.expMenu) +
+                '<button type="button" class="sim-btn" data-pact="check-a11y" aria-pressed="' + state.accessibilityChecked + '">' + ico('a11y') + '<span>Toegankelijkheid</span></button>' +
+                ribbonDrop('export', 'Exporteren', m.expMenu, 'exportPdf') +
               '</div><span class="sim-toolbar-group__label">Controleren &amp; Export</span></div>' +
             '</div>'
           );
 
         case 'controleren':
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="PowerPoint Controleren">' +
+            '<div class="sim-toolbar pr-ribbon" role="toolbar" aria-label="PowerPoint Controleren">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn sim-btn--primary" data-pact="check-a11y" aria-pressed="' + state.accessibilityChecked + '">Toegankelijkheid controleren</button>' +
+                '<button type="button" class="sim-btn sim-btn--primary" data-pact="check-a11y" aria-pressed="' + state.accessibilityChecked + '">' + ico('a11y') + '<span>Toegankelijkheid controleren</span></button>' +
               '</div><span class="sim-toolbar-group__label">Toegankelijkheid</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn" data-pact="toggle-comments" aria-pressed="' + ui.showComments + '">Opmerkingen</button>' +
+                '<button type="button" class="sim-btn" data-pact="toggle-comments" aria-pressed="' + ui.showComments + '">' + ico('comment') + '<span>Opmerkingen</span></button>' +
               '</div><span class="sim-toolbar-group__label">Opmerkingen</span></div>' +
             '</div>'
           );
 
         case 'beeld':
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="PowerPoint Beeld">' +
+            '<div class="sim-toolbar pr-ribbon" role="toolbar" aria-label="PowerPoint Beeld">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('pptview', 'Weergaven: ' + (ui.viewMode === 'sorter' ? 'Diasorteerder' : 'Normaal'), m.viewMenu) +
+                ribbonDrop('pptview', 'Weergaven: ' + (ui.viewMode === 'sorter' ? 'Diasorteerder' : 'Normaal'), m.viewMenu, 'viewNormal') +
               '</div><span class="sim-toolbar-group__label">Presentatieweergaven</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('masterview', 'Diamodel', m.masterMenu) +
+                ribbonDrop('masterview', 'Diamodel', m.masterMenu, 'master') +
               '</div><span class="sim-toolbar-group__label">Modelweergaven</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('pptshow', 'Weergeven', m.showMenu) +
+                ribbonDrop('pptshow', 'Weergeven', m.showMenu, 'guides') +
               '</div><span class="sim-toolbar-group__label">Weergeven</span></div>' +
             '</div>'
           );

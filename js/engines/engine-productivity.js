@@ -14,8 +14,55 @@
   const SECTION_COLORS = ['#7719AA', '#0078D4', '#038387', '#C239B3', '#CA5010', '#498205', '#E3008C', '#8764B8'];
   const MONTHS_SHORT = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
   const QTYPE_LABELS = { choice: 'Keuze', text: 'Tekst', rating: 'Beoordeling', date: 'Datum' };
-  const QTYPE_ICONS = { choice: '◉', text: '≡', rating: '☆', date: '📅' };
+  const QTYPE_ICONS = { choice: 'choice', text: 'text', rating: 'star', date: 'calendar' };
   const PRIORITY_LABELS = { urgent: 'Urgent', important: 'Belangrijk', medium: 'Gemiddeld', low: 'Laag' };
+
+  // Fluent 2-style line icons (20x20 grid, currentColor). Only path/rect/circle so the markup stays light.
+  const ICON_PATHS = {
+    search: '<circle cx="8.5" cy="8.5" r="5.5"/><path d="M12.6 12.6L17 17"/>',
+    undo: '<path d="M7.5 4.5L3.5 8.5l4 4"/><path d="M3.5 8.5h8.25a4.75 4.75 0 0 1 0 9.5H9"/>',
+    redo: '<path d="M12.5 4.5l4 4-4 4"/><path d="M16.5 8.5H8.25a4.75 4.75 0 0 0 0 9.5H11"/>',
+    checkbox: '<rect x="3.5" y="3.5" width="13" height="13" rx="2.5"/><path d="M6.6 10.2l2.3 2.3 4.6-5"/>',
+    star: '<path d="M10 2.9l2.15 4.45 4.9.7-3.55 3.45.85 4.9L10 14.1l-4.35 2.3.85-4.9L2.95 8.05l4.9-.7z"/>',
+    starFill: '<path fill="currentColor" d="M10 2.9l2.15 4.45 4.9.7-3.55 3.45.85 4.9L10 14.1l-4.35 2.3.85-4.9L2.95 8.05l4.9-.7z"/>',
+    question: '<circle cx="10" cy="10" r="7.25"/><path d="M7.9 7.9a2.15 2.15 0 1 1 3.1 1.9c-.65.35-1 .85-1 1.55v.4"/><circle cx="10" cy="14.2" r=".4" fill="currentColor"/>',
+    calendar: '<rect x="3" y="4.5" width="14" height="12.5" rx="2"/><path d="M3 8.5h14M7 2.75v3.5M13 2.75v3.5"/>',
+    clock: '<circle cx="10" cy="10" r="7.25"/><path d="M10 6v4.4l2.8 1.8"/>',
+    pen: '<path d="M4 16l.9-3.6 8.4-8.4a2.05 2.05 0 0 1 2.9 2.9l-8.4 8.4z"/><path d="M12.2 5.1l2.7 2.7"/>',
+    marker: '<path d="M6.2 12.6L4 17h5.2l1-2"/><path d="M6.2 12.6l7.2-9 3.2 2.6-7.2 9z"/>',
+    eraser: '<path d="M8.5 17h8.5"/><path d="M3.6 12.4l7.6-7.6a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L9.4 16.6H7.4z"/><path d="M7.4 8.6l4.6 4.6"/>',
+    bullets: '<circle cx="4.5" cy="6" r=".9" fill="currentColor"/><circle cx="4.5" cy="10" r=".9" fill="currentColor"/><circle cx="4.5" cy="14" r=".9" fill="currentColor"/><path d="M8 6h9M8 10h9M8 14h9"/>',
+    numbered: '<path d="M3.5 4.2l1-.7v4M3.4 7.5h2.2M3.4 11.8a1.1 1.1 0 1 1 1.9.8l-1.9 2h2.2"/><path d="M8.5 6h8.5M8.5 10h8.5M8.5 14h8.5"/>',
+    eye: '<path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.5"/>',
+    eyeOff: '<path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z"/><circle cx="10" cy="10" r="2.5"/><path d="M3.5 3.5l13 13"/>',
+    trash: '<path d="M3.5 5.5h13M8 5.5V3.5h4v2M5.2 5.5l.9 11h7.8l.9-11"/><path d="M8.5 8.5v5M11.5 8.5v5"/>',
+    copy: '<rect x="6.5" y="6.5" width="10" height="10" rx="1.75"/><path d="M13.5 6.5V4.75c0-.7-.55-1.25-1.25-1.25h-7.5c-.7 0-1.25.55-1.25 1.25v7.5c0 .7.55 1.25 1.25 1.25H6.5"/>',
+    up: '<path d="M10 16V4.5M5.5 9L10 4.5 14.5 9"/>',
+    down: '<path d="M10 4v11.5M5.5 11l4.5 4.5 4.5-4.5"/>',
+    close: '<path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/>',
+    more: '<circle cx="4.5" cy="10" r="1.1" fill="currentColor"/><circle cx="10" cy="10" r="1.1" fill="currentColor"/><circle cx="15.5" cy="10" r="1.1" fill="currentColor"/>',
+    choice: '<circle cx="10" cy="10" r="7"/><circle cx="10" cy="10" r="3" fill="currentColor"/>',
+    text: '<path d="M3.5 5.5h13M3.5 9.5h13M3.5 13.5h8"/>',
+    check: '<path d="M4.5 10.5l3.6 3.6 7.4-8.2"/>',
+    checklist: '<path d="M3 5.2l1.4 1.4L7 4M3 11.2l1.4 1.4L7 10"/><path d="M9.5 5.5H17M9.5 11.5H17M9.5 16H17"/>',
+    notes: '<path d="M5 2.75h6.5L15 6.25v11H5z"/><path d="M11.5 2.75v3.5H15M7.5 10h5M7.5 13h5"/>',
+    warning: '<path d="M10 3.2l7.3 13.1H2.7z"/><path d="M10 8.2v3.8"/><circle cx="10" cy="14.2" r=".45" fill="currentColor"/>',
+    grid: '<rect x="3" y="3.5" width="14" height="13" rx="1.75"/><path d="M3 8h14M3 12.3h14M8 3.5v13"/>',
+    board: '<rect x="3" y="3.5" width="4" height="13" rx="1"/><rect x="8.5" y="3.5" width="4" height="9" rx="1"/><rect x="14" y="3.5" width="3" height="11" rx="1"/>',
+    chart: '<path d="M3.5 16.5h13"/><path d="M6.2 14V9.5M10 14V5M13.8 14V7.5"/>',
+    plus: '<path d="M10 4.5v11M4.5 10h11"/>',
+    people: '<circle cx="7.5" cy="7" r="2.75"/><path d="M2.75 16c.6-2.6 2.5-4 4.75-4s4.15 1.4 4.75 4"/><circle cx="13.75" cy="7.75" r="2.1"/><path d="M13.5 12c1.9 0 3.3 1.1 3.75 3.25"/>',
+    share: '<path d="M11.5 4.5L16 9l-4.5 4.5"/><path d="M16 9H9.5A5.5 5.5 0 0 0 4 14.5V16"/>',
+    sync: '<path d="M15.5 8A5.75 5.75 0 0 0 5 6.5M4.5 12a5.75 5.75 0 0 0 10.5 1.5"/><path d="M5 3.5v3h3M15 16.5v-3h-3"/>',
+    chevron: '<path d="M5.5 8l4.5 4.5L14.5 8"/>',
+    palette: '<path d="M10 2.75a7.25 7.25 0 0 0 0 14.5c1 0 1.5-.6 1.5-1.3 0-1-.9-1.3-.9-2.2 0-.8.6-1.25 1.4-1.25h1.6a3.65 3.65 0 0 0 3.65-3.65C17.25 5.4 14 2.75 10 2.75z"/><circle cx="6.5" cy="9" r=".9" fill="currentColor"/><circle cx="9" cy="6" r=".9" fill="currentColor"/><circle cx="12.8" cy="6.6" r=".9" fill="currentColor"/>',
+    filter: '<path d="M3 4.5h14l-5.5 6.3V16l-3-1.5v-3.7z"/>',
+  };
+
+  function ico(name, size, extraClass) {
+    const s = size || 16;
+    return '<svg class="r7-ico' + (extraClass ? ' ' + extraClass : '') + '" viewBox="0 0 20 20" width="' + s + '" height="' + s + '" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON_PATHS[name] || ICON_PATHS.text) + '</svg>';
+  }
 
   function escapeHtml(val) {
     return String(val === null || val === undefined ? '' : val)
@@ -393,9 +440,9 @@
     }
 
     function progressIcon(p) {
-      if (p === 'done') return '<span class="prod-pl-prog prod-pl-prog--done" title="Voltooid" aria-label="Voltooid">✓</span>';
-      if (p === 'doing') return '<span class="prod-pl-prog prod-pl-prog--doing" title="Wordt uitgevoerd" aria-label="Wordt uitgevoerd"></span>';
-      return '<span class="prod-pl-prog" title="Niet gestart" aria-label="Niet gestart"></span>';
+      if (p === 'done') return '<span class="prod-pl-prog prod-pl-prog--done" title="Voltooid" aria-label="Voltooid"><svg class="r7-prog" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="8" fill="#107C10"/><path d="M6.2 10.3l2.6 2.6 5-5.4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+      if (p === 'doing') return '<span class="prod-pl-prog prod-pl-prog--doing" title="Wordt uitgevoerd" aria-label="Wordt uitgevoerd"><svg class="r7-prog" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="#0F6CBD" stroke-width="1.5"/><path d="M10 4.5a5.5 5.5 0 0 1 0 11z" fill="#0F6CBD"/></svg></span>';
+      return '<span class="prod-pl-prog" title="Niet gestart" aria-label="Niet gestart"><svg class="r7-prog" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.25" fill="none" stroke="#616161" stroke-width="1.5"/></svg></span>';
     }
 
     function menuItem(attrs, label, checked) {
@@ -417,12 +464,6 @@
           const sel = state.activeTool === t;
           return '<button type="button" class="collab-menu__item' + (sel ? ' is-selected' : '') + '" role="menuitem" data-prtool="' + t + '"><span><span class="prod-glyph prod-glyph--sm prod-glyph--' + t + '" aria-hidden="true">' + TOOL_META[t].glyph + '</span> Microsoft ' + TOOL_META[t].name + '</span>' + (sel ? '<span class="collab-menu__check">✓</span>' : '') + '</button>';
         }).join('');
-    }
-
-    function viewMenuHtml() {
-      return '<div class="collab-menu__section">Weergave</div>' +
-        menuItem('data-pract="toggle-sections"', 'Navigatie (secties en pagina\'s)', ui.showSectionsPane) +
-        menuItem('data-pract="on-ruled"', 'Regellijnen op pagina', ui.ruled);
     }
 
     function actionsMenuHtml() {
@@ -463,7 +504,9 @@
           '<span class="prod-suitebar__app"><span class="prod-glyph prod-glyph--' + state.activeTool + '" aria-hidden="true">' + meta.glyph + '</span>' + meta.name + '</span>' +
           '<span class="prod-suitebar__tenant" title="ROC van Amsterdam">' + getRocvaMark(16) + '<span>ROCvA</span></span>' +
           '<span class="prod-suitebar__doc" data-prod-docname="true" title="' + escapeHtml(docName()) + '">' + escapeHtml(docName()) + '</span>' +
-          '<input type="search" class="prod-suitebar__search" data-prinput="suite-search" value="' + escapeHtml(ui.searchQuery) + '" placeholder="⌕ ' + searchPh + '" aria-label="' + searchPh + '" title="' + searchPh + (state.activeTool === 'onenote' ? ' (Ctrl+E)' : '') + '">' +
+          '<label class="prod-search">' + ico('search', 16, 'prod-search__ico') +
+            '<input type="search" class="prod-suitebar__search" data-prinput="suite-search" value="' + escapeHtml(ui.searchQuery) + '" placeholder="' + searchPh + '" aria-label="' + searchPh + '" title="' + searchPh + (state.activeTool === 'onenote' ? ' (Ctrl+E)' : '') + '">' +
+          '</label>' +
           '<span class="prod-avatar" title="Student (jij)" aria-label="Aangemeld als student">ST</span>' +
         '</div>'
       );
@@ -475,39 +518,54 @@
         { id: 'start', label: 'Start' },
         { id: 'invoegen', label: 'Invoegen' },
         { id: 'tekenen', label: 'Tekenen' },
+        { id: 'weergave', label: 'Weergave' },
       ];
       const page = currentPage();
       const hasTag = function (t) { return Boolean(page && page.tags.indexOf(t) !== -1); };
+      const sep = '<span class="prod-rb-sep" aria-hidden="true"></span>';
+      const meetingBtn = '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-link-meeting" aria-pressed="' + Boolean(page && page.meetingLinked) + '" title="Vergaderdetails uit de agenda koppelen">' + ico('calendar', 18) + '<span>Vergaderdetails koppelen</span></button>';
       let cmds = '';
       if (ui.ribbonTab === 'start') {
         cmds =
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken"' + (onHistory.canUndo() ? '' : ' disabled') + '>↩</button>' +
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-redo" title="Opnieuw uitvoeren (Ctrl+Y)" aria-label="Opnieuw uitvoeren"' + (onHistory.canRedo() ? '' : ' disabled') + '>↪</button>' +
-          '<span class="prod-rb-sep" aria-hidden="true"></span>' +
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-fmt" data-val="heading" title="Kop toevoegen">H1 Kop</button>' +
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-fmt" data-val="bullet" title="Opsommingspunt toevoegen">• Opsomming</button>' +
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-fmt" data-val="todo" title="Taakregel toevoegen">☐ Taak</button>' +
-          '<span class="prod-rb-sep" aria-hidden="true"></span>' +
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-style" data-val="bold" aria-pressed="' + Boolean(ui.onTextStyle.bold) + '" title="Vet (Ctrl+B)" aria-label="Vet"><strong>B</strong></button>' +
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-style" data-val="italic" aria-pressed="' + Boolean(ui.onTextStyle.italic) + '" title="Cursief (Ctrl+I)" aria-label="Cursief"><em>I</em></button>' +
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-style" data-val="underline" aria-pressed="' + Boolean(ui.onTextStyle.underline) + '" title="Onderstrepen (Ctrl+U)" aria-label="Onderstrepen"><u>U</u></button>' +
-          '<span class="prod-rb-sep" aria-hidden="true"></span>' +
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-tag" data-val="Taak" aria-pressed="' + hasTag('Taak') + '" title="Tag: Taak (Ctrl+1)"><span class="prod-tag-ico prod-tag-ico--todo" aria-hidden="true"></span>Tag: Taak</button>' +
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-tag" data-val="Belangrijk" aria-pressed="' + hasTag('Belangrijk') + '" title="Tag: Belangrijk (Ctrl+2)"><span class="prod-tag-ico prod-tag-ico--star" aria-hidden="true">★</span>Tag: Belangrijk</button>' +
-          '<span class="prod-rb-sep" aria-hidden="true"></span>' +
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-link-meeting" aria-pressed="' + Boolean(page && page.meetingLinked) + '"><span aria-hidden="true">📅</span>Vergaderdetails koppelen</button>';
+          '<button type="button" class="collab-btn prod-rb-btn prod-rb-btn--ico" data-pract="on-undo" title="Ongedaan maken (Ctrl+Z)" aria-label="Ongedaan maken"' + (onHistory.canUndo() ? '' : ' disabled') + '>' + ico('undo', 18) + '</button>' +
+          '<button type="button" class="collab-btn prod-rb-btn prod-rb-btn--ico" data-pract="on-redo" title="Opnieuw uitvoeren (Ctrl+Y)" aria-label="Opnieuw uitvoeren"' + (onHistory.canRedo() ? '' : ' disabled') + '>' + ico('redo', 18) + '</button>' +
+          sep +
+          '<button type="button" class="collab-btn prod-rb-btn prod-rb-btn--ico" data-pract="on-style" data-val="bold" aria-pressed="' + Boolean(ui.onTextStyle.bold) + '" title="Vet (Ctrl+B)" aria-label="Vet"><strong class="prod-rb-letter">B</strong></button>' +
+          '<button type="button" class="collab-btn prod-rb-btn prod-rb-btn--ico" data-pract="on-style" data-val="italic" aria-pressed="' + Boolean(ui.onTextStyle.italic) + '" title="Cursief (Ctrl+I)" aria-label="Cursief"><em class="prod-rb-letter prod-rb-letter--i">I</em></button>' +
+          '<button type="button" class="collab-btn prod-rb-btn prod-rb-btn--ico" data-pract="on-style" data-val="underline" aria-pressed="' + Boolean(ui.onTextStyle.underline) + '" title="Onderstrepen (Ctrl+U)" aria-label="Onderstrepen"><u class="prod-rb-letter">U</u></button>' +
+          sep +
+          '<button type="button" class="collab-btn prod-rb-btn prod-rb-btn--ico" data-pract="on-fmt" data-val="bullet" title="Opsommingstekens" aria-label="Opsomming">' + ico('bullets', 18) + '</button>' +
+          '<button type="button" class="collab-btn prod-rb-btn prod-rb-btn--ico" data-pract="on-fmt" data-val="numbered" title="Nummering" aria-label="Nummering">' + ico('numbered', 18) + '</button>' +
+          '<button type="button" class="collab-btn prod-rb-btn prod-rb-btn--ico" data-pract="on-fmt" data-val="todo" title="Takenlijst (selectievakje)" aria-label="Taak: selectievakje invoegen">' + ico('checkbox', 18) + '</button>' +
+          sep +
+          '<div class="prod-rb-gallery" role="group" aria-label="Stijlen">' +
+            '<button type="button" class="collab-btn prod-rb-btn prod-rb-style prod-rb-style--h1" data-pract="on-fmt" data-val="heading" title="Kop 1 toevoegen">Kop 1</button>' +
+            '<button type="button" class="collab-btn prod-rb-btn prod-rb-style prod-rb-style--h2" data-pract="on-fmt" data-val="heading2" title="Kop 2 toevoegen">Kop 2</button>' +
+          '</div>' +
+          sep +
+          '<div class="prod-rb-gallery prod-rb-gallery--tags" role="group" aria-label="Labels">' +
+            '<button type="button" class="collab-btn prod-rb-btn prod-rb-tag" data-pract="on-tag" data-val="Taak" aria-pressed="' + hasTag('Taak') + '" title="Tag: Taak (Ctrl+1)"><span class="prod-tag-ico prod-tag-ico--todo r7-tagico" aria-hidden="true">' + ico('checkbox', 16) + '</span><span>Tag: Taak</span></button>' +
+            '<button type="button" class="collab-btn prod-rb-btn prod-rb-tag" data-pract="on-tag" data-val="Belangrijk" aria-pressed="' + hasTag('Belangrijk') + '" title="Tag: Belangrijk (Ctrl+2)"><span class="prod-tag-ico prod-tag-ico--star r7-tagico" aria-hidden="true">' + ico('starFill', 16) + '</span><span>Tag: Belangrijk</span></button>' +
+            '<button type="button" class="collab-btn prod-rb-btn prod-rb-tag" data-pract="on-tag" data-val="Vraag" aria-pressed="' + hasTag('Vraag') + '" title="Tag: Vraag (Ctrl+3)"><span class="prod-tag-ico prod-tag-ico--q r7-tagico" aria-hidden="true">' + ico('question', 16) + '</span><span>Vraag</span></button>' +
+          '</div>' +
+          sep +
+          meetingBtn;
       } else if (ui.ribbonTab === 'invoegen') {
         cmds =
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-insert-date"><span aria-hidden="true">🕒</span>Datum en tijd</button>' +
-          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-link-meeting" aria-pressed="' + Boolean(page && page.meetingLinked) + '"><span aria-hidden="true">📅</span>Vergaderdetails koppelen</button>';
+          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-insert-date" title="Datum en tijd invoegen">' + ico('clock', 18) + '<span>Datum en tijd</span></button>' +
+          meetingBtn;
+      } else if (ui.ribbonTab === 'weergave') {
+        cmds =
+          '<button type="button" class="collab-btn prod-rb-btn" data-pract="toggle-sections" aria-pressed="' + Boolean(ui.showSectionsPane) + '" title="Navigatie (secties en pagina\'s) tonen of verbergen">' + ico('board', 18) + '<span>Navigatie</span></button>' +
+          '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-ruled" aria-pressed="' + Boolean(ui.ruled) + '" title="Regellijnen op pagina">' + ico('text', 18) + '<span>Regellijnen</span></button>';
       } else {
         const tools = [
-          { id: 'pen', label: 'Pen', ico: '🖊' },
-          { id: 'marker', label: 'Markeerstift', ico: '🖍' },
-          { id: 'eraser', label: 'Gum', ico: '⌫' },
+          { id: 'pen', label: 'Pen', ico: 'pen' },
+          { id: 'marker', label: 'Markeerstift', ico: 'marker' },
+          { id: 'eraser', label: 'Gum', ico: 'eraser' },
         ];
         cmds = tools.map(function (t) {
-          return '<button type="button" class="collab-btn prod-rb-btn" data-pract="on-ink" data-val="' + t.id + '" aria-pressed="' + (ui.inkTool === t.id) + '"><span aria-hidden="true">' + t.ico + '</span>' + t.label + '</button>';
+          return '<button type="button" class="collab-btn prod-rb-btn prod-rb-ink prod-rb-ink--' + t.id + '" data-pract="on-ink" data-val="' + t.id + '" aria-pressed="' + (ui.inkTool === t.id) + '">' + ico(t.ico, 18) + '<span>' + t.label + '</span></button>';
         }).join('') +
           '<span class="prod-rb-note">' + (ui.inkTool ? 'Tekenmodus actief — typen blijft gewoon mogelijk.' : 'Kies een pen om aantekeningen te markeren.') + '</span>';
       }
@@ -517,7 +575,6 @@
             tabs.map(function (t) {
               return '<button type="button" class="prod-rb-tab" role="tab" aria-selected="' + (ui.ribbonTab === t.id) + '" data-prribbon="' + t.id + '">' + t.label + '</button>';
             }).join('') +
-            renderDrop('view', 'Weergave ▾', viewMenuHtml(), 'prod-rb-drop') +
             renderDrop('actions', 'Meer ▾', actionsMenuHtml(), 'prod-rb-drop prod-rb-drop--end') +
           '</div>' +
           '<div class="prod-ribbon__cmds">' + cmds + '</div>' +
@@ -551,16 +608,18 @@
         ? '<div class="prod-on-tags">' +
             page.tags.map(function (t) {
               return t === 'Taak'
-                ? '<span class="prod-on-tag"><span class="prod-tag-ico prod-tag-ico--todo" aria-hidden="true"></span>Taak</span>'
+                ? '<span class="prod-on-tag prod-on-tag--todo"><span class="prod-tag-ico prod-tag-ico--todo r7-tagico" aria-hidden="true">' + ico('checkbox', 16) + '</span>Taak</span>'
                 : t === 'Belangrijk'
-                  ? '<span class="prod-on-tag"><span class="prod-tag-ico prod-tag-ico--star" aria-hidden="true">★</span>Belangrijk</span>'
-                  : '<span class="prod-on-tag">' + escapeHtml(t) + '</span>';
+                  ? '<span class="prod-on-tag prod-on-tag--star"><span class="prod-tag-ico prod-tag-ico--star r7-tagico" aria-hidden="true">' + ico('starFill', 16) + '</span>Belangrijk</span>'
+                  : t === 'Vraag'
+                    ? '<span class="prod-on-tag prod-on-tag--q"><span class="prod-tag-ico prod-tag-ico--q r7-tagico" aria-hidden="true">' + ico('question', 16) + '</span>Vraag</span>'
+                    : '<span class="prod-on-tag">' + escapeHtml(t) + '</span>';
             }).join('') +
           '</div>'
         : '';
 
       const meetingBlock = page && page.meetingLinked
-        ? '<div class="prod-on-meeting" role="note"><strong>📅 Vergaderdetails</strong><span>' + escapeHtml(page.title) + ' · ' + escapeHtml(formatLongDate(now)) + '</span><span>Deelnemers: jij, praktijkopleider, stagebegeleider</span></div>'
+        ? '<div class="prod-on-meeting" role="note"><strong>' + ico('calendar', 16) + ' Vergaderdetails</strong><span>' + escapeHtml(page.title) + ' · ' + escapeHtml(formatLongDate(now)) + '</span><span>Deelnemers: jij, praktijkopleider, stagebegeleider</span></div>'
         : '';
 
       const bodyStyleClasses =
@@ -597,7 +656,7 @@
                   tagRow +
                   meetingBlock +
                   '<textarea class="onenote-body-area' + bodyStyleClasses + '" data-prinput="on-content" placeholder="Klik hier en begin te typen…" aria-label="Notities">' + escapeHtml(page.content) + '</textarea>' +
-                  '<div class="prod-on-saved" aria-live="polite">✓ Alle wijzigingen opgeslagen · Sectie ' + escapeHtml(sec.name) + '</div>' +
+                  '<div class="prod-on-saved" aria-live="polite">' + ico('check', 14) + ' Alle wijzigingen opgeslagen · Sectie ' + escapeHtml(sec.name) + '</div>' +
                 '</div>'
               : '<div class="prod-empty">Deze sectie heeft nog geen pagina\'s. Klik op <strong>+ Pagina toevoegen</strong>.</div>') +
           '</div>' +
@@ -626,7 +685,7 @@
                     '<input type="text" class="forms-inline-opt" data-prinput="fm-opt" data-qid="' + escapeHtml(q.id) + '" data-oidx="' + oIdx + '" value="' + escapeHtml(opt) + '" aria-label="Optie ' + (oIdx + 1) + '">' +
                   '</label>' +
                   (opts.length > 2
-                    ? '<button type="button" class="collab-btn prod-fq__delopt" data-pract="fm-del-opt" data-qid="' + escapeHtml(q.id) + '" data-oidx="' + oIdx + '" aria-label="Optie ' + (oIdx + 1) + ' verwijderen" title="Optie verwijderen">✕</button>'
+                    ? '<button type="button" class="collab-btn prod-fq__delopt" data-pract="fm-del-opt" data-qid="' + escapeHtml(q.id) + '" data-oidx="' + oIdx + '" aria-label="Optie ' + (oIdx + 1) + ' verwijderen" title="Optie verwijderen">' + ico('close', 16) + '</button>'
                     : '') +
                 '</div>'
               );
@@ -636,10 +695,10 @@
         );
       }
       if (q.qType === 'rating') {
-        return '<div class="prod-fq__stars" aria-label="Beoordeling 1 tot 5">' + [1, 2, 3, 4, 5].map(function (n) { return '<span class="prod-fq__star" title="' + n + '">☆</span>'; }).join('') + '</div>';
+        return '<div class="prod-fq__stars" aria-label="Beoordeling 1 tot 5">' + [1, 2, 3, 4, 5].map(function (n) { return '<span class="prod-fq__star" title="' + n + '">' + ico('star', 22) + '</span>'; }).join('') + '</div>';
       }
       if (q.qType === 'date') {
-        return '<div class="prod-fq__field prod-fq__field--date"><span>Voer een datum in (d-M-jjjj)</span><span aria-hidden="true">📅</span></div>';
+        return '<div class="prod-fq__field prod-fq__field--date"><span>Voer een datum in (d-M-jjjj)</span>' + ico('calendar', 18) + '</div>';
       }
       return '<div class="prod-fq__field"><span>Voer uw antwoord in</span></div>';
     }
@@ -665,7 +724,7 @@
             '</div>' +
             renderQuestionPreview(q) +
             '<div class="prod-fq__badges">' +
-              '<span class="prod-fq__type"><span aria-hidden="true">' + (QTYPE_ICONS[q.qType] || '≡') + '</span> ' + escapeHtml(QTYPE_LABELS[q.qType] || q.qType) + '</span>' +
+              '<span class="prod-fq__type">' + ico(QTYPE_ICONS[q.qType] || 'text', 14) + ' ' + escapeHtml(QTYPE_LABELS[q.qType] || q.qType) + '</span>' +
               (q.validation ? '<span class="collab-badge">Beperking: ' + escapeHtml(q.validation) + '</span>' : '') +
               (q.branchTo ? '<span class="collab-badge collab-badge--warn">Vertakking → ' + escapeHtml(q.branchTo) + '</span>' : '') +
             '</div>' +
@@ -674,7 +733,12 @@
                 types.map(function (t) { return '<option value="' + t + '"' + (q.qType === t ? ' selected' : '') + '>' + QTYPE_LABELS[t] + '</option>'; }).join('') +
               '</select>' +
               '<button type="button" class="prod-switch" role="switch" data-pract="fm-req" data-qid="' + escapeHtml(q.id) + '" aria-checked="' + q.required + '" aria-pressed="' + q.required + '"><span class="prod-switch__track" aria-hidden="true"><span class="prod-switch__thumb"></span></span><span>Verplicht</span></button>' +
-              '<button type="button" class="collab-btn prod-fq__del" data-pract="fm-del-q" data-qid="' + escapeHtml(q.id) + '" aria-label="Vraag ' + (idx + 1) + ' verwijderen" title="Vraag verwijderen"' + (f.questions.length <= 1 ? ' disabled' : '') + '>🗑</button>' +
+              '<span class="prod-fq__tools" role="group" aria-label="Vraagacties">' +
+                '<button type="button" class="collab-btn prod-fq__tool" data-pract="fm-dup-q" data-qid="' + escapeHtml(q.id) + '" aria-label="Vraag ' + (idx + 1) + ' kopiëren" title="Vraag kopiëren">' + ico('copy', 18) + '</button>' +
+                '<button type="button" class="collab-btn prod-fq__del" data-pract="fm-del-q" data-qid="' + escapeHtml(q.id) + '" aria-label="Vraag ' + (idx + 1) + ' verwijderen" title="Vraag verwijderen"' + (f.questions.length <= 1 ? ' disabled' : '') + '>' + ico('trash', 18) + '</button>' +
+                '<button type="button" class="collab-btn prod-fq__tool" data-pract="fm-move-q" data-val="up" data-qid="' + escapeHtml(q.id) + '" aria-label="Vraag ' + (idx + 1) + ' omhoog verplaatsen" title="Omhoog verplaatsen"' + (idx === 0 ? ' disabled' : '') + '>' + ico('up', 18) + '</button>' +
+                '<button type="button" class="collab-btn prod-fq__tool" data-pract="fm-move-q" data-val="down" data-qid="' + escapeHtml(q.id) + '" aria-label="Vraag ' + (idx + 1) + ' omlaag verplaatsen" title="Omlaag verplaatsen"' + (idx === f.questions.length - 1 ? ' disabled' : '') + '>' + ico('down', 18) + '</button>' +
+              '</span>' +
               '<div class="collab-drop">' +
                 '<button type="button" class="collab-drop-btn prod-fq__more" data-prdrop="' + escapeHtml(menuId) + '" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === menuId) + '" aria-label="Validatie en vertakking voor vraag ' + (idx + 1) + '" title="Validatie en vertakking instellen">⋯ Validatie / Vertakking</button>' +
                 (ui.openMenu === menuId
@@ -698,9 +762,9 @@
         ? '<div class="prod-fadd" role="group" aria-label="Nieuwe vraag toevoegen">' +
             '<div class="prod-fadd__chips">' +
               types.map(function (t) {
-                return '<button type="button" class="prod-chip" data-pract="fm-pick-type" data-val="' + t + '" aria-pressed="' + (ui.newQType === t) + '"><span aria-hidden="true">' + QTYPE_ICONS[t] + '</span>' + QTYPE_LABELS[t] + '</button>';
+                return '<button type="button" class="prod-chip" data-pract="fm-pick-type" data-val="' + t + '" aria-pressed="' + (ui.newQType === t) + '">' + ico(QTYPE_ICONS[t], 16) + '<span>' + QTYPE_LABELS[t] + '</span></button>';
               }).join('') +
-              '<button type="button" class="prod-chip" data-pract="fm-add-sec"><span aria-hidden="true">§</span>+ Sectie</button>' +
+              '<button type="button" class="prod-chip" data-pract="fm-add-sec">' + ico('grid', 16) + '<span>+ Sectie</span></button>' +
             '</div>' +
             '<div class="prod-fadd__row">' +
               '<input type="text" class="collab-input" data-prinput="fm-qtext" placeholder="Vraag (' + escapeHtml(QTYPE_LABELS[ui.newQType]) + ')" aria-label="Tekst nieuwe vraag">' +
@@ -715,8 +779,8 @@
       const preview = f.previewSubmitted
         ? '<div class="forms-preview-card" role="region" aria-label="Interactieve voorbeeldweergave respondent">' +
             '<div class="prod-fprev__head">' +
-              '<strong>👁 Voorbeeld (respondentweergave) — ' + escapeHtml(f.title) + '</strong>' +
-              '<span class="collab-badge collab-badge--ok">✓ Testinzending ontvangen</span>' +
+              '<strong>' + ico('eye', 16) + ' Voorbeeld (respondentweergave) — ' + escapeHtml(f.title) + '</strong>' +
+              '<span class="collab-badge collab-badge--ok">' + ico('check', 14) + ' Testinzending ontvangen</span>' +
             '</div>' +
             f.questions.map(function (q, idx) {
               const ans = ui.previewAnswers[q.id];
@@ -725,14 +789,14 @@
                 ctrlHtml = '<div class="prod-fprev__choices">' +
                   getQuestionOptions(q).map(function (o) {
                     const isPicked = ans === o;
-                    return '<button type="button" class="collab-btn prod-fprev__opt' + (isPicked ? ' is-picked' : '') + '" data-pract="fm-prev-pick" data-qid="' + escapeHtml(q.id) + '" data-val="' + escapeHtml(o) + '" aria-pressed="' + isPicked + '">' + (isPicked ? '◉ ' : '○ ') + escapeHtml(o) + '</button>';
+                    return '<button type="button" class="collab-btn prod-fprev__opt' + (isPicked ? ' is-picked' : '') + '" data-pract="fm-prev-pick" data-qid="' + escapeHtml(q.id) + '" data-val="' + escapeHtml(o) + '" aria-pressed="' + isPicked + '"><span class="prod-fq__radio' + (isPicked ? ' is-on' : '') + '" aria-hidden="true"></span><span>' + escapeHtml(o) + '</span></button>';
                   }).join('') +
                 '</div>';
               } else if (q.qType === 'rating') {
                 const pickedStar = Number(ans) || 4;
                 ctrlHtml = '<div class="prod-fprev__choices">' +
                   [1, 2, 3, 4, 5].map(function (n) {
-                    return '<button type="button" class="collab-btn prod-fprev__star' + (n <= pickedStar ? ' is-picked' : '') + '" data-pract="fm-prev-pick" data-qid="' + escapeHtml(q.id) + '" data-val="' + n + '" aria-label="Beoordeling ' + n + ' van 5">' + (n <= pickedStar ? '★' : '☆') + '</button>';
+                    return '<button type="button" class="collab-btn prod-fprev__star' + (n <= pickedStar ? ' is-picked' : '') + '" data-pract="fm-prev-pick" data-qid="' + escapeHtml(q.id) + '" data-val="' + n + '" aria-label="Beoordeling ' + n + ' van 5">' + ico(n <= pickedStar ? 'starFill' : 'star', 24) + '</button>';
                   }).join('') +
                 '</div>';
               } else if (q.qType === 'date') {
@@ -777,7 +841,7 @@
         return (
           '<div class="prod-fcanvas">' +
             '<div class="prod-fresp-empty">' +
-              '<div class="prod-fresp-empty__ico" aria-hidden="true">▤</div>' +
+              '<div class="prod-fresp-empty__ico" aria-hidden="true">' + ico('chart', 40) + '</div>' +
               '<strong>Nog geen antwoorden</strong>' +
               '<span>Test je formulier met <em>Voorbeeld</em> of deel het via <em>Verzamelen van antwoorden</em>.</span>' +
               '<button type="button" class="collab-btn" data-pract="fm-preview">Voorbeeld testen &amp; indienen</button>' +
@@ -793,7 +857,7 @@
             return '<div class="prod-bar"><span>' + escapeHtml(o) + '</span><span class="prod-bar__track"><span class="prod-bar__fill" style="width:' + (oi === 0 ? '100%' : '0%') + ';"></span></span><span>' + (oi === 0 ? '1' : '0') + '</span></div>';
           }).join('');
         } else if (q.qType === 'rating') {
-          viz = '<div class="prod-fresp-big">4,00 <span class="prod-fresp-stars" aria-hidden="true">★★★★☆</span></div><div class="prod-fresp-sub">Gemiddelde beoordeling</div>';
+          viz = '<div class="prod-fresp-big">4,00 <span class="prod-fresp-stars" aria-hidden="true">' + ico('starFill', 18) + ico('starFill', 18) + ico('starFill', 18) + ico('starFill', 18) + ico('star', 18) + '</span></div><div class="prod-fresp-sub">Gemiddelde beoordeling</div>';
         } else if (q.qType === 'date') {
           viz = '<div class="prod-fresp-sub">1 antwoord · ' + escapeHtml(new Date().toLocaleDateString('nl-NL')) + '</div>';
         } else {
@@ -822,7 +886,7 @@
       if (!ui.sharePanel) return '';
       return (
         '<aside class="prod-fshare" aria-label="Verzamelen van antwoorden">' +
-          '<div class="prod-fshare__head"><strong>Verzamelen van antwoorden</strong><button type="button" class="prod-icon-btn" data-pract="fm-share-open" aria-label="Paneel sluiten" title="Sluiten">✕</button></div>' +
+          '<div class="prod-fshare__head"><strong>Verzamelen van antwoorden</strong><button type="button" class="prod-icon-btn" data-pract="fm-share-open" aria-label="Paneel sluiten" title="Sluiten">' + ico('close', 18) + '</button></div>' +
           '<div class="prod-fshare__label">Wie kan er antwoorden?</div>' +
           '<button type="button" class="prod-radio-row" data-pract="fm-share-anyone" aria-pressed="' + (f.shareScope !== 'org') + '"><span class="prod-radio" aria-hidden="true"></span><span>Iedereen kan antwoorden</span></button>' +
           '<button type="button" class="prod-radio-row" data-pract="fm-share-org" data-val="set" aria-pressed="' + (f.shareScope === 'org') + '"><span class="prod-radio" aria-hidden="true"></span><span>Alleen binnen organisatie delen <small>(alleen personen in mijn organisatie kunnen antwoorden)</small></span></button>' +
@@ -841,8 +905,8 @@
             '<button type="button" class="prod-pivot" role="tab" data-fmpivot="responses" aria-selected="' + (ui.formsPivot === 'responses') + '">Antwoorden' + (f.previewSubmitted ? ' <span class="prod-pivot__count">1</span>' : '') + '</button>' +
           '</div>' +
           '<div class="prod-fbar__actions">' +
-            '<button type="button" class="collab-btn prod-fbtn" data-pract="fm-preview" aria-pressed="' + f.previewSubmitted + '"><span aria-hidden="true">👁</span><span>Voorbeeld <small>testen &amp; indienen</small></span></button>' +
-            '<button type="button" class="collab-btn collab-btn--primary prod-fbtn" data-pract="fm-share-open" aria-expanded="' + ui.sharePanel + '">Verzamelen van antwoorden</button>' +
+            '<button type="button" class="collab-btn prod-fbtn" data-pract="fm-preview" aria-pressed="' + f.previewSubmitted + '">' + ico('eye', 18) + '<span>Voorbeeld <small>testen &amp; indienen</small></span></button>' +
+            '<button type="button" class="collab-btn collab-btn--primary prod-fbtn" data-pract="fm-share-open" aria-expanded="' + ui.sharePanel + '">' + ico('share', 18) + '<span>Verzamelen van antwoorden</span></button>' +
             renderDrop('actions', '⋯ Meer', actionsMenuHtml(), 'prod-rb-drop--end') +
           '</div>' +
         '</div>' +
@@ -866,9 +930,9 @@
           '<button type="button" class="prod-pl-card__title" data-plcard="' + escapeHtml(c.id) + '">' + progressIcon(prog) + '<strong>' + escapeHtml(c.title) + '</strong></button>' +
           '<div class="prod-pl-card__meta">' +
             (c.priority && c.priority !== 'medium' ? '<span class="prod-pl-prio prod-pl-prio--' + escapeHtml(c.priority) + '" title="Prioriteit: ' + escapeHtml(PRIORITY_LABELS[c.priority] || c.priority) + '">' + (c.priority === 'urgent' ? '!' : c.priority === 'important' ? '!' : '↓') + '</span>' : '') +
-            (c.dueDate || c.overdue ? '<span class="prod-pl-due' + (overdue ? ' is-overdue' : '') + '">📅 ' + (c.dueDate ? escapeHtml(formatShortDate(c.dueDate)) : '') + (c.overdue ? ' Verlopen' : '') + '</span>' : '') +
-            (ck.length ? '<span class="prod-pl-ck" title="Controlelijst">☑ ' + doneCnt + '/' + ck.length + '</span>' : '') +
-            (c.notes ? '<span class="prod-pl-ck" title="Notities">🗒</span>' : '') +
+            (c.dueDate || c.overdue ? '<span class="prod-pl-due' + (overdue ? ' is-overdue' : '') + '">' + ico('calendar', 14) + '<span>' + (c.dueDate ? escapeHtml(formatShortDate(c.dueDate)) : '') + (c.overdue ? ' Verlopen' : '') + '</span></span>' : '') +
+            (ck.length ? '<span class="prod-pl-ck" title="Controlelijst">' + ico('checklist', 14) + '<span>' + doneCnt + '/' + ck.length + '</span></span>' : '') +
+            (c.notes ? '<span class="prod-pl-ck" title="Notities" aria-label="Heeft notities">' + ico('notes', 14) + '</span>' : '') +
             '<span class="prod-pl-spacer"></span>' +
             (c.assignee
               ? '<span class="prod-avatar prod-avatar--sm" data-pl-card-avatar="' + escapeHtml(c.id) + '" title="Toegewezen aan ' + escapeHtml(c.assignee) + '">' + escapeHtml(initialsOf(c.assignee)) + '</span>'
@@ -945,12 +1009,12 @@
             '<label class="prod-field"><span>Begindatum</span><input type="date" class="collab-input" data-prinput="pl-start" value="' + escapeHtml(selCard.startDate || '') + '" aria-label="Begindatum"></label>' +
             '<label class="prod-field"><span>Einddatum</span><input type="date" class="collab-input' + (selCard.overdue ? ' prod-input--danger' : '') + '" data-prinput="pl-due" value="' + escapeHtml(selCard.dueDate) + '" aria-label="Einddatum"></label>' +
           '</div>' +
-          (selCard.overdue ? '<div class="prod-pl-warn" role="note">⚠ Deze taak is verlopen. Verplaats of plan hem opnieuw.</div>' : '') +
+          (selCard.overdue ? '<div class="prod-pl-warn" role="note">' + ico('warning', 16) + ' Deze taak is verlopen. Verplaats of plan hem opnieuw.</div>' : '') +
           '<label class="prod-field"><span>Notities</span><textarea class="collab-textarea prod-pl-notes" data-prinput="pl-notes" placeholder="Voeg een beschrijving toe" aria-label="Notities">' + escapeHtml(selCard.notes || '') + '</textarea></label>' +
           '<div class="prod-field"><span>Controlelijst ' + ck.filter(function (x) { return x.done; }).length + '/' + ck.length + '</span>' +
             '<div class="prod-pl-checklist">' +
               ck.map(function (ci) {
-                return '<button type="button" class="prod-ck-row' + (ci.done ? ' is-done' : '') + '" data-pract="pl-chk" data-ckid="' + escapeHtml(ci.id) + '" aria-pressed="' + ci.done + '"><span class="prod-ck-box" aria-hidden="true">' + (ci.done ? '✓' : '') + '</span><span>' + escapeHtml(ci.text) + '</span></button>';
+                return '<button type="button" class="prod-ck-row' + (ci.done ? ' is-done' : '') + '" data-pract="pl-chk" data-ckid="' + escapeHtml(ci.id) + '" aria-pressed="' + ci.done + '"><span class="prod-ck-box" aria-hidden="true">' + (ci.done ? ico('check', 14) : '') + '</span><span>' + escapeHtml(ci.text) + '</span></button>';
               }).join('') +
             '</div>' +
             '<div class="prod-pl-addchk">' +
@@ -1040,12 +1104,12 @@
       ];
       const quickMoveBar = selCard && ui.plannerPivot === 'board'
         ? '<div class="prod-pl-quickbar" role="region" aria-label="Snel verplaatsen van geselecteerde taak">' +
-            '<span class="prod-pl-quickbar__hint"><strong>2-tap verplaatsen:</strong> klik op een taak en kies direct een bucket (of sleep de kaart).</span>' +
+            '<span class="prod-pl-quickbar__hint"><strong>Snel verplaatsen:</strong> klik op een taak en kies direct een bucket (of sleep de kaart).</span>' +
             '<div class="prod-pl-quickbar__row">' +
               '<span class="prod-pl-quickbar__label">Verplaats <strong>' + escapeHtml(selCard.title) + '</strong> naar:</span>' +
               pl.buckets.map(function (b) {
                 const isHere = selCard.bucketId === b.id;
-                return '<button type="button" class="collab-btn prod-pl-quickbar__btn' + (isHere ? ' is-current' : '') + '" data-pract="pl-quick-move" data-bucket="' + escapeHtml(b.id) + '" aria-pressed="' + isHere + '"' + (isHere ? ' disabled' : '') + '>' + (isHere ? '✓ ' : '→ ') + escapeHtml(b.name) + '</button>';
+                return '<button type="button" class="collab-btn prod-pl-quickbar__btn' + (isHere ? ' is-current' : '') + '" data-pract="pl-quick-move" data-bucket="' + escapeHtml(b.id) + '" aria-pressed="' + isHere + '"' + (isHere ? ' disabled' : '') + '>' + ico(isHere ? 'check' : 'share', 14) + '<span>' + escapeHtml(b.name) + '</span>' + '</button>';
               }).join('') +
             '</div>' +
           '</div>'
@@ -1111,7 +1175,7 @@
       const statusHelpByTool = {
         onenote: 'Tip: maak links secties en pagina\'s aan, voeg tags toe of koppel vergaderdetails.',
         forms: 'Tip: gebruik + Nieuwe toevoegen, stel Verplicht / Validatie / Vertakking in en test via Voorbeeld.',
-        planner: 'Tip: selecteer een taak, gebruik de 2-tap bucketknoppen boven het bord of bewerk de taakdetails hieronder.',
+        planner: 'Tip: selecteer een taak, gebruik de snelknoppen boven het bord of bewerk de taakdetails hieronder.',
       };
 
       containerEl.innerHTML =
@@ -1189,7 +1253,7 @@
               render();
               info(styleLabel + (ui.onTextStyle[styleKey] ? ' ingeschakeld' : ' uitgeschakeld') + ' in OneNote.', 'info');
               focusOneNoteAfterHistory();
-            } else if (!ev.shiftKey && (k === '1' || k === '2')) {
+            } else if (!ev.shiftKey && (k === '1' || k === '2' || k === '3')) {
               ev.preventDefault();
               const pg = currentPage();
               if (!pg) return;
@@ -1197,7 +1261,7 @@
               const cEl = containerEl.querySelector('[data-prinput="on-content"]');
               if (tEl && tEl.value.trim()) pg.title = tEl.value.trim();
               if (cEl) pg.content = cEl.value;
-              const tagVal = k === '1' ? 'Taak' : 'Belangrijk';
+              const tagVal = k === '1' ? 'Taak' : k === '2' ? 'Belangrijk' : 'Vraag';
               const idx = pg.tags.indexOf(tagVal);
               if (idx === -1) pg.tags.push(tagVal);
               else pg.tags.splice(idx, 1);
@@ -1604,7 +1668,15 @@
           } else if (act === 'on-fmt') {
             const pg = currentPage();
             if (!pg) return;
-            const prefix = val === 'heading' ? 'KOP: Belangrijk onderwerp\n' : val === 'bullet' ? '• ' : '☐ ';
+            const prefix = val === 'heading'
+              ? 'KOP: Belangrijk onderwerp\n'
+              : val === 'heading2'
+                ? 'Subkop: Deelonderwerp\n'
+                : val === 'bullet'
+                  ? '• '
+                  : val === 'numbered'
+                    ? '1. '
+                    : '☐ ';
             pg.content = (pg.content ? pg.content.replace(/\s+$/, '') + '\n' : '') + prefix;
             pushOnHistory();
             sync('Opmaak toegevoegd aan OneNote-pagina.');
@@ -1688,7 +1760,9 @@
             const tpEl = containerEl.querySelector('[data-prinput="fm-qtype"]');
             const txt = txtEl ? txtEl.value.trim() : '';
             if (txt.length < 5) { recordErr('Typ een duidelijke vraagtekst van minimaal 5 tekens.'); return; }
-            const qid = 'q' + (state.forms.questions.length + 1);
+            let qn = state.forms.questions.length + 1;
+            while (state.forms.questions.some(function (x) { return x.id === 'q' + qn; })) qn += 1;
+            const qid = 'q' + qn;
             const qType = tpEl ? tpEl.value : ui.newQType;
             const newQ = {
               id: qid,
@@ -1736,6 +1810,26 @@
             state.forms.questions = state.forms.questions.filter(function (x) { return x.id !== qid; });
             if (ui.activeQ === qid) ui.activeQ = state.forms.questions[0] ? state.forms.questions[0].id : null;
             sync('Vraag verwijderd uit het formulier.');
+          } else if (act === 'fm-dup-q') {
+            const qid = this.getAttribute('data-qid');
+            const qi = state.forms.questions.findIndex(function (x) { return x.id === qid; });
+            if (qi === -1) return;
+            const copy = cloneDeep(state.forms.questions[qi]);
+            copy.id = 'q' + Date.now().toString(36) + state.forms.questions.length;
+            copy.branchTo = '';
+            state.forms.questions.splice(qi + 1, 0, copy);
+            ui.activeQ = copy.id;
+            sync('Vraag gekopieerd — de kopie staat direct onder het origineel.');
+          } else if (act === 'fm-move-q') {
+            const qid = this.getAttribute('data-qid');
+            const qs = state.forms.questions;
+            const qi = qs.findIndex(function (x) { return x.id === qid; });
+            const ti = val === 'up' ? qi - 1 : qi + 1;
+            if (qi === -1 || ti < 0 || ti >= qs.length) return;
+            const moved = qs.splice(qi, 1)[0];
+            qs.splice(ti, 0, moved);
+            ui.activeQ = qid;
+            sync('Vraag ' + (val === 'up' ? 'omhoog' : 'omlaag') + ' verplaatst (nu vraag ' + (ti + 1) + ').');
           } else if (act === 'fm-add-sec') {
             state.forms.sections += 1;
             sync('Extra sectie toegevoegd (totaal ' + state.forms.sections + ' secties).');
