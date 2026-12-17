@@ -1,0 +1,94 @@
+# Licentie — Microsoft 365 (Office 365) Studentvaardigheden (MBO Niveaus 1–4)
+
+Copyright (c) 2026 ROC van Amsterdam | Flevoland — MBO College Westpoort en bijdragers
+
+Deze repository bevat zowel **programmacode** (HTML/CSS/JavaScript-simulatoren, testsuites en
+hulpscripts) als **onderwijsmateriaal** (lesplannen, beroepscasussen, praktijkopdrachten en
+documentatie). Daarom geldt een gecombineerde open-sourcelicentie met een uitdrukkelijke
+uitsluiting voor handelsmerken en instellingshuisstijl.
+
+---
+
+## 1. Software & Broncode — MIT License
+
+Van toepassing op alle programmacode, stijlbladen, paginasjablonen en testbestanden in deze
+repository (onder meer `index.html`, `les.html`, `docent.html`, `embed.html`, `lessen/`,
+`css/`, `js/storage.js`, `js/curriculum-index.js`, `js/game-core.js`, `js/portal.js`,
+`js/engines/`, `tests/` en `eslint.config.mjs`), met uitzondering van de onder punt 3
+genoemde merk- en huisstijlelementen.
+
+MIT License
+
+Copyright (c) 2026 ROC van Amsterdam | Flevoland — MBO College Westpoort en bijdragers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+## 2. Lesmateriaal, Opdrachten & Documentatie — CC BY 4.0
+
+Van toepassing op alle teksten, lesplannen, beroepscasussen, oefenopdrachten en documentatie
+in deze repository (onder meer `js/data/*.js` en `README.md`), met uitzondering van de onder
+punt 3 genoemde merk- en huisstijlelementen.
+
+Dit materiaal is gelicentieerd onder de **Creative Commons Naamsvermelding 4.0 Internationaal**
+(**CC BY 4.0**)-licentie.
+
+Je bent vrij om het materiaal:
+- **Te delen** — te kopiëren, verspreiden en door te geven via elk medium of bestandsformaat;
+- **Te bewerken** — te remixen, te veranderen en afgeleide werken te maken voor elk doeleinde,
+  inclusief onderwijs en hergebruik op andere scholen.
+
+Onder de volgende voorwaarde:
+- **Naamsvermelding** — Je moet de juiste bronvermelding geven, een link naar de licentie
+  opnemen en aangeven of er wijzigingen zijn aangebracht. Je mag dit op elke redelijke manier
+  doen, maar niet zodanig dat de indruk wordt gewekt dat de oorspronkelijke maker instemt met
+  jouw werk of jouw gebruik ervan.
+
+Volledige licentietekst:
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+---
+
+## 3. Uitdrukkelijke Uitsluiting van Handelsmerken, Huisstijl & Externe Kaders
+
+1. **Handelsmerken van Microsoft Corporation:**
+   Deze licenties verlenen **geen** recht op het gebruik van handelsnamen, handelsmerken,
+   productnamen of beeldmerken van Microsoft Corporation (waaronder *Microsoft*, *Microsoft 365*,
+   *Office 365*, *Windows*, *Word*, *Excel*, *PowerPoint*, *Outlook*, *OneDrive*, *SharePoint*,
+   *Microsoft Teams*, *OneNote*, *Microsoft Forms*, *Microsoft Planner*, *Microsoft Copilot* en
+   *Microsoft Office Specialist / MOS*). Dit project is een onafhankelijk onderwijsinitiatief en
+   is op geen enkele wijze verbonden aan, gesponsord door of onderschreven door Microsoft
+   Corporation.
+
+2. **Naam, logo's en huisstijl van ROC van Amsterdam | Flevoland:**
+   De naam **ROC van Amsterdam | Flevoland**, **MBO College Westpoort** en de bijbehorende
+   logo's en zegels (zoals opgenomen in `assets/rocva-icons.js`) vallen **niet** onder de
+   bovenstaande MIT- of CC BY 4.0-licentie. Zij mogen niet worden gebruikt om een afgeleide
+   versie, fork of eigen publicatie namens ROC van Amsterdam | Flevoland aan te bieden. Bij
+   hergebruik door een andere onderwijsinstelling of organisatie dienen deze naam- en
+   logo-elementen te worden verwijderd of vervangen door de eigen gegevens (met behoud van
+   bronvermelding volgens CC BY 4.0).
+
+3. **DigComp 3.0 & MBO Raad 3.1:**
+   De competentiekoppeling is gebaseerd op *DigComp 3.0: The Digital Competence Framework for
+   Citizens* (Europese Commissie, Joint Research Centre (JRC), 5e editie, 2025 — CC BY 4.0) en
+   *MBO Raad / btg ICT & CI — Servicedocument Digitale vaardigheden in alle mbo-beroepen*
+   (versie 3.1, mei 2026). Conform de JRC-voorwaarden mag het officiële EU-embleem niet op
+   aangepast lesmateriaal worden geplaatst.

@@ -2404,8 +2404,8 @@
       .join('');
 
     const certHeading = mergedLesson.isExam
-      ? 'Certificaat Praktijkproef — Microsoft 365 (Office 365)'
-      : 'Bewijs van voltooiing — Microsoft 365 (Office 365)';
+      ? 'Oefencertificaat Praktijkproef — Microsoft 365 (Office 365)'
+      : 'Voortgangsbewijs — Microsoft 365 (Office 365)';
 
     appEl.innerHTML =
       '<section class="shell-topbar" aria-label="Lesinformatie en voortgang">' +
@@ -2699,7 +2699,7 @@
       '<div class="certificate-card__actions">' +
       '<button type="button" class="shell-btn shell-btn--primary" data-action="print-certificate" disabled>' + getUiIconHtml('printer', 18) + ' Printen / Opslaan als PDF</button>' +
       '</div></div>' +
-      '<p class="certificate-card__footer">ROC van Amsterdam | Flevoland · MBO College Westpoort — Microsoft 365 (Office 365) Studentvaardigheden (90 min praktijkles, slaagnorm ≥ 80%).</p>' +
+      '<p class="certificate-card__footer">ROC van Amsterdam | Flevoland · MBO College Westpoort — Microsoft 365 (Office 365) Studentvaardigheden (90 min praktijkles, slaagnorm ≥ 80%). Oefencertificaat / voortgangsbewijs voor intern onderwijsgebruik (Canvas LMS / BPV) — geen officieel Microsoft Office Specialist (MOS)-certificaat. Onafhankelijk onderwijsproject, niet verbonden aan Microsoft Corporation.</p>' +
       '</div>' +
       '</section>';
 

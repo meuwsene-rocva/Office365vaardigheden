@@ -1862,6 +1862,42 @@ describe('Round 7 (F32): Shell Didactics, Progressive Hints, Werkopdracht, Prakt
       );
     }
   });
+
+  it('verifies open-source LICENSE and independence, non-MOS, attribution & privacy disclaimers', () => {
+    const licenseText = fs.readFileSync(path.join(ROOT_DIR, 'LICENSE'), 'utf8');
+    const readmeText = fs.readFileSync(path.join(ROOT_DIR, 'README.md'), 'utf8');
+    const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+    const docentHtml = fs.readFileSync(path.join(ROOT_DIR, 'docent.html'), 'utf8');
+    const embedHtml = fs.readFileSync(path.join(ROOT_DIR, 'embed.html'), 'utf8');
+    const lesHtml = fs.readFileSync(path.join(ROOT_DIR, 'les.html'), 'utf8');
+    const coreSrc = fs.readFileSync(path.join(ROOT_DIR, 'js', 'game-core.js'), 'utf8');
+
+    // Dual LICENSE (MIT + CC BY 4.0) with explicit trademark & ROCvA branding exclusions
+    assert.ok(licenseText.includes('MIT License'), 'LICENSE must include MIT License for code');
+    assert.ok(licenseText.includes('Permission is hereby granted, free of charge'), 'LICENSE must contain verbatim MIT text');
+    assert.ok(licenseText.includes('CC BY 4.0'), 'LICENSE must include CC BY 4.0 for educational content');
+    assert.ok(licenseText.includes('Microsoft Corporation'), 'LICENSE must exclude Microsoft trademarks');
+    assert.ok(licenseText.includes('ROC van Amsterdam | Flevoland'), 'LICENSE must exclude ROCvA branding from open reuse');
+
+    // README disclaimers & attribution
+    assert.ok(readmeText.includes('niet** verbonden aan'), 'README must include Microsoft independence disclaimer');
+    assert.ok(readmeText.includes('geen** officieel *Microsoft Office Specialist (MOS)*-certificaat'), 'README must clarify practice certificates are not official MOS certificates');
+    assert.ok(readmeText.includes('Joint Research Centre (JRC)'), 'README must attribute DigComp 3.0 to JRC');
+    assert.ok(readmeText.includes('localStorage'), 'README must explain localStorage privacy model');
+
+    // HTML footers & non-MOS passport / certificate wording
+    for (const [name, html] of [['index.html', indexHtml], ['docent.html', docentHtml], ['embed.html', embedHtml], ['les.html', lesHtml]]) {
+      assert.ok(html.includes('Microsoft Corporation'), `${name} footer must include Microsoft independence disclaimer`);
+      assert.ok(html.includes('localStorage'), `${name} footer must include localStorage privacy note`);
+      assert.ok(html.includes('MIT') && html.includes('CC BY 4.0'), `${name} footer must state MIT & CC BY 4.0 license`);
+    }
+    assert.equal(indexHtml.includes('officieel certificaat'), false, 'index.html must not call practice certificate an official certificate');
+    assert.equal(indexHtml.includes('Officieel voortgangsoverzicht'), false, 'index.html passport must not be titled Officieel voortgangsoverzicht');
+    assert.ok(indexHtml.includes('geen officieel Microsoft Office Specialist (MOS)-certificaat'), 'index.html passport footer must include non-MOS clarification');
+    assert.ok(docentHtml.includes('Europese Commissie / JRC'), 'docent.html must include full JRC DigComp 3.0 attribution');
+    assert.ok(coreSrc.includes('Oefencertificaat Praktijkproef'), 'game-core.js must label exam certificate as Oefencertificaat Praktijkproef');
+    assert.ok(coreSrc.includes('geen officieel Microsoft Office Specialist (MOS)-certificaat'), 'game-core.js certificate footer must include non-MOS disclaimer');
+  });
 });
 
 

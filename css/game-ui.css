@@ -178,6 +178,13 @@
   height: auto;
 }
 
+.site-footer__legal {
+  flex: 1 1 280px;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: #CBD5E1;
+}
+
 .site-footer__link {
   display: inline-flex;
   align-items: center;

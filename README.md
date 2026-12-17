@@ -119,7 +119,7 @@ Open het centrale keuzeportaal op:
 2. Plak de code in de HTML-weergave van een Canvas-pagina of -opdracht.
 3. De lespagina herkent automatisch zowel `?embed=true` / `?embed=1` als `window.self !== window.top`, verbergt de portaalnavigatie en vergrendelt de student binnen die ene weekopdracht.
 4. `SafeStorage` (`js/storage.js`) vangt `SecurityError` in streng gesandboxte Canvas-iframes automatisch op met een veilige in-memory fallback.
-5. Zodra een student alle opdrachten afrondt met een score van **≥ 80%**, wordt het **Certificaat / Voortgangsbewijs** (met naamveld en ROC van Amsterdam-huisstijl) vrijgegeven om via **Printen / Opslaan als PDF** in Canvas in te leveren.
+5. Zodra een student alle opdrachten afrondt met een score van **≥ 80%**, wordt het **Oefencertificaat / Voortgangsbewijs** (met naamveld en ROC van Amsterdam-huisstijl; intern onderwijsbewijs, geen officieel MOS-certificaat) vrijgegeven om via **Printen / Opslaan als PDF** in Canvas in te leveren.
 
 ### 3. Direct offline gebruiken (`file://`)
 1. Download deze repository als ZIP (of kloon met `git clone`) en pak het archief uit.
@@ -134,6 +134,7 @@ Open het centrale keuzeportaal op:
 
 ```text
 Office365vaardigheden/
+├── LICENSE                       # Gecombineerde open-sourcelicentie (MIT + CC BY 4.0 + uitsluitingen)
 ├── index.html                    # Centraal Keuzeportaal (Niveau 1–4 + A4 Voortgangspaspoort)
 ├── les.html                      # Universele 90-min les- en gamespeler
 ├── docent.html                   # Docentenhandleiding (125 lesplannen + MOS/DigComp 3.0-matrix)
@@ -143,7 +144,7 @@ Office365vaardigheden/
 ├── js/
 │   ├── storage.js                # SafeStorage (localStorage + iframe-veilige fallback)
 │   ├── curriculum-index.js       # Metadata voor alle 4 niveaus, 25 modules en 125 lessen
-│   ├── game-core.js              # Gedeelde 90-min lesschil, score, feedback en PDF-certificaat
+│   ├── game-core.js              # Gedeelde 90-min lesschil, score, feedback en PDF-bewijs
 │   ├── portal.js                 # Controllers voor index.html, docent.html en embed.html
 │   ├── engines/                  # 8 interactieve Microsoft 365-simulatoren + NL/EN Excel-parser
 │   └── data/                     # 25 lesdatapakketten (125 lessen, ~375 praktijkopdrachten)
@@ -152,6 +153,30 @@ Office365vaardigheden/
     ├── unit/                     # Node unit- en inhoudsintegriteitstests (node --test)
     └── e2e/                      # Playwright Chromium end-to-end tests (Python 3)
 ```
+
+---
+
+## Juridische status, Licentie, Merken & Privacy
+
+### Onafhankelijk onderwijsproject & merkdisclaimer
+Dit project is een **onafhankelijk, niet-commercieel onderwijsinitiatief** voor het mbo. Het is **niet** verbonden aan, gesponsord door, geautoriseerd door of onderschreven door Microsoft Corporation. *Microsoft*, *Microsoft 365*, *Office 365*, *Windows*, *Word*, *Excel*, *PowerPoint*, *Outlook*, *OneDrive*, *SharePoint*, *Microsoft Teams*, *OneNote*, *Microsoft Forms*, *Microsoft Planner*, *Microsoft Copilot* en *Microsoft Office Specialist (MOS)* zijn (geregistreerde) handelsmerken van Microsoft Corporation. Alle simulatoren zijn volledig eigen educatieve HTML/CSS/JS-nabootsingen en bevatten geen Microsoft-broncode.
+
+### Oefencertificaat / Voortgangsbewijs (geen officieel MOS-certificaat)
+De printbare PDF-bewijzen in deze omgeving (*Voortgangspaspoort*, *Oefencertificaat Praktijkproef* en *Voortgangsbewijs*) zijn uitsluitend **interne oefen- en voortgangsbewijzen** voor gebruik binnen het onderwijs (zoals Canvas LMS en het BPV-dossier). Zij vormen **geen** officieel *Microsoft Office Specialist (MOS)*-certificaat en geen erkend examenbewijs.
+
+### Bronvermelding DigComp 3.0 & MBO Raad 3.1
+- **DigComp 3.0:** Gebaseerd op *DigComp 3.0: The Digital Competence Framework for Citizens* (Europese Commissie, Joint Research Centre (JRC), 5e editie, 2025, incl. errata 27 januari 2026), gelicentieerd onder [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Conform de JRC-richtlijnen wordt op dit aangepaste lesmateriaal geen EU-embleem geplaatst.
+- **MBO Raad 3.1:** Aangepast voor het Nederlandse mbo volgens *MBO Raad / btg ICT & CI — Servicedocument Digitale vaardigheden in alle mbo-beroepen* (versie 3.1, mei 2026).
+
+### Privacy, AVG & gesimuleerde AI
+- **100% lokaal op het apparaat van de student:** Deze trainingsomgeving is volledig statisch, gebruikt geen cookies, trackers, analytics of externe servers, en verzendt geen persoonsgegevens over het netwerk.
+- **Lokale opslag (`localStorage`):** De door de student ingevulde naam en behaalde lesvoortgang worden uitsluitend lokaal in de browser opgeslagen (of tijdelijk in het werkgeheugen binnen streng gesandboxte Canvas-iframes) en zijn op elk moment te wissen via **Voortgang wissen**.
+- **Fictieve casusdata & deterministische AI-simulatie:** Alle namen, e-mailadressen en documenten in de opdrachten zijn volledig fictief. De Copilot-opdrachten zijn vooraf gescripte educatieve simulaties zonder verbinding met een echt AI-model.
+
+### Open-sourcelicentie (`LICENSE`)
+- **Broncode:** gelicentieerd onder de **MIT-licentie** (zie [`LICENSE`](LICENSE)).
+- **Lesmateriaal, opdrachten & documentatie:** gelicentieerd onder **Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)** (zie [`LICENSE`](LICENSE)).
+- **Uitsluitingen:** Handelsmerken en productnamen van Microsoft Corporation én de naam, logo's en huisstijl van **ROC van Amsterdam | Flevoland · MBO College Westpoort** vallen buiten de open licentie. Andere scholen die deze repository forken of hergebruiken, dienen de ROCvA-logo's en -vermeldingen te vervangen door hun eigen instellingsgegevens (met behoud van bronvermelding).
 
 ---
 
