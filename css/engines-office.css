@@ -793,15 +793,15 @@
 /* ------------------ PowerPoint Simulator ------------------ */
 .ppt-layout {
   display: grid;
-  grid-template-columns: 190px 1fr;
+  grid-template-columns: minmax(145px, 185px) minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-3);
   background: var(--roc-bg);
 }
 
-@media (max-width: 780px) {
+@media (max-width: 1080px) {
   .ppt-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -809,6 +809,8 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ppt-thumb {
@@ -843,6 +845,22 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ppt-stage .sim-panel-bar {
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ppt-stage .sim-input {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .ppt-canvas {
@@ -850,6 +868,10 @@
   border-radius: var(--radius-sm);
   padding: var(--space-5);
   min-height: 240px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   background: #ffffff;
   color: var(--roc-anthracite);
   display: flex;
@@ -876,8 +898,10 @@
 
 .ppt-objects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
   gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ppt-obj {
@@ -909,13 +933,13 @@
 /* ------------------ Outlook Simulator ------------------ */
 .outlook-shell {
   display: grid;
-  grid-template-columns: 185px 1fr;
+  grid-template-columns: 185px minmax(0, 1fr);
   min-height: 360px;
 }
 
 @media (max-width: 820px) {
   .outlook-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -926,14 +950,19 @@
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .outlook-folder-btn {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
   min-height: 44px;
+  min-width: 0;
   width: 100%;
+  box-sizing: border-box;
   padding: 0.45rem 0.65rem;
   border: 1px solid transparent;
   border-radius: var(--radius-xs);
@@ -944,6 +973,7 @@
   font-weight: 600;
   cursor: pointer;
   text-align: left;
+  overflow-wrap: anywhere;
 }
 
 .outlook-folder-btn.is-active {
@@ -958,17 +988,20 @@
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .outlook-mail-grid {
   display: grid;
-  grid-template-columns: minmax(200px, 280px) 1fr;
+  grid-template-columns: minmax(195px, 255px) minmax(0, 1fr);
   gap: var(--space-3);
+  min-width: 0;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 1180px) {
   .outlook-mail-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -976,10 +1009,16 @@
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .outlook-msg-item {
   min-height: 54px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 0.55rem 0.65rem;
   border: 1px solid var(--roc-border);
   border-radius: var(--radius-xs);
@@ -1007,6 +1046,35 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.outlook-reading-pane {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.outlook-reading-pane .sim-btn,
+.outlook-reading-pane .sim-select {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.outlook-reading-pane .sim-btn {
+  white-space: normal;
+}
+
+.outlook-read-actions,
+.outlook-cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .outlook-form-grid {
@@ -1636,15 +1704,15 @@
 
 /* Outlook Live Reading Pane & Folder Pane View Modes */
 .outlook-shell--no-folders {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .outlook-mail-grid--bottom {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .outlook-mail-grid--off {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* Word Live Font, Size, Line Spacing & Text Color */
@@ -1675,6 +1743,9 @@
 /* PowerPoint Authentic Direct-On-Slide Placeholders & Notes Pane */
 .ppt-slide-title-input {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
   min-height: 48px;
   padding: 0.4rem 0.65rem;
   border: 2px dashed transparent;
@@ -1773,6 +1844,9 @@
   border: 1px solid var(--roc-border);
   border-radius: var(--radius-xs);
   background: #ffffff;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .ppt-notes-head {
@@ -1781,10 +1855,14 @@
   justify-content: space-between;
   gap: 8px;
   flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .ppt-notes-area {
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   min-height: 54px;
   padding: 0.45rem 0.55rem;
   border: 1px solid var(--roc-border);
@@ -2365,6 +2443,28 @@
   }
 }
 
+@media (max-width: 1120px) {
+  .sim-statusbar {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 0.2rem var(--space-3);
+  }
+
+  .sim-statusbar > span:first-child,
+  .word-statusbar__left,
+  .excel-status-left {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    flex: 1 1 auto;
+  }
+
+  .sim-statusbar__right {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+}
+
 @media (max-width: 640px) {
   .sim-saved-flag,
   .sim-autosave-pill {
@@ -2791,7 +2891,7 @@
   white-space: nowrap;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1121px) {
   .excel-app .excel-statusbar {
     flex-wrap: nowrap;
     gap: 6px;
@@ -3223,7 +3323,7 @@
 }
 
 .ppt-layout--reading {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .ppt-canvas--reading {
@@ -3416,6 +3516,8 @@
   border-bottom: 1px solid #e1dfdd;
   padding-bottom: 2px;
   margin-bottom: 4px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .outlook-pivot-btn {
@@ -3457,12 +3559,14 @@
   align-items: center;
   gap: 6px;
   width: 100%;
+  min-width: 0;
   font-size: 12px;
 }
 
 .outlook-msg-item__sender {
   font-weight: 600;
   color: #323130;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -3477,17 +3581,22 @@
   font-size: 11px;
   color: #605e5c;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .outlook-msg-item__subj {
   font-size: 13px;
   color: #201f1e;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .outlook-msg-item__snippet {
   font-size: 12px;
   color: #605e5c;
   line-height: 1.3;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .outlook-msg-item__tags {
@@ -3502,6 +3611,8 @@
   font-size: 16px;
   font-weight: 700;
   color: #201f1e;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .outlook-reading-header {
@@ -3512,6 +3623,8 @@
   gap: 8px;
   padding-bottom: 10px;
   border-bottom: 1px solid #edebe9;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .outlook-reading-sender {
@@ -3519,6 +3632,7 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .outlook-avatar {
@@ -3539,22 +3653,30 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .outlook-reading-to {
   font-size: 12px;
   color: #605e5c;
+  overflow-wrap: anywhere;
 }
 
 .outlook-reading-quick {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .outlook-reading-body {
   margin: 10px 0;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   line-height: 1.55;
   color: #201f1e;
 }
@@ -3593,10 +3715,21 @@
   background: #d2d0ce;
 }
 
+@media (max-width: 1120px) {
+  .outlook-shell--with-rail {
+    grid-template-columns: 52px 168px minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 760px) {
   .outlook-shell--with-rail,
   .outlook-shell--with-rail.outlook-shell--no-folders {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .outlook-folders {
+    border-right: 0;
+    border-bottom: 1px solid var(--roc-border);
   }
 
   .outlook-app-rail {
@@ -3629,6 +3762,8 @@
 
 .ppt-slide-subtitle-input {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 44px;
   padding: 6px 10px;
   border: 1px dashed transparent;
@@ -4619,6 +4754,8 @@
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid #e1dfdd;
+  min-width: 0;
+  max-width: 100%;
 }
 
 [data-outlook-root] .outlook-reading-actions__row {
@@ -4626,6 +4763,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 [data-outlook-root] .outlook-move-group {
@@ -4633,6 +4772,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 [data-outlook-root] .outlook-reading-security {
@@ -4644,6 +4785,9 @@
   border-radius: 6px;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 [data-outlook-root] .outlook-reading-security__lbl {
@@ -4667,6 +4811,9 @@
   border: 1px solid #cbd5e1;
   border-left: 3px solid #0078d4;
   font-size: 12px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 [data-outlook-root] .outlook-headers-card__title {
@@ -4773,4 +4920,753 @@
   font-size: 11px;
   color: #323130;
 }
+
+/* ============================================================================
+   Round 7 — Core Office 4 Simulators Deep Realism (Pure Microsoft 365 / Fluent 2)
+   ============================================================================ */
+
+/* --- PowerPoint: High-Contrast Canvas, Cascading Theme Thumbnails, Sections & Animations --- */
+.ppt-canvas--highcontrast {
+  background: #ffffff;
+  color: #111111;
+  border: 3px solid #111111;
+}
+
+.ppt-canvas--highcontrast .ppt-slide-title-input,
+.ppt-canvas--highcontrast .ppt-slide-subtitle-input {
+  color: #111111;
+  border-color: #111111;
+}
+
+.ppt-canvas--highcontrast .ppt-obj {
+  background: #ffffff;
+  color: #111111;
+  border: 2px solid #111111;
+}
+
+.ppt-canvas--highcontrast .ppt-obj__meta {
+  color: #111111;
+}
+
+.ppt-thumb__preview--rocva {
+  background: linear-gradient(135deg, #ffffff 0%, #fef2f2 100%);
+  border-top: 3px solid #c42b1c;
+  color: #1b1918;
+}
+
+.ppt-thumb__preview--dark {
+  background: #1e252d;
+  border-top: 3px solid #e36c4c;
+  color: #f8fafc;
+}
+
+.ppt-thumb__preview--dark .ppt-thumb__mini-bar,
+.ppt-thumb__preview--dark .ppt-thumb__mini-meta {
+  color: #cbd5e1;
+}
+
+.ppt-thumb__preview--highcontrast {
+  background: #ffffff;
+  border: 2px solid #111111;
+  color: #111111;
+}
+
+.ppt-thumb__preview--highcontrast .ppt-thumb__mini-bar,
+.ppt-thumb__preview--highcontrast .ppt-thumb__mini-meta {
+  color: #111111;
+}
+
+.ppt-thumb__preview--corporate {
+  background: #eff6ff;
+  border-top: 3px solid #185abd;
+  color: #1e293b;
+}
+
+.ppt-thumb__mini-master {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding-top: 2px;
+  border-top: 1px dashed rgba(100, 116, 139, 0.35);
+  font-size: 9px;
+  line-height: 1.1;
+}
+
+.ppt-thumb__mini-logo {
+  display: inline-block;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: #1b1918;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 8px;
+}
+
+.ppt-thumb__mini-footer {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.ppt-thumb__mini-snum {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+
+.ppt-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #d6d3d1;
+  border-radius: 4px;
+  background: #f3f2f1;
+  color: #323130;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ppt-section-header:hover {
+  background: #e1dfdd;
+}
+
+.ppt-section-header__lbl {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ppt-section-header__cnt {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #c8c6c4;
+  font-size: 11px;
+  color: #605e5c;
+}
+
+.ppt-anim-badge {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #c43e1c;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+}
+
+@keyframes pptAnimFade {
+  0% { opacity: 0.15; }
+  100% { opacity: 1; }
+}
+
+@keyframes pptAnimPush {
+  0% { transform: translateX(28px); opacity: 0.4; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes pptAnimMorph {
+  0% { transform: scale(0.95); opacity: 0.65; }
+  50% { transform: scale(1.015); opacity: 0.92; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes pptAnimAppear {
+  0% { opacity: 0; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes pptAnimFlyIn {
+  0% { opacity: 0.2; transform: translateY(26px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pptAnimMotionPath {
+  0% { transform: translate(0, 0); }
+  35% { transform: translate(14px, -6px); }
+  70% { transform: translate(-8px, 4px); }
+  100% { transform: translate(0, 0); }
+}
+
+.ppt-anim-preview--fade {
+  animation: pptAnimFade 0.5s ease-out both;
+}
+
+.ppt-anim-preview--push {
+  animation: pptAnimPush 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ppt-anim-preview--morph {
+  animation: pptAnimMorph 0.52s ease-in-out both;
+}
+
+.ppt-anim-preview--appear {
+  animation: pptAnimAppear 0.42s ease-out both;
+}
+
+.ppt-anim-preview--fly-in {
+  animation: pptAnimFlyIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ppt-anim-preview--motion-path {
+  animation: pptAnimMotionPath 0.52s ease-in-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ppt-anim-preview--fade,
+  .ppt-anim-preview--push,
+  .ppt-anim-preview--morph,
+  .ppt-anim-preview--appear,
+  .ppt-anim-preview--fly-in,
+  .ppt-anim-preview--motion-path {
+    animation-duration: 0.01ms;
+  }
+}
+
+.ppt-obj__visual--rich {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.ppt-smartart-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.ppt-smartart-pill {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  background: #c43e1c;
+}
+
+.ppt-smartart-pill--1 {
+  background: #0078d4;
+}
+
+.ppt-smartart-pill--2 {
+  background: #107c41;
+}
+
+.ppt-smartart-arrow {
+  color: #605e5c;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.ppt-mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  background: #ffffff;
+  color: #1e293b;
+}
+
+.ppt-mini-table th {
+  background: #c43e1c;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 4px 6px;
+  text-align: left;
+  border: 1px solid #b33616;
+}
+
+.ppt-mini-table td {
+  padding: 3px 6px;
+  border: 1px solid #cbd5e1;
+}
+
+.ppt-presenter-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.ppt-presenter-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(100, 116, 139, 0.25);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.ppt-presenter-current.is-hidden-slide {
+  border-style: dashed;
+  opacity: 0.82;
+}
+
+.ppt-presenter-current.ppt-canvas--dark {
+  background: #1e252d;
+  color: #f8fafc;
+}
+
+/* --- Word: Live StyleSets, Multi-Line Clickable TOC, Mail Merge Body & Track Changes Margin Bar --- */
+.word-page--styleset-zakelijk {
+  font-family: Georgia, "Cambria", "Times New Roman", serif;
+}
+
+.word-page--styleset-zakelijk .word-block--heading1,
+.word-page--styleset-zakelijk .word-block--title {
+  color: #1b365d;
+  border-bottom: 2px solid #1b365d;
+  padding-bottom: 4px;
+}
+
+.word-page--styleset-zakelijk .word-block--heading2 {
+  color: #2c5282;
+  letter-spacing: 0.01em;
+}
+
+.word-page--styleset-modern {
+  font-family: "Segoe UI", "Aptos", system-ui, sans-serif;
+}
+
+.word-page--styleset-modern .word-block--heading1,
+.word-page--styleset-modern .word-block--title {
+  color: #0f6cbd;
+  letter-spacing: -0.02em;
+  border-left: 4px solid #0f6cbd;
+  padding-left: 10px;
+}
+
+.word-page--styleset-modern .word-block--heading2 {
+  color: #115ea3;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+
+.word-page--styleset-rocva .word-block--heading1,
+.word-page--styleset-rocva .word-block--title {
+  color: #1b1918;
+  border-bottom: 3px solid #b91c1c;
+  padding-bottom: 4px;
+}
+
+.word-page--styleset-rocva .word-block--heading2 {
+  color: #991b1b;
+  font-weight: 700;
+}
+
+.word-toc-box {
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border: 1px solid #d1d5db;
+  border-left: 4px solid #185abd;
+  border-radius: 4px;
+  background: #f8fafc;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.word-toc-box__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.word-toc-box__title {
+  font-size: 14px;
+  color: #185abd;
+}
+
+.word-toc-box__refresh {
+  min-height: 44px;
+  font-size: 12px;
+}
+
+.word-toc-box__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.word-toc-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: #1e293b;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.word-toc-row:hover {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.word-toc-row--heading1 {
+  font-weight: 700;
+}
+
+.word-toc-row--heading2 {
+  padding-left: 24px;
+  font-weight: 500;
+  color: #334155;
+}
+
+.word-toc-row__label {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.word-toc-row__dots {
+  flex: 1 1 24px;
+  border-bottom: 1px dotted #94a3b8;
+  height: 1px;
+  align-self: flex-end;
+  margin-bottom: 5px;
+}
+
+.word-toc-row__page {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: #185abd;
+}
+
+.word-toc-box__empty {
+  font-size: 12px;
+  color: #64748b;
+  font-style: italic;
+}
+
+.word-merge-preview__body {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: #1e293b;
+}
+
+.word-merge-preview__line {
+  overflow-wrap: anywhere;
+}
+
+.word-block--tracked-edit {
+  border-left: 4px solid #c42b1c;
+  padding-left: 10px;
+  background: rgba(196, 43, 28, 0.04);
+}
+
+/* --- Outlook: Clickable Calendar Slots, Neutral Attachments, Phishing Link Inspector & Multi-Category Picker --- */
+[data-outlook-root] .ol-cal-slot-btn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+[data-outlook-root] .ol-cal-slot-btn--free {
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  color: #475569;
+  font-size: 12px;
+}
+
+[data-outlook-root] .ol-cal-slot-btn--free:hover {
+  background: #eff6fc;
+  border-color: #0078d4;
+  color: #004578;
+}
+
+[data-outlook-root] .ol-cal-slot-btn--free.is-selected {
+  background: #deecf9;
+  border: 1.5px solid #0078d4;
+  color: #004578;
+  font-weight: 700;
+}
+
+[data-outlook-root] .ol-cal-slot-btn--busy {
+  border: 1px solid #c7e0f4;
+  border-left: 3px solid #0078d4;
+}
+
+[data-outlook-root] .ol-cal-slot-btn--busy:hover {
+  background: #deecf9;
+}
+
+[data-outlook-root] .outlook-att-chip {
+  background: #f3f2f1;
+  border: 1px solid #c8c6c4;
+  color: #323130;
+  font-weight: 600;
+}
+
+[data-outlook-root] .outlook-att-chip:hover {
+  background: #edebe9;
+  border-color: #8a8886;
+}
+
+[data-outlook-root] .outlook-link-strip {
+  margin: 8px 0;
+  max-width: 100%;
+}
+
+[data-outlook-root] .outlook-phish-link {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  background: #eff6fc;
+  border: 1px solid #c7e0f4;
+  color: #005a9e;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+[data-outlook-root] .outlook-phish-link:hover {
+  background: #deecf9;
+  border-color: #0078d4;
+}
+
+[data-outlook-root] .outlook-phish-link__url {
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #323130;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+[data-outlook-root] .outlook-cat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+[data-outlook-root] .outlook-cat-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+/* --- Excel: Active Syntax Param, PivotTable Field Chooser, AutoFilter Chevrons, CondFmt Rule Bar & Goal Seek Hint --- */
+[data-excel-root] .excel-syntax-hint__arg-active {
+  background: #dcfce7;
+  color: #14532d;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+[data-excel-root] .excel-cell-btn--autofilter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+[data-excel-root] .excel-cell-btn__txt {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-excel-root] .excel-autofilter-caret {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-size: 10px;
+  line-height: 1;
+}
+
+[data-excel-root] .excel-autofilter-caret.is-filtered {
+  background: #107c41;
+  border-color: #107c41;
+  color: #ffffff;
+}
+
+[data-excel-root] .excel-condfmt-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: #f0fdf4;
+  border-bottom: 1px solid #bbf7d0;
+  font-size: 12.5px;
+  color: #14532d;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+[data-excel-root] .excel-condfmt-bar__lbl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-excel-root] .excel-condfmt-bar__inp {
+  width: 82px;
+  min-height: 44px;
+}
+
+[data-excel-root] .excel-gs-hint {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #14532d;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+[data-excel-root] .excel-card--pivot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+[data-excel-root] .excel-pivot-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f3f2f1;
+  border: 1px solid #e1dfdd;
+}
+
+[data-excel-root] .excel-pivot-fields__title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #107c41;
+}
+
+[data-excel-root] .excel-pivot-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #323130;
+}
+
+[data-excel-root] .excel-pivot-field .sim-select {
+  min-height: 44px;
+  max-width: 100%;
+}
+
+[data-excel-root] .excel-pivot-slicer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-excel-root] .excel-pivot-slicer__lbl {
+  font-size: 12px;
+  font-weight: 600;
+  color: #605e5c;
+}
+
+[data-excel-root] .excel-pivot-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-excel-root] .excel-pivot-total td {
+  background: #f0fdf4;
+  border-top: 2px solid #107c41;
+}
+
+@media (max-width: 640px) {
+  [data-excel-root] .excel-pivot-fields,
+  [data-excel-root] .excel-condfmt-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  [data-excel-root] .excel-pivot-field {
+    justify-content: space-between;
+  }
+
+  [data-excel-root] .excel-condfmt-bar__inp {
+    width: 100%;
+  }
+
+  .word-toc-row--heading2 {
+    padding-left: 16px;
+  }
+}
+
 

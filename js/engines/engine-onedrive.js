@@ -383,8 +383,18 @@
         });
       case 'fileMetadata': {
         const f = state.files.find(function (x) { return x.id === rule.fileId; });
-        if (!f || !f.metadata) return false;
-        return String(f.metadata[rule.field] || '').toLowerCase().indexOf(String(rule.valueIncludes || '').toLowerCase()) !== -1;
+        if (!f || !f.metadata || typeof f.metadata !== 'object') return false;
+        const fieldKey = String(rule.field || '');
+        const fieldLower = fieldKey.toLowerCase();
+        let rawVal = f.metadata[fieldKey];
+        if (rawVal === undefined) rawVal = f.metadata[fieldLower];
+        if (rawVal === undefined) {
+          const matchedKey = Object.keys(f.metadata).find(function (k) {
+            return k.toLowerCase() === fieldLower;
+          });
+          if (matchedKey !== undefined) rawVal = f.metadata[matchedKey];
+        }
+        return String(rawVal || '').toLowerCase().indexOf(String(rule.valueIncludes || '').toLowerCase()) !== -1;
       }
       case 'viewFiltered':
         return Boolean(state.activeViewFilter && (!rule.valueIncludes || state.activeViewFilter.toLowerCase().indexOf(String(rule.valueIncludes).toLowerCase()) !== -1));
@@ -428,6 +438,9 @@
         currentFolderId: state.currentFolderId,
         selectedFileId: state.selectedFileId,
         selectedFolderId: state.selectedFolderId,
+        externalGuests: cloneDeep(state.externalGuests),
+        syncConflictResolved: state.syncConflictResolved,
+        metadataColumns: state.metadataColumns.slice(),
       };
     }
     function pushHistory() {
@@ -442,6 +455,9 @@
       state.currentFolderId = snap.currentFolderId;
       state.selectedFileId = snap.selectedFileId;
       state.selectedFolderId = snap.selectedFolderId;
+      if (Array.isArray(snap.externalGuests)) state.externalGuests = cloneDeep(snap.externalGuests);
+      if (snap.syncConflictResolved !== undefined) state.syncConflictResolved = Boolean(snap.syncConflictResolved);
+      if (Array.isArray(snap.metadataColumns)) state.metadataColumns = snap.metadataColumns.slice();
       ui.creatingFolder = false;
       ui.renamingType = null;
       ui.renamingId = null;
@@ -771,6 +787,7 @@
       if (!ui.activeDialog || !selFile) return '';
 
       if (ui.activeDialog === 'share') {
+        const isSpecific = selFile.share.scope === 'specific';
         return (
           '<div class="wex-dialog-overlay" role="dialog" aria-modal="true" aria-label="OneDrive Delen">' +
             '<div class="wex-dialog__head">' +
@@ -780,19 +797,31 @@
             (selFile.containsPii
               ? '<div class="collab-badge collab-badge--danger" style="align-self:flex-start;">AVG-melding: dit bestand bevat persoonsgegevens — deel nooit met "Iedereen met de link".</div>'
               : '') +
+            '<div class="wex-dialog__fields">' +
+              '<label class="wex-dialog__field"><span>Wie heeft toegang?</span>' +
+                '<select class="collab-select" data-odinput="share-scope" aria-label="Deelbereik">' +
+                  '<option value="private"' + (selFile.share.scope === 'private' ? ' selected' : '') + '>Privé (niet gedeeld)</option>' +
+                  '<option value="specific"' + (selFile.share.scope === 'specific' ? ' selected' : '') + '>Specifieke personen</option>' +
+                  '<option value="org"' + (selFile.share.scope === 'org' ? ' selected' : '') + '>Alleen personen binnen organisatie</option>' +
+                  '<option value="anyone"' + (selFile.share.scope === 'anyone' ? ' selected' : '') + '>Iedereen met de link (openbaar)</option>' +
+                '</select>' +
+              '</label>' +
+              '<label class="wex-dialog__field"><span>Machtigingen</span>' +
+                '<select class="collab-select" data-odinput="share-role" aria-label="Machtigingsrol">' +
+                  '<option value="view"' + (selFile.share.role === 'view' ? ' selected' : '') + '>Alleen weergeven (Lezen)</option>' +
+                  '<option value="edit"' + (selFile.share.role === 'edit' ? ' selected' : '') + '>Kan bewerken</option>' +
+                '</select>' +
+              '</label>' +
+              '<label class="wex-dialog__field"><span>Vervaldatum instellen</span>' +
+                '<input type="date" class="collab-input" data-odinput="share-expiry" value="' + escapeHtml(selFile.share.expiry) + '" aria-label="Vervaldatum deellink">' +
+              '</label>' +
+              '<label class="wex-dialog__field" data-od-recipient-wrap="true"' + (isSpecific ? '' : ' hidden') + '><span>Ontvanger (e-mailadres)</span>' +
+                '<input type="email" class="collab-input" data-odinput="share-recipient" value="' + escapeHtml(selFile.share.recipient || '') + '" placeholder="collega@rocva.nl" aria-label="E-mailadres ontvanger">' +
+              '</label>' +
+            '</div>' +
             '<div class="wex-dialog__row">' +
-              '<select class="collab-select" data-odinput="share-scope" aria-label="Deelbereik">' +
-                '<option value="private"' + (selFile.share.scope === 'private' ? ' selected' : '') + '>Privé (niet gedeeld)</option>' +
-                '<option value="specific"' + (selFile.share.scope === 'specific' ? ' selected' : '') + '>Specifieke personen</option>' +
-                '<option value="org"' + (selFile.share.scope === 'org' ? ' selected' : '') + '>Alleen personen binnen organisatie</option>' +
-                '<option value="anyone"' + (selFile.share.scope === 'anyone' ? ' selected' : '') + '>Iedereen met de link (openbaar)</option>' +
-              '</select>' +
-              '<select class="collab-select" data-odinput="share-role" aria-label="Machtigingsrol">' +
-                '<option value="view"' + (selFile.share.role === 'view' ? ' selected' : '') + '>Alleen weergeven (Lezen)</option>' +
-                '<option value="edit"' + (selFile.share.role === 'edit' ? ' selected' : '') + '>Kan bewerken</option>' +
-              '</select>' +
-              '<input type="date" class="collab-input" data-odinput="share-expiry" value="' + escapeHtml(selFile.share.expiry) + '" aria-label="Vervaldatum deellink">' +
               '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="save-share">Deelrechten opslaan</button>' +
+              '<button type="button" class="wex-icon-btn" data-odact="copy-link">' + wexIcon('link', 15) + '<span>Koppeling kopiëren</span></button>' +
             '</div>' +
             '<div class="wex-share-summary" data-od-share-summary="true" role="status">' +
               escapeHtml(describeShare(selFile.share.scope, selFile.share.role, selFile.share.expiry, selFile.containsPii)) +
@@ -802,27 +831,52 @@
       }
 
       if (ui.activeDialog === 'versions') {
-        const versionsHtml = (selFile.versions || ['1.0 (Goedgekeurd)', '2.0 (Huidig)']).map(function (v) {
+        const verList = Array.isArray(selFile.versions) && selFile.versions.length > 0
+          ? selFile.versions
+          : ['1.0 (Goedgekeurd)', '2.0 (Huidig)'];
+        const baseKb = getFileSizeKb(selFile);
+        const versionsHtml = verList.map(function (v, vIdx) {
           const verMatch = String(v).match(/^(\d+(?:\.\d+)?)/);
           const verNum = verMatch ? verMatch[1] : '';
           const isCurrent = Boolean(verNum && verNum === String(selFile.version));
           const labelText = isCurrent ? String(v) : String(v).replace(/\s*\(Huidig\)/i, '');
+          const author = verNum === '1.0' || vIdx === 0 ? 'Stagebegeleider' : 'Jij (Student)';
+          const stamp = verNum === '1.0' || vIdx === 0 ? '11-12-2026 14:20' : '12-12-2026 10:' + getFileModifiedMinute(selFile);
+          const kb = Math.max(12, baseKb - (verList.length - 1 - vIdx) * 4);
           let actionHtml = '';
           if (isCurrent) {
             actionHtml = '<span class="collab-badge collab-badge--ok">✓ Huidig (v' + escapeHtml(selFile.version) + ')</span>';
           } else if (verNum === '1.0') {
             actionHtml = '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="restore-v1">Versie 1.0 herstellen</button>';
+          } else if (verNum) {
+            actionHtml = '<button type="button" class="wex-icon-btn" data-odact="restore-version" data-ver="' + escapeHtml(verNum) + '">Versie ' + escapeHtml(verNum) + ' herstellen</button>';
           } else {
-            actionHtml = '<span class="collab-badge">Eerdere versie (v' + escapeHtml(verNum || v) + ')</span>';
+            actionHtml = '<span class="collab-badge">Eerdere versie</span>';
           }
-          return '<div class="collab-row"><span><strong>Versie ' + escapeHtml(labelText) + '</strong></span>' + actionHtml + '</div>';
+          return (
+            '<div class="collab-row wex-ver-row">' +
+              '<div class="wex-ver-row__info">' +
+                '<strong>Versie ' + escapeHtml(labelText) + '</strong>' +
+                '<span class="wex-ver-row__meta">' + escapeHtml(author) + ' · ' + escapeHtml(stamp) + ' · ' + kb + ' kB</span>' +
+              '</div>' +
+              actionHtml +
+            '</div>'
+          );
         }).join('');
+        const diffHtml = verList.length >= 2
+          ? '<div class="wex-ver-diff" role="region" aria-label="Verschiloverzicht versies">' +
+              '<strong class="wex-ver-diff__title">Visuele vergelijking: v1.0 ↔ v2.0 (' + escapeHtml(selFile.name) + ')</strong>' +
+              '<div class="wex-ver-diff__line wex-ver-diff__add">+ v1.0 (Goedgekeurd): Volledige paragraaf met ondertekende werkafspraken en goedgekeurde cijfers.</div>' +
+              '<div class="wex-ver-diff__line wex-ver-diff__del">− v2.0 (Bewerkt): 2 alinea\'s en samenvattingstabel per ongeluk overschreven met concepttekst.</div>' +
+            '</div>'
+          : '';
         return (
           '<div class="wex-dialog-overlay" role="dialog" aria-modal="true" aria-label="Versiegeschiedenis">' +
             '<div class="wex-dialog__head">' +
               '<strong>Versiegeschiedenis — ' + escapeHtml(selFile.name) + '</strong>' +
               '<button type="button" class="wex-icon-btn" data-odact="close-dialog" aria-label="Sluiten">✕</button>' +
             '</div>' +
+            diffHtml +
             versionsHtml +
           '</div>'
         );
@@ -847,19 +901,40 @@
       }
 
       if (ui.activeDialog === 'meta') {
+        const customCols = (state.metadataColumns || []).filter(function (col) {
+          const low = String(col).toLowerCase();
+          return low !== 'status' && low !== 'afdeling';
+        });
+        const customInputsHtml = customCols.map(function (col) {
+          const low = String(col).toLowerCase();
+          const curVal = (selFile.metadata && (selFile.metadata[col] || selFile.metadata[low])) || '';
+          return (
+            '<label class="wex-dialog__field"><span>' + escapeHtml(col) + '</span>' +
+              '<input type="text" class="collab-input" data-odinput="meta-custom" data-col="' + escapeHtml(col) + '" value="' + escapeHtml(curVal) + '" placeholder="Waarde voor ' + escapeHtml(col) + '…" aria-label="Metadata ' + escapeHtml(col) + '">' +
+            '</label>'
+          );
+        }).join('');
         return (
           '<div class="wex-dialog-overlay" role="dialog" aria-modal="true" aria-label="Bestandseigenschappen en metadata">' +
             '<div class="wex-dialog__head">' +
               '<strong>Eigenschappen &amp; Metadata — ' + escapeHtml(selFile.name) + '</strong>' +
               '<button type="button" class="wex-icon-btn" data-odact="close-dialog" aria-label="Sluiten">✕</button>' +
             '</div>' +
+            '<div class="wex-dialog__fields">' +
+              '<label class="wex-dialog__field"><span>Status</span>' +
+                '<select class="collab-select" data-odinput="meta-status" aria-label="Metadata status">' +
+                  '<option value="Concept"' + (selFile.metadata.status === 'Concept' ? ' selected' : '') + '>Status: Concept</option>' +
+                  '<option value="Definitief"' + (selFile.metadata.status === 'Definitief' ? ' selected' : '') + '>Status: Definitief</option>' +
+                  '<option value="Vertrouwelijk"' + (selFile.metadata.status === 'Vertrouwelijk' ? ' selected' : '') + '>Status: Vertrouwelijk</option>' +
+                  '<option value="Gearchiveerd"' + (selFile.metadata.status === 'Gearchiveerd' ? ' selected' : '') + '>Status: Gearchiveerd</option>' +
+                '</select>' +
+              '</label>' +
+              '<label class="wex-dialog__field"><span>Afdeling</span>' +
+                '<input type="text" class="collab-input" data-odinput="meta-afdeling" value="' + escapeHtml((selFile.metadata && selFile.metadata.afdeling) || 'Algemeen') + '" placeholder="Bijv. Logistiek of Administratie" aria-label="Metadata afdeling">' +
+              '</label>' +
+              customInputsHtml +
+            '</div>' +
             '<div class="wex-dialog__row">' +
-              '<select class="collab-select" data-odinput="meta-status" aria-label="Metadata status">' +
-                '<option value="Concept"' + (selFile.metadata.status === 'Concept' ? ' selected' : '') + '>Status: Concept</option>' +
-                '<option value="Definitief"' + (selFile.metadata.status === 'Definitief' ? ' selected' : '') + '>Status: Definitief</option>' +
-                '<option value="Vertrouwelijk"' + (selFile.metadata.status === 'Vertrouwelijk' ? ' selected' : '') + '>Status: Vertrouwelijk</option>' +
-                '<option value="Gearchiveerd"' + (selFile.metadata.status === 'Gearchiveerd' ? ' selected' : '') + '>Status: Gearchiveerd</option>' +
-              '</select>' +
               '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="save-meta">Metadata opslaan</button>' +
             '</div>' +
           '</div>'
@@ -1030,14 +1105,19 @@
 
       if (state.activeArea === 'recycle') {
         itemCount = deletedFiles.length;
+        const binCountLabel = deletedFiles.length === 1 ? '1 verwijderd item' : deletedFiles.length + ' verwijderde items';
         mainCanvasHtml =
           '<div class="collab-card">' +
-            '<strong>Windows Prullenbak (' + deletedFiles.length + ' verwijderd item)</strong>' +
+            '<strong>Windows Prullenbak (' + binCountLabel + ')</strong>' +
+            '<div class="wex-recycle-note">Bewaard in OneDrive-prullenbak (30 dagen) — na 30 dagen worden items automatisch definitief verwijderd.</div>' +
             (deletedFiles.length > 0
               ? deletedFiles.map(function (f) {
+                  const origFl = getFolderById(f.folderId);
                   return (
                     '<div class="collab-row">' +
-                      '<span style="display:inline-flex;align-items:center;gap:8px;">' + fileSvg(f.name, 26) + '<strong>' + escapeHtml(f.name) + '</strong></span>' +
+                      '<span class="wex-recycle-item">' + fileSvg(f.name, 26) +
+                        '<span class="wex-recycle-meta"><strong>' + escapeHtml(f.name) + '</strong><small>Oorspronkelijke locatie: ' + escapeHtml(origFl ? origFl.name : 'Mijn bestanden') + ' · Bewaard (30 dagen)</small></span>' +
+                      '</span>' +
                       '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="restore-file" data-fid="' + escapeHtml(f.id) + '">' + wexIcon('restore', 15) + '<span>Herstellen</span></button>' +
                     '</div>'
                   );
@@ -1142,7 +1222,8 @@
           (state.metadataColumns || []).forEach(function (col) {
             const low = String(col).toLowerCase();
             if (low === 'status' || low === 'afdeling') return;
-            const val = meta[col] || meta[low] || 'Ingesteld';
+            const rawVal = meta[col] !== undefined ? meta[col] : meta[low];
+            const val = rawVal && String(rawVal).trim() ? String(rawVal).trim() : 'Niet ingevuld';
             parts.push('<span class="collab-badge wex-sp-meta-badge">' + escapeHtml(col) + ': ' + escapeHtml(val) + '</span>');
           });
           return parts.join('');
@@ -1375,6 +1456,87 @@
 
       const showDirectMetaBtns = Boolean(selFile || state.activeArea === 'sharepoint');
 
+      const buildFileSnippet = function (file) {
+        const low = String(file.name || '').toLowerCase();
+        if (low.endsWith('.xlsx') || low.endsWith('.xls') || low.endsWith('.csv')) {
+          return 'Werkblad: A1:D12 · Kolommen met cijfers & totaalrij' + (file.containsPii ? ' (bevat persoonsgegevens)' : '');
+        }
+        if (low.endsWith('.pptx') || low.endsWith('.ppt')) {
+          return 'Presentatie: 6 dia\'s · Titel, kernpunten en afsluiting';
+        }
+        if (low.endsWith('.pdf')) {
+          return 'PDF-document: 3 pagina\'s · Alleen-lezen weergave';
+        }
+        return 'Documentvoorbeeld: Kop, alinea\'s en afspraken (v' + escapeHtml(file.version) + ')';
+      };
+
+      const renderDetailsPane = function () {
+        if (!ui.showDetailsPane) return '';
+        if (selFile) {
+          const customRows = (state.metadataColumns || []).filter(function (col) {
+            const low = String(col).toLowerCase();
+            return low !== 'status' && low !== 'afdeling';
+          }).map(function (col) {
+            const low = String(col).toLowerCase();
+            const rawVal = selFile.metadata && (selFile.metadata[col] !== undefined ? selFile.metadata[col] : selFile.metadata[low]);
+            return '<dt>' + escapeHtml(col) + '</dt><dd>' + escapeHtml(rawVal && String(rawVal).trim() ? String(rawVal).trim() : 'Niet ingevuld') + '</dd>';
+          }).join('');
+          return (
+            '<aside class="wex-detailspane" data-od-detailspane="true" aria-label="Windows Verkenner detailvenster">' +
+              '<div class="wex-detailspane__preview">' +
+                fileSvg(selFile.name, 48) +
+                '<strong>' + escapeHtml(selFile.name) + '</strong>' +
+                '<span class="wex-detailspane__sub">' + escapeHtml(getFileSizeKb(selFile) + ' kB') + '</span>' +
+                (selFile.containsPii ? '<span class="collab-badge collab-badge--danger wex-detailspane__pii">⚠ AVG: bevat persoonsgegevens</span>' : '') +
+                '<div class="wex-detailspane__snippet">' + escapeHtml(buildFileSnippet(selFile)) + '</div>' +
+              '</div>' +
+              '<dl class="wex-detailspane__meta">' +
+                '<dt>Cloudstatus</dt><dd class="wex-inline-lbl">' + wexIcon('check', 14, 'wex-sync-ok') + '<span>Gesynchroniseerd</span></dd>' +
+                '<dt>Versie</dt><dd>v' + escapeHtml(selFile.version) + '</dd>' +
+                '<dt>Toegang</dt><dd>' + renderScopeBadge(selFile.share) + '</dd>' +
+                '<dt>Status / Afdeling</dt><dd>' + escapeHtml((selFile.metadata && selFile.metadata.status) || 'Concept') + ' · ' + escapeHtml((selFile.metadata && selFile.metadata.afdeling) || 'Algemeen') + '</dd>' +
+                customRows +
+              '</dl>' +
+              '<div class="wex-detailspane__actions">' +
+                '<button type="button" class="wex-icon-btn" data-odact="open-dialog-share">' + wexIcon('share', 15) + '<span>Delen</span></button>' +
+                '<button type="button" class="wex-icon-btn" data-odact="open-dialog-versions">' + wexIcon('history', 15) + '<span>Versies</span></button>' +
+                '<button type="button" class="wex-icon-btn" data-odact="open-dialog-meta">' + wexIcon('tag', 15) + '<span>Metadata</span></button>' +
+              '</div>' +
+            '</aside>'
+          );
+        }
+        if (selFolder) {
+          const fCount = state.files.filter(function (f) { return !f.deleted && f.folderId === selFolder.id; }).length;
+          const subCount = state.folders.filter(function (fl) { return fl.parentId === selFolder.id; }).length;
+          const cloudLoc = selFolder.area === 'sharepoint' ? 'SharePoint – ROC van Amsterdam' : 'OneDrive – ROC van Amsterdam';
+          return (
+            '<aside class="wex-detailspane" data-od-detailspane="true" aria-label="Windows Verkenner detailvenster">' +
+              '<div class="wex-detailspane__preview">' +
+                folderSvg(48, selFolder.area === 'sharepoint') +
+                '<strong>' + escapeHtml(selFolder.name) + '</strong>' +
+                '<span class="wex-detailspane__sub">Bestandsmap</span>' +
+              '</div>' +
+              '<dl class="wex-detailspane__meta">' +
+                '<dt>Inhoud</dt><dd>' + fCount + (fCount === 1 ? ' bestand' : ' bestanden') + (subCount > 0 ? ' · ' + subCount + (subCount === 1 ? ' submap' : ' submappen') : '') + '</dd>' +
+                '<dt>Cloudlocatie</dt><dd>' + escapeHtml(cloudLoc) + '</dd>' +
+                '<dt>Cloudstatus</dt><dd class="wex-inline-lbl">' + wexIcon('check', 14, 'wex-sync-ok') + '<span>Gesynchroniseerd</span></dd>' +
+              '</dl>' +
+              '<div class="wex-detailspane__actions">' +
+                '<button type="button" class="wex-icon-btn wex-icon-btn--primary" data-odact="open-selected-folder">' + wexIcon('open', 15) + '<span>Openen</span></button>' +
+                (selFolder.id !== 'root' && selFolder.id !== 'sp-team'
+                  ? '<button type="button" class="wex-icon-btn" data-odact="start-rename">' + wexIcon('rename', 15) + '<span>Naam wijzigen</span></button>'
+                  : '') +
+              '</div>' +
+            '</aside>'
+          );
+        }
+        return (
+          '<aside class="wex-detailspane" data-od-detailspane="true" aria-label="Windows Verkenner detailvenster">' +
+            '<div class="wex-detailspane__empty">' + folderSvg(44) + '<p>Selecteer een bestand of map om eigenschappen, deelrechten en versies te bekijken.</p></div>' +
+          '</aside>'
+        );
+      };
+
       containerEl.innerHTML =
         '<div class="wex-app" data-od-root="true" tabindex="-1">' +
           '<div class="wex-tabs" role="tablist" aria-label="Windows 11 Bestandsverkenner tabbladen">' +
@@ -1384,7 +1546,9 @@
           '<div class="wex-addressbar">' +
             '<div class="wex-nav-arrows">' +
               '<button type="button" class="wex-icon-btn" data-odact="nav-back" aria-label="Terug" title="Terug"' + (ui.history.length > 1 ? '' : ' disabled') + '>' + wexIcon('back', 15) + '</button>' +
+              '<button type="button" class="wex-icon-btn" data-odact="nav-forward" aria-label="Vooruit" title="Vooruit"' + (ui.forward.length > 0 ? '' : ' disabled') + '>' + wexIcon('forward', 15) + '</button>' +
               '<button type="button" class="wex-icon-btn" data-odact="nav-up" aria-label="Map omhoog" title="Een niveau omhoog (Alt+↑)"' + (canGoUp ? '' : ' disabled') + '>' + wexIcon('up', 15) + '</button>' +
+              '<button type="button" class="wex-icon-btn" data-odact="refresh" aria-label="Vernieuwen" title="Map vernieuwen">' + wexIcon('refresh', 15) + '</button>' +
             '</div>' +
             '<div class="wex-breadcrumbs" aria-label="Mappad">' + breadcrumbsHtml + '</div>' +
             '<input type="search" class="wex-search" data-odinput="search" value="' + escapeHtml(state.searchQuery) + '" placeholder="Zoeken in map…" aria-label="Zoeken in huidige map">' +
@@ -1431,24 +1595,7 @@
               mainCanvasHtml +
               renderContextMenu() +
             '</div>' +
-            (ui.showDetailsPane
-              ? '<aside class="wex-detailspane" aria-label="Windows Verkenner detailvenster">' +
-                  (selFile
-                    ? '<div class="wex-detailspane__preview">' + fileSvg(selFile.name, 48) + '<strong>' + escapeHtml(selFile.name) + '</strong><span class="wex-detailspane__sub">' + escapeHtml(getFileSizeKb(selFile) + ' kB') + '</span></div>' +
-                      '<dl class="wex-detailspane__meta">' +
-                        '<dt>Cloudstatus</dt><dd class="wex-inline-lbl">' + wexIcon('check', 14, 'wex-sync-ok') + '<span>Gesynchroniseerd</span></dd>' +
-                        '<dt>Versie</dt><dd>v' + escapeHtml(selFile.version) + '</dd>' +
-                        '<dt>Toegang</dt><dd>' + renderScopeBadge(selFile.share) + '</dd>' +
-                        '<dt>Status / Afdeling</dt><dd>' + escapeHtml((selFile.metadata && selFile.metadata.status) || 'Concept') + ' · ' + escapeHtml((selFile.metadata && selFile.metadata.afdeling) || 'Algemeen') + '</dd>' +
-                      '</dl>' +
-                      '<div class="wex-detailspane__actions">' +
-                        '<button type="button" class="wex-icon-btn" data-odact="open-dialog-share">' + wexIcon('share', 15) + '<span>Delen</span></button>' +
-                        '<button type="button" class="wex-icon-btn" data-odact="open-dialog-versions">' + wexIcon('history', 15) + '<span>Versies</span></button>' +
-                        '<button type="button" class="wex-icon-btn" data-odact="open-dialog-meta">' + wexIcon('tag', 15) + '<span>Metadata</span></button>' +
-                      '</div>'
-                    : '<div class="wex-detailspane__empty">' + folderSvg(44) + '<p>Selecteer een bestand om eigenschappen, deelrechten en versies te bekijken.</p></div>') +
-                '</aside>'
-              : '') +
+            renderDetailsPane() +
           '</div>' +
           '<div class="wex-statusbar">' +
             '<span>' + itemCount + ' items' +
@@ -1649,9 +1796,14 @@
           const scEl = containerEl.querySelector('[data-odinput="share-scope"]');
           const rlEl = containerEl.querySelector('[data-odinput="share-role"]');
           const exEl = containerEl.querySelector('[data-odinput="share-expiry"]');
+          const recWrap = containerEl.querySelector('[data-od-recipient-wrap="true"]');
+          const scopeVal = scEl ? scEl.value : 'private';
+          if (recWrap) {
+            recWrap.hidden = scopeVal !== 'specific';
+          }
           const curSel = state.files.find(function (f) { return f.id === state.selectedFileId && !f.deleted; });
           shareSummaryEl.textContent = describeShare(
-            scEl ? scEl.value : 'private',
+            scopeVal,
             rlEl ? rlEl.value : 'view',
             exEl ? exEl.value : '',
             Boolean(curSel && curSel.containsPii)
@@ -1819,6 +1971,11 @@
           } else if ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && ev.key.toLowerCase() === 'n') {
             ev.preventDefault();
             startNewFolderInline();
+          } else if (ev.altKey && ev.shiftKey && ev.key.toLowerCase() === 'p') {
+            ev.preventDefault();
+            ui.showDetailsPane = !ui.showDetailsPane;
+            render();
+            focusExplorerRoot();
           } else if (ev.key === 'F2') {
             ev.preventDefault();
             if (state.selectedFileId) startInlineRename('file', state.selectedFileId);
@@ -2032,19 +2189,23 @@
             const scEl = containerEl.querySelector('[data-odinput="share-scope"]');
             const rlEl = containerEl.querySelector('[data-odinput="share-role"]');
             const exEl = containerEl.querySelector('[data-odinput="share-expiry"]');
+            const recEl = containerEl.querySelector('[data-odinput="share-recipient"]');
             const scope = scEl ? scEl.value : 'private';
             const role = rlEl ? rlEl.value : 'view';
             const expiry = exEl ? exEl.value : '';
+            const recipient = scope === 'specific' && recEl ? recEl.value.trim() : '';
             if (selFile.containsPii && scope === 'anyone') {
               recordErr('AVG-datalek geblokkeerd! Dit bestand bevat persoonsgegevens en mag NOOIT gedeeld worden met "Iedereen met de link". Kies "Specifieke personen" of "Alleen organisatie".');
               return;
             }
             const shareRules = cfg.checks && typeof cfg.checks === 'object' ? Object.values(cfg.checks) : [];
-            const forbidAnyoneRule = shareRules.some(function (r) {
-              return r && r.type === 'fileShared' && r.forbidAnyone && (!r.fileId || r.fileId === selFile.id);
+            const matchingRules = shareRules.filter(function (r) {
+              return r && r.type === 'fileShared' && (!r.fileId || r.fileId === selFile.id);
             });
-            selFile.share = { scope, role, expiry };
+            const forbidAnyoneRule = matchingRules.some(function (r) { return Boolean(r.forbidAnyone); });
+            selFile.share = { scope, role, expiry, recipient };
             ui.activeDialog = null;
+            pushHistory();
             if (scope === 'anyone' && (role === 'edit' || forbidAnyoneRule)) {
               render();
               const res = evaluateMission(state, cfg);
@@ -2058,6 +2219,34 @@
               );
               return;
             }
+            const missingTips = [];
+            matchingRules.forEach(function (r) {
+              if (r.requireExpiry && !expiry.trim()) {
+                missingTips.push('stel ook een vervaldatum in zodat tijdelijke toegang automatisch verloopt');
+              }
+              if (r.role === 'view' && role !== 'view') {
+                missingTips.push('beperk de machtiging naar "Alleen weergeven (Lezen)" zodat niemand het bestand ongewenst aanpast');
+              } else if (r.role === 'edit' && role !== 'edit') {
+                missingTips.push('zet de machtiging op "Kan bewerken" zodat je teamgenoten kunnen meewerken');
+              }
+              if (r.scope && r.scope !== scope) {
+                const scopeLabel = r.scope === 'org'
+                  ? 'Alleen personen binnen organisatie'
+                  : r.scope === 'specific'
+                    ? 'Specifieke personen'
+                    : r.scope === 'private'
+                      ? 'Privé (niet gedeeld)'
+                      : 'Iedereen met de link';
+                missingTips.push('kies bij "Wie heeft toegang?" voor "' + scopeLabel + '"');
+              }
+            });
+            if (missingTips.length > 0) {
+              sync(
+                'Deelrechten voor "' + selFile.name + '" opgeslagen, maar nog niet volledig: ' + missingTips.join('; ') + '.',
+                'info'
+              );
+              return;
+            }
             sync(
               scope === 'anyone'
                 ? 'Deelrechten voor "' + selFile.name + '" opgeslagen (let op: iedereen met de link kan dit bestand bekijken).'
@@ -2067,12 +2256,34 @@
           } else if (act === 'restore-v1' && selFile) {
             selFile.version = '1.0';
             ui.activeDialog = null;
+            pushHistory();
             sync('Vorige versie (1.0) van "' + selFile.name + '" hersteld.', 'success');
+          } else if (act === 'restore-version' && selFile) {
+            const targetVer = this.getAttribute('data-ver');
+            if (targetVer) {
+              selFile.version = targetVer;
+              ui.activeDialog = null;
+              pushHistory();
+              sync('Versie ' + targetVer + ' van "' + selFile.name + '" hersteld.', 'success');
+            }
           } else if (act === 'save-meta' && selFile) {
             const stEl = containerEl.querySelector('[data-odinput="meta-status"]');
+            const afdEl = containerEl.querySelector('[data-odinput="meta-afdeling"]');
             if (stEl) selFile.metadata.status = stEl.value;
+            if (afdEl && afdEl.value.trim()) selFile.metadata.afdeling = afdEl.value.trim();
+            const customEls = containerEl.querySelectorAll('[data-odinput="meta-custom"]');
+            for (let ci = 0; ci < customEls.length; ci += 1) {
+              const colName = customEls[ci].getAttribute('data-col');
+              if (colName) {
+                const cVal = customEls[ci].value.trim();
+                selFile.metadata[colName] = cVal;
+                const low = colName.toLowerCase();
+                if (low !== colName) selFile.metadata[low] = cVal;
+              }
+            }
             ui.activeDialog = null;
-            sync('SharePoint-metadata bijgewerkt naar "' + selFile.metadata.status + '".', 'success');
+            pushHistory();
+            sync('SharePoint-metadata bijgewerkt (Status: "' + selFile.metadata.status + '", Afdeling: "' + selFile.metadata.afdeling + '").', 'success');
           } else if (act === 'add-col') {
             const inp = containerEl.querySelector('[data-odinput="new-col"]');
             const nm = inp ? inp.value.trim() : '';
@@ -2081,6 +2292,7 @@
               return;
             }
             state.metadataColumns.push(nm);
+            pushHistory();
             sync('Metadatakolom "' + nm + '" toegevoegd aan SharePoint.', 'success');
           } else if (act === 'apply-view-filter') {
             const inp = containerEl.querySelector('[data-odinput="view-filter"]');
@@ -2091,6 +2303,7 @@
             const g = state.externalGuests.find(function (x) { return x.id === gid; });
             if (g) {
               g.revoked = true;
+              pushHistory();
               sync('Externe gasttoegang voor ' + g.name + ' ingetrokken.', 'success');
             }
           } else if (act === 'save-policy') {
@@ -2098,6 +2311,7 @@
             sync('Databeheerprocedure vastgelegd voor de organisatie.', 'success');
           } else if (act === 'resolve-sync') {
             state.syncConflictResolved = true;
+            pushHistory();
             sync('Synchronisatieconflict veilig opgelost met behoud van wijzigingen.', 'success');
           }
         });

@@ -1143,3 +1143,485 @@ test('ExcelEngine (R6-Iter2): Ctrl+B shortcut toggles bold on active cell with u
 
 
 
+
+test('PowerPointEngine (R7-2): Theme Gallery, highcontrast light logo, thumbnail themes, Tekstvak, textAnyOf, dynamic alt-text, undoable objFmt, and animations', () => {
+  const errors = [];
+  const feedbacks = [];
+  const container = createOfficeMockContainer();
+  const cfg = {
+    slides: [
+      {
+        id: 's1',
+        title: 'Introductie',
+        subtitle: '',
+        layout: 'content',
+        section: 'Start',
+        transition: 'fade',
+        notes: 'Welkom heten',
+        objects: [
+          { id: 'o1', type: 'text', label: 'Kernpunten', content: 'Punt A', altText: '' },
+          { id: 'o2', type: 'image', label: 'Werkplekfoto', content: 'Foto', altText: '' },
+        ],
+      },
+      {
+        id: 's2',
+        title: 'Werkproces',
+        subtitle: '',
+        layout: 'content',
+        section: 'Inhoud',
+        transition: 'none',
+        notes: '',
+        objects: [
+          { id: 'o3', type: 'smartart', label: 'Proces', content: 'Inkoop → Opslag → Verkoop', altText: '' },
+          { id: 'o4', type: 'table', label: 'Cijfers', content: 'Kwartaal | Omzet\nQ1 | 1200', altText: '' },
+        ],
+      },
+    ],
+    checks: {
+      c1: { type: 'slideTitleIncludes', slideIndex: 0, textAnyOf: ['stage', 'lunch'] },
+      c2: { type: 'objectAltText', objectType: 'image', minLength: 12 },
+    },
+  };
+  const ctrl = PowerPointEngine.mount(container, { config: cfg }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbacks.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  // 1. slideTitleIncludes textAnyOf supports either 'stage' or 'lunch'
+  const stTitle = PowerPointEngine.createInitialState(cfg);
+  assert.equal(PowerPointEngine.evaluateMission(stTitle, cfg).statusMap.c1, false);
+  stTitle.slides[0].title = 'Gezamenlijke Lunch met team';
+  assert.equal(PowerPointEngine.evaluateMission(stTitle, cfg).statusMap.c1, true, 'textAnyOf must match lunch');
+  stTitle.slides[0].title = 'Mijn Stage bij Westpoort';
+  assert.equal(PowerPointEngine.evaluateMission(stTitle, cfg).statusMap.c1, true, 'textAnyOf must match stage');
+
+  // 2. Theme labels + Theme Gallery cards work and cascade to thumbnails + highcontrast uses dark-ink (light variant) logo
+  assert.equal(PowerPointEngine.formatPptLabel('theme', 'highcontrast'), 'Hoog Contrast (WCAG)');
+  assert.equal(PowerPointEngine.formatPptLabel('theme', 'corporate'), 'Zakelijk');
+  container.querySelector('[data-ptab="diamodel"]').click();
+  const darkSwatch = container.querySelector('[data-pact="set-theme"][data-val="dark"]');
+  assert.ok(darkSwatch, 'Dark theme swatch must exist with data-pact="set-theme"');
+  darkSwatch.click();
+  assert.equal(ctrl.getState().master.theme, 'dark');
+  assert.match(container.innerHTML, /ppt-thumb__preview--dark/, 'Thumbnail strip must receive dark theme class');
+
+  const hcSwatch = container.querySelector('[data-pact="set-theme"][data-val="highcontrast"]');
+  assert.ok(hcSwatch, 'Highcontrast theme swatch must exist');
+  hcSwatch.click();
+  assert.equal(ctrl.getState().master.theme, 'highcontrast');
+  assert.match(container.innerHTML, /ppt-thumb__preview--highcontrast/, 'Thumbnail strip must receive highcontrast theme class');
+  assert.ok(!/Thema: highcontrast/.test(container.innerHTML), 'Must not print raw English theme key');
+
+  // 3. Filmstrip renders section headers when multiple sections exist
+  assert.ok(container.querySelectorAll('.ppt-section-header').length >= 2, 'Filmstrip must render section headers');
+
+  // 4. Tekstvak insertion must NOT output "undefined"
+  container.querySelector('[data-ptab="invoegen"]').click();
+  const addTextBtn = container.querySelector('[data-pact="add-obj"][data-val="text"]');
+  assert.ok(addTextBtn, 'Tekstvak button must exist');
+  addTextBtn.click();
+  assert.ok(feedbacks.some((f) => /Tekstvak toegevoegd/i.test(f.msg)), 'Tekstvak feedback must name Tekstvak');
+  assert.equal(feedbacks.some((f) => /undefined/i.test(f.msg)), false, 'Must never output undefined on add-obj');
+
+  // 5. Object formatting (B/I/U) stored in state and undoable via Undo
+  container.querySelector('[data-ptab="start"]').click();
+  const boldObjBtn = container.querySelector('[data-pact="obj-fmt"][data-val="bold"]');
+  assert.ok(boldObjBtn, 'Object Bold button must exist');
+  boldObjBtn.click();
+  const addedObjId = ctrl.getState().selectedObjectId;
+  const addedObj = ctrl.getState().slides[0].objects.find((o) => o.id === addedObjId);
+  assert.equal(addedObj.bold, true, 'Object bold must be stored on state object');
+  container.querySelector('[data-pact="qat-undo"]').click();
+  const afterUndo = ctrl.getState().slides[0].objects.find((o) => o.id === addedObjId);
+  assert.equal(afterUndo.bold, false, 'Undo must revert object bold formatting');
+
+  // 6. Dynamic alt-text threshold (12 chars from cfg.checks) rejects 8-char alt-text
+  const imgObjEl = container.querySelector('[data-obj-id="o2"]');
+  assert.ok(imgObjEl, 'Image object should exist');
+  imgObjEl.click();
+  const altInp = container.querySelector('[data-pinput="obj-alt"]');
+  altInp.value = 'Korte 8c';
+  container.querySelector('[data-pact="save-obj"]').click();
+  assert.ok(errors.some((e) => /12 tekens/.test(e)), 'save-obj must enforce dynamic mission minLength of 12');
+
+  // 7. Rich SmartArt pills & mini-table render on slide 2 + animation order badge
+  container.querySelector('[data-slide-idx="1"]').click();
+  assert.match(container.innerHTML, /ppt-smartart-pills/, 'SmartArt object must render stepped pills');
+  assert.match(container.innerHTML, /ppt-mini-table/, 'Table object must render mini-table');
+  container.querySelector('[data-ptab="animaties"]').click();
+  container.querySelector('[data-pact="animate"][data-val="fly-in"]').click();
+  assert.ok(container.querySelector('.ppt-anim-badge'), 'Animated object must show numbered order badge');
+  container.querySelector('[data-pact="preview-effect"][data-val="animation"]').click();
+  assert.ok(feedbacks.some((f) => /Voorbeeld van animatie/i.test(f.msg)), 'Preview button must play animation preview feedback');
+
+  ctrl.destroy();
+});
+
+test('OutlookEngine (R7-2): sentMail AVG-BCC & openTabs, editor calAccess, defaultAttachment, draft coaching, calendar slots, categories, neutral chips, and phishing link inspector', () => {
+  const errors = [];
+  const feedbacks = [];
+  const container = createOfficeMockContainer();
+  const cfg = {
+    defaultAttachment: 'Stageplan_Westpoort.pdf',
+    emails: [
+      { id: 'm1', from: 'docent@rocva.nl', subject: 'Planning week 3', body: 'Zie bijlage voor het rooster.', attachment: 'Rooster.pdf', folder: 'Inbox', isPhishing: false },
+      { id: 'm2', from: 'beveiliging@fake-bank.invalid', subject: 'Direct inloggen', body: 'Bevestig account via fake-bank.invalid/login', attachment: 'Factuur.exe', phishingLink: 'fake-bank.invalid/login', folder: 'Inbox', isPhishing: true },
+    ],
+    events: [
+      { id: 'ev1', title: 'Ochtendoverleg', date: '2026-07-02', time: '09:00', room: 'Lokaal B2.04', teamsLink: false, recurring: false },
+    ],
+    checks: {
+      c1: { type: 'sentMail', toIncludes: 'docent@rocva.nl', requireBcc: true, requireAttachment: true },
+      c2: { type: 'signatureConfigured', minLength: 8 },
+    },
+  };
+  const st0 = OutlookEngine.createInitialState(cfg);
+  const openTabs = OutlookEngine.getOpenTabsForMission(st0, cfg);
+  assert.equal(openTabs.start, true, 'getOpenTabsForMission must activate start tab for sentMail and signatureConfigured');
+  assert.equal(OutlookEngine.formatOutlookLabel('calAccess', 'editor'), 'Bewerker (gedeeld)');
+
+  const ctrl = OutlookEngine.mount(container, { config: cfg }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbacks.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  // 1. Neutral attachment chip (no sim-btn--danger spoiling phishing) + multi-category picker
+  assert.ok(container.querySelector('.outlook-att-chip'), 'Reading pane attachment must use neutral .outlook-att-chip');
+  assert.ok(!/data-oact="open-att"[^>]*sim-btn--danger|sim-btn--danger[^>]*data-oact="open-att"/.test(container.innerHTML), 'Attachment chip must not use sim-btn--danger');
+  const projCatBtn = container.querySelector('[data-oact="category"][data-val="Project"]');
+  assert.ok(projCatBtn, 'Multi-category picker must include Project');
+  projCatBtn.click();
+  assert.equal(ctrl.getState().emails[0].category, 'Project');
+
+  // 2. Escalating legitimate email in a phishing mission must trigger recordError
+  container.querySelector('[data-oact="escalate"]').click();
+  assert.ok(errors.some((e) => /legitieme zakelijke e-mail/i.test(e)), 'Escalating legitimate mail must warn via recordError');
+  assert.equal(ctrl.getState().escalatedIncidents.length, 0);
+
+  // 3. Clicking phishing link inspector on phishing mail records error with actual URL
+  container.querySelector('[data-email-id="m2"]').click();
+  const phishLinkBtn = container.querySelector('[data-oact="inspect-link"]');
+  assert.ok(phishLinkBtn, 'Phishing email must render safe inspectable link button');
+  phishLinkBtn.click();
+  assert.ok(errors.some((e) => /fake-bank\.invalid\/login/.test(e)), 'Clicking phishing link must record error with destination URL');
+
+  // 4. Case-insensitive Inbox matching in add-rule
+  container.querySelector('[data-oview="rules"]').click();
+  const condInp = container.querySelector('[data-oinput="rule-cond"]');
+  const foldSel = container.querySelector('[data-oinput="rule-folder"]');
+  condInp.value = 'Planning';
+  foldSel.value = 'Stage';
+  container.querySelector('[data-oact="add-rule"]').click();
+  assert.equal(ctrl.getState().emails[0].folder, 'Stage', 'add-rule must match Inbox case-insensitively');
+
+  // 5. Compose respects defaultAttachment, sentMail AVG-BCC guard, and missing-item coaching + draft retention
+  container.querySelector('[data-oview="compose"]').click();
+  assert.match(container.innerHTML, /Stageplan_Westpoort\.pdf/, 'Compose attach button must show cfg.defaultAttachment');
+  const toEl = container.querySelector('[data-oinput="to"]');
+  const subjEl = container.querySelector('[data-oinput="subject"]');
+  const bodyEl = container.querySelector('[data-oinput="body"]');
+  toEl.value = 'klant1@extern.nl; klant2@extern.nl';
+  toEl.dispatchEvent({ type: 'input' });
+  subjEl.value = 'Update';
+  subjEl.dispatchEvent({ type: 'input' });
+  bodyEl.value = 'Beste collega, hierbij een update.';
+  bodyEl.dispatchEvent({ type: 'input' });
+  container.querySelector('[data-oact="send-mail"]').click();
+  assert.ok(errors.some((e) => /AVG-waarschuwing/i.test(e) && /BCC/.test(e)), 'sentMail with requireBcc must trigger AVG BCC guard');
+
+  // Send single-recipient email missing attachment & BCC -> diagnostic coaching (info) & draft preserved
+  toEl.value = 'docent@rocva.nl';
+  toEl.dispatchEvent({ type: 'input' });
+  feedbacks.length = 0;
+  container.querySelector('[data-oact="send-mail"]').click();
+  assert.ok(feedbacks.some((f) => f.type === 'info' && /mist nog/i.test(f.msg) && /bijlage/i.test(f.msg)), 'Incomplete sentMail must coach specifically what is missing');
+  assert.equal(ctrl.getState().compose.subject, 'Update', 'Compose draft must remain preserved for immediate correction');
+
+  // 6. Calendar interactive clickable slots (08:00-17:00), dynamic Dutch date, and typed title preservation
+  container.querySelector('[data-oview="calendar"]').click();
+  assert.match(container.innerHTML, /Donderdag 2 juli 2026/, 'Calendar header must derive Dutch date from events');
+  assert.ok(container.querySelector('[data-oact="pick-slot"][data-val="16:00"]'), 'Calendar timeline must include 16:00 slot');
+  const evTitle = container.querySelector('[data-oinput="ev-title"]');
+  evTitle.value = 'BPV Evaluatie';
+  evTitle.dispatchEvent({ type: 'input' });
+  container.querySelector('[data-oact="pick-slot"][data-val="11:00"]').click();
+  assert.equal(container.querySelector('[data-oinput="ev-time"]').value, '11:00', 'Clicking free slot must set ev-time');
+  assert.equal(container.querySelector('[data-oinput="ev-title"]').value, 'BPV Evaluatie', 'Clicking free slot must preserve typed event title');
+
+  ctrl.destroy();
+});
+
+test('WordEngine (R7-2): live styleSet CSS & labels, File Documentcontrole, inspector PDF guard, minLength:0 wrap check, revisionStatuses, TOC, contextual Mail Merge, and F7 spelling', () => {
+  const errors = [];
+  const feedbacks = [];
+  const container = createOfficeMockContainer();
+  const cfg = {
+    blocks: [
+      { id: 'b1', text: 'Aanvraag  servicecontract voor «Bedrijf»', style: 'heading1' },
+      { id: 'b2', text: '1.1 Voorwaarden voor de de afdeling met TMP-01', style: 'heading2' },
+    ],
+    images: [
+      { id: 'img1', caption: 'Schema', altText: '', wrap: 'inline' },
+    ],
+    revisions: [
+      { id: 'rev1', author: 'Docent', text: 'Correctie 1', status: 'pending' },
+      { id: 'rev2', author: 'Collega', text: 'Onjuiste wijziging', status: 'pending' },
+    ],
+    inspectorIssues: [
+      { id: 'ins1', label: 'Persoonsgegevens in auteurseigenschappen', fixed: false },
+    ],
+    mailMerge: {
+      recipients: [
+        { name: 'B. Jansen', company: 'TechService West', startDate: '1 oktober 2026' },
+      ],
+      fieldsInserted: ['Voornaam', 'Bedrijf'],
+      merged: true,
+    },
+    hasToc: true,
+    checks: {
+      c1: { type: 'imageAltText', imageId: 'img1', minLength: 0, wrap: 'square' },
+      c2: { type: 'review', allRevisionsHandled: true, revisionStatuses: { rev1: 'accepted', rev2: 'rejected' } },
+      c3: { type: 'inspector', allFixed: true },
+    },
+  };
+
+  // 1. formatWordLabel styleSet 'rocva' + minLength: 0 wrap-only check + revisionStatuses contract
+  assert.equal(WordEngine.formatWordLabel('styleSet', 'rocva'), 'ROCvA Huisstijl');
+  const st = WordEngine.createInitialState(cfg);
+  assert.equal(WordEngine.evaluateMission(st, cfg).statusMap.c1, false);
+  st.images[0].wrap = 'square';
+  assert.equal(WordEngine.evaluateMission(st, cfg).statusMap.c1, true, 'minLength: 0 must allow wrap-only check to pass without altText');
+
+  // Rejecting BOTH revisions must FAIL revisionStatuses { rev1: accepted, rev2: rejected }
+  st.revisions[0].status = 'rejected';
+  st.revisions[1].status = 'rejected';
+  assert.equal(WordEngine.evaluateMission(st, cfg).statusMap.c2, false, 'Rejecting both revisions must fail revisionStatuses');
+  st.revisions[0].status = 'accepted';
+  assert.equal(WordEngine.evaluateMission(st, cfg).statusMap.c2, true, 'Exact revisionStatuses match must pass');
+
+  // 2. Mount & verify live styleSet class, multi-line TOC, contextual Mail Merge, File Documentcontrole, inspector PDF guard, and F7 spellcheck
+  const ctrl = WordEngine.mount(container, { config: cfg }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbacks.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  // Contextual Mail Merge renders custom recipient & document block (not hardcoded stageplaats)
+  assert.match(container.innerHTML, /TechService West/, 'Mail Merge preview must use custom recipient company');
+  assert.ok(!/hartelijk dank voor de stageplaats/i.test(container.innerHTML), 'Mail Merge preview must not hardcode stageplaats copy');
+
+  // Authentic multi-line TOC renders heading1 + indented heading2 + refresh button
+  assert.ok(container.querySelector('.word-toc-box'), 'TOC must render .word-toc-box');
+  assert.ok(container.querySelector('.word-toc-row--heading1'), 'TOC must render Kop 1 row');
+  assert.ok(container.querySelector('.word-toc-row--heading2'), 'TOC must render indented Kop 2 row');
+  assert.ok(container.querySelector('[data-wact="refresh-toc"]'), 'TOC must include Inhoudsopgave bijwerken button');
+
+  // StyleSet adds live page class word-page--styleset-rocva
+  container.querySelector('[data-wtab="ontwerpen"]').click();
+  container.querySelector('[data-wdrop="styleset"]').click();
+  container.querySelector('[data-wact="styleset"][data-val="rocva"]').click();
+  assert.match(container.innerHTML, /word-page--styleset-rocva/, 'Page must receive word-page--styleset-rocva class');
+  assert.match(container.innerHTML, /Stijlset: ROCvA Huisstijl/, 'Ribbon must display formatted styleSet label');
+
+  // File menu contains Documentcontrole + export-pdf enforces inspector rule
+  container.querySelector('[data-wdrop="top-file"]').click();
+  assert.ok(container.querySelector('[data-wact="focus-inspector"]'), 'Bestand menu must expose Documentcontrole item');
+  container.querySelector('[data-wact="export-pdf"]').click();
+  assert.ok(errors.some((e) => /Toegankelijkheidswaarschuwing/i.test(e)), 'export-pdf must trigger accessibility warning for inspector rule when image altText is missing');
+
+  // Share dialog icons do not emit class="15"
+  container.querySelector('[data-wshare="true"]').click();
+  assert.ok(!/class="15"/.test(container.innerHTML), 'Share dialog SVG icons must not emit class="15"');
+
+  // F7 / Spelling check detects double space, repeated word, and TMP-01
+  feedbacks.length = 0;
+  const root = container.querySelector('[data-word-root="true"]');
+  root.dispatchEvent({ type: 'keydown', key: 'F7', ctrlKey: false, metaKey: false, altKey: false, target: root, preventDefault() {} });
+  assert.ok(feedbacks.some((f) => /dubbele spatie/i.test(f.msg) && /herhaald woord/i.test(f.msg)), 'F7 spell check must detect real spelling/spacing issues');
+
+  // Track Changes adds .word-block--tracked-edit when editing with trackChangesEnabled
+  container.querySelector('[data-wtab="controleren"]').click();
+  container.querySelector('[data-wact="toggle-track"]').click();
+  container.querySelector('[data-wtab="start"]').click();
+  container.querySelector('[data-wact="toggle"][data-prop="italic"]').click();
+  assert.match(container.innerHTML, /word-block--tracked-edit/, 'Editing block with Track Changes on must add .word-block--tracked-edit');
+
+  ctrl.destroy();
+});
+
+test('ExcelEngine (R7-2): full formatting Undo/Redo, Ctrl+I/U, all 35 syntax hints, formula coaching, PivotTable field chooser, all-col filter, CondFmt totals skip, Goal Seek validation, and unclosed-paren guard', () => {
+  const errors = [];
+  const feedbacks = [];
+  const container = createOfficeMockContainer();
+
+  // 1. All 35 canonical NL & EN functions (+ ALS.FOUT/IFERROR) exist in getExcelSyntaxHint
+  const all35Pairs = [
+    ['SOM', 'SUM'], ['GEMIDDELDE', 'AVERAGE'], ['ALS', 'IF'], ['AANTAL', 'COUNT'],
+    ['AANTALARG', 'COUNTA'], ['AANTAL.LEEG', 'COUNTBLANK'], ['AANTAL.ALS', 'COUNTIF'],
+    ['AANTAL.ALS.VOORWAARDEN', 'COUNTIFS'], ['SOM.ALS', 'SUMIF'], ['SOM.ALS.VOORWAARDEN', 'SUMIFS'],
+    ['GEMIDDELDE.ALS', 'AVERAGEIF'], ['ALS.VOORWAARDEN', 'IFS'], ['EN', 'AND'], ['OF', 'OR'],
+    ['NIET', 'NOT'], ['VERT.ZOEKEN', 'VLOOKUP'], ['X.ZOEKEN', 'XLOOKUP'], ['INDEX', 'INDEX'],
+    ['VERGELIJKEN', 'MATCH'], ['LINKS', 'LEFT'], ['RECHTS', 'RIGHT'], ['DEEL', 'MID'],
+    ['HOOFDLETTERS', 'UPPER'], ['KLEINE.LETTERS', 'LOWER'], ['LENGTE', 'LEN'],
+    ['TEKST.SAMENV', 'CONCAT'], ['TEKST.COMBINEREN', 'TEXTJOIN'], ['UNIEK', 'UNIQUE'],
+    ['SORTEREN', 'SORT'], ['FILTER', 'FILTER'], ['VANDAAG', 'TODAY'], ['AFRONDEN', 'ROUND'],
+    ['BET', 'PMT'], ['MIN', 'MIN'], ['MAX', 'MAX'], ['ALS.FOUT', 'IFERROR'],
+  ];
+  for (const [nl, en] of all35Pairs) {
+    assert.ok(ExcelEngine.getExcelSyntaxHint('=' + nl + '(').length > 5, 'Syntax hint missing for NL ' + nl);
+    assert.ok(ExcelEngine.getExcelSyntaxHint('=' + en + '(').length > 5, 'Syntax hint missing for EN ' + en);
+  }
+
+  // 2. goalSeek rule validates optional targetCell & targetValue (tolerance 0.5)
+  const gsCfg = {
+    cells: {
+      A1: { raw: 'Post', header: true }, B1: { raw: 'Bedrag', header: true },
+      A2: { raw: 'Uren' }, B2: { raw: 60 },
+      A3: { raw: 'Materiaal' }, B3: { raw: 110 },
+      A4: { raw: 'Overig' }, B4: { raw: 60 },
+      A5: { raw: 'Totaal', header: true }, B5: { raw: '=SOM(B2:B4)' },
+    },
+    goalSeekConfig: { targetCell: 'B5', targetValue: 250, changingCell: 'B2' },
+    checks: {
+      c1: { type: 'goalSeek', targetCell: 'B5', targetValue: 250 },
+    },
+  };
+  const gsSt = ExcelEngine.createInitialState(gsCfg);
+  gsSt.goalSeek = { targetCell: 'B5', targetValue: 999, changingCell: 'B2', solved: true };
+  assert.equal(ExcelEngine.evaluateMission(gsSt, gsCfg).statusMap.c1, false, 'goalSeek must fail if B5 does not equal targetValue 250');
+  gsSt.cells.B2.raw = 80;
+  gsSt.goalSeek = { targetCell: 'B5', targetValue: 250, changingCell: 'B2', solved: true };
+  assert.equal(ExcelEngine.evaluateMission(gsSt, gsCfg).statusMap.c1, true, 'goalSeek must pass once B5 computes 250');
+
+  // 3. Mount rich 4-column worksheet for interactive UI checks
+  const uiCfg = {
+    rows: 5,
+    cols: 4,
+    selectedCell: 'B2',
+    cells: {
+      A1: { raw: 'Regio', header: true }, B1: { raw: 'Afdeling', header: true }, C1: { raw: 'Omzet', header: true }, D1: { raw: 'Status', header: true },
+      A2: { raw: 'West' }, B2: { raw: 'Logistiek' }, C2: { raw: 120 }, D2: { raw: 'Goedgekeurd' },
+      A3: { raw: 'Noord' }, B3: { raw: 'Retail' }, C3: { raw: 40 }, D3: { raw: 'Open' },
+      A4: { raw: 'West' }, B4: { raw: 'Retail' }, C4: { raw: 80 }, D4: { raw: 'Open' },
+      A5: { raw: 'Totaal', header: true }, B5: { raw: '' }, C5: { raw: '=SOM(C2:C4)' }, D5: { raw: '' },
+    },
+    defaultCondThreshold: 100,
+    goalSeekConfig: { targetCell: 'C5', targetValue: 300, changingCell: 'C2' },
+    checks: {
+      c1: { type: 'cellFormula', cell: 'C5', requiredFunctions: ['SUM'], expectedValue: 240 },
+    },
+  };
+  const ctrl = ExcelEngine.mount(container, { config: uiCfg }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbacks.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  // Ctrl+I & Ctrl+U toggle italic/underline with Undo/Redo + !inField guard
+  const root1 = container.querySelector('[data-excel-root="true"]');
+  root1.dispatchEvent({ type: 'keydown', key: 'i', ctrlKey: true, shiftKey: false, altKey: false, target: root1, preventDefault() {} });
+  assert.equal(container.querySelector('[data-cell-ref="B2"]').classList.contains('excel-cell-btn--italic'), true, 'Ctrl+I must apply italic');
+  const root2 = container.querySelector('[data-excel-root="true"]');
+  root2.dispatchEvent({ type: 'keydown', key: 'u', ctrlKey: true, shiftKey: false, altKey: false, target: root2, preventDefault() {} });
+  assert.equal(container.querySelector('[data-cell-ref="B2"]').classList.contains('excel-cell-btn--underline'), true, 'Ctrl+U must apply underline');
+
+  // Ctrl+Z undoes underline, second Ctrl+Z undoes italic; Ctrl+Y redoes italic
+  const root3 = container.querySelector('[data-excel-root="true"]');
+  root3.dispatchEvent({ type: 'keydown', key: 'z', ctrlKey: true, shiftKey: false, altKey: false, target: root3, preventDefault() {} });
+  assert.equal(container.querySelector('[data-cell-ref="B2"]').classList.contains('excel-cell-btn--underline'), false, 'Ctrl+Z must undo underline');
+  const root4 = container.querySelector('[data-excel-root="true"]');
+  root4.dispatchEvent({ type: 'keydown', key: 'z', ctrlKey: true, shiftKey: false, altKey: false, target: root4, preventDefault() {} });
+  assert.equal(container.querySelector('[data-cell-ref="B2"]').classList.contains('excel-cell-btn--italic'), false, 'Second Ctrl+Z must undo italic');
+  const root5 = container.querySelector('[data-excel-root="true"]');
+  root5.dispatchEvent({ type: 'keydown', key: 'y', ctrlKey: true, shiftKey: false, altKey: false, target: root5, preventDefault() {} });
+  assert.equal(container.querySelector('[data-cell-ref="B2"]').classList.contains('excel-cell-btn--italic'), true, 'Ctrl+Y must redo italic');
+
+  // Ctrl+I inside INPUT must be ignored
+  let inFieldPrevented = false;
+  const root6 = container.querySelector('[data-excel-root="true"]');
+  root6.dispatchEvent({ type: 'keydown', key: 'i', ctrlKey: true, shiftKey: false, altKey: false, target: { tagName: 'INPUT' }, preventDefault() { inFieldPrevented = true; } });
+  assert.equal(inFieldPrevented, false, 'Ctrl+I inside INPUT must respect !inField guard');
+
+  // Targeted formula-result coaching in commitCellValue (wrong range =SOM(C2:C3) -> info coaching, 0 errors)
+  container.querySelector('[data-cell-ref="C5"]').click();
+  const fInp = container.querySelector('[data-xinput="formula"]');
+  errors.length = 0;
+  feedbacks.length = 0;
+  fInp.value = '=SOM(C2:C3)';
+  container.querySelector('[data-xact="commit-formula"]').click();
+  assert.equal(errors.length, 0, 'Formula-result coaching must NOT penalize via recordError');
+  assert.ok(feedbacks.some((f) => f.type === 'info' && /160/.test(f.msg) && /celbereik/i.test(f.msg)), 'Formula-result coaching must explain computed value vs range');
+
+  // Active-arg syntax hint tracking + unclosed-paren click guard (Shift+click builds range =SOM(C2:C4 without committing)
+  const fInp2 = container.querySelector('[data-xinput="formula"]');
+  fInp2.value = '=ALS(C2>50;"Hoog";';
+  fInp2.dispatchEvent({ type: 'input' });
+  assert.equal(container.querySelector('[data-role="excel-syntax-hint"]').getAttribute('data-active-arg'), '2', 'Active parameter index must be 2 after two semicolons');
+
+  fInp2.value = '=SOM(C2';
+  fInp2.dispatchEvent({ type: 'input' });
+  errors.length = 0;
+  const c4Btn = container.querySelector('[data-cell-ref="C4"]');
+  c4Btn.dispatchEvent({ type: 'click', shiftKey: true });
+  assert.equal(errors.length, 0, 'Clicking C4 with unclosed paren must NOT commit broken formula');
+  assert.equal(container.querySelector('[data-xinput="formula"]').value, '=SOM(C2:C4', 'Shift+clicking C4 with =SOM(C2 must extend range to =SOM(C2:C4');
+  // Cancel draft before next steps
+  container.querySelector('[data-xact="cancel-formula"]').click();
+
+  // Conditional Formatting skips Totals row (C5) and supports live threshold adjustment
+  container.querySelector('[data-xdrop="condfmt"]').click();
+  container.querySelector('[data-xact="cond-fmt"]').click();
+  assert.equal(container.querySelector('[data-cell-ref="C2"]').classList.contains('is-cond-pass'), true, 'Data cell C2 (120 >= 100) must get is-cond-pass');
+  assert.equal(container.querySelector('[data-cell-ref="C5"]').classList.contains('is-cond-pass'), false, 'Totals row C5 must be excluded from Conditional Formatting');
+  assert.equal(container.querySelector('[data-cell-ref="C5"]').classList.contains('is-cond-warn'), false, 'Totals row C5 must not get is-cond-warn');
+  const thrInp = container.querySelector('[data-xinput="cond-threshold"]');
+  thrInp.value = '150';
+  container.querySelector('[data-xact="apply-cond-threshold"]').click();
+  assert.equal(container.querySelector('[data-cell-ref="C2"]').classList.contains('is-cond-warn'), true, 'Updating threshold to 150 must re-evaluate C2 (120) as is-cond-warn');
+
+  // All-column Filter matches Column D ("Goedgekeurd") + AutoFilter chevrons + status bar count
+  container.querySelector('[data-xtab="gegevens"]').click();
+  const filterInp = container.querySelector('[data-xinput="filter-val"]');
+  filterInp.value = 'Goedgekeurd';
+  container.querySelector('[data-xact="apply-filter"]').click();
+  assert.ok(container.querySelector('[data-cell-ref="A2"]'), 'Row 2 matching column D must remain visible');
+  assert.equal(container.querySelector('[data-cell-ref="A3"]'), null, 'Row 3 not matching filter must be hidden');
+  assert.match(container.innerHTML, /excel-autofilter-caret/, 'Row 1 headers must show AutoFilter chevrons');
+  assert.match(container.innerHTML, /1 van 3 rijen zichtbaar/, 'Status bar must show visible vs total filtered rows');
+
+  // Goal Seek dialog leaves target value blank, rejects empty submit, and solves entered value
+  container.querySelector('[data-xdrop="whatif"]').click();
+  container.querySelector('[data-xact="goal-seek"]').click();
+  assert.equal(container.querySelector('[data-xinput="gs-target-val"]').value, '', 'Goal Seek Op waarde must not pre-fill the answer');
+  errors.length = 0;
+  container.querySelector('[data-xact="run-goal-seek"]').click();
+  assert.ok(errors.some((e) => /Op waarde/i.test(e)), 'Submitting empty Goal Seek value must record error');
+  // Restore C5 formula to =SOM(C2:C4) and run Goal Seek to 300
+  ctrl.getState(); // ensure readable
+  container.querySelector('[data-xinput="gs-target-val"]').value = '300';
+  container.querySelector('[data-xact="run-goal-seek"]').click();
+  assert.equal(ctrl.getState().goalSeek.solved, true, 'Goal Seek must solve valid entered target value');
+
+  // Interactive PivotTable Draaitabelvelden field chooser switches rowField, valueField, and agg
+  container.querySelector('[data-xtab="invoegen"]').click();
+  container.querySelector('[data-xdrop="pivot"]').click();
+  container.querySelector('[data-xact="pivot"][data-val="SUM"]').click();
+  const rowSel = container.querySelector('[data-xinput="pivot-row"]');
+  const aggSel = container.querySelector('[data-xinput="pivot-agg"]');
+  assert.ok(rowSel && aggSel, 'PivotTable must render Draaitabelvelden selects');
+  rowSel.value = 'B';
+  rowSel.dispatchEvent({ type: 'change' });
+  assert.equal(ctrl.getState().pivot.rowField, 'B', 'Changing Rijen select must update pivot.rowField');
+  aggSel.value = 'AVERAGE';
+  aggSel.dispatchEvent({ type: 'change' });
+  assert.equal(ctrl.getState().pivot.agg, 'AVERAGE', 'Changing Berekening select must update pivot.agg');
+  assert.match(container.innerHTML, /Eindtotaal/, 'PivotTable must render Eindtotaal row');
+
+  ctrl.destroy();
+});

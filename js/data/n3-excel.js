@@ -78,8 +78,8 @@
         "id": "n3-excel-w1-m1",
         "title": "Opdracht 1: Gegevensbereik omzetten naar Excel-tabel met totaalrij (MO-210)",
         "engine": "excel",
-        "briefing": "Zet de orderlijst op tabblad Start om met \"Tabel ▾ → Opmaken als tabel\", blokkeer de bovenste koprij via \"Beeld → Titels blokkeren\" en bereken het subtotaal in B6 met =SOM(B2:B5).",
-        "hint": "Start → Tabel ▾ → Opmaken als tabel, Beeld → Titels blokkeren → Bovenste rij blokkeren, en daarna =SOM(B2:B5) in B6.",
+        "briefing": "Zet de orderlijst op tabblad Start om met \"Tabel ▾ → Opmaken als tabel\", blokkeer de bovenste koprij via \"Beeld → Titels blokkeren\" en bereken in cel B6 het totaal van alle orderbedragen (B2:B5) met de functie SOM.",
+        "hint": "Gebruik Start → Tabel ▾ → Opmaken als tabel, Beeld → Titels blokkeren → Bovenste rij blokkeren, en tel daarna het bedragbereik in B6 op met =SOM(begin:eind).",
         "checklist": [
           {
             "id": "c1",
@@ -91,7 +91,7 @@
           },
           {
             "id": "c3",
-            "label": "Totaalrij in B6 met =SOM(B2:B5) (uitkomst 1500)"
+            "label": "Totaalrij in B6 berekend met een SOM-formule (uitkomst 1500)"
           }
         ],
         "config": {
@@ -183,16 +183,16 @@
         "id": "n3-excel-w1-m2",
         "title": "Opdracht 2: AANTALARG en AANTAL.LEEG inzetten voor datakwaliteit",
         "engine": "excel",
-        "briefing": "Controleer de volledigheid van de klantkolom: tel in B6 alle gevulde cellen met =AANTALARG(B2:B5) en in C6 de lege cellen met =AANTAL.LEEG(B2:B5).",
-        "hint": "Engelse namen =COUNTA(B2:B5) en =COUNTBLANK(B2:B5) werken ook!",
+        "briefing": "Controleer de volledigheid van de contactpersonenkolom (B2:B5): tel in cel B6 het aantal ingevulde cellen met AANTALARG en tel in cel C6 het aantal ontbrekende waarden met AANTAL.LEEG.",
+        "hint": "Gebruik het patroon =AANTALARG(bereik) in B6 en =AANTAL.LEEG(bereik) in C6 (of Engels COUNTA / COUNTBLANK).",
         "checklist": [
           {
             "id": "c1",
-            "label": "Gevulde cellen in B6 via =AANTALARG(B2:B5) (uitkomst 3)"
+            "label": "Gevulde cellen in B6 geteld met AANTALARG (uitkomst 3)"
           },
           {
             "id": "c2",
-            "label": "Lege cellen in C6 via =AANTAL.LEEG(B2:B5) (uitkomst 1)"
+            "label": "Lege cellen in C6 geteld met AANTAL.LEEG (uitkomst 1)"
           }
         ],
         "config": {
@@ -402,7 +402,7 @@
       },
       {
         "titel": "ALS-functie (NL & EN)",
-        "tekst": "=ALS(B2>=5,5;\"Voldoende\";\"Onvoldoende\") of =IF(B2>=5.5,\"Voldoende\",\"Onvoldoende\")."
+        "tekst": "=ALS(voorwaarde; \"als_waar\"; \"als_onwaar\") met puntkomma (;) of =IF(test, \"true\", \"false\") met komma (,)."
       }
     ],
     "docenttips": "Herinner studenten aan de sneltoets F4 in Excel om snel dollartekens toe te voegen, en wijs op het gebruik van puntkomma `;` bij Nederlandse decimaalkomma’s.",
@@ -415,8 +415,8 @@
         "id": "n3-excel-w2-m1",
         "title": "Opdracht 1: BTW berekenen met absolute verwijzing $D$1 en Vulgreep",
         "engine": "excel",
-        "briefing": "In cel D1 staat het vaste btw-tarief (0,21). Schrijf in C2 de formule =B2*$D$1 met $-tekens en voer deze via \"Doorvoeren ▾\" op tabblad Start door naar C3 en C4.",
-        "hint": "Zonder $D$1 schuift D1 door naar D2 en D3! Gebruik =B2*$D$1 in C2 en klik op Start op \"Doorvoeren ▾\".",
+        "briefing": "In cel D1 staat het vaste btw-tarief (21%). Bereken in cel C2 de btw over het bedrag in B2 door te vermenigvuldigen met cel D1 als absolute verwijzing ($-tekens), en voer de formule daarna door naar C3 en C4.",
+        "hint": "Zonder $-tekens verschuift cel D1 bij het doorvoeren naar lege cellen. Gebruik F4 op de verwijzing naar D1 en klik op Start op \"Doorvoeren ▾\".",
         "checklist": [
           {
             "id": "c1",
@@ -495,10 +495,10 @@
       },
       {
         "id": "n3-excel-w2-m2",
-        "title": "Opdracht 2: Automatische beoordeling met =ALS(B2>=5,5;...)",
+        "title": "Opdracht 2: Automatische beoordeling met de functie ALS",
         "engine": "excel",
-        "briefing": "Beoordeel de toetscijfers in kolom B: schrijf in C2 =ALS(B2>=5,5;\"Voldoende\";\"Onvoldoende\") (of Engels =IF(...)) en voer door naar C3 en C4.",
-        "hint": "Let op: bij puntkomma (;) gebruik je 5,5; bij komma (,) gebruik je 5.5.",
+        "briefing": "Beoordeel de toetscijfers in kolom B automatisch met de functie ALS (of IF): zet in cel C2 een formule die \"Voldoende\" toont bij een cijfer van minimaal 5,5 en anders \"Onvoldoende\", en voer deze door naar C3 en C4.",
+        "hint": "Gebruik de structuur =ALS(logische_test; \"als_waar\"; \"als_onwaar\"). Let op: bij puntkomma (;) schrijf je 5,5; bij komma (,) schrijf je 5.5.",
         "checklist": [
           {
             "id": "c1",
@@ -506,7 +506,11 @@
           },
           {
             "id": "c2",
-            "label": "Doorgevoerd naar C3 (\"Onvoldoende\") en C4 (\"Voldoende\")"
+            "label": "Doorgevoerd naar C3 (\"Onvoldoende\")"
+          },
+          {
+            "id": "c3",
+            "label": "Doorgevoerd naar C4 (\"Voldoende\")"
           }
         ],
         "config": {
@@ -571,6 +575,14 @@
                 "IF"
               ],
               "expectedValue": "Onvoldoende"
+            },
+            "c3": {
+              "type": "cellFormula",
+              "cell": "C4",
+              "requiredFunctions": [
+                "IF"
+              ],
+              "expectedValue": "Voldoende"
             }
           }
         }
@@ -579,16 +591,16 @@
         "id": "n3-excel-w2-m3",
         "title": "Opdracht 3: Voorraadstatus bepalen met ALS en afronden met AFRONDEN",
         "engine": "excel",
-        "briefing": "Zet in C2 een ALS-formule die \"Bijbestellen\" geeft als B2<10 en anders \"Op voorraad\" (=ALS(B2<10;\"Bijbestellen\";\"Op voorraad\")). Rond in D2 het getal 14,678 af op 2 decimalen met =AFRONDEN(14,678;2).",
-        "hint": "Gebruik =ALS(B2<10;\"Bijbestellen\";\"Op voorraad\") in C2 en =AFRONDEN(14,678;2) in D2.",
+        "briefing": "Bouw in cel C2 een voorraadcontrole met ALS: toon \"Bijbestellen\" zodra de voorraad in B2 lager is dan 10, en anders \"Op voorraad\". Rond daarnaast in cel D2 het getal 14,678 met de functie AFRONDEN (of ROUND) af op 2 decimalen.",
+        "hint": "Gebruik het patroon =ALS(cel<drempel; \"tekst_waar\"; \"tekst_onwaar\") in C2 en =AFRONDEN(getal; aantal_decimalen) in D2.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Voorraadmelding in C2 via =ALS (\"Bijbestellen\")"
+            "label": "Voorraadmelding in C2 via ALS (\"Bijbestellen\")"
           },
           {
             "id": "c2",
-            "label": "Afronding in D2 via =AFRONDEN (uitkomst 14,68)"
+            "label": "Afronding in D2 via AFRONDEN (uitkomst 14,68)"
           }
         ],
         "config": {
@@ -728,8 +740,8 @@
         "id": "n3-excel-w3-m1",
         "title": "Opdracht 1: Regio-orders tellen en optellen met AANTAL.ALS en SOM.ALS",
         "engine": "excel",
-        "briefing": "Tel in cel C6 het aantal orders uit regio \"Noord\" met =AANTAL.ALS(B2:B5;\"Noord\") en bereken in C7 de totale omzet van \"Noord\" met =SOM.ALS(B2:B5;\"Noord\";C2:C5).",
-        "hint": "Engelse varianten =COUNTIF(...) en =SUMIF(...) zijn ook toegestaan.",
+        "briefing": "Analyseer de verkooporders voor regio \"Noord\": tel in cel C6 het aantal orders van regio \"Noord\" (kolom B) met AANTAL.ALS en bereken in cel C7 de totale omzet (kolom C) voor regio \"Noord\" met SOM.ALS.",
+        "hint": "Gebruik het patroon =AANTAL.ALS(bereik; criterium) in C6 en =SOM.ALS(criteriabereik; criterium; optelbereik) in C7 (of Engels COUNTIF / SUMIF).",
         "checklist": [
           {
             "id": "c1",
@@ -833,8 +845,8 @@
         "id": "n3-excel-w3-m2",
         "title": "Opdracht 2: Artikelprijs opzoeken met VERT.ZOEKEN (exacte match)",
         "engine": "excel",
-        "briefing": "Zoek in cel E2 de prijs op van artikelcode \"P02\" uit de prijstabel A2:C4 met =VERT.ZOEKEN(\"P02\";A2:C4;3;0) (of =VLOOKUP(\"P02\",A2:C4,3,FALSE)).",
-        "hint": "De prijs staat in de 3e kolom van A2:C4; gebruik 0 of ONWAAR voor exact zoeken.",
+        "briefing": "Zoek in cel E2 automatisch de prijs (3e kolom) op van artikelcode \"P02\" uit de prijstabel A2:C4 met de functie VERT.ZOEKEN (of VLOOKUP) en een exacte overeenkomst.",
+        "hint": "Gebruik =VERT.ZOEKEN(zoekwaarde; tabelmatrix; kolomindex; 0) waarbij de prijs in kolom 3 staat en 0 (of ONWAAR) exact zoekt.",
         "checklist": [
           {
             "id": "c1",
@@ -928,12 +940,12 @@
         "id": "n3-excel-w3-m3",
         "title": "Opdracht 3: Tekstfuncties LINKS en TEKST.SAMENV gebruiken voor klantcodes",
         "engine": "excel",
-        "briefing": "Haal in cel C2 de eerste 3 letters van de afdeling in A2 op met =LINKS(A2;3) en voeg in D2 de code samen met =TEKST.SAMENV(C2;\"-\";B2) (of =CONCAT(...)).",
-        "hint": "=LINKS(A2;3) geeft \"LOG\"; daarna =TEKST.SAMENV(C2;\"-\";B2) geeft \"LOG-2026\".",
+        "briefing": "Bouw een gestandaardiseerde afdelingscode: haal in cel C2 de eerste 3 tekens van de afdelingsnaam in A2 op met LINKS (of LEFT) en voeg in cel D2 de prefix (C2), een koppelteken \"-\" en het jaartal (B2) samen met TEKST.SAMENV (of CONCAT).",
+        "hint": "Gebruik de structuur =LINKS(tekst; aantal_tekens) in C2 en =TEKST.SAMENV(deel1; \"-\"; deel2) in D2 zodat de code \"Log-2026\" ontstaat.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Eerste 3 tekens in C2 via =LINKS(A2;3) (\"Log\")"
+            "label": "Eerste 3 tekens in C2 opgehaald via LINKS (\"Log\")"
           },
           {
             "id": "c2",
@@ -1069,8 +1081,8 @@
         "id": "n3-excel-w4-m1",
         "title": "Opdracht 1: Voorwaardelijke opmaak toepassen op KPI-scores",
         "engine": "excel",
-        "briefing": "Activeer op tabblad Start via \"Opmaak ▾ → Voorwaardelijke opmaak\" de voorwaardelijke opmaak op het KPI-overzicht (groen bij ≥7,0) en bereken het gemiddelde van alle afdelingen in B6 met =GEMIDDELDE(B2:B5).",
-        "hint": "Klik op Start op \"Opmaak ▾ → Voorwaardelijke opmaak\" en voer in B6 =GEMIDDELDE(B2:B5) in.",
+        "briefing": "Activeer op tabblad Start via \"Opmaak ▾ → Voorwaardelijke opmaak\" de voorwaardelijke opmaak op het KPI-overzicht (groen bij ≥7,0) en bereken in cel B6 de gemiddelde score van alle vier afdelingen (B2:B5) met de functie GEMIDDELDE.",
+        "hint": "Klik op Start op \"Opmaak ▾ → Voorwaardelijke opmaak\" en bereken in B6 het gemiddelde met =GEMIDDELDE(begin:eind).",
         "checklist": [
           {
             "id": "c1",
@@ -1078,7 +1090,7 @@
           },
           {
             "id": "c2",
-            "label": "Gemiddelde KPI in B6 via =GEMIDDELDE(B2:B5) (uitkomst 7,5)"
+            "label": "Gemiddelde KPI in B6 berekend via GEMIDDELDE (uitkomst 7,5)"
           }
         ],
         "config": {
@@ -1210,8 +1222,8 @@
         "id": "n3-excel-w4-m3",
         "title": "Opdracht 3: GEMIDDELDE.ALS berekenen per afdeling",
         "engine": "excel",
-        "briefing": "Bereken in cel C6 de gemiddelde orderwaarde van afdeling \"Service\" met =GEMIDDELDE.ALS(B2:B5;\"Service\";C2:C5).",
-        "hint": "Ook de Engelse functie =AVERAGEIF(B2:B5,\"Service\",C2:C5) werkt direct.",
+        "briefing": "Bereken in cel C6 de gemiddelde orderwaarde (kolom C) voor tickets van afdeling \"Service\" (kolom B) met de functie GEMIDDELDE.ALS (of AVERAGEIF).",
+        "hint": "Gebruik de structuur =GEMIDDELDE.ALS(criteriabereik; criterium; gemiddelde_bereik) met kolom B als voorwaarde en kolom C als bedragen.",
         "checklist": [
           {
             "id": "c1",
@@ -1381,8 +1393,8 @@
         "id": "n3-excel-w5-m1",
         "title": "Praktijkproef MO-210 (1): Commissie met $E$1 en targetcheck met ALS",
         "engine": "excel",
-        "briefing": "In E1 staat de provisie (0,10). Bereken in C2 de commissie met =B2*$E$1, voer door naar C3 en C4, en zet in D2 =ALS(B2>=1000;\"Target\";\"Onder\") (doorvoeren naar D4).",
-        "hint": "Gebruik $E$1 in C2 en =ALS(B2>=1000;\"Target\";\"Onder\") in D2; gebruik daarna Doorvoeren.",
+        "briefing": "In cel E1 staat het vaste provisiepercentage (10%). Bereken in cel C2 de commissie (omzet in B2 maal het vaste percentage in E1 met $-tekens) en voer door t/m C4. Beoordeel daarnaast in cel D2 met ALS of de omzet in B2 minstens 1000 is (toon \"Target\", anders \"Onder\") en voer ook door t/m D4.",
+        "hint": "Zet het tarief in E1 vast met $-tekens ($E$1) voor je doorvoert. Gebruik voor de status in kolom D het patroon =ALS(cel>=drempel; \"als_waar\"; \"als_onwaar\").",
         "checklist": [
           {
             "id": "c1",
@@ -1391,6 +1403,10 @@
           {
             "id": "c2",
             "label": "Targetstatus in D2 via ALS (\"Target\")"
+          },
+          {
+            "id": "c3",
+            "label": "Targetstatus doorgevoerd naar D4 (\"Onder\")"
           }
         ],
         "config": {
@@ -1470,6 +1486,14 @@
                 "IF"
               ],
               "expectedValue": "Target"
+            },
+            "c3": {
+              "type": "cellFormula",
+              "cell": "D4",
+              "requiredFunctions": [
+                "IF"
+              ],
+              "expectedValue": "Onder"
             }
           },
           "completionSummary": "Sterke MO-210 formulebouw! Absolute verwijzingen ($E$1) en ALS-logica zorgen voor foutloze verkoopberekeningen op schaal."
@@ -1479,8 +1503,8 @@
         "id": "n3-excel-w5-m2",
         "title": "Praktijkproef MO-210 (2): SOM.ALS en VERT.ZOEKEN combineren",
         "engine": "excel",
-        "briefing": "Bereken in cel C6 de totale omzet van \"West\" met =SOM.ALS(B2:B4;\"West\";C2:C4) en zoek in E2 de omzet van code \"K02\" op met =VERT.ZOEKEN(\"K02\";A2:C4;3;0).",
-        "hint": "Let op exact zoeken (0) bij VERT.ZOEKEN.",
+        "briefing": "Bereken in cel C6 de totale omzet (C2:C4) van regio \"West\" (kolom B) met SOM.ALS. Zoek daarnaast in cel E2 de bijbehorende omzet op voor klantcode \"K02\" uit de tabel A2:C4 met VERT.ZOEKEN en exacte overeenkomst.",
+        "hint": "Gebruik =SOM.ALS(criteriabereik; criterium; optelbereik) in C6 en =VERT.ZOEKEN(zoekwaarde; tabelmatrix; kolomindex; 0) in E2.",
         "checklist": [
           {
             "id": "c1",

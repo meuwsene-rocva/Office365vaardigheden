@@ -76,8 +76,8 @@
         "id": "n4-teams-w1-m1",
         "title": "Opdracht 1: Privékanaal voor vertrouwelijke HR-cases inrichten",
         "engine": "teams",
-        "briefing": "Maak links een Privékanaal aan (vink \"Privékanaal (beperkte toegang)\" aan!) met \"HR\" in de naam en plaats daarna direct een korte welkomstpost (≥10 tekens) over de geheimhouding.",
-        "hint": "Vink eerst Privékanaal aan, maak een kanaal met \"HR\" aan en plaats een eerste bericht.",
+        "briefing": "Maak links een Privékanaal aan (vink \"Privékanaal (beperkte toegang)\" aan!) met \"HR\" in de naam en plaats daarna direct in dat nieuwe HR-kanaal een korte welkomstpost (≥10 tekens) over de geheimhouding.",
+        "hint": "Vink eerst Privékanaal aan, maak een kanaal met \"HR\" aan, open dat nieuwe HR-kanaal en plaats daarin een eerste bericht.",
         "checklist": [
           {
             "id": "c1",
@@ -85,11 +85,50 @@
           },
           {
             "id": "c2",
-            "label": "Welkomstbericht over geheimhouding (≥10 tekens) geplaatst"
+            "label": "Welkomstbericht over geheimhouding (≥10 tekens) geplaatst in het HR-privékanaal"
           }
         ],
         "config": {
-          "teamName": "Middenkader Projecthub — N4",
+          "teamName": "Middenkader Projecthub — Amstel Advies",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "advies",
+              "name": "Adviesprojecten",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Programmamanager Sofie",
+              "type": "post",
+              "text": "Vertrouwelijke personeelsdossiers mogen niet zichtbaar zijn voor alle 25 teamleden. Maak een Privékanaal met HR in de naam en plaats daarin de geheimhoudingsafspraak.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Geheimhoudingsprotocol_HR.pdf",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "channelCreated",
@@ -98,6 +137,7 @@
             },
             "c2": {
               "type": "postCreated",
+              "channelNameIncludes": "hr",
               "minLength": 10
             }
           }
@@ -108,7 +148,7 @@
         "title": "Opdracht 2: Rolrechten en gastmachtigingen beperken in Teambeheer",
         "engine": "teams",
         "briefing": "Open \"Teambeheer\", beperk de rol- en gastmachtigingen zodat alleen teameigenaren kanalen aanmaken en leg het governance-beleid vast.",
-        "hint": "Klik op tabblad Teambeheer op beide knoppen.",
+        "hint": "Open tabblad Teambeheer en klik op beide governance-knoppen: eerst rol- en gastmachtigingen beperken en daarna het teamcharter opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -121,6 +161,46 @@
         ],
         "config": {
           "initialSection": "governance",
+          "teamName": "Middenkader Projecthub — Amstel Advies",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "governance",
+              "name": "Governance & Compliance",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Programmamanager Sofie",
+              "type": "post",
+              "text": "Voorkom wildgroei aan kanalen en ongecontroleerde gastuitnodigingen door de rolrechten en het teamcharter in Teambeheer vast te zetten.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Governance_Beleid_2026.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "governance",
@@ -150,6 +230,46 @@
           }
         ],
         "config": {
+          "teamName": "Middenkader Projecthub — Amstel Advies",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "advies",
+              "name": "Adviesprojecten",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Programmamanager Sofie",
+              "type": "post",
+              "text": "De nieuwe kanaalstructuur met standaard- en privékanalen is live. Informeer het hele team via een duidelijke Aankondiging met @Team.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Kanaalarchitectuur_Amstel.pptx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "postCreated",
@@ -259,6 +379,53 @@
         ],
         "config": {
           "initialSection": "files",
+          "teamName": "Projecthub Transformatie — Amstel Advies",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "werkgroep",
+              "name": "Werkgroep Digitaal",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Programmamanager Sofie",
+              "type": "post",
+              "text": "Koppel Planner, Forms en OneNote aan dit kanaal zodat taken, feedbackformulieren en notulen direct vanuit één werkplek bereikbaar zijn.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Projectcharter_Hub.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            },
+            {
+              "id": "tf2",
+              "channelId": "algemeen",
+              "name": "KPI_Dashboard_Q3.xlsx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "tabPinned",
@@ -279,20 +446,67 @@
         "id": "n4-teams-w2-m2",
         "title": "Opdracht 2: Kernbestand voor co-creatie vastpinnen en bewerken",
         "engine": "teams",
-        "briefing": "Open het centrale projectdocument \"Projectplanning_Q3.docx\" via \"Samen bewerken\" en pin het vast als tabblad zodat niemand ooit in een lokale kopie werkt.",
-        "hint": "Klik op \"Samen bewerken\" en \"Vastpinnen als tabblad\".",
+        "briefing": "Open het centrale projectdocument \"Programmaplan_AmstelAdvies_Q3.docx\" via \"Samen bewerken\" en pin het vast als tabblad zodat niemand ooit in een lokale kopie werkt.",
+        "hint": "Klik bij Programmaplan_AmstelAdvies_Q3.docx op \"Samen bewerken\" en \"Vastpinnen als tabblad\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Projectplanning_Q3.docx samen bewerkt in Teams"
+            "label": "Programmaplan_AmstelAdvies_Q3.docx samen bewerkt in Teams"
           },
           {
             "id": "c2",
-            "label": "Projectplanning_Q3.docx vastgepind als kanaaltabblad"
+            "label": "Programmaplan_AmstelAdvies_Q3.docx vastgepind als kanaaltabblad"
           }
         ],
         "config": {
           "initialSection": "files",
+          "teamName": "Projecthub Transformatie — Amstel Advies",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "werkgroep",
+              "name": "Werkgroep Digitaal",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Programmamanager Sofie",
+              "type": "post",
+              "text": "Werk het centrale programmaplan bij onder Bestanden en pin het vast als tabblad zodat alle disciplines in één versie schrijven.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Programmaplan_AmstelAdvies_Q3.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            },
+            {
+              "id": "tf2",
+              "channelId": "algemeen",
+              "name": "Risicologboek_Q3.xlsx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "fileAction",
@@ -324,6 +538,46 @@
           }
         ],
         "config": {
+          "teamName": "Projecthub Transformatie — Amstel Advies",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "werkgroep",
+              "name": "Werkgroep Digitaal",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Programmamanager Sofie",
+              "type": "post",
+              "text": "Het programmaplan is vastgepind als tabblad. Wie coördineert de input van Juridisch en Financiën vóór vrijdag 14:00 uur?",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Taakverdeling_CoCreatie.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "threadReply",
@@ -429,6 +683,46 @@
         ],
         "config": {
           "initialSection": "meeting",
+          "teamName": "Conferentieteam Amstel Advies — Workshops",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "regie",
+              "name": "Regie & Breakout Rooms",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Co-host Martijn",
+              "type": "post",
+              "text": "De 30 workshopdeelnemers melden zich over enkele minuten. Zet de Lobby aan, neem deel en maak de Breakout rooms klaar.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Draaiboek_Klantworkshop_30p.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "meetingState",
@@ -464,6 +758,46 @@
         ],
         "config": {
           "initialSection": "meeting",
+          "teamName": "Conferentieteam Amstel Advies — Plenaire Sessie",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "plenair",
+              "name": "Plenaire Presentatie",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Co-host Martijn",
+              "type": "post",
+              "text": "We starten zo plenair met externe relaties. Deel uitsluitend het presentatievenster en vraag aantoonbaar toestemming voor de opname.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Plenaire_Presentatie_2026.pptx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c3": {
               "type": "meetingState",
@@ -498,6 +832,46 @@
         ],
         "config": {
           "initialSection": "meeting",
+          "teamName": "Conferentieteam Amstel Advies — Vervolgsessies",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "planning",
+              "name": "Sessies & Uitnodigingen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Programmamanager Sofie",
+              "type": "post",
+              "text": "Plan direct na afloop de vervolgworkshop in via tabblad Vergadering en zet de Lobby standaard aan.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Uitnodiging_Vervolgworkshop.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "meetingState",
@@ -599,6 +973,46 @@
         ],
         "config": {
           "initialSection": "governance",
+          "teamName": "Middenkader & Coaching — Amstel Advies",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "charter",
+              "name": "Teamcharter & Etiquette",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "HR-adviseur Lotte",
+              "type": "post",
+              "text": "Om avondmeldingen en onduidelijk kanaalgebruik te voorkomen leggen we vandaag het nieuwe teamcharter en de rolrechten vast in Teambeheer.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Teamcharter_Bereikbaarheid.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "governance",
@@ -628,6 +1042,27 @@
           }
         ],
         "config": {
+          "teamName": "Middenkader & Coaching — Amstel Advies",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "begeleiding",
+              "name": "Stagebegeleiding",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
           "threads": [
             {
               "id": "th1",
@@ -636,6 +1071,15 @@
               "type": "post",
               "text": "Hoi, mag ik de klantpresentatie gewoon opnemen zonder iets te zeggen?",
               "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Inwerkkaart_Teams_AVG.pdf",
+              "edited": false,
+              "pinnedAsTab": false
             }
           ],
           "checks": {
@@ -658,7 +1102,7 @@
         "title": "Opdracht 3: Onboarding-kanaal aanmaken voor nieuwe teamleden",
         "engine": "teams",
         "briefing": "Maak een nieuw kanaal \"Onboarding_Team\" aan en plaats daarin een welkomst-aankondiging (≥15 tekens).",
-        "hint": "Nieuw kanaal linksonder + Aankondiging op tabblad Berichten.",
+        "hint": "Maak linksonder het kanaal \"Onboarding_Team\" aan, open dat nieuwe kanaal en plaats daarin een Aankondiging (met banner).",
         "checklist": [
           {
             "id": "c1",
@@ -666,10 +1110,50 @@
           },
           {
             "id": "c2",
-            "label": "Welkomst-aankondiging geplaatst"
+            "label": "Welkomst-aankondiging geplaatst in Onboarding_Team"
           }
         ],
         "config": {
+          "teamName": "Middenkader & Onboarding — Amstel Advies",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "hrinfo",
+              "name": "Werkafspraken",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "HR-adviseur Lotte",
+              "type": "post",
+              "text": "Maandag starten drie nieuwe collega’s en twee stagiairs. Richt een apart kanaal Onboarding_Team in en zet daarin de welkomst-aankondiging.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Welkomstgids_Nieuwe_Collegas.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "channelCreated",
@@ -677,6 +1161,7 @@
             },
             "c2": {
               "type": "postCreated",
+              "channelNameIncludes": "onboarding",
               "postType": "announcement",
               "minLength": 15
             }
@@ -815,6 +1300,15 @@
               "replies": []
             }
           ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Bestuursagenda_Vertrouwelijk.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "completionSummary": "Stevige teamgovernance! Een vertrouwelijk privékanaal, rolrechten en teamcharter beschermen gevoelige bestuursinformatie."
         }
       },
@@ -867,6 +1361,16 @@
                 "Berichten",
                 "Bestanden"
               ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Programmamanager Sofie",
+              "type": "post",
+              "text": "Maak de projecthub compleet door Programmaplan_Governance_Q3.docx te bewerken, vast te pinnen en Planner als tabblad te koppelen.",
+              "replies": []
             }
           ],
           "files": [

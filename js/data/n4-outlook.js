@@ -90,6 +90,49 @@
         ],
         "config": {
           "initialView": "calendar",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "teamlead-west@amsteladvies.nl",
+              "returnPath": "teamlead-west@amsteladvies.nl",
+              "subject": "Inrichten gedeelde teamagenda afdeling West",
+              "body": "Geef het team bewerkrechten op de gedeelde teamagenda en plan direct onze wekelijkse HR-overdracht in met vergaderruimte en Teams-link.",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Teamstart West",
+              "date": "2026-06-15",
+              "time": "09:00",
+              "room": "Spreekkamer A1",
+              "teamsLink": false,
+              "recurring": true,
+              "attendees": "team@amsteladvies.nl"
+            },
+            {
+              "id": "ev2",
+              "title": "Sollicitatiegesprek receptie",
+              "date": "2026-06-15",
+              "time": "11:00",
+              "room": "Spreekkamer B2",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "werving@amsteladvies.nl"
+            },
+            {
+              "id": "ev3",
+              "title": "Directie-overleg bezetting",
+              "date": "2026-06-15",
+              "time": "14:00",
+              "room": "Bestuurskamer",
+              "teamsLink": true,
+              "recurring": false,
+              "attendees": "directie@amsteladvies.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "sharedCalendar",
@@ -133,7 +176,15 @@
               "folder": "inbox",
               "from": "medewerker@westpoort.nl",
               "subject": "Aanvraag contractuitbreiding",
-              "body": "Graag verwerken vóór 1 juli.",
+              "body": "Graag verwerken vóór 1 juli zodat mijn uren per nieuw kwartaal ingaan.",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "salarisadministratie@westpoort.nl",
+              "subject": "Sluitingsdatum mutaties juni",
+              "body": "Alle goedgekeurde contractwijzigingen moeten uiterlijk donderdag 16:00 binnen zijn.",
               "isPhishing": false
             }
           ],
@@ -159,8 +210,8 @@
         "id": "n4-outlook-w1-m3",
         "title": "Opdracht 3: Contactgroep HR-servicedesk en overdrachtstaken vastleggen",
         "engine": "outlook",
-        "briefing": "Maak op \"Contacten & Taken\" een contactgroep voor de HR-servicedesk aan en leg 2 overdrachtstaken vast voor de vrijdagdienst.",
-        "hint": "Contacten & Taken → 1 contactgroep + 2 taken aanmaken.",
+        "briefing": "Maak onder \"Personen (Contacten & Taken)\" een contactgroep voor de HR-servicedesk aan en leg 2 overdrachtstaken vast voor de vrijdagdienst.",
+        "hint": "Personen (Contacten & Taken) → 1 contactgroep + 2 taken aanmaken.",
         "checklist": [
           {
             "id": "c1",
@@ -173,6 +224,29 @@
         ],
         "config": {
           "initialView": "contacts",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "hr-manager@amsteladvies.nl",
+              "returnPath": "hr-manager@amsteladvies.nl",
+              "subject": "Overdracht vrijdagdienst HR-servicedesk West",
+              "body": "Zorg voor een actuele contactgroep voor de servicedesk en zet de twee openstaande contractcontroles als overdrachtstaken klaar.",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Vrijdagoverdracht Servicedesk",
+              "date": "2026-06-19",
+              "time": "15:00",
+              "room": "HR-balie West",
+              "teamsLink": true,
+              "recurring": true,
+              "attendees": "hr@amsteladvies.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "contactGroupCreated",
@@ -261,16 +335,20 @@
         "id": "n4-outlook-w2-m1",
         "title": "Opdracht 1: Routeringsmappen en automatische klachtenregel bouwen",
         "engine": "outlook",
-        "briefing": "Maak een map \"Klachten_Prio1\" aan en bouw op tabblad Regels een regel die alle berichten met \"klacht\" automatisch naar \"Klachten_Prio1\" routeert.",
-        "hint": "Maak eerst de map aan, kies daarna op tabblad Regels trefwoord \"klacht\" → doelmap \"Klachten_Prio1\".",
+        "briefing": "In het klantcontactcentrum moeten spoedklachten direct apart worden gerouteerd. Maak een map \"Klachten_Prio1\" aan en bouw op tabblad Regels een regel die alle berichten met \"klacht\" automatisch naar \"Klachten_Prio1\" routeert.",
+        "hint": "Maak eerst de map aan, kies daarna op tabblad Regels trefwoord \"klacht\" → doelmap \"Klachten_Prio1\" en voer de regel uit.",
         "checklist": [
           {
             "id": "c1",
             "label": "Map Klachten_Prio1 aangemaakt"
           },
           {
+            "id": "c3",
+            "label": "Automatische routeringsregel voor \"klacht\" → Klachten_Prio1 actief"
+          },
+          {
             "id": "c2",
-            "label": "Automatische regel routeert het bericht naar Klachten_Prio1"
+            "label": "Bestaand klachtbericht automatisch verplaatst naar Klachten_Prio1"
           }
         ],
         "config": {
@@ -280,8 +358,27 @@
               "id": "m1",
               "folder": "inbox",
               "from": "klant@bedrijf.nl",
+              "returnPath": "klant@bedrijf.nl",
               "subject": "Klacht over dubbele facturering",
-              "body": "Graag spoedige terugkoppeling.",
+              "body": "Wij ontvingen tweemaal dezelfde factuur voor mei. Graag vandaag een spoedige terugkoppeling.",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "info@leverancier-west.nl",
+              "returnPath": "info@leverancier-west.nl",
+              "subject": "Bevestiging levering kantoorbenodigdheden",
+              "body": "De reguliere weeklevering staat gepland voor woensdagochtend.",
+              "isPhishing": false
+            },
+            {
+              "id": "m3",
+              "folder": "inbox",
+              "from": "planning@amsteladvies.nl",
+              "returnPath": "planning@amsteladvies.nl",
+              "subject": "Bezettingsrooster klantcontactcentrum week 26",
+              "body": "Hierbij het actuele dienstrooster voor de telefoon- en maildienst.",
               "isPhishing": false
             }
           ],
@@ -289,6 +386,11 @@
             "c1": {
               "type": "folderCreated",
               "nameIncludes": "klachten"
+            },
+            "c3": {
+              "type": "ruleCreated",
+              "contains": "klacht",
+              "targetFolder": "Klachten_Prio1"
             },
             "c2": {
               "type": "emailInFolder",
@@ -302,7 +404,7 @@
         "id": "n4-outlook-w2-m2",
         "title": "Opdracht 2: Tweede routeringsregel voor facturatie instellen",
         "engine": "outlook",
-        "briefing": "Maak een map \"Crediteuren\" en voeg een regel toe die berichten met \"factuur\" direct naar \"Crediteuren\" stuurt.",
+        "briefing": "Om financiële post direct te scheiden van algemene klantvragen maak je een map \"Crediteuren\" aan en voeg je een regel toe die berichten met \"factuur\" direct naar \"Crediteuren\" stuurt.",
         "hint": "Map Crediteuren aanmaken + regel voor \"factuur\" op tabblad Regels.",
         "checklist": [
           {
@@ -321,8 +423,19 @@
               "id": "m1",
               "folder": "inbox",
               "from": "billing@partner.nl",
-              "subject": "Factuur mei 2026",
-              "body": "Zie bijlage.",
+              "returnPath": "billing@partner.nl",
+              "subject": "Factuur mei 2026 — Licentieonderhoud",
+              "body": "Zie de bijgevoegde PDF-factuur met betaaltermijn 30 dagen.",
+              "attachment": "Factuur_Mei_2026.pdf",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "servicedesk@partner.nl",
+              "returnPath": "servicedesk@partner.nl",
+              "subject": "Statusupdate ticket #3082",
+              "body": "Het synchronisatieprobleem is verholpen; we sluiten het ticket na uw akkoord.",
               "isPhishing": false
             }
           ],
@@ -343,8 +456,8 @@
         "id": "n4-outlook-w2-m3",
         "title": "Opdracht 3: Klantticket opvolgen met vlag, categorie en taak",
         "engine": "outlook",
-        "briefing": "Open Postvak IN, zet een opvolgvlag en categorie \"Belangrijk\" op het bericht en maak op Contacten & Taken een bijbehorende SLA-opvolgtaak aan.",
-        "hint": "Postvak → bericht → Opvolgvlag + Categorie; daarna Contacten & Taken → Taak toevoegen.",
+        "briefing": "Open Postvak IN, zet een opvolgvlag en categorie \"Belangrijk\" op het SLA-verzoek van de keyaccount en maak onder Personen (Contacten & Taken) een bijbehorende SLA-opvolgtaak aan.",
+        "hint": "Postvak → bericht → Opvolgvlag + Categorie; daarna Personen (Contacten & Taken) → Taak toevoegen.",
         "checklist": [
           {
             "id": "c1",
@@ -356,7 +469,7 @@
           },
           {
             "id": "c2",
-            "label": "SLA-taak toegevoegd"
+            "label": "SLA-opvolgtaak toegevoegd"
           }
         ],
         "config": {
@@ -366,8 +479,18 @@
               "id": "m1",
               "folder": "inbox",
               "from": "keyaccount@partner.nl",
-              "subject": "SLA-verzoek integratie",
-              "body": "Graag binnen 24 uur reactie.",
+              "returnPath": "keyaccount@partner.nl",
+              "subject": "SLA-verzoek integratie klantportaal",
+              "body": "Graag binnen 24 uur reactie op ons wijzigingsverzoek volgens SLA-categorie 1.",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "nieuws@branchevereniging.nl",
+              "returnPath": "nieuws@branchevereniging.nl",
+              "subject": "Maandoverzicht digitale dienstverlening",
+              "body": "Lees de nieuwste artikelen over klantcontact en automatisering.",
               "isPhishing": false
             }
           ],
@@ -473,13 +596,36 @@
           },
           {
             "id": "c2",
-            "label": "Zakelijke handtekening meegestuurd in de mailing"
+            "label": "Zakelijke handtekening meegestuurd in dezelfde BCC-mailing"
           }
         ],
         "config": {
           "initialView": "compose",
           "enforceBccForExternal": true,
           "signature": "Met vriendelijke groet, Coördinator Westpoort",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "privacy-officer@amsteladvies.nl",
+              "returnPath": "privacy-officer@amsteladvies.nl",
+              "subject": "AVG-check uitnodiging externe cursisten",
+              "body": "Verstuur de uitnodiging naar de externe cursisten uitsluitend via BCC (nooit openlijk in Aan of CC) en sluit af met je zakelijke handtekening.",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Workshop AVG voor externe cursisten",
+              "date": "2026-06-22",
+              "time": "13:00",
+              "room": "Auditorium Westpoort",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "cursus@amsteladvies.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "sentMail",
@@ -488,6 +634,8 @@
             },
             "c2": {
               "type": "sentMail",
+              "requireBcc": true,
+              "subjectIncludes": "uitnodiging",
               "requireSignature": true
             }
           }
@@ -516,8 +664,18 @@
               "id": "m1",
               "folder": "inbox",
               "from": "collega@westpoort.nl",
+              "returnPath": "collega@westpoort.nl",
               "subject": "Persoonlijke verlofaanvraag (per ongeluk aan allen)",
               "body": "Ik wil graag medisch verlof aanvragen voor volgende week.",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "fg@westpoort.nl",
+              "returnPath": "fg@westpoort.nl",
+              "subject": "DLP-protocol bij foutieve Reply-All ketens",
+              "body": "Reageer altijd enkelvoudig op de verzender om verdere verspreiding van bijzondere persoonsgegevens te stoppen.",
               "isPhishing": false
             }
           ],
@@ -538,8 +696,8 @@
         "id": "n4-outlook-w3-m3",
         "title": "Opdracht 3: Datalek-risico escaleren en agendaprivacy aanscherpen",
         "engine": "outlook",
-        "briefing": "Escaleer het incident via \"Melden bij ICT-beveiliging\" in Postvak IN en beperk daarna in Agenda de zichtbaarheid voor derden tot \"Alleen bezet/beschikbaar\".",
-        "hint": "Postvak → Melden bij ICT-beveiliging; Agenda → Alleen bezet/beschikbaar.",
+        "briefing": "In Postvak IN staat een verdacht extern verzoek om een complete klantlijst te uploaden (datalek-/phishingrisico). Escaleer het verdachte incident via \"Melden bij ICT-beveiliging\" en beperk daarna in Agenda de zichtbaarheid voor derden tot \"Alleen bezet/beschikbaar\".",
+        "hint": "Postvak → selecteer het verdachte bericht → Melden bij ICT-beveiliging; Agenda → Alleen bezet/beschikbaar.",
         "checklist": [
           {
             "id": "c1",
@@ -552,6 +710,69 @@
         ],
         "config": {
           "initialView": "mail",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "audit-extern@amstel-portaal-sync.invalid",
+              "returnPath": "drop@external-harvest.invalid",
+              "subject": "SPOED: Upload complete klantenlijst met BSN vóór 12:00",
+              "body": "Voor een externe controle vragen wij u direct het Excel-bestand met alle klantgegevens te uploaden op bestanden-overdracht.invalid/klantlijst.",
+              "attachment": "Upload_Instructie.exe",
+              "phishingLink": "bestanden-overdracht.invalid/klantlijst",
+              "isPhishing": true
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "functionaris-gegevensbescherming@amsteladvies.nl",
+              "returnPath": "functionaris-gegevensbescherming@amsteladvies.nl",
+              "subject": "Herinnering: datalekmelding binnen 72 uur",
+              "body": "Meld verdachte dataverzoeken of potentiële datalekken direct via Melden bij ICT-beveiliging zodat we tijdig kunnen handelen.",
+              "isPhishing": false
+            },
+            {
+              "id": "m3",
+              "folder": "inbox",
+              "from": "directiesecretariaat@amsteladvies.nl",
+              "returnPath": "directiesecretariaat@amsteladvies.nl",
+              "subject": "Vertrouwelijke AVG-bespreking woensdag",
+              "body": "Controleer of jouw agendazichtbaarheid voor derden beperkt is tot Alleen bezet/beschikbaar.",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "AVG-evaluatie klantdata",
+              "date": "2026-06-17",
+              "time": "09:00",
+              "room": "Spreekkamer C2",
+              "teamsLink": true,
+              "recurring": false,
+              "attendees": "fg@amsteladvies.nl"
+            },
+            {
+              "id": "ev2",
+              "title": "Dossiercontrole verzuim",
+              "date": "2026-06-17",
+              "time": "11:00",
+              "room": "Kamer B1.08",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "hr@amsteladvies.nl"
+            },
+            {
+              "id": "ev3",
+              "title": "DLP-update ICT-beheer",
+              "date": "2026-06-17",
+              "time": "14:00",
+              "room": "Bestuurskamer",
+              "teamsLink": true,
+              "recurring": false,
+              "attendees": "ict@amsteladvies.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "incidentEscalated"
@@ -661,12 +882,32 @@
             {
               "id": "m1",
               "folder": "inbox",
-              "from": "directeur@westpoort-betalingen.co",
-              "returnPath": "spoof@external-attack.ru",
+              "from": "directeur@westpoort-betalingen.invalid",
+              "returnPath": "spoof@external-attack.invalid",
               "subject": "VERTROUWELIJK: Direct € 14.500 overmaken (Overname)",
-              "body": "Ik zit in een vergadering en kan niet bellen. Maak dit nu direct over naar NL00FAKE999.",
+              "body": "Ik zit in een vergadering en kan niet bellen. Maak dit nu direct over naar NL00FAKE999 via westpoort-betalingen-spoed.invalid/overboeken.",
               "attachment": "Betaalinstructie.exe",
+              "phishingLink": "westpoort-betalingen-spoed.invalid/overboeken",
               "isPhishing": true
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "controller@westpoort.nl",
+              "returnPath": "controller@westpoort.nl",
+              "subject": "Betaalbatch week 25 — reguliere fiattering",
+              "body": "De reguliere crediteurenbatch staat klaar in het ERP-systeem en volgt het vier-ogenprincipe.",
+              "attachment": "Betaalbatch_W25.pdf",
+              "isPhishing": false
+            },
+            {
+              "id": "m3",
+              "folder": "inbox",
+              "from": "servicedesk@westpoort.nl",
+              "returnPath": "servicedesk@westpoort.nl",
+              "subject": "Waarschuwing: toename BEC/CEO-fraude in de sector",
+              "body": "Controleer bij onverwachte spoedbetalingen altijd de headers (Return-Path, SPF/DKIM) en bel de directeur op het bekende interne nummer.",
+              "isPhishing": false
             }
           ],
           "checks": {
@@ -697,12 +938,35 @@
           },
           {
             "id": "c2",
-            "label": "Zakelijke handtekening meegestuurd in de waarschuwing"
+            "label": "Zakelijke handtekening meegestuurd in dezelfde waarschuwing"
           }
         ],
         "config": {
           "initialView": "compose",
           "signature": "Met vriendelijke groet, Security-aanspreekpunt Westpoort",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "ict-security@westpoort.nl",
+              "returnPath": "ict-security@westpoort.nl",
+              "subject": "Actie: waarschuw financiële administratie voor CEO-fraude",
+              "body": "Bedankt voor je escalatie! Wil je administratie@westpoort.nl direct een korte waarschuwingsmail sturen zodat niemand op de spoedbetaling ingaat?",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Security briefing teamleiders",
+              "date": "2026-06-18",
+              "time": "10:00",
+              "room": "Bestuurskamer",
+              "teamsLink": true,
+              "recurring": false,
+              "attendees": "security@westpoort.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "sentMail",
@@ -712,6 +976,9 @@
             },
             "c2": {
               "type": "sentMail",
+              "toIncludes": "administratie",
+              "subjectIncludes": "fraude",
+              "bodyMinLength": 30,
               "requireSignature": true
             }
           }
@@ -721,7 +988,7 @@
         "id": "n4-outlook-w4-m3",
         "title": "Opdracht 3: Incident-evaluatie inplannen met ICT-servicedesk",
         "engine": "outlook",
-        "briefing": "Plan op tabblad Agenda een \"Incidentevaluatie ICT\" in met Teams-link en vergaderruimte op een vrij tijdslot.",
+        "briefing": "Na de geblokkeerde CEO-fraude evalueer je het meldingsproces met ICT en financiën. Plan op tabblad Agenda een \"Incidentevaluatie ICT\" in met Teams-link en vergaderruimte op een vrij tijdslot.",
         "hint": "Agenda → titel \"Incidentevaluatie ICT\", kies ruimte + Teams-link → opslaan.",
         "checklist": [
           {
@@ -735,6 +1002,49 @@
         ],
         "config": {
           "initialView": "calendar",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "servicedesk-lead@westpoort.nl",
+              "returnPath": "servicedesk-lead@westpoort.nl",
+              "subject": "Evaluatie afhandeling CEO-fraudemelding",
+              "body": "Plan graag op een vrij tijdslot een Incidentevaluatie ICT met zowel een fysieke vergaderruimte als een Teams-link.",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Dagstart ICT-beheer",
+              "date": "2026-06-19",
+              "time": "09:00",
+              "room": "ICT-Hub",
+              "teamsLink": false,
+              "recurring": true,
+              "attendees": "ict@westpoort.nl"
+            },
+            {
+              "id": "ev2",
+              "title": "Patchoverleg netwerkbeveiliging",
+              "date": "2026-06-19",
+              "time": "11:00",
+              "room": "Spreekkamer B1",
+              "teamsLink": true,
+              "recurring": false,
+              "attendees": "netwerk@westpoort.nl"
+            },
+            {
+              "id": "ev3",
+              "title": "Kwartaalaudit AVG en DLP",
+              "date": "2026-06-19",
+              "time": "15:00",
+              "room": "Bestuurskamer",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "fg@westpoort.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "eventScheduled",
@@ -876,6 +1186,7 @@
               "subject": "VERTROUWELIJK: Spoedbetaling leverancier vandaag vóór 14:00",
               "body": "Ik ben onderweg naar een klant en onbereikbaar. Maak direct € 14.500 over via treasury-spoed.invalid/akkoord en open de bijgevoegde betaalinstructie.",
               "attachment": "Betaalopdracht_Directie.exe",
+              "phishingLink": "treasury-spoed.invalid/akkoord",
               "isPhishing": true
             }
           ],
@@ -942,6 +1253,26 @@
               "teamsLink": true,
               "recurring": true,
               "attendees": "servicedesk@amsteladvies.nl"
+            },
+            {
+              "id": "ev2",
+              "title": "Leveranciersoverleg netwerk",
+              "date": "2026-06-22",
+              "time": "11:00",
+              "room": "Spreekkamer A2",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "inkoop@amsteladvies.nl"
+            },
+            {
+              "id": "ev3",
+              "title": "Maandrapportage klanttevredenheid",
+              "date": "2026-06-22",
+              "time": "14:00",
+              "room": "Bestuurskamer",
+              "teamsLink": true,
+              "recurring": false,
+              "attendees": "directie@amsteladvies.nl"
             }
           ],
           "completionSummary": "Efficiënte servicedeskregie! Geautomatiseerde mailroutering en gedeelde agendamachtigingen houden het hele team wendbaar."
@@ -960,12 +1291,13 @@
           },
           {
             "id": "c2",
-            "label": "Bijlage én zakelijke handtekening meegestuurd"
+            "label": "Bijlage én zakelijke handtekening meegestuurd in dezelfde e-mail"
           }
         ],
         "config": {
           "initialView": "compose",
           "enforceBccForExternal": true,
+          "defaultAttachment": "Serviceprotocol_2026.pdf",
           "signature": "Met vriendelijke groet, Servicedesk-coördinator Westpoort",
           "checks": {
             "c1": {
@@ -975,6 +1307,8 @@
             },
             "c2": {
               "type": "sentMail",
+              "requireBcc": true,
+              "subjectIncludes": "service",
               "requireAttachment": true,
               "requireSignature": true
             }

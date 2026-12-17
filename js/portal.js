@@ -503,6 +503,107 @@
     };
   }
 
+  function collectPortalAttentionPoints(storage, curriculum, maxItems) {
+    const curr = curriculum || getCurriculum();
+    const limit = typeof maxItems === 'number' && maxItems > 0 ? Math.round(maxItems) : 3;
+    if (!curr || !storage || typeof storage.getAllResults !== 'function') {
+      return [];
+    }
+    const allResults = storage.getAllResults();
+    if (!allResults || typeof allResults !== 'object') {
+      return [];
+    }
+    const entries = [];
+    const keys = Object.keys(allResults);
+    for (let i = 0; i < keys.length; i += 1) {
+      const lessonId = keys[i];
+      const res = allResults[lessonId];
+      const lesson = typeof curr.getLesson === 'function' ? curr.getLesson(lessonId) : null;
+      if (!lesson || !res || typeof res !== 'object' || !Array.isArray(res.attentionPoints) || res.attentionPoints.length === 0) {
+        continue;
+      }
+      const parsedTs = res.timestamp ? Date.parse(res.timestamp) : NaN;
+      entries.push({
+        lesson,
+        result: res,
+        failed: res.passed !== true,
+        ts: Number.isFinite(parsedTs) ? parsedTs : i,
+      });
+    }
+    entries.sort(function (a, b) {
+      if (a.failed !== b.failed) {
+        return a.failed ? -1 : 1;
+      }
+      return b.ts - a.ts;
+    });
+
+    const collected = [];
+    const seenPoints = new Set();
+    for (let e = 0; e < entries.length && collected.length < limit; e += 1) {
+      const item = entries[e];
+      for (let p = 0; p < item.result.attentionPoints.length && collected.length < limit; p += 1) {
+        const pt = safeString(item.result.attentionPoints[p]).trim();
+        const key = pt.toLowerCase();
+        if (!pt || seenPoints.has(key)) {
+          continue;
+        }
+        seenPoints.add(key);
+        collected.push({
+          lessonId: item.lesson.id,
+          lessonTitle: item.lesson.title,
+          level: item.lesson.level,
+          week: item.lesson.week,
+          onderdeelLabel: item.lesson.onderdeelLabel,
+          playerUrl: item.lesson.playerUrl || 'les.html?id=' + encodeURIComponent(item.lesson.id),
+          score: typeof item.result.score === 'number' && Number.isFinite(item.result.score) ? item.result.score : 0,
+          passed: item.result.passed === true,
+          point: pt,
+        });
+      }
+    }
+    return collected;
+  }
+
+  function buildLessonSearchHaystack(lesson) {
+    if (!lesson || typeof lesson !== 'object') {
+      return '';
+    }
+    const parts = [
+      safeString(lesson.id),
+      safeString(lesson.title),
+      safeString(lesson.subtitle),
+      safeString(lesson.onderdeel),
+      safeString(lesson.onderdeelLabel),
+      'niveau ' + safeString(lesson.level),
+      'week ' + safeString(lesson.week),
+    ];
+    if (Array.isArray(lesson.mosRefs)) {
+      parts.push(lesson.mosRefs.join(' '));
+    }
+    if (Array.isArray(lesson.digCompRefs)) {
+      parts.push(lesson.digCompRefs.join(' '));
+    }
+    if (Array.isArray(lesson.leerdoelen)) {
+      parts.push(lesson.leerdoelen.join(' '));
+    }
+    return parts.join(' ').toLowerCase();
+  }
+
+  function matchesPortalSearch(lesson, query) {
+    const clean = safeString(query).trim().toLowerCase();
+    if (!clean) {
+      return true;
+    }
+    const tokens = clean.split(/\s+/);
+    const haystack = buildLessonSearchHaystack(lesson);
+    for (let i = 0; i < tokens.length; i += 1) {
+      if (haystack.indexOf(tokens[i]) === -1) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   function parseInitialLevel(searchStr, hashStr) {
     const search = safeString(searchStr);
     if (search) {
@@ -589,7 +690,11 @@
     const levelTabs = Array.from(doc.querySelectorAll('[role="tab"][data-level]'));
     const filterButtons = Array.from(doc.querySelectorAll('[data-portal-filter]'));
     const filterSummaryEl = doc.querySelector('[data-role="portal-filter-summary"]');
+    const portalSearchInput = doc.getElementById('portal-search-input');
+    const attentionPanel = doc.querySelector('[data-panel="attention-points"]');
+    const attentionListEl = doc.querySelector('[data-role="attention-points-list"]');
     const retryJumpBtn = doc.querySelector('[data-action="jump-retry-filter"]');
+    const lessonSearchMap = new Map();
     let activeFilter = 'alle';
     let currentLevelNum = 1;
     let lowestRetryLevel = 1;
@@ -604,6 +709,7 @@
       if (!panelsHost) {
         return;
       }
+      lessonSearchMap.clear();
       const htmlParts = [];
       for (let lvl = 1; lvl <= 4; lvl += 1) {
         const levelMeta = curr.getLevel(lvl);
@@ -632,6 +738,7 @@
 
             const lessonItemsHtml = lessons
               .map(function (lesson) {
+                lessonSearchMap.set(lesson.id, buildLessonSearchHaystack(lesson));
                 const weekClass = lesson.isExam ? 'lesson-link__week lesson-link__week--exam' : 'lesson-link__week';
                 const weekText = lesson.isExam ? 'Week 5 · Proef' : 'Week ' + lesson.week;
                 return (
@@ -646,6 +753,7 @@
                   '</span>' +
                   '<span class="lesson-link__right">' +
                   '<span class="lesson-link__time">90 min</span>' +
+                  '<span class="lesson-link__indep" data-lesson-indep="' + escapeAttr(lesson.id) + '" hidden>Zelfstandig</span>' +
                   '<span class="lesson-link__status lesson-link__status--open" data-lesson-status="' + escapeAttr(lesson.id) + '">Start</span>' +
                   '</span>' +
                   '</a>' +
@@ -820,16 +928,20 @@
         }
       }
 
-      // Individual 125 lesson status pills
+      // Individual 125 lesson status pills & Zelfstandig badges
       const allResults = storage && typeof storage.getAllResults === 'function' ? storage.getAllResults() : {};
       for (let l = 0; l < curr.LESSONS.length; l += 1) {
         const lesson = curr.LESSONS[l];
         const statusEl = doc.querySelector('[data-lesson-status="' + lesson.id + '"]');
+        const indepEl = doc.querySelector('[data-lesson-indep="' + lesson.id + '"]');
         const itemEl = doc.querySelector('[data-lesson-item="' + lesson.id + '"]');
         if (!statusEl) {
           continue;
         }
         const res = Object.prototype.hasOwnProperty.call(allResults, lesson.id) ? allResults[lesson.id] : null;
+        if (indepEl) {
+          indepEl.hidden = !(res && res.passed === true && res.independentMode === true && res.hintsUsed === 0);
+        }
         if (res && res.passed === true) {
           const displayScore = typeof res.bestScore === 'number' && Number.isFinite(res.bestScore)
             ? Math.max(res.score, res.bestScore)
@@ -916,6 +1028,40 @@
         }
       }
 
+      // Personal coaching card: surface saved attentionPoints (hidden when empty)
+      if (attentionPanel && attentionListEl) {
+        const points = collectPortalAttentionPoints(storage, curr, 3);
+        if (points.length === 0) {
+          attentionPanel.hidden = true;
+          attentionListEl.innerHTML = '';
+        } else {
+          attentionPanel.hidden = false;
+          attentionListEl.innerHTML = points
+            .map(function (item) {
+              return (
+                '<li class="attention-card__item">' +
+                '<div class="attention-card__body">' +
+                '<span class="attention-card__lesson">Niveau ' +
+                item.level +
+                ' · Week ' +
+                item.week +
+                ' · ' +
+                escapeHtml(item.onderdeelLabel) +
+                '</span>' +
+                '<p class="attention-card__point">' +
+                escapeHtml(item.point) +
+                '</p>' +
+                '</div>' +
+                '<a class="btn btn--sm btn--secondary attention-card__link" href="' +
+                escapeAttr(item.playerUrl) +
+                '">Oefen opnieuw →</a>' +
+                '</li>'
+              );
+            })
+            .join('');
+        }
+      }
+
       applyPortalFilter();
     }
 
@@ -926,8 +1072,13 @@
         fBtn.setAttribute('aria-pressed', fVal === activeFilter ? 'true' : 'false');
       }
 
+      const rawQuery = portalSearchInput ? safeString(portalSearchInput.value).trim().toLowerCase() : '';
+      const searchTokens = rawQuery ? rawQuery.split(/\s+/) : [];
+      const hasActiveFilter = activeFilter !== 'alle' || searchTokens.length > 0;
+
       let activeVisibleCount = 0;
       let activeTotalCount = 0;
+      const otherMatchingLevels = [];
       for (let p = 1; p <= 4; p += 1) {
         const panel = doc.getElementById('level-panel-' + p);
         if (!panel) {
@@ -942,8 +1093,18 @@
           let cardVisible = 0;
           for (let j = 0; j < items.length; j += 1) {
             const li = items[j];
+            const lid = li.getAttribute('data-lesson-item') || '';
             const st = li.getAttribute('data-status') || 'open';
-            const matches = activeFilter === 'alle' || st === activeFilter;
+            let matches = activeFilter === 'alle' || st === activeFilter;
+            if (matches && searchTokens.length > 0) {
+              const haystack = lessonSearchMap.get(lid) || '';
+              for (let t = 0; t < searchTokens.length; t += 1) {
+                if (haystack.indexOf(searchTokens[t]) === -1) {
+                  matches = false;
+                  break;
+                }
+              }
+            }
             li.hidden = !matches;
             panelTotal += 1;
             if (matches) {
@@ -951,22 +1112,29 @@
               panelVisible += 1;
             }
           }
-          card.hidden = activeFilter !== 'alle' && cardVisible === 0;
+          card.hidden = hasActiveFilter && cardVisible === 0;
         }
         const emptyEl = panel.querySelector('[data-level-empty="' + p + '"]');
         if (emptyEl) {
-          emptyEl.hidden = activeFilter === 'alle' || panelVisible > 0;
+          emptyEl.hidden = !hasActiveFilter || panelVisible > 0;
         }
         if (p === currentLevelNum) {
           activeVisibleCount = panelVisible;
           activeTotalCount = panelTotal;
+        } else if (panelVisible > 0) {
+          otherMatchingLevels.push('Niveau ' + p);
         }
       }
 
       if (filterSummaryEl) {
-        filterSummaryEl.textContent = activeFilter === 'alle'
-          ? ''
-          : activeVisibleCount + ' van ' + activeTotalCount + ' lessen zichtbaar';
+        if (!hasActiveFilter) {
+          filterSummaryEl.textContent = '';
+        } else if (activeVisibleCount === 0 && otherMatchingLevels.length > 0) {
+          filterSummaryEl.textContent =
+            '0 van ' + activeTotalCount + ' op Niveau ' + currentLevelNum + ' (wel gevonden op ' + otherMatchingLevels.join(', ') + ')';
+        } else {
+          filterSummaryEl.textContent = activeVisibleCount + ' van ' + activeTotalCount + ' lessen zichtbaar';
+        }
       }
     }
 
@@ -1110,12 +1278,30 @@
       });
     }
 
-    // Wire Portal status filter pills (Alle / Nog te doen / Herkansen / Behaald)
+    // Wire Portal status filter pills (Alle / Nog te doen / Herkansen / Behaald) & keyword search
     for (let f = 0; f < filterButtons.length; f += 1) {
       filterButtons[f].addEventListener('click', function () {
         const chosen = this.getAttribute('data-portal-filter');
         if (chosen) {
           activeFilter = chosen;
+          applyPortalFilter();
+        }
+      });
+    }
+
+    let portalSearchTimer = null;
+    if (portalSearchInput) {
+      portalSearchInput.addEventListener('input', function () {
+        if (portalSearchTimer !== null && typeof clearTimeout === 'function') {
+          clearTimeout(portalSearchTimer);
+          portalSearchTimer = null;
+        }
+        if (typeof setTimeout === 'function') {
+          portalSearchTimer = setTimeout(function () {
+            portalSearchTimer = null;
+            applyPortalFilter();
+          }, 80);
+        } else {
           applyPortalFilter();
         }
       });
@@ -1175,10 +1361,12 @@
     const digCompSelect = doc.getElementById('filter-digcomp');
     const queryInput = doc.getElementById('filter-query');
     const countEl = doc.querySelector('[data-role="filter-count"]');
+    const examOnlyBtn = doc.querySelector('[data-action="toggle-exam-only"]');
     const resetBtn = doc.querySelector('[data-action="reset-filters"]');
     const expandAllBtn = doc.querySelector('[data-action="toggle-all-details"]');
     const printGuideBtn = doc.querySelector('[data-action="print-guide"]');
     const lessonsHost = doc.getElementById('docent-lessons-list');
+    const mosFilterBtns = Array.from(doc.querySelectorAll('[data-filter-by-mos]'));
     const digCompBody = doc.getElementById('digcomp-matrix-body');
     const digCompSourceEl = doc.querySelector('[data-role="digcomp-source"]');
     const nvtNoteEl = doc.querySelector('[data-role="digcomp-nvt-text"]');
@@ -1223,6 +1411,13 @@
     }
 
     let allExpanded = false;
+    let examOnly = false;
+
+    function syncExamOnlyBtn() {
+      if (examOnlyBtn) {
+        examOnlyBtn.setAttribute('aria-pressed', examOnly ? 'true' : 'false');
+      }
+    }
 
     function renderLessonCards(lessons) {
       if (!lessonsHost) {
@@ -1283,6 +1478,8 @@
             })
             .join('');
 
+          const examLaunchUrl = lesson.playerUrl + (lesson.playerUrl.indexOf('?') === -1 ? '?mode=independent' : '&mode=independent');
+
           return (
             '<article class="docent-lesson-card" data-lesson-id="' + escapeAttr(lesson.id) + '" data-level="' + lesson.level + '" data-onderdeel="' + escapeAttr(lesson.onderdeel) + '" data-week="' + lesson.week + '">' +
             '<div class="docent-lesson-card__top">' +
@@ -1295,6 +1492,7 @@
             '</div>' +
             '<div class="docent-lesson-card__actions">' +
             '<a class="btn btn--sm btn--primary" href="' + escapeAttr(lesson.playerUrl) + '">Open les &amp; game</a>' +
+            '<a class="btn btn--sm btn--secondary no-print" href="' + escapeAttr(examLaunchUrl) + '">Start als Praktijkproef</a>' +
             '<a class="btn btn--sm btn--secondary no-print" href="embed.html?lesson=' + escapeAttr(lesson.id) + '">Canvas embed-code</a>' +
             '</div></div>' +
             '<h3 class="docent-lesson-card__title">' + escapeHtml(lesson.title) + '</h3>' +
@@ -1320,6 +1518,7 @@
         level: levelSelect ? levelSelect.value : 'alle',
         onderdeel: onderdeelSelect ? onderdeelSelect.value : 'alle',
         week: weekSelect ? weekSelect.value : 'alle',
+        examOnly,
         digCompCode: digCompSelect ? digCompSelect.value : 'alle',
         query: queryInput ? queryInput.value : '',
       });
@@ -1338,6 +1537,8 @@
 
     function resetFilters() {
       cancelSearchDebounce();
+      examOnly = false;
+      syncExamOnlyBtn();
       if (levelSelect) {
         levelSelect.value = 'alle';
       }
@@ -1383,7 +1584,13 @@
       onderdeelSelect.addEventListener('change', applyFilters);
     }
     if (weekSelect) {
-      weekSelect.addEventListener('change', applyFilters);
+      weekSelect.addEventListener('change', function () {
+        if (weekSelect.value !== 'alle' && weekSelect.value !== '5' && examOnly) {
+          examOnly = false;
+          syncExamOnlyBtn();
+        }
+        applyFilters();
+      });
     }
     if (digCompSelect) {
       digCompSelect.addEventListener('change', applyFilters);
@@ -1399,6 +1606,16 @@
         } else {
           applyFilters();
         }
+      });
+    }
+    if (examOnlyBtn) {
+      examOnlyBtn.addEventListener('click', function () {
+        examOnly = !examOnly;
+        syncExamOnlyBtn();
+        if (examOnly && weekSelect && weekSelect.value !== 'alle' && weekSelect.value !== '5') {
+          weekSelect.value = 'alle';
+        }
+        applyFilters();
       });
     }
     if (resetBtn) {
@@ -1447,6 +1664,42 @@
       });
     }
 
+    // 2b. Hydrate & wire Section 3A MOS / MS Learn quick-filter buttons
+    for (let m = 0; m < mosFilterBtns.length; m += 1) {
+      const mBtn = mosFilterBtns[m];
+      const mosCode = safeString(mBtn.getAttribute('data-filter-by-mos')).trim();
+      if (!mosCode) {
+        continue;
+      }
+      const mosCount = curr.filterLessons({ query: mosCode }).length;
+      mBtn.textContent = mosCode + ' (' + mosCount + ' lessen)';
+      mBtn.addEventListener('click', function () {
+        cancelSearchDebounce();
+        examOnly = false;
+        syncExamOnlyBtn();
+        if (levelSelect) {
+          levelSelect.value = 'alle';
+        }
+        if (onderdeelSelect) {
+          onderdeelSelect.value = 'alle';
+        }
+        if (weekSelect) {
+          weekSelect.value = 'alle';
+        }
+        if (digCompSelect) {
+          digCompSelect.value = 'alle';
+        }
+        if (queryInput) {
+          queryInput.value = mosCode;
+        }
+        applyFilters();
+        const targetSection = doc.getElementById('lesplannen-overzicht');
+        if (targetSection && typeof targetSection.scrollIntoView === 'function') {
+          targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
     // 3. Render 17-competence active MBO Raad 3.1 / DigComp 3.0 Matrix
     if (curr.DIGCOMP_MATRIX) {
       if (digCompSourceEl) {
@@ -1483,6 +1736,8 @@
         for (let b = 0; b < filterBtns.length; b += 1) {
           filterBtns[b].addEventListener('click', function () {
             const code = this.getAttribute('data-filter-by-digcomp');
+            examOnly = false;
+            syncExamOnlyBtn();
             if (levelSelect) {
               levelSelect.value = 'alle';
             }
@@ -1554,6 +1809,7 @@
     const resetBaseBtn = doc.querySelector('[data-action="reset-base-url"]');
     const modeSelect = doc.getElementById('embed-mode');
     const examModeInput = doc.getElementById('embed-exam-mode');
+    const examNoteEl = doc.querySelector('[data-role="embed-exam-note"]');
     const codeOutput = doc.querySelector('[data-output="embed-code"]');
     const copyBtn = doc.querySelector('[data-action="copy-embed"]');
     const copyStatus = doc.querySelector('[data-role="copy-status"]');
@@ -1647,6 +1903,21 @@
         })
         .join('');
 
+      const leerdoelenItems = Array.isArray(lesson.leerdoelen)
+        ? lesson.leerdoelen
+            .map(function (ld) {
+              return '<li>' + escapeHtml(ld) + '</li>';
+            })
+            .join('')
+        : '';
+
+      const leerdoelenHtml = leerdoelenItems
+        ? '<div class="canvas-preview-leerdoelen" data-preview-field="leerdoelen">' +
+          '<span class="canvas-preview-leerdoelen__title">Leerdoelen (voor Canvas-opdrachtomschrijving)</span>' +
+          '<ul class="canvas-preview-leerdoelen__list">' + leerdoelenItems + '</ul>' +
+          '</div>'
+        : '';
+
       previewCard.setAttribute('data-onderdeel', lesson.onderdeel);
       previewCard.innerHTML =
         '<div class="canvas-chrome-bar">' +
@@ -1663,6 +1934,7 @@
         '</div>' +
         '<h3 style="margin: 0; font-size: var(--text-lg);">' + escapeHtml(lesson.title) + '</h3>' +
         '<p style="margin: 0; font-size: var(--text-sm); color: var(--roc-slate);">' + escapeHtml(lesson.subtitle) + '</p>' +
+        leerdoelenHtml +
         '<div class="canvas-preview-phases">' + mosHtml + phasesHtml + '</div>' +
         '<div class="canvas-preview-url" data-preview-field="url">' + escapeHtml(embedUrl) + '</div>' +
         '<p style="margin: 0; font-size: var(--text-xs); color: var(--roc-success-text); font-weight: 700;">' +
@@ -1701,6 +1973,18 @@
       const baseUrl = baseUrlInput ? baseUrlInput.value : DEFAULT_BASE_URL;
       const mode = modeSelect ? modeSelect.value : 'standalone';
       const examMode = Boolean(examModeInput && examModeInput.checked);
+
+      if (examNoteEl) {
+        if (lesson.isExam) {
+          examNoteEl.hidden = false;
+          examNoteEl.textContent = examMode
+            ? 'Week 5 Praktijkproef geselecteerd met expliciete parameter &mode=independent in de embed-URL.'
+            : 'Tip voor Week 5: Deze Praktijkproef start standaard al in Zelfstandig / Praktijkproef-modus (zonder extra parameter). Vink de optie alleen aan als je &mode=independent expliciet in de URL wilt opnemen.';
+        } else {
+          examNoteEl.hidden = true;
+          examNoteEl.textContent = '';
+        }
+      }
 
       const embedUrl = buildLessonEmbedUrl(lesson, baseUrl, mode, examMode);
       const snippet = buildEmbedSnippet({
@@ -1912,6 +2196,8 @@
     computeOverallStats,
     getResumeLesson,
     getNextRecommendedLesson,
+    collectPortalAttentionPoints,
+    matchesPortalSearch,
     parseInitialLevel,
     initPortalPage,
     initDocentPage,

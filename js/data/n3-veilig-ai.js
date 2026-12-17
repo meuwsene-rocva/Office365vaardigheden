@@ -208,25 +208,29 @@
                 "id": "ao1",
                 "text": "Bij een mogelijk datalek meld je dit direct intern bij de Functionaris Gegevensbescherming (FG).",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: snelle interne escalatie zorgt dat de FG tijdig beoordeelt of melding bij de Autoriteit Persoonsgegevens nodig is."
               },
               {
                 "id": "ao2",
-                "text": "Een datalek hoeft pas na zes maanden gemeld te worden als het om minder dan vijftig personen gaat.",
+                "text": "Een datalek hoeft pas na 14 werkdagen gemeld te worden als het om minder dan vijftig personen gaat.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: de AVG kent geen drempel van 50 personen en hanteert een meldtermijn van 72 uur bij risico voor betrokkenen."
               },
               {
                 "id": "ao3",
                 "text": "Anonimiseren betekent dat gegevens niet meer herleidbaar zijn tot een individuele persoon.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: volledig geanonimiseerde data is ook indirect niet meer terug te koppelen aan één persoon."
               },
               {
                 "id": "ao4",
-                "text": "Persoonsgegevens in Excel-bijlagen vallen niet onder de AVG zolang het bestand een wachtwoord heeft.",
+                "text": "Persoonsgegevens in Excel-bijlagen vallen niet onder de AVG zolang het bestand met een wachtwoord is beveiligd.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: wachtwoordbeveiliging is een goede maatregel, maar persoonsgegevens in Excel blijven altijd onder de AVG vallen."
               }
             ]
           }
@@ -405,25 +409,29 @@
                 "id": "ao1",
                 "text": "Bij Creative Commons CC-BY mag je een infographic hergebruiken mits je auteur, titel en licentie vermeldt.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: naamsvermelding van maker, bron en licentietype is de kernvoorwaarde van CC-BY."
               },
               {
                 "id": "ao2",
-                "text": "Met een CC-BY-licentie mag je je eigen naam als enige oorspronkelijke maker op de infographic zetten.",
+                "text": "Met een CC-BY-licentie mag je bij interne bedrijfspresentaties de naam van de oorspronkelijke maker weglaten.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: ook bij intern gebruik blijft naamsvermelding (BY) bij CC-BY verplicht."
               },
               {
                 "id": "ao3",
                 "text": "Een transparant AI-label maakt duidelijk welk deel van de samenvatting door AI is ondersteund.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: zo weten collega’s en docenten direct welke onderdelen met AI zijn opgesteld en door jou zijn gecontroleerd."
               },
               {
                 "id": "ao4",
                 "text": "Infographics op overheidswebsites zijn in alle landen automatisch vrij van iedere bronvermelding.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: ook voor overheidsmateriaal en open data (vaak CC0 of CC-BY) controleer je altijd de vermelde licentievoorwaarden."
               }
             ]
           }
@@ -462,25 +470,29 @@
                 "id": "ao1",
                 "text": "Voor het overnemen van een betaald vakbladartikel in een interne training heb je toestemming of een licentie nodig.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: een individueel abonnement geeft nog geen recht om artikelen intern of extern te herpubliceren."
               },
               {
                 "id": "ao2",
                 "text": "Als een collega een betaald rapport al heeft gedownload, mag het hele bedrijf het vrij publiceren op de website.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: een betaalde download verleent geen publicatierecht; voor verspreiding blijft voorafgaande toestemming nodig."
               },
               {
                 "id": "ao3",
                 "text": "Kort citeren met correcte bronvermelding is onder voorwaarden toegestaan volgens het citaatrecht.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: het citaatrecht staat korte, functionele citaten met bronvermelding toe, maar niet het overnemen van hele rapporten."
               },
               {
                 "id": "ao4",
                 "text": "Zodra je een artikel door AI laat herschrijven, vervalt elke verplichting om de originele bron te noemen.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: parafraseren met AI neemt de bronvermeldingsplicht niet weg en voorkomt plagiaat alleen als je de bron netjes citeert."
               }
             ]
           }
@@ -526,25 +538,29 @@
                 "id": "ao1",
                 "text": "Werk met publiek domein (CC0) of eigen beeldmateriaal en voorkom onnodige herhaalde AI-generaties om energie te besparen.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: CC0-materiaal voorkomt auteursrechtrisico’s én bespaart onnodige zware AI-beeldgeneratie."
               },
               {
                 "id": "ao2",
-                "text": "AI-datacenters gebruiken geen elektriciteit of koelwater zolang je in de browser werkt.",
+                "text": "Generatieve AI in de browser draait lokaal op je laptop en verbruikt daarom geen stroom of koelwater in datacenters.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: cloud-AI verwerkt prompts op zware GPU-servers in datacenters die merkbaar elektriciteit en koeling verbruiken."
               },
               {
                 "id": "ao3",
                 "text": "Bestanden opruimen en één heldere prompt schrijven verlaagt zowel opslag- als rekenverbruik.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: spaarzaam prompten en periodiek opschonen passen direct bij duurzaam digitaal werken (MBO Raad 4.4)."
               },
               {
                 "id": "ao4",
-                "text": "Publiek domein (CC0) betekent dat alleen grote bedrijven het materiaal mogen gebruiken.",
+                "text": "Publiek domein (CC0) betekent dat alleen grote bedrijven het materiaal commercieel mogen gebruiken.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: bij CC0 heeft de maker afstand gedaan van auteursrecht, zodat iedereen — student, mkb én grootbedrijf — het vrij mag gebruiken."
               }
             ]
           }
@@ -658,25 +674,29 @@
                 "id": "ao1",
                 "text": "Een sterke 4-delige Copilot-prompt bevat Doel, Context, Bron en Verwachting voor het gewenste resultaat.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: het Microsoft Learn 4-delige promptmodel geeft Copilot genoeg houvast voor een bruikbaar eerste concept."
               },
               {
                 "id": "ao2",
-                "text": "Copilot werkt alleen als je alle promptvelden in het Engels schrijft zonder leestekens.",
+                "text": "Microsoft 365 Copilot verwerkt prompts in Word uitsluitend wanneer je ze in het Engels invoert.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: Microsoft 365 Copilot ondersteunt Nederlands volledig voor prompts, samenvattingen en zakelijke concepten."
               },
               {
                 "id": "ao3",
                 "text": "Door vooraf de AVG-check te doen voorkom je dat gevoelige klantgegevens in prompts terechtkomen.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: door namen, BSN’s en telefoonnummers vooraf te vervangen door placeholders werk je AVG-veilig."
               },
               {
                 "id": "ao4",
-                "text": "In Microsoft Word vervangt Copilot automatisch de eindverantwoordelijkheid van de auteur.",
+                "text": "In Microsoft Word vervangt Copilot automatisch de eindverantwoordelijkheid van de auteur zodra het document is opgeslagen.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: een AI-assistent is een hulpmiddel; jij als auteur blijft altijd eindverantwoordelijk voor inhoud, juistheid en privacy."
               }
             ]
           }
@@ -717,25 +737,29 @@
                 "id": "ao1",
                 "text": "Je kunt Copilot vragen om een Excel-formule zoals SOM.ALS of VERT.ZOEKEN stap voor stap uit te leggen.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: Copilot is sterk in het vertalen van bestaande Excel-formules naar begrijpelijke stap-voor-stapuitleg voor collega’s."
               },
               {
                 "id": "ao2",
-                "text": "Excel ondersteunt sinds 2025 geen Nederlandse functienamen zoals SOM en ALS meer.",
+                "text": "Microsoft Excel ondersteunt in Nederlandse Microsoft 365-versies sinds 2025 alleen nog Engelse functienamen zoals SUM en IF.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: de Nederlandse versie van Microsoft 365 Excel gebruikt gewoon Nederlandse functienamen zoals SOM, ALS, SOM.ALS en VERT.ZOEKEN."
               },
               {
                 "id": "ao3",
                 "text": "Controleer gegenereerde formules altijd op een testrij voordat je ze naar het hele werkblad doorvoert.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: een snelle steekproef op een testrij spoort verkeerde celverwijzingen of $-fouten direct op."
               },
               {
                 "id": "ao4",
-                "text": "Met het dollarteken ($) in Excel maak je een getal automatisch twee keer zo groot.",
+                "text": "Een absolute celverwijzing met dollartekens ($B$2) zet een Excel-formule automatisch om in vaste getallen zonder herberekening.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: $-tekens zetten de celverwijzing vast bij het doorvoeren (AutoFill), terwijl de formule wel degelijk dynamisch blijft herberekenen."
               }
             ]
           }
@@ -777,25 +801,29 @@
                 "id": "ao1",
                 "text": "Een geanonimiseerde Outlook-prompt vraagt om een zakelijke toon zonder echte klantnamen of factuurnummers te noemen.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: je gebruikt placeholders zoals [Klantnaam] en vult persoonlijke gegevens pas na controle zelf in."
               },
               {
                 "id": "ao2",
-                "text": "Outlook verstuurt elk Copilot-concept direct naar alle contactpersonen zonder jouw akkoord.",
+                "text": "Outlook verstuurt elk door Copilot opgesteld concept automatisch naar de ontvanger zodra je de prompt uitvoert.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: Copilot plaatst eerst een concept dat jij beoordeelt, aanpast en pas verzendt wanneer je zelf op Verzenden klikt."
               },
               {
                 "id": "ao3",
                 "text": "Eén goed voorbereide 4-delige prompt bespaart herhaalde AI-runs en vermindert energieverbruik.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: scherp formuleren voorkomt onnodig opnieuw genereren en past bij duurzaam werken (MBO Raad 4.4)."
               },
               {
                 "id": "ao4",
-                "text": "In zakelijke herinneringsmails moet je altijd het BSN van de klant in de onderwerpregel zetten.",
+                "text": "Zolang je een betalingsherinnering via BCC verstuurt, mag je in de tekst persoonsgegevens van andere klanten als voorbeeld opnemen.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: BCC verbergt alleen ontvangeradressen; klantgegevens van derden in de e-mailtekst blijven een ernstig AVG-datalek."
               }
             ]
           }
@@ -905,25 +933,29 @@
                 "id": "ao1",
                 "text": "SharePoint-documentbibliotheken ondersteunen versiegeschiedenis zodat teams wijzigingen kunnen terugzien.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: SharePoint houdt automatisch eerdere versies bij zodat je onbedoelde wijzigingen kunt controleren of herstellen."
               },
               {
                 "id": "ao2",
-                "text": "De Nederlandse Arbowet verbiedt het gebruik van Microsoft Teams op laptops met een scherm kleiner dan 17 inch.",
+                "text": "Volgens artikel 5.12 van de Arbowet moeten werkgevers verplicht elke Teams-vergadering langer dan 30 minuten opnemen en archiveren.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist (verzonnen wetsartikel): de Arbowet bevat geen opnameplicht voor Teams-vergaderingen; opnemen vereist juist voorafgaande toestemming (AVG)."
               },
               {
                 "id": "ao3",
                 "text": "Met een vervaldatum op een deellink beperk je hoe lang een externe relatie toegang houdt.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: een vervaldatum voorkomt dat tijdelijke projectpartners maanden later nog steeds bij interne bestanden kunnen."
               },
               {
                 "id": "ao4",
-                "text": "Elke MBO-school in Nederland moet volgens de AVG alle e-mails na precies 24 uur automatisch wissen.",
+                "text": "De AVG schrijft een vaste bewaartermijn van maximaal 30 dagen voor alle zakelijke e-mails en projectbestanden in SharePoint voor.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: de AVG noemt geen vaste 30-dagentermijn; bewaartermijnen hangen af van het verwerkingsdoel en wettelijke archiefplichten (zoals 7 jaar voor fiscale stukken)."
               }
             ]
           }
@@ -951,27 +983,31 @@
             "aiOutputs": [
               {
                 "id": "ao1",
-                "text": "Klanten hebben recht op inzage in hun opgeslagen persoonsgegevens onder de AVG.",
+                "text": "Klanten hebben onder de AVG het recht om inzage te vragen in de persoonsgegevens die een organisatie over hen bewaart.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: het inzagerecht (art. 15 AVG) geeft klanten recht om te zien welke persoonsgegevens worden verwerkt."
               },
               {
                 "id": "ao2",
-                "text": "Volgens Artikel 999 van de Digitale Koffiewet moet elke winkel 10 jaar garantie geven.",
+                "text": "Volgens artikel 7:24a van het Burgerlijk Wetboek geldt in Nederland een vaste wettelijke fabrieksgarantie van vijf jaar op alle elektronica.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist (verzonnen wetsartikel en termijn): er bestaat geen vaste 5-jaarsgarantie onder art. 7:24a BW; de wettelijke garantie (conformiteit, art. 7:17 BW) hangt af van de verwachte levensduur."
               },
               {
                 "id": "ao3",
-                "text": "Bij een datalek informeer je direct de leidinggevende of Functionaris Gegevensbescherming.",
+                "text": "Bij een mogelijk datalek meld je dit direct intern bij de leidinggevende of Functionaris Gegevensbescherming (FG).",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: snelle interne melding zorgt dat de FG het lek onderzoekt en zo nodig tijdig bij de Autoriteit Persoonsgegevens meldt."
               },
               {
                 "id": "ao4",
-                "text": "Microsoft Excel ondersteunt uitsluitend Engelse functienamen en nooit Nederlandse.",
+                "text": "Volgens de AVG mag een klantenservice een datalek tot 14 werkdagen intern onderzoeken voordat de Autoriteit Persoonsgegevens hoeft te worden geïnformeerd.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: de AVG schrijft een meldtermijn van 72 uur na ontdekking voor (geen 14 werkdagen) wanneer een datalek risico oplevert voor betrokkenen."
               }
             ]
           },
@@ -1025,25 +1061,29 @@
                 "id": "ao1",
                 "text": "Factchecken betekent cijfers, wetten en citaten uit AI-output verifiëren bij een betrouwbare primaire bron.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: primaire broncontrole (wetten.overheid.nl, CBS, officieel handboek) vangt fouten die vloeiend klinken maar niet kloppen."
               },
               {
                 "id": "ao2",
                 "text": "Als Copilot een jaartal en bronnaam noemt, bestaat die publicatie gegarandeerd echt.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: taalmodellen voorspellen waarschijnlijke tekst en kunnen overtuigende maar niet-bestaande titels, auteurs en jaartallen verzinnen."
               },
               {
                 "id": "ao3",
                 "text": "Bij open materiaal onder CC-BY blijft naamsvermelding van de oorspronkelijke maker verplicht.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: CC-BY vereist altijd vermelding van maker, titel, bron en licentie."
               },
               {
                 "id": "ao4",
-                "text": "Hallucinaties komen alleen voor bij afbeeldingen en nooit bij zakelijke samenvattingen.",
+                "text": "Wanneer je Copilot een eigen Word-document laat samenvatten, kunnen er geen onjuiste cijfers of weggelaten nuances ontstaan.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: ook bij samenvattingen van eigen documenten kan AI uitzonderingen weglaten of bedragen verkeerd koppelen — controleer de kernfeiten altijd zelf."
               }
             ]
           }
@@ -1260,25 +1300,29 @@
                 "id": "ao1",
                 "text": "Een 4-delige prompt (Doel, Context, Bron, Verwachting) levert direct een gerichter zakelijk concept op.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: hoe duidelijker de 4 bouwstenen, hoe bruikbaarder de eerste AI-concepttekst."
               },
               {
                 "id": "ao2",
-                "text": "Je moet altijd het volledige klantadres in het veld Context zetten zodat Copilot beleefder schrijft.",
+                "text": "In Copilot Werk-modus mag je volledige klant-CSV’s met BSN en adres in een prompt plakken omdat de data daarna binnen 5 minuten automatisch wordt gewist.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: ook binnen Microsoft 365 Copilot Werk blijft AVG-dataminimalisatie gelden; voer nooit onnodig BSN’s of persoonsgegevens in een prompt in."
               },
               {
                 "id": "ao3",
                 "text": "Na uitvoering controleer je het concept altijd op juistheid en geschiktheid voor de ontvanger.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: de medewerker blijft altijd eindverantwoordelijk voor feiten, toon en juistheid van het einddocument."
               },
               {
                 "id": "ao4",
-                "text": "Microsoft 365 Copilot slaat automatisch alle privéwachtwoorden op in SharePoint.",
+                "text": "In Copilot Web-modus heeft de assistent automatisch leestoegang tot je interne SharePoint-bibliotheek zolang je bent ingelogd met je schoolaccount.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: Copilot Web gebruikt openbare webbronnen en kan geen interne SharePoint- of OneDrive-werkdocumenten lezen; daarvoor gebruik je Copilot Werk."
               }
             ]
           },
@@ -1325,25 +1369,29 @@
                 "id": "ao1",
                 "text": "Met een transparant AI-label en CC-BY bronvermelding werk je aantoonbaar betrouwbaar op de werkvloer.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: transparante AI-labeling (MBO Raad 3.3) en juiste CC-BY bronvermelding voorkomen auteursrechtclaims en misleiding."
               },
               {
                 "id": "ao2",
-                "text": "Volgens de MBO Raad is het verboden om in Word ooit een inhoudsopgave automatisch te genereren.",
+                "text": "Bij een Creative Commons CC-BY-licentie vervalt de verplichting tot naamsvermelding zodra je de afbeelding alleen in een interne bedrijfspresentatie gebruikt.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: de afkorting BY (Attribution) betekent dat naamsvermelding van maker, bron en licentie altijd verplicht blijft — ook bij interne presentaties."
               },
               {
                 "id": "ao3",
                 "text": "Microsoft Teams-kanalen helpen om projectcommunicatie en bestanden per onderwerp te ordenen.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: aparte kanalen per project of onderwerp houden threads, documenten en afspraken overzichtelijk bij elkaar."
               },
               {
                 "id": "ao4",
-                "text": "Een Creative Commons CC-BY-licentie betekent dat je verplicht 500 euro per presentatie moet betalen.",
+                "text": "Volgens het MBO Raad Servicedocument 3.1 vervalt de factcheckplicht zodra Copilot twee klikbare bronverwijzingen onder zijn antwoord toont.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: ook wanneer AI bronnummers of links toont, kunnen citaten verkeerd geïnterpreteerd of verouderd zijn; je controleert primaire bronnen altijd zelf."
               }
             ]
           },

@@ -1592,4 +1592,277 @@ describe('Round 5: Praktijkproef Mode, Mistake Coaching, Shortcuts & Portal Cont
   });
 });
 
+// =============================================================================
+// 8. Round 7 (F32): Shell Didactics, Workspace Recovery & Portal/Teacher Continuity
+// =============================================================================
+describe('Round 7 (F32): Shell Didactics, Progressive Hints, Werkopdracht, Praktijktransfer & Portal Continuity', () => {
+  it('builds a 3-step progressive hint ladder calibrated by MBO level (N1=2 tiers open, N2-N4=1 tier open)', () => {
+    const lessonN1 = {
+      id: 'n1-basis-w1',
+      level: 1,
+      onderdeel: 'basis',
+      leerdoelen: [
+        'Maakt logische werkmappen aan in OneDrive voor school- en stagebestanden.',
+        'Hernoemt losse bestanden netjes.',
+      ],
+      spiekbriefje: [
+        { titel: 'Sneltoets map', tekst: 'Gebruik Ctrl+Shift+N of + Nieuw om een map te maken.' },
+      ],
+      missions: [
+        {
+          id: 'm1',
+          engine: 'onedrive',
+          title: 'Opdracht 1: Map Stage',
+          briefing: 'Maak een map Stage aan in Mijn bestanden.',
+          hint: 'Klik op "+ Nieuw" in Mijn bestanden of druk op Ctrl+Shift+N en typ Stage.',
+          checklist: [
+            { id: 'c1', label: 'Map Stage aangemaakt' },
+            { id: 'c2', label: 'Map Werkbonnen aangemaakt' },
+          ],
+        },
+      ],
+    };
+
+    const stN1 = GameCore.createShellState(lessonN1);
+    const ladderN1 = GameCore.buildProgressiveHints(stN1.missions[0], lessonN1);
+    assert.equal(ladderN1.level, 1);
+    assert.equal(ladderN1.initialUnlocked, 2, 'N1 must open Trap 1 + Trap 2 immediately');
+    assert.equal(ladderN1.tiers.length, 3);
+    assert.ok(ladderN1.tiers[0].text.includes('stap 1/2: Map Stage aangemaakt'));
+    assert.ok(ladderN1.tiers[0].text.includes('Maakt logische werkmappen aan'));
+    assert.ok(ladderN1.tiers[1].text.includes('Mijn bestanden'));
+    assert.ok(ladderN1.tiers[1].html.includes('<kbd>Ctrl+Shift+N</kbd>'));
+    assert.notEqual(ladderN1.tiers[1].text, lessonN1.missions[0].hint, 'Trap 2 must orient without dumping full Trap 3 recipe');
+    assert.equal(ladderN1.tiers[2].text, lessonN1.missions[0].hint);
+
+    // Completing step 1 dynamically shifts Trap 1 to step 2
+    GameCore.applyChecklistUpdate(stN1, 'm1', { c1: true });
+    const ladderAfterStep1 = GameCore.buildProgressiveHints(stN1.missions[0], lessonN1);
+    assert.ok(ladderAfterStep1.tiers[0].text.includes('stap 2/2: Map Werkbonnen aangemaakt'));
+
+    // N3 opens at Trap 1 only
+    const lessonN3 = { ...lessonN1, level: 3 };
+    const ladderN3 = GameCore.buildProgressiveHints(stN1.missions[0], lessonN3);
+    assert.equal(ladderN3.level, 3);
+    assert.equal(ladderN3.initialUnlocked, 1, 'N2-N4 must start at Trap 1');
+
+    // Explicit mission.hints override & graceful null handling
+    const explicit = GameCore.buildProgressiveHints(
+      { id: 'mx', hints: ['Eigen trap 1', 'Eigen trap 2 met F4', 'Eigen trap 3'] },
+      { level: 4 }
+    );
+    assert.equal(explicit.tiers[0].text, 'Eigen trap 1');
+    assert.ok(explicit.tiers[1].html.includes('<kbd>F4</kbd>'));
+    assert.equal(explicit.tiers[2].text, 'Eigen trap 3');
+
+    const safeNull = GameCore.buildProgressiveHints(null, null);
+    assert.equal(safeNull.tiers.length, 3);
+    assert.ok(safeNull.tiers[0].text.length > 0 && safeNull.tiers[2].text.length > 0);
+  });
+
+  it('parses Werkopdracht safely across Dutch abbreviations, file extensions, colons, Excel ranges, and 1-to-1 leerdoelen', () => {
+    const meta = {
+      subtitle: 'Stageplanning in Microsoft Outlook',
+      mosRefs: ['MO-400', 'Outlook Agenda'],
+      digCompRefs: ['2.3 (verboden test)', '2.2 (Niveau B)'],
+      leerdoelen: ['Leerdoel 1', 'Leerdoel 2 voor opdracht 2', 'Leerdoel 3'],
+      missions: [{ id: 'm1' }, { id: 'm2' }, { id: 'm3' }],
+    };
+
+    // Guard Dutch abbreviation "bijv." so it does NOT split mid-sentence
+    const abbrevParsed = GameCore.parseWerkopdracht(
+      {
+        id: 'm2',
+        briefing: 'Plan op tabblad Agenda een vergadering (niet 09:00) in een ruimte (bijv. Vergaderzaal A) met Teams-link.',
+      },
+      meta
+    );
+    assert.equal(abbrevParsed.situatie, 'Stageplanning in Microsoft Outlook');
+    assert.ok(abbrevParsed.doel.includes('(bijv. Vergaderzaal A)'));
+    assert.equal(abbrevParsed.leerdoel, 'Leerdoel 2 voor opdracht 2', 'Must bind 1-to-1 leerdoelen[idx]');
+    assert.equal(abbrevParsed.normBadge.includes('2.3'), false, 'Must NEVER emit forbidden NVT DigComp code');
+    assert.ok(abbrevParsed.normBadge.includes('MO-400') && abbrevParsed.normBadge.includes('MBO Raad 2.2 (Niveau B)'));
+
+    // Multi-sentence with file extension ".docx" splits cleanly at sentence end
+    const docParsed = GameCore.parseWerkopdracht(
+      {
+        id: 'm1',
+        briefing: 'In Mijn bestanden staat het bestand "doc1_oud.docx". Hernoem dit bestand naar "Werkbon_2026.docx".',
+      },
+      meta
+    );
+    assert.equal(docParsed.situatie, 'In Mijn bestanden staat het bestand "doc1_oud.docx".');
+    assert.equal(docParsed.doel, 'Hernoem dit bestand naar "Werkbon_2026.docx".');
+
+    // Colon lead splits cleanly while Excel range B2:B5 does NOT trigger colon split
+    const colonParsed = GameCore.parseWerkopdracht(
+      {
+        id: 'm1',
+        briefing: 'Maak je voorstelbrief voor Kringloopcentrum De Brug goed leesbaar: zet regel 1 op stijl "Titel".',
+      },
+      meta
+    );
+    assert.equal(colonParsed.situatie, 'Maak je voorstelbrief voor Kringloopcentrum De Brug goed leesbaar.');
+    assert.equal(colonParsed.doel, 'Zet regel 1 op stijl "Titel".');
+
+    const excelParsed = GameCore.parseWerkopdracht(
+      {
+        id: 'm3',
+        briefing: 'Bereken in cel B6 de totale omzet met =SOM(B2:B5) en formatteer als valuta.',
+      },
+      meta
+    );
+    assert.equal(excelParsed.doel, 'Bereken in cel B6 de totale omzet met =SOM(B2:B5) en formatteer als valuta.');
+    assert.equal(excelParsed.leerdoel, 'Leerdoel 3');
+  });
+
+  it('builds Praktijktransfer takeaway with resultText, 1-to-1 leerdoel, and M365 practiceTip', () => {
+    const meta = {
+      leerdoelen: ['Doel A', 'Doel B'],
+      spiekbriefje: [
+        { titel: 'Tip 1', tekst: 'Druk op F2 om snel te hernoemen.' },
+        { titel: 'Tip 2', tekst: 'Gebruik Ctrl+S om direct op te slaan.' },
+      ],
+      missions: [{ id: 'm1' }, { id: 'm2' }],
+    };
+    const m2 = {
+      id: 'm2',
+      summary: 'Bestand succesvol verplaatst naar Stage!',
+      raw: { id: 'm2', config: {} },
+    };
+    const takeaway = GameCore.buildMissionTakeaway(m2, meta, 1);
+    assert.equal(takeaway.resultText, 'Bestand succesvol verplaatst naar Stage!');
+    assert.equal(takeaway.leerdoel, 'Doel B');
+    assert.equal(takeaway.practiceTip, 'Tip 2: Gebruik Ctrl+S om direct op te slaan.');
+
+    const explicitTip = GameCore.buildMissionTakeaway(
+      { id: 'm1', raw: { config: { completionSummary: 'Klaar!', practiceTip: 'Eigen praktijktip.' } } },
+      meta,
+      0
+    );
+    assert.equal(explicitTip.resultText, 'Klaar!');
+    assert.equal(explicitTip.practiceTip, 'Eigen praktijktip.');
+  });
+
+  it('enforces usedGuidedHelp certificate integrity and builds diagnostic debrief scorecard', () => {
+    const examLesson = {
+      id: 'n3-excel-w5',
+      isExam: true,
+      missions: [
+        { id: 'm1', title: 'Opdracht 1: Formules', engine: 'excel', checklist: [{ id: 'c1', label: 'SOM' }] },
+        { id: 'm2', title: 'Opdracht 2: Grafiek', engine: 'excel', checklist: [{ id: 'c2', label: 'Grafiek' }] },
+      ],
+    };
+    const st = GameCore.createShellState(examLesson);
+    assert.equal(st.practiceMode, 'independent');
+    assert.equal(st.usedGuidedHelp, false);
+    assert.equal(GameCore.getCertificateModeInfo(st).isPureIndependent, true);
+    assert.equal(GameCore.getCertificateModeInfo(st).label, 'Zelfstandig behaald (0 hints)');
+
+    // Toggling to guided and back to independent MUST prevent awarding pure independent badge
+    st.practiceMode = 'guided';
+    st.usedGuidedHelp = true;
+    st.practiceMode = 'independent';
+    const afterToggle = GameCore.getCertificateModeInfo(st);
+    assert.equal(afterToggle.isPureIndependent, false);
+    assert.equal(afterToggle.label, 'Afgerond met tussentijdse oefenhulp');
+
+    // Full lesson reset clears usedGuidedHelp when restarting in independent mode
+    GameCore.applyLessonReset(st);
+    assert.equal(st.usedGuidedHelp, false);
+    assert.equal(GameCore.getCertificateModeInfo(st).isPureIndependent, true);
+
+    // Diagnostic debrief scorecard reflects per-mission error counts & improve flag
+    GameCore.applyMissionCompletion(st, 'm1', 'Klaar');
+    GameCore.applyMissionError(st, 'm2', 'Verkeerd bereik');
+    GameCore.applyMissionError(st, 'm2', 'Verkeerd bereik');
+    GameCore.applyMissionCompletion(st, 'm2', 'Klaar');
+    const card = GameCore.buildDebriefScorecard(st, 125);
+    assert.equal(card.elapsedFormatted, '02:05');
+    assert.equal(card.rows.length, 2);
+    assert.equal(card.rows[0].statusLabel, 'Foutloos');
+    assert.equal(card.rows[0].canImprove, false);
+    assert.equal(card.rows[1].statusLabel, '2 fouten');
+    assert.equal(card.rows[1].canImprove, true);
+  });
+
+  it('collects prioritized portal attentionPoints and supports multi-token portal search', () => {
+    const store = createStorage(null);
+    assert.deepEqual(PortalApp.collectPortalAttentionPoints(store, CURRICULUM, 3), []);
+
+    store.saveLessonResult('n2-word-w1', {
+      score: 90,
+      passed: true,
+      errors: 1,
+      completedMissions: 3,
+      totalMissions: 3,
+      timestamp: '2026-12-16T10:00:00.000Z',
+      attentionPoints: ['Gebruik Kop 1 in plaats van losse vetgedrukte tekst.'],
+    });
+    store.saveLessonResult('n3-excel-w2', {
+      score: 65,
+      passed: false,
+      errors: 4,
+      completedMissions: 3,
+      totalMissions: 3,
+      timestamp: '2026-12-15T10:00:00.000Z',
+      attentionPoints: [
+        'Zet $-tekens vast bij absolute verwijzingen.',
+        'Controleer het bereik in VERT.ZOEKEN.',
+      ],
+    });
+
+    const pts = PortalApp.collectPortalAttentionPoints(store, CURRICULUM, 3);
+    assert.equal(pts.length, 3);
+    // Failed (<80%) lessons are prioritized first
+    assert.equal(pts[0].lessonId, 'n3-excel-w2');
+    assert.equal(pts[0].point, 'Zet $-tekens vast bij absolute verwijzingen.');
+    assert.equal(pts[2].lessonId, 'n2-word-w1');
+
+    const excelLesson = CURRICULUM.getLesson('n3-excel-w3');
+    assert.equal(PortalApp.matchesPortalSearch(excelLesson, ''), true);
+    assert.equal(PortalApp.matchesPortalSearch(excelLesson, 'excel niveau 3'), true);
+    assert.equal(PortalApp.matchesPortalSearch(excelLesson, 'onbestaandzoekwoordxyz'), false);
+  });
+
+  it('verifies Round 7 shell, portal, docent, and embed structural & brand-copy contracts', () => {
+    const coreSrc = fs.readFileSync(path.join(ROOT_DIR, 'js', 'game-core.js'), 'utf8');
+    const uiCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'game-ui.css'), 'utf8');
+    const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+    const docentHtml = fs.readFileSync(path.join(ROOT_DIR, 'docent.html'), 'utf8');
+    const embedHtml = fs.readFileSync(path.join(ROOT_DIR, 'embed.html'), 'utf8');
+
+    // P0 #1: ec1d50e unconditional wrap override removed
+    assert.equal(
+      /\.shell-topbar__badges\s*\{\s*flex-wrap:\s*wrap;\s*overflow:\s*visible;\s*\}/.test(uiCss),
+      false,
+      'Unconditional .shell-topbar__badges wrap override must be removed'
+    );
+    assert.ok(uiCss.includes('.shell-mobile-jump'));
+
+    // P0 #2-#4 & P1 #5-#6: shell features present
+    assert.ok(coreSrc.includes('data-action="next-hint-tier"'));
+    assert.ok(coreSrc.includes('data-role="mission-takeaway"'));
+    assert.ok(coreSrc.includes('Terugkerend aandachtspunt'));
+    assert.ok(coreSrc.includes('spiek-emergency-hint'));
+    assert.ok(coreSrc.includes('data-action="debrief-retry-mission"'));
+    assert.ok(coreSrc.includes('shellDestroyed || sessionCompleted'));
+
+    // P1 #7, P2 #9, P2 #10: HTML contracts & aligned ROCvA | Flevoland fallback brand text
+    assert.ok(indexHtml.includes('id="portal-search-input"'));
+    assert.ok(indexHtml.includes('data-panel="attention-points"'));
+    assert.ok(docentHtml.includes('data-action="toggle-exam-only"'));
+    assert.ok(docentHtml.includes('data-filter-by-mos="MO-110"'));
+    assert.ok(embedHtml.includes('data-role="embed-exam-note"'));
+
+    for (const [name, html] of [['index.html', indexHtml], ['docent.html', docentHtml], ['embed.html', embedHtml]]) {
+      assert.ok(
+        html.includes('data-rocva-logo="light">ROC van Amsterdam | Flevoland · MBO College Westpoort</span>'),
+        `${name} must have aligned ROC van Amsterdam | Flevoland header fallback brand text`
+      );
+    }
+  });
+});
+
+
 

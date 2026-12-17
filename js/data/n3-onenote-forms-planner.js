@@ -89,6 +89,24 @@
         ],
         "config": {
           "initialTool": "onenote",
+          "onenote": {
+            "notebookName": "Teamgeheugen — ICT-Servicedesk Westpoort",
+            "sections": [
+              {
+                "id": "sec1",
+                "name": "Storingen & Tickets",
+                "pages": [
+                  {
+                    "id": "p1",
+                    "title": "Weekoverleg Servicedesk — Agenda",
+                    "content": "Agendapunten: printerstoring gebouw B, doorlooptijd wachtwoordresets en zomerrooster.",
+                    "tags": [],
+                    "meetingLinked": false
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "onenoteSection",
@@ -120,6 +138,24 @@
         ],
         "config": {
           "initialTool": "onenote",
+          "onenote": {
+            "notebookName": "Teamgeheugen — ICT-Servicedesk Westpoort",
+            "sections": [
+              {
+                "id": "sec1",
+                "name": "Kwartaaloverleg",
+                "pages": [
+                  {
+                    "id": "p1",
+                    "title": "Voorbereiding Q3",
+                    "content": "Overzicht van openstaande SLA-afspraken en bezetting op vrijdagmiddag.",
+                    "tags": [],
+                    "meetingLinked": false
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "onenotePage",
@@ -152,6 +188,62 @@
         ],
         "config": {
           "initialTool": "onenote",
+          "onenote": {
+            "notebookName": "Teamgeheugen — ICT-Servicedesk Westpoort",
+            "sections": [
+              {
+                "id": "sec1",
+                "name": "Servicedesk Notulen",
+                "pages": [
+                  {
+                    "id": "p1",
+                    "title": "Opvolging Ticketachterstand",
+                    "content": "Actie: nieuwe standaardantwoorden voor MFA-herstel inrichten en verdelen op het Planner-bord.",
+                    "tags": [],
+                    "meetingLinked": false
+                  }
+                ]
+              }
+            ]
+          },
+          "planner": {
+            "buckets": [
+              {
+                "id": "todo",
+                "name": "Te doen"
+              },
+              {
+                "id": "doing",
+                "name": "Bezig"
+              },
+              {
+                "id": "done",
+                "name": "Afgerond"
+              }
+            ],
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "MFA-herstelhandleiding bijwerken",
+                "assignee": "",
+                "dueDate": "",
+                "overdue": false,
+                "priority": "important",
+                "labels": [
+                  "Controle"
+                ],
+                "notes": "Gebaseerd op besluiten uit het maandagoverleg.",
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Stappenplan screenshots verversen",
+                    "done": false
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "onenotePage",
@@ -227,8 +319,8 @@
         "tekst": "Verdeel langere formulieren met + Sectie toevoegen in logische blokken en stel bij cijfervragen validatie (bijv. 1–10) plus Verplicht in."
       },
       {
-        "titel": "Organisatiedeling & Planner",
-        "tekst": "Beperk het formulier via Delen tot \"Alleen personen binnen organisatie\" en koppel inzendingen aan Planner voor directe opvolging."
+        "titel": "Organisatiedeling & Voorbeeld testen",
+        "tekst": "Beperk het formulier via Delen tot \"Alleen personen binnen organisatie\", open Voorbeeld om een geldig testantwoord in te vullen en klik op Verzenden."
       }
     ],
     "docenttips": "Laat studenten bij het testen expres een ongeldige waarde (bijv. 99 uur of tekst) invoeren zodat ze zelf zien dat hun validatie echt werkt.",
@@ -255,6 +347,28 @@
         ],
         "config": {
           "initialTool": "forms",
+          "forms": {
+            "title": "Stage- en Werkplekevaluatie — Havenkwartier",
+            "sections": 1,
+            "questions": [
+              {
+                "id": "q1",
+                "text": "Op welke afdeling loop je dit blok stage?",
+                "qType": "choice",
+                "options": [
+                  "Servicedesk",
+                  "Klantcontact",
+                  "Projectbureau"
+                ],
+                "required": false,
+                "validation": "",
+                "branchTo": ""
+              }
+            ],
+            "shareScope": "anyone",
+            "previewSubmitted": false,
+            "linkedToPlanner": false
+          },
           "checks": {
             "c1": {
               "type": "formsQuestions",
@@ -273,8 +387,8 @@
         "id": "n3-onenote-forms-planner-w2-m2",
         "title": "Opdracht 2: Invoervalidatie en AVG-organisatiedeling configureren",
         "engine": "productivity",
-        "briefing": "Zet op vraag 1 \"Validatie (1–10)\" aan, beperk delen tot \"Alleen binnen organisatie delen\" en rond de testinzending via Voorbeeld af.",
-        "hint": "Klik bij vraag 1 op \"•••\" voor Validatie (1–10), open bovenaan \"Verzamelen van antwoorden\" voor \"Alleen personen in mijn organisatie\" en test via \"Voorbeeld\".",
+        "briefing": "Zet op vraag 1 \"Validatie (1–10)\" aan, beperk delen tot \"Alleen binnen organisatie delen\" en test je formulier door \"Voorbeeld\" te openen, een geldig getal in te vullen en op \"Verzenden\" te klikken.",
+        "hint": "Klik bij vraag 1 op \"•••\" voor Validatie (1–10), open bovenaan \"Verzamelen van antwoorden\" voor \"Alleen personen in mijn organisatie\", open daarna \"Voorbeeld\", vul een geldig testantwoord in (1–10) en klik op \"Verzenden\".",
         "checklist": [
           {
             "id": "c1",
@@ -282,11 +396,36 @@
           },
           {
             "id": "c2",
-            "label": "Alleen binnen organisatie en Voorbeeld getest"
+            "label": "Alleen binnen organisatie én getest via Voorbeeld → Verzenden"
           }
         ],
         "config": {
           "initialTool": "forms",
+          "forms": {
+            "title": "Tussentijdse BPV-Beoordeling (Intern)",
+            "sections": 2,
+            "questions": [
+              {
+                "id": "q1",
+                "text": "Welk rapportcijfer (1–10) geef je de begeleiding op je afdeling?",
+                "qType": "text",
+                "required": true,
+                "validation": "",
+                "branchTo": ""
+              },
+              {
+                "id": "q2",
+                "text": "Welke begeleidingstip wil je meegeven voor de volgende periode?",
+                "qType": "text",
+                "required": false,
+                "validation": "",
+                "branchTo": ""
+              }
+            ],
+            "shareScope": "anyone",
+            "previewSubmitted": false,
+            "linkedToPlanner": false
+          },
           "checks": {
             "c1": {
               "type": "formsQuestions",
@@ -319,6 +458,23 @@
         ],
         "config": {
           "initialTool": "forms",
+          "forms": {
+            "title": "IT-Storingsmeldingen — Servicedesk Westpoort",
+            "sections": 1,
+            "questions": [
+              {
+                "id": "q1",
+                "text": "In welk lokaal of op welke werkplek treedt de storing op?",
+                "qType": "text",
+                "required": true,
+                "validation": "",
+                "branchTo": ""
+              }
+            ],
+            "shareScope": "org",
+            "previewSubmitted": false,
+            "linkedToPlanner": false
+          },
           "checks": {
             "c1": {
               "type": "formsQuestions",
@@ -406,7 +562,7 @@
         "id": "n3-onenote-forms-planner-w3-m1",
         "title": "Opdracht 1: Projectbuckets aanmaken voor Voorbereiding en Oplevering",
         "engine": "productivity",
-        "briefing": "Richt op Microsoft Planner twee projectbuckets in: \"Voorbereiding\" en \"Oplevering\".",
+        "briefing": "Voor de komende open dag op de campus verdelen we alle acties over duidelijke projectfasen. Richt op Microsoft Planner twee nieuwe projectbuckets in: \"Voorbereiding\" en \"Oplevering\".",
         "hint": "Gebruik \"+ Bucket toevoegen\" (rechts naast de kolommen) twee keer op het Planner-bord.",
         "checklist": [
           {
@@ -420,6 +576,70 @@
         ],
         "config": {
           "initialTool": "planner",
+          "planner": {
+            "buckets": [
+              {
+                "id": "todo",
+                "name": "Te doen"
+              },
+              {
+                "id": "doing",
+                "name": "Uitvoering"
+              },
+              {
+                "id": "done",
+                "name": "Afgerond"
+              }
+            ],
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "Bewegwijzering en plattegrond Open Dag",
+                "assignee": "K. Benali",
+                "dueDate": "2026-06-25",
+                "overdue": false,
+                "priority": "important",
+                "labels": [
+                  "Overleg",
+                  "Controle"
+                ],
+                "notes": "Route van hoofdingang naar werkplaatsen uittekenen.",
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Borden reserveren bij facilitair",
+                    "done": true
+                  },
+                  {
+                    "id": "ck2",
+                    "text": "QR-bordjes printen",
+                    "done": false
+                  }
+                ]
+              },
+              {
+                "id": "k2",
+                "bucketId": "doing",
+                "title": "Catering en ontvangstbalie afstemmen",
+                "assignee": "E. de Jong",
+                "dueDate": "2026-06-27",
+                "overdue": false,
+                "priority": "medium",
+                "labels": [
+                  "Overleg"
+                ],
+                "notes": "Koffie, thee en lunchpakketten voor 250 bezoekers.",
+                "checklist": [
+                  {
+                    "id": "ck3",
+                    "text": "Offerte cateraar goedgekeurd",
+                    "done": true
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "plannerBucket",
@@ -436,8 +656,8 @@
         "id": "n3-onenote-forms-planner-w3-m2",
         "title": "Opdracht 2: Taak inrichten met eigenaar, deadline en afgevinkte checklist",
         "engine": "productivity",
-        "briefing": "Bewerk de taakkaart: wijs een eigenaar toe, stel een einddatum in, vink alle checklist-items af en verplaats naar \"Bezig\".",
-        "hint": "Selecteer de taakkaart → vul eigenaar + einddatum + bucket Bezig in → vink checklist af → Taak opslaan.",
+        "briefing": "Bewerk de taakkaart \"Standinrichting Techniekplein\": wijs een eigenaar toe, stel een einddatum in, vink alle checklist-items af en verplaats naar \"Bezig\".",
+        "hint": "Selecteer \"Standinrichting Techniekplein\" → vul eigenaar + einddatum + bucket Bezig in → vink checklist af → Taak opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -450,6 +670,70 @@
         ],
         "config": {
           "initialTool": "planner",
+          "planner": {
+            "buckets": [
+              {
+                "id": "todo",
+                "name": "Te doen"
+              },
+              {
+                "id": "doing",
+                "name": "Bezig"
+              },
+              {
+                "id": "done",
+                "name": "Afgerond"
+              }
+            ],
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "Standinrichting Techniekplein",
+                "assignee": "",
+                "dueDate": "",
+                "overdue": false,
+                "priority": "important",
+                "labels": [
+                  "Stage",
+                  "Controle"
+                ],
+                "notes": "Demo-opstelling met twee laptops, verlengkabels en ROCvA-banners.",
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Stroompunten in hal gecontroleerd",
+                    "done": false
+                  },
+                  {
+                    "id": "ck2",
+                    "text": "Banners en folders klaargezet",
+                    "done": false
+                  }
+                ]
+              },
+              {
+                "id": "k2",
+                "bucketId": "done",
+                "title": "Uitnodigingen scholen verzonden",
+                "assignee": "R. Visser",
+                "dueDate": "2026-06-18",
+                "overdue": false,
+                "priority": "medium",
+                "labels": [
+                  "Overleg"
+                ],
+                "notes": "Alle decanen hebben het programma ontvangen.",
+                "checklist": [
+                  {
+                    "id": "ck3",
+                    "text": "Mailinglijst gecontroleerd",
+                    "done": true
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "plannerCard",
@@ -470,8 +754,8 @@
         "id": "n3-onenote-forms-planner-w3-m3",
         "title": "Opdracht 3: Uitbreiden van de sprint met 2 nieuwe projecttaken",
         "engine": "productivity",
-        "briefing": "Voeg 2 nieuwe taken toe (minimaal 3 taken totaal) en wijs aan de nieuwste taak direct een eigenaar en einddatum toe.",
-        "hint": "Klik twee keer op \"+ Taak toevoegen\" en werk daarna de geselecteerde taak bij.",
+        "briefing": "Voeg 2 nieuwe taken toe aan het evenementenbord (minimaal 3 taken totaal) en wijs aan een projecttaak direct een eigenaar en einddatum toe.",
+        "hint": "Klik twee keer op \"+ Taak toevoegen\" en vul daarna bij de nieuwe taak een eigenaar en einddatum in.",
         "checklist": [
           {
             "id": "c1",
@@ -484,6 +768,44 @@
         ],
         "config": {
           "initialTool": "planner",
+          "planner": {
+            "buckets": [
+              {
+                "id": "todo",
+                "name": "Te doen"
+              },
+              {
+                "id": "doing",
+                "name": "Bezig"
+              },
+              {
+                "id": "done",
+                "name": "Afgerond"
+              }
+            ],
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "Vrijwilligersrooster Open Dag samenstellen",
+                "assignee": "",
+                "dueDate": "",
+                "overdue": false,
+                "priority": "medium",
+                "labels": [
+                  "Overleg"
+                ],
+                "notes": "Student-ambassadeurs indelen op ochtend- en middagblok.",
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Aanmeldingen per klas verzamelen",
+                    "done": false
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "plannerCard",
@@ -595,11 +917,37 @@
                 "assignee": "",
                 "dueDate": "2026-05-01",
                 "overdue": true,
+                "priority": "urgent",
+                "labels": [
+                  "Urgent",
+                  "Controle"
+                ],
+                "notes": "Klant wacht op herziene offerte; herverdelen omdat oorspronkelijke eigenaar ziek is.",
                 "checklist": [
                   {
                     "id": "ck1",
                     "text": "Prijzen checken",
                     "done": false
+                  }
+                ]
+              },
+              {
+                "id": "k2",
+                "bucketId": "doing",
+                "title": "Levertijden navragen bij groothandel",
+                "assignee": "T. Hendriks",
+                "dueDate": "2026-06-28",
+                "overdue": false,
+                "priority": "medium",
+                "labels": [
+                  "Overleg"
+                ],
+                "notes": "Bevestiging verwacht voor 15:00 uur.",
+                "checklist": [
+                  {
+                    "id": "ck2",
+                    "text": "Mail verstuurd naar leverancier",
+                    "done": true
                   }
                 ]
               }
@@ -623,8 +971,8 @@
         "id": "n3-onenote-forms-planner-w4-m2",
         "title": "Opdracht 2: Knelpunt volledig afronden met checklistcontrole",
         "engine": "productivity",
-        "briefing": "Vink de controle-subtaak op de spoedkaart af en verplaats deze naar \"Afgerond\".",
-        "hint": "Checklist-item afvinken en bucket veranderen naar \"Afgerond\".",
+        "briefing": "De achterstallige factuurcorrectie is inmiddels inhoudelijk goedgekeurd door de teamleider. Open de spoedkaart op het Planner-bord, vink de controle-subtaak af en verplaats de kaart naar \"Afgerond\".",
+        "hint": "Selecteer de spoedkaart \"Knelpunt: Factuurcorrectie\", vink de controle-subtaak af en zet de bucket op \"Afgerond\".",
         "checklist": [
           {
             "id": "c1",
@@ -646,11 +994,37 @@
                 "assignee": "Sanne",
                 "dueDate": "2026-05-02",
                 "overdue": true,
+                "priority": "urgent",
+                "labels": [
+                  "Urgent",
+                  "Controle"
+                ],
+                "notes": "Creditnota opgesteld na akkoord financiële administratie.",
                 "checklist": [
                   {
                     "id": "ck1",
                     "text": "Akkoord manager",
                     "done": false
+                  }
+                ]
+              },
+              {
+                "id": "k2",
+                "bucketId": "done",
+                "title": "Debiteurenlijst week 23 bijgewerkt",
+                "assignee": "N. Yilmaz",
+                "dueDate": "2026-06-19",
+                "overdue": false,
+                "priority": "low",
+                "labels": [
+                  "Controle"
+                ],
+                "notes": "Gecontroleerd met boekhouding.",
+                "checklist": [
+                  {
+                    "id": "ck2",
+                    "text": "Export opgeslagen op SharePoint",
+                    "done": true
                   }
                 ]
               }
@@ -688,6 +1062,24 @@
         ],
         "config": {
           "initialTool": "onenote",
+          "onenote": {
+            "notebookName": "Evaluatie & Verbetering — Havenkwartier",
+            "sections": [
+              {
+                "id": "sec1",
+                "name": "Sprintterugblik",
+                "pages": [
+                  {
+                    "id": "p1",
+                    "title": "Werkdrukmeting Week 23",
+                    "content": "Twee collega’s hadden zes urgente taken tegelijk openstaan door ontbrekende weekstart-triage.",
+                    "tags": [],
+                    "meetingLinked": false
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "onenotePage",
@@ -885,11 +1277,11 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Verlopen taak uit Te doen gehaald en eigenaar + einddatum toegewezen"
+            "label": "Geen verlopen taken meer stil in Te doen"
           },
           {
             "id": "c2",
-            "label": "Checklist van de taakkaart afgevinkt en verplaatst naar Afgerond"
+            "label": "Eigenaar, einddatum, checklist afgerond en naar Afgerond verplaatst"
           }
         ],
         "config": {
@@ -903,11 +1295,37 @@
                 "assignee": "",
                 "dueDate": "",
                 "overdue": true,
+                "priority": "urgent",
+                "labels": [
+                  "Urgent",
+                  "Controle"
+                ],
+                "notes": "Eindpresentatie voor stuurgroep Havenkwartier klaarmaken.",
                 "checklist": [
                   {
                     "id": "ck1",
                     "text": "Eindcheck doen",
                     "done": false
+                  }
+                ]
+              },
+              {
+                "id": "k2",
+                "bucketId": "doing",
+                "title": "Samenvatting klantfeedback opstellen",
+                "assignee": "M. de Groot",
+                "dueDate": "2026-06-29",
+                "overdue": false,
+                "priority": "medium",
+                "labels": [
+                  "Overleg"
+                ],
+                "notes": "Resultaten uit Forms-intake verwerken.",
+                "checklist": [
+                  {
+                    "id": "ck2",
+                    "text": "Top 3 verbeterpunten genoteerd",
+                    "done": true
                   }
                 ]
               }

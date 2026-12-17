@@ -501,7 +501,7 @@
         "title": "Opdracht 1: Persoonsgegevens anonimiseren in een klantrapportage",
         "engine": "security-ai",
         "briefing": "Open \"AVG & Redactie\". Klik uitsluitend op de tekstblokken met echte persoonsgegevens (BSN, naam+telefoon, privé-e-mail) om ze te anonimiseren, en klik op \"Redactie controleren\".",
-        "hint": "Laat algemene tekst (zoals \"Afdeling: Logistiek Westpoort\") zichtbaar en klik alle 3 de PII-blokken dicht.",
+        "hint": "Laat algemene tekst (zoals \"Bezorgbon Magazijn Westpoort — Order #4082:\" en de bezorgroute) zichtbaar en klik alle 3 de PII-blokken dicht.",
         "checklist": [
           {
             "id": "c1",
@@ -805,25 +805,29 @@
                 "id": "ao1",
                 "text": "Een duidelijke Copilot-prompt benoemt het doel en vermijdt persoonsgegevens van klanten.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: een helder doel zonder klantnamen, BSN of 06-nummers levert direct een veilige en bruikbare tekst op."
               },
               {
                 "id": "ao2",
                 "text": "Copilot mag altijd zonder toestemming het BSN van collega’s in een openbare nieuwsbrief plaatsen.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: een BSN is een strikt beschermd persoonsgegeven dat je nooit in een AI-prompt of openbare nieuwsbrief mag zetten (AVG)."
               },
               {
                 "id": "ao3",
                 "text": "In Microsoft 365 kun je conceptteksten eerst nakijken voordat je ze verzendt.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: Copilot maakt alleen een concept; jij controleert altijd eerst de feiten en toon voordat je iets verstuurt."
               },
               {
                 "id": "ao4",
                 "text": "Elke stagiair is wettelijk verplicht alle werkdocumenten op USB-sticks mee naar huis te nemen.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: werkbestanden bewaar je veilig in OneDrive of SharePoint met 2FA; losse USB-sticks vergroten juist de kans op verlies en datalekken."
               }
             ]
           }
@@ -861,25 +865,29 @@
                 "id": "ao1",
                 "text": "Met tweefactorauthenticatie (2FA) heb je naast je wachtwoord een extra bevestiging nodig.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: 2FA via een Authenticator-app blokkeert inlogpogingen zelfs als iemand je wachtwoord heeft geraden."
               },
               {
                 "id": "ao2",
                 "text": "Volgens Microsoft mag je een wachtwoord van vier cijfers gebruiken zolang je het op een briefje schrijft.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: een wachtwoord van 4 cijfers is binnen seconden gekraakt en een briefje op je werkplek is onveilig; gebruik een wachtwoordzin van ≥12 tekens."
               },
               {
                 "id": "ao3",
                 "text": "OneDrive bewaart eerdere versies van bestanden zodat je fouten kunt terugdraaien.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: via Versiegeschiedenis in OneDrive en SharePoint herstel je eenvoudig een eerdere werkversie."
               },
               {
                 "id": "ao4",
                 "text": "Phishingmails komen alleen op vrijdagmiddag binnen en zijn altijd geschreven in het Engels.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: phishing komt op elk moment van de dag binnen en wordt tegenwoordig vaak in foutloos Nederlands geschreven."
               }
             ]
           }
@@ -918,25 +926,29 @@
                 "id": "ao1",
                 "text": "Bij een Creative Commons CC-BY-licentie vermeld je altijd de naam van de maker en de bron.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: BY staat voor naamsvermelding — je noemt altijd de maker, titel en licentie."
               },
               {
                 "id": "ao2",
                 "text": "Elke foto die je via een zoekmachine vindt is automatisch rechtenvrij voor zakelijke folders.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: op vrijwel alle foto’s op internet rust auteursrecht; zonder vrije licentie (CC0/CC-BY) of toestemming riskeer je een schadeclaim."
               },
               {
                 "id": "ao3",
                 "text": "Een transparant AI-label laat lezers weten dat een tekst met behulp van AI is opgesteld en gecontroleerd.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: transparantie over AI-hulp voorkomt misleiding op school en op de werkvloer."
               },
               {
                 "id": "ao4",
                 "text": "Auteursrecht geldt in Nederland alleen voor gedrukte boeken en nooit voor digitale afbeeldingen.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: de Auteurswet beschermt ook digitale foto’s, teksten, video’s en infographics op internet."
               }
             ]
           }
@@ -1061,7 +1073,7 @@
         "title": "Praktijkproef 2: Klantgegevens AVG-anonimiseren & phishing melden",
         "engine": "security-ai",
         "briefing": "Anonimiseer alle persoonsgegevens op tabblad \"AVG & Redactie\" en markeer op tabblad \"Phishing & Fraude\" alle rode vlaggen + meld bij ICT.",
-        "hint": "Schakel tussen tabblad AVG & Redactie en tabblad Phishing & Fraude.",
+        "hint": "Anonimiseer op \"AVG & Redactie\" alle persoonsgegevens; schakel daarna naar \"Phishing & Fraude\", markeer de 3 rode vlaggen en klik op \"Blokkeren & melden bij ICT-beveiliging\".",
         "checklist": [
           {
             "id": "c1",
@@ -1080,7 +1092,7 @@
             },
             "c2": {
               "type": "phishingFlagsFound",
-              "anySafeAction": true
+              "requiredAction": "report_ict"
             }
           },
           "avg": {
@@ -1197,25 +1209,29 @@
                 "id": "ao1",
                 "text": "In Outlook gebruik je BCC wanneer je een aankondiging naar veel externe relaties tegelijk verstuurt.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: BCC verbergt de e-mailadressen van externe ontvangers voor elkaar en voorkomt een AVG-datalek."
               },
               {
                 "id": "ao2",
                 "text": "De AVG staat toe dat stagiairs klantadressen in een openbare AI-chat plakken voor een nieuwsbrief.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: klantadressen zijn persoonsgegevens die je nooit zonder wettelijke grondslag in een openbare AI-tool mag invoeren."
               },
               {
                 "id": "ao3",
                 "text": "Sterke wachtwoordzinnen combineren lengte (12+ tekens) met hoofdletters, cijfers en symbolen.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: een lange unieke wachtwoordzin is veel moeilijker te kraken dan een kort standaardwachtwoord."
               },
               {
                 "id": "ao4",
                 "text": "Zodra Copilot een antwoord geeft, hoef je cijfers en bronnen nooit meer zelf te controleren.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: AI kan geloofwaardige maar foute feiten verzinnen (hallucinaties); controleer cijfers en bronnen altijd zelf."
               }
             ]
           },

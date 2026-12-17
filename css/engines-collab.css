@@ -7345,7 +7345,7 @@ input.prod-suitebar__search {
 /* ==== R8 Collab 1-to-1 Authenticity Polish ==== */
 
 /* OneDrive / Windows 11 Verkenner: Clean tile wrapping + Windows 11 24H2 Details Pane */
-[data-od-root] .wex-tiles {
+[data-od-root] .wex-grid {
   grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
 }
 
@@ -7596,26 +7596,26 @@ input.prod-suitebar__search {
   border-color: #7719aa;
 }
 
-[data-prod-root] .prod-fwrap--theme-rocva {
-  background: #fff5f6;
+[data-prod-root] .prod-fwrap--theme-orange {
+  background: #fff8f3;
 }
 
-[data-prod-root] .prod-fwrap--theme-rocva .prod-ftitle__band {
-  background: #ed1a3b;
+[data-prod-root] .prod-fwrap--theme-orange .prod-ftitle__band {
+  background: #ca5010;
 }
 
-[data-prod-root] .prod-fwrap--theme-rocva .prod-fhead,
-[data-prod-root] .prod-fwrap--theme-rocva .prod-fsec {
-  border-top-color: #ed1a3b;
+[data-prod-root] .prod-fwrap--theme-orange .prod-fhead,
+[data-prod-root] .prod-fwrap--theme-orange .prod-fsec {
+  border-top-color: #ca5010;
 }
 
-[data-prod-root] .prod-fwrap--theme-rocva .prod-fq.is-active {
-  border-left-color: #ed1a3b;
+[data-prod-root] .prod-fwrap--theme-orange .prod-fq.is-active {
+  border-left-color: #ca5010;
 }
 
-[data-prod-root] .prod-fwrap--theme-rocva .prod-fnew {
-  background: #ed1a3b;
-  border-color: #ed1a3b;
+[data-prod-root] .prod-fwrap--theme-orange .prod-fnew {
+  background: #ca5010;
+  border-color: #ca5010;
 }
 
 /* Microsoft Planner: Clickable color-coded Category Labels */
@@ -7801,7 +7801,7 @@ input.prod-suitebar__search {
   color: #92400e;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1120px) {
   [data-od-root] .wex-body-split--with-details,
   [data-od-root] .wex-body-split--no-sidebar.wex-body-split--with-details {
     grid-template-columns: minmax(0, 1fr);
@@ -7812,5 +7812,512 @@ input.prod-suitebar__search {
     border-top: 1px solid #e1dfdd;
   }
 }
+
+/* ==== Round 7 Collab / Cloud / Productivity / Security-AI Polish ==== */
+
+/* Security/AI: Passphrase crack-time & weak-pattern alerts */
+[data-sec-root] .sec-pw-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+[data-sec-root] .sec-pw-crack {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #334155;
+}
+
+[data-sec-root] .sec-pw-crack--ok {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+[data-sec-root] .sec-pw-crack--warn {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+[data-sec-root] .sec-pw-crack--danger {
+  background: #fef2f2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+[data-sec-root] .sec-pw-weak {
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+[data-sec-root] .sec-pw-weak[hidden],
+[data-sec-root] .sec-pw-crack[hidden],
+[data-sec-root] .sec-cop-webwarn[hidden],
+[data-prod-root] .prod-fprev__err[hidden],
+[data-od-root] .wex-dialog__field[hidden] {
+  display: none;
+}
+
+/* Security/AI: MFA Push-Fatigue telemetry box */
+[data-sec-root] .sec-auth-telemetry {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+  font-size: 11.5px;
+}
+
+[data-sec-root] .sec-auth-telemetry__row {
+  color: #7c2d12;
+  font-weight: 600;
+}
+
+/* Security/AI: Phishing insecure HTTP highlight */
+[data-sec-root] .sec-ol-urlbar--http {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+[data-sec-root] .sec-ol-urlbar__http {
+  color: #b91c1c;
+}
+
+/* Security/AI: Copilot 4-Part Quality Meter, Web warning & Hallucination Audit */
+[data-sec-root] .sec-cop-quality {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+[data-sec-root] .sec-cop-quality__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: #1e293b;
+}
+
+[data-sec-root] .sec-cop-quality__score {
+  font-weight: 700;
+  color: #3730a3;
+}
+
+[data-sec-root] .sec-cop-quality__track {
+  height: 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+[data-sec-root] .sec-cop-quality__fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.16s ease, background-color 0.16s ease;
+}
+
+[data-sec-root] .sec-cop-quality__lbl {
+  font-size: 11.5px;
+  color: #475569;
+  line-height: 1.35;
+}
+
+[data-sec-root] .sec-cop-webwarn {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+[data-sec-root] .sec-cop-src--note {
+  background: #fffbeb;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+[data-sec-root] .sec-cop-claimwrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+[data-sec-root] .sec-cop-unverified {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+[data-sec-root] .sec-cop-claim__explain {
+  padding: 6px 10px;
+  border-left: 3px solid #6366f1;
+  border-radius: 4px;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* Productivity: Forms interactive preview validation, branching & submit */
+[data-prod-root] .prod-fprev__err {
+  margin-top: 4px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+[data-prod-root] .prod-fprev__branch {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  font-size: 12.5px;
+  color: #334155;
+}
+
+[data-prod-root] .prod-fprev__branch.is-active {
+  border-color: #008272;
+  background: #f0fdfa;
+}
+
+[data-prod-root] .prod-fprev__branch-head {
+  margin-bottom: 8px;
+}
+
+[data-prod-root] .prod-fprev__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+}
+
+[data-prod-root] .prod-fprev__submit {
+  min-height: 44px;
+  padding: 0 18px;
+  font-weight: 700;
+}
+
+/* Productivity: Planner card head with clickable progress circle + checklist bar */
+[data-prod-root] .prod-pl-card__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+[data-prod-root] .prod-pl-card__progbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  margin: -10px 0 -10px -10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+
+[data-prod-root] .prod-pl-card__progbtn:hover,
+[data-prod-root] .prod-pl-card__progbtn:focus-visible {
+  background: rgba(15, 108, 189, 0.08);
+}
+
+[data-prod-root] .prod-pl-ckbar {
+  height: 4px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  margin: 4px 0 6px;
+}
+
+[data-prod-root] .prod-pl-ckbar--detail {
+  height: 6px;
+  margin: 4px 0 8px;
+}
+
+[data-prod-root] .prod-pl-ckbar__fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #31752f;
+  transition: width 0.16s ease;
+}
+
+/* Productivity: OneNote clickable tag chips */
+[data-prod-root] button.prod-on-tag {
+  min-height: 44px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font: inherit;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+[data-prod-root] button.prod-on-tag:hover,
+[data-prod-root] button.prod-on-tag:focus-visible {
+  filter: brightness(0.96);
+}
+
+[data-prod-root] button.prod-on-tag.is-checked {
+  text-decoration: line-through;
+  opacity: 0.78;
+}
+
+/* OneDrive: Dialog labeled fields, Version History diff, Details Pane snippet & Recycle Bin */
+[data-od-root] .wex-dialog__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px 10px;
+}
+
+[data-od-root] .wex-dialog__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #323130;
+  min-width: 0;
+}
+
+[data-od-root] .wex-ver-row {
+  gap: 10px;
+}
+
+[data-od-root] .wex-ver-row__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+[data-od-root] .wex-ver-row__meta {
+  font-size: 11.5px;
+  color: #605e5c;
+}
+
+[data-od-root] .wex-ver-diff {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #f8fafc;
+  border: 1px solid #e1dfdd;
+  font-size: 12px;
+}
+
+[data-od-root] .wex-ver-diff__title {
+  font-size: 12px;
+  color: #1b1a19;
+}
+
+[data-od-root] .wex-ver-diff__line {
+  padding: 4px 7px;
+  border-radius: 4px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+[data-od-root] .wex-ver-diff__add {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+[data-od-root] .wex-ver-diff__del {
+  background: #fef2f2;
+  color: #991b1b;
+}
+
+[data-od-root] .wex-detailspane__snippet {
+  width: 100%;
+  padding: 7px 8px;
+  border-radius: 5px;
+  background: #ffffff;
+  border: 1px solid #e1dfdd;
+  font-size: 11.5px;
+  color: #475569;
+  text-align: left;
+  line-height: 1.35;
+}
+
+[data-od-root] .wex-detailspane__pii {
+  margin-top: 2px;
+}
+
+[data-od-root] .wex-recycle-note {
+  font-size: 12px;
+  color: #605e5c;
+  margin: 4px 0 8px;
+}
+
+[data-od-root] .wex-recycle-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+[data-od-root] .wex-recycle-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+[data-od-root] .wex-recycle-meta small {
+  font-size: 11.5px;
+  color: #605e5c;
+}
+
+/* Teams: Wireframe share thumbnails, AVG leak preview tile, Lobby buttons, Reply @ & Headline */
+[data-teams-root] .teams-sharecard__thumb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 5px;
+  overflow: hidden;
+}
+
+[data-teams-root] .teams-thumb-bar {
+  display: block;
+  height: 5px;
+  width: 100%;
+  border-radius: 2px;
+  background: #5b5fc7;
+}
+
+[data-teams-root] .teams-thumb-line {
+  display: block;
+  height: 3px;
+  width: 78%;
+  border-radius: 2px;
+  background: #cbd5e1;
+}
+
+[data-teams-root] .teams-sharecard__thumb--screen .teams-thumb-toast {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 24px;
+  height: 10px;
+  border-radius: 2px;
+  background: #dc2626;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+[data-teams-root] .teams-tile--leak {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  background: #fef2f2;
+  border: 2px solid #dc2626;
+  color: #7f1d1d;
+  text-align: left;
+}
+
+[data-teams-root] .teams-leak-mock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+[data-teams-root] .teams-leak-mock__toast {
+  padding: 6px 9px;
+  border-radius: 5px;
+  background: #ffffff;
+  border-left: 3px solid #dc2626;
+  color: #1f2937;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+[data-teams-root] .teams-meetpanel__lobby {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 0;
+}
+
+[data-teams-root] .teams-meetpanel__lobby-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+[data-teams-root] .teams-meetpanel__lobby-acts .teams-btn {
+  min-height: 44px;
+}
+
+[data-teams-root] .teams-meetpanel__note {
+  font-size: 12px;
+  color: #475569;
+  padding: 4px 0;
+}
+
+[data-teams-root] .teams-replybar__at {
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+[data-teams-root] .teams-composer__headline {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+[data-teams-root] .teams-post__headline {
+  margin-left: 8px;
+  font-size: 14px;
+  color: #1f2937;
+}
+
 
 

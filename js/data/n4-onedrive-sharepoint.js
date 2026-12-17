@@ -91,6 +91,58 @@
         "config": {
           "initialArea": "sharepoint",
           "initialFolderId": "sp-team",
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Amstel Advies Afdelingssite",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Sjabloon_Adviesrapport_2026.docx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Goedgekeurd sjabloon)"
+              ],
+              "metadata": {
+                "afdeling": "Advies",
+                "status": "Definitief"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            },
+            {
+              "id": "f2",
+              "name": "Werkafspraken_Afdeling.pdf",
+              "folderId": "sp-team",
+              "deleted": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Vastgesteld)"
+              ],
+              "metadata": {
+                "afdeling": "Staf",
+                "status": "Definitief"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            }
+          ],
           "checks": {
             "c1": {
               "type": "folderExists",
@@ -110,7 +162,7 @@
         "title": "Opdracht 2: Vertrouwelijk dossier classificeren en afschermen",
         "engine": "onedrive",
         "briefing": "Zet de status van het personeelsdossier op \"Vertrouwelijk\" en beperk de deelrechten tot \"Specifieke personen\" met alleen leesrechten en vervaldatum.",
-        "hint": "Selecteer het klantbestand → Metadata: Vertrouwelijk + Deelrechten: Specifieke personen, Alleen weergeven + datum.",
+        "hint": "Selecteer het klantbestand → klik op \"Metadata\" (Status: Vertrouwelijk) en daarna op \"Delen\" (Specifieke personen, Alleen weergeven + vervaldatum).",
         "checklist": [
           {
             "id": "c1",
@@ -164,8 +216,8 @@
         "id": "n4-onedrive-sharepoint-w1-m3",
         "title": "Opdracht 3: Organisatiebreed databeheerprotocol vastleggen",
         "engine": "onedrive",
-        "briefing": "Controleer op \"Externe gasten & Beleid\" de oude gasttoegang (trek verlopen gast in) en leg daarna de centrale databeheerprocedure vast zodat alle teamleden dezelfde structuur en bewaarregels volgen.",
-        "hint": "Klik eerst op \"Gasttoegang intrekken\" bij de verlopen gast en druk daarna op \"Databeheerprocedure vastleggen\".",
+        "briefing": "Controleer op \"Externe gasten & Beleid\" de oude gasttoegang (trek de twee verlopen gastaccounts in) en leg daarna de centrale databeheerprocedure vast zodat alle teamleden dezelfde structuur en bewaarregels volgen.",
+        "hint": "Klik eerst bij beide verlopen gastaccounts op \"Gasttoegang intrekken\" en druk daarna op \"Databeheerprocedure vastleggen\".",
         "checklist": [
           {
             "id": "c1",
@@ -178,6 +230,53 @@
         ],
         "config": {
           "initialArea": "guests",
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Amstel Advies Afdelingssite",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Databeheerprotocol_AmstelAdvies.docx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Concept governance-audit)"
+              ],
+              "metadata": {
+                "afdeling": "Governance",
+                "status": "In review"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            }
+          ],
+          "externalGuests": [
+            {
+              "id": "g1",
+              "name": "oud-auditor@extern-compliance.invalid",
+              "access": "Bewerken (nulmeting 2025 afgerond)",
+              "revoked": false
+            },
+            {
+              "id": "g2",
+              "name": "ex-interim@adviespartner.invalid",
+              "access": "Lezen (contract beëindigd)",
+              "revoked": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "guestsRevoked"
@@ -279,6 +378,58 @@
         "config": {
           "initialArea": "sharepoint",
           "initialFolderId": "sp-team",
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Contractbeheer Amstel Advies",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Raamovereenkomst_Havenlog.pdf",
+              "folderId": "sp-team",
+              "deleted": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Ondertekend contract)"
+              ],
+              "metadata": {
+                "afdeling": "Juridisch",
+                "status": "Definitief"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            },
+            {
+              "id": "f2",
+              "name": "Servicecontract_Zorgpunt.docx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Concept)"
+              ],
+              "metadata": {
+                "afdeling": "Advies",
+                "status": "Concept"
+              },
+              "share": {
+                "scope": "org",
+                "role": "edit",
+                "expiry": ""
+              }
+            }
+          ],
           "checks": {
             "c1": {
               "type": "metadataColumnAdded",
@@ -296,7 +447,7 @@
         "title": "Opdracht 2: Aangepaste weergave filteren op Definitieve documenten",
         "engine": "onedrive",
         "briefing": "Zet de status van het beleidsplan op \"Definitief\" en bouw een gefilterde teamweergave op \"Definitief\".",
-        "hint": "Selecteer het document → klik \"••• Meer ▾ → Eigenschappen & Metadata…\" → Status: Definitief → Metadata opslaan; filter daarna bovenaan op \"Definitief\".",
+        "hint": "Selecteer het document → klik op \"Metadata\" in de werkbalk → Status: Definitief → Metadata opslaan; filter daarna bovenaan op \"Definitief\".",
         "checklist": [
           {
             "id": "c1",
@@ -345,8 +496,8 @@
         "id": "n4-onedrive-sharepoint-w2-m3",
         "title": "Opdracht 3: Metadatakolom Project toevoegen en documentnaam standaardiseren",
         "engine": "onedrive",
-        "briefing": "Voeg metadatakolom \"Project\" toe en hernoem \"losse_notitie_oud.docx\" zonder spaties met \"2026\" en zonder \"oud\".",
-        "hint": "Voeg kolom \"Project\" toe en hernoem het bestand naar bijv. \"Projectnotitie_2026.docx\".",
+        "briefing": "Voeg metadatakolom \"Project\" toe en wijzig de naam van \"losse_notitie_oud.docx\" naar een naam zonder spaties met \"2026\" en zonder \"oud\".",
+        "hint": "Voeg kolom \"Project\" toe en gebruik \"Naam wijzigen (F2)\" om het bestand bijv. \"Projectnotitie_2026.docx\" te noemen.",
         "checklist": [
           {
             "id": "c1",
@@ -478,16 +629,49 @@
         ],
         "config": {
           "initialArea": "guests",
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Aanbestedingen Amstel Advies",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Aanbestedingsdossier_2026.docx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Vertrouwelijk aanbestedingsstuk)"
+              ],
+              "metadata": {
+                "afdeling": "Aanbesteding",
+                "status": "Vertrouwelijk"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            }
+          ],
           "externalGuests": [
             {
               "id": "g1",
-              "name": "ex-consultant@extern-advies.nl",
+              "name": "ex-consultant@extern-advies.invalid",
               "access": "Bewerken (project beëindigd 2025)",
               "revoked": false
             },
             {
               "id": "g2",
-              "name": "oud-stagiair@prive-mail.nl",
+              "name": "oud-stagiair@prive-mail.invalid",
               "access": "Bewerken (stage afgerond)",
               "revoked": false
             }
@@ -506,8 +690,8 @@
         "id": "n4-onedrive-sharepoint-w3-m2",
         "title": "Opdracht 2: Anonieme link op gevoelig contract direct omzetten naar Least Privilege",
         "engine": "onedrive",
-        "briefing": "Het klantcontract staat open voor \"Iedereen met de link\". Pas Least Privilege toe: \"Specifieke personen\", \"Alleen weergeven\" en stel een vervaldatum in.",
-        "hint": "Selecteer het klantbestand → Specifieke personen + Alleen weergeven + vervaldatum → opslaan.",
+        "briefing": "Het klantcontract \"Klantcontract_Noordhaven_AVG.docx\" staat open voor \"Iedereen met de link\". Pas Least Privilege toe: \"Specifieke personen\", \"Alleen weergeven\" en stel een vervaldatum in.",
+        "hint": "Selecteer \"Klantcontract_Noordhaven_AVG.docx\" → klik op \"Delen\" → kies Specifieke personen + Alleen weergeven + vervaldatum → Deelrechten opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -520,6 +704,66 @@
         ],
         "config": {
           "initialArea": "onedrive",
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive"
+            },
+            {
+              "id": "fl-jur",
+              "name": "01_Klantcontracten",
+              "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Aanbestedingen Amstel Advies",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Offerterichtlijn_2026.pdf",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Vastgesteld)"
+              ],
+              "metadata": {
+                "afdeling": "Verkoop",
+                "status": "Definitief"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            },
+            {
+              "id": "f2",
+              "name": "Klantcontract_Noordhaven_AVG.docx",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": true,
+              "version": "2.0",
+              "versions": [
+                "1.0 (Concept juridisch)",
+                "2.0 (Ondertekende versie met klantdata)"
+              ],
+              "metadata": {
+                "afdeling": "Juridisch",
+                "status": "Vertrouwelijk"
+              },
+              "share": {
+                "scope": "anyone",
+                "role": "edit",
+                "expiry": ""
+              }
+            }
+          ],
           "checks": {
             "c1": {
               "type": "fileShared",
@@ -540,8 +784,8 @@
         "id": "n4-onedrive-sharepoint-w3-m3",
         "title": "Opdracht 3: Organisatiebreed anti-oversharing beleid vastleggen",
         "engine": "onedrive",
-        "briefing": "Borg op \"Externe gasten & Beleid\" het anti-oversharing beleid: trek resterende verlopen gastrechten in en leg de centrale databeheerprocedure vast zodat anonieme links geblokkeerd blijven.",
-        "hint": "Klik op \"Gasttoegang intrekken\" en sla het beleid op via \"Databeheerprocedure vastleggen\".",
+        "briefing": "Borg op \"Externe gasten & Beleid\" het anti-oversharing beleid: trek de twee resterende verlopen gastaccounts in en leg de centrale databeheerprocedure vast zodat anonieme links geblokkeerd blijven.",
+        "hint": "Klik bij beide verlopen gasten op \"Gasttoegang intrekken\" en sla het beleid op via \"Databeheerprocedure vastleggen\".",
         "checklist": [
           {
             "id": "c1",
@@ -554,6 +798,53 @@
         ],
         "config": {
           "initialArea": "guests",
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Compliance & AVG",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Anti_Oversharing_Beleid_2026.docx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Concept compliance)"
+              ],
+              "metadata": {
+                "afdeling": "Compliance",
+                "status": "In review"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            }
+          ],
+          "externalGuests": [
+            {
+              "id": "g1",
+              "name": "freelance-ontwerper@studio-buiten.invalid",
+              "access": "Bewerken (aanbesteding gesloten)",
+              "revoked": false
+            },
+            {
+              "id": "g2",
+              "name": "gast-review@extern-kantoor.invalid",
+              "access": "Bewerken (verlopen reviewronde)",
+              "revoked": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "guestsRevoked"
@@ -640,7 +931,7 @@
         "title": "Opdracht 1: Bewaartermijn-kolom toevoegen en oud dossier archiveren",
         "engine": "onedrive",
         "briefing": "Voeg op SharePoint-bibliotheek de kolom \"Bewaartermijn\" toe, zet de status van het 2024-rapport op \"Gearchiveerd\" en filter de weergave op \"Gearchiveerd\".",
-        "hint": "Kolom toevoegen → Status: Gearchiveerd opslaan → Weergavefilter \"Gearchiveerd\".",
+        "hint": "Voeg kolom \"Bewaartermijn\" toe → klik op \"Metadata\" (Status: Gearchiveerd opslaan) → typ \"Gearchiveerd\" bij Weergavefilter.",
         "checklist": [
           {
             "id": "c1",
@@ -698,7 +989,7 @@
         "title": "Opdracht 2: Herstelpunt uitvoeren via Prullenbak en Versiegeschiedenis",
         "engine": "onedrive",
         "briefing": "Simuleer een calamiteitenherstel: haal het verwijderde dossier terug uit de Prullenbak en herstel daarna versie 1.0.",
-        "hint": "Prullenbak → Herstellen; selecteer daarna het bestand in SharePoint → klik \"••• Meer ▾ → Versiegeschiedenis…\" → Versie 1.0 herstellen.",
+        "hint": "Open Prullenbak → Herstellen; selecteer daarna het bestand in SharePoint → klik op \"Versies\" in de werkbalk → Versie 1.0 herstellen.",
         "checklist": [
           {
             "id": "c1",
@@ -718,6 +1009,10 @@
               "folderId": "sp-team",
               "deleted": true,
               "version": "2.0",
+              "versions": [
+                "1.0 (Gevalideerd ICT-continuïteitsplan)",
+                "2.0 (Corrupte noodbewerking)"
+              ],
               "share": {
                 "scope": "org",
                 "role": "view",
@@ -742,8 +1037,8 @@
         "id": "n4-onedrive-sharepoint-w4-m3",
         "title": "Opdracht 3: Sync-conflict verhelpen en duurzaam databeleid vaststellen",
         "engine": "onedrive",
-        "briefing": "Los het synchronisatieconflict op en leg op \"Externe gasten & Beleid\" de duurzame databeheerprocedure vast.",
-        "hint": "Conflict oplossen in de gele balk, daarna op Externe gasten & Beleid het beleid opslaan.",
+        "briefing": "Los het synchronisatieconflict op \"Bewaartermijnen_Register_2026.xlsx\" op en leg op \"Externe gasten & Beleid\" de duurzame databeheerprocedure vast.",
+        "hint": "Los het conflict op in de gele balk bovenaan, ga daarna naar \"Externe gasten & Beleid\" en klik op \"Databeheerprocedure vastleggen\".",
         "checklist": [
           {
             "id": "c1",
@@ -757,6 +1052,67 @@
         "config": {
           "initialArea": "onedrive",
           "hasSyncConflict": true,
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Duurzaam Databeheer",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Bewaartermijnen_Register_2026.xlsx",
+              "folderId": "root",
+              "deleted": false,
+              "version": "2.0",
+              "versions": [
+                "1.0 (Goedgekeurd AVG-register)",
+                "2.0 (Offline conflictversie werkstation-09)"
+              ],
+              "metadata": {
+                "afdeling": "Compliance",
+                "status": "In review"
+              },
+              "share": {
+                "scope": "org",
+                "role": "edit",
+                "expiry": ""
+              }
+            },
+            {
+              "id": "f2",
+              "name": "Opschoonplan_Cloudopslag.docx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Definitief)"
+              ],
+              "metadata": {
+                "afdeling": "ICT",
+                "status": "Definitief"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            }
+          ],
+          "externalGuests": [
+            {
+              "id": "g1",
+              "name": "archief-leverancier@externe-dienst.invalid",
+              "access": "Lezen (migratie afgerond)",
+              "revoked": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "syncResolved"

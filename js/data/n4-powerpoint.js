@@ -91,6 +91,51 @@
         "config": {
           "deckTitle": "Sjabloon_Marketingstudio_N4.pptx",
           "initialTab": "diamodel",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Bedrijfssjabloon Marketingstudio West",
+              "subtitle": "Standaard presentatiemodel voor klantadviseurs",
+              "layout": "title",
+              "section": "Huisstijl",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Doel sjabloon",
+                  "content": "Eenduidige typografie, vaste voettekst en herkenbaar klantdossier."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Case-study klantcampagne najaar",
+              "layout": "two-column",
+              "section": "Cases",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Aanpak & resultaat",
+                  "content": "+34% bereik bij regionale MKB-doelgroep binnen zes weken."
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Vervolgadvies en kwartaalplanning",
+              "layout": "content",
+              "section": "Advies",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Beslispunten",
+                  "content": "Vaststellen mediabudget en afspraken voor maandelijkse rapportage."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "masterConfig",
@@ -110,7 +155,7 @@
         "id": "n4-powerpoint-w1-m2",
         "title": "Opdracht 2: Maatwerkindelingen en secties klaarzetten voor adviseurs",
         "engine": "powerpoint",
-        "briefing": "Voeg een derde dia toe, stel dia 2 in op \"Vergelijking\" en benoem een sectie \"Strategie\".",
+        "briefing": "Adviseurs van Marketingstudio West willen twee campagnevoorstellen strak naast elkaar tonen. Voeg een derde dia toe, stel dia 2 in op \"Vergelijking\" en benoem een sectie \"Strategie\".",
         "hint": "Start → + Nieuwe dia, selecteer dia 2 → Vergelijking, sectie \"Strategie\" opslaan.",
         "checklist": [
           {
@@ -127,7 +172,38 @@
           }
         ],
         "config": {
-          "deckTitle": "Indelingen_N4.pptx",
+          "deckTitle": "Marketingstudio_Indelingen_N4.pptx",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Campagnevoorstel Marketingstudio West",
+              "subtitle": "Basisstructuur voor klantadvies 2026",
+              "layout": "title",
+              "section": "Start",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Samenvatting",
+                  "content": "Overzicht van twee voorgestelde lanceringsscenario’s."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Scenario A (Lokaal) versus Scenario B (Regionaal)",
+              "layout": "content",
+              "section": "Analyse",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Vergelijking",
+                  "content": "Bereik, verwachte conversie en benodigde inzet per kanaal."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "minSlides",
@@ -149,7 +225,7 @@
         "id": "n4-powerpoint-w1-m3",
         "title": "Opdracht 3: Hand-outmodel exporteren voor klantbespreking",
         "engine": "powerpoint",
-        "briefing": "Exporteer het maatwerksjabloon via \"Diavoorstelling\" als \"Hand-out (3 dia’s/pagina)\" en test de Presentatorweergave.",
+        "briefing": "Exporteer het maatwerksjabloon van Marketingstudio West via \"Diavoorstelling\" als \"Hand-out (3 dia’s/pagina)\" en test de Presentatorweergave voor de klantbespreking.",
         "hint": "Diavoorstelling → Presentatorweergave + Hand-out.",
         "checklist": [
           {
@@ -162,8 +238,56 @@
           }
         ],
         "config": {
-          "deckTitle": "Distributie_N4.pptx",
+          "deckTitle": "Marketingstudio_Distributie_N4.pptx",
           "initialTab": "presenteren",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Klantbespreking Marketingstudio West",
+              "subtitle": "Kwartaalevaluatie en naslagwerk voor opdrachtgever",
+              "layout": "title",
+              "section": "Start",
+              "notes": "Open kort met de doelstellingen uit het vorige kwartaalgesprek.",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Agenda",
+                  "content": "1. Bereikcijfers • 2. Conversie • 3. Actieplan Q4."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Campagneresultaten Q2 per kanaal",
+              "layout": "two-column",
+              "section": "Resultaten",
+              "notes": "Licht toe waarom LinkedIn en nieuwsbrief het hoogste rendement leverden.",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "table",
+                  "label": "Kanaalscore",
+                  "content": "Kanaal | Bereik | Conversie\nNieuwsbrief | 4.800 | 6,4%\nLinkedIn | 11.200 | 4,1%"
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Beslispunten en planning Q3",
+              "layout": "content",
+              "section": "Vervolg",
+              "notes": "Vraag akkoord op de herverdeling van het najaarsbudget.",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Acties",
+                  "content": "Start nieuwe campagnereeks op 1 september met maandelijkse KPI-review."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "presenterOrExport",
@@ -252,7 +376,7 @@
         "id": "n4-powerpoint-w2-m1",
         "title": "Opdracht 1: Overzichtszoom-menu bouwen op de startdia",
         "engine": "powerpoint",
-        "briefing": "Rust de klantpresentatie uit met niet-lineaire navigatie: maak een sectie \"Klantcases\" aan en activeer op \"Invoegen\" de \"Overzichtszoom / Hyperlink\".",
+        "briefing": "Rust de klantpresentatie van Adviesbureau Amstel uit met niet-lineaire navigatie: maak een sectie \"Klantcases\" aan en activeer op \"Invoegen\" de \"Overzichtszoom / Hyperlink\".",
         "hint": "Start → sectie \"Klantcases\"; Invoegen → Overzichtszoom / Hyperlink.",
         "checklist": [
           {
@@ -265,8 +389,56 @@
           }
         ],
         "config": {
-          "deckTitle": "ZoomNavigatie_N4.pptx",
+          "deckTitle": "AmstelAdvies_ZoomNavigatie_N4.pptx",
           "initialTab": "invoegen",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Interactief Adviesdossier Amstel Advies",
+              "subtitle": "Flexibel navigeren tijdens het directiegesprek",
+              "layout": "title",
+              "section": "Hoofdmenu",
+              "hasZoom": false,
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Thema’s",
+                  "content": "Referentiecases • Kosten & ROI • Implementatieplanning."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Financiële doorrekening en terugverdientijd",
+              "layout": "two-column",
+              "section": "Financiën",
+              "hasZoom": false,
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Kerncijfers",
+                  "content": "Investering € 42.000 · Jaarlijkse besparing € 58.000."
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Implementatieplan per afdeling",
+              "layout": "content",
+              "section": "Planning",
+              "hasZoom": false,
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Stappen",
+                  "content": "Fase 1: Pilot Westpoort • Fase 2: Uitrol vestigingen."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "sectionExists",
@@ -283,7 +455,7 @@
         "id": "n4-powerpoint-w2-m2",
         "title": "Opdracht 2: Verdiepingsdia verbergen maar via Zoom bereikbaar houden",
         "engine": "powerpoint",
-        "briefing": "Voeg een derde dia toe voor technische details, verberg die derde dia via \"Dia verbergen\" en schakel Overzichtszoom in zodat de adviseur er alleen op verzoek naartoe springt.",
+        "briefing": "Voeg een derde dia toe voor technische bijlages in het adviesdossier, verberg die derde dia via \"Dia verbergen\" en schakel Overzichtszoom in zodat de adviseur er alleen op verzoek naartoe springt.",
         "hint": "Start → + Nieuwe dia; Diavoorstelling → Dia verbergen; Invoegen → Zoom / Koppeling → Overzichtszoom.",
         "checklist": [
           {
@@ -296,7 +468,40 @@
           }
         ],
         "config": {
-          "deckTitle": "NietLineair_N4.pptx",
+          "deckTitle": "AmstelAdvies_NietLineair_N4.pptx",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Adviespresentatie Cloudmigratie — Hoofdlijnen",
+              "subtitle": "Managementoverzicht zonder technische ballast",
+              "layout": "title",
+              "section": "Overzicht",
+              "hasZoom": false,
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Kernpunten",
+                  "content": "Veilige overstap naar SharePoint Online met minimale uitvaltijd."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Verwachte baten voor medewerkers",
+              "layout": "content",
+              "section": "Baten",
+              "hasZoom": false,
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Resultaten",
+                  "content": "Eén versie van elk document, automatische back-up en sneller samenwerken."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "slideHidden",
@@ -314,7 +519,7 @@
         "id": "n4-powerpoint-w2-m3",
         "title": "Opdracht 3: Interactieve navigatie versterken met Morph-overgang",
         "engine": "powerpoint",
-        "briefing": "Stel de vloeiende overgang \"Morph\" in op alle dia’s en plaats sprekersnotities (≥20 tekens) waarin je aangeeft welke Zoom-route je bij vragen kiest.",
+        "briefing": "Stel de vloeiende overgang \"Morph\" in op alle dia’s van het directiedossier en plaats sprekersnotities (≥20 tekens) waarin je aangeeft welke Zoom-route je bij vragen kiest.",
         "hint": "Overgangen → Morph → Overal toepassen; daarna sprekersnotities opslaan.",
         "checklist": [
           {
@@ -327,8 +532,59 @@
           }
         ],
         "config": {
-          "deckTitle": "ZoomMorph_N4.pptx",
+          "deckTitle": "AmstelAdvies_ZoomMorph_N4.pptx",
           "initialTab": "animaties",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Directiegesprek Niet-lineaire Scenario’s",
+              "subtitle": "Keuzehulp voor investeringscommissie",
+              "layout": "title",
+              "section": "Start",
+              "transition": "none",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Navigatieroute",
+                  "content": "Start vanuit het overzicht en spring direct naar Scenario 1 of 2."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Scenario 1: Gefaseerde uitrol in 3 kwartalen",
+              "layout": "content",
+              "section": "Scenario 1",
+              "transition": "none",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Kenmerken",
+                  "content": "Laag risico · Ruimte voor begeleiding op de werkvloer."
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Scenario 2: Versnelde migratie per direct",
+              "layout": "content",
+              "section": "Scenario 2",
+              "transition": "none",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Kenmerken",
+                  "content": "Snellere kostenbesparing · Intensieve ondersteuning eerste 4 weken."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "transitionApplied",
@@ -431,8 +687,56 @@
           }
         ],
         "config": {
-          "deckTitle": "ProcesAnimatie_N4.pptx",
+          "deckTitle": "Logistiek_ProcesAnimatie_N4.pptx",
           "initialTab": "animaties",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Procesanimatie Order-to-Delivery",
+              "subtitle": "Logistieke keten van bestelling tot aflevering — Amstel Logistiek",
+              "layout": "title",
+              "section": "Proces",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Proceskader",
+                  "content": "Ordercontrole → Pickroute magazijn → Verzendscan → Klantmelding.",
+                  "animation": "none"
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Knelpunten huidige magazijnstroom",
+              "layout": "content",
+              "section": "Analyse",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Wachttijd",
+                  "content": "Handmatige vrijgave zorgt voor 22 minuten vertraging per rit.",
+                  "animation": "none"
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Tijdwinst na automatisering",
+              "layout": "content",
+              "section": "Resultaat",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Doel",
+                  "content": "99% foutloze verzending en real-time status voor de klant.",
+                  "animation": "none"
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "objectTypeExists",
@@ -449,12 +753,20 @@
         "id": "n4-powerpoint-w3-m2",
         "title": "Opdracht 2: Samengesteld object uitlijnen, groeperen en animeren",
         "engine": "powerpoint",
-        "briefing": "Voeg een Grafiek toe naast het bestaande blok op dia 1, lijn beide uit, groepeer ze en pas een animatie toe.",
-        "hint": "Invoegen → Illustraties & Media ▾ → + Grafiek → Netjes uitlijnen → Objecten groeperen; daarna Animaties.",
+        "briefing": "Voor het kwartaaldashboard van Amstel Logistiek voeg je een Grafiek toe naast het bestaande tekstblok op dia 1, lijn je beide objecten uit, groepeer je ze tot één geheel en pas je een animatie toe.",
+        "hint": "Invoegen → Illustraties & Media ▾ → + Grafiek → Netjes uitlijnen → Objecten groeperen; koppel daarna een animatie op tabblad Animaties.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Grafiek en tekst uitgelijnd en gegroepeerd"
+            "label": "Grafiekobject toegevoegd naast het bestaande tekstblok"
+          },
+          {
+            "id": "c3",
+            "label": "Tekstblok en grafiek netjes uitgelijnd"
+          },
+          {
+            "id": "c4",
+            "label": "Beide objecten gegroepeerd tot één samengesteld blok"
           },
           {
             "id": "c2",
@@ -462,10 +774,55 @@
           }
         ],
         "config": {
-          "deckTitle": "Samengesteld_N4.pptx",
+          "deckTitle": "AmstelLogistiek_Samengesteld_N4.pptx",
           "initialTab": "invoegen",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Kwartaaldashboard Amstel Logistiek",
+              "subtitle": "Doorlooptijd en bezorgscore Q3",
+              "layout": "two-column",
+              "section": "Dashboard",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "KPI-toelichting",
+                  "content": "Leverbetrouwbaarheid steeg van 91% naar 97% na herindeling laadperrons.",
+                  "aligned": false,
+                  "grouped": false,
+                  "animation": "none"
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Capaciteitsplanning piekmaanden",
+              "layout": "content",
+              "section": "Planning",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Inzet",
+                  "content": "Extra avondshift in november en december ingepland.",
+                  "aligned": false,
+                  "grouped": false,
+                  "animation": "none"
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
+              "type": "objectTypeExists",
+              "objectType": "chart"
+            },
+            "c3": {
+              "type": "objectsAligned",
+              "minCount": 2
+            },
+            "c4": {
               "type": "objectsGrouped",
               "minCount": 2
             },
@@ -479,7 +836,7 @@
         "id": "n4-powerpoint-w3-m3",
         "title": "Opdracht 3: Animatievolgorde controleren in Presentatorweergave",
         "engine": "powerpoint",
-        "briefing": "Sla regie-aanwijzingen (≥20 tekens) op in de sprekersnotities en test de timing via \"Presentatorweergave\".",
+        "briefing": "Bereid de live technische demonstratie van Amstel Logistiek voor: sla regie-aanwijzingen (≥20 tekens) over de animatievolgorde op in de sprekersnotities en test de timing via \"Presentatorweergave\".",
         "hint": "Vul je regienotities onderaan in en open Presentatorweergave via Diavoorstelling.",
         "checklist": [
           {
@@ -492,8 +849,56 @@
           }
         ],
         "config": {
-          "deckTitle": "TimingCheck_N4.pptx",
+          "deckTitle": "AmstelLogistiek_TimingCheck_N4.pptx",
           "initialTab": "presenteren",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Regieoverzicht Logistieke Procesdemo",
+              "subtitle": "Timing van bewegingspaden en mediafragmenten",
+              "layout": "title",
+              "section": "Regie",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Spreekvolgorde",
+                  "content": "Stap 1: Introduceer KPI’s · Stap 2: Start procesanimatie · Stap 3: Conclusie."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Animatievolgorde magazijnstappen",
+              "layout": "content",
+              "section": "Demo",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "smartart",
+                  "label": "Procesketen",
+                  "content": "Order ontvangen → Pickscan → Verzending"
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Afronding en technische check vooraf",
+              "layout": "content",
+              "section": "Check",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Checklist zaal",
+                  "content": "Geluid testen, beeldverhouding 16:9 controleren en Presentatorweergave starten."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "slideNotesMinLength",
@@ -582,7 +987,7 @@
         "id": "n4-powerpoint-w4-m1",
         "title": "Opdracht 1: Volledige toegankelijkheidsaudit uitvoeren en oplossen",
         "engine": "powerpoint",
-        "briefing": "Schakel het thema \"Hoog Contrast (WCAG)\" in, vul een alt-tekst (≥12 tekens) in bij de afbeelding op dia 2 en rond de \"Toegankelijkheid controleren\" foutloos af.",
+        "briefing": "De publieke jaarpresentatie moet voldoen aan WCAG-toegankelijkheidseisen. Schakel het thema \"Hoog Contrast (WCAG)\" in, vul een alt-tekst (≥12 tekens) in bij de afbeelding op dia 2 en rond de \"Toegankelijkheid controleren\" foutloos af.",
         "hint": "Ontwerpen → Hoog Contrast; Dia 2 → alt-tekst opslaan; Diavoorstelling → Toegankelijkheid controleren.",
         "checklist": [
           {
@@ -599,7 +1004,53 @@
           }
         ],
         "config": {
-          "deckTitle": "WCAG_Audit_N4.pptx",
+          "deckTitle": "PubliekJaarverslag_WCAG_Audit_N4.pptx",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Publiek Jaaroverzicht Dienstverlening 2026",
+              "subtitle": "Toegankelijkheidsaudit voor externe publicatie",
+              "layout": "title",
+              "section": "Start",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Doel",
+                  "content": "Contrast, leesvolgorde en alternatieve tekst toetsen aan WCAG-normen."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Regionale tevredenheidsscores per vestiging",
+              "layout": "content",
+              "section": "Cijfers",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "image",
+                  "label": "Dashboard vestigingsscores",
+                  "content": "Staafdiagram klantwaardering per locatie (Westpoort 8,8 · Centrum 8,4 · Noord 8,6)",
+                  "altText": ""
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Toegankelijkheidsverklaring en contact",
+              "layout": "content",
+              "section": "Publicatie",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Verklaring",
+                  "content": "Gecontroleerd op contrast en schermlezerondersteuning vóór publicatie."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "masterConfig",
@@ -634,7 +1085,40 @@
           }
         ],
         "config": {
-          "deckTitle": "ExterneVersie_N4.pptx",
+          "deckTitle": "AmstelAdvies_ExterneVersie_N4.pptx",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Partnerpresentatie Amstel Advies 2026",
+              "subtitle": "Samenwerking, kwaliteit en gezamenlijke innovatie",
+              "layout": "title",
+              "section": "Extern",
+              "hidden": false,
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Welkom partners",
+                  "content": "Overzicht van onze gezamenlijke opleidings- en serviceprojecten."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "VERTROUWELIJK — Interne begrotingscijfers Q3–Q4",
+              "layout": "content",
+              "section": "Intern",
+              "hidden": false,
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "table",
+                  "label": "Interne begroting & marges",
+                  "content": "Post | Budget | Marge\nPersoneel | € 184.000 | Intern\nInkoop IT | € 62.500 | 31,5%"
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "slideHidden",
@@ -652,21 +1136,69 @@
         "id": "n4-powerpoint-w4-m3",
         "title": "Opdracht 3: Beveiligde eindversie exporteren als PDF",
         "engine": "powerpoint",
-        "briefing": "Test de Presentatorweergave, zet een voettekst met \"Definitief\" in het Diamodel en exporteer het directiedossier als PDF.",
+        "briefing": "Het directiedossier is goedgekeurd voor externe verspreiding. Test de Presentatorweergave, zet een voettekst met \"Definitief\" in het Diamodel en exporteer het directiedossier als PDF.",
         "hint": "Ontwerpen → voettekst \"Definitief\"; Diavoorstelling → Presentatorweergave + PDF.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Voettekst \"Definitief\" en Presentatorweergave gecontroleerd"
+            "label": "Voettekst \"Definitief\" ingesteld in het Diamodel"
           },
           {
             "id": "c2",
-            "label": "Geëxporteerd als PDF"
+            "label": "Presentatorweergave getest en directiedossier geëxporteerd als PDF"
           }
         ],
         "config": {
-          "deckTitle": "Distributie_PDF_N4.pptx",
+          "deckTitle": "Directiedossier_Distributie_PDF_N4.pptx",
           "initialTab": "presenteren",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Directiedossier — Externe eindversie",
+              "subtitle": "Vastgesteld beleidsplan 2026–2027 · Amstel Advies",
+              "layout": "title",
+              "section": "Start",
+              "notes": "Open kort met de vastgestelde doelen; interne marges blijven buiten beeld.",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Status",
+                  "content": "Gecontroleerd op AVG-metadata en gereed voor definitieve PDF-uitgave."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Goedgekeurde projectplanning 2026",
+              "layout": "content",
+              "section": "Planning",
+              "notes": "Licht de drie kwartaalmijlpalen toe en beantwoord vragen van externe partners.",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Mijlpalen",
+                  "content": "Q3: Pilot afronden · Q4: Organisatiebrede uitrol en evaluatie."
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Contact en vaststelling",
+              "layout": "content",
+              "section": "Afsluiting",
+              "notes": "Verwijs naar het officiële secretariaat voor de definitieve PDF-kopie.",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Distributie",
+                  "content": "Directiesecretariaat Amstel Advies · Alleen verspreiden als beveiligde PDF."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "masterConfig",
@@ -965,8 +1497,12 @@
         "title": "Praktijkproef MO-310 Gevorderd (3): Alt-tekst, WCAG-audit & PDF",
         "engine": "powerpoint",
         "briefing": "Voorzie de afbeelding op dia 2 van volledige alt-tekst (≥12 tekens), rond \"Toegankelijkheid controleren\" foutloos af, test Presentatorweergave en exporteer als PDF.",
-        "hint": "Vul eerst de alt-tekst op dia 2 in voordat je op Diavoorstelling de controle uitvoert.",
+        "hint": "Vul eerst een volledige alt-tekst (≥12 tekens) op dia 2 in voordat je op Diavoorstelling de controle uitvoert.",
         "checklist": [
+          {
+            "id": "c3",
+            "label": "Afbeelding op dia 2 voorzien van volledige alt-tekst (≥12 tekens)"
+          },
           {
             "id": "c1",
             "label": "Toegankelijkheidscontrole en Presentatorweergave afgerond"
@@ -979,6 +1515,11 @@
         "config": {
           "deckTitle": "Directiedossier_Eind_N4.pptx",
           "checks": {
+            "c3": {
+              "type": "objectAltText",
+              "objectType": "image",
+              "minLength": 12
+            },
             "c1": {
               "type": "presenterOrExport",
               "accessibilityChecked": true,

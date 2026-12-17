@@ -109,10 +109,14 @@
         return state.threads.some(function (t) {
           if (t.id === 'th1' && !rule.allowInitial) return false;
           const chOk = !rule.channelId || t.channelId === rule.channelId;
+          const chNameOk = !rule.channelNameIncludes || (function () {
+            const targetCh = state.channels.find(function (c) { return c.id === t.channelId; });
+            return Boolean(targetCh && targetCh.name.toLowerCase().indexOf(String(rule.channelNameIncludes).toLowerCase()) !== -1);
+          })();
           const typeOk = !rule.postType || t.type === rule.postType;
           const mentionOk = !rule.requireMention || t.text.indexOf('@') !== -1;
           const minOk = t.text.trim().length >= (Number(rule.minLength) || 8);
-          return chOk && typeOk && mentionOk && minOk;
+          return chOk && chNameOk && typeOk && mentionOk && minOk;
         });
       }
       case 'fileAction': {
@@ -269,6 +273,22 @@
     return { label: 'W', cls: 'teams-fico--docx' };
   }
 
+  function buildCoauthorStarter(filename) {
+    const name = String(filename || 'Document.docx');
+    const base = name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+    const ext = name.split('.').pop().toLowerCase();
+    if (ext === 'xlsx' || ext === 'xls' || ext === 'csv') {
+      return base + ' — Gedeeld Excel-overzicht:\nPost | Begroot | Werkelijk | Status\nMaterialen | € 450 | € 420 | Goedgekeurd\nVervoer | € 180 | € 180 | Akkoord';
+    }
+    if (ext === 'pptx' || ext === 'ppt') {
+      return base + ' — Presentatie-overzicht (PowerPoint):\nDia 1: Titel en doel van het project\nDia 2: Belangrijkste resultaten en mijlpalen\nDia 3: Actiepunten en taakverdeling team';
+    }
+    if (ext === 'pdf') {
+      return base + ' — Opmerkingen en controle (PDF):\n• Pagina 1: Tekst gecontroleerd door team.\n• Pagina 2: Akkoord voor definitieve oplevering.';
+    }
+    return base + ' — Gedeeld Word-document in Teams:\n• Afspraken en taakverdeling afgestemd met het team.\n• Deadline oplevering: vrijdag 15:00 uur.';
+  }
+
   function mount(containerEl, mission, api) {
     const cfg = (mission && mission.config) || {};
     let state = createInitialState(cfg);
@@ -289,6 +309,7 @@
         showChannels: true,
         coauthorFileId: null,
         coauthorDrafts: {},
+        coauthorSavedAt: {},
         rail: railForSection(state.activeSection),
         drafts: {}, // data-tminput -> tekst/boolean (blijft bewaard tussen renders)
         search: '',
@@ -303,6 +324,8 @@
         ],
         meetLayout: 'gallery', // 'gallery' | 'speaker'
         shareTray: false,
+        screenLeakPreview: false,
+        lobbyGuestStatus: 'waiting', // 'waiting' | 'admitted' | 'denied'
         govTab: 'members', // 'members' | 'channels' | 'settings' | 'analytics'
       };
     }
@@ -633,7 +656,11 @@
         const nRep = (t.replies || []).length;
         return (
           '<article class="teams-post' + (t.type === 'announcement' ? ' teams-post--announcement' : '') + '" data-tmpost="' + escapeHtml(t.id) + '">' +
-            (t.type === 'announcement' ? '<div class="teams-post__banner"><span class="collab-badge collab-badge--warn">Aankondiging</span></div>' : '') +
+            (t.type === 'announcement'
+              ? '<div class="teams-post__banner"><span class="collab-badge collab-badge--warn">Aankondiging</span>' +
+                  (t.headline ? '<strong class="teams-post__headline">' + escapeHtml(t.headline) + '</strong>' : '') +
+                '</div>'
+              : '') +
             '<div class="teams-post__main">' +
               avatarHtml(t.author) +
               '<div class="teams-post__content">' +
@@ -647,6 +674,7 @@
             '<div class="teams-replybar">' +
               '<span class="teams-replybar__ico" aria-hidden="true">' + icon('reply') + '</span>' +
               '<input type="text" class="teams-replybar__input" data-tminput="reply-' + escapeHtml(t.id) + '" value="' + escapeHtml(ui.drafts['reply-' + t.id] || '') + '" placeholder="Antwoorden (gebruik evt. @naam)" aria-label="Antwoord op thread">' +
+              '<button type="button" class="teams-icon-btn teams-replybar__at" data-tmact="reply-mention" data-tid="' + escapeHtml(t.id) + '" aria-label="Iemand vermelden in antwoord (@)" title="Voeg @Stagebegeleider toe">' + icon('at') + '</button>' +
               '<button type="button" class="teams-btn teams-btn--primary" data-tmact="reply" data-tid="' + escapeHtml(t.id) + '">Beantwoorden</button>' +
             '</div>' +
           '</article>'
@@ -670,16 +698,20 @@
           '</div>'
         : '';
 
+      const isAnn = ui.drafts['post-type'] === 'announcement';
       const composer =
         '<div class="teams-composer' + (ui.composerExpanded ? ' is-expanded' : '') + '">' +
           '<div class="teams-composer__box">' +
             '<div class="teams-composer__top">' +
               '<span class="teams-composer__lbl">Nieuw bericht in #' + escapeHtml(ch.name) + '</span>' +
               '<select class="teams-composer__type" data-tminput="post-type" aria-label="Berichttype">' +
-                '<option value="post"' + (ui.drafts['post-type'] !== 'announcement' ? ' selected' : '') + '>Standaard bericht</option>' +
-                '<option value="announcement"' + (ui.drafts['post-type'] === 'announcement' ? ' selected' : '') + '>Aankondiging (met banner)</option>' +
+                '<option value="post"' + (!isAnn ? ' selected' : '') + '>Standaard bericht</option>' +
+                '<option value="announcement"' + (isAnn ? ' selected' : '') + '>Aankondiging (met banner)</option>' +
               '</select>' +
             '</div>' +
+            (isAnn
+              ? '<input type="text" class="teams-field teams-composer__headline" data-tminput="post-headline" value="' + escapeHtml(ui.drafts['post-headline'] || '') + '" placeholder="Kop van aankondiging (optioneel, bijv. Belangrijke teamupdate)" aria-label="Kop van aankondiging">'
+              : '') +
             (ui.composerExpanded
               ? '<div class="teams-composer__fmt" role="toolbar" aria-label="Tekstopmaak">' +
                   '<button type="button" class="teams-fmt-btn" data-tmfmt="bold" aria-label="Vet" title="Vet (**tekst**)"><b>B</b></button>' +
@@ -714,6 +746,7 @@
 
     function renderFiles(ch) {
       const coFile = ui.coauthorFileId ? state.files.find(function (x) { return x.id === ui.coauthorFileId; }) : null;
+      const coSavedStamp = coFile && ui.coauthorSavedAt[coFile.id] ? ' · ' + ui.coauthorSavedAt[coFile.id] : '';
       return (
         '<div class="teams-files">' +
           '<div class="teams-files__crumb">Bestanden <span aria-hidden="true">›</span> ' + escapeHtml(ch.name) + '</div>' +
@@ -742,9 +775,9 @@
             ? '<div class="teams-coauthor-box">' +
                 '<div class="teams-coauthor-head">' +
                   '<strong class="teams-inline-lbl">' + icon('file', 'teams-ico--sm') + '<span>Live samenwerken in Teams — ' + escapeHtml(coFile.name) + '</span></strong>' +
-                  '<span class="collab-badge collab-badge--ok">● Sanne (collega) bewerkt mee · Automatisch opgeslagen</span>' +
+                  '<span class="collab-badge collab-badge--ok" data-tm-cosaved="true">● Sanne (collega) bewerkt mee · Opgeslagen in SharePoint' + escapeHtml(coSavedStamp) + '</span>' +
                 '</div>' +
-                '<textarea class="teams-coauthor-textarea" data-tminput="coauthor-body" aria-label="Samen bewerken in ' + escapeHtml(coFile.name) + '" placeholder="Typ hier direct samen met je team in het bestand...">' + escapeHtml(ui.coauthorDrafts[coFile.id] || 'Projectplanning Week 1 — Gedeelde afspraken:\n• Taakverdeling goedgekeurd door het team.\n• Deadline inleveren: vrijdag 15:00 uur.') + '</textarea>' +
+                '<textarea class="teams-coauthor-textarea" data-tminput="coauthor-body" aria-label="Samen bewerken in ' + escapeHtml(coFile.name) + '" placeholder="Typ hier direct samen met je team in het bestand...">' + escapeHtml(ui.coauthorDrafts[coFile.id] !== undefined ? ui.coauthorDrafts[coFile.id] : buildCoauthorStarter(coFile.name)) + '</textarea>' +
               '</div>'
             : '') +
           '<div class="teams-addtab">' +
@@ -787,16 +820,47 @@
             '<strong>Je presenteert: gedeeld app-venster</strong>' +
             '<span class="collab-badge collab-badge--ok">AVG-veilig: e-mail &amp; chat verborgen</span>' +
           '</div>'
-        : '';
+        : ui.screenLeakPreview
+          ? '<div class="teams-tile teams-tile--leak" data-tm-leak-preview="true" role="alert">' +
+              '<strong>⚠ AVG-datalek op je gedeelde scherm!</strong>' +
+              '<div class="teams-leak-mock" aria-label="Voorbeeld van zichtbare privémeldingen op volledig bureaublad">' +
+                '<div class="teams-leak-mock__toast"><strong>Outlook-melding:</strong> Vertrouwelijk — BSN &amp; ziekmelding klant J. Jansen</div>' +
+                '<div class="teams-leak-mock__toast"><strong>Privéchat:</strong> Kun je het tijdelijke wachtwoord doorsturen?</div>' +
+              '</div>' +
+              '<button type="button" class="teams-btn teams-btn--primary" data-tmact="stop-leak-share">Delen stoppen &amp; alleen Venster delen</button>' +
+            '</div>'
+          : '';
       const breakoutTile = m.breakoutRoomsCreated
         ? '<div class="teams-tile teams-tile--rooms"><strong>Breakout rooms actief</strong><span class="collab-badge collab-badge--ok">Groep 1 &amp; Groep 2 klaar</span></div>'
         : '';
 
+      const guestAdmitted = Boolean(m.lobbyEnabled && ui.lobbyGuestStatus === 'admitted');
+      const totalPeople = (m.joined ? 4 : 3) + (guestAdmitted ? 1 : 0);
+      let lobbyBlock = '';
+      if (m.lobbyEnabled) {
+        if (ui.lobbyGuestStatus === 'waiting') {
+          lobbyBlock =
+            '<div class="teams-meetpanel__sec">Wachten in lobby (1)</div>' +
+            '<div class="teams-meetpanel__lobby">' +
+              '<div class="teams-meetpanel__row">' + avatarHtml('Gast extern', 'sm') + '<span>gast@extern-mail.nl</span></div>' +
+              '<div class="teams-meetpanel__lobby-acts">' +
+                '<button type="button" class="teams-btn teams-btn--primary" data-tmact="lobby-admit">Toelaten</button>' +
+                '<button type="button" class="teams-btn teams-btn--danger" data-tmact="lobby-deny">Weigeren</button>' +
+              '</div>' +
+            '</div>';
+        } else if (ui.lobbyGuestStatus === 'denied') {
+          lobbyBlock =
+            '<div class="teams-meetpanel__sec">Lobby (0)</div>' +
+            '<div class="teams-meetpanel__note">gast@extern-mail.nl geweigerd in de lobby (AVG-beveiligd).</div>';
+        }
+      }
+
       const sidePanel = ui.meetPanel === 'people'
-        ? '<aside class="teams-meetpanel" aria-label="Personen"><strong>Personen (' + (m.joined ? 4 : 3) + ')</strong>' +
-            (m.lobbyEnabled ? '<div class="teams-meetpanel__sec">Wachten in lobby (1)</div><div class="teams-meetpanel__row">' + avatarHtml('Gast extern', 'sm') + '<span>gast@extern-mail.nl</span></div>' : '') +
+        ? '<aside class="teams-meetpanel" aria-label="Personen"><strong>Personen (' + totalPeople + ')</strong>' +
+            lobbyBlock +
             '<div class="teams-meetpanel__sec">In deze vergadering</div>' +
             others.map(function (p) { return '<div class="teams-meetpanel__row">' + avatarHtml(p.name, 'sm') + '<span>' + escapeHtml(p.name) + '</span></div>'; }).join('') +
+            (guestAdmitted ? '<div class="teams-meetpanel__row">' + avatarHtml('Gast extern', 'sm') + '<span>gast@extern-mail.nl <span class="collab-badge">Gast toegelaten</span></span></div>' : '') +
             (m.joined ? '<div class="teams-meetpanel__row">' + avatarHtml('Jij (Student)', 'sm') + '<span class="teams-inline-lbl"><span>Jij (Student)</span>' + (m.handRaised ? icon('hand', 'teams-ico--xs') : '') + '</span></div>' : '') +
           '</aside>'
         : ui.meetPanel === 'chat'
@@ -840,12 +904,18 @@
           (ui.shareTray
             ? '<div class="teams-sharetray" role="group" aria-label="Inhoud delen">' +
                 '<span class="teams-sharetray__title">Inhoud delen</span>' +
-                '<button type="button" class="teams-sharecard teams-sharecard--safe" data-tmact="share-window" aria-pressed="' + (m.shareMode === 'window') + '"><span class="teams-sharecard__thumb teams-sharecard__thumb--win" aria-hidden="true"></span><span><strong>Venster</strong><small>Alleen app-venster delen (AVG-veilig)</small></span></button>' +
-                '<button type="button" class="teams-sharecard teams-sharecard--danger" data-tmact="share-screen"><span class="teams-sharecard__thumb" aria-hidden="true"></span><span><strong>Scherm</strong><small>Volledig bureaublad delen (incl. e-mail/chat)</small></span></button>' +
+                '<button type="button" class="teams-sharecard teams-sharecard--safe" data-tmact="share-window" aria-pressed="' + (m.shareMode === 'window') + '">' +
+                  '<span class="teams-sharecard__thumb teams-sharecard__thumb--win" aria-hidden="true"><span class="teams-thumb-bar"></span><span class="teams-thumb-line"></span><span class="teams-thumb-line"></span></span>' +
+                  '<span><strong>Venster</strong><small>Alleen app-venster delen (AVG-veilig)</small></span>' +
+                '</button>' +
+                '<button type="button" class="teams-sharecard teams-sharecard--danger" data-tmact="share-screen">' +
+                  '<span class="teams-sharecard__thumb teams-sharecard__thumb--screen" aria-hidden="true"><span class="teams-thumb-bar"></span><span class="teams-thumb-line"></span><span class="teams-thumb-toast"></span></span>' +
+                  '<span><strong>Scherm</strong><small>Volledig bureaublad delen (incl. e-mail/chat)</small></span>' +
+                '</button>' +
               '</div>'
             : '') +
           '<div class="teams-meetbody' + (sidePanel ? ' has-panel' : '') + '">' +
-            '<div class="teams-stage-grid teams-stage' + (ui.meetLayout === 'speaker' || m.shareMode === 'window' ? ' teams-stage--speaker' : '') + '" aria-label="Teams vergaderpodium">' +
+            '<div class="teams-stage-grid teams-stage' + (ui.meetLayout === 'speaker' || m.shareMode === 'window' || ui.screenLeakPreview ? ' teams-stage--speaker' : '') + '" aria-label="Teams vergaderpodium">' +
               shareTile + othersHtml + meTile + breakoutTile +
               (!m.joined ? '<div class="teams-prejoin" role="status">Je bent nog niet verbonden. Kies je audio- en video-instellingen en klik op <strong>Deelnemen aan vergadering</strong>.</div>' : '') +
             '</div>' +
@@ -1202,6 +1272,9 @@
         });
         draftInputs[d].addEventListener('change', function () {
           ui.drafts[key] = this.value;
+          if (key === 'post-type') {
+            render();
+          }
         });
       }
 
@@ -1233,6 +1306,12 @@
       if (coArea && ui.coauthorFileId) {
         coArea.addEventListener('input', function () {
           ui.coauthorDrafts[ui.coauthorFileId] = this.value;
+          const stamp = nowLabel();
+          ui.coauthorSavedAt[ui.coauthorFileId] = stamp;
+          const savedBadge = containerEl.querySelector('[data-tm-cosaved="true"]');
+          if (savedBadge) {
+            savedBadge.textContent = '● Sanne (collega) bewerkt mee · Opgeslagen in SharePoint · ' + stamp;
+          }
         });
       }
 
@@ -1380,6 +1459,21 @@
       } else if (act === 'focus-reply') {
         const inp = containerEl.querySelector('[data-tminput="reply-' + tidAttr + '"]');
         if (inp) inp.focus();
+      } else if (act === 'reply-mention') {
+        const tid = tidAttr;
+        if (!tid) return;
+        const inp = containerEl.querySelector('[data-tminput="reply-' + tid + '"]');
+        const cur = (inp ? inp.value : ui.drafts['reply-' + tid]) || '';
+        const sep = cur && !/\s$/.test(cur) ? ' ' : '';
+        const nextVal = cur + sep + '@Stagebegeleider ';
+        ui.drafts['reply-' + tid] = nextVal;
+        if (inp) {
+          inp.value = nextVal;
+          try {
+            inp.focus({ preventScroll: true });
+            inp.setSelectionRange(nextVal.length, nextVal.length);
+          } catch (_err) {}
+        }
       } else if (act === 'clear-search') {
         ui.search = '';
         render();
@@ -1405,6 +1499,23 @@
         ui.meetChatMsgs.push({ author: 'Jij (Student)', text: txt });
         ui.drafts['meet-chat'] = '';
         render();
+      } else if (act === 'lobby-admit') {
+        ui.lobbyGuestStatus = 'admitted';
+        render();
+        feedback('Externe gast (gast@extern-mail.nl) toegelaten uit de lobby. Controleer bij vertrouwelijk overleg altijd eerst of externen wel mogen meeluisteren.');
+      } else if (act === 'lobby-deny') {
+        ui.lobbyGuestStatus = 'denied';
+        render();
+        feedback('Externe gast (gast@extern-mail.nl) geweigerd in de lobby — goede AVG-controle op wie toegang krijgt tot de vergadering.');
+      } else if (act === 'stop-leak-share') {
+        ui.screenLeakPreview = false;
+        if (!state.meeting.joined) {
+          render();
+          feedback('Voorbeeld gesloten. Klik eerst op "Deelnemen aan vergadering" en deel daarna alleen een app-venster (AVG-veilig).');
+          return;
+        }
+        state.meeting.shareMode = 'window';
+        sync('Volledig bureaublad gestopt! Alleen het specifieke app-venster wordt nu gedeeld (AVG-veilige schermdeel-hygiëne).', 'success');
       } else if (act === 'add-chan') {
         const inp = containerEl.querySelector('[data-tminput="new-chan"]');
         const priv = containerEl.querySelector('[data-tminput="new-chan-priv"]');
@@ -1420,7 +1531,16 @@
         state.activeChannelId = id;
         ui.drafts['new-chan'] = '';
         ui.drafts['new-chan-priv'] = false;
-        sync('Kanaal "#' + nm + '" aangemaakt.');
+        const rules = cfg.checks && typeof cfg.checks === 'object' ? Object.values(cfg.checks) : [];
+        const privCheck = rules.find(function (r) { return r && r.type === 'channelCreated' && r.isPrivate === true; });
+        if (privCheck && !isPriv) {
+          sync(
+            'Kanaal "#' + nm + '" aangemaakt als standaard kanaal, maar deze opdracht vraagt om een Privékanaal (beperkte toegang). Vink eerst "Privékanaal (beperkte toegang)" aan voor vertrouwelijke onderwerpen.',
+            'info'
+          );
+          return;
+        }
+        sync('Kanaal "#' + nm + '" aangemaakt.' + (isPriv ? ' (Privékanaal met beperkte toegang)' : ''), 'success');
       } else if (act === 'reply') {
         const tid = tidAttr;
         const inp = containerEl.querySelector('[data-tminput="reply-' + tid + '"]');
@@ -1434,28 +1554,52 @@
           th.replies.push({ author: 'Jij (Student)', text: txt });
           ui.times[th.id + ':' + (th.replies.length - 1)] = nowLabel();
           ui.drafts['reply-' + tid] = '';
+          const rules = cfg.checks && typeof cfg.checks === 'object' ? Object.values(cfg.checks) : [];
+          const repCheck = rules.find(function (r) {
+            return r && r.type === 'threadReply' && (!r.threadId || r.threadId === tid);
+          });
+          if (repCheck && repCheck.requireMention && txt.indexOf('@') === -1) {
+            sync(
+              'Antwoord geplaatst in de thread, maar zonder @vermelding. Klik op het @-knopje (bijv. @Stagebegeleider) zodat de ontvanger direct een Teams-melding ontvangt.',
+              'info'
+            );
+            return;
+          }
+          if (repCheck && repCheck.includes && txt.toLowerCase().indexOf(String(repCheck.includes).toLowerCase()) === -1) {
+            sync(
+              'Antwoord geplaatst in de thread — tip: neem ook "' + repCheck.includes + '" op in je reactie zodat de inhoud aansluit op de opdracht.',
+              'info'
+            );
+            return;
+          }
           sync('Antwoord netjes geplaatst in de bestaande thread.', 'success');
         }
       } else if (act === 'new-post') {
         const tSel = containerEl.querySelector('[data-tminput="post-type"]');
         const inp = containerEl.querySelector('[data-tminput="post-text"]');
+        const headInp = containerEl.querySelector('[data-tminput="post-headline"]');
         const txt = inp ? inp.value.trim() : '';
         if (txt.length < 5) {
           recordErr('Schrijf een volledig bericht voordat je het in het kanaal plaatst.');
           return;
         }
-        const postType = tSel ? tSel.value : 'post';
+        const postType = (tSel && tSel.value) || ui.drafts['post-type'] || 'post';
+        const headline = postType === 'announcement'
+          ? ((headInp ? headInp.value : ui.drafts['post-headline']) || '').trim()
+          : '';
         const newId = 'th_' + (state.threads.length + 1);
         state.threads.push({
           id: newId,
           channelId: ch.id,
           author: 'Jij (Student)',
           type: postType,
+          headline,
           text: txt,
           replies: [],
         });
         ui.times[newId] = nowLabel();
         ui.drafts['post-text'] = '';
+        ui.drafts['post-headline'] = '';
         ui.drafts['post-type'] = 'post';
         ui.mentionPickerOpen = false;
         ui.search = '';
@@ -1471,6 +1615,11 @@
           const expectedCh = state.channels.find(function (c) { return c.id === postCheck.channelId; });
           sync(
             'Bericht geplaatst in #' + ch.name + ', maar voor deze opdracht hoort het bericht in #' + (expectedCh ? expectedCh.name : postCheck.channelId) + '. In Microsoft Teams houd je onderwerpen per kanaal gescheiden zodat de juiste collega\'s het direct terugvinden.',
+            'info'
+          );
+        } else if (postCheck && postCheck.channelNameIncludes && ch.name.toLowerCase().indexOf(String(postCheck.channelNameIncludes).toLowerCase()) === -1) {
+          sync(
+            'Bericht geplaatst in #' + ch.name + ', maar voor deze opdracht hoort het bericht in een kanaal met "' + postCheck.channelNameIncludes + '" in de naam. Schakel links eerst naar het juiste kanaal.',
             'info'
           );
         } else if (postCheck && postCheck.postType === 'announcement' && postType !== 'announcement') {
@@ -1515,7 +1664,10 @@
         sync('Tabblad "' + nm + '" gekoppeld aan #' + ch.name + '.');
       } else if (act === 'toggle-join') {
         state.meeting.joined = !state.meeting.joined;
-        if (!state.meeting.joined) ui.shareTray = false;
+        if (!state.meeting.joined) {
+          ui.shareTray = false;
+          ui.screenLeakPreview = false;
+        }
         sync(state.meeting.joined ? 'Deelgenomen aan de Teams-vergadering.' : 'Vergadering verlaten.');
       } else if (act === 'toggle-mute') {
         state.meeting.micMuted = !state.meeting.micMuted;
@@ -1532,9 +1684,13 @@
         sync(state.meeting.handRaised ? 'Hand opgestoken om het woord te vragen.' : 'Hand omlaag.');
       } else if (act === 'toggle-lobby') {
         state.meeting.lobbyEnabled = !state.meeting.lobbyEnabled;
+        if (state.meeting.lobbyEnabled && ui.lobbyGuestStatus === 'denied') {
+          ui.lobbyGuestStatus = 'waiting';
+        }
         sync(state.meeting.lobbyEnabled ? 'Lobby ingeschakeld zodat externen eerst worden toegelaten.' : 'Lobby uitgeschakeld.');
       } else if (act === 'share-screen') {
         ui.shareTray = false;
+        ui.screenLeakPreview = true;
         render();
         recordErr('Privacyrisico! Als je je volledige bureaublad deelt kunnen vertrouwelijke e-mails of chatmeldingen in beeld komen. Kies "Alleen app-venster delen"!');
       } else if (act === 'share-window') {
@@ -1546,8 +1702,13 @@
         }
         state.meeting.shareMode = 'window';
         ui.shareTray = false;
+        ui.screenLeakPreview = false;
         sync('Alleen het specifieke app-venster gedeeld (AVG-veilige schermdeel-hygiëne).', 'success');
       } else if (act === 'ask-consent') {
+        if (!state.meeting.joined) {
+          feedback('Klik eerst op "Deelnemen aan vergadering" voordat je toestemming voor een opname vraagt in Microsoft Teams.');
+          return;
+        }
         state.meeting.recordingConsentAsked = true;
         sync('Alle deelnemers hebben toestemming gegeven voor de opname (AVG).');
       } else if (act === 'start-rec') {
@@ -1624,6 +1785,7 @@
     evaluateMission,
     formatTeamsMentions,
     getTeamsFileBadge,
+    buildCoauthorStarter,
   };
 
   const ns = (global.O365 = global.O365 || {});

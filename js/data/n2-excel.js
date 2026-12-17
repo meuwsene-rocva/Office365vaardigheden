@@ -1010,8 +1010,8 @@
         "id": "n2-excel-w4-m1",
         "title": "Opdracht 1: Verkooplijst sorteren van hoog naar laag",
         "engine": "excel",
-        "briefing": "Zet eerst op tabblad \"Beeld\" de koprij vast via \"Titels blokkeren → Bovenste rij blokkeren\" zodat de kolomnamen in beeld blijven, en sorteer daarna op tabblad \"Gegevens\" kolom B van hoog naar laag (\"Sorteer B (Z-A / 9-0)\").",
-        "hint": "Gebruik Beeld → Titels blokkeren voor het vastzetten van rij 1 en Gegevens → Sorteren voor \"Sorteer B (Z-A / 9-0)\".",
+        "briefing": "Zet eerst op tabblad \"Beeld\" de koprij vast via \"Titels blokkeren → Bovenste rij blokkeren\" zodat de kolomnamen in beeld blijven, en sorteer daarna op tabblad \"Gegevens\" kolom B van hoog naar laag (\"Aflopend sorteren (Z → A / 9 → 0)\").",
+        "hint": "Gebruik Beeld → Titels blokkeren voor het vastzetten van rij 1 en Gegevens → Sorteren voor \"Aflopend sorteren (Z → A / 9 → 0)\".",
         "checklist": [
           {
             "id": "c1",
@@ -1291,8 +1291,8 @@
         "id": "n2-excel-w5-m1",
         "title": "Praktijkproef 1: Weekbudget optellen en valuta opmaken",
         "engine": "excel",
-        "briefing": "Bereken de regelbedragen (D2 =B2*C2 en doorvoeren t/m D4), bereken het totaal in D5 met =SOM(D2:D4) en maak D5 op als € Valuta.",
-        "hint": "Vul =B2*C2 in D2, klik op Start op \"Doorvoeren ▾\", zet =SOM(D2:D4) in D5 en klik op € Valuta.",
+        "briefing": "Bereken in cel D2 het regelbedrag (aantal in B2 vermenigvuldigd met prijs in C2) en voer de formule door t/m D4. Tel daarna in cel D5 het weektotaal van D2:D4 op met de functie SOM en maak D5 op als € Valuta.",
+        "hint": "Begin elke formule met = (bijv. =cel1*cel2 voor het regelbedrag en =SOM(begin:eind) voor het totaal), gebruik \"Doorvoeren ▾\" en kies daarna € Valuta.",
         "checklist": [
           {
             "id": "c1",
@@ -1300,7 +1300,7 @@
           },
           {
             "id": "c2",
-            "label": "Totaal in D5 berekend via =SOM(D2:D4) (uitkomst 220)"
+            "label": "Totaal in D5 berekend met een SOM-formule (uitkomst 220)"
           },
           {
             "id": "c3",
@@ -1400,8 +1400,8 @@
         "id": "n2-excel-w5-m2",
         "title": "Praktijkproef 2: Gemiddelde en hoogste verkoop berekenen",
         "engine": "excel",
-        "briefing": "Bereken in B6 het gemiddelde met =GEMIDDELDE(B2:B5) en in B7 de hoogste dagomzet met =MAX(B2:B5).",
-        "hint": "Gebruik =GEMIDDELDE(B2:B5) in B6 en =MAX(B2:B5) in B7.",
+        "briefing": "Bereken in cel B6 de gemiddelde dagomzet over het bereik B2:B5 (functie GEMIDDELDE) en bepaal in cel B7 de hoogste dagomzet over hetzelfde bereik (functie MAX).",
+        "hint": "Gebruik de structuur =GEMIDDELDE(bereik) in B6 en =MAX(bereik) in B7 (of Engels AVERAGE / MAX).",
         "checklist": [
           {
             "id": "c1",

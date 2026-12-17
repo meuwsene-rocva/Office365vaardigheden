@@ -327,8 +327,53 @@
           }
         ],
         "config": {
-          "deckTitle": "Leesbaarheid_N2.pptx",
+          "deckTitle": "WijkteamWest_Leesbaarheid_N2.pptx",
           "initialTab": "diamodel",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Buurtbijeenkomst Wijkteam West",
+              "subtitle": "Informatieavond voor bewoners en mantelzorgers",
+              "layout": "title",
+              "section": "Introductie",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Doel bijeenkomst",
+                  "content": "Korte uitleg over het wekelijkse inloopspreekuur en ondersteuning in de wijk."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Hulpvragen en inloopspreekuur",
+              "layout": "content",
+              "section": "Inhoud",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Kernpunten",
+                  "content": "Elke dinsdag en donderdag 09:00–12:00 • Gratis advies over wonen, werk en formulieren."
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Contact en locatie Buurthuis West",
+              "layout": "content",
+              "section": "Afsluiting",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Bereikbaarheid",
+                  "content": "Balie Buurthuis West • Telefoon 020-5550148 • Spreekuur zonder afspraak."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "masterConfig",
@@ -386,7 +431,7 @@
         "id": "n2-powerpoint-w2-m3",
         "title": "Opdracht 3: Voettekst via het Diamodel toevoegen aan alle dia’s",
         "engine": "powerpoint",
-        "briefing": "Zet via \"Ontwerpen\" een nette voettekst met \"Westpoort\" op alle dia’s en activeer het thema \"ROCvA Huisstijl\".",
+        "briefing": "Voor de gezamenlijke presentatie van Wijkteam West en ROCvA Westpoort zet je via \"Ontwerpen\" een vaste voettekst met \"Westpoort\" op alle dia’s en activeer je het thema \"ROCvA Huisstijl\".",
         "hint": "Typ \"ROCvA Westpoort\" in het voettekstveld, klik \"Voettekst toepassen\" en kies het ROCvA-thema.",
         "checklist": [
           {
@@ -399,8 +444,53 @@
           }
         ],
         "config": {
-          "deckTitle": "Huisstijl_N2.pptx",
+          "deckTitle": "WijkteamWest_Huisstijl_N2.pptx",
           "initialTab": "diamodel",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Samenwerking Wijkteam West & Stageklas",
+              "subtitle": "Buurtproject Zorg & Dienstverlening",
+              "layout": "title",
+              "section": "Start",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Projectteam",
+                  "content": "Stagiairs MBO Niveau 2 ondersteunen bij bewonersactiviteiten."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Activiteitenkalender oktober",
+              "layout": "content",
+              "section": "Programma",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Planning",
+                  "content": "Week 1: Koffieochtend • Week 2: Digitaal loket • Week 3: Buurtlunch."
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Afspraken en begeleiding",
+              "layout": "content",
+              "section": "Afsluiting",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Evaluatie",
+                  "content": "Elke vrijdag korte terugkoppeling met de wijkcoördinator."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "masterConfig",
@@ -490,7 +580,7 @@
         "id": "n2-powerpoint-w3-m1",
         "title": "Opdracht 1: Compacte overzichtstabel op de dia plaatsen",
         "engine": "powerpoint",
-        "briefing": "Voeg via \"Invoegen\" een Tabel toe op dia 1 en zet de dia-indeling via Start op \"Vergelijking\".",
+        "briefing": "Voor de kwartaalbespreking van Facilitair Beheer Campus wil je voorjaar en zomer overzichtelijk naast elkaar tonen. Voeg via \"Invoegen\" een Tabel toe op dia 1 en zet de dia-indeling via Start op \"Vergelijking\".",
         "hint": "Invoegen → Illustraties & Media ▾ → + Tabel; Start → Indeling: Vergelijking.",
         "checklist": [
           {
@@ -508,7 +598,7 @@
           "slides": [
             {
               "id": "s1",
-              "title": "Overzicht winkelacties",
+              "title": "Overzicht meldingen en winkelacties",
               "layout": "content",
               "section": "Inhoud",
               "objects": [
@@ -516,7 +606,7 @@
                   "id": "o1",
                   "type": "text",
                   "label": "Toelichting",
-                  "content": "Vergelijking voorjaar en zomer"
+                  "content": "Vergelijking voorjaar en zomer op de campus"
                 }
               ]
             }
@@ -593,7 +683,7 @@
         "id": "n2-powerpoint-w3-m3",
         "title": "Opdracht 3: Visualisatie met grafiek toevoegen en groeperen",
         "engine": "powerpoint",
-        "briefing": "Voeg op Invoegen een Grafiek toe bij het tekstblok en klik op \"Objecten groeperen\" zodat ze samen één net blok vormen.",
+        "briefing": "Voor het maandoverleg van Facilitair Beheer Campus voeg je op Invoegen een Grafiek toe bij het tekstblok en klik je op \"Objecten groeperen\" zodat tekst en grafiek samen één net blok vormen.",
         "hint": "Klik eerst op \"+ Grafiek\" en daarna op \"Objecten groeperen\".",
         "checklist": [
           {
@@ -708,7 +798,7 @@
         "id": "n2-powerpoint-w4-m1",
         "title": "Opdracht 1: Rustige overgang Vervagen op alle dia’s instellen",
         "engine": "powerpoint",
-        "briefing": "Open het tabblad \"Overgangen\". Kies de rustige overgang \"Vervagen\" en klik op \"Overal toepassen\" voor een professionele eenheid.",
+        "briefing": "Bakkerij De Molen presenteert het nieuwe assortiment aan zakelijke horecaklanten. Open het tabblad \"Overgangen\", kies de rustige overgang \"Vervagen\" en klik op \"Overal toepassen\" voor een professionele eenheid.",
         "hint": "Klik op tabblad Overgangen eerst op \"Vervagen\" en daarna op \"Overal toepassen\".",
         "checklist": [
           {
@@ -721,8 +811,56 @@
           }
         ],
         "config": {
-          "deckTitle": "Overgangen_N2.pptx",
+          "deckTitle": "BakkerijDeMolen_Overgangen_N2.pptx",
           "initialTab": "overgangen",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Klantpresentatie Bakkerij De Molen",
+              "subtitle": "Ambachtelijk brood- en banketassortiment voor horeca",
+              "layout": "title",
+              "section": "Welkom",
+              "transition": "none",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Introductie",
+                  "content": "Dagverse levering in Amsterdam Westpoort en omgeving."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Nieuw broodassortiment & allergenen",
+              "layout": "content",
+              "section": "Assortiment",
+              "transition": "none",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Producten",
+                  "content": "Desembrood, volkoren bollen en glutenvrije opties met duidelijke etikettering."
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Bezorgtijden en bestelafspraken",
+              "layout": "content",
+              "section": "Logistiek",
+              "transition": "none",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Levering",
+                  "content": "Bestellen vóór 16:00 uur • Levering volgende ochtend tussen 06:30 en 08:00."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "transitionApplied",
@@ -740,7 +878,7 @@
         "id": "n2-powerpoint-w4-m2",
         "title": "Opdracht 2: Sprekersnotities schrijven voor je presentatie",
         "engine": "powerpoint",
-        "briefing": "Schrijf in het vak \"Sprekersnotities\" onder dia 1 een duidelijke spreekhint van minimaal 15 tekens, sla deze op en test je notities via tabblad \"Diavoorstelling\" → \"Presentatorweergave\".",
+        "briefing": "Schrijf in het vak \"Sprekersnotities\" onder dia 1 een duidelijke spreekhint van minimaal 15 tekens voor de klantpresentatie van Bakkerij De Molen, sla deze op en test je notities via tabblad \"Diavoorstelling\" → \"Presentatorweergave\".",
         "hint": "Sla eerst je sprekersnotitie op en klik op tabblad Diavoorstelling op \"Presentatorweergave\".",
         "checklist": [
           {
@@ -753,7 +891,55 @@
           }
         ],
         "config": {
-          "deckTitle": "Notities_N2.pptx",
+          "deckTitle": "BakkerijDeMolen_Notities_N2.pptx",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Horecaleveringen Bakkerij De Molen",
+              "subtitle": "Snel, vers en betrouwbaar in Amsterdam West",
+              "layout": "title",
+              "section": "Start",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Kernboodschap",
+                  "content": "Vaste bezorgroute en persoonlijk aanspreekpunt voor elke klant."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Kwaliteitscontrole versproducten",
+              "layout": "content",
+              "section": "Kwaliteit",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Hygiëne & versheid",
+                  "content": "Dagelijkse temperatuurcheck en HACCP-registratie vóór vertrek."
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Contact met planning en bakkerij",
+              "layout": "content",
+              "section": "Contact",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Bereikbaarheid",
+                  "content": "Orderdesk ma–za 05:30–16:30 • Spoedwijzigingen telefonisch doorgeven."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "slideNotesMinLength",
@@ -771,7 +957,7 @@
         "id": "n2-powerpoint-w4-m3",
         "title": "Opdracht 3: Presentatie oefenen in Presentatorweergave en exporteren",
         "engine": "powerpoint",
-        "briefing": "Ga naar \"Diavoorstelling\", test je dia’s met \"Presentatorweergave\" en exporteer een versie als PDF voor je docent.",
+        "briefing": "De klantpresentatie van Bakkerij De Molen is klaar voor de generale repetitie. Ga naar \"Diavoorstelling\", test je dia’s met \"Presentatorweergave\" en exporteer een versie als PDF voor je praktijkbegeleider.",
         "hint": "Klik op tabblad Diavoorstelling op beide knoppen.",
         "checklist": [
           {
@@ -784,8 +970,56 @@
           }
         ],
         "config": {
-          "deckTitle": "Presenteren_N2.pptx",
+          "deckTitle": "BakkerijDeMolen_Eindversie_N2.pptx",
           "initialTab": "presenteren",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Eindpresentatie Bakkerij De Molen",
+              "subtitle": "Klantgesprek horeca — najaarsaanbod 2026",
+              "layout": "title",
+              "section": "Start",
+              "notes": "Begin met welkomstwoord en deel kort de 3 onderdelen van dit klantgesprek.",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Agenda",
+                  "content": "1. Assortiment • 2. Leverbetrouwbaarheid • 3. Proeflevering afspreken."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Klantfeedback en leverbetrouwbaarheid",
+              "layout": "content",
+              "section": "Resultaten",
+              "notes": "Benoem het percentage op tijd geleverde bestellingen (98,4%) en vraag naar voorkeuren.",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Prestaties",
+                  "content": "98,4% op tijd geleverd • Klantwaardering 8,7 bij lokale horecapartners."
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Afsluiting en vervolgafspraken",
+              "layout": "content",
+              "section": "Afsluiting",
+              "notes": "Bedank de aanwezigen en spreek een datum af voor het proefpakket.",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Vervolg",
+                  "content": "Gratis proefpakket inplannen en PDF-overzicht direct nasturen."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "presenterOrExport",

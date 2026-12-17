@@ -94,6 +94,53 @@
               "id": "root",
               "name": "Mijn bestanden",
               "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Administratiekantoor Amstel",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Startchecklist_Amstel_2026.docx",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Inwerkdocument)"
+              ],
+              "metadata": {
+                "afdeling": "Administratie",
+                "status": "Definitief"
+              },
+              "share": {
+                "scope": "private",
+                "role": "view",
+                "expiry": ""
+              }
+            },
+            {
+              "id": "f2",
+              "name": "Inwerkrooster_Balie_Amstel.pdf",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Weekplanning)"
+              ],
+              "metadata": {
+                "afdeling": "Balie",
+                "status": "Definitief"
+              },
+              "share": {
+                "scope": "private",
+                "role": "view",
+                "expiry": ""
+              }
             }
           ],
           "checks": {
@@ -114,8 +161,8 @@
         "id": "n2-onedrive-sharepoint-w1-m2",
         "title": "Opdracht 2: Archiefmap aanmaken en oud document verplaatsen",
         "engine": "onedrive",
-        "briefing": "Maak een map \"03_Archief\" aan en verplaats het verouderde bestand vanuit Mijn bestanden naar deze archiefmap door het te slepen naar de map (of via \"••• Meer ▾ → Verplaatsen naar map…\").",
-        "hint": "Maak eerst \"03_Archief\" via Rechtermuisknop → Nieuw ▸ Map (of + Nieuw ▾) en sleep het bestand daarna op de gele map (of gebruik \"••• Meer ▾ → Verplaatsen naar map…\").",
+        "briefing": "Maak een map \"03_Archief\" aan en verplaats het verouderde bestand vanuit Mijn bestanden naar deze archiefmap door het te slepen naar de map (of via de knop \"Verplaatsen\" in de werkbalk).",
+        "hint": "Maak eerst \"03_Archief\" via Rechtermuisknop → Nieuw ▸ Map (of + Nieuw ▾) en sleep het bestand daarna op de gele map (of gebruik de knop \"Verplaatsen\" in de werkbalk).",
         "checklist": [
           {
             "id": "c1",
@@ -166,7 +213,7 @@
         "title": "Opdracht 3: Losse stagebestanden sorteren in de juiste hoofdmappen",
         "engine": "onedrive",
         "briefing": "Zet \"BPV_Logboek_2026.docx\" in de map \"01_Stage\" en \"Evaluatie_Docent.pdf\" in de map \"02_Beoordelingen\".",
-        "hint": "Sleep elk bestand direct op de juiste gele map in Verkenner, of klik op \"••• Meer ▾ → Verplaatsen naar map…\" / gebruik Knippen (Ctrl+X) en Plakken (Ctrl+V).",
+        "hint": "Sleep elk bestand direct op de juiste gele map in Verkenner, of klik op \"Verplaatsen\" in de werkbalk / gebruik Knippen (Ctrl+X) en Plakken (Ctrl+V).",
         "checklist": [
           {
             "id": "c1",
@@ -309,8 +356,8 @@
         "id": "n2-onedrive-sharepoint-w2-m1",
         "title": "Opdracht 1: Slordige bestandsnaam omzetten naar standaardnaam zonder spaties",
         "engine": "onedrive",
-        "briefing": "Hernoem \"verslag def def oud.docx\" naar een strakke bestandsnaam zonder spaties met \"2026\" en \"Verslag\" erin, zonder het woord \"oud\".",
-        "hint": "Selecteer het bestand, druk op F2 (of Rechtermuisknop → Naam wijzigen / \"✏ Naam wijzigen\"), typ bijv. 2026-06_Verslag_BPV.docx en druk op Enter.",
+        "briefing": "Wijzig de naam van \"verslag def def oud.docx\" naar een strakke bestandsnaam zonder spaties met \"2026\" en \"Verslag\" erin, zonder het woord \"oud\".",
+        "hint": "Selecteer het bestand, druk op F2 (of klik op \"Naam wijzigen\" in de werkbalk), typ bijv. 2026-06_Verslag_BPV.docx en druk op Enter.",
         "checklist": [
           {
             "id": "c1",
@@ -356,8 +403,8 @@
         "id": "n2-onedrive-sharepoint-w2-m2",
         "title": "Opdracht 2: Factuur hernoemen met klantnaam en naar map Facturen verplaatsen",
         "engine": "onedrive",
-        "briefing": "Hernoem \"scan0091.pdf\" zodat \"Factuur\" zonder spaties in de naam staat en verplaats het bestand naar de map \"Facturen_2026\".",
-        "hint": "Hernoem eerst via F2 of \"✏ Naam wijzigen\" naar \"Factuur_2026_091.pdf\" en sleep het bestand daarna naar de gele map Facturen_2026 (of via \"••• Meer ▾ → Verplaatsen naar map…\").",
+        "briefing": "Wijzig de naam van \"scan0091.pdf\" zodat \"Factuur\" zonder spaties in de naam staat en verplaats het bestand naar de map \"Facturen_2026\".",
+        "hint": "Gebruik eerst \"Naam wijzigen (F2)\" voor \"Factuur_2026_091.pdf\" en sleep het bestand daarna naar de gele map Facturen_2026 (of klik op \"Verplaatsen\" in de werkbalk).",
         "checklist": [
           {
             "id": "c1",
@@ -414,8 +461,8 @@
         "id": "n2-onedrive-sharepoint-w2-m3",
         "title": "Opdracht 3: Versienummer netjes bijwerken en ordenen",
         "engine": "onedrive",
-        "briefing": "Hernoem \"Handleiding_concept.docx\" naar een naam met \"v2\" (zonder \"concept\" en zonder spaties) en zet het in de SharePoint-bibliotheek.",
-        "hint": "Hernoem naar \"Handleiding_v2.docx\" en verplaats naar \"SharePoint — Teamdocumenten\".",
+        "briefing": "Wijzig de naam van \"Handleiding_concept.docx\" naar een naam met \"v2\" (zonder \"concept\" en zonder spaties) en zet het in de SharePoint-bibliotheek.",
+        "hint": "Klik op \"Naam wijzigen (F2)\" voor \"Handleiding_v2.docx\" en verplaats het bestand daarna via \"Verplaatsen\" naar \"SharePoint — Teamdocumenten\".",
         "checklist": [
           {
             "id": "c1",
@@ -532,8 +579,8 @@
         "id": "n2-onedrive-sharepoint-w3-m1",
         "title": "Opdracht 1: Openbare link met persoonsgegevens direct dichtzetten",
         "engine": "onedrive",
-        "briefing": "Het bestand \"Klantgegevens_BPV.xlsx\" staat onveilig op \"Iedereen met de link\" + bewerken! Beperk de deelrechten tot \"Specifieke personen\" met alleen \"Alleen weergeven (Lezen)\".",
-        "hint": "Selecteer het klantbestand, kies Specifieke personen + Alleen weergeven en klik \"Deelrechten opslaan\".",
+        "briefing": "Het bestand \"Klantgegevens_Amstel_BPV.xlsx\" staat onveilig op \"Iedereen met de link\" + bewerken! Beperk de deelrechten tot \"Specifieke personen\" met alleen \"Alleen weergeven (Lezen)\".",
+        "hint": "Selecteer \"Klantgegevens_Amstel_BPV.xlsx\", klik op \"Delen\" in de werkbalk, kies Specifieke personen + Alleen weergeven en klik op \"Deelrechten opslaan\".",
         "checklist": [
           {
             "id": "c1",
@@ -546,6 +593,65 @@
         ],
         "config": {
           "initialArea": "onedrive",
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive"
+            },
+            {
+              "id": "fl-amstel",
+              "name": "01_Administratie_Amstel",
+              "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Administratiekantoor Amstel",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Dienstrooster_Balie_Juni.docx",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Vastgesteld rooster)"
+              ],
+              "metadata": {
+                "afdeling": "Balie",
+                "status": "Definitief"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            },
+            {
+              "id": "f2",
+              "name": "Klantgegevens_Amstel_BPV.xlsx",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": true,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Export relatiebeheer)"
+              ],
+              "metadata": {
+                "afdeling": "Administratie",
+                "status": "Vertrouwelijk"
+              },
+              "share": {
+                "scope": "anyone",
+                "role": "edit",
+                "expiry": ""
+              }
+            }
+          ],
           "checks": {
             "c1": {
               "type": "fileShared",
@@ -566,7 +672,7 @@
         "title": "Opdracht 2: Projectplan veilig delen binnen de organisatie om samen te werken",
         "engine": "onedrive",
         "briefing": "Deel het projectplan met \"Alleen personen binnen organisatie\" en machtiging \"Kan bewerken\" zodat je klasgenoten direct kunnen meewerken.",
-        "hint": "Selecteer het document → Alleen personen binnen organisatie + Kan bewerken → Deelrechten opslaan.",
+        "hint": "Selecteer het document → klik op \"Delen\" → kies Alleen personen binnen organisatie + Kan bewerken → Deelrechten opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -611,7 +717,7 @@
         "title": "Opdracht 3: Tijdelijke deellink met vervaldatum instellen",
         "engine": "onedrive",
         "briefing": "Deel het stageverslag met \"Specifieke personen\" (Alleen weergeven) én stel een vervaldatum in zodat de link na de beoordeling automatisch verloopt.",
-        "hint": "Selecteer het bestand, klik op \"🔗 Delen\" (of Rechtermuisknop → Delen), kies de rechten + vervaldatum en klik op Deelrechten opslaan.",
+        "hint": "Selecteer het bestand, klik op \"Delen\" in de werkbalk (of Rechtermuisknop → Delen), kies de rechten + vervaldatum en klik op Deelrechten opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -778,7 +884,7 @@
         "title": "Opdracht 2: Teambestand verplaatsen naar de gedeelde SharePoint-bibliotheek",
         "engine": "onedrive",
         "briefing": "Het gezamenlijke handboek staat nog privé in jouw Mijn bestanden. Verplaats het naar \"SharePoint — Teamdocumenten\" én deel het binnen de organisatie met bewerkrechten zodat het hele team erin kan werken.",
-        "hint": "Sleep het bestand naar \"SharePoint — Teamdocumenten\" (of via \"••• Meer ▾ → Verplaatsen naar map…\") en klik daarna op \"🔗 Delen\" om \"Alleen personen binnen organisatie\" + \"Kan bewerken\" op te slaan.",
+        "hint": "Sleep het bestand naar \"SharePoint — Teamdocumenten\" (of gebruik de knop \"Verplaatsen\") en klik daarna op \"Delen\" om \"Alleen personen binnen organisatie\" + \"Kan bewerken\" op te slaan.",
         "checklist": [
           {
             "id": "c1",
@@ -823,8 +929,8 @@
         "id": "n2-onedrive-sharepoint-w4-m3",
         "title": "Opdracht 3: Vorige versie 1.0 terughalen na foutieve bewerking",
         "engine": "onedrive",
-        "briefing": "In versie 2.0 van het document zijn per ongeluk belangrijke regels weggehaald. Herstel versie 1.0 via \"Versie 1.0 herstellen\" en geef het bestand daarna een nette naam zonder \"oud\" en zonder spaties (met \"Definitief\" of \"2026\").",
-        "hint": "Selecteer het document, klik op \"••• Meer ▾ → Versiegeschiedenis…\" → \"Versie 1.0 herstellen\" en hernoem het bestand daarna met F2 of \"✏ Naam wijzigen\" (bijv. \"Werkdocument_2026.docx\").",
+        "briefing": "In versie 2.0 van \"Werkafspraken_balie_oud.docx\" zijn per ongeluk belangrijke regels weggehaald. Herstel versie 1.0 via \"Versies\" en geef het bestand daarna met \"Naam wijzigen (F2)\" een nette naam zonder \"oud\" en zonder spaties (met \"Definitief\" of \"2026\").",
+        "hint": "Selecteer het document, klik op \"Versies\" in de werkbalk → \"Versie 1.0 herstellen\" en gebruik daarna \"Naam wijzigen (F2)\" (bijv. \"Werkafspraken_Balie_2026.docx\").",
         "checklist": [
           {
             "id": "c1",
@@ -837,6 +943,66 @@
         ],
         "config": {
           "initialArea": "onedrive",
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive"
+            },
+            {
+              "id": "fl-bpv",
+              "name": "01_Balie_Documenten",
+              "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Teamdocumenten",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Werkafspraken_balie_oud.docx",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": false,
+              "version": "2.0",
+              "versions": [
+                "1.0 (Goedgekeurd door praktijkopleider)",
+                "2.0 (Per ongeluk regels gewist tijdens typen)"
+              ],
+              "metadata": {
+                "afdeling": "Balie",
+                "status": "Herstel nodig"
+              },
+              "share": {
+                "scope": "org",
+                "role": "edit",
+                "expiry": ""
+              }
+            },
+            {
+              "id": "f2",
+              "name": "Telefoonlijst_Receptie.pdf",
+              "folderId": "fl-bpv",
+              "deleted": false,
+              "containsPii": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Definitief)"
+              ],
+              "metadata": {
+                "afdeling": "Receptie",
+                "status": "Definitief"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            }
+          ],
           "checks": {
             "c1": {
               "type": "versionRestored",
@@ -928,8 +1094,8 @@
         "id": "n2-onedrive-sharepoint-w5-m1",
         "title": "Praktijkproef 1: Projectmap aanmaken, bestand hernoemen en verplaatsen",
         "engine": "onedrive",
-        "briefing": "Maak een map \"Project_2026\" aan, hernoem \"concept_oud.docx\" naar een nette naam met \"2026\" zonder spaties en zonder \"oud\", en verplaats het bestand naar de nieuwe map.",
-        "hint": "Maak eerst de map via Rechtermuisknop → Nieuw ▸ Map (of + Nieuw ▾), hernoem het bestand met F2 / \"✏ Naam wijzigen\" en sleep het bestand naar de nieuwe map.",
+        "briefing": "Maak een map \"Project_2026\" aan, wijzig de naam van \"concept_oud.docx\" naar een nette naam met \"2026\" zonder spaties en zonder \"oud\", en verplaats het bestand naar de nieuwe map.",
+        "hint": "Maak eerst de map via Rechtermuisknop → Nieuw ▸ Map (of + Nieuw ▾), klik op \"Naam wijzigen (F2)\" en sleep het bestand daarna naar de nieuwe map (of gebruik \"Verplaatsen\").",
         "checklist": [
           {
             "id": "c1",

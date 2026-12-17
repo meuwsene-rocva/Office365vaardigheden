@@ -16,6 +16,58 @@
   const QTYPE_LABELS = { choice: 'Keuze', text: 'Tekst', rating: 'Beoordeling', date: 'Datum' };
   const QTYPE_ICONS = { choice: 'choice', text: 'text', rating: 'star', date: 'calendar' };
   const PRIORITY_LABELS = { urgent: 'Urgent', important: 'Belangrijk', medium: 'Gemiddeld', low: 'Laag' };
+  const PLANNER_LABEL_COLORS = {
+    Stage: '#0078d4',
+    Urgent: '#c50f1f',
+    Controle: '#7719aa',
+    Overleg: '#008272',
+  };
+
+  function validateFormsAnswer(q, rawVal) {
+    const val = rawVal === undefined || rawVal === null ? '' : String(rawVal).trim();
+    if (q.required && !val) {
+      return 'Deze vraag is verplicht (*). Vul eerst een antwoord in voordat je verzendt.';
+    }
+    if (val && q.validation && q.qType !== 'choice' && q.qType !== 'date') {
+      const rule = String(q.validation).toLowerCase();
+      if (/1[\s–-]+10|getal/.test(rule)) {
+        const num = Number(val.replace(',', '.'));
+        if (!Number.isFinite(num) || num < 1 || num > 10) {
+          return 'Ongeldige waarde: voer een getal tussen 1 en 10 in (' + q.validation + ').';
+        }
+      }
+    }
+    return '';
+  }
+
+  function evaluateFormsBranching(questions, answers) {
+    const qs = Array.isArray(questions) ? questions : [];
+    const ansMap = answers && typeof answers === 'object' ? answers : {};
+    let hasBranching = false;
+    let triggered = false;
+    let answeredAny = false;
+    let targetLabel = 'Sectie 2 (Vervolgvraag)';
+    for (let i = 0; i < qs.length; i += 1) {
+      const q = qs[i];
+      if (!q || !q.branchTo) continue;
+      hasBranching = true;
+      targetLabel = String(q.branchTo);
+      const ans = ansMap[q.id];
+      const strAns = ans === undefined || ans === null ? '' : String(ans).trim();
+      if (!strAns) continue;
+      answeredAny = true;
+      if (q.qType === 'rating') {
+        const n = Number(strAns);
+        if (Number.isFinite(n) && n >= 1 && n <= 3) triggered = true;
+      } else if (q.qType === 'choice') {
+        const opts = Array.isArray(q.options) && q.options.length > 0 ? q.options : ['Optie 1', 'Optie 2'];
+        if (opts.length <= 1 || strAns !== opts[0]) triggered = true;
+      } else if (strAns.length > 0) {
+        triggered = true;
+      }
+    }
+    return { hasBranching, triggered, answeredAny, targetLabel };
+  }
 
   // Fluent 2-style line icons (20x20 grid, currentColor). Only path/rect/circle so the markup stays light.
   const ICON_PATHS = {
@@ -195,6 +247,7 @@
             ],
         shareScope: String((cfg.forms && cfg.forms.shareScope) || 'anyone'), // 'anyone' | 'org'
         previewSubmitted: Boolean(cfg.forms && cfg.forms.previewSubmitted),
+        lastSubmission: null,
         linkedToPlanner: Boolean(cfg.forms && cfg.forms.linkedToPlanner),
       },
       planner: {
@@ -243,6 +296,15 @@
           const tagOk = !rule.tag || (Array.isArray(p.tags) && p.tags.indexOf(rule.tag) !== -1);
           const mlOk = !rule.meetingLinked || p.meetingLinked === true;
           return tOk && cOk && tagOk && mlOk;
+        });
+      }
+      case 'onenoteTag': {
+        const wanted = String(rule.tag || '').trim();
+        if (!wanted) return false;
+        const allPages = [];
+        state.onenote.sections.forEach(function (s) { s.pages.forEach(function (p) { allPages.push(p); }); });
+        return allPages.some(function (p) {
+          return Array.isArray(p.tags) && p.tags.indexOf(wanted) !== -1;
         });
       }
       case 'formsQuestions': {
@@ -329,10 +391,14 @@
         addOpen: false,
         newQType: 'choice',
         sharePanel: hasRuleType('formsShare'),
+        previewOpen: false,
         previewAnswers: {},
+        previewErrors: {},
+        previewBranchAnswer: '',
         plannerPivot: 'board', // 'board' | 'charts' | 'schedule'
         addCardBucket: null,
         onTextStyle: { bold: false, italic: false, underline: false },
+        onCaret: null,
         formsTheme: 'teal',
       };
     }
@@ -388,6 +454,7 @@
           if (isEsc && ui.sharePanel) { ui.sharePanel = false; changed = true; }
           if (isEsc && ui.addOpen) { ui.addOpen = false; changed = true; }
           if (isEsc && ui.addCardBucket) { ui.addCardBucket = null; changed = true; }
+          if (isEsc && ui.previewOpen) { ui.previewOpen = false; changed = true; }
           if (changed) render();
         })
       : function () {};
@@ -608,13 +675,17 @@
       const tagRow = page && (page.tags.length || page.meetingLinked)
         ? '<div class="prod-on-tags">' +
             page.tags.map(function (t) {
-              return t === 'Taak'
-                ? '<span class="prod-on-tag prod-on-tag--todo"><span class="prod-tag-ico prod-tag-ico--todo r7-tagico" aria-hidden="true">' + ico('checkbox', 16) + '</span>Taak</span>'
-                : t === 'Belangrijk'
-                  ? '<span class="prod-on-tag prod-on-tag--star"><span class="prod-tag-ico prod-tag-ico--star r7-tagico" aria-hidden="true">' + ico('starFill', 16) + '</span>Belangrijk</span>'
-                  : t === 'Vraag'
-                    ? '<span class="prod-on-tag prod-on-tag--q"><span class="prod-tag-ico prod-tag-ico--q r7-tagico" aria-hidden="true">' + ico('question', 16) + '</span>Vraag</span>'
-                    : '<span class="prod-on-tag">' + escapeHtml(t) + '</span>';
+              if (t === 'Taak') {
+                const checked = Boolean(page.todoChecked);
+                return '<button type="button" class="prod-on-tag prod-on-tag--todo' + (checked ? ' is-checked' : '') + '" data-pract="on-tag-chip" data-val="Taak" aria-pressed="' + checked + '" title="' + (checked ? 'Taak als nog te doen markeren' : 'Taak afvinken') + '"><span class="prod-tag-ico prod-tag-ico--todo r7-tagico" aria-hidden="true">' + ico(checked ? 'check' : 'checkbox', 16) + '</span><span>Taak' + (checked ? ' ✓' : '') + '</span></button>';
+              }
+              if (t === 'Belangrijk') {
+                return '<button type="button" class="prod-on-tag prod-on-tag--star" data-pract="on-tag-chip" data-val="Belangrijk" aria-pressed="true" title="Klik om tag Belangrijk te verwijderen"><span class="prod-tag-ico prod-tag-ico--star r7-tagico" aria-hidden="true">' + ico('starFill', 16) + '</span><span>Belangrijk</span></button>';
+              }
+              if (t === 'Vraag') {
+                return '<button type="button" class="prod-on-tag prod-on-tag--q" data-pract="on-tag-chip" data-val="Vraag" aria-pressed="true" title="Klik om tag Vraag te verwijderen"><span class="prod-tag-ico prod-tag-ico--q r7-tagico" aria-hidden="true">' + ico('question', 16) + '</span><span>Vraag</span></button>';
+              }
+              return '<button type="button" class="prod-on-tag" data-pract="on-tag-chip" data-val="' + escapeHtml(t) + '" aria-pressed="true" title="Klik om tag te verwijderen">' + escapeHtml(t) + '</button>';
             }).join('') +
           '</div>'
         : '';
@@ -780,14 +851,42 @@
           '</div>'
         : '';
 
-      const preview = f.previewSubmitted
-        ? '<div class="forms-preview-card" role="region" aria-label="Interactieve voorbeeldweergave respondent">' +
+      const branchInfo = evaluateFormsBranching(f.questions, ui.previewAnswers);
+      let branchHtml = '';
+      if (branchInfo.hasBranching) {
+        if (branchInfo.triggered) {
+          branchHtml =
+            '<div class="prod-fprev__branch is-active" data-prev-branch="active" role="region" aria-label="Vertakking Sectie 2">' +
+              '<div class="prod-fprev__branch-head"><span class="collab-badge collab-badge--ok">Vertakking actief → Sectie 2 getoond op basis van je antwoord</span></div>' +
+              '<label class="prod-fprev__q">' +
+                '<strong>Vervolgvraag (' + escapeHtml(branchInfo.targetLabel) + '): Wat kan er verbeterd worden?</strong>' +
+                '<input type="text" class="collab-input" data-prinput="fm-prev-branch" value="' + escapeHtml(ui.previewBranchAnswer || '') + '" placeholder="Typ je toelichting voor Sectie 2…" aria-label="Vervolgvraag Sectie 2">' +
+              '</label>' +
+            '</div>';
+        } else if (branchInfo.answeredAny) {
+          branchHtml =
+            '<div class="prod-fprev__branch is-skipped" data-prev-branch="skipped" role="status">' +
+              '<strong>Vertakking actief:</strong> met dit antwoord wordt <em>' + escapeHtml(branchInfo.targetLabel) + '</em> automatisch overgeslagen (kies bijv. ≤ 3 sterren of Optie 2 om de vervolgvraag te zien).' +
+            '</div>';
+        } else {
+          branchHtml =
+            '<div class="prod-fprev__branch is-idle" data-prev-branch="idle" role="status">' +
+              '<strong>Vertakking ingesteld (→ ' + escapeHtml(branchInfo.targetLabel) + '):</strong> kies een antwoord hierboven om te testen wanneer Sectie 2 verschijnt.' +
+            '</div>';
+        }
+      }
+
+      const preview = ui.previewOpen
+        ? '<div class="forms-preview-card" data-forms-preview="true" role="region" aria-label="Interactieve voorbeeldweergave respondent">' +
             '<div class="prod-fprev__head">' +
               '<strong>' + ico('eye', 16) + ' Voorbeeld (respondentweergave) — ' + escapeHtml(f.title) + '</strong>' +
-              '<span class="collab-badge collab-badge--ok">' + ico('check', 14) + ' Testinzending ontvangen</span>' +
+              (f.previewSubmitted
+                ? '<span class="collab-badge collab-badge--ok">' + ico('check', 14) + ' Testinzending ontvangen</span>'
+                : '<span class="collab-badge">Interactieve testmodus</span>') +
             '</div>' +
             f.questions.map(function (q, idx) {
               const ans = ui.previewAnswers[q.id];
+              const errMsg = ui.previewErrors[q.id] || '';
               let ctrlHtml = '';
               if (q.qType === 'choice') {
                 ctrlHtml = '<div class="prod-fprev__choices">' +
@@ -797,25 +896,32 @@
                   }).join('') +
                 '</div>';
               } else if (q.qType === 'rating') {
-                const pickedStar = Number(ans) || 4;
+                const pickedStar = Number(ans) || 0;
                 ctrlHtml = '<div class="prod-fprev__choices">' +
                   [1, 2, 3, 4, 5].map(function (n) {
-                    return '<button type="button" class="collab-btn prod-fprev__star' + (n <= pickedStar ? ' is-picked' : '') + '" data-pract="fm-prev-pick" data-qid="' + escapeHtml(q.id) + '" data-val="' + n + '" aria-label="Beoordeling ' + n + ' van 5">' + ico(n <= pickedStar ? 'starFill' : 'star', 24) + '</button>';
+                    return '<button type="button" class="collab-btn prod-fprev__star' + (n <= pickedStar ? ' is-picked' : '') + '" data-pract="fm-prev-pick" data-qid="' + escapeHtml(q.id) + '" data-val="' + n + '" aria-pressed="' + (n === pickedStar) + '" aria-label="Beoordeling ' + n + ' van 5">' + ico(n <= pickedStar ? 'starFill' : 'star', 24) + '</button>';
                   }).join('') +
                 '</div>';
               } else if (q.qType === 'date') {
-                ctrlHtml = '<input type="date" class="collab-input" data-prinput="fm-prev-inp" data-qid="' + escapeHtml(q.id) + '" value="' + escapeHtml(ans || '') + '" aria-label="Testantwoord voor vraag ' + (idx + 1) + '">';
+                ctrlHtml = '<input type="date" class="collab-input' + (errMsg ? ' prod-input--danger' : '') + '" data-prinput="fm-prev-inp" data-qid="' + escapeHtml(q.id) + '" value="' + escapeHtml(ans || '') + '" aria-label="Testantwoord voor vraag ' + (idx + 1) + '">';
               } else {
-                ctrlHtml = '<input type="text" class="collab-input" data-prinput="fm-prev-inp" data-qid="' + escapeHtml(q.id) + '" value="' + escapeHtml(ans || '') + '" placeholder="Typ een testantwoord…" aria-label="Testantwoord voor vraag ' + (idx + 1) + '">';
+                ctrlHtml = '<input type="text" class="collab-input' + (errMsg ? ' prod-input--danger' : '') + '" data-prinput="fm-prev-inp" data-qid="' + escapeHtml(q.id) + '" value="' + escapeHtml(ans || '') + '" placeholder="' + (q.validation ? 'Voer waarde in (' + escapeHtml(q.validation) + ')…' : 'Typ een testantwoord…') + '" aria-label="Testantwoord voor vraag ' + (idx + 1) + '">';
               }
               return (
                 '<div class="prod-fprev__q">' +
                   '<div><strong>' + (idx + 1) + '. ' + escapeHtml(q.text) + '</strong>' + (q.required ? ' <span class="prod-fq__req" aria-label="Verplicht">*</span>' : '') + '</div>' +
                   ctrlHtml +
                   (q.validation ? '<div class="prod-fprev__hint">Beperking: ' + escapeHtml(q.validation) + '</div>' : '') +
+                  '<div class="prod-fprev__err" data-prev-err="' + escapeHtml(q.id) + '" role="alert"' + (errMsg ? '' : ' hidden') + '>' + escapeHtml(errMsg) + '</div>' +
                 '</div>'
               );
             }).join('') +
+            branchHtml +
+            '<div class="prod-fprev__actions">' +
+              '<button type="button" class="collab-btn collab-btn--primary prod-fprev__submit" data-pract="fm-prev-submit">Verzenden</button>' +
+              (f.previewSubmitted ? '<button type="button" class="collab-btn" data-fmpivot="responses">Antwoorden bekijken</button>' : '') +
+              '<button type="button" class="collab-btn" data-pract="fm-preview-close">Sluiten</button>' +
+            '</div>' +
           '</div>'
         : '';
 
@@ -847,33 +953,50 @@
             '<div class="prod-fresp-empty">' +
               '<div class="prod-fresp-empty__ico" aria-hidden="true">' + ico('chart', 40) + '</div>' +
               '<strong>Nog geen antwoorden</strong>' +
-              '<span>Test je formulier met <em>Voorbeeld</em> of deel het via <em>Verzamelen van antwoorden</em>.</span>' +
-              '<button type="button" class="collab-btn" data-pract="fm-preview">Voorbeeld testen &amp; indienen</button>' +
+              '<span>Test je formulier met <em>Voorbeeld</em>, vul antwoorden in en klik op <em>Verzenden</em>.</span>' +
+              '<button type="button" class="collab-btn" data-pract="fm-preview">Voorbeeld openen &amp; testen</button>' +
             '</div>' +
           '</div>'
         );
       }
+      const sub = f.lastSubmission;
+      const ansMap = (sub && sub.answers) || ui.previewAnswers || {};
       const rows = f.questions.map(function (q, idx) {
+        const rawAns = ansMap[q.id];
+        const hasReal = rawAns !== undefined && rawAns !== null && String(rawAns).trim() !== '';
         let viz = '';
         if (q.qType === 'choice') {
           const opts = getQuestionOptions(q);
+          const chosenIdx = hasReal ? opts.indexOf(String(rawAns)) : 0;
+          const activeIdx = chosenIdx !== -1 ? chosenIdx : 0;
           viz = opts.map(function (o, oi) {
-            return '<div class="prod-bar"><span>' + escapeHtml(o) + '</span><span class="prod-bar__track"><span class="prod-bar__fill" style="width:' + (oi === 0 ? '100%' : '0%') + ';"></span></span><span>' + (oi === 0 ? '1' : '0') + '</span></div>';
+            const hit = oi === activeIdx;
+            return '<div class="prod-bar"><span>' + escapeHtml(o) + '</span><span class="prod-bar__track"><span class="prod-bar__fill" style="width:' + (hit ? '100%' : '0%') + ';"></span></span><span>' + (hit ? '1' : '0') + '</span></div>';
           }).join('');
         } else if (q.qType === 'rating') {
-          viz = '<div class="prod-fresp-big">4,00 <span class="prod-fresp-stars" aria-hidden="true">' + ico('starFill', 18) + ico('starFill', 18) + ico('starFill', 18) + ico('starFill', 18) + ico('star', 18) + '</span></div><div class="prod-fresp-sub">Gemiddelde beoordeling</div>';
+          const ratingNum = hasReal && Number(rawAns) >= 1 && Number(rawAns) <= 5 ? Math.round(Number(rawAns)) : 4;
+          const starsHtml = [1, 2, 3, 4, 5].map(function (n) {
+            return ico(n <= ratingNum ? 'starFill' : 'star', 18);
+          }).join('');
+          viz = '<div class="prod-fresp-big">' + ratingNum.toFixed(2).replace('.', ',') + ' <span class="prod-fresp-stars" aria-hidden="true">' + starsHtml + '</span></div><div class="prod-fresp-sub">Gemiddelde beoordeling</div>';
         } else if (q.qType === 'date') {
-          viz = '<div class="prod-fresp-sub">1 antwoord · ' + escapeHtml(new Date().toLocaleDateString('nl-NL')) + '</div>';
+          const dParsed = hasReal ? parseIsoDate(String(rawAns)) : null;
+          const dDisplay = dParsed ? dParsed.toLocaleDateString('nl-NL') : (hasReal ? String(rawAns) : new Date().toLocaleDateString('nl-NL'));
+          viz = '<div class="prod-fresp-sub">1 antwoord · ' + escapeHtml(dDisplay) + '</div>';
         } else {
-          viz = '<div class="prod-fresp-sub">Laatste antwoord: “Testantwoord via Voorbeeld”</div>';
+          const txtVal = hasReal ? String(rawAns).trim() : 'Testantwoord via Voorbeeld';
+          viz = '<div class="prod-fresp-sub">Laatste antwoord: “' + escapeHtml(txtVal) + '”</div>';
         }
         return '<div class="prod-fresp-card"><div><strong>' + (idx + 1) + '. ' + escapeHtml(q.text) + '</strong></div><div class="prod-fresp-sub">1 antwoord</div>' + viz + '</div>';
       }).join('');
+      const branchRow = sub && sub.branchTriggered
+        ? '<div class="prod-fresp-card"><div><strong>Sectie 2 (Vervolgvraag via vertakking)</strong></div><div class="prod-fresp-sub">1 antwoord · Toelichting: “' + escapeHtml(sub.branchAnswer || 'Getest via vertakking') + '”</div></div>'
+        : '';
       return (
         '<div class="prod-fcanvas">' +
           '<div class="prod-fresp-kpis">' +
             '<div><span class="prod-fresp-big">1</span><span class="prod-fresp-sub">Antwoorden</span></div>' +
-            '<div><span class="prod-fresp-big">01:12</span><span class="prod-fresp-sub">Gemiddelde tijd om te voltooien</span></div>' +
+            '<div><span class="prod-fresp-big">' + escapeHtml((sub && sub.submittedAt) || '01:12') + '</span><span class="prod-fresp-sub">' + (sub && sub.submittedAt ? 'Laatst verzonden' : 'Gemiddelde tijd om te voltooien') + '</span></div>' +
             '<div><span class="prod-fresp-big">Actief</span><span class="prod-fresp-sub">Status</span></div>' +
           '</div>' +
           '<div class="prod-fresp-flow' + (f.linkedToPlanner ? ' is-on' : '') + '">' +
@@ -881,6 +1004,7 @@
             '<button type="button" class="collab-btn" data-pract="fm-link-planner" aria-pressed="' + f.linkedToPlanner + '">Resultaten koppelen aan Planner</button>' +
           '</div>' +
           rows +
+          branchRow +
         '</div>'
       );
     }
@@ -906,7 +1030,7 @@
         { id: 'teal', label: 'Teal (Standaard)', color: '#008272' },
         { id: 'blue', label: 'Blauw', color: '#0f6cbd' },
         { id: 'purple', label: 'Paars', color: '#7719aa' },
-        { id: 'rocva', label: 'ROCvA Rood', color: '#ed1a3b' },
+        { id: 'orange', label: 'Oranje', color: '#ca5010' },
       ];
       const themePicker =
         '<div class="prod-fthemes" role="group" aria-label="Formulierstijl kiezen">' +
@@ -922,7 +1046,7 @@
           '</div>' +
           '<div class="prod-fbar__actions">' +
             themePicker +
-            '<button type="button" class="collab-btn prod-fbtn" data-pract="fm-preview" aria-pressed="' + f.previewSubmitted + '">' + ico('eye', 18) + '<span>Voorbeeld <small>testen &amp; indienen</small></span></button>' +
+            '<button type="button" class="collab-btn prod-fbtn" data-pract="fm-preview" aria-pressed="' + Boolean(ui.previewOpen || f.previewSubmitted) + '">' + ico('eye', 18) + '<span>Voorbeeld <small>testen &amp; indienen</small></span></button>' +
             '<button type="button" class="collab-btn collab-btn--primary prod-fbtn" data-pract="fm-share-open" aria-expanded="' + ui.sharePanel + '">' + ico('share', 18) + '<span>Verzamelen van antwoorden</span></button>' +
             renderDrop('actions', '⋯ Meer', actionsMenuHtml(), 'prod-rb-drop--end') +
           '</div>' +
@@ -938,13 +1062,25 @@
     function renderPlannerCard(c, selCard) {
       const ck = Array.isArray(c.checklist) ? c.checklist : [];
       const doneCnt = ck.filter(function (x) { return x.done; }).length;
+      const ckPct = ck.length ? Math.round((doneCnt / ck.length) * 100) : 0;
       const prog = cardProgress(c);
       const overdue = c.overdue || (c.dueDate && isPast(c.dueDate) && prog !== 'done');
       const labels = Array.isArray(c.labels) ? c.labels : [];
       return (
         '<div class="planner-card prod-pl-card' + (selCard && selCard.id === c.id ? ' is-selected' : '') + (c.overdue ? ' planner-card--overdue' : '') + (prog === 'done' ? ' is-done' : '') + '" draggable="true" data-drag-card="' + escapeHtml(c.id) + '" title="Sleep naar een andere bucket of klik om de taak te openen">' +
-          (labels.length ? '<div class="prod-pl-labels">' + labels.map(function (l, i) { return '<span class="prod-pl-label" style="--lbl:' + SECTION_COLORS[(i + 3) % SECTION_COLORS.length] + ';">' + escapeHtml(l) + '</span>'; }).join('') + '</div>' : '') +
-          '<button type="button" class="prod-pl-card__title" data-plcard="' + escapeHtml(c.id) + '">' + progressIcon(prog) + '<strong>' + escapeHtml(c.title) + '</strong></button>' +
+          (labels.length
+            ? '<div class="prod-pl-labels">' + labels.map(function (l, i) {
+                const col = PLANNER_LABEL_COLORS[l] || SECTION_COLORS[(i + 3) % SECTION_COLORS.length];
+                return '<span class="prod-pl-label" style="--lbl:' + col + ';">' + escapeHtml(l) + '</span>';
+              }).join('') + '</div>'
+            : '') +
+          '<div class="prod-pl-card__head">' +
+            '<button type="button" class="prod-pl-card__progbtn" data-pract="pl-toggle-done" data-cid="' + escapeHtml(c.id) + '" aria-pressed="' + (prog === 'done') + '" aria-label="' + (prog === 'done' ? 'Taak heropenen: ' : 'Taak als voltooid markeren: ') + escapeHtml(c.title) + '" title="' + (prog === 'done' ? 'Klik om taak te heropenen' : 'Klik om direct als voltooid (Afgerond) te markeren') + '">' + progressIcon(prog) + '</button>' +
+            '<button type="button" class="prod-pl-card__title" data-plcard="' + escapeHtml(c.id) + '"><strong>' + escapeHtml(c.title) + '</strong></button>' +
+          '</div>' +
+          (ck.length
+            ? '<div class="prod-pl-ckbar" aria-label="Voortgang controlelijst ' + doneCnt + ' van ' + ck.length + '"><span class="prod-pl-ckbar__fill" style="width:' + ckPct + '%;"></span></div>'
+            : '') +
           '<div class="prod-pl-card__meta">' +
             (c.priority && c.priority !== 'medium' ? '<span class="prod-pl-prio prod-pl-prio--' + escapeHtml(c.priority) + '" title="Prioriteit: ' + escapeHtml(PRIORITY_LABELS[c.priority] || c.priority) + '">' + (c.priority === 'urgent' ? '!' : c.priority === 'important' ? '!' : '↓') + '</span>' : '') +
             (c.dueDate || c.overdue ? '<span class="prod-pl-due' + (overdue ? ' is-overdue' : '') + '">' + ico('calendar', 14) + '<span>' + (c.dueDate ? escapeHtml(formatShortDate(c.dueDate)) : '') + (c.overdue ? ' Verlopen' : '') + '</span></span>' : '') +
@@ -1008,13 +1144,12 @@
       const progLabel = prog === 'done' ? 'Voltooid' : prog === 'doing' ? 'Wordt uitgevoerd' : 'Niet gestart';
       const prio = selCard.priority || 'medium';
       const ck = Array.isArray(selCard.checklist) ? selCard.checklist : [];
+      const doneCnt = ck.filter(function (x) { return x.done; }).length;
+      const ckPct = ck.length ? Math.round((doneCnt / ck.length) * 100) : 0;
       const curLabels = Array.isArray(selCard.labels) ? selCard.labels : [];
-      const labelChoices = [
-        { name: 'Stage', color: '#0078d4' },
-        { name: 'Urgent', color: '#c50f1f' },
-        { name: 'Controle', color: '#7719aa' },
-        { name: 'Overleg', color: '#008272' },
-      ];
+      const labelChoices = Object.keys(PLANNER_LABEL_COLORS).map(function (nm) {
+        return { name: nm, color: PLANNER_LABEL_COLORS[nm] };
+      });
       return (
         '<aside class="collab-card prod-pl-detail" aria-label="Taakdetails">' +
           '<div class="prod-pl-detail__head">' + progressIcon(prog) +
@@ -1043,7 +1178,10 @@
           '</div>' +
           (selCard.overdue ? '<div class="prod-pl-warn" role="note">' + ico('warning', 16) + ' Deze taak is verlopen. Verplaats of plan hem opnieuw.</div>' : '') +
           '<label class="prod-field"><span>Notities</span><textarea class="collab-textarea prod-pl-notes" data-prinput="pl-notes" placeholder="Voeg een beschrijving toe" aria-label="Notities">' + escapeHtml(selCard.notes || '') + '</textarea></label>' +
-          '<div class="prod-field"><span>Controlelijst ' + ck.filter(function (x) { return x.done; }).length + '/' + ck.length + '</span>' +
+          '<div class="prod-field"><span>Controlelijst ' + doneCnt + '/' + ck.length + '</span>' +
+            (ck.length
+              ? '<div class="prod-pl-ckbar prod-pl-ckbar--detail" aria-label="Voortgang controlelijst ' + ckPct + '%"><span class="prod-pl-ckbar__fill" style="width:' + ckPct + '%;"></span></div>'
+              : '') +
             '<div class="prod-pl-checklist">' +
               ck.map(function (ci) {
                 return '<button type="button" class="prod-ck-row' + (ci.done ? ' is-done' : '') + '" data-pract="pl-chk" data-ckid="' + escapeHtml(ci.id) + '" aria-pressed="' + ci.done + '"><span class="prod-ck-box" aria-hidden="true">' + (ci.done ? ico('check', 14) : '') + '</span><span>' + escapeHtml(ci.text) + '</span></button>';
@@ -1141,7 +1279,7 @@
               '<span class="prod-pl-quickbar__label">Verplaats <strong>' + escapeHtml(selCard.title) + '</strong> naar:</span>' +
               pl.buckets.map(function (b) {
                 const isHere = selCard.bucketId === b.id;
-                return '<button type="button" class="collab-btn prod-pl-quickbar__btn' + (isHere ? ' is-current' : '') + '" data-pract="pl-quick-move" data-bucket="' + escapeHtml(b.id) + '" aria-pressed="' + isHere + '"' + (isHere ? ' disabled' : '') + '>' + ico(isHere ? 'check' : 'share', 14) + '<span>' + escapeHtml(b.name) + '</span>' + '</button>';
+                return '<button type="button" class="collab-btn prod-pl-quickbar__btn' + (isHere ? ' is-current' : '') + '" data-pract="pl-quick-move" data-bucket="' + escapeHtml(b.id) + '" aria-pressed="' + isHere + '"' + (isHere ? ' disabled' : '') + '>' + ico(isHere ? 'check' : 'share', 14) + '<span data-pl-quick-label="' + escapeHtml(b.id) + '">' + escapeHtml(b.name) + '</span>' + '</button>';
               }).join('') +
             '</div>' +
           '</div>'
@@ -1259,12 +1397,13 @@
         });
         rootApp.addEventListener('keydown', function (ev) {
           if (ev.key === 'Escape') {
-            if (ui.openMenu || ui.sharePanel || ui.addOpen || ui.addCardBucket) {
+            if (ui.openMenu || ui.sharePanel || ui.addOpen || ui.addCardBucket || ui.previewOpen) {
               ev.preventDefault();
               ui.openMenu = null;
               ui.sharePanel = false;
               ui.addOpen = false;
               ui.addCardBucket = null;
+              ui.previewOpen = false;
               render();
             }
             return;
@@ -1398,6 +1537,7 @@
           const s = state.onenote.sections.find(function (x) { return x.id === state.onenote.selectedSectionId; });
           state.onenote.selectedPageId = s && s.pages[0] ? s.pages[0].id : null;
           ui.openMenu = null;
+          ui.onCaret = null;
           render();
         });
       }
@@ -1407,6 +1547,7 @@
         pgBtns[i].addEventListener('click', function () {
           state.onenote.selectedPageId = this.getAttribute('data-onpage');
           ui.openMenu = null;
+          ui.onCaret = null;
           render();
         });
       }
@@ -1456,15 +1597,27 @@
       }
       const onContentArea = containerEl.querySelector('[data-prinput="on-content"]');
       if (onContentArea) {
+        const recordCaret = function () {
+          if (typeof onContentArea.selectionStart === 'number') {
+            ui.onCaret = {
+              start: onContentArea.selectionStart,
+              end: typeof onContentArea.selectionEnd === 'number' ? onContentArea.selectionEnd : onContentArea.selectionStart,
+            };
+          }
+        };
         onContentArea.addEventListener('input', function () {
           const pg = currentPage();
           if (pg) {
             pg.content = this.value;
+            recordCaret();
             const pgMeta = containerEl.querySelector('[data-onpage="' + pg.id + '"] .prod-on-page__meta');
             if (pgMeta) pgMeta.textContent = this.value.trim().slice(0, 48) || 'Lege pagina';
             evaluateLive();
           }
         });
+        onContentArea.addEventListener('click', recordCaret);
+        onContentArea.addEventListener('keyup', recordCaret);
+        onContentArea.addEventListener('blur', recordCaret);
         onContentArea.addEventListener('change', function () {
           pushOnHistory();
         });
@@ -1530,7 +1683,7 @@
         });
       }
 
-      // Live inline Planner bucket title editing
+      // Live inline Planner bucket title editing (synced to detail select + quickMoveBar!)
       const plBucketInps = containerEl.querySelectorAll('[data-prinput="pl-bucket-name"]');
       for (let bi = 0; bi < plBucketInps.length; bi += 1) {
         plBucketInps[bi].addEventListener('input', function () {
@@ -1540,6 +1693,8 @@
             b.name = this.value;
             const opt = containerEl.querySelector('[data-prinput="pl-move-bucket"] option[value="' + bid + '"]');
             if (opt) opt.textContent = this.value || 'Bucket';
+            const quickLbl = containerEl.querySelector('[data-pl-quick-label="' + bid + '"]');
+            if (quickLbl) quickLbl.textContent = this.value || 'Bucket';
             evaluateLive();
           }
         });
@@ -1672,7 +1827,34 @@
       for (let pi = 0; pi < prevInps.length; pi += 1) {
         prevInps[pi].addEventListener('input', function () {
           const qid = this.getAttribute('data-qid');
-          if (qid) ui.previewAnswers[qid] = this.value;
+          if (!qid) return;
+          const prevBranch = evaluateFormsBranching(state.forms.questions, ui.previewAnswers);
+          ui.previewAnswers[qid] = this.value;
+          const q = state.forms.questions.find(function (x) { return x.id === qid; });
+          if (q) {
+            const valErr = this.value.trim() ? validateFormsAnswer(q, this.value) : '';
+            if (valErr) ui.previewErrors[qid] = valErr;
+            else delete ui.previewErrors[qid];
+            const errEl = containerEl.querySelector('[data-prev-err="' + qid + '"]');
+            if (errEl) {
+              errEl.textContent = valErr;
+              errEl.hidden = !valErr;
+            }
+            this.classList.toggle('prod-input--danger', Boolean(valErr));
+          }
+          const nextBranch = evaluateFormsBranching(state.forms.questions, ui.previewAnswers);
+          if (prevBranch.triggered !== nextBranch.triggered || prevBranch.answeredAny !== nextBranch.answeredAny) {
+            render();
+            const restored = containerEl.querySelector('[data-prinput="fm-prev-inp"][data-qid="' + qid + '"]');
+            if (restored && typeof restored.focus === 'function') restored.focus({ preventScroll: true });
+          }
+        });
+      }
+
+      const prevBranchInp = containerEl.querySelector('[data-prinput="fm-prev-branch"]');
+      if (prevBranchInp) {
+        prevBranchInp.addEventListener('input', function () {
+          ui.previewBranchAnswer = this.value;
         });
       }
 
@@ -1700,6 +1882,10 @@
           } else if (act === 'on-fmt') {
             const pg = currentPage();
             if (!pg) return;
+            const cEl = containerEl.querySelector('[data-prinput="on-content"]');
+            if (cEl && typeof cEl.value === 'string') {
+              pg.content = cEl.value;
+            }
             const prefix = val === 'heading'
               ? 'KOP: Belangrijk onderwerp\n'
               : val === 'heading2'
@@ -1709,9 +1895,36 @@
                   : val === 'numbered'
                     ? '1. '
                     : '☐ ';
-            pg.content = (pg.content ? pg.content.replace(/\s+$/, '') + '\n' : '') + prefix;
+            const rawText = String(pg.content || '');
+            let insertedPos = null;
+            if (ui.onCaret && typeof ui.onCaret.start === 'number' && ui.onCaret.start >= 0 && ui.onCaret.start <= rawText.length) {
+              const start = ui.onCaret.start;
+              const end = typeof ui.onCaret.end === 'number' && ui.onCaret.end >= start && ui.onCaret.end <= rawText.length ? ui.onCaret.end : start;
+              const needsNl = start > 0 && rawText.charAt(start - 1) !== '\n';
+              const insertStr = (needsNl ? '\n' : '') + prefix;
+              pg.content = rawText.slice(0, start) + insertStr + rawText.slice(end);
+              insertedPos = start + insertStr.length;
+            } else if (cEl && typeof cEl.selectionStart === 'number' && cEl.selectionStart > 0 && cEl.selectionStart <= rawText.length) {
+              const start = cEl.selectionStart;
+              const end = typeof cEl.selectionEnd === 'number' && cEl.selectionEnd >= start && cEl.selectionEnd <= rawText.length ? cEl.selectionEnd : start;
+              const needsNl = rawText.charAt(start - 1) !== '\n';
+              const insertStr = (needsNl ? '\n' : '') + prefix;
+              pg.content = rawText.slice(0, start) + insertStr + rawText.slice(end);
+              insertedPos = start + insertStr.length;
+            } else {
+              pg.content = (rawText ? rawText.replace(/\s+$/, '') + '\n' : '') + prefix;
+              insertedPos = pg.content.length;
+            }
+            ui.onCaret = { start: insertedPos, end: insertedPos };
             pushOnHistory();
             sync('Opmaak toegevoegd aan OneNote-pagina.');
+            const afterEl = containerEl.querySelector('[data-prinput="on-content"]');
+            if (afterEl && typeof afterEl.focus === 'function') {
+              afterEl.focus({ preventScroll: true });
+              if (typeof afterEl.setSelectionRange === 'function') {
+                afterEl.setSelectionRange(insertedPos, insertedPos);
+              }
+            }
           } else if (act === 'on-style') {
             if (val === 'bold' || val === 'italic' || val === 'underline') {
               ui.onTextStyle[val] = !ui.onTextStyle[val];
@@ -1719,6 +1932,19 @@
               render();
               info(lbl + (ui.onTextStyle[val] ? ' ingeschakeld' : ' uitgeschakeld') + ' in OneNote.', 'info');
               focusOneNoteAfterHistory();
+            }
+          } else if (act === 'on-tag-chip') {
+            const pg = currentPage();
+            if (!pg || !val) return;
+            if (val === 'Taak') {
+              pg.todoChecked = !pg.todoChecked;
+              pushOnHistory();
+              sync(pg.todoChecked ? 'Taak afgevinkt op OneNote-pagina "' + pg.title + '".' : 'Taak weer opengezet op OneNote-pagina "' + pg.title + '".');
+            } else {
+              const idx = pg.tags.indexOf(val);
+              if (idx !== -1) pg.tags.splice(idx, 1);
+              pushOnHistory();
+              sync('Tag "' + val + '" verwijderd van pagina "' + pg.title + '".');
             }
           } else if (act === 'on-add-sec') {
             const inp = containerEl.querySelector('[data-prinput="on-new-sec"]');
@@ -1733,6 +1959,7 @@
             state.onenote.sections.push({ id: sid, name: nm, pages: [{ id: pid, title: 'Overzicht ' + nm, content: '', tags: [], meetingLinked: false }] });
             state.onenote.selectedSectionId = sid;
             state.onenote.selectedPageId = pid;
+            ui.onCaret = null;
             pushOnHistory();
             sync('OneNote-sectie "' + nm + '" aangemaakt.');
           } else if (act === 'on-add-page') {
@@ -1747,6 +1974,7 @@
             const pid = 'p_' + Date.now().toString(36);
             sec.pages.push({ id: pid, title: nm, content: '', tags: [], meetingLinked: false });
             state.onenote.selectedPageId = pid;
+            ui.onCaret = null;
             pushOnHistory();
             sync('OneNote-pagina "' + nm + '" toegevoegd.');
           } else if (act === 'on-save' || act === 'on-tag' || act === 'on-link-meeting' || act === 'on-insert-date') {
@@ -1764,8 +1992,17 @@
               sync('Tag "' + val + '" bijgewerkt op pagina "' + pg.title + '".');
             } else if (act === 'on-link-meeting') {
               pg.meetingLinked = !pg.meetingLinked;
+              if (pg.meetingLinked && String(pg.content || '').indexOf('Agenda:') === -1) {
+                const tpl = 'Agenda:\n• \nBesluiten:\n• \nActiepunten:\n☐ ';
+                pg.content = (pg.content && pg.content.trim() ? pg.content.replace(/\s+$/, '') + '\n\n' : '') + tpl;
+              }
               pushOnHistory();
-              sync('Vergaderdetails gekoppeld aan OneNote-notulen.');
+              sync(
+                pg.meetingLinked
+                  ? 'Vergaderdetails gekoppeld en notulensjabloon (Agenda / Besluiten / Actiepunten) toegevoegd aan OneNote.'
+                  : 'Vergaderdetails ontkoppeld van deze OneNote-pagina.',
+                pg.meetingLinked ? 'success' : 'info'
+              );
             } else if (act === 'on-insert-date') {
               const now = new Date();
               pg.content = (pg.content ? pg.content.replace(/\s+$/, '') + '\n' : '') + formatLongDate(now) + ' ' + formatTime(now) + '\n';
@@ -1795,7 +2032,7 @@
             let qn = state.forms.questions.length + 1;
             while (state.forms.questions.some(function (x) { return x.id === 'q' + qn; })) qn += 1;
             const qid = 'q' + qn;
-            const qType = tpEl ? tpEl.value : ui.newQType;
+            const qType = (tpEl && tpEl.value) || ui.newQType;
             const newQ = {
               id: qid,
               text: txt,
@@ -1833,8 +2070,15 @@
             const qid = this.getAttribute('data-qid');
             if (qid) {
               ui.previewAnswers[qid] = val;
+              delete ui.previewErrors[qid];
+              const branchInfo = evaluateFormsBranching(state.forms.questions, ui.previewAnswers);
               render();
-              info('Testantwoord geselecteerd in de Voorbeeldweergave.', 'info');
+              info(
+                branchInfo.hasBranching && branchInfo.triggered
+                  ? 'Vertakking actief: Sectie 2 (vervolgvraag) is nu zichtbaar op basis van je antwoord!'
+                  : 'Testantwoord geselecteerd in de Voorbeeldweergave.',
+                'info'
+              );
             }
           } else if (act === 'fm-del-q') {
             const qid = this.getAttribute('data-qid');
@@ -1879,11 +2123,18 @@
               );
             } else if (act === 'fm-val') {
               q.validation = q.validation ? '' : 'Getal 1–10';
-              sync(
-                q.validation
-                  ? 'Validatie ingesteld (' + q.validation + '): Microsoft Forms controleert automatisch of het ingevulde antwoord aan het juiste formaat voldoet.'
-                  : 'Validatie verwijderd: Microsoft Forms accepteert nu elk willekeurig tekstantwoord.'
-              );
+              if (q.validation && (q.qType === 'choice' || q.qType === 'date')) {
+                sync(
+                  'Validatie ingesteld (' + q.validation + '). Tip: in Microsoft Forms geldt een numerieke beperking (1–10) voor tekst- en scorevragen; meerkeuze- en datumvragen blijven zonder blokkade in te vullen in Voorbeeld.',
+                  'info'
+                );
+              } else {
+                sync(
+                  q.validation
+                    ? 'Validatie ingesteld (' + q.validation + '): Microsoft Forms controleert automatisch of het ingevulde antwoord aan het juiste formaat voldoet.'
+                    : 'Validatie verwijderd: Microsoft Forms accepteert nu elk willekeurig tekstantwoord.'
+                );
+              }
             } else if (act === 'fm-branch') {
               q.branchTo = q.branchTo ? '' : 'Sectie 2 (Vervolgvraag)';
               sync(
@@ -1918,8 +2169,52 @@
           } else if (act === 'fm-copy-link') {
             info('Koppeling naar het formulier gekopieerd.');
           } else if (act === 'fm-preview') {
+            if (ui.formsPivot !== 'questions') {
+              ui.formsPivot = 'questions';
+              ui.previewOpen = true;
+            } else {
+              ui.previewOpen = !ui.previewOpen;
+            }
+            ui.previewErrors = {};
+            render();
+            info(
+              ui.previewOpen
+                ? 'Voorbeeldweergave geopend: vul als respondent antwoorden in en klik onderaan op "Verzenden" om je formulier echt te testen.'
+                : 'Voorbeeldweergave gesloten.',
+              'info'
+            );
+          } else if (act === 'fm-preview-close') {
+            ui.previewOpen = false;
+            ui.previewErrors = {};
+            render();
+          } else if (act === 'fm-prev-submit') {
+            const errs = {};
+            const errDetails = [];
+            state.forms.questions.forEach(function (q, idx) {
+              const eMsg = validateFormsAnswer(q, ui.previewAnswers[q.id]);
+              if (eMsg) {
+                errs[q.id] = eMsg;
+                errDetails.push('Vraag ' + (idx + 1) + ': ' + eMsg);
+              }
+            });
+            if (errDetails.length > 0) {
+              ui.previewErrors = errs;
+              render();
+              recordErr(
+                'Microsoft Forms blokkeert het verzenden omdat niet alle velden geldig zijn ingevuld — ' + errDetails[0]
+              );
+              return;
+            }
+            ui.previewErrors = {};
+            const branchInfo = evaluateFormsBranching(state.forms.questions, ui.previewAnswers);
+            state.forms.lastSubmission = {
+              submittedAt: formatTime(new Date()),
+              answers: cloneDeep(ui.previewAnswers),
+              branchTriggered: branchInfo.triggered,
+              branchAnswer: String(ui.previewBranchAnswer || '').trim(),
+            };
             state.forms.previewSubmitted = true;
-            sync('Testinzending via Voorbeeld succesvol verwerkt! Je kunt de vragen hieronder ook interactief uitproberen.', 'success');
+            sync('Testinzending via Voorbeeld succesvol verzonden! Bekijk je echte antwoorden op het tabblad Antwoorden.', 'success');
           } else if (act === 'fm-theme') {
             ui.formsTheme = val || 'teal';
             render();
@@ -1927,6 +2222,29 @@
           } else if (act === 'fm-link-planner') {
             state.forms.linkedToPlanner = true;
             sync('Forms-antwoorden gekoppeld aan een automatische Planner-taakstroom!', 'success');
+          } else if (act === 'pl-toggle-done') {
+            const cid = this.getAttribute('data-cid');
+            const card = state.planner.cards.find(function (c) { return c.id === cid; });
+            if (!card) return;
+            state.planner.selectedCardId = card.id;
+            const doneBucket = state.planner.buckets.find(function (b) {
+              return b.id === 'done' || /afgerond|voltooid|klaar|gereed|done/i.test(b.name);
+            }) || state.planner.buckets[state.planner.buckets.length - 1];
+            const openBucket = state.planner.buckets.find(function (b) { return b.id !== doneBucket.id; }) || state.planner.buckets[0];
+            const isCurrentlyDone = card.bucketId === doneBucket.id;
+            if (isCurrentlyDone) {
+              card.bucketId = openBucket.id;
+              sync('Taak "' + card.title + '" heropend in bucket "' + openBucket.name + '".', 'info');
+            } else {
+              const wasOverdue = Boolean(card.overdue);
+              card.bucketId = doneBucket.id;
+              card.overdue = false;
+              sync(
+                'Taak "' + card.title + '" direct afgerond (verplaatst naar "' + doneBucket.name + '").' +
+                  (wasOverdue ? ' De status "Verlopen" is automatisch gewist.' : ''),
+                'success'
+              );
+            }
           } else if (act === 'pl-toggle-label') {
             const lCard = state.planner.cards.find(function (c) { return c.id === state.planner.selectedCardId; }) || state.planner.cards[0];
             if (!lCard || !val) return;
@@ -2109,6 +2427,9 @@
     mount,
     createInitialState,
     evaluateMission,
+    PLANNER_LABEL_COLORS,
+    validateFormsAnswer,
+    evaluateFormsBranching,
   };
 
   const ns = (global.O365 = global.O365 || {});

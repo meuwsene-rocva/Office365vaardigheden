@@ -90,6 +90,58 @@
         "config": {
           "initialArea": "sharepoint",
           "initialFolderId": "sp-team",
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Evenementenbureau Spaarndam",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Draaiboek_Zomerfestival_Concept.docx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Startconcept)"
+              ],
+              "metadata": {
+                "afdeling": "Evenementen",
+                "status": "Concept"
+              },
+              "share": {
+                "scope": "org",
+                "role": "edit",
+                "expiry": ""
+              }
+            },
+            {
+              "id": "f2",
+              "name": "Checklist_Locatiebezoek.pdf",
+              "folderId": "sp-team",
+              "deleted": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Goedgekeurd)"
+              ],
+              "metadata": {
+                "afdeling": "Productie",
+                "status": "Definitief"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            }
+          ],
           "checks": {
             "c1": {
               "type": "folderExists",
@@ -109,7 +161,7 @@
         "title": "Opdracht 2: Status-metadata bijwerken en weergave filteren",
         "engine": "onedrive",
         "briefing": "Zet op tabblad SharePoint-bibliotheek de metadata-status van het beleidsstuk op \"Definitief\" en filter daarna de bibliotheekweergave op \"Definitief\".",
-        "hint": "Selecteer het document, klik op \"••• Meer ▾ → Eigenschappen & Metadata…\" → Status: Definitief → Metadata opslaan; typ daarna \"Definitief\" bij Weergavefilter.",
+        "hint": "Selecteer het document, klik op \"Metadata\" in de werkbalk → Status: Definitief → Metadata opslaan; typ daarna \"Definitief\" bij Weergavefilter.",
         "checklist": [
           {
             "id": "c1",
@@ -159,7 +211,7 @@
         "title": "Opdracht 3: Losse documenten overzetten naar team-SharePoint",
         "engine": "onedrive",
         "briefing": "Verplaats het teamrooster vanuit persoonlijke OneDrive naar SharePoint — Teamdocumenten en werk de bestandsnaam bij zodat \"2026\" zonder spaties erin staat.",
-        "hint": "Hernoem het bestand en verplaats naar SharePoint — Teamdocumenten.",
+        "hint": "Selecteer het bestand, kies \"Naam wijzigen (F2)\" voor een naam met \"2026\" zonder spaties en klik daarna op \"Verplaatsen\" naar SharePoint — Teamdocumenten.",
         "checklist": [
           {
             "id": "c1",
@@ -275,8 +327,8 @@
         "id": "n3-onedrive-sharepoint-w2-m1",
         "title": "Opdracht 1: Oversharing op klantlijst dichten met vervaldatum",
         "engine": "onedrive",
-        "briefing": "Het klantbestand staat openbaar deelbaar. Zet de deelrechten om naar \"Specifieke personen\", alleen \"Alleen weergeven (Lezen)\" én stel een vervaldatum in.",
-        "hint": "Selecteer het klantbestand, kies Specifieke personen + Alleen weergeven + vervaldatum en sla op.",
+        "briefing": "Het klantbestand \"Klantenlijst_Spaarndam_VIP.xlsx\" staat openbaar deelbaar. Zet de deelrechten om naar \"Specifieke personen\", alleen \"Alleen weergeven (Lezen)\" én stel een vervaldatum in.",
+        "hint": "Selecteer het klantbestand, klik op \"Delen\", kies Specifieke personen + Alleen weergeven + vervaldatum en sla op.",
         "checklist": [
           {
             "id": "c1",
@@ -289,6 +341,65 @@
         ],
         "config": {
           "initialArea": "onedrive",
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive"
+            },
+            {
+              "id": "fl-ev",
+              "name": "01_Evenementen_2026",
+              "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Evenementenbureau Spaarndam",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Begroting_Spaarndam_Q3.xlsx",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Goedgekeurd)"
+              ],
+              "metadata": {
+                "afdeling": "Financiën",
+                "status": "Definitief"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            },
+            {
+              "id": "f2",
+              "name": "Klantenlijst_Spaarndam_VIP.xlsx",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": true,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Export relatiebeheer)"
+              ],
+              "metadata": {
+                "afdeling": "Relatiebeheer",
+                "status": "Vertrouwelijk"
+              },
+              "share": {
+                "scope": "anyone",
+                "role": "edit",
+                "expiry": ""
+              }
+            }
+          ],
           "checks": {
             "c1": {
               "type": "fileShared",
@@ -309,8 +420,8 @@
         "id": "n3-onedrive-sharepoint-w2-m2",
         "title": "Opdracht 2: Verlopen externe gasttoegang intrekken",
         "engine": "onedrive",
-        "briefing": "Open het tabblad \"Externe gasten & Beleid\". Een oud-stagiair heeft nog steeds bewerkrechten op de teammap. Trek deze gasttoegang direct in en leg daarna de databeheerprocedure vast.",
-        "hint": "Klik op \"Gasttoegang intrekken\" bij de verlopen gast en druk daarna op \"Databeheerprocedure vastleggen\".",
+        "briefing": "Open het tabblad \"Externe gasten & Beleid\". Een oud-leverancier en ex-stagiair hebben na het vorige evenement nog steeds bewerkrechten op de teammap. Trek beide gastaccounts direct in en leg daarna de databeheerprocedure vast.",
+        "hint": "Klik bij beide verlopen gasten op \"Gasttoegang intrekken\" en druk daarna op \"Databeheerprocedure vastleggen\".",
         "checklist": [
           {
             "id": "c1",
@@ -323,6 +434,53 @@
         ],
         "config": {
           "initialArea": "guests",
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Evenementenbureau Spaarndam",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Leveranciersoverzicht_2026.xlsx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Definitief)"
+              ],
+              "metadata": {
+                "afdeling": "Inkoop",
+                "status": "Vertrouwelijk"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            }
+          ],
+          "externalGuests": [
+            {
+              "id": "g1",
+              "name": "oud-leverancier@geluidstechniek-noord.invalid",
+              "access": "Bewerken (evenement afgerond feb 2026)",
+              "revoked": false
+            },
+            {
+              "id": "g2",
+              "name": "ex-stagiair.events@privepost.invalid",
+              "access": "Bewerken (stage beëindigd)",
+              "revoked": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "guestsRevoked"
@@ -338,7 +496,7 @@
         "title": "Opdracht 3: Intern werkdocument met bewerkrechten delen binnen organisatie",
         "engine": "onedrive",
         "briefing": "Stel op het projectvoorstel het deelbereik in op \"Alleen personen binnen organisatie\" met \"Kan bewerken\" en een vervaldatum.",
-        "hint": "Selecteer het document → Alleen organisatie + Kan bewerken + datum → Deelrechten opslaan.",
+        "hint": "Selecteer het document → klik op \"Delen\" → kies Alleen organisatie + Kan bewerken + vervaldatum → Deelrechten opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -455,7 +613,7 @@
         "title": "Opdracht 1: Overschreven offerte herstellen via Versiegeschiedenis",
         "engine": "onedrive",
         "briefing": "Een collega heeft per ongeluk een verkeerde prijstabel over de goedgekeurde offerte heen gezet (v2.0). Herstel versie 1.0 en zet de status-metadata op \"Definitief\".",
-        "hint": "Selecteer het document → klik \"••• Meer ▾ → Versiegeschiedenis…\" → Versie 1.0 herstellen; klik daarna \"••• Meer ▾ → Eigenschappen & Metadata…\" → Status: Definitief → Metadata opslaan.",
+        "hint": "Selecteer het document → klik op \"Versies\" in de werkbalk → Versie 1.0 herstellen; klik daarna op \"Metadata\" → Status: Definitief → Metadata opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -476,6 +634,10 @@
               "folderId": "sp-team",
               "deleted": false,
               "version": "2.0",
+              "versions": [
+                "1.0 (Goedgekeurde prijstabel door accountmanager)",
+                "2.0 (Foutieve prijstabel overschreven)"
+              ],
               "metadata": {
                 "afdeling": "Verkoop",
                 "status": "Concept"
@@ -507,7 +669,7 @@
         "title": "Opdracht 2: Bestand klaarmaken voor gelijktijdig co-editing in SharePoint",
         "engine": "onedrive",
         "briefing": "Verplaats het draaiboek naar \"SharePoint — Teamdocumenten\" en deel het met \"Alleen personen binnen organisatie\" met \"Kan bewerken\".",
-        "hint": "Verplaats het bestand naar SharePoint en stel de deelrechten in op organisatie + bewerken.",
+        "hint": "Verplaats het bestand via \"Verplaatsen\" naar SharePoint en klik daarna op \"Delen\" voor organisatie + Kan bewerken.",
         "checklist": [
           {
             "id": "c1",
@@ -552,8 +714,8 @@
         "id": "n3-onedrive-sharepoint-w3-m3",
         "title": "Opdracht 3: Per ongeluk verwijderde bijlage terughalen uit de Prullenbak",
         "engine": "onedrive",
-        "briefing": "Herstel de verwijderde presentatie uit de Prullenbak en herstel daarna ook versie 1.0.",
-        "hint": "Prullenbak → Herstellen; open daarna SharePoint, selecteer het bestand → \"••• Meer ▾ → Versiegeschiedenis…\" → Versie 1.0 herstellen.",
+        "briefing": "Voor de bestuursvergadering van vanmiddag blijkt de presentatie \"Jaarverslag_Bijlage.pptx\" per ongeluk gewist én eerder overschreven. Herstel het bestand eerst uit de Prullenbak en zet daarna in SharePoint versie 1.0 terug.",
+        "hint": "Open Prullenbak → Herstellen; ga daarna naar SharePoint-bibliotheek, selecteer het bestand → klik op \"Versies\" → Versie 1.0 herstellen.",
         "checklist": [
           {
             "id": "c1",
@@ -573,6 +735,10 @@
               "folderId": "sp-team",
               "deleted": true,
               "version": "2.0",
+              "versions": [
+                "1.0 (Goedgekeurde jaarcijfers directie)",
+                "2.0 (Onvolledige conceptbewerking)"
+              ],
               "share": {
                 "scope": "org",
                 "role": "view",
@@ -668,8 +834,8 @@
         "id": "n3-onedrive-sharepoint-w4-m1",
         "title": "Opdracht 1: OneDrive-synchronisatieconflict veilig oplossen",
         "engine": "onedrive",
-        "briefing": "Er is een synchronisatieconflict ontstaan tussen een offline laptopbestand en de cloudversie. Los eerst het synchronisatieconflict op via de knop bovenaan en herstel daarna de goedgekeurde versie 1.0 van het document om gegevensverlies te voorkomen.",
-        "hint": "Klik op \"Versies samenvoegen & oplossen\" en selecteer daarna het bestand → \"••• Meer ▾ → Versiegeschiedenis…\" → \"Versie 1.0 herstellen\".",
+        "briefing": "Bij Bouwadvies Noord is een synchronisatieconflict ontstaan op \"Bouwplanning_Noord_2026.docx\" tussen een offline laptopbestand en de cloudversie. Los eerst het synchronisatieconflict op via de balk bovenaan en herstel daarna de goedgekeurde versie 1.0 om gegevensverlies te voorkomen.",
+        "hint": "Klik op \"Versies samenvoegen & oplossen\", selecteer daarna \"Bouwplanning_Noord_2026.docx\" → klik op \"Versies\" in de werkbalk → \"Versie 1.0 herstellen\".",
         "checklist": [
           {
             "id": "c1",
@@ -683,6 +849,66 @@
         "config": {
           "initialArea": "onedrive",
           "hasSyncConflict": true,
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive"
+            },
+            {
+              "id": "fl-bouw",
+              "name": "01_Bouwadvies_Noord",
+              "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Bouwadvies Noord",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Bouwplanning_Noord_2026.docx",
+              "folderId": "root",
+              "deleted": false,
+              "containsPii": false,
+              "version": "2.0",
+              "versions": [
+                "1.0 (Goedgekeurde planning projectleider)",
+                "2.0 (Offline conflictversie laptop-04)"
+              ],
+              "metadata": {
+                "afdeling": "Projectleiding",
+                "status": "Herstel nodig"
+              },
+              "share": {
+                "scope": "org",
+                "role": "edit",
+                "expiry": ""
+              }
+            },
+            {
+              "id": "f2",
+              "name": "Bestektekening_Kavel12.pdf",
+              "folderId": "fl-bouw",
+              "deleted": false,
+              "containsPii": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Definitief)"
+              ],
+              "metadata": {
+                "afdeling": "Techniek",
+                "status": "Definitief"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            }
+          ],
           "checks": {
             "c1": {
               "type": "syncResolved"
@@ -700,7 +926,7 @@
         "title": "Opdracht 2: Oude dubbele kopieën archiveren en opschonen",
         "engine": "onedrive",
         "briefing": "Zet de status van het oude jaaroverzicht op \"Gearchiveerd\" en maak een archiefmap \"Archief_2025\" aan waarin je het bestand plaatst.",
-        "hint": "Status: Gearchiveerd opslaan, map \"Archief_2025\" maken en het bestand verplaatsen.",
+        "hint": "Klik op \"Metadata\" → Status: Gearchiveerd opslaan, maak de map \"Archief_2025\" aan en gebruik \"Verplaatsen\" om het bestand erin te zetten.",
         "checklist": [
           {
             "id": "c1",
@@ -750,8 +976,8 @@
         "id": "n3-onedrive-sharepoint-w4-m3",
         "title": "Opdracht 3: Duurzaam cloudopslagbeleid vastleggen",
         "engine": "onedrive",
-        "briefing": "Open \"Externe gasten & Beleid\", trek de overbodige externe gasttoegang in en leg de databeheerprocedure vast.",
-        "hint": "Klik op tabblad Externe gasten & Beleid op beide actieknoppen.",
+        "briefing": "Open \"Externe gasten & Beleid\" van Bouwadvies Noord, trek de twee overbodige externe gastaccounts in en leg de duurzame databeheerprocedure vast.",
+        "hint": "Klik op tabblad Externe gasten & Beleid bij beide oude accounts op \"Gasttoegang intrekken\" en druk daarna op \"Databeheerprocedure vastleggen\".",
         "checklist": [
           {
             "id": "c1",
@@ -764,6 +990,53 @@
         ],
         "config": {
           "initialArea": "guests",
+          "folders": [
+            {
+              "id": "root",
+              "name": "Mijn bestanden",
+              "area": "onedrive"
+            },
+            {
+              "id": "sp-team",
+              "name": "SharePoint — Bouwadvies Noord",
+              "area": "sharepoint"
+            }
+          ],
+          "files": [
+            {
+              "id": "f1",
+              "name": "Opslagbeleid_Bouwadvies_2026.docx",
+              "folderId": "sp-team",
+              "deleted": false,
+              "version": "1.0",
+              "versions": [
+                "1.0 (Concept opschoonplan)"
+              ],
+              "metadata": {
+                "afdeling": "ICT & Beheer",
+                "status": "In review"
+              },
+              "share": {
+                "scope": "org",
+                "role": "view",
+                "expiry": ""
+              }
+            }
+          ],
+          "externalGuests": [
+            {
+              "id": "g1",
+              "name": "extern-architect@atelier-oud.invalid",
+              "access": "Bewerken (kavel opgeleverd 2025)",
+              "revoked": false
+            },
+            {
+              "id": "g2",
+              "name": "tijdelijk-fotograaf@media-archief.invalid",
+              "access": "Lezen (verlopen media-upload)",
+              "revoked": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "guestsRevoked"
@@ -851,7 +1124,7 @@
         "title": "Praktijkproef 1: SharePoint-projectmap opzetten en versie 1.0 herstellen",
         "engine": "onedrive",
         "briefing": "Maak in SharePoint-bibliotheek een map \"Teamproject_N3\" aan, verplaats het bestand naar die map en herstel versie 1.0.",
-        "hint": "Open SharePoint-bibliotheek → \"+ Nieuw ▾ → Map\" → sleep het bestand naar de map → open \"••• Meer ▾ → Versiegeschiedenis…\" → Versie 1.0 herstellen.",
+        "hint": "Open SharePoint-bibliotheek → \"+ Nieuw ▾ → Map\" → sleep het bestand naar de map (of klik \"Verplaatsen\") → klik op \"Versies\" in de werkbalk → Versie 1.0 herstellen.",
         "checklist": [
           {
             "id": "c1",
@@ -872,6 +1145,10 @@
               "folderId": "sp-team",
               "deleted": false,
               "version": "2.0",
+              "versions": [
+                "1.0 (Goedgekeurd projectplan)",
+                "2.0 (Per ongeluk overschreven tijdens review)"
+              ],
               "share": {
                 "scope": "org",
                 "role": "edit",

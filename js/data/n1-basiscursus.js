@@ -58,15 +58,15 @@
         "tekst": "Klik met de rechtermuisknop op het lege witte vlak → Nieuw ▸ Map (of gebruik \"+ Nieuw ▾ → Map\" of Ctrl+Shift+N). Typ de mapnaam en druk op Enter."
       },
       {
-        "titel": "Hernoemen met F2 of rechtermuisknop",
-        "tekst": "Selecteer het bestand en druk op F2, klik op \"✏ Naam wijzigen\" of kies Rechtermuisknop → Naam wijzigen. Vermijd spaties (bijv. \"Werkbon_2026.docx\")."
+        "titel": "Naam wijzigen met F2 of rechtermuisknop",
+        "tekst": "Selecteer het bestand en druk op F2, klik op \"Naam wijzigen (F2)\" of kies Rechtermuisknop → Naam wijzigen. Vermijd spaties (bijv. \"Werkbon_2026.docx\")."
       },
       {
         "titel": "Bestand verplaatsen naar een map",
-        "tekst": "Sleep het bestand direct op de gele map, óf gebruik Knippen (Ctrl+X) → dubbelklik map → Plakken (Ctrl+V), óf kies \"••• Meer ▾ → Verplaatsen naar map…\"."
+        "tekst": "Sleep het bestand direct op de gele map, gebruik de werkbalkknop \"Verplaatsen\", óf kies Knippen (Ctrl+X) → dubbelklik map → Plakken (Ctrl+V)."
       }
     ],
-    "docenttips": "Laat Entree-studenten eerst op een groot scherm zien dat dubbelklikken op een map opent en één tik selecteert; wijs bij iPad-gebruikers direct op het menu \"••• Meer ▾ → Verplaatsen naar map…\".",
+    "docenttips": "Laat Entree-studenten eerst op een groot scherm zien dat dubbelklikken op een map opent en één tik selecteert; wijs bij iPad-gebruikers direct op de werkbalkknop \"Verplaatsen\".",
     "bpvReflectie": [
       "Welke mappen gebruikt jouw stagebedrijf om werkbonnen, roosters en formulieren overzichtelijk te bewaren?",
       "Waarom kost een bestand met de naam \"Nieuw document (3)\" op de werkvloer extra tijd voor jou en je collega’s?"
@@ -129,8 +129,8 @@
         "id": "n1-basis-w1-m2",
         "title": "Opdracht 2: Onduidelijk stagebestand netjes hernoemen",
         "engine": "onedrive",
-        "briefing": "In Mijn bestanden staat het bestand \"doc1_oud_versie.docx\". Hernoem dit bestand in Windows Verkenner zodat het jaartal \"2026\" en het woord \"Werkbon\" in de naam staan en er geen spaties in zitten (bijv. \"Werkbon_2026.docx\").",
-        "hint": "Klik met de rechtermuisknop op het bestand → Naam wijzigen (of selecteer het bestand en druk op F2 / \"✏ Naam wijzigen\"), typ de nieuwe naam en druk op Enter.",
+        "briefing": "In Mijn bestanden staat het bestand \"doc1_oud_versie.docx\". Wijzig de naam van dit bestand in Windows Verkenner zodat het jaartal \"2026\" en het woord \"Werkbon\" in de naam staan en er geen spaties in zitten (bijv. \"Werkbon_2026.docx\").",
+        "hint": "Klik met de rechtermuisknop op het bestand → Naam wijzigen (of selecteer het bestand en gebruik \"Naam wijzigen (F2)\"), typ de nieuwe naam en druk op Enter.",
         "checklist": [
           {
             "id": "c1",
@@ -185,7 +185,7 @@
         "title": "Opdracht 3: Bestanden opruimen in de juiste werkmap",
         "engine": "onedrive",
         "briefing": "Verplaats de binnengekomen pakbon (\"Pakbon_104.pdf\") vanuit Mijn bestanden naar de gele map \"Werkbonnen\" en verplaats \"Stagecontract_2026.pdf\" naar de map \"Stage\".",
-        "hint": "Sleep elk bestand direct op de juiste gele map in Verkenner, of gebruik Knippen (Ctrl+X) → map openen → Plakken (Ctrl+V) of \"••• Meer ▾ → Verplaatsen naar map…\".",
+        "hint": "Sleep elk bestand direct op de juiste gele map in Verkenner, klik op de werkbalkknop \"Verplaatsen\", of gebruik Knippen (Ctrl+X) → map openen → Plakken (Ctrl+V).",
         "checklist": [
           {
             "id": "c1",
@@ -345,6 +345,48 @@
         ],
         "config": {
           "initialView": "compose",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "begeleider@bakkernoord.nl",
+              "subject": "Welkom bij Bakkerij Noord — rooster week 2",
+              "body": "Hoi, welkom bij Bakkerij Noord! Mail mij even op begeleider@bakkernoord.nl als je vragen hebt over je stagerooster of als je je ziek moet melden.",
+              "attachment": "",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "slb-entree@rocva.nl",
+              "subject": "Herinnering: zakelijk mailen tijdens BPV",
+              "body": "Vergeet niet altijd een duidelijk onderwerp, beleefde aanhef en je eigen naam onderaan je e-mail te zetten.",
+              "attachment": "",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Startdienst Bakkerij Noord",
+              "date": "2026-09-14",
+              "time": "08:00",
+              "room": "Winkel Westpoort",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "begeleider@bakkernoord.nl"
+            },
+            {
+              "id": "ev2",
+              "title": "SLB-inloopuur Entree",
+              "date": "2026-09-14",
+              "time": "14:00",
+              "room": "Lokaal A1.12",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "slb-entree@rocva.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "sentMail",
@@ -352,6 +394,7 @@
             },
             "c2": {
               "type": "sentMail",
+              "toIncludes": "bakkernoord.nl",
               "subjectIncludes": "stage",
               "bodyMinLength": 25
             }
@@ -364,7 +407,7 @@
         "title": "Opdracht 2: Urenformulier als bijlage versturen",
         "engine": "outlook",
         "briefing": "Je stagebegeleider vraagt om je ingevulde urenformulier. Stel een e-mail op aan \"administratie@bakkernoord.nl\" met onderwerp \"Urenformulier week 2\", voeg de bijlage toe en verzend het bericht.",
-        "hint": "Vergeet niet op \"Bijlage toevoegen (Urenformulier.pdf)\" te klikken voordat je verzendt.",
+        "hint": "Vergeet niet op \"Bijlage toevoegen (Urenformulier_week2.pdf)\" te klikken voordat je verzendt.",
         "checklist": [
           {
             "id": "c1",
@@ -372,12 +415,44 @@
           },
           {
             "id": "c2",
-            "label": "PDF-bijlage daadwerkelijk meegestuurd"
+            "label": "PDF-bijlage daadwerkelijk meegestuurd in dezelfde e-mail"
           }
         ],
         "config": {
           "initialView": "compose",
           "defaultAttachment": "Urenformulier_week2.pdf",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "administratie@bakkernoord.nl",
+              "subject": "Verzoek: urenformulier week 2 inleveren",
+              "body": "Hallo stagiair, stuur uiterlijk vrijdag je getekende Urenformulier_week2.pdf naar administratie@bakkernoord.nl zodat wij je stage-uren kunnen verwerken.",
+              "attachment": "",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "begeleider@bakkernoord.nl",
+              "subject": "Tip voor je urenregistratie",
+              "body": "Controleer of de pauzetijden netjes zijn ingevuld voordat je de PDF als bijlage meestuurt.",
+              "attachment": "",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Deadline urenformulier week 2",
+              "date": "2026-09-18",
+              "time": "16:00",
+              "room": "Administratie",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "administratie@bakkernoord.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "sentMail",
@@ -386,6 +461,8 @@
             },
             "c2": {
               "type": "sentMail",
+              "toIncludes": "administratie",
+              "subjectIncludes": "urenformulier",
               "requireAttachment": true
             }
           },
@@ -506,7 +583,7 @@
         "tekst": "Klik op \"Opsomming\" voor duidelijke aandachtspunten onder elkaar."
       },
       {
-        "titel": "Opslaan als PDF",
+        "titel": "Exporteren als PDF",
         "tekst": "Ga naar het tabblad \"Bestand\" en klik op \"Exporteren als PDF\"."
       }
     ],
@@ -627,9 +704,9 @@
       },
       {
         "id": "n1-basis-w3-m3",
-        "title": "Opdracht 3: Document controleren en opslaan als PDF",
+        "title": "Opdracht 3: Document controleren en exporteren als PDF",
         "engine": "word",
-        "briefing": "Voeg paginanummering toe via \"Invoegen\" en sla het document daarna via \"Bestand\" op als PDF met \"Voorstellen\" in de bestandsnaam.",
+        "briefing": "Voeg paginanummering toe via \"Invoegen\" en exporteer het document daarna via \"Bestand\" als PDF met \"Voorstellen\" in de bestandsnaam.",
         "hint": "Schakel eerst \"Paginanummer\" in bij Invoegen en klik bij Bestand op \"Exporteren als PDF\".",
         "checklist": [
           {
@@ -651,7 +728,17 @@
             },
             {
               "id": "b2",
-              "text": "Ik kijk ernaar uit om op maandag en dinsdag mee te werken.",
+              "text": "Ik kijk ernaar uit om op maandag en dinsdag mee te werken in de winkel en het magazijn.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Wat ik graag wil leren tijdens mijn stage",
+              "style": "heading1"
+            },
+            {
+              "id": "b4",
+              "text": "Tijdens mijn Entree-opleiding bij MBO College Westpoort oefen ik met klantvriendelijk helpen, spullen netjes sorteren en op tijd overleggen met mijn praktijkbegeleider.",
               "style": "normal"
             }
           ],
@@ -821,6 +908,45 @@
         "config": {
           "initialSection": "meeting",
           "teamName": "Klas Entree 1A — Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "online-les",
+              "name": "Online lessen & SLB",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "online-les",
+              "author": "SLB-docent",
+              "type": "post",
+              "text": "De online startles voor Werkplaats Westpoort staat open. Klik bovenaan op Vergadering om deel te nemen en vergeet je microfoon niet te dempen!",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "online-les",
+              "name": "Lesrooster_Online_Week4.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "meetingState",
@@ -853,6 +979,37 @@
         ],
         "config": {
           "initialSection": "files",
+          "teamName": "Klas Entree 1A — Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "vragen",
+              "name": "Vragen & Huiswerk",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "SLB-docent",
+              "type": "post",
+              "text": "In het tabblad Bestanden staat de taakverdeling voor de praktijkdag. Vul samen jullie namen in en plan een kort SLB-gesprek in.",
+              "replies": []
+            }
+          ],
           "files": [
             {
               "id": "tf1",
@@ -1119,7 +1276,7 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Diatitel op dia 1 aangepast met \"Stage\""
+            "label": "Diatitel op dia 1 aangepast met \"Stage\" of \"Lunch\""
           },
           {
             "id": "c2",
@@ -1152,7 +1309,10 @@
             "c1": {
               "type": "slideTitleIncludes",
               "slideIndex": 0,
-              "text": "stage"
+              "textAnyOf": [
+                "stage",
+                "lunch"
+              ]
             },
             "c2": {
               "type": "minSlides",

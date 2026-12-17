@@ -71,8 +71,8 @@
         "id": "n4-excel-w1-m1",
         "title": "Opdracht 1: Bonusregeling bouwen met geneste ALS en EN (MO-211)",
         "engine": "excel",
-        "briefing": "Bij Groothandel Vers & Co krijgt een verkoper een bonus als de omzet (B2) ≥ 1000 EN de klantscore (C2) ≥ 8 is. Bouw in D2 =ALS(EN(B2>=1000;C2>=8);\"Bonus\";\"Geen\") en voer door naar D3.",
-        "hint": "Engels =IF(AND(B2>=1000,C2>=8),\"Bonus\",\"Geen\") werkt eveneens.",
+        "briefing": "Bij Groothandel Vers & Co krijgt een verkoper alleen een bonus als de omzet (kolom B) minstens 1000 is ÉN de klantscore (kolom C) minstens 8 bedraagt. Bouw in cel D2 een geneste ALS- en EN-formule die \"Bonus\" toont als aan beide eisen wordt voldaan en anders \"Geen\", en voer deze door naar D3.",
+        "hint": "Combineer =ALS(EN(eis1; eis2); \"als_waar\"; \"als_onwaar\") (of Engels IF + AND) en voer daarna door naar D3.",
         "checklist": [
           {
             "id": "c1",
@@ -156,8 +156,8 @@
         "id": "n4-excel-w1-m2",
         "title": "Opdracht 2: Multi-criteria analyse met SOM.ALS.VOORWAARDEN & AANTAL.ALS.VOORWAARDEN",
         "engine": "excel",
-        "briefing": "Bereken in cel D6 de totale omzet van regio \"Noord\" voor categorie \"Vers\" met =SOM.ALS.VOORWAARDEN(C2:C5;A2:A5;\"Noord\";B2:B5;\"Vers\") en tel deze orders in D7 met =AANTAL.ALS.VOORWAARDEN(A2:A5;\"Noord\";B2:B5;\"Vers\").",
-        "hint": "Bij SOM.ALS.VOORWAARDEN staat het optelbereik (C2:C5) helemaal vooraan!",
+        "briefing": "Analyseer de omzet voor regio \"Noord\" (kolom A) binnen categorie \"Vers\" (kolom B): bereken in cel D6 de totale omzet (kolom C) met SOM.ALS.VOORWAARDEN en tel in cel D7 het aantal orders dat aan beide criteria voldoet met AANTAL.ALS.VOORWAARDEN.",
+        "hint": "Let op de volgorde: bij =SOM.ALS.VOORWAARDEN(optelbereik; bereik1; criterium1; bereik2; criterium2) staat het optelbereik vooraan; bij AANTAL.ALS.VOORWAARDEN begin je direct met bereik1.",
         "checklist": [
           {
             "id": "c1",
@@ -265,8 +265,8 @@
         "id": "n4-excel-w1-m3",
         "title": "Opdracht 3: Kortingstoets met geneste ALS en OF",
         "engine": "excel",
-        "briefing": "Zet in C2 een formule met OF: =ALS(OF(A2=\"VIP\";B2>=500);\"Korting\";\"Standaard\") zodat VIP-klanten of grote orders direct korting krijgen.",
-        "hint": "Gebruik =ALS(OF(A2=\"VIP\";B2>=500);\"Korting\";\"Standaard\") in C2 en voer door naar C3.",
+        "briefing": "Stel in cel C2 de kortingsregeling op met ALS en OF: klanten krijgen \"Korting\" zodra het klanttype (kolom A) gelijk is aan \"VIP\" ÓF het orderbedrag (kolom B) minstens 500 is, en anders \"Standaard\", en voer de formule door naar C3.",
+        "hint": "Gebruik het patroon =ALS(OF(voorwaarde1; voorwaarde2); \"als_waar\"; \"als_onwaar\") (of Engels IF + OR) in C2 en voer daarna door naar C3.",
         "checklist": [
           {
             "id": "c1",
@@ -391,11 +391,11 @@
     "spiekbriefje": [
       {
         "titel": "X.ZOEKEN (MO-211)",
-        "tekst": "=X.ZOEKEN(\"P02\";A2:A4;C2:C4;\"Niet gevonden\") zoekt flexibel links én rechts en heeft ingebouwde foutafhandeling."
+        "tekst": "=X.ZOEKEN(zoekwaarde; zoekmatrix; resultaatmatrix; \"Niet gevonden\") zoekt flexibel links én rechts en heeft ingebouwde foutafhandeling."
       },
       {
         "titel": "INDEX / VERGELIJKEN",
-        "tekst": "=INDEX(C2:C4;VERGELIJKEN(\"P02\";A2:A4;0)) werkt op elke kolomvolgorde."
+        "tekst": "=INDEX(resultaatbereik; VERGELIJKEN(zoekwaarde; zoekbereik; 0)) werkt op elke kolomvolgorde."
       }
     ],
     "docenttips": "Laat zien hoe het vierde argument van X.ZOEKEN (`\"Niet gevonden\"`) lelijke `#N/B`-fouten voorkomt zonder een extra ALS.FOUT-schil.",
@@ -408,8 +408,8 @@
         "id": "n4-excel-w2-m1",
         "title": "Opdracht 1: Klantprijs opzoeken met X.ZOEKEN (incl. fouttekst)",
         "engine": "excel",
-        "briefing": "Zoek in E2 de prijs op van artikel \"A-20\" met =X.ZOEKEN(\"A-20\";A2:A4;C2:C4;\"Onbekend\") en test in E3 een onbekende code \"A-99\" zodat \"Onbekend\" verschijnt zonder #N/B.",
-        "hint": "Engels =XLOOKUP(...) werkt ook. Het 4e argument is de terugvaltekst bij niet gevonden.",
+        "briefing": "Zoek in cel E2 met X.ZOEKEN (of XLOOKUP) de prijs (C2:C4) op voor de artikelcode in D2 (\"A-20\") in het codebereik A2:A4, met \"Onbekend\" als terugvaltekst. Gebruik dezelfde opbouw in cel E3 voor code \"A-99\" (D3) zodat \"Onbekend\" verschijnt in plaats van #N/B.",
+        "hint": "Gebruik =X.ZOEKEN(zoekwaarde; zoekmatrix; resultaatmatrix; \"indien_niet_gevonden\"). Het 4e argument voorkomt #N/B bij onbekende artikelcodes.",
         "checklist": [
           {
             "id": "c1",
@@ -510,8 +510,8 @@
         "id": "n4-excel-w2-m2",
         "title": "Opdracht 2: Klassieke tweezijdige opzoekformule met INDEX en VERGELIJKEN",
         "engine": "excel",
-        "briefing": "Zoek in E2 de afdelingsnaam (kolom A) op die hoort bij kostencode \"K-30\" (kolom C) via =INDEX(A2:A4;VERGELIJKEN(\"K-30\";C2:C4;0)) (links zoeken!).",
-        "hint": "VERT.ZOEKEN kan niet naar links zoeken, maar INDEX + VERGELIJKEN (MATCH) wel!",
+        "briefing": "Zoek in cel E2 de afdelingsnaam uit kolom A (A2:A4) op die hoort bij kostencode \"K-30\" in kolom C (C2:C4) door de functies INDEX en VERGELIJKEN (of MATCH) te nesten met exacte overeenkomst (0).",
+        "hint": "VERT.ZOEKEN kan niet naar links zoeken, maar =INDEX(resultaatbereik; VERGELIJKEN(zoekwaarde; zoekbereik; 0)) wel!",
         "checklist": [
           {
             "id": "c1",
@@ -607,8 +607,8 @@
         "id": "n4-excel-w2-m3",
         "title": "Opdracht 3: Dynamisch overzicht met FILTER en UNIEK",
         "engine": "excel",
-        "briefing": "Filter in D2 alle orders met omzet >= 400 via =FILTER(A2:A5;B2:B5>=400) en haal in E2 de unieke regio’s op met =UNIEK(C2:C5).",
-        "hint": "Gebruik =FILTER(A2:A5;B2:B5>=400) in D2 en =UNIEK(C2:C5) in E2.",
+        "briefing": "Bouw een dynamisch overzicht met matrixfuncties: haal in cel D2 met FILTER alle ordernummers (A2:A5) op waarvan het bedrag (B2:B5) minstens 400 is, en verzamel in cel E2 alle unieke regio’s uit C2:C5 met UNIEK (of UNIQUE).",
+        "hint": "Gebruik =FILTER(matrix; voorwaarde) in D2 en =UNIEK(bereik) in E2 zodat de uitkomsten automatisch meeveranderen.",
         "checklist": [
           {
             "id": "c1",
@@ -781,8 +781,8 @@
         "id": "n4-excel-w3-m1",
         "title": "Opdracht 1: Gegevensvalidatie instellen op een invoerformulier",
         "engine": "excel",
-        "briefing": "Activeer op tabblad Gegevens \"Gegevensvalidatie (1–100)\" zodat ongeldige uren (>100) worden geblokkeerd, en voer daarna een geldig aantal (36) in cel B2 in.",
-        "hint": "Zet eerst Gegevensvalidatie aan op Gegevens en typ daarna 36 in cel B2.",
+        "briefing": "Activeer op tabblad Gegevens \"Gegevensvalidatie\" zodat ongeldige uren (buiten het bereik 1–100) worden geblokkeerd, en voer daarna een geldig aantal (36) in cel B2 in.",
+        "hint": "Zet eerst \"Gegevensvalidatie\" aan op tabblad Gegevens en typ daarna 36 in cel B2.",
         "checklist": [
           {
             "id": "c1",
@@ -840,12 +840,12 @@
         "id": "n4-excel-w3-m2",
         "title": "Opdracht 2: Break-evenpunt oplossen met Doelzoeken (What-If)",
         "engine": "excel",
-        "briefing": "In cel B5 staat de totaalformule =SOM(B2:B4) (nu 140). De directie wil exact 200 bereiken door post B2 aan te passen. Voer op tabblad Gegevens \"Wat-als-analyse ▾ → Doelzoeken\" uit.",
-        "hint": "Open tabblad Gegevens en klik op \"Wat-als-analyse ▾ → Doelzoeken\".",
+        "briefing": "In cel B5 staat de totaalformule over B2:B4 (nu 140). De directie wil exact 200 bereiken door omzetpost B2 aan te passen. Voer via \"Wat-als-analyse ▾ → Doelzoeken\" de berekening uit voor doelwaarde 200.",
+        "hint": "Open tabblad Gegevens, klik op \"Wat-als-analyse ▾ → Doelzoeken\", vul doelwaarde 200 in voor cel B5 door cel B2 aan te passen.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Doelzoeken (What-If) uitgevoerd op tabblad Gegevens"
+            "label": "Doelzoeken (What-If) uitgevoerd op de omzetprognose"
           },
           {
             "id": "c2",
@@ -900,7 +900,9 @@
           },
           "checks": {
             "c1": {
-              "type": "goalSeek"
+              "type": "goalSeek",
+              "targetCell": "B5",
+              "targetValue": 200
             },
             "c2": {
               "type": "cellValue",
@@ -914,8 +916,8 @@
         "id": "n4-excel-w3-m3",
         "title": "Opdracht 3: Maandlast berekenen met financiële functie BET (PMT)",
         "engine": "excel",
-        "briefing": "Bereken in cel B5 de maandelijkse betaling van een bedrijfsinvestering van € 12.000 over 24 maanden tegen 0,5% maandrente met =AFRONDEN(BET(B2;B3;B4);2) (of =ROUND(PMT(B2,B3,B4),2)).",
-        "hint": "BET(rente; aantal_termijnen; huidige_waarde) geeft een negatieve uitstroom terug (rond -531,85).",
+        "briefing": "Bereken in cel B5 de afgeronde maandelijkse betaling (2 decimalen) voor de bedrijfsinvestering op basis van maandrente (B2), aantal termijnen (B3) en leenbedrag (B4) met de financiële functie BET (of PMT), eventueel genest in AFRONDEN.",
+        "hint": "Gebruik =BET(rente; aantal_termijnen; huidige_waarde) (of =AFRONDEN(BET(...); 2) / Engels PMT). Excel geeft een uitgaande betaling negatief terug (rond -531,85).",
         "checklist": [
           {
             "id": "c1",
@@ -1062,8 +1064,8 @@
         "id": "n4-excel-w4-m1",
         "title": "Opdracht 1: Draaitabel bouwen en interactief filteren met Slicer",
         "engine": "excel",
-        "briefing": "Bouw op tabblad Invoegen een \"Draaitabel (SOM)\" over de regio-omzetten en klik daarna op de Slicer-knop \"West\" om direct in te zoomen op regio West.",
-        "hint": "Invoegen → Draaitabel (SOM), klik daarna in de draaitabelkaart op Slicer \"West\".",
+        "briefing": "Bouw op tabblad Invoegen een \"Draaitabel (SOM)\" over de regionale afdelingscijfers (Regio, Afdeling, Omzet, Aantal) en klik daarna op de Slicer-knop \"West\" om direct in te zoomen op regio West.",
+        "hint": "Invoegen → Draaitabel (SOM), bekijk eventueel de Draaitabelvelden en klik op Slicer \"West\".",
         "checklist": [
           {
             "id": "c1",
@@ -1077,8 +1079,8 @@
         "config": {
           "sheetName": "DashboardData",
           "initialTab": "invoegen",
-          "rows": 6,
-          "cols": 2,
+          "rows": 8,
+          "cols": 4,
           "selectedCell": "A1",
           "cells": {
             "A1": {
@@ -1086,32 +1088,94 @@
               "header": true
             },
             "B1": {
+              "raw": "Afdeling",
+              "header": true
+            },
+            "C1": {
               "raw": "Omzet",
+              "header": true
+            },
+            "D1": {
+              "raw": "Aantal",
               "header": true
             },
             "A2": {
               "raw": "West"
             },
             "B2": {
-              "raw": 4200
+              "raw": "Groothandel"
+            },
+            "C2": {
+              "raw": 4200,
+              "format": "currency"
+            },
+            "D2": {
+              "raw": 18
             },
             "A3": {
               "raw": "Noord"
             },
             "B3": {
-              "raw": 3100
+              "raw": "Retail"
+            },
+            "C3": {
+              "raw": 3100,
+              "format": "currency"
+            },
+            "D3": {
+              "raw": 24
             },
             "A4": {
               "raw": "West"
             },
             "B4": {
-              "raw": 2800
+              "raw": "Zakelijk"
+            },
+            "C4": {
+              "raw": 2800,
+              "format": "currency"
+            },
+            "D4": {
+              "raw": 12
             },
             "A5": {
               "raw": "Zuid"
             },
             "B5": {
-              "raw": 1950
+              "raw": "Service"
+            },
+            "C5": {
+              "raw": 1950,
+              "format": "currency"
+            },
+            "D5": {
+              "raw": 15
+            },
+            "A6": {
+              "raw": "Noord"
+            },
+            "B6": {
+              "raw": "Groothandel"
+            },
+            "C6": {
+              "raw": 3650,
+              "format": "currency"
+            },
+            "D6": {
+              "raw": 19
+            },
+            "A7": {
+              "raw": "West"
+            },
+            "B7": {
+              "raw": "Service"
+            },
+            "C7": {
+              "raw": 2450,
+              "format": "currency"
+            },
+            "D7": {
+              "raw": 14
             }
           },
           "checks": {
@@ -1130,12 +1194,12 @@
         "id": "n4-excel-w4-m2",
         "title": "Opdracht 2: Formule-audit en werkbladbeveiliging inschakelen",
         "engine": "excel",
-        "briefing": "Herstel eerst de kapotte formule in B5 (=B2/0 → =SOM(B2:B4)) en schakel daarna op tabblad \"Controleren\" de knop \"Blad beveiligen\" in.",
-        "hint": "Herstel B5 eerst voordat je het blad beveiligt, want beveiligde cellen kun je daarna niet meer overschrijven!",
+        "briefing": "In cel B5 staat een foutieve deling door nul (#DEEL/0!). Herstel cel B5 naar een SOM-formule die de drie kostenposten (B2:B4) optelt en schakel daarna op tabblad \"Controleren\" de knop \"Blad beveiligen\" in.",
+        "hint": "Herstel B5 eerst met =SOM(begin:eind) voordat je het blad beveiligt, want beveiligde cellen kun je daarna niet meer overschrijven!",
         "checklist": [
           {
             "id": "c1",
-            "label": "Fout in B5 hersteld naar =SOM(B2:B4) (uitkomst 900)"
+            "label": "Fout in B5 hersteld naar een SOM-formule (uitkomst 900)"
           },
           {
             "id": "c2",
@@ -1202,8 +1266,8 @@
         "id": "n4-excel-w4-m3",
         "title": "Opdracht 3: Tekst samenvoegen met scheidingsteken via TEKST.COMBINEREN",
         "engine": "excel",
-        "briefing": "Combineer in cel D2 de drie afdelingsnamen A2:A4 met een komma-spatie via =TEKST.COMBINEREN(\", \";WAAR;A2:A4) (of =TEXTJOIN(\", \",TRUE,A2:A4)).",
-        "hint": "Zet \", \" als eerste argument en WAAR (TRUE) om lege cellen over te slaan.",
+        "briefing": "Combineer in cel D2 de drie afdelingsnamen uit A2:A4 tot één leesbare reeks gescheiden door een komma-spatie (\", \") met de functie TEKST.COMBINEREN (of TEXTJOIN), waarbij lege cellen worden overgeslagen.",
+        "hint": "Gebruik het patroon =TEKST.COMBINEREN(scheidingsteken; leeg_negeren; bereik) met \", \" en WAAR (of Engels TEXTJOIN met TRUE).",
         "checklist": [
           {
             "id": "c1",
@@ -1338,8 +1402,8 @@
         "id": "n4-excel-w5-m1",
         "title": "Praktijkproef MO-211 (1): X.ZOEKEN en geneste ALS/EN beslisregel",
         "engine": "excel",
-        "briefing": "Zoek in D2 de marge op voor \"P-02\" met =X.ZOEKEN(\"P-02\";A2:A4;B2:B4) en beoordeel in E2 of marge ≥ 30 EN voorraad ≥ 10 is met =ALS(EN(B3>=30;C3>=10);\"Promoten\";\"Behouden\").",
-        "hint": "X.ZOEKEN in D2 geeft 35; ALS+EN in E2 geeft \"Promoten\".",
+        "briefing": "Zoek in cel D2 met X.ZOEKEN de marge (%) uit B2:B4 op voor productcode \"P-02\" (in A2:A4). Bouw daarnaast in cel E2 een geneste ALS- en EN-formule voor product P-02 (rij 3): toon \"Promoten\" als de marge (B3) minstens 30 is ÉN de voorraad (C3) minstens 10, en anders \"Behouden\".",
+        "hint": "Gebruik =X.ZOEKEN(zoekwaarde; zoekmatrix; resultaatmatrix) in D2 en =ALS(EN(eis1; eis2); \"als_waar\"; \"als_onwaar\") in E2.",
         "checklist": [
           {
             "id": "c1",
@@ -1436,8 +1500,8 @@
         "id": "n4-excel-w5-m2",
         "title": "Praktijkproef MO-211 (2): Gegevensvalidatie en Doelzoeken uitvoeren",
         "engine": "excel",
-        "briefing": "Activeer op tabblad Gegevens \"Gegevensvalidatie (1–100)\" en voer daarna \"Wat-als-analyse ▾ → Doelzoeken\" uit zodat de prognose in B5 exact 250 bereikt.",
-        "hint": "Beide knoppen staan op tabblad Gegevens.",
+        "briefing": "Activeer op tabblad Gegevens \"Gegevensvalidatie\" en voer daarna \"Wat-als-analyse ▾ → Doelzoeken\" uit zodat de prognose in totaalcel B5 exact 250 bereikt door kanaal B2 aan te passen (binnen het geldige bereik 1–100).",
+        "hint": "Beide functies staan op tabblad Gegevens: zet Gegevensvalidatie aan en laat Doelzoeken cel B5 naar 250 rekenen via cel B2.",
         "checklist": [
           {
             "id": "c1",
@@ -1445,7 +1509,7 @@
           },
           {
             "id": "c2",
-            "label": "Doelzoeken geslaagd naar doelwaarde 250"
+            "label": "Doelzoeken geslaagd naar doelwaarde 250 in cel B5"
           }
         ],
         "config": {
@@ -1472,19 +1536,19 @@
               "raw": "Online"
             },
             "B2": {
-              "raw": 80
+              "raw": 60
             },
             "A3": {
               "raw": "Winkel"
             },
             "B3": {
-              "raw": 90
+              "raw": 110
             },
             "A4": {
               "raw": "B2B"
             },
             "B4": {
-              "raw": 40
+              "raw": 60
             },
             "A5": {
               "raw": "Totaal",
@@ -1500,7 +1564,9 @@
               "validationType": "number"
             },
             "c2": {
-              "type": "goalSeek"
+              "type": "goalSeek",
+              "targetCell": "B5",
+              "targetValue": 250
             }
           },
           "completionSummary": "Betrouwbare stuurinformatie! Gegevensvalidatie voorkomt invoerfouten en met Doelzoeken reken je direct scenario’s voor de directie door."
@@ -1510,7 +1576,7 @@
         "id": "n4-excel-w5-m3",
         "title": "Praktijkproef MO-211 (3): Draaitabel met Slicer en werkbladbeveiliging",
         "engine": "excel",
-        "briefing": "Voeg op Invoegen een \"Draaitabel (SOM)\" toe, filter met de Slicer op \"Noord\" en vergrendel het dashboard daarna op tabblad Controleren met \"Blad beveiligen\".",
+        "briefing": "Voeg op Invoegen een \"Draaitabel (SOM)\" toe over de regionale winst- en ordercijfers, filter met de Slicer op \"Noord\" en vergrendel het dashboard daarna op tabblad Controleren met \"Blad beveiligen\".",
         "hint": "Invoegen → Draaitabel (SOM) → Slicer \"Noord\"; daarna Controleren → Blad beveiligen.",
         "checklist": [
           {
@@ -1525,8 +1591,8 @@
         "config": {
           "sheetName": "Management_MO211",
           "initialTab": "invoegen",
-          "rows": 5,
-          "cols": 2,
+          "rows": 8,
+          "cols": 4,
           "selectedCell": "A1",
           "cells": {
             "A1": {
@@ -1534,26 +1600,94 @@
               "header": true
             },
             "B1": {
+              "raw": "Afdeling",
+              "header": true
+            },
+            "C1": {
               "raw": "Winst",
+              "header": true
+            },
+            "D1": {
+              "raw": "Orders",
               "header": true
             },
             "A2": {
               "raw": "Noord"
             },
             "B2": {
-              "raw": 5400
+              "raw": "Logistiek"
+            },
+            "C2": {
+              "raw": 5400,
+              "format": "currency"
+            },
+            "D2": {
+              "raw": 32
             },
             "A3": {
               "raw": "West"
             },
             "B3": {
-              "raw": 6100
+              "raw": "Zakelijk"
+            },
+            "C3": {
+              "raw": 6100,
+              "format": "currency"
+            },
+            "D3": {
+              "raw": 28
             },
             "A4": {
               "raw": "Noord"
             },
             "B4": {
-              "raw": 2600
+              "raw": "Service"
+            },
+            "C4": {
+              "raw": 2600,
+              "format": "currency"
+            },
+            "D4": {
+              "raw": 19
+            },
+            "A5": {
+              "raw": "Zuid"
+            },
+            "B5": {
+              "raw": "Retail"
+            },
+            "C5": {
+              "raw": 3900,
+              "format": "currency"
+            },
+            "D5": {
+              "raw": 24
+            },
+            "A6": {
+              "raw": "West"
+            },
+            "B6": {
+              "raw": "Logistiek"
+            },
+            "C6": {
+              "raw": 4750,
+              "format": "currency"
+            },
+            "D6": {
+              "raw": 26
+            },
+            "A7": {
+              "raw": "Noord"
+            },
+            "B7": {
+              "raw": "Zakelijk"
+            },
+            "C7": {
+              "raw": 4150,
+              "format": "currency"
+            },
+            "D7": {
+              "raw": 21
             }
           },
           "checks": {

@@ -91,6 +91,51 @@
         "config": {
           "deckTitle": "Diamodel_MO310.pptx",
           "initialTab": "diamodel",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Projectpitch Digitalisering Klantbalie",
+              "subtitle": "Voorstel verbeterteam MBO College Westpoort",
+              "layout": "title",
+              "section": "Start",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Aanleiding",
+                  "content": "Uniforme presentatiestijl nodig voor 24 dia’s van vier teamleden."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Huidige situatie en wachttijden",
+              "layout": "content",
+              "section": "Analyse",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Meetpunten",
+                  "content": "Gemiddelde wachttijd 14 minuten door losse formulieren en herinvoer."
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Voorgestelde verbeterstappen",
+              "layout": "content",
+              "section": "Plan",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Aanpak",
+                  "content": "Digitale intake via Forms, opvolging in Planner en centrale SharePoint-map."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "masterConfig",
@@ -109,7 +154,7 @@
         "id": "n3-powerpoint-w1-m2",
         "title": "Opdracht 2: Presentatie indelen in duidelijke secties",
         "engine": "powerpoint",
-        "briefing": "Dupliceer dia 2 voor een extra inhoudsdia en organiseer de presentatie door een sectie met \"Advies\" in de naam aan te maken.",
+        "briefing": "De projectpitch voor Havenkwartier Logistics groeit uit tot een uitgebreid voorstel. Dupliceer dia 2 voor een extra inhoudsdia en organiseer de presentatie door een sectie met \"Advies\" in de naam aan te maken.",
         "hint": "Gebruik op Start \"Dupliceren\" en sla daarna de sectienaam \"Advies\" op.",
         "checklist": [
           {
@@ -122,7 +167,38 @@
           }
         ],
         "config": {
-          "deckTitle": "Secties_MO310.pptx",
+          "deckTitle": "Havenkwartier_Secties_MO310.pptx",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Projectpitch Havenkwartier Logistics",
+              "subtitle": "Optimalisatie orderverwerking en klantcommunicatie",
+              "layout": "title",
+              "section": "Introductie",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Team",
+                  "content": "Projectgroep Logistiek & Administratie — Niveau 3"
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Analyse klantverzoeken Q2",
+              "layout": "content",
+              "section": "Analyse",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Bevindingen",
+                  "content": "68% van de vragen gaat over levertijden en ontbrekende track-and-trace."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "minSlides",
@@ -139,7 +215,7 @@
         "id": "n3-powerpoint-w1-m3",
         "title": "Opdracht 3: Vergelijkingsindeling en sprekersnotities per sectie",
         "engine": "powerpoint",
-        "briefing": "Zet dia 2 op indeling \"Vergelijking\" en noteer in de sprekersnotities (≥20 tekens) de kernboodschap voor de spreker.",
+        "briefing": "Voor de leverancierskeuze van Havenkwartier zet je dia 2 op indeling \"Vergelijking\" zodat beide offertes naast elkaar staan, en noteer je in de sprekersnotities (≥20 tekens) de kernboodschap voor de spreker.",
         "hint": "Selecteer dia 2, kies Indeling: Vergelijking en sla je sprekersnotities op.",
         "checklist": [
           {
@@ -152,7 +228,55 @@
           }
         ],
         "config": {
-          "deckTitle": "SectieNotities_MO310.pptx",
+          "deckTitle": "Leveranciers_SectieNotities_MO310.pptx",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Leveranciersselectie Scansystemen 2026",
+              "subtitle": "Beslisvoorstel voor het managementteam",
+              "layout": "title",
+              "section": "Start",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Doel",
+                  "content": "Keuze tussen twee nieuwe barcodescanners voor het magazijn."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Offerte Optie A versus Optie B",
+              "layout": "content",
+              "section": "Vergelijk",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Vergelijkingscriteria",
+                  "content": "Aanschafprijs, accuduur, garantie en koppeling met Microsoft 365."
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Planning pilot en besluitvorming",
+              "layout": "content",
+              "section": "Besluit",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Mijlpalen",
+                  "content": "Proefweek in september · Definitieve bestelling vóór 1 oktober."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "slideLayout",
@@ -284,7 +408,7 @@
         "id": "n3-powerpoint-w2-m2",
         "title": "Opdracht 2: Gegevenstabel en grafiek integreren op een resultatendia",
         "engine": "powerpoint",
-        "briefing": "Combineer op dia 1 zowel een \"Tabel\" als een \"Grafiek\" via \"Invoegen\" en lijn de elementen strak uit.",
+        "briefing": "Voor de kwartaalbespreking van verkoopteam Westpoort combineer je op dia 1 zowel een compacte \"Tabel\" als een \"Grafiek\" via \"Invoegen\" en lijn je beide visuele elementen strak uit.",
         "hint": "Voeg via Invoegen → Illustraties & Media ▾ zowel + Tabel als + Grafiek toe en klik op \"Netjes uitlijnen\".",
         "checklist": [
           {
@@ -332,7 +456,7 @@
         "id": "n3-powerpoint-w2-m3",
         "title": "Opdracht 3: Hand-outmodel voorbereiden voor vergaderdeelnemers",
         "engine": "powerpoint",
-        "briefing": "Stel bij \"Ontwerpen\" een hand-out koptekst met \"Projectteam\" in en exporteer via \"Diavoorstelling\" als Hand-out.",
+        "briefing": "Deelnemers van het kwartaaloverleg ontvangen een gedrukte samenvatting om aantekeningen bij te maken. Stel bij \"Ontwerpen\" een hand-out koptekst met \"Projectteam\" in en exporteer via \"Diavoorstelling\" als Hand-out.",
         "hint": "Vul bij Ontwerpen de Hand-out koptekst in en klik bij Diavoorstelling op \"Hand-out (3 dia’s/pagina)\".",
         "checklist": [
           {
@@ -345,8 +469,53 @@
           }
         ],
         "config": {
-          "deckTitle": "Handout_MO310.pptx",
+          "deckTitle": "Projectteam_Handout_MO310.pptx",
           "initialTab": "diamodel",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Kwartaaloverleg Projectteam Westpoort",
+              "subtitle": "Stand van zaken verkoop en klantservice Q2",
+              "layout": "title",
+              "section": "Overleg",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Vergaderdoel",
+                  "content": "Evaluatie omzetdoelen en planning voor het derde kwartaal."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Voortgang KPI-tabel per team",
+              "layout": "content",
+              "section": "Cijfers",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "table",
+                  "label": "KPI-overzicht",
+                  "content": "Team | Doel | Behaald\nBalie | 90% | 94%\nOnline | 85% | 88%"
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Actiepunten en vervolgafspraken",
+              "layout": "content",
+              "section": "Acties",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Deadlines",
+                  "content": "Nieuwe klanttraining afronden vóór 15 september."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "masterConfig",
@@ -488,7 +657,7 @@
         "id": "n3-powerpoint-w3-m2",
         "title": "Opdracht 2: Toegankelijkheidscontrole laten slagen met volledige alt-tekst",
         "engine": "powerpoint",
-        "briefing": "De werkplekfoto op dia 2 mist alt-tekst. Vul eerst een duidelijke alt-tekst (≥12 tekens) in bij de afbeelding en voer daarna op \"Diavoorstelling\" de \"Toegankelijkheid controleren\" uit.",
+        "briefing": "De werkplekfoto op dia 2 van het veiligheidsoverzicht mist nog alt-tekst. Vul eerst een duidelijke alt-tekst (≥12 tekens) in bij de afbeelding en voer daarna op \"Diavoorstelling\" de \"Toegankelijkheid controleren\" uit.",
         "hint": "Als je de controle draait zonder alt-tekst krijg je een foutmelding. Vul eerst de alt-tekst op dia 2 in!",
         "checklist": [
           {
@@ -501,7 +670,53 @@
           }
         ],
         "config": {
-          "deckTitle": "Toegankelijkheid_MO310.pptx",
+          "deckTitle": "MagazijnVeiligheid_WCAG_MO310.pptx",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Veiligheidsinstructie Logistiek Centrum West",
+              "subtitle": "Infographic werkplekindeling voor nieuwe medewerkers",
+              "layout": "title",
+              "section": "Introductie",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Doel",
+                  "content": "Toegankelijke veiligheidsinstructie die ook met schermlezers werkt."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Magazijnroute en werkstations",
+              "layout": "content",
+              "section": "Werkplek",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "image",
+                  "label": "Werkplekfoto magazijn",
+                  "content": "Overzichtsfoto van veilige looppaden, stellingen en inpakbalie",
+                  "altText": ""
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Checklist persoonlijke beschermingsmiddelen",
+              "layout": "content",
+              "section": "Afspraken",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Regels",
+                  "content": "Veiligheidsschoenen verplicht op de werkvloer · Nooduitgangen vrijhouden."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "objectAltText",
@@ -519,21 +734,66 @@
         "id": "n3-powerpoint-w3-m3",
         "title": "Opdracht 3: Donker zakelijk thema en gestructureerde tekstblokken",
         "engine": "powerpoint",
-        "briefing": "Kies bij Ontwerpen het thema \"Donker Zakelijk\" en voeg via Invoegen een SmartArt-procesblok toe.",
-        "hint": "Ontwerpen → Donker Zakelijk; Invoegen → + SmartArt.",
+        "briefing": "Techniekcollectief IJmond presenteert het nieuwe onderhoudsproces op een groot scherm in de werkplaats. Kies bij Ontwerpen het thema \"Donker zakelijk\" en voeg via Invoegen een SmartArt-procesblok toe.",
+        "hint": "Ontwerpen → Donker zakelijk; Invoegen → Illustraties & Media ▾ → + SmartArt.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Thema Donker Zakelijk actief"
+            "label": "Thema Donker zakelijk actief"
           },
           {
             "id": "c2",
-            "label": "SmartArt toegevoegd"
+            "label": "SmartArt-procesblok toegevoegd"
           }
         ],
         "config": {
-          "deckTitle": "Stijl_MO310.pptx",
+          "deckTitle": "TechniekIJmond_Stijl_MO310.pptx",
           "initialTab": "diamodel",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Klantpresentatie Techniekcollectief IJmond",
+              "subtitle": "Preventief onderhoud en storingsdienst 2026",
+              "layout": "title",
+              "section": "Start",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Profiel",
+                  "content": "24/7 technische service voor installaties in Noord-Holland."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Stappenplan preventief onderhoud",
+              "layout": "content",
+              "section": "Proces",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Oude tekstlijst",
+                  "content": "Inspectie uitvoeren, meetrapport vastleggen, onderdelen vervangen en vrijgeven."
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Servicegarantie en responstijden",
+              "layout": "content",
+              "section": "Service",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "SLA",
+                  "content": "Storingen binnen 4 uur opgelost · Jaarlijkse keuring inbegrepen."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "masterConfig",
@@ -637,8 +897,59 @@
           }
         ],
         "config": {
-          "deckTitle": "Animaties_MO310.pptx",
+          "deckTitle": "ZorgpuntWest_Animaties_MO310.pptx",
           "initialTab": "animaties",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Klantpitch Zorgpunt West — Digitale Intake",
+              "subtitle": "Stapsgewijze toelichting voor het teamoverleg",
+              "layout": "title",
+              "section": "Start",
+              "transition": "none",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Kernboodschap",
+                  "content": "Minder papierwerk en kortere wachttijd bij nieuwe cliëntaanmeldingen.",
+                  "animation": "none"
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Verbeterplan intakeproces in drie fasen",
+              "layout": "content",
+              "section": "Proces",
+              "transition": "none",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Processtappen",
+                  "content": "1. Online aanmelding · 2. Controle balie · 3. Planning intakegesprek.",
+                  "animation": "none"
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Uitrolplanning najaar 2026",
+              "layout": "content",
+              "section": "Planning",
+              "transition": "none",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Mijlpalen",
+                  "content": "Pilot in oktober · Volledige overstap per 1 december.",
+                  "animation": "none"
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "transitionApplied",
@@ -656,7 +967,7 @@
         "id": "n3-powerpoint-w4-m2",
         "title": "Opdracht 2: Presentatorweergave testen met sprekersnotities",
         "engine": "powerpoint",
-        "briefing": "Vul onder dia 1 sprekersnotities (≥20 tekens) in en test de presentatie via \"Diavoorstelling\" → \"Presentatorweergave\".",
+        "briefing": "Bereid de generale repetitie voor de eindpresentatie van het Pilot Klantportaal voor: vul onder dia 1 sprekersnotities (≥20 tekens) in en test de presentatie via \"Diavoorstelling\" → \"Presentatorweergave\".",
         "hint": "Sla eerst de notities op en klik daarna bij Diavoorstelling op Presentatorweergave.",
         "checklist": [
           {
@@ -669,7 +980,55 @@
           }
         ],
         "config": {
-          "deckTitle": "Oefenen_MO310.pptx",
+          "deckTitle": "Klantportaal_Oefenen_MO310.pptx",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Eindpresentatie Pilot Klantportaal",
+              "subtitle": "Servicedesk & Klantcontact — Resultaten Q3",
+              "layout": "title",
+              "section": "Introductie",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Samenvatting",
+                  "content": "Zes weken proefdraaien met digitale storingsmeldingen en statusupdates."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Gemeten tijdwinst bij de servicedesk",
+              "layout": "content",
+              "section": "Resultaten",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "text",
+                  "label": "Cijfers",
+                  "content": "32% minder telefoontjes over orderstatus en klantscore gestegen naar 8,5."
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Vervolg en vragen uit de zaal",
+              "layout": "content",
+              "section": "Afsluiting",
+              "notes": "",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Discussie",
+                  "content": "Ruimte voor vragen over uitrol naar overige filialen."
+                }
+              ]
+            }
+          ],
           "checks": {
             "c1": {
               "type": "slideNotesMinLength",
@@ -686,21 +1045,76 @@
         "id": "n3-powerpoint-w4-m3",
         "title": "Opdracht 3: Presentatie controleren en als PDF delen",
         "engine": "powerpoint",
-        "briefing": "Voorzie de afbeelding op dia 2 van alt-tekst (≥10 tekens), draai \"Toegankelijkheid controleren\" en exporteer de eindversie als PDF.",
-        "hint": "Zonder alt-tekst op de afbeelding geeft de toegankelijkheidscontrole een waarschuwing.",
+        "briefing": "Voordat de klantpitch voor Retail West wordt verstuurd, voer je de eindcontrole uit: voorzie de afbeelding op dia 2 van alt-tekst (≥10 tekens), draai \"Toegankelijkheid controleren\" en exporteer de eindversie als PDF.",
+        "hint": "Selecteer op dia 2 de afbeelding, sla een alt-tekst (≥10 tekens) op, draai daarna Toegankelijkheid controleren en exporteer als PDF.",
         "checklist": [
           {
+            "id": "c3",
+            "label": "Afbeelding op dia 2 voorzien van alt-tekst (≥10 tekens)"
+          },
+          {
             "id": "c1",
-            "label": "Toegankelijkheidscontrole geslaagd"
+            "label": "Toegankelijkheidscontrole foutloos geslaagd"
           },
           {
             "id": "c2",
-            "label": "Geëxporteerd als PDF"
+            "label": "Eindversie geëxporteerd als PDF"
           }
         ],
         "config": {
-          "deckTitle": "Controle_MO310.pptx",
+          "deckTitle": "RetailWest_Controle_MO310.pptx",
+          "slides": [
+            {
+              "id": "s1",
+              "title": "Eindoplevering Klantpitch Retail West",
+              "subtitle": "Nieuwe winkelindeling en bewegwijzering 2026",
+              "layout": "title",
+              "section": "Start",
+              "objects": [
+                {
+                  "id": "o1",
+                  "type": "text",
+                  "label": "Overzicht",
+                  "content": "Definitief voorstel voor filiaalmanagers en opdrachtgever."
+                }
+              ]
+            },
+            {
+              "id": "s2",
+              "title": "Winkelindeling en looproute klanten",
+              "layout": "content",
+              "section": "Ontwerp",
+              "objects": [
+                {
+                  "id": "o2",
+                  "type": "image",
+                  "label": "Plattegrond winkelvloer",
+                  "content": "Schets van entree, actieplein, servicebalie en zelfscankassa’s",
+                  "altText": ""
+                }
+              ]
+            },
+            {
+              "id": "s3",
+              "title": "Planning verbouwing en communicatie",
+              "layout": "content",
+              "section": "Planning",
+              "objects": [
+                {
+                  "id": "o3",
+                  "type": "text",
+                  "label": "Vervolg",
+                  "content": "Ombouw in week 42 · Oplevering met nieuwe bewegwijzering op vrijdag."
+                }
+              ]
+            }
+          ],
           "checks": {
+            "c3": {
+              "type": "objectAltText",
+              "objectType": "image",
+              "minLength": 10
+            },
             "c1": {
               "type": "presenterOrExport",
               "accessibilityChecked": true
@@ -867,7 +1281,7 @@
         "id": "n3-powerpoint-w5-m2",
         "title": "Praktijkproef MO-310 (2): SmartArt, uitlijnen en groeperen",
         "engine": "powerpoint",
-        "briefing": "Voeg op dia 1 een SmartArt-object toe, lijn alle objecten uit en groepeer ze tot één strak blok.",
+        "briefing": "Visualiseer de nieuwe werkstroom op dia 1 van de directiepitch: voeg een SmartArt-procesobject toe naast het proceskader, lijn alle objecten strak uit en groepeer ze tot één verplaatsbaar blok.",
         "hint": "Invoegen → Illustraties & Media ▾ → + SmartArt; daarna Netjes uitlijnen en Objecten groeperen.",
         "checklist": [
           {
@@ -950,15 +1364,19 @@
         "title": "Praktijkproef MO-310 (3): Overgang, alt-tekst, controle en PDF-export",
         "engine": "powerpoint",
         "briefing": "Zet overgang \"Vervagen\" op alle dia’s, voorzie de afbeelding op dia 2 van alt-tekst (≥10 tekens), draai \"Toegankelijkheid controleren\" en exporteer als PDF.",
-        "hint": "Overgangen → Vervagen → Overal toepassen; vul alt-tekst op dia 2 in vóór Toegankelijkheid controleren; exporteer daarna als PDF.",
+        "hint": "Overgangen → Vervagen → Overal toepassen; vul alt-tekst (≥10 tekens) op dia 2 in vóór Toegankelijkheid controleren; exporteer daarna als PDF.",
         "checklist": [
           {
             "id": "c1",
             "label": "Overgang Vervagen op alle dia’s toegepast"
           },
           {
+            "id": "c4",
+            "label": "Afbeelding op dia 2 voorzien van alt-tekst (≥10 tekens)"
+          },
+          {
             "id": "c3",
-            "label": "Toegankelijkheidscontrole geslaagd (incl. alt-tekst)"
+            "label": "Toegankelijkheidscontrole foutloos geslaagd"
           },
           {
             "id": "c2",
@@ -973,6 +1391,11 @@
               "type": "transitionApplied",
               "allSlides": true,
               "transition": "fade"
+            },
+            "c4": {
+              "type": "objectAltText",
+              "objectType": "image",
+              "minLength": 10
             },
             "c3": {
               "type": "presenterOrExport",

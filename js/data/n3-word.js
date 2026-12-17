@@ -186,12 +186,22 @@
           "blocks": [
             {
               "id": "b1",
-              "text": "Team West-Oud ondersteunt bewoners in drie buurten.",
+              "text": "Team West-Oud ondersteunt bewoners in drie buurten met wijkverpleging en dagbesteding.",
               "style": "normal"
             },
             {
               "id": "b2",
-              "text": "Voor spoedvragen is Team West-Oud dagelijks bereikbaar.",
+              "text": "Voor spoedvragen en huisbezoeken is Team West-Oud dagelijks bereikbaar via het centrale meldpunt.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "In het nieuwe jaarplan bundelen we afspraken met huisartsen, mantelzorgers en de gemeente Amsterdam.",
+              "style": "normal"
+            },
+            {
+              "id": "b4",
+              "text": "Controleer na het vervangen of alle interne en externe namen uniform zijn bijgewerkt voordat je het document deelt.",
               "style": "normal"
             }
           ],
@@ -302,7 +312,17 @@
             },
             {
               "id": "b2",
-              "text": "Studenten en bedrijven werken samen aan slimmere digitale werkprocessen.",
+              "text": "Studenten en bedrijven werken samen aan slimmere digitale werkprocessen in logistiek, handel en techniek.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Tijdens het praktijkproject testen mbo-studenten een digitale checklist waarmee orderverwerking en kwaliteitscontrole sneller verlopen.",
+              "style": "normal"
+            },
+            {
+              "id": "b4",
+              "text": "Praktijkbegeleiders zien direct resultaat: minder losse papieren formulieren en een heldere overdracht tussen ochtend- en avonddienst.",
               "style": "normal"
             }
           ],
@@ -560,7 +580,17 @@
             },
             {
               "id": "b2",
-              "text": "De klanttevredenheid steeg in 2026 met 12 procentpunten.",
+              "text": "De klanttevredenheid steeg in 2026 met 12 procentpunten ten opzichte van het voorgaande meetjaar.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "In totaal namen 420 zakelijke opdrachtgevers deel aan het kwartaalonderzoek via Microsoft Forms, met een responspercentage van 68%.",
+              "style": "normal"
+            },
+            {
+              "id": "b4",
+              "text": "De grootste verbetering zit in de verkorte reactietijd op servicemeldingen; onderbouw dit kengetal met een voetnoot en een APA-bron.",
               "style": "normal"
             }
           ],
@@ -774,8 +804,10 @@
             "c2": {
               "type": "review",
               "allRevisionsHandled": true,
-              "revisionId": "rev2",
-              "revisionStatus": "rejected"
+              "revisionStatuses": {
+                "rev1": "accepted",
+                "rev2": "rejected"
+              }
             }
           }
         }
@@ -1021,6 +1053,16 @@
             {
               "id": "b2",
               "text": "2. Aanbevelingen duurzaam kantoor",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Dit adviesrapport brengt in kaart hoe vestiging Westpoort het papier- en energieverbruik met 30% kan verlagen door digitaal werken in Microsoft 365.",
+              "style": "normal"
+            },
+            {
+              "id": "b4",
+              "text": "Na het instellen van de juiste huisstijlset en kopstijlen op de hoofdstuktitels kan de directie via een automatische inhoudsopgave direct navigeren.",
               "style": "normal"
             }
           ],

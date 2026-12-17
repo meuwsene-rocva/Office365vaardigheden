@@ -90,6 +90,28 @@
         ],
         "config": {
           "initialTool": "forms",
+          "forms": {
+            "title": "Facilitair Meldingsformulier — Amstel Advies",
+            "sections": 1,
+            "questions": [
+              {
+                "id": "q1",
+                "text": "Welk type melding wilt u indienen?",
+                "qType": "choice",
+                "options": [
+                  "Storing werkplek / gebouw",
+                  "Sleutel- of pasaanvraag",
+                  "Klacht dienstverlening"
+                ],
+                "required": false,
+                "validation": "",
+                "branchTo": ""
+              }
+            ],
+            "shareScope": "org",
+            "previewSubmitted": false,
+            "linkedToPlanner": false
+          },
           "checks": {
             "c1": {
               "type": "formsQuestions",
@@ -109,20 +131,50 @@
         "id": "n4-onenote-forms-planner-w1-m2",
         "title": "Opdracht 2: Branching-paden testen en AVG-deling beperken",
         "engine": "productivity",
-        "briefing": "Stel getalvalidatie (1–10) in, zet het formulier op \"Alleen binnen organisatie delen\" en doorloop de testinzending via \"Voorbeeld testen & indienen\".",
-        "hint": "Klik op een vraag op \"•••\" voor Validatie (1–10), open bovenaan \"Verzamelen van antwoorden\" voor \"Alleen personen in mijn organisatie\" en test via \"Voorbeeld\".",
+        "briefing": "Stel getalvalidatie (1–10) in op vraag 1, zet het formulier op \"Alleen binnen organisatie delen\" en test de vertakking door \"Voorbeeld\" te openen, een testantwoord (1–10) in te vullen en op \"Verzenden\" te klikken.",
+        "hint": "Klik op vraag 1 op \"•••\" voor Validatie (1–10), open bovenaan \"Verzamelen van antwoorden\" voor \"Alleen personen in mijn organisatie\", open daarna \"Voorbeeld\", vul een geldig testantwoord in en klik op \"Verzenden\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Getalvalidatie (1–10) ingesteld en AVG-deling beperkt tot organisatie"
+            "label": "Getalvalidatie (1–10) ingesteld op het formulier"
           },
           {
             "id": "c2",
-            "label": "Branching-paden getest via Voorbeeld testen & indienen"
+            "label": "AVG-deling beperkt tot organisatie én getest via Voorbeeld → Verzenden"
           }
         ],
         "config": {
           "initialTool": "forms",
+          "forms": {
+            "title": "Facilitair Urgentieformulier — Amstel Advies",
+            "sections": 2,
+            "questions": [
+              {
+                "id": "q1",
+                "text": "Geef een urgentiescore van 1 (laag) tot 10 (directe actie) voor deze melding.",
+                "qType": "text",
+                "required": true,
+                "validation": "",
+                "branchTo": "Sectie 2 (Vervolgvraag)"
+              },
+              {
+                "id": "q2",
+                "text": "Op welke verdieping of werkplek doet het probleem zich voor?",
+                "qType": "choice",
+                "options": [
+                  "Begane grond / Receptie",
+                  "1e verdieping — Advies",
+                  "2e verdieping — Directie & ICT"
+                ],
+                "required": true,
+                "validation": "",
+                "branchTo": ""
+              }
+            ],
+            "shareScope": "anyone",
+            "previewSubmitted": false,
+            "linkedToPlanner": false
+          },
           "checks": {
             "c1": {
               "type": "formsQuestions",
@@ -155,6 +207,35 @@
         ],
         "config": {
           "initialTool": "forms",
+          "forms": {
+            "title": "Incident- & Spoedintake — Servicedesk Amstel Advies",
+            "sections": 2,
+            "questions": [
+              {
+                "id": "q1",
+                "text": "Betreft deze melding een kritieke uitval van klantcontact of werkplek?",
+                "qType": "choice",
+                "options": [
+                  "Nee — reguliere aanvraag (SLA 48 uur)",
+                  "Ja — kritieke storing (SLA 4 uur)"
+                ],
+                "required": true,
+                "validation": "",
+                "branchTo": ""
+              },
+              {
+                "id": "q2",
+                "text": "Omschrijf kort de impact voor de afdeling.",
+                "qType": "text",
+                "required": true,
+                "validation": "",
+                "branchTo": ""
+              }
+            ],
+            "shareScope": "org",
+            "previewSubmitted": false,
+            "linkedToPlanner": false
+          },
           "checks": {
             "c1": {
               "type": "formsQuestions",
@@ -244,8 +325,8 @@
         "id": "n4-onenote-forms-planner-w2-m1",
         "title": "Opdracht 1: SLA-bucket inrichten en inkomende melding prioriteren",
         "engine": "productivity",
-        "briefing": "Maak in Planner een bucket \"SLA_Prio1\" aan, wijs de taakkaart toe aan een eigenaar met deadline en verplaats deze naar de nieuwe SLA-bucket.",
-        "hint": "+ Bucket \"SLA_Prio1\", selecteer de taakkaart, kies bucket SLA_Prio1 + eigenaar + datum → Taak opslaan.",
+        "briefing": "Maak in Planner een bucket \"SLA_Prio1\" aan, wijs de binnengekomen melding \"Storing kassasysteem filiaal West\" toe aan een eigenaar met deadline en verplaats deze naar de nieuwe SLA-bucket.",
+        "hint": "+ Bucket \"SLA_Prio1\", selecteer \"Storing kassasysteem filiaal West\", kies bucket SLA_Prio1 + eigenaar + datum → Taak opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -258,6 +339,70 @@
         ],
         "config": {
           "initialTool": "planner",
+          "planner": {
+            "buckets": [
+              {
+                "id": "todo",
+                "name": "Nieuwe intake (Forms)"
+              },
+              {
+                "id": "doing",
+                "name": "In behandeling"
+              },
+              {
+                "id": "done",
+                "name": "Afgerond"
+              }
+            ],
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "Storing kassasysteem filiaal West",
+                "assignee": "",
+                "dueDate": "",
+                "overdue": false,
+                "priority": "urgent",
+                "labels": [
+                  "Urgent",
+                  "Controle"
+                ],
+                "notes": "Binnengekomen via Forms-intake: SLA-reactietijd maximaal 4 uur.",
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Urgentie bevestigd met filiaalmanager",
+                    "done": false
+                  },
+                  {
+                    "id": "ck2",
+                    "text": "ICT-monteur ingepland",
+                    "done": false
+                  }
+                ]
+              },
+              {
+                "id": "k2",
+                "bucketId": "doing",
+                "title": "Aanvraag extra toegangspas nieuwe collega",
+                "assignee": "A. Verhoeven",
+                "dueDate": "2026-06-28",
+                "overdue": false,
+                "priority": "low",
+                "labels": [
+                  "Overleg"
+                ],
+                "notes": "Reguliere aanvraag (SLA 48 uur).",
+                "checklist": [
+                  {
+                    "id": "ck3",
+                    "text": "Goedkeuring HR ontvangen",
+                    "done": true
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "plannerBucket",
@@ -277,8 +422,8 @@
         "id": "n4-onenote-forms-planner-w2-m2",
         "title": "Opdracht 2: Forms-koppeling en testinzending valideren",
         "engine": "productivity",
-        "briefing": "Schakel naar Microsoft Forms, koppel de resultaten aan Planner en verifieer de stroom met \"Voorbeeld testen & indienen\".",
-        "hint": "Microsoft Forms → Resultaten koppelen aan Planner + Voorbeeld testen & indienen.",
+        "briefing": "Schakel naar Microsoft Forms, koppel de resultaten van het SLA-intakeformulier aan Planner en test de stroom door \"Voorbeeld\" te openen, een testantwoord in te vullen en op \"Verzenden\" te klikken.",
+        "hint": "Open in Microsoft Forms \"Verzamelen van antwoorden\" voor \"Resultaten koppelen aan Planner\"; open daarna \"Voorbeeld\", vul een testantwoord in en klik op \"Verzenden\".",
         "checklist": [
           {
             "id": "c1",
@@ -286,11 +431,40 @@
           },
           {
             "id": "c2",
-            "label": "Keten getest met een proefinzending via Voorbeeld"
+            "label": "Keten getest met een proefinzending via Voorbeeld → Verzenden"
           }
         ],
         "config": {
           "initialTool": "forms",
+          "forms": {
+            "title": "SLA-Klantmeldingen & Triage — Amstel Advies",
+            "sections": 2,
+            "questions": [
+              {
+                "id": "q1",
+                "text": "Welke prioriteit heeft deze klantmelding?",
+                "qType": "choice",
+                "options": [
+                  "Prio 2 — Binnen 24 uur",
+                  "Prio 1 — Directe escalatie (4 uur)"
+                ],
+                "required": true,
+                "validation": "",
+                "branchTo": "Sectie 2 (Vervolgvraag)"
+              },
+              {
+                "id": "q2",
+                "text": "Geef het ticket- of klantnummer (zonder persoonsgegevens).",
+                "qType": "text",
+                "required": true,
+                "validation": "",
+                "branchTo": ""
+              }
+            ],
+            "shareScope": "org",
+            "previewSubmitted": false,
+            "linkedToPlanner": false
+          },
           "checks": {
             "c1": {
               "type": "formsShare",
@@ -308,15 +482,15 @@
         "title": "Opdracht 3: Verlopen SLA-melding wegwerken zonder achterstand",
         "engine": "productivity",
         "briefing": "Werk op het Planner-bord de verlopen SLA-melding direct weg: wijs eigenaar + datum toe, vink de subtaken af en verplaats naar \"Afgerond\".",
-        "hint": "Zorg dat er geen verlopen taken meer in Te doen staan en de taakkaart in Afgerond staat.",
+        "hint": "Selecteer de verlopen taakkaart, vul eigenaar + datum in, vink de checklist af en verplaats de kaart naar \"Afgerond\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Geen verlopen SLA-meldingen meer in Te doen (eigenaar + datum ingesteld)"
+            "label": "Geen verlopen taken meer stil in Te doen"
           },
           {
             "id": "c2",
-            "label": "Alle subtaken van de taakkaart afgevinkt en verplaatst naar Afgerond"
+            "label": "Eigenaar, einddatum, checklist afgerond en naar Afgerond verplaatst"
           }
         ],
         "config": {
@@ -330,11 +504,37 @@
                 "assignee": "",
                 "dueDate": "",
                 "overdue": true,
+                "priority": "urgent",
+                "labels": [
+                  "Urgent",
+                  "Controle"
+                ],
+                "notes": "SLA van 24 uur overschreden; klant direct informeren over nieuwe levertijd.",
                 "checklist": [
                   {
                     "id": "ck1",
                     "text": "Klant gebeld",
                     "done": false
+                  }
+                ]
+              },
+              {
+                "id": "k2",
+                "bucketId": "doing",
+                "title": "Weekrapportage SLA-doorlooptijden",
+                "assignee": "S. van Dijk",
+                "dueDate": "2026-06-29",
+                "overdue": false,
+                "priority": "medium",
+                "labels": [
+                  "Overleg"
+                ],
+                "notes": "Cijfers voor maandagoverleg management.",
+                "checklist": [
+                  {
+                    "id": "ck2",
+                    "text": "Forms-export gecontroleerd",
+                    "done": true
                   }
                 ]
               }
@@ -431,7 +631,7 @@
         "id": "n4-onenote-forms-planner-w3-m1",
         "title": "Opdracht 1: Afdelingswiki opzetten met secties Werkinstructies & Overdracht",
         "engine": "productivity",
-        "briefing": "Bouw in OneNote een gestandaardiseerde kennisbank: maak de secties \"Werkinstructies\" en \"Overdracht\" aan.",
+        "briefing": "Bouw in OneNote een gestandaardiseerde kennisbank voor Amstel Advies: maak de secties \"Werkinstructies\" en \"Overdracht\" aan.",
         "hint": "Voeg links in OneNote beide secties toe via \"+ Sectie\".",
         "checklist": [
           {
@@ -445,6 +645,24 @@
         ],
         "config": {
           "initialTool": "onenote",
+          "onenote": {
+            "notebookName": "Afdelingswiki — Amstel Advies",
+            "sections": [
+              {
+                "id": "sec1",
+                "name": "Startindex & FAQ",
+                "pages": [
+                  {
+                    "id": "p1",
+                    "title": "Welkom in de Afdelingswiki",
+                    "content": "Doel: alle kernprocedures op één centrale plek met eigenaar en halfjaarlijkse herzieningsdatum.",
+                    "tags": [],
+                    "meetingLinked": false
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "onenoteSection",
@@ -475,6 +693,24 @@
         ],
         "config": {
           "initialTool": "onenote",
+          "onenote": {
+            "notebookName": "Afdelingswiki — Amstel Advies",
+            "sections": [
+              {
+                "id": "sec1",
+                "name": "Overdracht & Continuïteit",
+                "pages": [
+                  {
+                    "id": "p1",
+                    "title": "Sjabloon Werkinstructie",
+                    "content": "Vaste opbouw: 1) Doel, 2) Stappenplan, 3) Uitzonderingen, 4) Eigenaar & reviewdatum.",
+                    "tags": [],
+                    "meetingLinked": false
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "onenotePage",
@@ -508,6 +744,62 @@
         ],
         "config": {
           "initialTool": "onenote",
+          "onenote": {
+            "notebookName": "Afdelingswiki — Amstel Advies",
+            "sections": [
+              {
+                "id": "sec1",
+                "name": "Kennisbankbeheer",
+                "pages": [
+                  {
+                    "id": "p1",
+                    "title": "Halfjaarlijkse Review Afdelingswiki",
+                    "content": "Alle werkinstructies uit Q1/Q2 moeten vóór 1 juli gecontroleerd zijn op actuele AVG- en SLA-regels.",
+                    "tags": [],
+                    "meetingLinked": false
+                  }
+                ]
+              }
+            ]
+          },
+          "planner": {
+            "buckets": [
+              {
+                "id": "todo",
+                "name": "Te doen"
+              },
+              {
+                "id": "doing",
+                "name": "In review"
+              },
+              {
+                "id": "done",
+                "name": "Afgerond"
+              }
+            ],
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "FAQ Klantcontact controleren op oude links",
+                "assignee": "",
+                "dueDate": "",
+                "overdue": false,
+                "priority": "medium",
+                "labels": [
+                  "Controle"
+                ],
+                "notes": "Onderdeel van halfjaarlijkse kennisbankronde.",
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Verouderde procedures markeren",
+                    "done": false
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "onenotePage",
@@ -598,8 +890,8 @@
         "id": "n4-onenote-forms-planner-w4-m1",
         "title": "Opdracht 1: Kapotte formuliervertakking en validatie repareren",
         "engine": "productivity",
-        "briefing": "In het klachtenformulier ontbreken validatie en vertakking, waardoor meldingen vastlopen. Schakel in Forms \"Vertakking instellen\", \"Validatie (1–10)\" en \"Resultaten koppelen aan Planner\" in.",
-        "hint": "Klik op vraag 1 op \"•••\" voor Validatie en Vertakking, en open bovenaan \"Verzamelen van antwoorden\" voor \"Resultaten koppelen aan Planner\".",
+        "briefing": "In het bestaande klachtenformulier \"Klachten- & Storingsformulier Klantenservice\" ontbreken zowel getalvalidatie als vertakkingslogica, waardoor meldingen vastlopen. Schakel in Forms \"Validatie (1–10)\", \"Vertakking instellen\" en \"Resultaten koppelen aan Planner\" in.",
+        "hint": "Klik op vraag 1 op \"•••\" voor Validatie (1–10) en Vertakking instellen, en open bovenaan \"Verzamelen van antwoorden\" voor \"Resultaten koppelen aan Planner\".",
         "checklist": [
           {
             "id": "c1",
@@ -612,6 +904,36 @@
         ],
         "config": {
           "initialTool": "forms",
+          "forms": {
+            "title": "Klachten- & Storingsformulier Klantenservice",
+            "sections": 2,
+            "questions": [
+              {
+                "id": "q1",
+                "text": "Geef een urgentiescore van 1 (laag) tot 10 (kritiek) voor uw klacht.",
+                "qType": "text",
+                "required": true,
+                "validation": "",
+                "branchTo": ""
+              },
+              {
+                "id": "q2",
+                "text": "Welke afdeling betreft uw klacht?",
+                "qType": "choice",
+                "options": [
+                  "Facturatie & Administratie",
+                  "Levering & Logistiek",
+                  "Klantenservice"
+                ],
+                "required": true,
+                "validation": "",
+                "branchTo": ""
+              }
+            ],
+            "shareScope": "org",
+            "previewSubmitted": false,
+            "linkedToPlanner": false
+          },
           "checks": {
             "c1": {
               "type": "formsQuestions",
@@ -653,11 +975,37 @@
                 "assignee": "",
                 "dueDate": "",
                 "overdue": true,
+                "priority": "urgent",
+                "labels": [
+                  "Urgent",
+                  "Controle"
+                ],
+                "notes": "Klachten worden nu zowel per mail als in Forms ingevoerd — oorzaak wegnemen.",
                 "checklist": [
                   {
                     "id": "ck1",
                     "text": "Analyse",
                     "done": false
+                  }
+                ]
+              },
+              {
+                "id": "k2",
+                "bucketId": "doing",
+                "title": "Oude mail-intake uitfaseren",
+                "assignee": "P. Kramer",
+                "dueDate": "2026-06-30",
+                "overdue": false,
+                "priority": "important",
+                "labels": [
+                  "Overleg"
+                ],
+                "notes": "Auto-reply verwijst door naar nieuwe Forms-link.",
+                "checklist": [
+                  {
+                    "id": "ck2",
+                    "text": "Tekst afgestemd met communicatie",
+                    "done": true
                   }
                 ]
               }
@@ -695,6 +1043,24 @@
         ],
         "config": {
           "initialTool": "onenote",
+          "onenote": {
+            "notebookName": "Ketenaudit & Procesoptimalisatie — Amstel Advies",
+            "sections": [
+              {
+                "id": "sec1",
+                "name": "Auditbevindingen Q2",
+                "pages": [
+                  {
+                    "id": "p1",
+                    "title": "Oude klachtenstroom (knelpunten)",
+                    "content": "Kapotte vertakking in Forms en dubbele registratie tussen mailbox en Planner kostten 3 uur per week.",
+                    "tags": [],
+                    "meetingLinked": false
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "onenotePage",
@@ -768,7 +1134,7 @@
       },
       {
         "titel": "End-to-end keten: Forms → Planner",
-        "tekst": "Configureer Forms met ≥2 secties, verplichte vragen, validatie, vertakking, testinzending en Planner-koppeling en los alle Planner-achterstanden op."
+        "tekst": "Configureer Forms met ≥2 secties, verplichte vragen, validatie, vertakking, testinzending via Voorbeeld → Verzenden en Planner-koppeling en los alle Planner-achterstanden op."
       },
       {
         "titel": "OneNote-kennisbank finaliseren",
@@ -785,8 +1151,8 @@
         "id": "n4-onenote-forms-planner-w5-m1",
         "title": "Praktijkproef 1: Vertakt Forms-formulier met Planner-koppeling opleveren",
         "engine": "productivity",
-        "briefing": "Configureer in Microsoft Forms ≥2 secties, ≥2 verplichte vragen, validatie, vertakkingslogica, organisatiedeling, testinzending én koppeling aan Planner.",
-        "hint": "Doorloop alle instellingen op het tabblad Microsoft Forms.",
+        "briefing": "Configureer in Microsoft Forms ≥2 secties, ≥2 verplichte vragen, validatie (1–10), vertakkingslogica, organisatiedeling, koppeling aan Planner én een succesvolle testinzending via Voorbeeld → Verzenden.",
+        "hint": "Richt secties, verplichte vragen, validatie (1–10) en vertakking in, kies Alleen binnen organisatie + Planner-koppeling en open daarna Voorbeeld om geldige testantwoorden in te vullen en op Verzenden te klikken.",
         "checklist": [
           {
             "id": "c1",
@@ -794,7 +1160,7 @@
           },
           {
             "id": "c2",
-            "label": "Intern gedeeld, getest en gekoppeld aan Planner"
+            "label": "Intern gedeeld, gekoppeld aan Planner én getest via Voorbeeld → Verzenden"
           }
         ],
         "config": {
@@ -866,11 +1232,37 @@
                 "assignee": "",
                 "dueDate": "",
                 "overdue": true,
+                "priority": "urgent",
+                "labels": [
+                  "Urgent",
+                  "Controle"
+                ],
+                "notes": "Laatste SLA-check vóór livegang van het nieuwe proces.",
                 "checklist": [
                   {
                     "id": "ck1",
                     "text": "Goedkeuring",
                     "done": false
+                  }
+                ]
+              },
+              {
+                "id": "k2",
+                "bucketId": "doing",
+                "title": "Overdrachtssessie team plannen",
+                "assignee": "J. Vermeulen",
+                "dueDate": "2026-06-30",
+                "overdue": false,
+                "priority": "important",
+                "labels": [
+                  "Overleg"
+                ],
+                "notes": "Demo van Forms + Planner + OneNote voor de hele afdeling.",
+                "checklist": [
+                  {
+                    "id": "ck2",
+                    "text": "Agenda gedeeld in Teams",
+                    "done": true
                   }
                 ]
               }

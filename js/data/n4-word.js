@@ -83,7 +83,7 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Stijlset \"ROCvA Huisstijl\" ingesteld op tabblad Ontwerpen"
+            "label": "Stijlset \"ROCvA Huisstijl\" toegepast op het sjabloon"
           },
           {
             "id": "c3",
@@ -157,6 +157,16 @@
             {
               "id": "b2",
               "text": "2. Risicoanalyse en advies",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Adviseurs van Amstel Advies leggen in dit intake-sjabloon vooraf de scope, gewenste opleverdatum en contactpersoon van de opdrachtgever vast.",
+              "style": "normal"
+            },
+            {
+              "id": "b4",
+              "text": "Gestructureerde formuliervelden en vaste Kop 1-secties voorkomen dat verplichte intakegegevens worden overgeslagen.",
               "style": "normal"
             }
           ],
@@ -320,7 +330,17 @@
             },
             {
               "id": "b2",
-              "text": "Aanvulling OLD-204 en bijlage OLD-309 zijn goedgekeurd.",
+              "text": "Aanvulling OLD-204 en bijlage OLD-309 zijn goedgekeurd door de contractbeheerder.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Alle leveranciersovereenkomsten van Amstel Advies worden in het nieuwe boekjaar omgezet naar een uniforme referentiecode.",
+              "style": "normal"
+            },
+            {
+              "id": "b4",
+              "text": "Controleer na het uitvoeren van de jokerteken-vervanging of het archief volledig vrij is van verouderde dossiernummers.",
               "style": "normal"
             }
           ],
@@ -358,12 +378,22 @@
           "blocks": [
             {
               "id": "b1",
-              "text": "Artikel 1 [CONCEPT-A]: Leveringsplicht.",
+              "text": "Artikel 1 [CONCEPT-A]: Leveringsplicht en responstijden voor zakelijke opdrachtgevers.",
               "style": "normal"
             },
             {
               "id": "b2",
-              "text": "Artikel 2 [CONCEPT-FINAL]: Geheimhouding.",
+              "text": "Artikel 2 [CONCEPT-FINAL]: Geheimhouding en verwerking van persoonsgegevens conform AVG.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Beide artikelen zijn juridisch akkoord bevonden door de kwaliteitscommissie van Amstel Advies.",
+              "style": "normal"
+            },
+            {
+              "id": "b4",
+              "text": "Vervang de variabele conceptlabels met één wildcard-patroon voordat de definitieve contracttekst wordt gepubliceerd.",
               "style": "normal"
             }
           ],
@@ -619,10 +649,18 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Inhoudsopgave gegenereerd op basis van Kop 1 en Kop 2"
+            "label": "Hoofdstukkop opgemaakt met stijl Kop 1"
           },
           {
             "id": "c2",
+            "label": "Subkop opgemaakt met stijl Kop 2"
+          },
+          {
+            "id": "c3",
+            "label": "Automatische inhoudsopgave gegenereerd"
+          },
+          {
+            "id": "c4",
             "label": "Paginanummering geactiveerd"
           }
         ],
@@ -638,14 +676,34 @@
               "id": "b2",
               "text": "1.1 Onderzoeksvraag en afbakening",
               "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Dit kwaliteitsonderzoek evalueert de doorlooptijd van adviesdossiers binnen Amstel Advies over het afgelopen boekjaar.",
+              "style": "normal"
+            },
+            {
+              "id": "b4",
+              "text": "Een gelaagde koppenstructuur (Kop 1 en Kop 2) zorgt ervoor dat de automatische inhoudsopgave alle hoofd- en deelparagrafen foutloos overneemt.",
+              "style": "normal"
             }
           ],
           "checks": {
             "c1": {
+              "type": "minHeadings",
+              "count": 1,
+              "style": "heading1"
+            },
+            "c2": {
+              "type": "minHeadings",
+              "count": 1,
+              "style": "heading2"
+            },
+            "c3": {
               "type": "references",
               "hasToc": true
             },
-            "c2": {
+            "c4": {
               "type": "headerFooter",
               "pageNumbers": true
             }
@@ -805,6 +863,13 @@
               "style": "normal"
             }
           ],
+          "mailMerge": {
+            "recipients": [
+              "M. van Dijk — Havenkwartier Vastgoed B.V. — 1 oktober 2026",
+              "R. El Amrani — Installatiebedrijf Noordzee — 15 oktober 2026",
+              "L. Vermeulen — Praktijk Zorgpunt West — 1 november 2026"
+            ]
+          },
           "checks": {
             "c1": {
               "type": "mailMerge",
@@ -820,7 +885,7 @@
       },
       {
         "id": "n4-word-w4-m3",
-        "title": "Opdracht 3: AVG-audit uitvoeren op de verzendlijstbrief en opslaan als PDF",
+        "title": "Opdracht 3: AVG-audit uitvoeren op de verzendlijstbrief en exporteren als PDF",
         "engine": "word",
         "briefing": "Controleer de brief op verborgen persoonsgegevens in de Documentcontrole, verwijder de gevonden PII en exporteer het definitieve exemplaar als PDF.",
         "hint": "Verwijder eerst het AVG-punt in de Documentcontrole onderaan en klik daarna op \"Exporteren als PDF\".",
@@ -957,7 +1022,11 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "Alle TMP-codes met wildcards opgeschoond"
+            "label": "Wildcard-vervanging uitgevoerd op minimaal 2 sjablooncodes"
+          },
+          {
+            "id": "c3",
+            "label": "Alle voorlopige \"TMP-\"-codes volledig verwijderd uit het contractpakket"
           },
           {
             "id": "c2",
@@ -988,6 +1057,10 @@
               "type": "findReplace",
               "minReplacements": 2,
               "wildcardUsed": true
+            },
+            "c3": {
+              "type": "blockTextExcludes",
+              "text": "TMP-"
             },
             "c2": {
               "type": "references",
@@ -1088,6 +1161,13 @@
               "style": "normal"
             }
           ],
+          "mailMerge": {
+            "recipients": [
+              "D. Koster — Westpoort Terminal Logistics — 1 november 2026",
+              "S. Bennis — Amstel Zorgpartners — 15 november 2026",
+              "J. de Groot — Techniekcollectief IJmond — 1 december 2026"
+            ]
+          },
           "inspectorIssues": [
             {
               "id": "i1",

@@ -76,7 +76,7 @@
         "title": "Opdracht 1: Projectkanaal inrichten en aankondiging met @vermelding plaatsen",
         "engine": "teams",
         "briefing": "Maak een nieuw kanaal \"Project_Klantbezoek\" aan en plaats daarin een \"Aankondiging (met banner)\" met een @vermelding (≥15 tekens).",
-        "hint": "Kanaal toevoegen linksonder; daarna onderaan Berichttype: Aankondiging + bericht met @Team.",
+        "hint": "Maak linksonder het kanaal \"Project_Klantbezoek\" aan, selecteer dat nieuwe kanaal en kies onderaan Berichttype: Aankondiging + bericht met @Team.",
         "checklist": [
           {
             "id": "c1",
@@ -84,10 +84,50 @@
           },
           {
             "id": "c2",
-            "label": "Aankondiging met @vermelding geplaatst"
+            "label": "Aankondiging met @vermelding geplaatst in Project_Klantbezoek"
           }
         ],
         "config": {
+          "teamName": "Projectteam Klantservice Havenkwartier",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "rooster",
+              "name": "Roosterwijzigingen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Projectleider Karim",
+              "type": "post",
+              "text": "Volgende week komt onze grote opdrachtgever op locatiebezoek. Maak een apart kanaal Project_Klantbezoek aan en zet daarin de kick-off aankondiging met @Team.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Klantbezoek_Checklist.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "channelCreated",
@@ -95,6 +135,7 @@
             },
             "c2": {
               "type": "postCreated",
+              "channelNameIncludes": "klantbezoek",
               "postType": "announcement",
               "requireMention": true,
               "minLength": 15
@@ -119,6 +160,46 @@
           }
         ],
         "config": {
+          "teamName": "Projectteam Klantservice Havenkwartier",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "kwaliteit",
+              "name": "Feedback & Kwaliteit",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Projectleider Karim",
+              "type": "post",
+              "text": "De opdrachtgever heeft twee aanpassingen gevraagd op onze serviceafspraken. Wie pakt de herziening vandaag op en stemt dit af in deze thread?",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Serviceafspraken_Havenkwartier.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "threadReply",
@@ -152,6 +233,46 @@
         ],
         "config": {
           "initialSection": "governance",
+          "teamName": "Evenemententeam Spaarndam — Coördinatie",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "leveranciers",
+              "name": "Leveranciers & Planning",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Lisanne (Eventcoördinator)",
+              "type": "post",
+              "text": "Er zijn vijf nieuwe projectmedewerkers toegevoegd. Leg in Teambeheer de kanaalmachtigingen en nettiquette vast voordat de voorbereiding start.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Teamafspraken_Spaarndam.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "governance",
@@ -239,20 +360,67 @@
         "id": "n3-teams-w2-m1",
         "title": "Opdracht 1: Projectplanning samen bewerken en vastpinnen als tabblad",
         "engine": "teams",
-        "briefing": "Bewerk op \"Bestanden\" het bestand Projectplanning_Q3.docx en pin het vast als tabblad in het kanaal.",
-        "hint": "Klik op \"Samen bewerken\" en \"Vastpinnen als tabblad\".",
+        "briefing": "Bewerk op \"Bestanden\" het centrale draaiboek \"Draaiboek_Klantproject_Q3.docx\" samen in Teams en pin het vast als tabblad in het kanaal zodat niemand meer hoeft te zoeken.",
+        "hint": "Klik bij Draaiboek_Klantproject_Q3.docx op \"Samen bewerken\" en \"Vastpinnen als tabblad\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Projectplanning_Q3.docx samen bewerkt in Teams"
+            "label": "Draaiboek_Klantproject_Q3.docx samen bewerkt in Teams"
           },
           {
             "id": "c2",
-            "label": "Projectplanning_Q3.docx vastgepind als kanaaltabblad"
+            "label": "Draaiboek_Klantproject_Q3.docx vastgepind als kanaaltabblad"
           }
         ],
         "config": {
           "initialSection": "files",
+          "teamName": "Evenemententeam Spaarndam — Projecthub",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "productie",
+              "name": "Productie & Draaiboek",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Lisanne (Eventcoördinator)",
+              "type": "post",
+              "text": "Iedereen vraagt elke maandag waar het draaiboek staat. Werk Draaiboek_Klantproject_Q3.docx bij en pin het vast als kanaaltabblad.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Draaiboek_Klantproject_Q3.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            },
+            {
+              "id": "tf2",
+              "channelId": "algemeen",
+              "name": "Begroting_Spaarndam.xlsx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "fileAction",
@@ -271,7 +439,7 @@
         "id": "n3-teams-w2-m2",
         "title": "Opdracht 2: Planner en OneNote als kanaal-tabs integreren",
         "engine": "teams",
-        "briefing": "Koppel op \"Bestanden\" twee nieuwe app-tabbladen aan het kanaal: \"Planner\" en \"OneNote\".",
+        "briefing": "Ons projectteam wil direct vanuit het Teams-kanaal taken en vergadernotulen bijhouden zonder losse vensters te openen. Koppel op \"Bestanden\" twee nieuwe app-tabbladen aan het kanaal: \"Planner\" en \"OneNote\".",
         "hint": "Typ eerst \"Planner\" → + Tabblad koppelen; daarna \"OneNote\" → + Tabblad koppelen.",
         "checklist": [
           {
@@ -285,6 +453,46 @@
         ],
         "config": {
           "initialSection": "files",
+          "teamName": "Evenemententeam Spaarndam — Projecthub",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "sprint",
+              "name": "Taken & Notulen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Lisanne (Eventcoördinator)",
+              "type": "post",
+              "text": "Koppel Planner en OneNote bovenaan dit kanaal zodat alle taken en overlegnotulen op één centrale plek staan.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Actielijst_Projectweek.xlsx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "tabPinned",
@@ -315,6 +523,46 @@
         ],
         "config": {
           "initialSection": "files",
+          "teamName": "Projectteam Klantservice Havenkwartier",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "evaluatie",
+              "name": "Klantfeedback",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Projectleider Karim",
+              "type": "post",
+              "text": "We verzamelen voortaan klantreacties via Microsoft Forms. Koppel Forms als tabblad en informeer het team met een korte aankondiging.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Evaluatie_Opdrachtgever.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "tabPinned",
@@ -417,6 +665,46 @@
         ],
         "config": {
           "initialSection": "meeting",
+          "teamName": "Accountteam Havenkwartier — Klantoverleg",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "offertes",
+              "name": "Offertes & Gesprekken",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Nadia (Accountmanager)",
+              "type": "post",
+              "text": "Over vijf minuten begint het offertegesprek met de externe klant. Zet eerst de Lobby aan en vraag vooraf toestemming voordat de opname start.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Offertebespreking_Klant.pptx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "meetingState",
@@ -434,8 +722,8 @@
         "id": "n3-teams-w3-m2",
         "title": "Opdracht 2: Klantvergadering inplannen en voorbereiden",
         "engine": "teams",
-        "briefing": "Plan een Teams-vergadering met \"Klantoverleg\" in de titel en zet de Lobby alvast klaar.",
-        "hint": "Tabblad Vergadering → Lobby inschakelen + titel \"Klantoverleg\" plannen.",
+        "briefing": "Volgende week bespreek je met een externe opdrachtgever de voortgang van het project. Plan op tabblad \"Vergadering\" een Teams-vergadering met \"Klantoverleg\" in de titel en zet de Lobby alvast klaar.",
+        "hint": "Tabblad Vergadering → Lobby inschakelen + titel met \"Klantoverleg\" invullen en op Vergadering plannen klikken.",
         "checklist": [
           {
             "id": "c1",
@@ -448,6 +736,46 @@
         ],
         "config": {
           "initialSection": "meeting",
+          "teamName": "Accountteam Havenkwartier — Klantoverleg",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "planning",
+              "name": "Agenda & Voorbereiding",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Nadia (Accountmanager)",
+              "type": "post",
+              "text": "Zet alvast het voortgangsgesprek met de opdrachtgever in de Teams-agenda met beveiligde Lobby.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Agenda_Klantoverleg_Q3.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "meetingState",
@@ -478,6 +806,46 @@
         ],
         "config": {
           "initialSection": "meeting",
+          "teamName": "Workshopteam Dienstverlening — Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "workshops",
+              "name": "Deelsessies & Training",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Bram (Trainer)",
+              "type": "post",
+              "text": "De twaalf deelnemers splitsen straks op in drie werkgroepen. Activeer de Lobby, neem deel en maak alvast Breakout rooms aan.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Werkvormen_Groepssessie.pptx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "meetingState",
@@ -581,6 +949,53 @@
         ],
         "config": {
           "initialSection": "meeting",
+          "teamName": "Sales & Demo-team Havenkwartier",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "demos",
+              "name": "Klantdemo’s",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Nadia (Accountmanager)",
+              "type": "post",
+              "text": "Let op bij de demo van 14:00 uur: je mailbox met interne tarieven staat nog open, dus deel uitsluitend het presentatievenster.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Klantdemo_SlideDeck.pptx",
+              "edited": false,
+              "pinnedAsTab": false
+            },
+            {
+              "id": "tf2",
+              "channelId": "algemeen",
+              "name": "Klanttarieven_Intern.xlsx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "meetingState",
@@ -612,6 +1027,46 @@
         ],
         "config": {
           "initialSection": "governance",
+          "teamName": "Klantservice Team N3 — Bereikbaarheid",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "afspraken",
+              "name": "Teamafspraken & Status",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Projectleider Karim",
+              "type": "post",
+              "text": "Na de meldingsdrukte van vorige week leggen we onze status- en nettiquette-afspraken vast in Teambeheer.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Nettiquette_Teamprotocol.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "governance",
@@ -641,6 +1096,46 @@
           }
         ],
         "config": {
+          "teamName": "Sales & Demo-team Havenkwartier",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "demos",
+              "name": "Klantdemo’s",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Nadia (Accountmanager)",
+              "type": "post",
+              "text": "Gisteren verscheen per ongeluk een interne chatpop-up tijdens een demo. Herinner het hele team via een Aankondiging met @Team aan veilig venster delen.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Checklist_Schermdelen.pdf",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "postCreated",
@@ -732,7 +1227,7 @@
         "title": "Praktijkproef 1: Projectkanaal aanmaken met aankondiging & @vermelding",
         "engine": "teams",
         "briefing": "Maak het projectkanaal \"Klantcase_2026\" aan en plaats daar een Aankondiging met @vermelding (≥12 tekens).",
-        "hint": "Nieuw kanaal linksonder → Berichttype: Aankondiging met @naam.",
+        "hint": "Maak linksonder het kanaal \"Klantcase_2026\" aan, selecteer dat nieuwe kanaal en plaats daar een Aankondiging met @naam.",
         "checklist": [
           {
             "id": "c1",
@@ -740,7 +1235,7 @@
           },
           {
             "id": "c2",
-            "label": "Aankondiging met @vermelding geplaatst"
+            "label": "Aankondiging met @vermelding geplaatst in Klantcase_2026"
           }
         ],
         "config": {
@@ -751,6 +1246,7 @@
             },
             "c2": {
               "type": "postCreated",
+              "channelNameIncludes": "klantcase",
               "postType": "announcement",
               "requireMention": true,
               "minLength": 12
@@ -785,6 +1281,15 @@
               "type": "post",
               "text": "Welkom bij de kick-off! Maak het aparte kanaal Klantcase_2026 aan en plaats daar een duidelijke aankondiging met @vermelding.",
               "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Kickoff_Klantcase_2026.docx",
+              "edited": false,
+              "pinnedAsTab": false
             }
           ],
           "completionSummary": "Sterke projectstart! Een eigen kanaal met opvallende aankondiging en @vermelding zorgt dat niemand belangrijke afspraken mist."
@@ -839,6 +1344,16 @@
                 "Berichten",
                 "Bestanden"
               ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Projectleider Karim",
+              "type": "post",
+              "text": "Het draaiboek voor Klantcase_2026 staat klaar onder Bestanden. Bewerk het samen, pin het vast en koppel Planner als tabblad.",
+              "replies": []
             }
           ],
           "files": [

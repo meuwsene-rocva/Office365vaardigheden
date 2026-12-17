@@ -90,6 +90,38 @@
         ],
         "config": {
           "initialView": "compose",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "teamleider@westpoortzorg.nl",
+              "returnPath": "teamleider@westpoortzorg.nl",
+              "subject": "Welkom op je eerste stageweek bij Westpoort Zorg",
+              "body": "Welkom in ons team! Stel vandaag je zakelijke handtekening in en stuur een korte kennismakingsmail naar team@westpoortzorg.nl.",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "receptie@amsteladvies.nl",
+              "returnPath": "receptie@amsteladvies.nl",
+              "subject": "Richtlijn zakelijke handtekening",
+              "body": "Vermeld in elke handtekening minimaal je naam, functie (Stagiair) en de naam van de organisatie.",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Kennismaking receptieteam",
+              "date": "2026-06-15",
+              "time": "09:00",
+              "room": "Balie West",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "team@westpoortzorg.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "signatureConfigured",
@@ -108,7 +140,7 @@
         "id": "n2-outlook-w1-m2",
         "title": "Opdracht 2: Beleefde afspraakbevestiging schrijven naar klant",
         "engine": "outlook",
-        "briefing": "Stuur een korte zakelijke bevestiging naar \"klant@voorbeeld.nl\" met \"Afspraak\" in het onderwerp en een heldere boodschap van minimaal 30 tekens.",
+        "briefing": "Mevrouw Jansen belde zojuist met de receptie van Amstel Advies om haar afspraak van donderdag 14:00 uur bevestigd te krijgen. Stuur een korte zakelijke bevestiging naar \"klant@voorbeeld.nl\" met \"Afspraak\" in het onderwerp en een heldere boodschap van minimaal 30 tekens.",
         "hint": "Gebruik \"+ Nieuwe e-mail\" en vergeet het onderwerp en een volledige zakelijke zin niet.",
         "checklist": [
           {
@@ -117,11 +149,34 @@
           },
           {
             "id": "c2",
-            "label": "Volledige beleefde boodschap (≥30 tekens) verzonden"
+            "label": "Volledige beleefde boodschap (≥30 tekens) in dezelfde e-mail verzonden"
           }
         ],
         "config": {
           "initialView": "compose",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "receptie-collega@amsteladvies.nl",
+              "returnPath": "receptie-collega@amsteladvies.nl",
+              "subject": "Terugbelnotitie: bevestiging donderdag 14:00 uur",
+              "body": "Wil je klant@voorbeeld.nl nog even per e-mail bevestigen dat de afspraak donderdag om 14:00 uur in kamer B1 staat?",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Klantgesprek mw. Jansen",
+              "date": "2026-06-18",
+              "time": "14:00",
+              "room": "Spreekkamer B1",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "klant@voorbeeld.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "sentMail",
@@ -130,6 +185,8 @@
             },
             "c2": {
               "type": "sentMail",
+              "toIncludes": "klant@",
+              "subjectIncludes": "afspraak",
               "bodyMinLength": 30
             }
           }
@@ -160,6 +217,14 @@
               "from": "m.degroot@klant.nl",
               "subject": "Vraag over openingstijden balie",
               "body": "Goedemiddag, tot hoe laat kan ik vrijdag mijn pasje ophalen?",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "facilitair@amsteladvies.nl",
+              "subject": "Openingstijden receptie vrijdag",
+              "body": "Ter herinnering: op vrijdag is de receptie geopend tot 16:30 uur.",
               "isPhishing": false
             }
           ],
@@ -249,7 +314,7 @@
         "id": "n2-outlook-w2-m1",
         "title": "Opdracht 1: AVG-veilige groepsmail versturen via BCC",
         "engine": "outlook",
-        "briefing": "Je stuurt een uitnodiging naar drie externe bezoekers. Zet de ontvangers NIET allemaal openlijk in Aan, maar vul het veld \"BCC\" in, zet \"Uitnodiging\" in het onderwerp en verzend.",
+        "briefing": "Voor de wintercheckdag van Autoservice West stuur je een uitnodiging naar drie externe bezoekers. Zet de ontvangers NIET allemaal openlijk in Aan, maar vul het veld \"BCC\" in, zet \"Uitnodiging\" in het onderwerp en verzend.",
         "hint": "Zet je eigen balie-adres in Aan en de externe adressen in BCC!",
         "checklist": [
           {
@@ -258,12 +323,35 @@
           },
           {
             "id": "c2",
-            "label": "Bericht met onderwerp \"Uitnodiging\" verzonden"
+            "label": "Bericht met onderwerp \"Uitnodiging\" én BCC in één e-mail verzonden"
           }
         ],
         "config": {
           "initialView": "compose",
           "enforceBccForExternal": true,
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "planning@autoservicewest.nl",
+              "returnPath": "planning@autoservicewest.nl",
+              "subject": "Adressenlijst wintercheckdag (gebruik BCC!)",
+              "body": "Wil je vandaag de uitnodiging versturen aan klant1@voorbeeld.nl; klant2@voorbeeld.nl; klant3@voorbeeld.nl? Zet externe adressen altijd in BCC.",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Wintercheckdag Autoservice West",
+              "date": "2026-06-20",
+              "time": "09:00",
+              "room": "Werkplaats Westpoort",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "balie@autoservicewest.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "sentMail",
@@ -271,6 +359,7 @@
             },
             "c2": {
               "type": "sentMail",
+              "requireBcc": true,
               "subjectIncludes": "uitnodiging"
             }
           }
@@ -289,13 +378,36 @@
           },
           {
             "id": "c2",
-            "label": "Zakelijke handtekening meegestuurd in de offerte-e-mail"
+            "label": "Zakelijke handtekening meegestuurd in dezelfde offerte-e-mail"
           }
         ],
         "config": {
           "initialView": "compose",
           "defaultAttachment": "Offerte_Bouwhuis_2026.pdf",
           "signature": "Met vriendelijke groet, Stagiair Verkoop — Westpoort",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "inkoop@bouwhuis.nl",
+              "returnPath": "inkoop@bouwhuis.nl",
+              "subject": "Aanvraag definitieve offerte onderhoudspakket",
+              "body": "Goedendag, kunt u ons vandaag de definitieve offerte als PDF toesturen?",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Verkoopoverleg offertes",
+              "date": "2026-06-16",
+              "time": "10:00",
+              "room": "Spreekkamer A2",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "verkoop@autoservicewest.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "sentMail",
@@ -305,6 +417,9 @@
             },
             "c2": {
               "type": "sentMail",
+              "toIncludes": "bouwhuis.nl",
+              "subjectIncludes": "offerte",
+              "requireAttachment": true,
               "requireSignature": true
             }
           }
@@ -332,11 +447,32 @@
             {
               "id": "m1",
               "folder": "inbox",
-              "from": "incasso@nepfactuur-snel.ru",
-              "subject": "LAATSTE AANMANING #9941",
-              "body": "Open direct de bijlage anders volgt beslaglegging.",
+              "from": "incasso@nepfactuur-snel.invalid",
+              "returnPath": "bounce@spoofed-incasso.invalid",
+              "subject": "LAATSTE AANMANING #9941 — Direct betalen",
+              "body": "Open direct de bijlage of betaal binnen 1 uur via incasso-direct-check.invalid/9941 anders volgt beslaglegging.",
               "attachment": "Aanmaning_9941.exe",
+              "phishingLink": "incasso-direct-check.invalid/9941",
               "isPhishing": true
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "administratie@autoservicewest.nl",
+              "returnPath": "administratie@autoservicewest.nl",
+              "subject": "Goedgekeurde maandfactuur onderdelen juni",
+              "body": "De reguliere leveranciersfactuur is gecontroleerd en goedgekeurd via het boekhoudportaal.",
+              "attachment": "Factuur_Onderdelen_Juni.pdf",
+              "isPhishing": false
+            },
+            {
+              "id": "m3",
+              "folder": "inbox",
+              "from": "werkplaats@autoservicewest.nl",
+              "returnPath": "werkplaats@autoservicewest.nl",
+              "subject": "Levering winterbanden magazijn",
+              "body": "De levering van 40 sets winterbanden wordt morgenochtend om 08:30 verwacht bij laadperron 2.",
+              "isPhishing": false
             }
           ],
           "checks": {
@@ -635,6 +771,49 @@
         ],
         "config": {
           "initialView": "calendar",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "stagebegeleider@westpoortlogistiek.nl",
+              "returnPath": "stagebegeleider@westpoortlogistiek.nl",
+              "subject": "Tussentijds stagegesprek plannen",
+              "body": "Hoi, plan je ons Stagegesprek met Microsoft Teams-link op een vrij tijdstip in de agenda? Om 09:00 uur staat de Weekstart al gepland.",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Weekstart balie",
+              "date": "2026-06-15",
+              "time": "09:00",
+              "room": "Balie West",
+              "teamsLink": false,
+              "recurring": true,
+              "attendees": "balie@westpoortlogistiek.nl"
+            },
+            {
+              "id": "ev2",
+              "title": "Voorraadoverleg magazijn",
+              "date": "2026-06-15",
+              "time": "11:00",
+              "room": "Spreekkamer A2",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "magazijn@westpoortlogistiek.nl"
+            },
+            {
+              "id": "ev3",
+              "title": "Klantbelronde leveringen",
+              "date": "2026-06-15",
+              "time": "14:00",
+              "room": "Werkplek B1",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "planning@westpoortlogistiek.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "eventScheduled",
@@ -653,7 +832,7 @@
         "id": "n2-outlook-w4-m2",
         "title": "Opdracht 2: Vergaderruimte reserveren in de agenda",
         "engine": "outlook",
-        "briefing": "Plan op tabblad Agenda een fysiek \"Werkoverleg\" in en reserveer daarbij een vergaderruimte (zoals Vergaderruimte IJ).",
+        "briefing": "Plan op tabblad Agenda een fysiek \"Werkoverleg\" in voor het balieteam en reserveer daarbij een vergaderruimte (zoals Vergaderruimte IJ) op een vrij tijdslot.",
         "hint": "Kies bij het dropdown-menu Vergaderruimte een ruimte voordat je op Afspraak opslaan klikt.",
         "checklist": [
           {
@@ -667,6 +846,49 @@
         ],
         "config": {
           "initialView": "calendar",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "teamleider@westpoortlogistiek.nl",
+              "returnPath": "teamleider@westpoortlogistiek.nl",
+              "subject": "Ruimte boeken voor fysiek Werkoverleg",
+              "body": "Wil je voor morgen een fysiek Werkoverleg in de agenda zetten en direct een vrije vergaderruimte reserveren?",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Ochtendstart receptie",
+              "date": "2026-06-16",
+              "time": "09:00",
+              "room": "Balie West",
+              "teamsLink": false,
+              "recurring": true,
+              "attendees": "receptie@westpoortlogistiek.nl"
+            },
+            {
+              "id": "ev2",
+              "title": "Leveranciersbezoek verpakkingen",
+              "date": "2026-06-16",
+              "time": "11:00",
+              "room": "Spreekkamer A1",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "inkoop@westpoortlogistiek.nl"
+            },
+            {
+              "id": "ev3",
+              "title": "Roosterplanning juli",
+              "date": "2026-06-16",
+              "time": "15:00",
+              "room": "Lokaal B2.04",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "planning@westpoortlogistiek.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "eventScheduled",
@@ -684,7 +906,7 @@
         "id": "n2-outlook-w4-m3",
         "title": "Opdracht 3: Phishingmail ontmaskeren via Headers en rapporteren",
         "engine": "outlook",
-        "briefing": "Inspecteer in Postvak IN de headers van het urgente accountbericht en rapporteer het als phishing.",
+        "briefing": "In je stage-inbox staat naast twee gewone collega-berichten een urgent bericht dat dreigt je account binnen één uur te blokkeren. Inspecteer de headers van het verdachte bericht en rapporteer het als phishing.",
         "hint": "Selecteer de phishingmail → Headers inspecteren → Phishing melden.",
         "checklist": [
           {
@@ -698,6 +920,38 @@
         ],
         "config": {
           "initialView": "mail",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "planning@westpoortlogistiek.nl",
+              "returnPath": "planning@westpoortlogistiek.nl",
+              "subject": "Werkrooster week 25 bevestigd",
+              "body": "Goedemorgen, je werktijden voor volgende week staan definitief in het systeem: ma–do 08:30–16:30.",
+              "attachment": "Rooster_Week25.pdf",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "beveiliging@micr0soft-accountcheck.invalid",
+              "returnPath": "bounce@evil-login-reset.invalid",
+              "subject": "URGENT: Je Microsoft 365-account wordt over 1 uur geblokkeerd!",
+              "body": "Bevestig direct je wachtwoord via rocva-login-herstel.invalid/wachtwoord of open het herstelbestand om verlies van je e-mail te voorkomen.",
+              "attachment": "Account_Herstel.exe",
+              "phishingLink": "rocva-login-herstel.invalid/wachtwoord",
+              "isPhishing": true
+            },
+            {
+              "id": "m3",
+              "folder": "inbox",
+              "from": "servicedesk@rocva.nl",
+              "returnPath": "servicedesk@rocva.nl",
+              "subject": "Herinnering: veilig werken met MFA",
+              "body": "Let op: de ICT-servicedesk vraagt nooit per e-mail om je wachtwoord in te vullen op een externe website.",
+              "isPhishing": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "headersInspected",
@@ -839,6 +1093,7 @@
               "subject": "SPOED: Je balie-mailbox wordt over 30 minuten gewist!",
               "body": "Log onmiddellijk in via balie-herstel-check.invalid/wachtwoord en open de bijlage om je account actief te houden.",
               "attachment": "Bevestiging_Account.exe",
+              "phishingLink": "balie-herstel-check.invalid/wachtwoord",
               "isPhishing": true
             }
           ],
@@ -858,12 +1113,13 @@
           },
           {
             "id": "c2",
-            "label": "Bijlage én zakelijke handtekening meegestuurd"
+            "label": "Bijlage én zakelijke handtekening meegestuurd in dezelfde e-mail"
           }
         ],
         "config": {
           "initialView": "compose",
           "enforceBccForExternal": true,
+          "defaultAttachment": "Balie_Update_Juni_2026.pdf",
           "signature": "Met vriendelijke groet, Balie Westpoort",
           "checks": {
             "c1": {
@@ -873,6 +1129,8 @@
             },
             "c2": {
               "type": "sentMail",
+              "requireBcc": true,
+              "subjectIncludes": "balie",
               "requireAttachment": true,
               "requireSignature": true
             }

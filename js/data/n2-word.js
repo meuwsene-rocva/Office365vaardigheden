@@ -204,7 +204,17 @@
             },
             {
               "id": "b2",
-              "text": "Ons team van IJ-Plein2024 helpt je graag bij je aankoop.",
+              "text": "Ons team van IJ-Plein2024 helpt je graag bij je aankoop van hardloopschoenen, sportkleding en accessoires.",
+              "style": "normal"
+            },
+            {
+              "id": "b3",
+              "text": "Openingstijden: maandag t/m zaterdag van 09:00 tot 18:00 uur, koopavond op donderdag tot 21:00 uur.",
+              "style": "normal"
+            },
+            {
+              "id": "b4",
+              "text": "Neem bij vragen over ruilen of garantie altijd je kassabon mee naar de klantenservicebalie.",
               "style": "normal"
             }
           ],
@@ -822,7 +832,7 @@
             },
             "c2": {
               "type": "imageAltText",
-              "minLength": 1,
+              "minLength": 0,
               "wrap": "square"
             }
           }

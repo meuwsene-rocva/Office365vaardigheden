@@ -88,7 +88,55 @@
           }
         ],
         "config": {
-          "teamName": "Afdeling Retail & Logistiek — N2",
+          "teamName": "Havenlogistiek Westpoort — Balie & Magazijn",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "stage",
+              "name": "BPV & Projecten",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "magazijn",
+              "name": "Leveringen & Magazijn",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Daan (Praktijkopleider)",
+              "type": "post",
+              "text": "Let op: plaats werkupdates voor je stageopdrachten altijd in # BPV & Projecten, zodat #Algemeen overzichtelijk blijft voor het hele team.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "stage",
+              "name": "BPV_Weekoverzicht_Westpoort.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "postCreated",
@@ -121,7 +169,46 @@
           }
         ],
         "config": {
-          "teamName": "Afdeling Retail & Logistiek — N2",
+          "teamName": "Havenlogistiek Westpoort — Balie & Magazijn",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "magazijn",
+              "name": "Leveringen & Magazijn",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Daan (Praktijkopleider)",
+              "type": "post",
+              "text": "Roostervragen en dienstruilen lopen nu door elkaar in #Algemeen. Maak een apart openbaar kanaal voor Planning aan.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Ochtendrooster_Magazijn.xlsx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "channelCreated",
@@ -152,7 +239,46 @@
           }
         ],
         "config": {
-          "teamName": "Afdeling Retail & Logistiek — N2",
+          "teamName": "Havenlogistiek Westpoort — Balie & Magazijn",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "magazijn",
+              "name": "Leveringen & Magazijn",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Fatima (Shiftcoördinator)",
+              "type": "post",
+              "text": "De vrachtwagen van leverancier Noordkade komt morgen een uur eerder (07:30 uur). Zet dit als duidelijke Aankondiging met @Team in het kanaal.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Losprocedure_Poort3.pdf",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "postCreated",
@@ -252,6 +378,27 @@
           }
         ],
         "config": {
+          "teamName": "Retail & Winkelvloer Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "leveringen",
+              "name": "Leveringen & Voorraad",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
           "threads": [
             {
               "id": "th1",
@@ -260,6 +407,15 @@
               "type": "post",
               "text": "Wie kan morgen om 08:30 de ochtendlevering aannemen?",
               "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Leveringsschema_Week24.xlsx",
+              "edited": false,
+              "pinnedAsTab": false
             }
           ],
           "checks": {
@@ -282,7 +438,7 @@
         "title": "Opdracht 2: Gericht een collega @vermelden in een threadantwoord",
         "engine": "teams",
         "briefing": "Reageer in de bestaande thread en gebruik een gerichte @vermelding (bijv. \"@Teamleider\") zodat je begeleider direct een melding ontvangt.",
-        "hint": "Zet \"@\" voor de naam in je antwoord in de thread.",
+        "hint": "Zet \"@\" voor de naam in je antwoord in de thread (of klik op de @-knop naast het antwoordveld).",
         "checklist": [
           {
             "id": "c1",
@@ -294,6 +450,27 @@
           }
         ],
         "config": {
+          "teamName": "Retail & Winkelvloer Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "voorraad",
+              "name": "Magazijn & Voorraad",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
           "threads": [
             {
               "id": "th1",
@@ -302,6 +479,15 @@
               "type": "post",
               "text": "Laat even weten zodra de voorraadlijst is bijgewerkt.",
               "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Voorraadlijst_Winkelvloer.xlsx",
+              "edited": false,
+              "pinnedAsTab": false
             }
           ],
           "checks": {
@@ -336,6 +522,46 @@
           }
         ],
         "config": {
+          "teamName": "Stagegroep Balie & Receptie — Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "stage",
+              "name": "BPV & Projecten",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Sanne (Baliecoördinator)",
+              "type": "post",
+              "text": "Vergeet voor het einde van je middagdienst niet de overdracht voor de avondcollega in # BPV & Projecten te plaatsen met een @vermelding.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "stage",
+              "name": "Overdrachtsformulier_Balie.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "postCreated",
@@ -426,12 +652,12 @@
         "id": "n2-teams-w3-m1",
         "title": "Opdracht 1: Gezamenlijk planningsbestand direct in Teams bewerken",
         "engine": "teams",
-        "briefing": "Open het tabblad \"Bestanden\", klik bij \"Projectplanning_Q3.docx\" op \"Samen bewerken\" en voeg bovenaan ook het app-tabblad \"Planner\" toe voor je team.",
-        "hint": "Klik op \"Samen bewerken\" bij \"Projectplanning_Q3.docx\" en voeg daarna het app-tabblad \"Planner\" toe.",
+        "briefing": "Open het tabblad \"Bestanden\", klik bij \"Dienstrooster_Balie_Q3.xlsx\" op \"Samen bewerken\" en voeg bovenaan ook het app-tabblad \"Planner\" toe voor je team.",
+        "hint": "Klik op \"Samen bewerken\" bij \"Dienstrooster_Balie_Q3.xlsx\" en voeg daarna het app-tabblad \"Planner\" toe.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Bestand Projectplanning_Q3.docx samen bewerkt in Teams"
+            "label": "Bestand Dienstrooster_Balie_Q3.xlsx samen bewerkt in Teams"
           },
           {
             "id": "c2",
@@ -440,6 +666,53 @@
         ],
         "config": {
           "initialSection": "files",
+          "teamName": "Team Winkel & Diensten — Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "roosters",
+              "name": "Dienstroosters",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Miriam (Teamleider)",
+              "type": "post",
+              "text": "Het dienstrooster voor Q3 staat onder Bestanden. Bewerk het direct in Teams zodat niemand op een oude kopie werkt.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Dienstrooster_Balie_Q3.xlsx",
+              "edited": false,
+              "pinnedAsTab": false
+            },
+            {
+              "id": "tf2",
+              "channelId": "algemeen",
+              "name": "Pauzeregeling_Winkel.pdf",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "fileAction",
@@ -457,20 +730,60 @@
         "id": "n2-teams-w3-m2",
         "title": "Opdracht 2: Belangrijk werkbestand vastpinnen als kanaaltabblad",
         "engine": "teams",
-        "briefing": "Pin het teamdocument \"Projectplanning_Q3.docx\" vast als tabblad zodat elke collega het direct bovenaan het kanaal ziet staan, én bewerk het document samen in de cloud zodat niemand op oude versies werkt.",
-        "hint": "Klik bij Projectplanning_Q3.docx op \"Vastpinnen als tabblad\" én op \"Samen bewerken\".",
+        "briefing": "Pin het teamdocument \"Winkelhandboek_Balie.docx\" vast als tabblad zodat elke collega het direct bovenaan het kanaal ziet staan, én bewerk het document samen in de cloud zodat niemand op oude versies werkt.",
+        "hint": "Klik bij Winkelhandboek_Balie.docx op \"Vastpinnen als tabblad\" én op \"Samen bewerken\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Projectplanning_Q3.docx vastgepind als kanaaltabblad"
+            "label": "Winkelhandboek_Balie.docx vastgepind als kanaaltabblad"
           },
           {
             "id": "c2",
-            "label": "Projectplanning_Q3.docx rechtstreeks samen bewerkt in Teams"
+            "label": "Winkelhandboek_Balie.docx rechtstreeks samen bewerkt in Teams"
           }
         ],
         "config": {
           "initialSection": "files",
+          "teamName": "Team Winkel & Diensten — Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "balie",
+              "name": "Kassa & Balie",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Youssef (Assistent-filiaalmanager)",
+              "type": "post",
+              "text": "Nieuwe stagiairs vragen dagelijks waar het winkelhandboek staat. Pin het vast bovenaan het kanaal en werk de openingstijden bij.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Winkelhandboek_Balie.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "fileAction",
@@ -489,8 +802,8 @@
         "id": "n2-teams-w3-m3",
         "title": "Opdracht 3: Collega’s in de thread melden dat het bestand klaar staat",
         "engine": "teams",
-        "briefing": "Bewerk eerst het bestand op \"Bestanden\" en laat daarna in het tabblad \"Berichten\" via een antwoord in de bestaande thread weten dat het bestand is bijgewerkt.",
-        "hint": "Bestanden → Samen bewerken; Berichten → Beantwoorden in de bestaande thread.",
+        "briefing": "Bewerk eerst \"Taaklijst_Ochtenddienst.docx\" op \"Bestanden\" en laat daarna in het tabblad \"Berichten\" via een antwoord in de bestaande thread weten dat het bestand is bijgewerkt.",
+        "hint": "Bestanden → Samen bewerken bij Taaklijst_Ochtenddienst.docx; Berichten → Beantwoorden in de bestaande thread.",
         "checklist": [
           {
             "id": "c1",
@@ -503,6 +816,46 @@
         ],
         "config": {
           "initialSection": "files",
+          "teamName": "Team Winkel & Diensten — Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "balie",
+              "name": "Kassa & Balie",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Miriam (Teamleider)",
+              "type": "post",
+              "text": "Wie werkt vandaag de taaklijst voor de ochtenddienst bij onder Bestanden? Reageer even in deze thread zodra hij klaar staat.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Taaklijst_Ochtenddienst.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "fileAction",
@@ -606,6 +959,46 @@
         ],
         "config": {
           "initialSection": "meeting",
+          "teamName": "BPV Werkoverleg — Logistiek Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "overleg",
+              "name": "Wekelijks Werkoverleg",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Daan (Praktijkopleider)",
+              "type": "post",
+              "text": "Het wekelijkse werkoverleg begint nu op tabblad Vergadering. Kom gedempt binnen en steek je hand op als je een vraag hebt.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Agenda_Werkoverleg_W4.docx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "meetingState",
@@ -637,6 +1030,46 @@
         ],
         "config": {
           "initialSection": "meeting",
+          "teamName": "BPV Werkoverleg — Logistiek Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "stage",
+              "name": "Stagebegeleiding",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Sanne (Stagebegeleider)",
+              "type": "post",
+              "text": "Je mag zo je voortgangspresentatie laten zien. Let op dat je Outlook-inbox niet in beeld komt: deel alleen het app-venster!",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Presentatie_Stagevoortgang.pptx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "meetingState",
@@ -667,6 +1100,46 @@
         ],
         "config": {
           "initialSection": "meeting",
+          "teamName": "BPV Werkoverleg — Logistiek Westpoort",
+          "channels": [
+            {
+              "id": "algemeen",
+              "name": "Algemeen",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            },
+            {
+              "id": "stage",
+              "name": "Stagebegeleiding",
+              "isPrivate": false,
+              "tabs": [
+                "Berichten",
+                "Bestanden"
+              ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Sanne (Stagebegeleider)",
+              "type": "post",
+              "text": "Plan het tussentijdse stage-overleg met je BPV-docent alvast in via tabblad Vergadering en zet de Lobby aan voor externe deelnemers.",
+              "replies": []
+            }
+          ],
+          "files": [
+            {
+              "id": "tf1",
+              "channelId": "algemeen",
+              "name": "Stagerooster_Gesprekken.xlsx",
+              "edited": false,
+              "pinnedAsTab": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "meetingState",
@@ -871,6 +1344,16 @@
                 "Berichten",
                 "Bestanden"
               ]
+            }
+          ],
+          "threads": [
+            {
+              "id": "th1",
+              "channelId": "algemeen",
+              "author": "Miriam (Teamleider)",
+              "type": "post",
+              "text": "Het dienstlogboek staat klaar op tabblad Bestanden. Werk het bij en pin het vast als tabblad voor de avondploeg.",
+              "replies": []
             }
           ],
           "files": [

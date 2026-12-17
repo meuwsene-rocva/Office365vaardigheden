@@ -14,7 +14,7 @@
   <header class="site-header no-print">
     <div class="container site-header__inner">
       <a class="site-brand" href="index.html" aria-label="Microsoft 365 (Office 365) Studentvaardigheden — Startpagina">
-        <span class="site-brand__logo" data-rocva-logo="light">ROC van Amsterdam · MBO College Westpoort</span>
+        <span class="site-brand__logo" data-rocva-logo="light">ROC van Amsterdam | Flevoland · MBO College Westpoort</span>
       </a>
       <nav class="site-nav" aria-label="Hoofdnavigatie">
         <ul class="site-nav__list">
@@ -190,6 +190,7 @@
           <div class="filter-bar__toolbar">
             <p class="filter-count" data-role="filter-count" role="status" aria-live="polite">125 van 125 lessen weergegeven</p>
             <div class="filter-bar__actions">
+              <button type="button" class="btn btn--secondary" data-action="toggle-exam-only" aria-pressed="false">Alleen Praktijkproeven (Week 5)</button>
               <button type="button" class="btn btn--secondary" data-action="reset-filters">Filters wissen</button>
               <button type="button" class="btn btn--secondary" data-action="toggle-all-details" aria-pressed="false">Alle lesplannen uitklappen</button>
             </div>
@@ -207,13 +208,14 @@
 
         <h3 style="margin-bottom: var(--space-3);">3A. Overzicht MOS &amp; Microsoft Learn Koppeling</h3>
         <div class="table-scroll" style="margin-bottom: var(--space-6);">
-          <table class="data-table">
+          <table class="data-table" data-table="mos-overview">
             <thead>
               <tr>
                 <th scope="col">Examen / Bron</th>
                 <th scope="col">Onderdeel</th>
                 <th scope="col">Doelniveaus</th>
                 <th scope="col">Kernvaardigheden in praktijk-simulatoren</th>
+                <th scope="col">Dekking</th>
               </tr>
             </thead>
             <tbody>
@@ -222,30 +224,51 @@
                 <td>Microsoft Word</td>
                 <td>N2 (basis), N3 (MO-110), N4 (MO-111)</td>
                 <td>Stijlen, koppen, tabellen, secties, inhoudsopgave, opmerkingen, wijzigingen bijhouden, sjablonen, wildcards, afdruk samenvoegen, inspectie.</td>
+                <td>
+                  <div class="mos-filter-group">
+                    <button type="button" class="matrix-filter-btn" data-filter-by-mos="MO-110">MO-110</button>
+                    <button type="button" class="matrix-filter-btn" data-filter-by-mos="MO-111">MO-111</button>
+                  </div>
+                </td>
               </tr>
               <tr>
                 <td><strong>MO-210 / MO-211</strong></td>
                 <td>Microsoft Excel</td>
                 <td>N2 (basis), N3 (MO-210), N4 (MO-211)</td>
                 <td>NL/EN-formules (SOM, ALS, VERT.ZOEKEN, X.ZOEKEN, INDEX/VERGELIJKEN), $-verwijzingen, tabellen, grafieken, draaitabellen met slicers, gegevensvalidatie, doelzoeken.</td>
+                <td>
+                  <div class="mos-filter-group">
+                    <button type="button" class="matrix-filter-btn" data-filter-by-mos="MO-210">MO-210</button>
+                    <button type="button" class="matrix-filter-btn" data-filter-by-mos="MO-211">MO-211</button>
+                  </div>
+                </td>
               </tr>
               <tr>
                 <td><strong>MO-310</strong></td>
                 <td>Microsoft PowerPoint</td>
                 <td>N2 (basis), N3 (Associate), N4 (gevorderd)</td>
                 <td>Dia-indelingen, Diamodel, secties, SmartArt, tabellen, uitlijnen/groeperen, alt-tekst, overgangen, animatietijdlijn, Zoom en presentatorweergave.</td>
+                <td>
+                  <button type="button" class="matrix-filter-btn" data-filter-by-mos="MO-310">MO-310</button>
+                </td>
               </tr>
               <tr>
                 <td><strong>MO-400</strong></td>
                 <td>Microsoft Outlook</td>
                 <td>N2 (basis), N3 (Associate), N4 (gevorderd)</td>
                 <td>Zakelijke e-mail, BCC/AVG, handtekening, mappen/regels, categorieën, vergaderplanning met ruimtes, contactgroepen, taken en phishing-analyse.</td>
+                <td>
+                  <button type="button" class="matrix-filter-btn" data-filter-by-mos="MO-400">MO-400</button>
+                </td>
               </tr>
               <tr>
                 <td><strong>Microsoft Learn &amp; Zelfverzekerd Digitaal</strong></td>
                 <td>OneDrive/SharePoint, Teams, OneNote/Forms/Planner, Veilig &amp; Copilot AI</td>
                 <td>N1–N4</td>
                 <td>Cloudmappen, rechtenbeheer &amp; versiegeschiedenis, Teams-kanalen &amp; lobby/venster delen, Forms met vertakking, Planner, 2FA, AVG-anonimisering en Copilot-prompting/hallucinatiecheck.</td>
+                <td>
+                  <button type="button" class="matrix-filter-btn" data-filter-by-mos="Microsoft Learn">Microsoft Learn</button>
+                </td>
               </tr>
             </tbody>
           </table>

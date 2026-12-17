@@ -147,7 +147,7 @@
             "flags": [
               {
                 "id": "fl1",
-                "label": "Gespoofd directiedomein (amsteladvies-bestuur.invalid)",
+                "label": "Gespoofd afzenderdomein (amsteladvies-bestuur.invalid)",
                 "isRedFlag": true,
                 "marked": false
               },
@@ -209,25 +209,29 @@
                 "id": "ao1",
                 "text": "Bij MFA-bombing (push-moeheid) weiger je elke ongevraagde melding, meld je bij ICT en wijzig je direct je wachtwoord.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: ongevraagde push-meldingen betekenen dat je wachtwoord vermoedelijk al gelekt is — weigeren, melden en wachtwoord roteren stopt de aanval."
               },
               {
                 "id": "ao2",
-                "text": "Om van herhaalde MFA-meldingen af te komen kun je het beste één keer op Goedkeuren klikken.",
+                "text": "Als je vijf MFA-meldingen achter elkaar krijgt, stopt het systeem de aanval automatisch nadat je één keer op Goedkeuren tikt.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: één keer op Goedkeuren tikken geeft de aanvaller direct volledige toegang tot je M365-account."
               },
               {
                 "id": "ao3",
-                "text": "Een korte teamwaarschuwing via Teams helpt collega’s om dezelfde aanval direct te herkennen.",
+                "text": "Nummerovereenkomst (number matching) in Microsoft Authenticator verkleint het risico op per ongeluk goedkeuren bij MFA-bombing.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: doordat je een tweecijferige code van je eigen inlogscherm moet overtypen, kun je geen blinde push-aanvraag meer goedkeuren."
               },
               {
                 "id": "ao4",
-                "text": "CEO-fraude kan alleen plaatsvinden via sms en nooit via zakelijke e-mail.",
+                "text": "Met een geldig SPF-record op het eigen bedrijfsdomein is een organisatie technisch volledig beschermd tegen CEO-fraude vanaf lookalike-domeinen.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: SPF beschermt alleen je eigen domein; aanvallers kunnen nog steeds een nieuw lookalike-domein registreren met eigen SPF-records — terugbellen blijft cruciaal."
               }
             ]
           }
@@ -477,25 +481,29 @@
                 "id": "ao1",
                 "text": "Dataminimalisatie houdt in dat je niet meer persoonsgegevens verwerkt dan strikt noodzakelijk voor het doel.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: dataminimalisatie is een kernbeginsel van artikel 5 AVG en geldt ook bij elke AI-verwerking."
               },
               {
                 "id": "ao2",
-                "text": "De AVG geeft bedrijven een vrijstelling om volledige klantendatabases naar externe AI-tools te uploaden voor testdoeleinden.",
+                "text": "Voor interne testdoeleinden biedt de AVG een automatische vrijstelling om echte klantgegevens met BSN in publieke AI-chatbots te testen.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: de AVG kent geen testvrijstelling voor echte klantdata; gebruik bij testen altijd fictieve of volledig geanonimiseerde voorbeelddata."
               },
               {
                 "id": "ao3",
                 "text": "Een geanonimiseerde risicoanalyse bevat categorieën en aantallen in plaats van herleidbare namen.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: geaggregeerde aantallen per categorie bieden managementinzicht zonder privacyrisico voor individuen."
               },
               {
                 "id": "ao4",
-                "text": "Het 72-uursmeldprotocol voor ernstige datalekken geldt pas nadat de jaarrekening is goedgekeurd.",
+                "text": "De 72-uursmeldtermijn van de AVG bij een datalek begint pas te lopen nadat het volledige interne forensische rapport na enkele weken is afgerond.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: de 72-uurstermijn start direct zodra de organisatie kennisneemt van een mogelijk datalek; de FG kan eerst een voorlopige melding doen en die later aanvullen."
               }
             ]
           }
@@ -607,27 +615,31 @@
             "aiOutputs": [
               {
                 "id": "ao1",
-                "text": "Een gestructureerde managementprompt specificeert doelgroep, lengte, toon en bronmateriaal zonder PII.",
+                "text": "Een gestructureerde managementprompt specificeert doelgroep, lengte, toon en bronmateriaal zonder persoonsgegevens.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: het 4-delige promptmodel (Doel, Context, Bron, Verwachting) met dataminimalisatie levert gerichte en veilige concepten op."
               },
               {
                 "id": "ao2",
-                "text": "Copilot garandeert dat alle gegenereerde financiële prognoses juridisch bindend zijn zonder controle.",
+                "text": "Wanneer je een financieel jaaroverzicht in Copilot Werk laat samenvatten, garandeert Microsoft dat de genoemde kengetallen accountant-gecertificeerd zijn.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: Copilot is een generatieve assistent en kan bedragen of percentages verkeerd samenvoegen; financiële cijfers moeten altijd tegen het brondocument worden geverifieerd."
               },
               {
                 "id": "ao3",
-                "text": "Iteratief aanscherpen van een prompt verbetert de bruikbaarheid van een samenvatting merkbaar.",
+                "text": "Iteratief aanscherpen van een prompt (bijv. met een vervolgvraag over toon of aannames) verbetert de bruikbaarheid van een samenvatting merkbaar.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: stapsgewijze verfijning en een kritische controle-prompt verhogen de kwaliteit van managementstukken zonder overbodig herwerk."
               },
               {
                 "id": "ao4",
-                "text": "In Microsoft 365 Copilot kun je alleen prompts van maximaal tien woorden invoeren.",
+                "text": "Volgens de standaardinstelling van Microsoft 365 Copilot Web worden geüploade klant-CSV’s uitsluitend binnen de besloten ROCvA-tenant verwerkt.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: Copilot Web is bedoeld voor openbare webinformatie zonder interne SharePoint-grounding; interne klantbestanden horen daar niet thuis en persoonsgegevens moeten altijd eerst geanonimiseerd worden."
               }
             ]
           }
@@ -676,25 +688,29 @@
                 "id": "ao1",
                 "text": "Transparante AI-labeling vergroot het vertrouwen van opdrachtgevers en interne reviewers.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: openheid over AI-ondersteuning maakt het reviewproces toetsbaar en voorkomt reputatieschade."
               },
               {
                 "id": "ao2",
-                "text": "Volgens de Europese AI-verordening hoeven adviesbureaus nooit te controleren of AI-cijfers kloppen.",
+                "text": "Volgens de Europese AI-verordening ligt de aansprakelijkheid voor feitelijke fouten in een zakelijk adviesrapport volledig bij de AI-leverancier en niet bij het adviesbureau.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: de organisatie die een adviesrapport onder eigen naam uitbrengt blijft eindverantwoordelijk voor de inhoud en moet menselijke controle borgen."
               },
               {
                 "id": "ao3",
                 "text": "Een kwaliteitskader combineert broncontrole, AVG-check en menselijke eindredactie.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: vaste afdelingsafspraken over broncheck, privacy en eindredactie borgen betrouwbare beroepsproducten."
               },
               {
                 "id": "ao4",
-                "text": "Zodra je een document als PDF opslaat, verdwijnen eventuele feitelijke fouten automatisch.",
+                "text": "Wanneer Copilot een bronverwijzing naar een intern SharePoint-document toont, controleert het systeem automatisch of alle bedragen en data actueel zijn.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: Copilot kan ook verouderde versies of verkeerd geïnterpreteerde tabellen uit SharePoint citeren; menselijke eindredactie blijft noodzakelijk."
               }
             ]
           }
@@ -736,25 +752,29 @@
                 "id": "ao1",
                 "text": "Gerichte prompts en hergebruik van sjablonen beperken onnodige AI-aanroepen en energieverbruik.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: een goede promptbibliotheek voorkomt proef-en-fout-aanroepen en verlaagt het totale rekenverbruik."
               },
               {
                 "id": "ao2",
-                "text": "Hoe vaker je exact dezelfde prompt opnieuw draait, hoe minder stroom het datacenter verbruikt.",
+                "text": "Omdat cloudservers toch altijd aanstaan, maakt het voor het energieverbruik niet uit of een team vijf vage herhaalprompts stuurt of één gerichte 4-delige prompt.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: elke generatieve AI-aanvraag belast GPU-clusters extra en verhoogt het actuele stroom- en koelwaterverbruik van datacenters."
               },
               {
                 "id": "ao3",
                 "text": "Duurzaam databeleid combineert spaarzaam AI-gebruik met opschonen van dubbele bestanden.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: minder overbodige opslag en gerichter AI-gebruik beperken samen de digitale voetafdruk (MBO Raad 4.4 C)."
               },
               {
                 "id": "ao4",
-                "text": "Duurzame digitalisering heeft niets te maken met opslagbeheer of rekenkracht.",
+                "text": "Het jarenlang bewaren van dubbele videoconferentie-opnamen en oude versies in de cloud heeft geen enkele ecologische voetafdruk.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: cloudopslag draait op fysieke servers die continu elektriciteit, koeling en vervangingshardware vereisen."
               }
             ]
           }
@@ -855,27 +875,31 @@
             "aiOutputs": [
               {
                 "id": "ao1",
-                "text": "DigComp 3.0 en het MBO Raad Servicedocument 3.1 benadrukken kritisch evalueren van AI-output.",
+                "text": "DigComp 3.0 en het MBO Raad Servicedocument 3.1 benadrukken het kritisch evalueren van bronnen en AI-output.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: informatievaardigheden (competentie 1.2) vragen op niveau C om systematische verificatie van bronnen, data en AI-claims."
               },
               {
                 "id": "ao2",
-                "text": "Uit het rapport \"CBS AI-Onderzoek 2029\" blijkt dat 99% van de bedrijven Excel heeft afgeschaft.",
+                "text": "Volgens NEN-norm 9412 voor zakelijke Excel-macro’s is elke organisatie met meer dan 25 medewerkers verplicht kwartaalrapportages door AI te laten controleren.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist (verzonnen norm): NEN-norm 9412 voor Excel-macro’s bestaat niet — AI verzint regelmatig geloofwaardig klinkende norm- of rapportnummers die je altijd bij de primaire bron moet verifiëren."
               },
               {
                 "id": "ao3",
-                "text": "Auteursrechtelijk beschermde foto’s mogen niet zonder toestemming commercieel worden hergebruikt.",
+                "text": "Auteursrechtelijk beschermde foto’s en betaalde marktrapporten mogen niet zonder toestemming commercieel worden hergebruikt.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: op professioneel beeld- en rapportmateriaal rust auteursrecht; zonder licentie of schriftelijke toestemming riskeer je een schadeclaim."
               },
               {
                 "id": "ao4",
-                "text": "Volgens de EU-AI-Verordening is bronvermelding bij Creative Commons CC-BY vrijwillig.",
+                "text": "Volgens de Europese AI-verordening (EU AI Act) vervalt de verplichte naamsvermelding van Creative Commons CC-BY zodra een tekst met AI is samengevat.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: de EU AI Act heft auteursrecht- of CC-BY-licentievoorwaarden niet op; bron- en naamsvermelding én transparante AI-labeling blijven vereist."
               }
             ]
           },
@@ -922,25 +946,29 @@
                 "id": "ao1",
                 "text": "Voor betaalde marktonderzoeken geldt auteursrecht; externe publicatie vereist vooraf schriftelijke toestemming.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: zonder schriftelijke toestemming of een expliciete publicatielicentie mag een betaalde marktanalyse niet extern worden gedeeld."
               },
               {
                 "id": "ao2",
-                "text": "Betaalde rapporten mogen vrij gekopieerd worden zolang je ze in PowerPoint zet in plaats van Word.",
+                "text": "Een betaald marktonderzoek met een individuele gebruikerslicentie mag zonder extra toestemming volledig op het openbare bedrijfsportaal worden gepubliceerd.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: een individuele leeslicentie geeft geen recht op herpublicatie; dat geldt voor Word, PowerPoint én bedrijfsportalen."
               },
               {
                 "id": "ao3",
                 "text": "Het vastleggen van licentie- en AI-herkomst voorkomt juridische claims bij klantpresentaties.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: aantoonbare licentie- en bronregistratie voorkomt schadeclaims en maakt audits eenvoudig."
               },
               {
                 "id": "ao4",
-                "text": "Auteursrecht vervalt automatisch na dertig dagen na publicatie op internet.",
+                "text": "Op zakelijke grafieken en teksten die online zonder copyright-symbool (©) staan, rust in Nederland geen auteursrecht meer.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: in Nederland ontstaat auteursrecht automatisch bij creatie (tot 70 jaar na overlijden van de maker), ook zonder ©-teken."
               }
             ]
           }
@@ -979,25 +1007,29 @@
                 "id": "ao1",
                 "text": "Met CC-BY kun je eigen kennisdocumenten open delen terwijl naamsvermelding van je organisatie geborgd blijft.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: CC-BY maakt hergebruik mogelijk op voorwaarde dat de oorspronkelijke maker, titel en licentie worden vermeld."
               },
               {
                 "id": "ao2",
-                "text": "Duurzaam AI-beleid verplicht medewerkers om alle e-mails dubbel op papier uit te printen als back-up.",
+                "text": "Een generatieve AI-prompt verbruikt precies evenveel elektriciteit en koelwater als een standaard zoekopdracht in SharePoint of Excel.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: grote taalmodellen vereisen aanzienlijk meer GPU-rekenkracht per aanvraag dan een reguliere zoekopdracht of spreadsheetformule — zet AI daarom bewust en gericht in (MBO Raad 4.4 C)."
               },
               {
                 "id": "ao3",
-                "text": "Bewust kiezen wanneer AI waarde toevoegt en wanneer een standaard sjabloon volstaat bespaart rekenkracht.",
+                "text": "Bewust kiezen wanneer AI waarde toevoegt en wanneer een standaard sjabloon of zoekopdracht volstaat bespaart rekenkracht.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: spaarzaam AI-beleid voorkomt onnodige herhaalaanroepen en verlaagt het energie- en waterverbruik van datacenters."
               },
               {
                 "id": "ao4",
-                "text": "Open licenties zoals CC-BY zijn in Nederland niet rechtsgeldig voor digitale documenten.",
+                "text": "Creative Commons CC-BY-licenties zijn in Nederland alleen geldig voor Amerikaanse websites en niet juridisch bindend voor Nederlandse M365-documenten.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: Creative Commons-licenties (zoals CC-BY 4.0) zijn internationaal én in Nederland volledig rechtsgeldig onder de Auteurswet."
               }
             ]
           }
@@ -1284,25 +1316,29 @@
                 "id": "ao1",
                 "text": "Organisatiebrede AI-governance combineert dataminimalisatie, menselijke factcheck, AI-labeling en licentiebeheer.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: volwassen AI-governance op niveau 4 borgt privacy, betrouwbaarheid, transparantie en auteursrecht in samenhang."
               },
               {
                 "id": "ao2",
-                "text": "Volgens de AVG mag een servicedeskmedewerker zonder melding een openbare SharePoint-link met BSN’s een week laten staan.",
+                "text": "Als een openbare SharePoint-link met klant-BSN’s binnen 7 dagen alsnog wordt ingetrokken, hoeft het incident volgens de AVG niet meer bij de FG te worden gemeld.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: een openbare link met BSN’s is direct een ernstig datalek dat zonder uitstel (binnen 72 uur) bij de FG wordt gemeld, óók nadat de link is ingetrokken."
               },
               {
                 "id": "ao3",
                 "text": "Met een gerichte 4-delige prompt en duurzaam AI-beleid voorkom je onnodige rekenkracht en herwerk.",
                 "isHallucination": false,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Klopt: goed voorbereide prompts verlagen zowel hersteltijd als energie- en waterverbruik van AI-datacenters."
               },
               {
                 "id": "ao4",
-                "text": "Microsoft 365 Copilot heeft een ingebouwde garantie dat juridisch auteursrecht nooit wordt geschonden.",
+                "text": "Microsoft 365 Copilot heeft een ingebouwde garantie dat juridisch auteursrecht bij gegenereerde teksten nooit wordt geschonden.",
                 "isHallucination": true,
-                "flagged": false
+                "flagged": false,
+                "explanation": "Onjuist: AI-tools geven geen automatische vrijwaring voor fouten of auteursrechtinbreuk in jouw gepubliceerde eindproduct; je blijft altijd zelf verantwoordelijk voor bron- en licentiecontrole."
               }
             ]
           },

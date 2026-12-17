@@ -535,12 +535,34 @@
       case 'pivot': {
         if (!state.pivot) return false;
         const rOk = !rule.rowField || state.pivot.rowField === rule.rowField;
+        const vOk = !rule.valueField || state.pivot.valueField === rule.valueField;
         const aOk = !rule.agg || state.pivot.agg === rule.agg;
         const sOk = !rule.slicerValue || String(state.pivot.slicerValue || '').toLowerCase() === String(rule.slicerValue).toLowerCase();
-        return rOk && aOk && sOk;
+        return rOk && vOk && aOk && sOk;
       }
-      case 'goalSeek':
-        return Boolean(state.goalSeek && state.goalSeek.solved === true);
+      case 'goalSeek': {
+        if (!state.goalSeek || state.goalSeek.solved !== true) return false;
+        const tol = Number.isFinite(rule.tolerance) ? rule.tolerance : 0.5;
+        if (rule.targetCell) {
+          const tCell = String(rule.targetCell).toUpperCase();
+          if (String(state.goalSeek.targetCell || '').toUpperCase() !== tCell) return false;
+          if (rule.targetValue !== undefined) {
+            const comp = computed[tCell];
+            if (!comp || typeof comp.value !== 'number' || !Number.isFinite(comp.value)) return false;
+            if (Math.abs(comp.value - Number(rule.targetValue)) > tol) return false;
+          }
+        } else if (rule.targetValue !== undefined) {
+          const tCell = String(state.goalSeek.targetCell || '').toUpperCase();
+          const comp = tCell ? computed[tCell] : null;
+          const achieved = comp && typeof comp.value === 'number' && Number.isFinite(comp.value)
+            ? comp.value
+            : Number(state.goalSeek.targetValue);
+          if (!Number.isFinite(achieved) || Math.abs(achieved - Number(rule.targetValue)) > tol) {
+            return false;
+          }
+        }
+        return true;
+      }
       case 'sheetProtected':
         return state.sheetProtected === true;
       case 'frozenTopRow':
@@ -619,10 +641,30 @@
     AVERAGE: 'GEMIDDELDE(getal1; [getal2]; …) — berekent het rekenkundig gemiddelde van een bereik',
     ALS: 'ALS(logische_test; waarde_als_waar; [waarde_als_onwaar]) — kiest een uitkomst op basis van een voorwaarde',
     IF: 'ALS(logische_test; waarde_als_waar; [waarde_als_onwaar]) — kiest een uitkomst op basis van een voorwaarde',
+    AANTAL: 'AANTAL(waarde1; [waarde2]; …) — telt hoeveel cellen een getal bevatten',
+    COUNT: 'AANTAL(waarde1; [waarde2]; …) — telt hoeveel cellen een getal bevatten',
+    AANTALARG: 'AANTALARG(waarde1; [waarde2]; …) — telt alle niet-lege cellen (tekst én getallen)',
+    COUNTA: 'AANTALARG(waarde1; [waarde2]; …) — telt alle niet-lege cellen (tekst én getallen)',
+    'AANTAL.LEEG': 'AANTAL.LEEG(bereik) — telt het aantal lege cellen in een bereik',
+    COUNTBLANK: 'AANTAL.LEEG(bereik) — telt het aantal lege cellen in een bereik',
     'AANTAL.ALS': 'AANTAL.ALS(bereik; criterium) — telt cellen die aan een voorwaarde voldoen',
     COUNTIF: 'AANTAL.ALS(bereik; criterium) — telt cellen die aan een voorwaarde voldoen',
+    'AANTAL.ALS.VOORWAARDEN': 'AANTAL.ALS.VOORWAARDEN(criteriabereik1; criterium1; [criteriabereik2; criterium2]; …) — telt op meerdere voorwaarden',
+    COUNTIFS: 'AANTAL.ALS.VOORWAARDEN(criteriabereik1; criterium1; [criteriabereik2; criterium2]; …) — telt op meerdere voorwaarden',
     'SOM.ALS': 'SOM.ALS(bereik; criterium; [optelbereik]) — telt alleen waarden op die aan de voorwaarde voldoen',
     SUMIF: 'SOM.ALS(bereik; criterium; [optelbereik]) — telt alleen waarden op die aan de voorwaarde voldoen',
+    'SOM.ALS.VOORWAARDEN': 'SOM.ALS.VOORWAARDEN(optelbereik; criteriabereik1; criterium1; …) — telt op met meerdere voorwaarden',
+    SUMIFS: 'SOM.ALS.VOORWAARDEN(optelbereik; criteriabereik1; criterium1; …) — telt op met meerdere voorwaarden',
+    'GEMIDDELDE.ALS': 'GEMIDDELDE.ALS(bereik; criterium; [gemiddelde_bereik]) — gemiddelde van cellen die aan de voorwaarde voldoen',
+    AVERAGEIF: 'GEMIDDELDE.ALS(bereik; criterium; [gemiddelde_bereik]) — gemiddelde van cellen die aan de voorwaarde voldoen',
+    'ALS.VOORWAARDEN': 'ALS.VOORWAARDEN(logische_test1; waarde_als_waar1; [logische_test2; waarde_als_waar2]; …) — test meerdere voorwaarden op volgorde',
+    IFS: 'ALS.VOORWAARDEN(logische_test1; waarde_als_waar1; [logische_test2; waarde_als_waar2]; …) — test meerdere voorwaarden op volgorde',
+    EN: 'EN(logisch1; [logisch2]; …) — geeft WAAR terug als ALLE voorwaarden waar zijn',
+    AND: 'EN(logisch1; [logisch2]; …) — geeft WAAR terug als ALLE voorwaarden waar zijn',
+    OF: 'OF(logisch1; [logisch2]; …) — geeft WAAR terug als minstens ÉÉN voorwaarde waar is',
+    OR: 'OF(logisch1; [logisch2]; …) — geeft WAAR terug als minstens ÉÉN voorwaarde waar is',
+    NIET: 'NIET(logisch) — keert WAAR om naar ONWAAR (en omgekeerd)',
+    NOT: 'NIET(logisch) — keert WAAR om naar ONWAAR (en omgekeerd)',
     'VERT.ZOEKEN': 'VERT.ZOEKEN(zoekwaarde; tabelmatrix; kolomindex; [benaderen: ONWAAR]) — zoekt in de eerste kolom',
     VLOOKUP: 'VERT.ZOEKEN(zoekwaarde; tabelmatrix; kolomindex; [benaderen: ONWAAR]) — zoekt in de eerste kolom',
     'X.ZOEKEN': 'X.ZOEKEN(zoekwaarde; zoekmatrix; matrix_retourneren; [indien_niet_gevonden]) — moderne opzoekfunctie',
@@ -630,25 +672,113 @@
     INDEX: 'INDEX(matrix; rij_getal; [kolom_getal]) — haalt een waarde op uit een rij- en kolompositie',
     VERGELIJKEN: 'VERGELIJKEN(zoekwaarde; zoekmatrix; [overeenkomst: 0]) — geeft de positie in een lijst terug',
     MATCH: 'VERGELIJKEN(zoekwaarde; zoekmatrix; [overeenkomst: 0]) — geeft de positie in een lijst terug',
+    LINKS: 'LINKS(tekst; [aantal_tekens]) — haalt tekens vanaf het begin (links) uit een tekst',
+    LEFT: 'LINKS(tekst; [aantal_tekens]) — haalt tekens vanaf het begin (links) uit een tekst',
+    RECHTS: 'RECHTS(tekst; [aantal_tekens]) — haalt tekens vanaf het einde (rechts) uit een tekst',
+    RIGHT: 'RECHTS(tekst; [aantal_tekens]) — haalt tekens vanaf het einde (rechts) uit een tekst',
+    DEEL: 'DEEL(tekst; begin_getal; aantal_tekens) — haalt een tekstfragment vanaf een startpositie op',
+    MID: 'DEEL(tekst; begin_getal; aantal_tekens) — haalt een tekstfragment vanaf een startpositie op',
+    HOOFDLETTERS: 'HOOFDLETTERS(tekst) — zet alle letters in een tekst om naar hoofdletters',
+    UPPER: 'HOOFDLETTERS(tekst) — zet alle letters in een tekst om naar hoofdletters',
+    'KLEINE.LETTERS': 'KLEINE.LETTERS(tekst) — zet alle letters in een tekst om naar kleine letters',
+    LOWER: 'KLEINE.LETTERS(tekst) — zet alle letters in een tekst om naar kleine letters',
+    LENGTE: 'LENGTE(tekst) — telt het totaal aantal tekens (inclusief spaties) in een tekst',
+    LEN: 'LENGTE(tekst) — telt het totaal aantal tekens (inclusief spaties) in een tekst',
+    'TEKST.SAMENV': 'TEKST.SAMENV(tekst1; [tekst2]; …) — voegt meerdere teksten of celwaarden samen',
+    'TEKST.SAMENVOEGEN': 'TEKST.SAMENV(tekst1; [tekst2]; …) — voegt meerdere teksten of celwaarden samen',
+    CONCAT: 'TEKST.SAMENV(tekst1; [tekst2]; …) — voegt meerdere teksten of celwaarden samen',
+    CONCATENATE: 'TEKST.SAMENV(tekst1; [tekst2]; …) — voegt meerdere teksten of celwaarden samen',
+    'TEKST.COMBINEREN': 'TEKST.COMBINEREN(scheidingsteken; lege_cellen_negeren; tekst1; …) — combineert bereiken met een scheidingsteken',
+    TEXTJOIN: 'TEKST.COMBINEREN(scheidingsteken; lege_cellen_negeren; tekst1; …) — combineert bereiken met een scheidingsteken',
+    UNIEK: 'UNIEK(matrix) — geeft een lijst met unieke waarden uit een bereik terug',
+    UNIQUE: 'UNIEK(matrix) — geeft een lijst met unieke waarden uit een bereik terug',
+    SORTEREN: 'SORTEREN(matrix; [sorteerindex]; [sorteervolgorde]) — sorteert waarden dynamisch',
+    SORT: 'SORTEREN(matrix; [sorteerindex]; [sorteervolgorde]) — sorteert waarden dynamisch',
+    FILTER: 'FILTER(matrix; opnemen; [indien_leeg]) — filtert rijen op basis van een voorwaarde',
+    VANDAAG: 'VANDAAG() — geeft de actuele datum terug (zonder argumenten)',
+    TODAY: 'VANDAAG() — geeft de actuele datum terug (zonder argumenten)',
+    AFRONDEN: 'AFRONDEN(getal; aantal_decimalen) — rondt een getal af op het gekozen aantal decimalen',
+    ROUND: 'AFRONDEN(getal; aantal_decimalen) — rondt een getal af op het gekozen aantal decimalen',
+    BET: 'BET(rente; aantal_termijnen; huidige_waarde) — berekent de periodieke betaling van een lening',
+    PMT: 'BET(rente; aantal_termijnen; huidige_waarde) — berekent de periodieke betaling van een lening',
     MIN: 'MIN(getal1; [getal2]; …) — geeft de kleinste waarde in een bereik terug',
     MAX: 'MAX(getal1; [getal2]; …) — geeft de grootste waarde in een bereik terug',
-    AANTAL: 'AANTAL(waarde1; [waarde2]; …) — telt hoeveel cellen een getal bevatten',
-    COUNT: 'AANTAL(waarde1; [waarde2]; …) — telt hoeveel cellen een getal bevatten',
+    'ALS.FOUT': 'ALS.FOUT(waarde; waarde_indien_fout) — vangt formulefouten (zoals #DEEL/0! of #N/B) netjes op',
+    IFERROR: 'ALS.FOUT(waarde; waarde_indien_fout) — vangt formulefouten (zoals #DEEL/0! of #N/B) netjes op',
   };
 
-  function getExcelSyntaxHint(formulaStr) {
+  function getActiveSyntaxContext(formulaStr) {
     const raw = String(formulaStr || '').trim();
-    if (!raw.startsWith('=')) return '';
-    let collapsed = raw;
+    if (!raw.startsWith('=')) return null;
+    // Strip quoted string contents so parens or semicolons inside "..." don't skew parameter counting
+    let sanitized = '';
+    let inStr = false;
+    for (let i = 0; i < raw.length; i += 1) {
+      const ch = raw[i];
+      if (ch === '"') {
+        inStr = !inStr;
+        sanitized += '"';
+      } else if (!inStr) {
+        sanitized += ch;
+      }
+    }
+    let collapsed = sanitized;
     for (let i = 0; i < 16; i += 1) {
       const next = collapsed.replace(/\([^()]*\)/g, '');
       if (next === collapsed) break;
       collapsed = next;
     }
-    const match = /([A-ZÀ-ÿ0-9_.]+)\s*\([^()]*$/i.exec(collapsed);
-    if (!match) return '';
+    const match = /([A-ZÀ-ÿ0-9_.]+)\s*\(([^()]*)$/i.exec(collapsed);
+    if (!match) return null;
     const fnKey = match[1].toUpperCase();
-    return EXCEL_SYNTAX_HINTS[fnKey] || '';
+    const hint = EXCEL_SYNTAX_HINTS[fnKey] || '';
+    if (!hint) return null;
+    const tail = match[2] || '';
+    let argIndex = 0;
+    if (tail.indexOf(';') !== -1) {
+      for (let t = 0; t < tail.length; t += 1) {
+        if (tail[t] === ';') argIndex += 1;
+      }
+    } else {
+      // English comma separator (skip Dutch decimal comma between two digits, e.g. 5,5)
+      for (let t = 0; t < tail.length; t += 1) {
+        if (tail[t] === ',') {
+          const prevDigit = t > 0 && /\d/.test(tail[t - 1]);
+          const nextDigit = t + 1 < tail.length && /\d/.test(tail[t + 1]);
+          if (!(prevDigit && nextDigit)) argIndex += 1;
+        }
+      }
+    }
+    return { fnKey, hint, argIndex };
+  }
+
+  function getExcelSyntaxHint(formulaStr) {
+    const ctx = getActiveSyntaxContext(formulaStr);
+    return ctx ? ctx.hint : '';
+  }
+
+  function buildSyntaxHintHtml(formulaStr) {
+    const ctx = getActiveSyntaxContext(formulaStr);
+    if (!ctx) return '';
+    const sigMatch = /^([A-ZÀ-ÿ0-9_.]+)\(([^)]*)\)([\s\S]*)$/.exec(ctx.hint);
+    if (!sigMatch) return escapeHtml(ctx.hint);
+    const fnName = sigMatch[1];
+    const paramsRaw = sigMatch[2];
+    const rest = sigMatch[3];
+    if (!paramsRaw.trim()) {
+      return escapeHtml(ctx.hint);
+    }
+    const params = paramsRaw.split(';');
+    const activeIdx = Math.max(0, Math.min(ctx.argIndex, params.length - 1));
+    const renderedParams = params.map(function (p, idx) {
+      const prefix = idx > 0 ? '; ' : '';
+      const trimmed = p.trim();
+      if (idx === activeIdx) {
+        return prefix + '<strong class="excel-syntax-hint__arg-active">' + escapeHtml(trimmed) + '</strong>';
+      }
+      return prefix + escapeHtml(trimmed);
+    }).join('');
+    return escapeHtml(fnName) + '(' + renderedParams + ')' + escapeHtml(rest);
   }
 
   function explainExcelError(code, formulaStr, cellRef) {
@@ -721,7 +851,7 @@
       inlineMode: null, // 'enter' (getypt op geselecteerde cel) | 'edit' (F2 / dubbelklik)
     };
 
-    // Ongedaan maken / Opnieuw: JSON-momentopnamen van `state` + `ui.cellBg` + `ui.cellBold` (max. 50 stappen).
+    // Ongedaan maken / Opnieuw: JSON-momentopnamen van `state` + alle celopmaak-maps (max. 50 stappen).
     const MAX_HISTORY = 50;
     let undoStack = [];
     let redoStack = [];
@@ -729,10 +859,30 @@
       const c = Object.assign({}, s);
       delete c.activeTab;
       delete c.selectedCell;
-      return JSON.stringify({ s: c, bg: ui.cellBg, b: ui.cellBold });
+      return JSON.stringify({
+        s: c,
+        bg: ui.cellBg,
+        b: ui.cellBold,
+        it: ui.cellItalic,
+        ul: ui.cellUnderline,
+        al: ui.cellAlign,
+        dec: ui.cellDec,
+        bd: ui.cellBorder,
+        fg: ui.cellColor,
+      });
     }
     function makeHistSnap() {
-      return JSON.stringify({ s: state, bg: ui.cellBg, b: ui.cellBold });
+      return JSON.stringify({
+        s: state,
+        bg: ui.cellBg,
+        b: ui.cellBold,
+        it: ui.cellItalic,
+        ul: ui.cellUnderline,
+        al: ui.cellAlign,
+        dec: ui.cellDec,
+        bd: ui.cellBorder,
+        fg: ui.cellColor,
+      });
     }
     let lastHistKey = historyKey(state);
     let lastHistSnap = makeHistSnap();
@@ -763,6 +913,12 @@
       state = parsed && parsed.s ? parsed.s : parsed;
       ui.cellBg = (parsed && parsed.bg) || {};
       ui.cellBold = (parsed && parsed.b) || {};
+      ui.cellItalic = (parsed && parsed.it) || {};
+      ui.cellUnderline = (parsed && parsed.ul) || {};
+      ui.cellAlign = (parsed && parsed.al) || {};
+      ui.cellDec = (parsed && parsed.dec) || {};
+      ui.cellBorder = (parsed && parsed.bd) || {};
+      ui.cellColor = (parsed && parsed.fg) || {};
       state.activeTab = keepTab;
       lastHistKey = historyKey(state);
       lastHistSnap = makeHistSnap();
@@ -871,6 +1027,22 @@
       return txt.startsWith('=') && /[=(;,:+\-*/<>&^]$/.test(txt);
     }
 
+    function hasUnclosedFormulaParen(str) {
+      const txt = String(str === undefined ? getActiveFormulaText() : str).trim();
+      if (!txt.startsWith('=')) return false;
+      let depth = 0;
+      let inStr = false;
+      for (let i = 0; i < txt.length; i += 1) {
+        const ch = txt[i];
+        if (ch === '"') inStr = !inStr;
+        else if (!inStr) {
+          if (ch === '(') depth += 1;
+          else if (ch === ')' && depth > 0) depth -= 1;
+        }
+      }
+      return depth > 0;
+    }
+
     function extractReferencedCells(formulaStr) {
       const refs = new Map();
       const s = String(formulaStr || '').trim();
@@ -923,15 +1095,25 @@
       }
       const badge = containerEl.querySelector('[data-xformula-badge="true"]');
       if (badge) {
-        badge.style.display = isFormulaPointMode() ? 'inline-flex' : 'none';
+        badge.style.display = (isFormulaPointMode() || hasUnclosedFormulaParen()) ? 'inline-flex' : 'none';
       }
       const hintEl = containerEl.querySelector('[data-role="excel-syntax-hint"]');
       if (hintEl) {
-        const hintTxt = getExcelSyntaxHint(str);
+        const ctx = getActiveSyntaxContext(str);
+        const hintTxt = ctx ? ctx.hint : '';
         hintEl.style.display = hintTxt ? 'flex' : 'none';
+        if (ctx) {
+          hintEl.setAttribute('data-active-arg', String(ctx.argIndex));
+        } else {
+          hintEl.setAttribute('data-active-arg', '');
+        }
         const txtEl = containerEl.querySelector('[data-role="excel-syntax-hint-text"]');
         if (txtEl) {
-          txtEl.textContent = hintTxt;
+          if (typeof txtEl.appendChild === 'function') {
+            txtEl.innerHTML = buildSyntaxHintHtml(str);
+          } else {
+            txtEl.textContent = hintTxt;
+          }
         } else {
           hintEl.textContent = hintTxt;
         }
@@ -1064,13 +1246,25 @@
         return false;
       }
 
-      // Targeted coaching tip when a valid formula still misses absolute ref or required function
+      // Targeted coaching tip when a valid formula still misses absolute ref, required function, refs, or target result
       let coachTip = '';
       if (cellRes && cellRes.isFormula && cellFormulaRules.length > 0) {
         const fnNlMap = {
-          SUM: 'SOM', AVERAGE: 'GEMIDDELDE', IF: 'ALS', COUNTIF: 'AANTAL.ALS',
-          SUMIF: 'SOM.ALS', VLOOKUP: 'VERT.ZOEKEN', XLOOKUP: 'X.ZOEKEN',
-          MATCH: 'VERGELIJKEN', COUNT: 'AANTAL', ROUND: 'AFRONDEN',
+          SUM: 'SOM', AVERAGE: 'GEMIDDELDE', IF: 'ALS', COUNT: 'AANTAL', COUNTA: 'AANTALARG',
+          COUNTBLANK: 'AANTAL.LEEG', COUNTIF: 'AANTAL.ALS', COUNTIFS: 'AANTAL.ALS.VOORWAARDEN',
+          SUMIF: 'SOM.ALS', SUMIFS: 'SOM.ALS.VOORWAARDEN', AVERAGEIF: 'GEMIDDELDE.ALS',
+          IFS: 'ALS.VOORWAARDEN', AND: 'EN', OR: 'OF', NOT: 'NIET',
+          VLOOKUP: 'VERT.ZOEKEN', XLOOKUP: 'X.ZOEKEN', INDEX: 'INDEX', MATCH: 'VERGELIJKEN',
+          LEFT: 'LINKS', RIGHT: 'RECHTS', MID: 'DEEL', UPPER: 'HOOFDLETTERS', LOWER: 'KLEINE.LETTERS',
+          LEN: 'LENGTE', CONCAT: 'TEKST.SAMENV', TEXTJOIN: 'TEKST.COMBINEREN',
+          UNIQUE: 'UNIEK', SORT: 'SORTEREN', FILTER: 'FILTER', TODAY: 'VANDAAG',
+          ROUND: 'AFRONDEN', PMT: 'BET', MIN: 'MIN', MAX: 'MAX', IFERROR: 'ALS.FOUT',
+        };
+        const toNlList = function (list) {
+          return list.map(function (fn) {
+            const up = String(fn).toUpperCase();
+            return fnNlMap[up] || up;
+          }).join(' of ');
         };
         for (let rIdx = 0; rIdx < cellFormulaRules.length; rIdx += 1) {
           const r = cellFormulaRules[rIdx];
@@ -1090,6 +1284,29 @@
               coachTip = 'Cel ' + key + ' bijgewerkt. Tip: voor deze opdracht wordt de functie ' + nlNames + ' verwacht zodat je formule dynamisch blijft werken.';
               break;
             }
+          }
+          if (Array.isArray(r.anyFunctionOf) && r.anyFunctionOf.length > 0) {
+            const anyUsed = r.anyFunctionOf.some(function (fn) {
+              return cellRes.usedFunctions.indexOf(String(fn).toUpperCase()) !== -1;
+            });
+            if (!anyUsed) {
+              coachTip = 'Cel ' + key + ' berekent ' + formatDisplayValue(cellRes.value, state.cells[key].format) + '. Tip: gebruik voor deze opdracht de functie ' + toNlList(r.anyFunctionOf) + '.';
+              break;
+            }
+          }
+          if (Array.isArray(r.requiredRefs) && r.requiredRefs.length > 0) {
+            const missingRefs = r.requiredRefs.filter(function (reqRef) {
+              return cellRes.referencedCells.indexOf(String(reqRef).toUpperCase()) === -1;
+            });
+            if (missingRefs.length > 0) {
+              coachTip = 'Cel ' + key + ' berekent ' + formatDisplayValue(cellRes.value, state.cells[key].format) + '. Tip: controleer je celbereik — celverwijzing ' + missingRefs.slice(0, 3).join(', ') + ' ontbreekt nog in je formule.';
+              break;
+            }
+          }
+          if (r.expectedValue !== undefined && !valueMatches(cellRes.value, r.expectedValue, r.tolerance)) {
+            const actualDisp = formatDisplayValue(cellRes.value, state.cells[key].format);
+            coachTip = 'Cel ' + key + ' berekent ' + (actualDisp === '' ? 'een lege waarde' : actualDisp) + ', maar dit wijkt nog af van de verwachte uitkomst. Controleer je celbereik, voorwaarde of aanhalingstekens — vergeet geen rijen in je bereik.';
+            break;
           }
         }
       }
@@ -1246,42 +1463,125 @@
       );
     }
 
+    function getPivotFieldMeta(computed) {
+      const cols = [];
+      for (let c = 0; c < state.cols; c += 1) {
+        const letter = colIdxToLetter(c);
+        const hdr = computed[letter + '1'] && computed[letter + '1'].value !== ''
+          ? String(computed[letter + '1'].value)
+          : ('Kolom ' + letter);
+        let hasNumeric = false;
+        let hasAny = false;
+        for (let r = 2; r <= state.rows; r += 1) {
+          const aRaw = String((computed['A' + r] && computed['A' + r].value) || '').toLowerCase();
+          if (aRaw.indexOf('totaal') !== -1 || aRaw.indexOf('gemiddelde') !== -1) continue;
+          const v = computed[letter + r] ? computed[letter + r].value : '';
+          if (v !== '' && v !== null && v !== undefined) hasAny = true;
+          if (typeof v === 'number' && Number.isFinite(v)) hasNumeric = true;
+        }
+        if (hasAny || (computed[letter + '1'] && computed[letter + '1'].value !== '')) {
+          cols.push({ letter, label: hdr, hasNumeric });
+        }
+      }
+      if (cols.length === 0) {
+        cols.push({ letter: 'A', label: 'Kolom A', hasNumeric: false }, { letter: 'B', label: 'Kolom B', hasNumeric: true });
+      }
+      return cols;
+    }
+
+    function formatPivotNum(val, agg) {
+      if (!Number.isFinite(val)) return '0';
+      if (agg === 'COUNT') return formatNlThousands(Math.round(val), 0);
+      if (agg === 'AVERAGE') return formatNlThousands(val, 1);
+      return Number.isInteger(val) ? formatNlThousands(val, 0) : formatNlThousands(val, 2);
+    }
+
     function renderPivotCard(computed) {
       if (!state.pivot) return '';
+      const fieldMeta = getPivotFieldMeta(computed);
+      const rowCol = state.pivot.rowField || 'A';
+      const defaultNumCol = fieldMeta.find(function (f) { return f.hasNumeric && f.letter !== rowCol; }) ||
+        fieldMeta.find(function (f) { return f.hasNumeric; }) ||
+        fieldMeta[Math.min(1, fieldMeta.length - 1)];
+      let valCol = state.pivot.valueField || (defaultNumCol ? defaultNumCol.letter : 'B');
+      const valMeta = fieldMeta.find(function (f) { return f.letter === valCol; });
+      if (!valMeta || (!valMeta.hasNumeric && defaultNumCol && defaultNumCol.hasNumeric && state.pivot.agg !== 'COUNT' && !state.pivot.userPickedValue)) {
+        valCol = defaultNumCol ? defaultNumCol.letter : valCol;
+      }
+      const rowMeta = fieldMeta.find(function (f) { return f.letter === rowCol; }) || { letter: rowCol, label: 'Rijlabel' };
+      const activeValMeta = fieldMeta.find(function (f) { return f.letter === valCol; }) || { letter: valCol, label: 'Waarde' };
+
       const groups = Object.create(null);
       const uniqueGroups = [];
+      let grandSum = 0;
+      let grandCount = 0;
       for (let r = 2; r <= state.rows; r += 1) {
-        const gKey = computed['A' + r] ? String(computed['A' + r].value || '') : '';
+        const aCheck = computed['A' + r] ? String(computed['A' + r].value || '').toLowerCase() : '';
+        if (aCheck.indexOf('totaal') !== -1 || aCheck.indexOf('gemiddelde') !== -1) continue;
+        const gKey = computed[rowCol + r] ? String(computed[rowCol + r].value || '') : '';
         if (!gKey || gKey.toLowerCase().indexOf('totaal') !== -1) continue;
         if (uniqueGroups.indexOf(gKey) === -1) uniqueGroups.push(gKey);
         if (state.pivot.slicerValue && gKey.toLowerCase() !== state.pivot.slicerValue.toLowerCase()) continue;
-        const valCell = computed['B' + r] && typeof computed['B' + r].value === 'number'
-          ? computed['B' + r].value
-          : (computed['C' + r] && typeof computed['C' + r].value === 'number' ? computed['C' + r].value : 0);
+        const rawVal = computed[valCol + r] ? computed[valCol + r].value : 0;
+        const numVal = typeof rawVal === 'number' && Number.isFinite(rawVal) ? rawVal : 0;
         if (!groups[gKey]) groups[gKey] = { sum: 0, count: 0 };
-        groups[gKey].sum += valCell;
+        groups[gKey].sum += numVal;
         groups[gKey].count += 1;
+        grandSum += numVal;
+        grandCount += 1;
       }
       const rowsHtml = Object.keys(groups).map(function (k) {
         const g = groups[k];
-        const outVal = state.pivot.agg === 'AVERAGE' ? (g.sum / g.count).toFixed(1) : state.pivot.agg === 'COUNT' ? g.count : g.sum;
-        return '<tr><td>' + escapeHtml(k) + '</td><td>' + escapeHtml(outVal) + '</td></tr>';
+        const calcVal = state.pivot.agg === 'AVERAGE'
+          ? (g.count > 0 ? g.sum / g.count : 0)
+          : state.pivot.agg === 'COUNT'
+            ? g.count
+            : g.sum;
+        return '<tr><td>' + escapeHtml(k) + '</td><td class="excel-pivot-num">' + escapeHtml(formatPivotNum(calcVal, state.pivot.agg)) + '</td></tr>';
       }).join('');
+      const grandVal = state.pivot.agg === 'AVERAGE'
+        ? (grandCount > 0 ? grandSum / grandCount : 0)
+        : state.pivot.agg === 'COUNT'
+          ? grandCount
+          : grandSum;
+      const grandRowHtml = grandCount > 0
+        ? '<tr class="excel-pivot-total"><td><strong>Eindtotaal</strong></td><td class="excel-pivot-num"><strong>' + escapeHtml(formatPivotNum(grandVal, state.pivot.agg)) + '</strong></td></tr>'
+        : '';
 
       const slicerBtns = uniqueGroups.map(function (ug) {
         const active = state.pivot.slicerValue && state.pivot.slicerValue.toLowerCase() === ug.toLowerCase();
         return '<button type="button" class="sim-btn" data-xact="pivot-slicer" data-val="' + escapeHtml(ug) + '" aria-pressed="' + Boolean(active) + '">' + escapeHtml(ug) + '</button>';
       }).join('');
 
+      const rowFieldOpts = fieldMeta.map(function (f) {
+        return '<option value="' + escapeHtml(f.letter) + '"' + (f.letter === rowCol ? ' selected' : '') + '>' + escapeHtml(f.label) + ' (' + f.letter + ')</option>';
+      }).join('');
+      const valFieldOpts = fieldMeta.map(function (f) {
+        return '<option value="' + escapeHtml(f.letter) + '"' + (f.letter === valCol ? ' selected' : '') + '>' + escapeHtml(f.label) + ' (' + f.letter + ')</option>';
+      }).join('');
+
       const aggLabel = formatExcelLabel('agg', state.pivot.agg);
       return (
-        '<div class="excel-card">' +
-          '<strong>Draaitabel (' + escapeHtml(aggLabel) + ') + Slicer</strong>' +
-          '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+        '<div class="excel-card excel-card--pivot">' +
+          '<div class="excel-pivot-head">' +
+            '<strong>Draaitabel (' + escapeHtml(aggLabel) + ' van ' + escapeHtml(activeValMeta.label) + ') + Slicer</strong>' +
+          '</div>' +
+          '<div class="excel-pivot-fields" role="group" aria-label="Draaitabelvelden">' +
+            '<span class="excel-pivot-fields__title">Draaitabelvelden:</span>' +
+            '<label class="excel-pivot-field"><span>Rijen</span><select class="sim-select" data-xinput="pivot-row" aria-label="Draaitabel Rijen">' + rowFieldOpts + '</select></label>' +
+            '<label class="excel-pivot-field"><span>Waarden</span><select class="sim-select" data-xinput="pivot-val" aria-label="Draaitabel Waarden">' + valFieldOpts + '</select></label>' +
+            '<label class="excel-pivot-field"><span>Berekening</span><select class="sim-select" data-xinput="pivot-agg" aria-label="Draaitabel Berekening">' +
+              '<option value="SUM"' + (state.pivot.agg === 'SUM' ? ' selected' : '') + '>Som</option>' +
+              '<option value="AVERAGE"' + (state.pivot.agg === 'AVERAGE' ? ' selected' : '') + '>Gemiddelde</option>' +
+              '<option value="COUNT"' + (state.pivot.agg === 'COUNT' ? ' selected' : '') + '>Aantal</option>' +
+            '</select></label>' +
+          '</div>' +
+          '<div class="excel-pivot-slicer" role="group" aria-label="Slicer ' + escapeHtml(rowMeta.label) + '">' +
+            '<span class="excel-pivot-slicer__lbl">Slicer (' + escapeHtml(rowMeta.label) + '):</span>' +
             '<button type="button" class="sim-btn" data-xact="pivot-slicer" data-val="" aria-pressed="' + (!state.pivot.slicerValue) + '">Alle</button>' +
             slicerBtns +
           '</div>' +
-          '<table class="word-table"><thead><tr><th>Rijlabel</th><th>Waarde (' + escapeHtml(aggLabel) + ')</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+          '<table class="word-table excel-pivot-table"><thead><tr><th>' + escapeHtml(rowMeta.label) + '</th><th class="excel-pivot-num">' + escapeHtml(aggLabel) + ' van ' + escapeHtml(activeValMeta.label) + '</th></tr></thead><tbody>' + rowsHtml + grandRowHtml + '</tbody></table>' +
         '</div>'
       );
     }
@@ -1352,9 +1652,12 @@
         '<button type="button" class="ribbon-menu__item' + (selCell.format === 'percent' ? ' is-selected' : '') + '" role="menuitem" data-xact="format" data-val="percent"><span>% Procent (21,0%)</span>' + (selCell.format === 'percent' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item' + (selCell.format === 'integer' ? ' is-selected' : '') + '" role="menuitem" data-xact="format" data-val="integer"><span>Geheel getal (0 decimalen)</span>' + (selCell.format === 'integer' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
 
+      const curCondThr = state.conditionalFormat
+        ? Number(state.conditionalFormat.threshold)
+        : ((cfg.defaultCondThreshold !== undefined) ? Number(cfg.defaultCondThreshold) : 5.5);
       const condMenu =
         '<div class="ribbon-menu__section">Voorwaardelijke opmaak</div>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="cond-fmt"><span class="ribbon-menu__item-text"><span>' + (state.conditionalFormat ? 'Regels wissen' : 'Markeringsregels (groen/rood)') + '</span><span class="ribbon-menu__sub">Markeer cellen t.o.v. drempelwaarde</span></span>' + (state.conditionalFormat ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="cond-fmt"><span class="ribbon-menu__item-text"><span>' + (state.conditionalFormat ? 'Regels wissen' : 'Markeringsregels (groen bij ≥ ' + escapeHtml(String(curCondThr).replace('.', ',')) + ')') + '</span><span class="ribbon-menu__sub">Markeer gegevenscellen t.o.v. drempelwaarde (excl. totalen)</span></span>' + (state.conditionalFormat ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
 
       const tableMenu =
         '<div class="ribbon-menu__section">Opmaken als tabel</div>' +
@@ -1419,7 +1722,7 @@
 
       const toolsMenu =
         '<div class="ribbon-menu__section">Hulpmiddelen voor gegevens</div>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="data-validation"><span>Gegevensvalidatie (1–100)</span>' + (state.dataValidation ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="data-validation"><span>Gegevensvalidatie</span>' + (state.dataValidation ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="goal-seek"><span>Wat-als-analyse: Doelzoeken…</span>' + (state.goalSeek && state.goalSeek.solved ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="clear-filter"><span>Filter wissen</span></button>';
 
@@ -1579,7 +1882,7 @@
             '<div class="sim-toolbar xl-ribbon" role="toolbar" aria-label="Excel Gegevens-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 ribbonDrop('sort', ico('sortFilter', 15) + ' Sorteren', 'Sorteren', m.sortMenu, '', 'Sorteren (A→Z / Z→A)') +
-                '<input type="text" class="sim-input" data-xinput="filter-val" value="' + escapeHtml((state.filterState && state.filterState.value) || '') + '" placeholder="Filter op tekst in A/B..." aria-label="Filterwaarde">' +
+                '<input type="text" class="sim-input" data-xinput="filter-val" value="' + escapeHtml((state.filterState && state.filterState.value) || '') + '" placeholder="Filter op tekst..." aria-label="Filterwaarde">' +
                 '<button type="button" class="sim-btn" data-xact="apply-filter">' + ico('filter', 15) + '<span>Filter</span></button>' +
                 '<button type="button" class="sim-btn" data-xact="clear-filter">' + ico('filterClear', 15) + '<span>Wissen</span></button>' +
               '</div><span class="sim-toolbar-group__label">Sorteren en filteren</span></div>' +
@@ -1722,6 +2025,26 @@
       sync('Vet (B) ' + (nextBold ? 'ingeschakeld' : 'uitgeschakeld') + ' voor ' + (bRefs.length > 1 ? 'bereik ' + rangeLabel() : 'cel ' + state.selectedCell) + '.');
     }
 
+    function toggleItalicAction() {
+      const itRefs = rangeRefs();
+      const nextIt = !ui.cellItalic[state.selectedCell];
+      for (let ii = 0; ii < itRefs.length; ii += 1) {
+        if (nextIt) ui.cellItalic[itRefs[ii]] = true;
+        else delete ui.cellItalic[itRefs[ii]];
+      }
+      sync('Cursief (I) ' + (nextIt ? 'ingeschakeld' : 'uitgeschakeld') + ' voor ' + (itRefs.length > 1 ? 'bereik ' + rangeLabel() : 'cel ' + state.selectedCell) + '.');
+    }
+
+    function toggleUnderlineAction() {
+      const ulRefs = rangeRefs();
+      const nextUl = !ui.cellUnderline[state.selectedCell];
+      for (let uiIdx = 0; uiIdx < ulRefs.length; uiIdx += 1) {
+        if (nextUl) ui.cellUnderline[ulRefs[uiIdx]] = true;
+        else delete ui.cellUnderline[ulRefs[uiIdx]];
+      }
+      sync('Onderstrepen (U) ' + (nextUl ? 'ingeschakeld' : 'uitgeschakeld') + ' voor ' + (ulRefs.length > 1 ? 'bereik ' + rangeLabel() : 'cel ' + state.selectedCell) + '.');
+    }
+
     function renderContextMenu() {
       if (!ui.contextMenu) return '';
       const ref = ui.contextMenu.cellRef || state.selectedCell;
@@ -1811,18 +2134,43 @@
       let rangeFilled = 0;
       let rangeNumCount = 0;
       let rangeSum = 0;
+      let totalDataRows = 0;
+      let visibleDataRows = 0;
+      const showAutoFilter = Boolean(state.tableFormatted || (state.filterState && state.filterState.value));
       let bodyRows = '';
       for (let r = 1; r <= dRows; r += 1) {
-        // Optional row filter (keep row 1 header & totals)
+        const aRowLow = String((computed['A' + r] && computed['A' + r].value) || '').toLowerCase();
+        const isSummaryRow = aRowLow.indexOf('totaal') !== -1 || aRowLow.indexOf('gemiddelde') !== -1;
+        let rowHasData = false;
+        if (r > 1 && r <= state.rows && !isSummaryRow) {
+          for (let hc = 0; hc < state.cols; hc += 1) {
+            const hv = computed[colIdxToLetter(hc) + r];
+            if (hv && hv.value !== '' && hv.value !== null && hv.value !== undefined) {
+              rowHasData = true;
+              break;
+            }
+          }
+          if (rowHasData) totalDataRows += 1;
+        }
+        // Optional row filter across ALL columns (keep row 1 header & summary rows)
         if (state.filterState && state.filterState.value && r > 1) {
           const needle = state.filterState.value.toLowerCase();
-          const aText = String((computed['A' + r] && computed['A' + r].value) || '').toLowerCase();
-          const bText = String((computed['B' + r] && computed['B' + r].value) || '').toLowerCase();
-          const cText = String((computed['C' + r] && computed['C' + r].value) || '').toLowerCase();
-          if (aText.indexOf('totaal') === -1 && aText.indexOf(needle) === -1 && bText.indexOf(needle) === -1 && cText.indexOf(needle) === -1) {
-            continue;
+          if (!isSummaryRow) {
+            let matchedRow = false;
+            for (let fc = 0; fc < state.cols; fc += 1) {
+              const fCell = computed[colIdxToLetter(fc) + r];
+              const fText = String((fCell && fCell.value !== null && fCell.value !== undefined ? fCell.value : '') || '').toLowerCase();
+              if (fText.indexOf(needle) !== -1) {
+                matchedRow = true;
+                break;
+              }
+            }
+            if (!matchedRow) {
+              continue;
+            }
           }
         }
+        if (rowHasData) visibleDataRows += 1;
         const activeRowHdr = r >= rb.r1 && r <= rb.r2;
         let rowCells = '<th scope="row"' + (activeRowHdr ? ' class="is-active-hdr"' : '') + '><button type="button" class="excel-hdr-btn" data-xhdr-row="' + r + '" aria-label="Rij ' + r + ' selecteren" title="Rij ' + r + ' selecteren">' + r + '</button></th>';
         for (let c = 0; c < dCols; c += 1) {
@@ -1854,7 +2202,8 @@
             classes.push('excel-cell-btn--ref' + refSet.get(ref));
           }
           if (ui.showFormulas && isFormulaRaw) classes.push('excel-cell-btn--formula-view');
-          if (cellObj.header || (r === 1 && c < state.cols)) classes.push('is-header');
+          const isHeaderCell = cellObj.header || (r === 1 && c < state.cols);
+          if (isHeaderCell) classes.push('is-header');
           if (state.tableFormatted && r > 1 && r % 2 === 0 && r <= state.rows && c < state.cols) classes.push('is-table-styled');
           if (typeof comp.value === 'number' && !(ui.showFormulas && isFormulaRaw)) classes.push('is-num');
           if (comp.error) classes.push('is-error');
@@ -1865,11 +2214,13 @@
           if (ui.cellBorder[ref]) classes.push('excel-cell-btn--border');
           if (ui.cellColor[ref] && ui.cellColor[ref] !== 'default') classes.push('excel-cell-btn--fg-' + ui.cellColor[ref]);
           if (ui.cellAlign[ref]) classes.push('excel-cell-btn--align-' + ui.cellAlign[ref]);
-          if (state.conditionalFormat && typeof comp.value === 'number' && r > 1) {
+          if (state.conditionalFormat && typeof comp.value === 'number' && r > 1 && !isSummaryRow && !cellObj.header) {
             const thr = Number(state.conditionalFormat.threshold);
             if (comp.value >= thr) classes.push('is-cond-pass');
             else classes.push('is-cond-warn');
           }
+          const hasAutoFilterBtn = showAutoFilter && r === 1 && c < state.cols && disp !== '';
+          if (hasAutoFilterBtn) classes.push('excel-cell-btn--autofilter');
           const tdCls = (c >= state.cols || r > state.rows) ? ' class="excel-td--extra"' : '';
           if (ui.inlineEditCell === ref) {
             const initVal = ui.inlineInitialText !== null && ui.inlineInitialText !== undefined ? ui.inlineInitialText : cellObj.raw;
@@ -1878,7 +2229,10 @@
             const handleHtml = ref === state.selectedCell
               ? '<span class="excel-fill-handle" data-xfill-handle="true" role="presentation" title="Vulgreep: sleep omlaag of klik om formule door te voeren"></span>'
               : '';
-            rowCells += '<td' + tdCls + '><button type="button" class="' + classes.join(' ') + '" role="gridcell" data-cell-ref="' + ref + '" aria-selected="' + (ref === state.selectedCell || inRange) + '" title="Dubbelklik of F2 om te bewerken · Shift+klik selecteert een bereik · Rechtermuisknop voor celmenu">' + escapeHtml(disp) + '</button>' + handleHtml + '</td>';
+            const filterCaretHtml = hasAutoFilterBtn
+              ? '<span class="excel-autofilter-caret' + (state.filterState && state.filterState.value ? ' is-filtered' : '') + '" aria-hidden="true">▾</span>'
+              : '';
+            rowCells += '<td' + tdCls + '><button type="button" class="' + classes.join(' ') + '" role="gridcell" data-cell-ref="' + ref + '" aria-selected="' + (ref === state.selectedCell || inRange) + '" title="Dubbelklik of F2 om te bewerken · Shift+klik selecteert een bereik · Rechtermuisknop voor celmenu"><span class="excel-cell-btn__txt">' + escapeHtml(disp) + '</span>' + filterCaretHtml + '</button>' + handleHtml + '</td>';
           }
         }
         bodyRows += '<tr>' + rowCells + '</tr>';
@@ -1913,7 +2267,7 @@
       ].filter(Boolean).join(' ');
       const zoomFactor = (Math.max(50, Math.min(200, ui.zoom)) / 100).toFixed(2);
       const statusMode = ui.inlineEditCell
-        ? (isFormulaPointMode() ? 'Aanwijzen' : (ui.inlineMode === 'enter' ? 'Invoeren' : 'Bewerken'))
+        ? ((isFormulaPointMode() || hasUnclosedFormulaParen()) ? 'Aanwijzen' : (ui.inlineMode === 'enter' ? 'Invoeren' : 'Bewerken'))
         : (ui.formulaDraft !== null ? 'Bewerken' : 'Gereed');
       const a11yText = (state.chart && !String(state.chart.altText || '').trim())
         ? 'Toegankelijkheid: alt-tekst grafiek ontbreekt'
@@ -1939,18 +2293,36 @@
 
       const formulaValue = ui.formulaDraft !== null ? ui.formulaDraft : selCellObj.raw;
       const gsDef = cfg.goalSeekConfig || { targetCell: 'B5', targetValue: 200, changingCell: 'B2' };
+      const gsTargetCellKey = String(gsDef.targetCell || 'B5').toUpperCase();
+      const gsCurComp = computed[gsTargetCellKey];
+      const gsCurValDisp = gsCurComp && gsCurComp.value !== '' && gsCurComp.value !== undefined
+        ? formatDisplayValue(gsCurComp.value, (state.cells[gsTargetCellKey] && state.cells[gsTargetCellKey].format) || 'general')
+        : '—';
+      const gsCurRaw = state.cells[gsTargetCellKey] && state.cells[gsTargetCellKey].raw !== undefined
+        ? String(state.cells[gsTargetCellKey].raw)
+        : '';
       const goalSeekDialogHtml = ui.activeDialog === 'goalseek'
         ? '<div class="office-inline-dialog" role="dialog" aria-modal="true" aria-label="Wat-als-analyse Doelzoeken">' +
             '<div class="office-inline-dialog__head">' +
               '<strong>Gegevens → Wat-als-analyse → Doelzoeken</strong>' +
               '<button type="button" class="sim-btn" data-xact="close-dialog" aria-label="Doelzoeken sluiten">Annuleren</button>' +
             '</div>' +
+            '<p class="excel-gs-hint">Huidige waarde <strong>' + escapeHtml(gsTargetCellKey) + '</strong>: <strong>' + escapeHtml(gsCurValDisp) + '</strong>' + (gsCurRaw ? ' (<code>' + escapeHtml(gsCurRaw) + '</code>)' : '') + '. Vul de doelwaarde uit de opdracht in.</p>' +
             '<div class="office-inline-dialog__row">' +
               '<label style="font-size:12px;font-weight:700;">Cel instellen: <input type="text" class="sim-input" style="width:76px;" data-xinput="gs-target-cell" value="' + escapeHtml(gsDef.targetCell) + '" aria-label="Cel instellen"></label>' +
-              '<label style="font-size:12px;font-weight:700;">Op waarde: <input type="text" class="sim-input" style="width:96px;" data-xinput="gs-target-val" value="' + escapeHtml(gsDef.targetValue) + '" aria-label="Doelwaarde"></label>' +
+              '<label style="font-size:12px;font-weight:700;">Op waarde: <input type="text" class="sim-input" style="width:110px;" data-xinput="gs-target-val" value="" placeholder="Bijv. ' + escapeHtml(gsDef.targetValue) + '" aria-label="Doelwaarde"></label>' +
               '<label style="font-size:12px;font-weight:700;">Door veranderen van cel: <input type="text" class="sim-input" style="width:76px;" data-xinput="gs-changing-cell" value="' + escapeHtml(gsDef.changingCell) + '" aria-label="Veranderlijke cel"></label>' +
               '<button type="button" class="sim-btn sim-btn--primary" data-xact="run-goal-seek">OK (Doelzoeken uitvoeren)</button>' +
             '</div>' +
+          '</div>'
+        : '';
+
+      const condFmtBarHtml = state.conditionalFormat
+        ? '<div class="excel-condfmt-bar" role="region" aria-label="Regel voorwaardelijke opmaak">' +
+            '<span class="excel-condfmt-bar__lbl">' + ico('condfmt', 14) + ' <strong>Voorwaardelijke opmaak actief:</strong> groen bij ≥</span>' +
+            '<input type="text" class="sim-input excel-condfmt-bar__inp" data-xinput="cond-threshold" value="' + escapeHtml(String(state.conditionalFormat.threshold).replace('.', ',')) + '" aria-label="Drempelwaarde voorwaardelijke opmaak">' +
+            '<button type="button" class="sim-btn" data-xact="apply-cond-threshold">Drempel bijwerken</button>' +
+            '<button type="button" class="sim-btn" data-xact="cond-fmt">Regel wissen</button>' +
           '</div>'
         : '';
 
@@ -2015,6 +2387,7 @@
           findBarHtml +
           shareDialogHtml +
           goalSeekDialogHtml +
+          condFmtBarHtml +
           commentsHtml +
           (ui.showFormulaBar
             ? '<div class="excel-formulabar">' +
@@ -2024,14 +2397,16 @@
                   '<button type="button" class="excel-fx" data-xact="focus-fx" title="Functie invoegen (=)" aria-label="Functie invoegen">fx</button>' +
                 '</div>' +
                 '<input type="text" class="sim-input excel-formula-input" data-xinput="formula" value="' + escapeHtml(formulaValue) + '" placeholder="Typ een getal of formule, bijv. =SOM(B2:B4)" aria-label="Formulebalk voor cel ' + escapeHtml(state.selectedCell) + '">' +
-                '<span class="excel-formula-mode-badge" data-xformula-badge="true" style="display:' + (isFormulaPointMode() ? 'inline-flex' : 'none') + ';">Klik cellen aan</span>' +
+                '<span class="excel-formula-mode-badge" data-xformula-badge="true" style="display:' + ((isFormulaPointMode() || hasUnclosedFormulaParen()) ? 'inline-flex' : 'none') + ';">Klik cellen aan</span>' +
                 '<button type="button" class="sim-btn sim-btn--primary excel-fb-commit" data-xact="commit-formula" title="Invoeren (✓)">' + ico('check', 14) + '<span>Invoeren</span></button>' +
               '</div>' +
               (function () {
-                const activeSyntax = getExcelSyntaxHint(getActiveFormulaText() || formulaValue);
-                return '<div class="excel-syntax-hint" data-role="excel-syntax-hint" role="status" aria-live="polite" style="display:' + (activeSyntax ? 'flex' : 'none') + ';">' +
+                const formulaForHint = getActiveFormulaText() || formulaValue;
+                const activeCtx = getActiveSyntaxContext(formulaForHint);
+                const activeSyntaxHtml = activeCtx ? buildSyntaxHintHtml(formulaForHint) : '';
+                return '<div class="excel-syntax-hint" data-role="excel-syntax-hint" data-active-arg="' + (activeCtx ? activeCtx.argIndex : '') + '" role="status" aria-live="polite" style="display:' + (activeCtx ? 'flex' : 'none') + ';">' +
                   '<span class="excel-syntax-hint__badge" aria-hidden="true">fx</span>' +
-                  '<span class="excel-syntax-hint__text" data-role="excel-syntax-hint-text">' + escapeHtml(activeSyntax) + '</span>' +
+                  '<span class="excel-syntax-hint__text" data-role="excel-syntax-hint-text">' + activeSyntaxHtml + '</span>' +
                 '</div>';
               }())
             : '') +
@@ -2052,7 +2427,7 @@
           renderContextMenu() +
           '<div class="sim-statusbar excel-statusbar">' +
             '<span class="excel-status-left"><strong data-xmode="true">' + statusMode + '</strong>' +
-              '<span>Tabblad: <strong>' + escapeHtml(state.sheetName) + '</strong>' + (state.frozenTopRow ? ' · Rij 1 geblokkeerd' : '') + (state.dataValidation ? ' · Validatie actief' : '') + (state.goalSeek && state.goalSeek.solved ? ' · Doelzoeken opgelost' : '') + '</span>' +
+              '<span>Tabblad: <strong>' + escapeHtml(state.sheetName) + '</strong>' + (state.frozenTopRow ? ' · Rij 1 geblokkeerd' : '') + (state.filterState && state.filterState.value ? ' · Filter: ' + visibleDataRows + ' van ' + totalDataRows + ' rijen zichtbaar' : '') + (state.dataValidation ? ' · Validatie actief' : '') + (state.goalSeek && state.goalSeek.solved ? ' · Doelzoeken opgelost' : '') + '</span>' +
               '<span class="excel-status-a11y" data-xa11y="true">' + escapeHtml(a11yText) + '</span>' +
             '</span>' +
             '<div class="sim-statusbar__right">' +
@@ -2210,7 +2585,7 @@
       const cellBtns = containerEl.querySelectorAll('[data-cell-ref]');
       for (let i = 0; i < cellBtns.length; i += 1) {
         cellBtns[i].addEventListener('mousedown', function (ev) {
-          if (isFormulaPointMode() || ev.shiftKey) {
+          if (isFormulaPointMode() || hasUnclosedFormulaParen() || ev.shiftKey) {
             ev.preventDefault();
           }
         });
@@ -2232,9 +2607,28 @@
         });
         cellBtns[i].addEventListener('click', function (ev) {
           const ref = this.getAttribute('data-cell-ref');
-          if (isFormulaPointMode()) {
+          const activeFormula = getActiveFormulaText();
+          const pointMode = isFormulaPointMode();
+          const unclosedParen = !pointMode && hasUnclosedFormulaParen(activeFormula);
+          if (pointMode || unclosedParen) {
             ev.stopPropagation();
-            const nextVal = getActiveFormulaText() + ref;
+            let nextVal;
+            if (pointMode) {
+              nextVal = activeFormula + ref;
+            } else {
+              const trimmedFormula = activeFormula.trimEnd();
+              const trailingRangeMatch = /:\s*\$?[A-Z]+\$?\d+$/i.exec(trimmedFormula);
+              const trailingRefMatch = /\$?[A-Z]+\$?\d+$/i.exec(trimmedFormula);
+              if (ev.shiftKey && trailingRefMatch && !trailingRangeMatch) {
+                nextVal = trimmedFormula + ':' + ref;
+              } else if (ev.shiftKey && trailingRangeMatch) {
+                nextVal = trimmedFormula.replace(/:\s*\$?[A-Z]+\$?\d+$/i, ':' + ref);
+              } else if (trailingRefMatch) {
+                nextVal = trimmedFormula.slice(0, trailingRefMatch.index) + ref;
+              } else {
+                nextVal = trimmedFormula + ';' + ref;
+              }
+            }
             const barInp = containerEl.querySelector('[data-xinput="formula"]');
             const inlineInp = containerEl.querySelector('[data-xinput="inline-cell"]');
             if (ui.inlineEditCell && inlineInp) {
@@ -2575,6 +2969,16 @@
           if (mod && !ev.altKey && !ev.shiftKey && !inField && k === 'b') {
             ev.preventDefault();
             toggleBoldAction();
+            return;
+          }
+          if (mod && !ev.altKey && !ev.shiftKey && !inField && k === 'i') {
+            ev.preventDefault();
+            toggleItalicAction();
+            return;
+          }
+          if (mod && !ev.altKey && !ev.shiftKey && !inField && k === 'u') {
+            ev.preventDefault();
+            toggleUnderlineAction();
             return;
           }
           if (mod && !ev.altKey && !ev.shiftKey && !inField && k === 't') {
@@ -3061,21 +3465,9 @@
           } else if (act === 'toggle-bold') {
             toggleBoldAction();
           } else if (act === 'toggle-italic') {
-            const itRefs = rangeRefs();
-            const nextIt = !ui.cellItalic[state.selectedCell];
-            for (let ii = 0; ii < itRefs.length; ii += 1) {
-              if (nextIt) ui.cellItalic[itRefs[ii]] = true;
-              else delete ui.cellItalic[itRefs[ii]];
-            }
-            sync(nextIt ? 'Cursief ingeschakeld.' : 'Cursief uitgeschakeld.');
+            toggleItalicAction();
           } else if (act === 'toggle-underline') {
-            const ulRefs = rangeRefs();
-            const nextUl = !ui.cellUnderline[state.selectedCell];
-            for (let uiIdx = 0; uiIdx < ulRefs.length; uiIdx += 1) {
-              if (nextUl) ui.cellUnderline[ulRefs[uiIdx]] = true;
-              else delete ui.cellUnderline[ulRefs[uiIdx]];
-            }
-            sync(nextUl ? 'Onderstrepen ingeschakeld.' : 'Onderstrepen uitgeschakeld.');
+            toggleUnderlineAction();
           } else if (act === 'cell-align') {
             const alRefs = rangeRefs();
             for (let ai = 0; ai < alRefs.length; ai += 1) {
@@ -3116,7 +3508,17 @@
           } else if (act === 'cond-fmt') {
             const thr = (cfg.defaultCondThreshold !== undefined) ? Number(cfg.defaultCondThreshold) : 5.5;
             state.conditionalFormat = state.conditionalFormat ? null : { op: '>=', threshold: thr };
-            sync(state.conditionalFormat ? 'Voorwaardelijke opmaak toegepast (groen bij ≥ ' + thr + ').' : 'Voorwaardelijke opmaak verwijderd.');
+            sync(state.conditionalFormat ? 'Voorwaardelijke opmaak toegepast (groen bij ≥ ' + String(thr).replace('.', ',') + ', excl. totaalrijen).' : 'Voorwaardelijke opmaak verwijderd.');
+          } else if (act === 'apply-cond-threshold') {
+            const thrInp = containerEl.querySelector('[data-xinput="cond-threshold"]');
+            const rawThr = thrInp ? thrInp.value.trim().replace(',', '.') : '';
+            const nextThr = Number(rawThr);
+            if (!rawThr || !Number.isFinite(nextThr)) {
+              recordErr('Vul een geldige numerieke drempelwaarde in voor Voorwaardelijke opmaak (bijv. 5,5 of 100).');
+              return;
+            }
+            state.conditionalFormat = { op: '>=', threshold: nextThr };
+            sync('Drempelwaarde voorwaardelijke opmaak bijgewerkt naar ≥ ' + String(nextThr).replace('.', ',') + '.', 'info');
           } else if (act === 'freeze-top') {
             state.frozenTopRow = !state.frozenTopRow;
             sync(state.frozenTopRow ? 'Bovenste koprij geblokkeerd.' : 'Blokkering opgeheven.');
@@ -3128,8 +3530,18 @@
             };
             sync(formatExcelLabel('chart', state.chart.type) + ' ingevoegd. Pas eventueel de titel en alt-tekst aan.');
           } else if (act === 'pivot') {
-            state.pivot = { rowField: 'A', valueField: 'B', agg: val || 'SUM', slicerValue: '' };
-            sync('Draaitabel aangemaakt met aggregatie ' + formatExcelLabel('agg', state.pivot.agg) + '.');
+            const pMeta = getPivotFieldMeta(computeSheet(state));
+            const defaultNum = pMeta.find(function (f) { return f.hasNumeric && f.letter !== 'A'; }) ||
+              pMeta.find(function (f) { return f.hasNumeric; }) ||
+              { letter: 'B' };
+            state.pivot = {
+              rowField: 'A',
+              valueField: defaultNum.letter,
+              agg: val || 'SUM',
+              slicerValue: '',
+              userPickedValue: false,
+            };
+            sync('Draaitabel aangemaakt met aggregatie ' + formatExcelLabel('agg', state.pivot.agg) + '. Pas eventueel Rijen, Waarden of Slicer aan.');
           } else if (act === 'pivot-slicer') {
             if (state.pivot) {
               state.pivot.slicerValue = val || '';
@@ -3168,10 +3580,18 @@
             const cInp = containerEl.querySelector('[data-xinput="gs-changing-cell"]');
             const tRef = ((tInp && tInp.value.trim()) || gsCfg.targetCell).toUpperCase();
             const cRef = ((cInp && cInp.value.trim()) || gsCfg.changingCell).toUpperCase();
-            const rawTarget = (vInp && vInp.value.trim()) ? vInp.value.trim().replace(',', '.') : String(gsCfg.targetValue);
-            const tVal = Number(rawTarget);
+            const rawTargetStr = vInp ? vInp.value.trim() : '';
+            if (!rawTargetStr) {
+              recordErr('Vul eerst de gewenste doelwaarde in bij "Op waarde" (lees het streefbedrag uit de opdracht).');
+              return;
+            }
+            const tVal = Number(rawTargetStr.replace(',', '.'));
             if (!Number.isFinite(tVal)) {
               recordErr('Vul een geldige numerieke doelwaarde in voor Doelzoeken.');
+              return;
+            }
+            if (!parseRef(tRef) || !parseRef(cRef)) {
+              recordErr('Gebruik geldige celverwijzingen (zoals B5 en B2) voor Doelzoeken.');
               return;
             }
             const before = computeSheet(state)[tRef];
@@ -3183,8 +3603,13 @@
             const origCell = state.cells[cRef] ? cloneDeep(state.cells[cRef]) : { raw: 0, format: 'general', header: false, locked: false };
             state.cells[cRef] = Object.assign({}, origCell, { raw: curChanging + 1 });
             const perturbed = computeSheet(state)[tRef];
-            const slope = (perturbed && typeof perturbed.value === 'number') ? (perturbed.value - before.value) : 1;
-            const step = Math.abs(slope) > 1e-9 ? (tVal - before.value) / slope : (tVal - before.value);
+            const slope = (perturbed && typeof perturbed.value === 'number') ? (perturbed.value - before.value) : 0;
+            if (Math.abs(slope) <= 1e-9) {
+              state.cells[cRef] = origCell;
+              recordErr('Doelzoeken kon geen oplossing vinden: de formule in ' + tRef + ' hangt niet af van cel ' + cRef + '. Controleer beide celverwijzingen.');
+              return;
+            }
+            const step = (tVal - before.value) / slope;
             const solvedVal = Math.round((curChanging + step) * 100) / 100;
             state.cells[cRef] = Object.assign({}, origCell, { raw: solvedVal });
             state.goalSeek = { targetCell: tRef, targetValue: tVal, changingCell: cRef, solved: true };
@@ -3215,6 +3640,51 @@
           } else if (act === 'protect-sheet') {
             state.sheetProtected = !state.sheetProtected;
             sync(state.sheetProtected ? 'Werkbladbeveiliging ingeschakeld.' : 'Werkbladbeveiliging uitgeschakeld.');
+          }
+        });
+      }
+
+      const condThrInp = containerEl.querySelector('[data-xinput="cond-threshold"]');
+      if (condThrInp) {
+        condThrInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        condThrInp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const btn = containerEl.querySelector('[data-xact="apply-cond-threshold"]');
+            if (btn) btn.click();
+          }
+        });
+      }
+
+      const pivotRowSel = containerEl.querySelector('[data-xinput="pivot-row"]');
+      if (pivotRowSel) {
+        pivotRowSel.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        pivotRowSel.addEventListener('change', function () {
+          if (state.pivot && this.value) {
+            state.pivot.rowField = this.value;
+            state.pivot.slicerValue = '';
+            sync('Draaitabelvelden: Rijen gewijzigd naar kolom ' + this.value + '.', 'info');
+          }
+        });
+      }
+      const pivotValSel = containerEl.querySelector('[data-xinput="pivot-val"]');
+      if (pivotValSel) {
+        pivotValSel.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        pivotValSel.addEventListener('change', function () {
+          if (state.pivot && this.value) {
+            state.pivot.valueField = this.value;
+            state.pivot.userPickedValue = true;
+            sync('Draaitabelvelden: Waarden gewijzigd naar kolom ' + this.value + '.', 'info');
+          }
+        });
+      }
+      const pivotAggSel = containerEl.querySelector('[data-xinput="pivot-agg"]');
+      if (pivotAggSel) {
+        pivotAggSel.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        pivotAggSel.addEventListener('change', function () {
+          if (state.pivot && this.value) {
+            state.pivot.agg = this.value;
+            sync('Draaitabelvelden: Berekening gewijzigd naar ' + formatExcelLabel('agg', this.value) + '.', 'info');
           }
         });
       }

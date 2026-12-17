@@ -1271,3 +1271,727 @@ test('TeamsEngine (R6-2): createInitialState honors optional config.meeting.join
 
 
 
+
+test('SecurityAiEngine (R7-3 Phishing): .invalid link hotspots, classifyFlag priority, urlPreviewBar, DMARC header, and ph-safe coaching', () => {
+  // 1. classifyFlag priority on n4-veilig-ai-w1-m2 (fl1 gespoofd directiedomein vs fl3 externe link)
+  assert.equal(SecurityAiEngine.classifyFlag('Gespoofd directiedomein (amsteladvies-bestuur.invalid)'), 'sender');
+  assert.equal(SecurityAiEngine.classifyFlag('Verdacht verzoek om spoedoverboeking en externe link'), 'link');
+
+  // 2. extractPhishingUrlPreview preserves http://, strips trailing '.', distinguishes rocva.nl vs external
+  const httpInfo = SecurityAiEngine.extractPhishingUrlPreview('Log in via http://m365-check.ru/login.');
+  assert.equal(httpInfo.url, 'http://m365-check.ru/login');
+  assert.equal(httpInfo.isInsecureHttp, true);
+  assert.equal(httpInfo.isExternal, true);
+
+  const internalInfo = SecurityAiEngine.extractPhishingUrlPreview('Mail info@fake.invalid of ga naar https://portaal.rocva.nl/start.');
+  assert.equal(internalInfo.url, 'https://portaal.rocva.nl/start');
+  assert.equal(internalInfo.isExternal, false);
+  assert.equal(internalInfo.isInsecureHttp, false);
+
+  // 3. Outlook .invalid phishing mission renders clickable .sec-hot--link, DMARC header, exact URL bar, and targeted ph-safe coaching
+  const container = createMockContainer();
+  const feedbackLog = [];
+  const ctrl = SecurityAiEngine.mount(container, {
+    config: {
+      initialMode: 'phishing',
+      phishing: {
+        channel: 'E-mail (Outlook — Directie-escalatie)',
+        sender: 'ceo-directie@amsteladvies-bestuur.invalid',
+        message: 'Vertrouwelijk — boek binnen 20 minuten € 18.750 over en bevestig via directie-overboeking.invalid/bevestig.',
+        flags: [
+          { id: 'fl1', label: 'Gespoofd directiedomein (amsteladvies-bestuur.invalid)', isRedFlag: true },
+          { id: 'fl2', label: 'Geheimhouding + extreme tijdsdruk ("binnen 20 minuten, niet bellen")', isRedFlag: true },
+          { id: 'fl3', label: 'Verdacht verzoek om spoedoverboeking en externe link', isRedFlag: true },
+          { id: 'fl4', label: 'Vermelding van een lopende bespreking', isRedFlag: false },
+        ],
+      },
+      checks: {
+        c1: { type: 'phishingFlagsFound' },
+        c2: { type: 'phishingFlagsFound', requiredAction: 'verify_phone' },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbackLog.push({ msg, type }); },
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    // .invalid link renders as clickable hotspot targeting fl3
+    const linkHot = container.querySelector('.sec-hot--link');
+    assert.ok(linkHot, 'Outlook .invalid phishing link should render as clickable .sec-hot--link');
+    assert.equal(linkHot.getAttribute('data-shot'), 'fl3');
+    assert.ok(container.innerHTML.includes('directie-overboeking.invalid/bevestig'));
+    assert.ok(!container.innerHTML.includes('directie-overboeking.invalid/bevestig.</code>'), 'Trailing period should be stripped from URL preview');
+
+    // Headers drawer renders DMARC: FAIL
+    container.querySelector('[data-sact="ph-headers"]').click();
+    assert.ok(container.innerHTML.includes('DMARC:'), 'Headers drawer should display DMARC row');
+    assert.ok(container.innerHTML.includes('FAIL (p=reject'), 'Headers drawer should display DMARC FAIL policy');
+
+    // Clicking report_ict when verify_phone is required yields targeted 'info' coaching
+    feedbackLog.length = 0;
+    container.querySelector('[data-sact="ph-safe"][data-val="report_ict"]').click();
+    assert.ok(
+      feedbackLog.some((f) => f.type === 'info' && /CEO-fraude|officieel nummer/i.test(f.msg)),
+      'Choosing wrong safe action should give targeted info coaching explaining verify_phone'
+    );
+  } finally {
+    ctrl.destroy();
+  }
+});
+
+test('SecurityAiEngine (R7-3 Copilot): synced PII preview, Werk/Web grounding, Quality Meter, and Hallucination Audit explanations', () => {
+  const container = createMockContainer();
+  const errors = [];
+  const feedbackLog = [];
+  const ctrl = SecurityAiEngine.mount(container, {
+    config: {
+      initialMode: 'copilot',
+      copilot: {
+        aiOutputs: [
+          { id: 'ao1', text: 'OneDrive bewaart versiegeschiedenis automatisch.', isHallucination: false, explanation: 'Staat bevestigd in de Microsoft 365-documentatie.' },
+          { id: 'ao2', text: 'Microsoft geeft gratis onbeperkte cloudopslag van 999 TB aan iedereen.', isHallucination: true, explanation: 'Onjuist: standaard M365-onderwijsopslag heeft vaste quota.' },
+        ],
+      },
+      checks: {
+        c1: { type: 'copilotHallucinationsFound' },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbackLog.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  try {
+    // Hallucination live counter & [Bron controleren] on unverified claim only
+    const hallCount = container.querySelector('[data-cp-hall-count="true"]');
+    assert.ok(hallCount && container.innerHTML.includes('Onjuistheden gevonden: 0 / 1'));
+    assert.ok(container.innerHTML.includes('[Bron controleren]'), 'Unverified hallucination claim should show [Bron controleren]');
+
+    // Grounded sources in Werk mode vs Web mode + internal-doc warning
+    assert.ok(container.querySelector('[data-cp-sources="work"]'), 'Default Copilot scope should ground in Werk/SharePoint sources');
+    const srcInp = container.querySelector('[data-sinput="cp-source"]');
+    srcInp.value = 'Handboek_Stage.docx';
+    srcInp.dispatchEvent({ type: 'input' });
+    container.querySelector('[data-sact="cp-scope"][data-val="web"]').click();
+    assert.ok(container.querySelector('[data-cp-sources="web"]'), 'Switching to Web should switch sources to public web');
+    assert.ok(container.querySelector('[data-sec-where="true"]') && container.innerHTML.includes('Chat · Web'), 'App bar should reflect Web mode');
+    assert.equal(container.querySelector('[data-cp-webwarn="true"]').getAttribute('hidden'), null, 'Web mode with .docx source should display internal-doc warning');
+
+    // Synced PII preview: [BSN] placeholder has NO warn class; raw email DOES have warn class
+    const goalInp = container.querySelector('[data-sinput="cp-goal"]');
+    goalInp.value = 'Vat de klacht van [Klantnaam] met [BSN] samen';
+    goalInp.dispatchEvent({ type: 'input' });
+    assert.equal(container.querySelector('[data-cp-preview="true"]').classList.contains('copilot-prompt-preview--warn'), false, 'Bracketed [BSN] must not trigger live preview warning');
+
+    goalInp.value = 'Mail de klacht naar jan.de.vries@gmail.com direct';
+    goalInp.dispatchEvent({ type: 'input' });
+    assert.equal(container.querySelector('[data-cp-preview="true"]').classList.contains('copilot-prompt-preview--warn'), true, 'Raw email must trigger synced live preview warning');
+    assert.equal(container.querySelector('[data-cp-qscore="true"]').textContent, '50%', 'Goal + Source filled should show 50% prompt quality');
+
+    // Clicking true claim shows its explanation and records error
+    container.querySelector('[data-sact="toggle-hall"][data-aoid="ao1"]').click();
+    assert.ok(errors.some((e) => e.includes('Microsoft 365-documentatie')));
+    assert.ok(container.querySelector('[data-cp-explain="ao1"]'), 'True claim explanation should render when inspected');
+
+    // Flagging hallucination renders explanation and updates counter to 1 / 1
+    container.querySelector('[data-sact="toggle-hall"][data-aoid="ao2"]').click();
+    assert.ok(container.innerHTML.includes('Onjuistheden gevonden: 1 / 1'));
+    assert.ok(container.querySelector('[data-cp-explain="ao2"]') && container.innerHTML.includes('vaste quota'));
+  } finally {
+    ctrl.destroy();
+  }
+});
+
+test('SecurityAiEngine (R7-3 MFA & AVG): weak password penalty, MFA telemetry + nudge, and Purview Art. 9 AVG medical/empid', () => {
+  // Weak-pattern password scoring
+  assert.ok(SecurityAiEngine.scorePassphrase('Welkom12345!') < 50, 'Welkom12345! must score < 50');
+  assert.ok(SecurityAiEngine.scorePassphrase('Wachtwoord1!') < 50, 'Wachtwoord1! must score < 50');
+  assert.ok(SecurityAiEngine.scorePassphrase('Aa1!aaaaaaaa') < 50, 'Repeated-char Aa1!aaaaaaaa must score < 50');
+  assert.ok(SecurityAiEngine.scorePassphrase('Westpoort-Stage-2026!') >= 80, 'Genuine passphrase must score >= 80');
+
+  // Direct Purview classification checks for N2/N3 real spans
+  assert.equal(SecurityAiEngine.classifyPiiSpan('diabetes type 2 (patiëntnr 88421)').id, 'medical');
+  assert.equal(SecurityAiEngine.classifyPiiSpan('K. Bakker (personeelsnr 44102)').id, 'empid');
+
+  const container = createMockContainer();
+  const feedbackLog = [];
+  const errors = [];
+  const ctrl = SecurityAiEngine.mount(container, {
+    config: {
+      initialMode: 'mfa',
+      mfa: { pushPromptVisible: true },
+      avg: {
+        spans: [
+          { id: 's1', text: 'Diagnose: chronische astma en medicatie-overzicht', isPii: true },
+          { id: 's2', text: 'Personeelsnummer: 482910', isPii: true },
+          { id: 's3', text: 'Stageperiode week 12', isPii: false },
+        ],
+      },
+      checks: {
+        c1: { type: 'pushFatigueBlocked', requireReport: true },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbackLog.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  try {
+    // MFA push-fatigue telemetry visible
+    assert.ok(container.innerHTML.includes('Boekarest (RO)') && container.innerHTML.includes('185.220.101.42'));
+
+    // Reporting before denying gives 'info' nudge telling student to also deny
+    container.querySelector('[data-sact="push-report"]').click();
+    assert.ok(feedbackLog.some((f) => f.type === 'info' && f.msg.includes('weigeren')));
+
+    // Weak password rejected on check-pw with weak-pattern explanation
+    const pwInp = container.querySelector('[data-sinput="passphrase"]');
+    pwInp.value = 'Welkom12345!';
+    pwInp.dispatchEvent({ type: 'input' });
+    container.querySelector('[data-sact="check-pw"]').click();
+    assert.ok(errors.some((e) => /woordenboek|zwak/i.test(e)));
+
+    // Switch to AVG mode: Purview recognizes medical (Art. 9 AVG) and empid
+    container.querySelector('[data-smode="avg"]').click();
+    assert.ok(container.innerHTML.includes('Medische / gezondheidsgegevens') && container.innerHTML.includes('Art. 9 AVG'));
+    assert.ok(container.innerHTML.includes('Personeels-, klant- of studentnummer'));
+
+    feedbackLog.length = 0;
+    container.querySelector('[data-sact="toggle-redact"][data-spid="s1"]').click();
+    assert.ok(feedbackLog.some((f) => f.msg.includes('art. 9 AVG') && f.msg.includes('Medische / gezondheidsgegevens')));
+  } finally {
+    ctrl.destroy();
+  }
+});
+
+test('ProductivityEngine (R7-3): Forms interactive preview/validation/branching/submit/orange theme, Planner polish, and OneNote interactive tags/template/onenoteTag', () => {
+  // 1. OneNote: onenoteTag alias, clickable tag chips, meeting template & toggle-off copy
+  const onContainer = createMockContainer();
+  const onFeedback = [];
+  const onCtrl = ProductivityEngine.mount(onContainer, {
+    config: {
+      initialTool: 'onenote',
+      checks: {
+        c1: { type: 'onenoteTag', tag: 'Taak' },
+        c2: { type: 'onenotePage', meetingLinked: true },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { onFeedback.push({ msg, type }); },
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    onContainer.querySelector('[data-pract="on-tag"][data-val="Taak"]').click();
+    assert.equal(onCtrl.evaluate().statusMap.c1, true, 'onenoteTag rule should evaluate true when Taak tag is present');
+    // Clickable Taak chip marks todoChecked without deleting Taak from tags
+    const taakChip = onContainer.querySelector('[data-pract="on-tag-chip"][data-val="Taak"]');
+    assert.ok(taakChip, 'Taak chip on page should be a clickable button');
+    taakChip.click();
+    assert.equal(onCtrl.getState().onenote.sections[0].pages[0].todoChecked, true);
+    assert.equal(onCtrl.evaluate().statusMap.c1, true, 'Checking Taak chip must keep Taak tag for mission evaluation');
+
+    // Toggle meetingLinked ON appends Dutch meeting-notes template; toggling OFF shows unlinked copy
+    onContainer.querySelector('[data-pract="on-link-meeting"]').click();
+    assert.ok(onCtrl.getState().onenote.sections[0].pages[0].content.includes('Agenda:'));
+    assert.ok(onCtrl.getState().onenote.sections[0].pages[0].content.includes('Actiepunten:'));
+    onFeedback.length = 0;
+    onContainer.querySelector('[data-pract="on-link-meeting"]').click();
+    assert.ok(onFeedback.some((f) => f.msg.includes('ontkoppeld')), 'Toggling meeting details OFF should say ontkoppeld');
+  } finally {
+    onCtrl.destroy();
+  }
+
+  // 2. Forms: interactive preview does NOT auto-submit; validates required & number 1-10; dynamic branching; real Responses; orange theme
+  const fmContainer = createMockContainer();
+  const fmErrors = [];
+  const fmCtrl = ProductivityEngine.mount(fmContainer, {
+    config: {
+      initialTool: 'forms',
+      forms: {
+        title: 'Stage-evaluatie',
+        sections: 2,
+        questions: [
+          { id: 'q1', text: 'Beoordeling begeleiding', qType: 'rating', required: true, validation: '', branchTo: 'Sectie 2 (Vervolgvraag)' },
+          { id: 'q2', text: 'Cijfer 1 tot 10', qType: 'text', required: true, validation: 'Getal 1–10', branchTo: '' },
+        ],
+      },
+      checks: {
+        c1: { type: 'formsShare', previewSubmitted: true },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError(msg) { fmErrors.push(msg); },
+    completeMission() {},
+  });
+
+  try {
+    // Pure M365 orange swatch (no rocva red #ed1a3b)
+    assert.ok(fmContainer.querySelector('[data-pract="fm-theme"][data-val="orange"]'), 'Forms should offer orange theme swatch');
+    assert.equal(fmContainer.querySelector('[data-pract="fm-theme"][data-val="rocva"]'), null, 'Forms must not offer rocva red swatch');
+
+    // Clicking Voorbeeld opens preview without auto-submitting
+    fmContainer.querySelector('[data-pract="fm-preview"]').click();
+    assert.equal(fmCtrl.getState().forms.previewSubmitted, false, 'Opening Voorbeeld must NOT auto-set previewSubmitted');
+    assert.ok(fmContainer.querySelector('[data-forms-preview="true"]'), 'Preview card should render');
+
+    // Submitting with empty required answers is blocked via recordError
+    fmContainer.querySelector('[data-pract="fm-prev-submit"]').click();
+    assert.equal(fmCtrl.getState().forms.previewSubmitted, false);
+    assert.ok(fmErrors.some((e) => e.includes('verplicht')));
+
+    // Picking low rating (2 stars) triggers dynamic Sectie 2 branching
+    fmContainer.querySelector('[data-pract="fm-prev-pick"][data-qid="q1"][data-val="2"]').click();
+    assert.ok(fmContainer.querySelector('[data-prev-branch="active"]'), 'Low rating should trigger dynamic Sectie 2 branching');
+
+    // Typing out-of-range value "99" fails validation on submit
+    const q2Inp = fmContainer.querySelector('[data-prinput="fm-prev-inp"][data-qid="q2"]');
+    q2Inp.value = '99';
+    q2Inp.dispatchEvent({ type: 'input' });
+    fmErrors.length = 0;
+    fmContainer.querySelector('[data-pract="fm-prev-submit"]').click();
+    assert.equal(fmCtrl.getState().forms.previewSubmitted, false);
+    assert.ok(fmErrors.some((e) => e.includes('1 en 10')));
+
+    // Valid answer "8" submits cleanly and renders REAL answers (2,00 and “8”) in Antwoorden tab
+    const q2Inp2 = fmContainer.querySelector('[data-prinput="fm-prev-inp"][data-qid="q2"]');
+    q2Inp2.value = '8';
+    q2Inp2.dispatchEvent({ type: 'input' });
+    fmContainer.querySelector('[data-pract="fm-prev-submit"]').click();
+    assert.equal(fmCtrl.getState().forms.previewSubmitted, true);
+
+    fmContainer.querySelector('[data-fmpivot="responses"]').click();
+    assert.ok(fmContainer.innerHTML.includes('2,00'), 'Responses tab should render real submitted rating 2,00');
+    assert.ok(fmContainer.innerHTML.includes('“8”'), 'Responses tab should render real submitted text answer “8”');
+  } finally {
+    fmCtrl.destroy();
+  }
+
+  // 3. Planner: unified Urgent #c50f1f label color, checklist bar, quickMoveBar bucket-rename sync, clickable board quick-complete
+  const plContainer = createMockContainer();
+  const plCtrl = ProductivityEngine.mount(plContainer, {
+    config: {
+      initialTool: 'planner',
+      planner: {
+        buckets: [
+          { id: 'todo', name: 'Te doen' },
+          { id: 'done', name: 'Afgerond' },
+        ],
+        cards: [
+          { id: 'k1', bucketId: 'todo', title: 'Checklist testen', assignee: '', dueDate: '', overdue: true, labels: ['Urgent'], checklist: [{ id: 'ck1', text: 'Stap 1', done: true }, { id: 'ck2', text: 'Stap 2', done: false }] },
+        ],
+      },
+      checks: { c1: { type: 'plannerNoOverdueInTodo' } },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    assert.ok(plContainer.innerHTML.includes('--lbl:#c50f1f'), 'Urgent label on board card should use #c50f1f');
+    assert.ok(plContainer.querySelector('.prod-pl-ckbar'), 'Checklist progress bar should render on card');
+
+    // Renaming bucket syncs quickMoveBar label live
+    const bkInp = plContainer.querySelector('[data-prinput="pl-bucket-name"][data-bid="done"]');
+    bkInp.value = 'Klaar gezet';
+    bkInp.dispatchEvent({ type: 'input' });
+    assert.equal(plContainer.querySelector('[data-pl-quick-label="done"]').textContent, 'Klaar gezet');
+
+    // Clicking board progress circle moves card directly to done bucket and clears overdue
+    plContainer.querySelector('[data-pract="pl-toggle-done"][data-cid="k1"]').click();
+    assert.equal(plCtrl.getState().planner.cards[0].bucketId, 'done');
+    assert.equal(plCtrl.getState().planner.cards[0].overdue, false);
+  } finally {
+    plCtrl.destroy();
+  }
+});
+
+test('OneDriveEngine (R7-3): Alt+Shift+P Details Pane, Version diff + multi-version restore + Undo, custom metadata, Share nudges, and Recycle Bin pluralization', () => {
+  const container = createMockContainer();
+  const feedbackLog = [];
+  const ctrl = OneDriveEngine.mount(container, {
+    config: {
+      initialArea: 'onedrive',
+      folders: [
+        { id: 'root', name: 'Mijn bestanden', area: 'onedrive', parentId: null },
+        { id: 'sub1', name: 'Stage2026', area: 'onedrive', parentId: 'root' },
+        { id: 'sp-team', name: 'SharePoint — Team', area: 'sharepoint', parentId: null },
+      ],
+      files: [
+        {
+          id: 'f1',
+          name: 'Klantlijst.xlsx',
+          folderId: 'root',
+          containsPii: true,
+          version: '2.0',
+          versions: ['1.0 (Goedgekeurd)', '2.0 (Huidig)'],
+          metadata: { afdeling: 'Administratie', status: 'Concept' },
+        },
+        { id: 'f2', name: 'Verwijderd1.docx', folderId: 'sub1', deleted: true },
+        { id: 'f3', name: 'Verwijderd2.docx', folderId: 'root', deleted: true },
+      ],
+      metadataColumns: ['Afdeling', 'Status', 'Bewaartermijn'],
+      checks: {
+        c1: { type: 'fileShared', fileId: 'f1', scope: 'org', role: 'view', requireExpiry: true },
+        c2: { type: 'fileMetadata', fileId: 'f1', field: 'Bewaartermijn', valueIncludes: '5 jaar' },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbackLog.push({ msg, type }); },
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    // 1. Alt+Shift+P toggles Details Pane showing PII badge & document snippet
+    assert.equal(container.querySelector('[data-od-detailspane="true"]'), null);
+    container.querySelector('[data-od-root="true"]').dispatchEvent({ type: 'keydown', key: 'P', altKey: true, shiftKey: true });
+    assert.ok(container.querySelector('[data-od-detailspane="true"]'), 'Alt+Shift+P should open Details Pane');
+    assert.ok(container.innerHTML.includes('AVG: bevat persoonsgegevens'), 'Details Pane should display red AVG/PII badge');
+
+    // Selecting folder updates Details Pane to folder summary
+    container.querySelector('[data-odselect-folder="sub1"]').click();
+    assert.ok(container.innerHTML.includes('Bestandsmap') && container.innerHTML.includes('Stage2026'));
+
+    // Re-select f1 for version/meta/share checks
+    container.querySelector('[data-odselect="f1"]').click();
+
+    // 2. Version History shows visual diff, restores v1.0, allows restoring v2.0 back, and supports Ctrl+Z undo
+    container.querySelector('[data-odact="open-dialog-versions"]').click();
+    assert.ok(container.innerHTML.includes('Visuele vergelijking'), 'Version History should render visual diff');
+    container.querySelector('[data-odact="restore-v1"]').click();
+    assert.equal(ctrl.getState().files[0].version, '1.0');
+    container.querySelector('[data-odact="open-dialog-versions"]').click();
+    const restoreV2Btn = container.querySelector('[data-odact="restore-version"][data-ver="2.0"]');
+    assert.ok(restoreV2Btn, 'Non-current v2.0 should offer restore-version button');
+    restoreV2Btn.click();
+    assert.equal(ctrl.getState().files[0].version, '2.0');
+    // Ctrl+Z undoes restore-version back to 1.0
+    container.querySelector('[data-od-root="true"]').dispatchEvent({ type: 'keydown', key: 'z', ctrlKey: true });
+    assert.equal(ctrl.getState().files[0].version, '1.0', 'Ctrl+Z should undo version restore');
+
+    // 3. SharePoint Metadata dialog edits Afdeling and custom column Bewaartermijn
+    container.querySelector('[data-odact="open-dialog-meta"]').click();
+    container.querySelector('[data-odinput="meta-afdeling"]').value = 'Logistiek';
+    container.querySelector('[data-odinput="meta-custom"][data-col="Bewaartermijn"]').value = '5 jaar';
+    container.querySelector('[data-odact="save-meta"]').click();
+    assert.equal(ctrl.getState().files[0].metadata.afdeling, 'Logistiek');
+    assert.equal(ctrl.getState().files[0].metadata.Bewaartermijn, '5 jaar');
+    assert.equal(ctrl.evaluate().statusMap.c2, true);
+
+    // 4. Share dialog has visible labels, Copy Link button, and missing-expiry 'info' nudge
+    container.querySelector('[data-odact="open-dialog-share"]').click();
+    assert.ok(container.innerHTML.includes('Wie heeft toegang?') && container.querySelector('[data-odact="copy-link"]'));
+    container.querySelector('[data-odinput="share-scope"]').value = 'org';
+    container.querySelector('[data-odinput="share-role"]').value = 'view';
+    container.querySelector('[data-odinput="share-expiry"]').value = '';
+    feedbackLog.length = 0;
+    container.querySelector('[data-odact="save-share"]').click();
+    assert.ok(feedbackLog.some((f) => f.type === 'info' && f.msg.includes('vervaldatum')), 'Missing expiry should emit didactic info nudge');
+
+    // 5. Recycle Bin uses plural "2 verwijderde items" + 30-day retention note + original folder location
+    container.querySelector('[data-odtab="recycle"]').click();
+    assert.ok(container.innerHTML.includes('2 verwijderde items'));
+    assert.ok(container.innerHTML.includes('30 dagen'));
+    assert.ok(container.innerHTML.includes('Oorspronkelijke locatie: Stage2026'));
+  } finally {
+    ctrl.destroy();
+  }
+});
+
+test('TeamsEngine (R7-3): visual screen-leak preview, Lobby Toelaten/Weigeren, ask-consent pre-join guard, channelNameIncludes, reply/channel nudges, coauthor starter & headline', () => {
+  // Adaptive coauthor starter
+  assert.ok(TeamsEngine.buildCoauthorStarter('Begroting_Q4.xlsx').includes('Excel-overzicht'));
+  assert.ok(TeamsEngine.buildCoauthorStarter('Kickoff.pptx').includes('Dia 1:'));
+
+  const container = createMockContainer();
+  const feedbackLog = [];
+  const errors = [];
+  const ctrl = TeamsEngine.mount(container, {
+    config: {
+      initialSection: 'posts',
+      checks: {
+        c1: { type: 'channelCreated', nameIncludes: 'Vertrouwelijk', isPrivate: true },
+        c2: { type: 'threadReply', threadId: 'th1', requireMention: true },
+        c3: { type: 'postCreated', channelNameIncludes: 'Vertrouwelijk', postType: 'announcement' },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbackLog.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  try {
+    // 1. Reply without @ triggers didactic 'info' nudge; quick @ button inserts @Stagebegeleider
+    container.querySelector('[data-tminput="reply-th1"]').value = 'Ik kijk er zo naar';
+    container.querySelector('[data-tmact="reply"][data-tid="th1"]').click();
+    assert.ok(feedbackLog.some((f) => f.type === 'info' && f.msg.includes('@vermelding')));
+    container.querySelector('[data-tmact="reply-mention"][data-tid="th1"]').click();
+    assert.ok(container.querySelector('[data-tminput="reply-th1"]').value.includes('@Stagebegeleider'));
+
+    // 2. Creating non-private channel when isPrivate:true required emits didactic 'info' nudge
+    feedbackLog.length = 0;
+    container.querySelector('[data-tminput="new-chan"]').value = 'OpenbaarTest';
+    container.querySelector('[data-tmact="add-chan"]').click();
+    assert.ok(feedbackLog.some((f) => f.type === 'info' && f.msg.includes('Privékanaal')));
+
+    // Create private channel 'Vertrouwelijk HR' and post announcement with custom headline
+    container.querySelector('[data-tminput="new-chan"]').value = 'Vertrouwelijk HR';
+    const privCb = container.querySelector('[data-tminput="new-chan-priv"]');
+    privCb.checked = true;
+    privCb.dispatchEvent({ type: 'change' });
+    container.querySelector('[data-tmact="add-chan"]').click();
+
+    const typeSel = container.querySelector('[data-tminput="post-type"]');
+    typeSel.value = 'announcement';
+    typeSel.dispatchEvent({ type: 'change' });
+    const headInp = container.querySelector('[data-tminput="post-headline"]');
+    assert.ok(headInp, 'Switching composer to announcement should reveal optional headline input');
+    headInp.value = 'Nieuwe AVG-afspraken';
+    headInp.dispatchEvent({ type: 'input' });
+    container.querySelector('[data-tminput="post-text"]').value = 'Lees voor vrijdag de bijgewerkte privacyregels door.';
+    container.querySelector('[data-tmact="new-post"]').click();
+    assert.equal(ctrl.evaluate().statusMap.c3, true, 'postCreated.channelNameIncludes should pass on newly created channel');
+    assert.ok(container.innerHTML.includes('Nieuwe AVG-afspraken'), 'Custom announcement headline should render in banner');
+
+    // 3. Meeting: pre-join guard on ask-consent, visual AVG screen-leak preview + stop-leak-share, Lobby Weigeren
+    container.querySelector('[data-tmsec="meeting"]').click();
+    feedbackLog.length = 0;
+    container.querySelector('[data-tmact="ask-consent"]').click();
+    assert.equal(ctrl.getState().meeting.recordingConsentAsked, false, 'ask-consent must be guarded until joined');
+    assert.ok(feedbackLog.some((f) => f.msg.includes('Deelnemen aan vergadering')));
+
+    // Join, enable lobby, deny guest in People panel
+    container.querySelector('[data-tmact="toggle-join"]').click();
+    container.querySelector('[data-tmact="toggle-lobby"]').click();
+    container.querySelector('[data-tmmpanel="people"]').click();
+    const denyBtn = container.querySelector('[data-tmact="lobby-deny"]');
+    assert.ok(denyBtn && container.querySelector('[data-tmact="lobby-admit"]'), 'Lobby should expose interactive Toelaten and Weigeren buttons');
+    denyBtn.click();
+    assert.ok(container.innerHTML.includes('geweigerd in de lobby'));
+
+    // Screen share triggers visual AVG leak preview; clicking recovery switches cleanly to window
+    container.querySelector('[data-tmmshare="toggle"]').click();
+    container.querySelector('[data-tmact="share-screen"]').click();
+    assert.ok(container.querySelector('[data-tm-leak-preview="true"]'), 'share-screen should render visual AVG leak preview');
+    assert.ok(errors.some((e) => e.includes('Privacyrisico')));
+    container.querySelector('[data-tmact="stop-leak-share"]').click();
+    assert.equal(container.querySelector('[data-tm-leak-preview="true"]'), null);
+    assert.equal(ctrl.getState().meeting.shareMode, 'window');
+  } finally {
+    ctrl.destroy();
+  }
+});
+
+test('ProductivityEngine (R7-5 Wave 3): Forms choice/date + Validatie (1–10) never soft-locks Preview on n4-onenote-forms-planner-w5-m1 while text still validates 1–10', () => {
+  const n4ProdLessons = require('../../js/data/n4-onenote-forms-planner.js');
+  const w5Lesson = n4ProdLessons.find((l) => l.id === 'n4-onenote-forms-planner-w5');
+  assert.ok(w5Lesson, 'n4-onenote-forms-planner-w5 lesson should exist');
+  const origMission = w5Lesson.missions.find((m) => m.id === 'n4-onenote-forms-planner-w5-m1');
+  assert.ok(origMission, 'n4-onenote-forms-planner-w5-m1 mission should exist');
+
+  // 1. Reproduce exact exam workflow: add choice question, mark required + Validatie (1–10) on choice, submit Preview cleanly
+  const missionClone = structuredClone(origMission);
+  const container = createMockContainer();
+  const feedbackLog = [];
+  const errors = [];
+  const ctrl = ProductivityEngine.mount(container, missionClone, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbackLog.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  try {
+    // Add a new choice question (default type when clicking + Nieuwe toevoegen)
+    container.querySelector('[data-pract="fm-new"]').click();
+    const qTextInp = container.querySelector('[data-prinput="fm-qtext"]');
+    qTextInp.value = 'Welke afdeling meldt het incident?';
+    container.querySelector('[data-pract="fm-add-q"]').click();
+
+    const qs = ctrl.getState().forms.questions;
+    assert.equal(qs.length, 2);
+    const choiceQ = qs[1];
+    assert.equal(choiceQ.qType, 'choice');
+
+    // Mark both questions required and toggle Validatie (1–10) on the choice question
+    container.querySelector('[data-pract="fm-req"][data-qid="q1"]').click();
+    container.querySelector('[data-pract="fm-req"][data-qid="' + choiceQ.id + '"]').click();
+
+    feedbackLog.length = 0;
+    const moreBtns = container.querySelectorAll('.prod-fq__more');
+    moreBtns[1].click();
+    container.querySelector('[data-pract="fm-val"][data-qid="' + choiceQ.id + '"]').click();
+    assert.ok(
+      feedbackLog.some((f) => f.type === 'info' && f.msg.includes('Validatie') && /tekst|score/i.test(f.msg)),
+      'Toggling Validatie on choice question should keep Validatie text and emit M365 info tip'
+    );
+
+    // Add a date question too and enable required + Validatie (1–10) on date
+    container.querySelector('[data-pract="fm-new"]').click();
+    container.querySelector('[data-pract="fm-pick-type"][data-val="date"]').click();
+    container.querySelector('[data-prinput="fm-qtext"]').value = 'Gewenste oplosdatum';
+    container.querySelector('[data-pract="fm-add-q"]').click();
+    const dateQ = ctrl.getState().forms.questions[2];
+    assert.equal(dateQ.qType, 'date');
+    container.querySelector('[data-pract="fm-req"][data-qid="' + dateQ.id + '"]').click();
+    const moreBtnsAfter = container.querySelectorAll('.prod-fq__more');
+    moreBtnsAfter[2].click();
+    container.querySelector('[data-pract="fm-val"][data-qid="' + dateQ.id + '"]').click();
+
+    // Also enable Validatie (1–10) on text q1 so we verify text still enforces 1–10 while choice & date do not soft-lock
+    const moreBtnsText = container.querySelectorAll('.prod-fq__more');
+    moreBtnsText[0].click();
+    container.querySelector('[data-pract="fm-val"][data-qid="q1"]').click();
+
+    // Open Voorbeeld, fill choice + date + invalid text '99' -> must reject '99'
+    container.querySelector('[data-pract="fm-preview"]').click();
+    const q1Prev = container.querySelector('[data-prinput="fm-prev-inp"][data-qid="q1"]');
+    q1Prev.value = '99';
+    q1Prev.dispatchEvent({ type: 'input' });
+    container.querySelector('[data-pract="fm-prev-pick"][data-qid="' + choiceQ.id + '"]').click();
+    const datePrev = container.querySelector('[data-prinput="fm-prev-inp"][data-qid="' + dateQ.id + '"]');
+    datePrev.value = '2026-06-15';
+    datePrev.dispatchEvent({ type: 'input' });
+
+    errors.length = 0;
+    container.querySelector('[data-pract="fm-prev-submit"]').click();
+    assert.equal(ctrl.getState().forms.previewSubmitted, false, 'Text question with Validatie (1–10) must still reject 99');
+    assert.ok(errors.some((e) => e.includes('1 en 10')), 'Rejecting 99 should report 1 en 10 error');
+
+    // Fix text q1 to '8' while choice ('Optie 1') and date ('2026-06-15') both have Validatie (1–10) -> must submit cleanly
+    errors.length = 0;
+    const q1PrevValid = container.querySelector('[data-prinput="fm-prev-inp"][data-qid="q1"]');
+    q1PrevValid.value = '8';
+    q1PrevValid.dispatchEvent({ type: 'input' });
+    container.querySelector('[data-pract="fm-prev-submit"]').click();
+    assert.equal(errors.length, 0, 'Choice and date questions with Validatie (1–10) must not soft-lock Voorbeeld submit');
+    assert.equal(ctrl.getState().forms.previewSubmitted, true, 'Voorbeeld → Verzenden must succeed with valid text 8 + choice + date');
+  } finally {
+    ctrl.destroy();
+  }
+});
+
+test('SecurityAiEngine (R7-5 Wave 3): all 7 N2–N4 phishing missions render clickable .sec-hot--link, n3-w5-m1 maps fl3 cleanly, n2-w5-m2 preserves € 3,95, strict boolean statusMap, and /i weak password check', () => {
+  const n2Lessons = require('../../js/data/n2-veilig-ai.js');
+  const n3Lessons = require('../../js/data/n3-veilig-ai.js');
+  const n4Lessons = require('../../js/data/n4-veilig-ai.js');
+  const allMissions = [...n2Lessons, ...n3Lessons, ...n4Lessons].flatMap((l) => l.missions);
+
+  const phishingIds = [
+    'n2-veilig-ai-w2-m1',
+    'n2-veilig-ai-w2-m2',
+    'n2-veilig-ai-w2-m3',
+    'n2-veilig-ai-w5-m2',
+    'n3-veilig-ai-w5-m1',
+    'n4-veilig-ai-w1-m2',
+    'n4-veilig-ai-w5-m1',
+  ];
+
+  for (const id of phishingIds) {
+    const orig = allMissions.find((m) => m.id === id);
+    assert.ok(orig, `Phishing mission ${id} should exist`);
+    const clone = structuredClone(orig);
+    clone.config.initialMode = 'phishing';
+    const container = createMockContainer();
+    const ctrl = SecurityAiEngine.mount(container, clone, {
+      updateChecklist() {},
+      showFeedback() {},
+      recordError() {},
+      completeMission() {},
+    });
+
+    try {
+      const linkHot = container.querySelector('.sec-hot--link');
+      assert.ok(linkHot, `${id} must render clickable .sec-hot--link hotspot`);
+      const targetFlagId = linkHot.getAttribute('data-shot');
+      assert.ok(targetFlagId, `${id} .sec-hot--link must target a flag id`);
+
+      if (id === 'n3-veilig-ai-w5-m1') {
+        assert.equal(targetFlagId, 'fl3', 'n3-veilig-ai-w5-m1 .sec-hot--link must map to fl3');
+        assert.ok(
+          (linkHot.getAttribute('title') || '').includes('portaal-factuurcheck.invalid/akkoord') &&
+          /<span[^>]*sec-hot--link[^>]*data-shot="fl3"[^>]*>portaal-factuurcheck\.invalid\/akkoord/.test(container.innerHTML),
+          'n3-veilig-ai-w5-m1 .sec-hot--link must contain full URL mapped to fl3'
+        );
+        assert.ok(
+          /<span[^>]*data-shot="fl2"[^>]*>vandaag vóór 16:00 uur<\/span>/.test(container.innerHTML),
+          'n3-veilig-ai-w5-m1 urgency hotspot must stay bounded to "vandaag vóór 16:00 uur"'
+        );
+        assert.ok(
+          !/<span[^>]*data-shot="fl4"[^>]*>[^<]*IBAN/.test(container.innerHTML),
+          'n3-veilig-ai-w5-m1 safe flag fl4 must never hijack fake IBAN hotspot'
+        );
+      }
+
+      if (id === 'n2-veilig-ai-w5-m2') {
+        assert.ok(container.innerHTML.includes('€ 3,95'), 'n2-veilig-ai-w5-m2 must keep € 3,95 intact without splitting at decimal comma');
+        assert.ok(!container.innerHTML.includes('€ 3</span>,95'), 'n2-veilig-ai-w5-m2 must not split € 3,95 across span boundary');
+        assert.equal(targetFlagId, 'fl3', 'n2-veilig-ai-w5-m2 .sec-hot--link must map to fl3');
+      }
+
+      linkHot.click();
+      const markedFlag = ctrl.getState().phishing.flags.find((f) => f.id === targetFlagId);
+      assert.equal(markedFlag && markedFlag.marked, true, `${id} clicking .sec-hot--link must mark ${targetFlagId}`);
+    } finally {
+      ctrl.destroy();
+    }
+  }
+
+  // Strict boolean statusMap on n2-veilig-ai-w5-m2 when allRed && noFalse with empty or wrong actionTaken
+  const n2w5m2 = allMissions.find((m) => m.id === 'n2-veilig-ai-w5-m2');
+  const stEmpty = SecurityAiEngine.createInitialState(n2w5m2.config);
+  stEmpty.phishing.flags.forEach((f) => { if (f.isRedFlag) f.marked = true; });
+  const resEmpty = SecurityAiEngine.evaluateMission(stEmpty, n2w5m2.config);
+  assert.strictEqual(resEmpty.statusMap.c2, false, 'statusMap.c2 must be strict boolean false when actionTaken is empty');
+
+  const stWrong = SecurityAiEngine.createInitialState(n2w5m2.config);
+  stWrong.phishing.flags.forEach((f) => { if (f.isRedFlag) f.marked = true; });
+  stWrong.phishing.actionTaken = 'verify_phone';
+  const resWrong = SecurityAiEngine.evaluateMission(stWrong, n2w5m2.config);
+  assert.strictEqual(resWrong.statusMap.c2, false, 'statusMap.c2 must be strict boolean false when actionTaken does not match requiredAction');
+
+  // Case-insensitive repeated-character check in WEAK_PW_RULES
+  assert.ok(SecurityAiEngine.scorePassphrase('Aaaa1234!5678') <= 45, 'Mixed-case repeated characters Aaaa1234!5678 must be flagged weak (<=45)');
+  assert.ok(SecurityAiEngine.scorePassphrase('Westpoort-Stage-2026!') >= 80, 'Strong passphrase must remain >=80');
+});
+
+test('OneDriveEngine (R7-5 Wave 3): symmetric case-insensitive fileMetadata lookup resolves lowercase rule.field against capitalized metadata key', () => {
+  const cfg = {
+    files: [
+      {
+        id: 'f1',
+        name: 'Archief_2026.docx',
+        folderId: 'root',
+        metadata: { Bewaartermijn: '5 jaar', status: 'Definitief' },
+      },
+    ],
+    checks: {
+      c1: { type: 'fileMetadata', fileId: 'f1', field: 'bewaartermijn', valueIncludes: '5 jaar' },
+      c2: { type: 'fileMetadata', fileId: 'f1', field: 'Status', valueIncludes: 'Definitief' },
+      c3: { type: 'fileMetadata', fileId: 'f1', field: 'bewaartermijn', valueIncludes: '10 jaar' },
+    },
+  };
+  const st = OneDriveEngine.createInitialState(cfg);
+  const res = OneDriveEngine.evaluateMission(st, cfg);
+  assert.strictEqual(res.statusMap.c1, true, 'Lowercase rule.field should match capitalized metadata key Bewaartermijn');
+  assert.strictEqual(res.statusMap.c2, true, 'Capitalized rule.field should match lowercase metadata key status');
+  assert.strictEqual(res.statusMap.c3, false, 'Non-matching metadata value must still fail');
+});

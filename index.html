@@ -14,7 +14,7 @@
   <header class="site-header no-print">
     <div class="container site-header__inner">
       <a class="site-brand" href="index.html" aria-label="Microsoft 365 (Office 365) Studentvaardigheden — Startpagina">
-        <span class="site-brand__logo" data-rocva-logo="light">ROC van Amsterdam · MBO College Westpoort</span>
+        <span class="site-brand__logo" data-rocva-logo="light">ROC van Amsterdam | Flevoland · MBO College Westpoort</span>
       </a>
       <nav class="site-nav" aria-label="Hoofdnavigatie">
         <ul class="site-nav__list">
@@ -150,6 +150,14 @@
             </div>
           </div>
 
+          <div class="attention-card" data-panel="attention-points" hidden>
+            <div class="attention-card__head">
+              <span class="badge badge--warning">Oefencoach</span>
+              <h3 class="attention-card__title">Jouw persoonlijke aandachtspunten</h3>
+            </div>
+            <ul class="attention-card__list" data-role="attention-points-list"></ul>
+          </div>
+
           <p class="sr-only" data-role="portal-status" role="status" aria-live="polite"></p>
         </div>
       </div>
@@ -232,13 +240,24 @@
           </button>
         </div>
 
-        <div class="portal-filter-bar" role="group" aria-label="Filter lessen op voortgangsstatus">
+        <div class="portal-filter-bar" role="group" aria-label="Filter lessen op voortgangsstatus en onderwerp">
           <span class="portal-filter-bar__label">Filter:</span>
           <div class="portal-filter-bar__pills">
             <button type="button" class="portal-filter-pill" data-portal-filter="alle" aria-pressed="true">Alle</button>
             <button type="button" class="portal-filter-pill" data-portal-filter="open" aria-pressed="false">Nog te doen</button>
             <button type="button" class="portal-filter-pill" data-portal-filter="retry" aria-pressed="false">Herkansen (&lt;80%)</button>
             <button type="button" class="portal-filter-pill" data-portal-filter="passed" aria-pressed="false">Behaald</button>
+          </div>
+          <div class="portal-filter-bar__search">
+            <label for="portal-search-input" class="sr-only">Zoek op onderwerp, app of MOS-code</label>
+            <input
+              type="search"
+              id="portal-search-input"
+              class="form-control portal-search-input"
+              name="portalSearch"
+              autocomplete="off"
+              placeholder="Zoek op onderwerp (bijv. VERT.ZOEKEN, BCC, phishing)..."
+            >
           </div>
           <span class="portal-filter-bar__summary" data-role="portal-filter-summary" aria-live="polite"></span>
         </div>

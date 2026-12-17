@@ -158,7 +158,7 @@
         "id": "n3-outlook-w1-m3",
         "title": "Opdracht 3: Automatische archiveringsregel voor stage-updates",
         "engine": "outlook",
-        "briefing": "Maak op tabblad Regels een regel die berichten met \"stage\" automatisch verplaatst naar map \"Stage\".",
+        "briefing": "In het drukke afdelingspostvak raken BPV-berichten snel ondergesneeuwd tussen leveranciersmails. Maak op tabblad Regels een regel die berichten met \"stage\" automatisch verplaatst naar map \"Stage\".",
         "hint": "Tabblad Regels → voorwaarde \"stage\", doelmap \"Stage\" → Regel aanmaken & uitvoeren.",
         "checklist": [
           {
@@ -172,6 +172,36 @@
         ],
         "config": {
           "initialView": "rules",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "bpv-coördinator@rocva.nl",
+              "returnPath": "bpv-coördinator@rocva.nl",
+              "subject": "Stage-update en tussentijdse beoordeling Q2",
+              "body": "Goedemorgen, in de bijlage vind je het rooster voor de stagebezoeken van deze maand.",
+              "attachment": "Stageplanning_Q2.pdf",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "inkoop@havenkwartier.nl",
+              "returnPath": "inkoop@havenkwartier.nl",
+              "subject": "Bestelbevestiging kantoorartikelen #482",
+              "body": "Uw bestelling van papier en toners wordt woensdagochtend bezorgd.",
+              "isPhishing": false
+            },
+            {
+              "id": "m3",
+              "folder": "inbox",
+              "from": "receptie@havenkwartier.nl",
+              "returnPath": "receptie@havenkwartier.nl",
+              "subject": "Bezoekerslijst donderdag",
+              "body": "Er staan morgen drie externe leveranciers aangemeld bij de hoofdingang.",
+              "isPhishing": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "ruleCreated",
@@ -276,6 +306,49 @@
         ],
         "config": {
           "initialView": "calendar",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "projectleider@havenkwartier.nl",
+              "returnPath": "projectleider@havenkwartier.nl",
+              "subject": "Verzoek: vast wekelijks Projectoverleg inplannen",
+              "body": "Kun je ons wekelijkse Projectoverleg inplannen op een vrij tijdslot (niet om 09:00), inclusief vergaderruimte en Teams-link voor thuiswerkers?",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Weekstart administratie",
+              "date": "2026-06-16",
+              "time": "09:00",
+              "room": "Lokaal B2.04",
+              "teamsLink": false,
+              "recurring": true,
+              "attendees": "administratie@havenkwartier.nl"
+            },
+            {
+              "id": "ev2",
+              "title": "Klantintake Havenkwartier",
+              "date": "2026-06-16",
+              "time": "11:00",
+              "room": "Spreekkamer A1",
+              "teamsLink": true,
+              "recurring": false,
+              "attendees": "relaties@havenkwartier.nl"
+            },
+            {
+              "id": "ev3",
+              "title": "Factuurcontrole Q2",
+              "date": "2026-06-16",
+              "time": "15:00",
+              "room": "Flexruimte C1",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "finance@havenkwartier.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "eventScheduled",
@@ -310,6 +383,49 @@
         ],
         "config": {
           "initialView": "calendar",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "privacy@havenkwartier.nl",
+              "returnPath": "privacy@havenkwartier.nl",
+              "subject": "Richtlijn agendaprivacy bij vertrouwelijke gesprekken",
+              "body": "Stel je agenda voor collega’s standaard in op Alleen bezet/beschikbaar zodat namen en onderwerpen van klantgesprekken afgeschermd blijven.",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Afdelingsbriefing ochtend",
+              "date": "2026-06-17",
+              "time": "09:00",
+              "room": "Zaal Westpoort A",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "team@havenkwartier.nl"
+            },
+            {
+              "id": "ev2",
+              "title": "Inwerkoverleg nieuwe stagiair",
+              "date": "2026-06-17",
+              "time": "11:00",
+              "room": "Spreekkamer B2",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "hr@havenkwartier.nl"
+            },
+            {
+              "id": "ev3",
+              "title": "Contractbeoordeling leverancier",
+              "date": "2026-06-17",
+              "time": "14:00",
+              "room": "Vergaderruimte IJ",
+              "teamsLink": true,
+              "recurring": false,
+              "attendees": "juridisch@havenkwartier.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "sharedCalendar",
@@ -327,7 +443,7 @@
         "id": "n3-outlook-w2-m3",
         "title": "Opdracht 3: Bevestigingsmail met vergaderagenda versturen",
         "engine": "outlook",
-        "briefing": "Verstuur via \"+ Nieuwe e-mail\" de vergaderagenda naar \"projectteam@westpoort.nl\" met onderwerp \"Agenda projectoverleg\" en bijlage.",
+        "briefing": "Verstuur via \"+ Nieuwe e-mail\" de vergaderagenda naar \"projectteam@westpoort.nl\" met onderwerp \"Agenda projectoverleg\" en bijlage zodat elke deelnemer zich kan voorbereiden.",
         "hint": "Vergeet de bijlage niet toe te voegen voordat je verzendt.",
         "checklist": [
           {
@@ -336,12 +452,35 @@
           },
           {
             "id": "c2",
-            "label": "Bijlage daadwerkelijk toegevoegd aan het bericht"
+            "label": "PDF-bijlage in dezelfde e-mail meegestuurd"
           }
         ],
         "config": {
           "initialView": "compose",
           "defaultAttachment": "Agenda_Projectoverleg.pdf",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "projectleider@westpoort.nl",
+              "returnPath": "projectleider@westpoort.nl",
+              "subject": "Stuur agenda projectoverleg rond vóór 16:00",
+              "body": "Hoi, wil je de definitieve PDF-agenda voor ons projectoverleg alvast mailen naar projectteam@westpoort.nl?",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Projectoverleg Westpoort",
+              "date": "2026-06-18",
+              "time": "13:30",
+              "room": "Vergaderruimte IJ",
+              "teamsLink": true,
+              "recurring": true,
+              "attendees": "projectteam@westpoort.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "sentMail",
@@ -350,6 +489,8 @@
             },
             "c2": {
               "type": "sentMail",
+              "toIncludes": "projectteam",
+              "subjectIncludes": "agenda",
               "requireAttachment": true
             }
           }
@@ -410,11 +551,11 @@
     "spiekbriefje": [
       {
         "titel": "MO-400 Contactgroepen & Taken",
-        "tekst": "Op tabblad Contacten & Taken maak je verzendlijsten (contactgroepen) en koppel je opvolgtaken aan je planning."
+        "tekst": "Onder Personen (Contacten & Taken) maak je verzendlijsten (contactgroepen) en koppel je opvolgtaken aan je planning."
       },
       {
         "titel": "Contactgroepen & opvolgvlaggen",
-        "tekst": "Maak op tabblad Contacten & Taken een contactgroep aan voor terugkerende teammails en zet met de vlagknop (Insert) een opvolgactie op belangrijke mails."
+        "tekst": "Maak onder Personen (Contacten & Taken) een contactgroep aan voor terugkerende teammails en zet met de vlagknop (Insert) een opvolgactie op belangrijke mails."
       },
       {
         "titel": "Taken overzichtelijk afhandelen",
@@ -431,8 +572,8 @@
         "id": "n3-outlook-w3-m1",
         "title": "Opdracht 1: Contactgroep aanmaken voor het afdelingsteam",
         "engine": "outlook",
-        "briefing": "Open het tabblad \"Contacten & Taken\". Maak eerst een nieuwe contactgroep aan (bijv. \"Afdeling Administratie\") en leg daarna direct een opvolgtaak aan voor de weekacties.",
-        "hint": "Gebruik op \"Contacten & Taken\" zowel \"+ Contactgroep toevoegen\" als \"+ Taak toevoegen\".",
+        "briefing": "Open \"Personen (Contacten & Taken)\". Maak eerst een nieuwe contactgroep aan voor het afdelingsteam (bijv. \"Afdeling Administratie\") en leg daarna direct een opvolgtaak aan voor de weekacties.",
+        "hint": "Gebruik onder \"Personen (Contacten & Taken)\" zowel \"+ Contactgroep toevoegen\" als \"+ Taak toevoegen\".",
         "checklist": [
           {
             "id": "c1",
@@ -440,11 +581,34 @@
           },
           {
             "id": "c2",
-            "label": "Opvolgtaak toegevoegd op het tabblad Contacten & Taken"
+            "label": "Opvolgtaak voor de weekacties vastgelegd"
           }
         ],
         "config": {
           "initialView": "contacts",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "teamleider@havenkwartier.nl",
+              "returnPath": "teamleider@havenkwartier.nl",
+              "subject": "Nieuwe collega’s opnemen in afdelingscontactgroep",
+              "body": "Wil je onder Personen een nieuwe contactgroep voor Afdeling Administratie aanmaken en direct de weekactie als taak vastleggen?",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Weekoverleg Administratie",
+              "date": "2026-06-18",
+              "time": "10:00",
+              "room": "Spreekkamer B1",
+              "teamsLink": false,
+              "recurring": true,
+              "attendees": "administratie@havenkwartier.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "contactGroupCreated",
@@ -461,20 +625,62 @@
         "id": "n3-outlook-w3-m2",
         "title": "Opdracht 2: Opvolgtaken aanmaken vanuit inkomende verzoeken",
         "engine": "outlook",
-        "briefing": "Plaats eerst een opvolgvlag op het bericht in Postvak IN en maak daarna op \"Contacten & Taken\" minimaal 2 concrete opvolgtaken aan.",
-        "hint": "Postvak → bericht → Opvolgvlag; daarna Contacten & Taken → 2× Taak toevoegen.",
+        "briefing": "In Postvak IN staat een dringend klantverzoek met twee actiepunten. Plaats eerst een opvolgvlag op dit bericht en maak daarna onder \"Personen (Contacten & Taken)\" minimaal 2 concrete opvolgtaken aan.",
+        "hint": "Postvak → bericht → Opvolgvlag; daarna Personen (Contacten & Taken) → 2× Taak toevoegen.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Opvolgvlag op het bericht gezet"
+            "label": "Opvolgvlag op het klantverzoek gezet"
           },
           {
             "id": "c2",
-            "label": "Minimaal 2 opvolgtaken toegevoegd"
+            "label": "Minimaal 2 concrete opvolgtaken toegevoegd"
           }
         ],
         "config": {
           "initialView": "mail",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "accountbeheer@klantwest.nl",
+              "returnPath": "accountbeheer@klantwest.nl",
+              "subject": "Spoedverzoek: aangepaste offerte en leverdatum bevestigen",
+              "body": "Goedemiddag, wilt u vóór morgenmiddag (1) de gecorrigeerde offerte sturen en (2) de nieuwe leverdatum met het magazijn afstemmen?",
+              "attachment": "Aanvraag_Aanpassing.pdf",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "magazijn@havenkwartier.nl",
+              "returnPath": "magazijn@havenkwartier.nl",
+              "subject": "Voorraadupdate week 25",
+              "body": "Alle standaardartikelen voor Project West zijn weer op voorraad.",
+              "isPhishing": false
+            },
+            {
+              "id": "m3",
+              "folder": "inbox",
+              "from": "receptie@havenkwartier.nl",
+              "returnPath": "receptie@havenkwartier.nl",
+              "subject": "Parkeerpas bezoeker vrijdag",
+              "body": "De parkeerplaats voor de klantafspraak van vrijdag is gereserveerd.",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Deadline terugkoppeling Klantwest",
+              "date": "2026-06-19",
+              "time": "14:00",
+              "room": "Kantoor B2",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "verkoop@havenkwartier.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "emailFlagged",
@@ -491,7 +697,7 @@
         "id": "n3-outlook-w3-m3",
         "title": "Opdracht 3: Zakelijke statusupdate met handtekening verzenden",
         "engine": "outlook",
-        "briefing": "Stel een zakelijke handtekening (≥12 tekens) in en stuur een statusupdate met onderwerp \"Voortgang\" naar \"manager@westpoort.nl\".",
+        "briefing": "Stel een zakelijke handtekening (≥12 tekens) in en stuur een statusupdate met onderwerp \"Voortgang\" naar \"manager@westpoort.nl\" over de afgeronde teamacties.",
         "hint": "Tabblad \"+ Nieuwe e-mail\" → handtekening invullen & invoegen → verzenden.",
         "checklist": [
           {
@@ -505,6 +711,29 @@
         ],
         "config": {
           "initialView": "compose",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "manager@westpoort.nl",
+              "returnPath": "manager@westpoort.nl",
+              "subject": "Vraag om korte voortgangsupdate week 25",
+              "body": "Kun je mij vóór 17:00 een korte statusupdate sturen met onderwerp \"Voortgang\" en je volledige zakelijke handtekening?",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Weekafsluiting management",
+              "date": "2026-06-19",
+              "time": "16:00",
+              "room": "Spreekkamer C1",
+              "teamsLink": true,
+              "recurring": true,
+              "attendees": "manager@westpoort.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "signatureConfigured",
@@ -596,7 +825,7 @@
         "id": "n3-outlook-w4-m1",
         "title": "Opdracht 1: Verdachte bijlage inspecteren, phishing melden en escaleren",
         "engine": "outlook",
-        "briefing": "In Postvak IN staat een dreigmail met een verdachte bijlage. Open de bijlage NIET, maar inspecteer de headers, meld het bericht als phishing én klik op \"Melden bij ICT-beveiliging\".",
+        "briefing": "In Postvak IN staat een dreigmail met een verdachte bijlage met dubbele extensie. Open de bijlage NIET, maar inspecteer de headers, meld het bericht als phishing én klik op \"Melden bij ICT-beveiliging\".",
         "hint": "Selecteer de phishingmail → Headers inspecteren → Melden bij ICT-beveiliging → Phishing melden.",
         "checklist": [
           {
@@ -614,6 +843,38 @@
         ],
         "config": {
           "initialView": "mail",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "klantenservice@havenkwartier.nl",
+              "returnPath": "klantenservice@havenkwartier.nl",
+              "subject": "Klacht klant #704: zending drie dagen vertraagd",
+              "body": "De klant meldt dat palletzending #704 nog niet is aangekomen. Graag vandaag uitzoeken met de vervoerder.",
+              "attachment": "Klachtdossier_704.pdf",
+              "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "expeditie@pakketdienst-spoedcheck.invalid",
+              "returnPath": "mailer@spoof-relay-99.invalid",
+              "subject": "LAATSTE WAARSCHUWING: Pakbon #704 nu openen anders retour!",
+              "body": "Open direct de bijgevoegde pakbon of bevestig uw inloggegevens op pakbon-bevestiging.invalid/download binnen 30 minuten.",
+              "attachment": "Pakbon_Spoed.pdf.exe",
+              "phishingLink": "pakbon-bevestiging.invalid/download",
+              "isPhishing": true
+            },
+            {
+              "id": "m3",
+              "folder": "inbox",
+              "from": "logistiek@havenkwartier.nl",
+              "returnPath": "logistiek@havenkwartier.nl",
+              "subject": "Laadlijst donderdagochtend",
+              "body": "Alle ritten voor donderdagochtend staan ingepland vanaf 07:30 uur.",
+              "isPhishing": false
+            }
+          ],
           "checks": {
             "c1": {
               "type": "headersInspected",
@@ -642,12 +903,35 @@
           },
           {
             "id": "c2",
-            "label": "Zakelijke handtekening meegestuurd in de escalatiemail"
+            "label": "Zakelijke handtekening meegestuurd in dezelfde escalatiemail"
           }
         ],
         "config": {
           "initialView": "compose",
           "signature": "Met vriendelijke groet, Afdeling Inkoop — Westpoort",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "magazijn@westpoort.nl",
+              "returnPath": "magazijn@westpoort.nl",
+              "subject": "Melding: order #4418 van leverancier 3 dagen te laat",
+              "body": "Kun jij een nette, zakelijke escalatiemail sturen naar service@leverancier.nl met verzoek om een concrete nieuwe levertijd?",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Inkoopoverleg leveranciers",
+              "date": "2026-06-18",
+              "time": "10:00",
+              "room": "Spreekkamer A2",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "inkoop@westpoort.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "sentMail",
@@ -657,6 +941,9 @@
             },
             "c2": {
               "type": "sentMail",
+              "toIncludes": "leverancier",
+              "subjectIncludes": "levering",
+              "bodyMinLength": 35,
               "requireSignature": true
             }
           }
@@ -666,7 +953,7 @@
         "id": "n3-outlook-w4-m3",
         "title": "Opdracht 3: Spoedoverleg met teamleider plannen over leveringsprobleem",
         "engine": "outlook",
-        "briefing": "Plan op tabblad Agenda een \"Spoedoverleg levering\" in met Teams-link op een vrij tijdstip (niet 09:00).",
+        "briefing": "Naar aanleiding van de vertraagde levering wil de teamleider direct afstemmen met inkoop en magazijn. Plan op tabblad Agenda een \"Spoedoverleg levering\" in met Teams-link op een vrij tijdstip (niet 09:00).",
         "hint": "Agenda → titel \"Spoedoverleg levering\", vrij tijdslot, Teams-link aan → opslaan.",
         "checklist": [
           {
@@ -680,6 +967,49 @@
         ],
         "config": {
           "initialView": "calendar",
+          "emails": [
+            {
+              "id": "m1",
+              "folder": "inbox",
+              "from": "teamleider@westpoort.nl",
+              "returnPath": "teamleider@westpoort.nl",
+              "subject": "Plan vandaag een Spoedoverleg levering met Teams-link",
+              "body": "Ik werk vanmiddag op locatie Noord; plan ons Spoedoverleg levering daarom met Teams-link op een vrij tijdslot (niet om 09:00).",
+              "isPhishing": false
+            }
+          ],
+          "events": [
+            {
+              "id": "ev1",
+              "title": "Dagstart logistiek",
+              "date": "2026-06-18",
+              "time": "09:00",
+              "room": "Laadperron Kantoor",
+              "teamsLink": false,
+              "recurring": true,
+              "attendees": "logistiek@westpoort.nl"
+            },
+            {
+              "id": "ev2",
+              "title": "Magazijninspectie veiligheid",
+              "date": "2026-06-18",
+              "time": "11:00",
+              "room": "Hal B",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "bhv@westpoort.nl"
+            },
+            {
+              "id": "ev3",
+              "title": "Evaluatie transportpartner",
+              "date": "2026-06-18",
+              "time": "15:00",
+              "room": "Vergaderruimte IJ",
+              "teamsLink": true,
+              "recurring": false,
+              "attendees": "inkoop@westpoort.nl"
+            }
+          ],
           "checks": {
             "c1": {
               "type": "eventScheduled",
@@ -815,6 +1145,7 @@
               "subject": "LAATSTE AANMANING: Openstaande factuur binnen 2 uur betalen",
               "body": "Voorkom deurwaarderskosten en betaal direct via incasso-portaal-check.invalid/factuur of open het uitvoerbare bestand in de bijlage.",
               "attachment": "Aanmaning_Spoed.scr",
+              "phishingLink": "incasso-portaal-check.invalid/factuur",
               "isPhishing": true
             },
             {
@@ -835,8 +1166,8 @@
         "id": "n3-outlook-w5-m2",
         "title": "Praktijkproef MO-400 (2): Terugkerend overleg + contactgroep & taak",
         "engine": "outlook",
-        "briefing": "Plan een wekelijks terugkerend \"Afdelingsoverleg\" met ruimte en Teams-link in de Agenda en maak op Contacten & Taken een contactgroep én een opvolgtaak aan.",
-        "hint": "Agenda (terugkerend + ruimte + Teams) en Contacten & Taken (groep + taak).",
+        "briefing": "Plan een wekelijks terugkerend \"Afdelingsoverleg\" met ruimte en Teams-link in de Agenda en maak onder Personen (Contacten & Taken) een contactgroep én een opvolgtaak aan.",
+        "hint": "Agenda (terugkerend + ruimte + Teams) en Personen (Contacten & Taken) (groep + taak).",
         "checklist": [
           {
             "id": "c1",
@@ -844,11 +1175,11 @@
           },
           {
             "id": "c2",
-            "label": "Contactgroep aangemaakt op Contacten & Taken"
+            "label": "Contactgroep voor het afdelingsteam aangemaakt"
           },
           {
             "id": "c3",
-            "label": "Opvolgtaak aangemaakt op Contacten & Taken"
+            "label": "Opvolgtaak voor het team geregistreerd"
           }
         ],
         "config": {
@@ -892,6 +1223,26 @@
               "teamsLink": false,
               "recurring": false,
               "attendees": "inkoop@havenkwartier.nl"
+            },
+            {
+              "id": "ev2",
+              "title": "Werkplekcontrole BHV",
+              "date": "2026-06-19",
+              "time": "11:00",
+              "room": "Vleugel B",
+              "teamsLink": false,
+              "recurring": false,
+              "attendees": "bhv@havenkwartier.nl"
+            },
+            {
+              "id": "ev3",
+              "title": "Kwartaalgesprek klantservice",
+              "date": "2026-06-19",
+              "time": "14:00",
+              "room": "Spreekkamer A1",
+              "teamsLink": true,
+              "recurring": false,
+              "attendees": "service@havenkwartier.nl"
             }
           ],
           "completionSummary": "Goed georganiseerd! Terugkerende afdelingsoverleggen en contactgroepen stroomlijnen de samenwerking binnen je hele team."
@@ -901,7 +1252,7 @@
         "id": "n3-outlook-w5-m3",
         "title": "Praktijkproef MO-400 (3): AVG-veilige BCC-mail met bijlage en handtekening",
         "engine": "outlook",
-        "briefing": "Verstuur een externe mailing met onderwerp \"Kwartaalbericht\" via BCC, met bijlage en zakelijke handtekening.",
+        "briefing": "De afdeling communicatie vraagt je het kwartaaloverzicht naar 35 externe relaties te mailen. Verstuur een externe mailing met onderwerp \"Kwartaalbericht\" via BCC, inclusief bijlage en zakelijke handtekening.",
         "hint": "Gebruik \"+ Nieuwe e-mail\", vul BCC, voeg bijlage en handtekening toe en verzend.",
         "checklist": [
           {
@@ -910,12 +1261,13 @@
           },
           {
             "id": "c2",
-            "label": "Bijlage én zakelijke handtekening meegestuurd"
+            "label": "Bijlage én zakelijke handtekening meegestuurd in dezelfde e-mail"
           }
         ],
         "config": {
           "initialView": "compose",
           "enforceBccForExternal": true,
+          "defaultAttachment": "Kwartaalbericht_Q2_2026.pdf",
           "signature": "Met vriendelijke groet, Kantoorbeheer Westpoort",
           "checks": {
             "c1": {
@@ -925,6 +1277,8 @@
             },
             "c2": {
               "type": "sentMail",
+              "requireBcc": true,
+              "subjectIncludes": "kwartaal",
               "requireAttachment": true,
               "requireSignature": true
             }

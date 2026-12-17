@@ -89,6 +89,24 @@
         ],
         "config": {
           "initialTool": "onenote",
+          "onenote": {
+            "notebookName": "BPV-Logboek — Installatiebedrijf Noordzee",
+            "sections": [
+              {
+                "id": "sec1",
+                "name": "Werkbonnen",
+                "pages": [
+                  {
+                    "id": "p1",
+                    "title": "Week 1 — Materiaalcheck bus 4",
+                    "content": "Koppelingen, koperbuis 15mm en veiligheidsbril gecontroleerd met monteur Rick.",
+                    "tags": [],
+                    "meetingLinked": false
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "onenoteSection",
@@ -120,6 +138,7 @@
         "config": {
           "initialTool": "onenote",
           "onenote": {
+            "notebookName": "BPV-Logboek — Installatiebedrijf Noordzee",
             "sections": [
               {
                 "id": "sec1",
@@ -127,7 +146,7 @@
                 "pages": [
                   {
                     "id": "p1",
-                    "title": "Dag 1",
+                    "title": "Dag 1 — Introductie werkplaats",
                     "content": "",
                     "tags": [],
                     "meetingLinked": false
@@ -166,6 +185,24 @@
         ],
         "config": {
           "initialTool": "onenote",
+          "onenote": {
+            "notebookName": "Werkplaatsnotities — Installatiebedrijf Noordzee",
+            "sections": [
+              {
+                "id": "sec1",
+                "name": "Werkplaats & Gereedschap",
+                "pages": [
+                  {
+                    "id": "p1",
+                    "title": "PBM-regels magazijn",
+                    "content": "Veiligheidsschoenen S3 en gehoorbescherming verplicht in hal 2.",
+                    "tags": [],
+                    "meetingLinked": false
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "onenoteSection",
@@ -255,7 +292,7 @@
         "title": "Opdracht 1: Actiepunten markeren met OneNote-tag Taak",
         "engine": "productivity",
         "briefing": "Open je OneNote-pagina, vul de afspraken met je praktijkopleider aan (≥35 tekens) en zet de tag \"Tag: Taak\" aan.",
-        "hint": "Vul tekst in en klik op \"Tag: Taak\".",
+        "hint": "Klik op het gelinieerde OneNote-notitieblad, schrijf minimaal 35 tekens aan stage-afspraken uit en klik op \"Tag: Taak\" (Ctrl+1).",
         "checklist": [
           {
             "id": "c1",
@@ -269,14 +306,15 @@
         "config": {
           "initialTool": "onenote",
           "onenote": {
+            "notebookName": "Maandagoverleg — Installatiebedrijf Noordzee",
             "sections": [
               {
                 "id": "sec1",
-                "name": "BPV",
+                "name": "BPV-Overleg",
                 "pages": [
                   {
                     "id": "p1",
-                    "title": "Actiepunten",
+                    "title": "Actiepunten Week 2",
                     "content": "",
                     "tags": [],
                     "meetingLinked": false
@@ -315,6 +353,24 @@
         ],
         "config": {
           "initialTool": "onenote",
+          "onenote": {
+            "notebookName": "Teamnotities Balie & Magazijn",
+            "sections": [
+              {
+                "id": "sec1",
+                "name": "Weekstarts",
+                "pages": [
+                  {
+                    "id": "p1",
+                    "title": "Maandagstart — Besteldeadline leverancier",
+                    "content": "Bestelling kleurmateriaal moet uiterlijk woensdag 12:00 uur doorgegeven worden aan magazijnbeheer.",
+                    "tags": [],
+                    "meetingLinked": false
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "onenotePage",
@@ -345,6 +401,24 @@
         ],
         "config": {
           "initialTool": "onenote",
+          "onenote": {
+            "notebookName": "BPV-Voortgang — Westpoort N2",
+            "sections": [
+              {
+                "id": "sec1",
+                "name": "Gesprekken",
+                "pages": [
+                  {
+                    "id": "p1",
+                    "title": "Kennismakingsgesprek",
+                    "content": "Leerdoelen afgestemd: zelfstandig werkbonnen invullen en klantvriendelijk afhandelen.",
+                    "tags": [],
+                    "meetingLinked": false
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "onenotePage",
@@ -413,7 +487,7 @@
     "spiekbriefje": [
       {
         "titel": "Microsoft Forms",
-        "tekst": "Voeg duidelijke vragen toe, zet belangrijke vragen op \"Verplicht\" en test je formulier altijd via \"Voorbeeld testen & indienen\"."
+        "tekst": "Voeg duidelijke vragen toe, zet belangrijke vragen op \"Verplicht\" en test je formulier altijd via \"Voorbeeld\" door een testantwoord in te vullen en op \"Verzenden\" te klikken."
       },
       {
         "titel": "Vragen bouwen & Verplicht aanzetten",
@@ -421,7 +495,7 @@
       },
       {
         "titel": "Testen via Voorbeeld",
-        "tekst": "Klik altijd eerst op Voorbeeld om je formulier zelf in te vullen en controleer via Delen dat alleen de juiste doelgroep kan antwoorden."
+        "tekst": "Klik altijd eerst op Voorbeeld om je formulier zelf in te vullen en te verzenden, en controleer via Delen dat alleen de juiste doelgroep kan antwoorden."
       }
     ],
     "docenttips": "Laat studenten hun eigen formulier altijd één keer in de voorbeeldmodus invullen; slordige vraagformuleringen vallen dan direct op.",
@@ -434,8 +508,8 @@
         "id": "n2-onenote-forms-planner-w3-m1",
         "title": "Opdracht 1: Feedbackformulier uitbreiden en vragen verplicht maken",
         "engine": "productivity",
-        "briefing": "Open het tabblad \"Microsoft Forms\". Voeg een tweede vraag toe (minimaal 2 vragen in totaal) en zet op minimaal één vraag de knop \"Verplicht\" aan.",
-        "hint": "Typ onderaan een vraagtekst → + Vraag toevoegen, klik daarna bij een vraag op \"Verplicht\".",
+        "briefing": "Open het tabblad \"Microsoft Forms\" van Sportcentrum Sloterdijk. Voeg een tweede vraag toe (minimaal 2 vragen in totaal) en zet op minimaal één vraag de knop \"Verplicht\" aan.",
+        "hint": "Klik op \"+ Nieuwe toevoegen\", typ je vraagtekst en druk op + Vraag toevoegen; klik daarna op een vraagkaart op \"Verplicht\".",
         "checklist": [
           {
             "id": "c1",
@@ -448,6 +522,23 @@
         ],
         "config": {
           "initialTool": "forms",
+          "forms": {
+            "title": "Klantfeedback Sportcentrum Sloterdijk",
+            "sections": 1,
+            "questions": [
+              {
+                "id": "q1",
+                "text": "Hoe tevreden ben je over de ontvangst bij de sportbalie?",
+                "qType": "rating",
+                "required": false,
+                "validation": "",
+                "branchTo": ""
+              }
+            ],
+            "shareScope": "anyone",
+            "previewSubmitted": false,
+            "linkedToPlanner": false
+          },
           "checks": {
             "c1": {
               "type": "formsQuestions",
@@ -465,8 +556,8 @@
         "id": "n2-onenote-forms-planner-w3-m2",
         "title": "Opdracht 2: Intern formulier veilig delen en testen via Voorbeeld",
         "engine": "productivity",
-        "briefing": "Beperk de toegang tot \"Alleen binnen organisatie delen\" (AVG-veilig voor interne enquêtes) en klik op \"Voorbeeld testen & indienen\".",
-        "hint": "Open in de opdrachtbalk bovenaan \"Verzamelen van antwoorden\" voor \"Alleen personen in mijn organisatie\" en klik daarna bovenaan op \"Voorbeeld\".",
+        "briefing": "Beperk de toegang van het interne medewerkerformulier tot \"Alleen binnen organisatie delen\" (AVG-veilig) en test het formulier door \"Voorbeeld\" te openen, een testantwoord in te vullen en op \"Verzenden\" te klikken.",
+        "hint": "Open bovenaan \"Verzamelen van antwoorden\" en kies \"Alleen personen in mijn organisatie\"; klik daarna op \"Voorbeeld\", vul een testantwoord in en klik op \"Verzenden\".",
         "checklist": [
           {
             "id": "c1",
@@ -474,11 +565,41 @@
           },
           {
             "id": "c2",
-            "label": "Formulier getest via Voorbeeld testen & indienen"
+            "label": "Formulier getest via Voorbeeld → Verzenden"
           }
         ],
         "config": {
           "initialTool": "forms",
+          "forms": {
+            "title": "Interne Roostervoorkeuren — Sportcentrum Sloterdijk",
+            "sections": 1,
+            "questions": [
+              {
+                "id": "q1",
+                "text": "Welke dienst heeft jouw voorkeur voor de komende maand?",
+                "qType": "choice",
+                "options": [
+                  "Ochtenddienst (07:00–13:00)",
+                  "Avonddienst (16:00–22:00)",
+                  "Weekenddienst"
+                ],
+                "required": true,
+                "validation": "",
+                "branchTo": ""
+              },
+              {
+                "id": "q2",
+                "text": "Heb je nog een opmerking voor de planner?",
+                "qType": "text",
+                "required": false,
+                "validation": "",
+                "branchTo": ""
+              }
+            ],
+            "shareScope": "anyone",
+            "previewSubmitted": false,
+            "linkedToPlanner": false
+          },
           "checks": {
             "c1": {
               "type": "formsShare",
@@ -495,7 +616,7 @@
         "id": "n2-onenote-forms-planner-w3-m3",
         "title": "Opdracht 3: Aanmeldformulier met 3 vragen en validatie opleveren",
         "engine": "productivity",
-        "briefing": "Voeg twee vragen toe (totaal ≥3 vragen) en stel op één vraag \"Validatie (1–10)\" in zodat alleen geldige cijfers worden geaccepteerd.",
+        "briefing": "Voeg twee vragen toe aan het proeflesformulier (totaal ≥3 vragen) en stel op één vraag \"Validatie (1–10)\" in zodat alleen geldige cijfers worden geaccepteerd.",
         "hint": "Voeg vragen toe via \"+ Nieuwe toevoegen\" en klik op een vraagkaart op \"•••\" voor \"Beperkingen: Validatie (1–10)\".",
         "checklist": [
           {
@@ -509,6 +630,23 @@
         ],
         "config": {
           "initialTool": "forms",
+          "forms": {
+            "title": "Aanmelding Proefles — Sportcentrum Sloterdijk",
+            "sections": 1,
+            "questions": [
+              {
+                "id": "q1",
+                "text": "Welk rapportcijfer (1–10) geef je jouw huidige conditie?",
+                "qType": "text",
+                "required": false,
+                "validation": "",
+                "branchTo": ""
+              }
+            ],
+            "shareScope": "org",
+            "previewSubmitted": false,
+            "linkedToPlanner": false
+          },
           "checks": {
             "c1": {
               "type": "formsQuestions",
@@ -597,8 +735,8 @@
         "id": "n2-onenote-forms-planner-w4-m1",
         "title": "Opdracht 1: Taakkaart toewijzen en verplaatsen naar Bezig",
         "engine": "productivity",
-        "briefing": "Open het tabblad \"Microsoft Planner\". Selecteer de taakkaart, wijs een eigenaar toe (bijv. jouw naam), kies een einddatum en verplaats de kaart naar bucket \"Bezig\".",
-        "hint": "Selecteer de taak, vul eigenaar + datum + bucket \"Bezig\" in en klik \"Taak opslaan\".",
+        "briefing": "Open het tabblad \"Microsoft Planner\" van het magazijnteam. Selecteer de taakkaart \"Retourzendingen scannen en boeken\", wijs een eigenaar toe (bijv. jouw naam), kies een einddatum en verplaats de kaart naar bucket \"Bezig\".",
+        "hint": "Selecteer \"Retourzendingen scannen en boeken\", vul eigenaar + datum + bucket \"Bezig\" in en klik \"Taak opslaan\".",
         "checklist": [
           {
             "id": "c1",
@@ -611,6 +749,70 @@
         ],
         "config": {
           "initialTool": "planner",
+          "planner": {
+            "buckets": [
+              {
+                "id": "todo",
+                "name": "Te doen"
+              },
+              {
+                "id": "doing",
+                "name": "Bezig"
+              },
+              {
+                "id": "done",
+                "name": "Afgerond"
+              }
+            ],
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "Retourzendingen scannen en boeken",
+                "assignee": "",
+                "dueDate": "",
+                "overdue": false,
+                "priority": "important",
+                "labels": [
+                  "Stage",
+                  "Controle"
+                ],
+                "notes": "Alle retouren van laadperron B vóór 16:00 uur verwerken in het voorraadsysteem.",
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Pakbonnen controleren",
+                    "done": false
+                  },
+                  {
+                    "id": "ck2",
+                    "text": "Retouren inboeken in scanner",
+                    "done": false
+                  }
+                ]
+              },
+              {
+                "id": "k2",
+                "bucketId": "doing",
+                "title": "Palletplaatsen gangpad 3 aanvullen",
+                "assignee": "M. El Amrani",
+                "dueDate": "2026-06-22",
+                "overdue": false,
+                "priority": "medium",
+                "labels": [
+                  "Overleg"
+                ],
+                "notes": "Heftruckcontrole vooraf uitgevoerd.",
+                "checklist": [
+                  {
+                    "id": "ck3",
+                    "text": "Lijst opgehaald bij voorman",
+                    "done": true
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "plannerCard",
@@ -630,7 +832,7 @@
         "id": "n2-onenote-forms-planner-w4-m2",
         "title": "Opdracht 2: Subtaken afvinken en taak afronden",
         "engine": "productivity",
-        "briefing": "Vink alle subtaken op de taakkaart af en verplaats de kaart daarna naar bucket \"Afgerond\".",
+        "briefing": "Vink alle subtaken op de taakkaart \"Bestelling verpakkingsmateriaal vrijgeven\" af en verplaats de kaart daarna naar bucket \"Afgerond\".",
         "hint": "Klik op beide checklist-knoppen onderaan en kies daarna bucket \"Afgerond\" → Taak opslaan.",
         "checklist": [
           {
@@ -644,6 +846,69 @@
         ],
         "config": {
           "initialTool": "planner",
+          "planner": {
+            "buckets": [
+              {
+                "id": "todo",
+                "name": "Te doen"
+              },
+              {
+                "id": "doing",
+                "name": "Bezig"
+              },
+              {
+                "id": "done",
+                "name": "Afgerond"
+              }
+            ],
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "doing",
+                "title": "Bestelling verpakkingsmateriaal vrijgeven",
+                "assignee": "S. de Vries",
+                "dueDate": "2026-06-24",
+                "overdue": false,
+                "priority": "important",
+                "labels": [
+                  "Controle"
+                ],
+                "notes": "Dozen maat M en tape zijn geleverd op laadperron A.",
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Aantal pallets nageteld",
+                    "done": false
+                  },
+                  {
+                    "id": "ck2",
+                    "text": "Pakbon getekend en gearchiveerd",
+                    "done": false
+                  }
+                ]
+              },
+              {
+                "id": "k2",
+                "bucketId": "done",
+                "title": "Ochtendbriefing magazijn bijgewoond",
+                "assignee": "D. Bakker",
+                "dueDate": "2026-06-21",
+                "overdue": false,
+                "priority": "low",
+                "labels": [
+                  "Overleg"
+                ],
+                "notes": "Dagverdeling afgestemd met voorman.",
+                "checklist": [
+                  {
+                    "id": "ck3",
+                    "text": "Veiligheidspunt besproken",
+                    "done": true
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "plannerCard",
@@ -662,7 +927,7 @@
         "id": "n2-onenote-forms-planner-w4-m3",
         "title": "Opdracht 3: Nieuwe bucket en extra projecttaak aanmaken",
         "engine": "productivity",
-        "briefing": "Voeg een nieuwe bucket \"Controle\" toe aan het Planner-bord en maak een nieuwe taak aan (minimaal 2 kaarten op het bord).",
+        "briefing": "Voeg een nieuwe bucket \"Controle\" toe aan het magazijn-Planner-bord en maak een nieuwe taak aan (minimaal 2 kaarten op het bord).",
         "hint": "Gebruik \"+ Bucket toevoegen\" (rechts naast de kolommen) en \"+ Taak toevoegen\" (onderaan de bucketkolom).",
         "checklist": [
           {
@@ -676,6 +941,44 @@
         ],
         "config": {
           "initialTool": "planner",
+          "planner": {
+            "buckets": [
+              {
+                "id": "todo",
+                "name": "Te doen"
+              },
+              {
+                "id": "doing",
+                "name": "Bezig"
+              },
+              {
+                "id": "done",
+                "name": "Afgerond"
+              }
+            ],
+            "cards": [
+              {
+                "id": "k1",
+                "bucketId": "todo",
+                "title": "Voorraad telling magazijnvak B",
+                "assignee": "L. Vermeer",
+                "dueDate": "2026-06-26",
+                "overdue": false,
+                "priority": "medium",
+                "labels": [
+                  "Stage"
+                ],
+                "notes": "Eerste ronde telling voor maandafsluiting.",
+                "checklist": [
+                  {
+                    "id": "ck1",
+                    "text": "Barcodescanner ophalen",
+                    "done": false
+                  }
+                ]
+              }
+            ]
+          },
           "checks": {
             "c1": {
               "type": "plannerBucket",
@@ -750,7 +1053,7 @@
       },
       {
         "titel": "Controle vóór afronding",
-        "tekst": "Test je formulier altijd via Voorbeeld, beperk delen tot je organisatie en vink alle subtaken op je Planner-kaart af vóór verplaatsen naar Afgerond."
+        "tekst": "Test je formulier altijd via Voorbeeld → vul een testantwoord in → Verzenden, beperk delen tot je organisatie en vink alle subtaken op je Planner-kaart af vóór verplaatsen naar Afgerond."
       }
     ],
     "docenttips": "Laat studenten bewust zien hoe dezelfde klantcasus door drie apps reist: vastleggen (OneNote) → uitvragen (Forms) → uitvoeren (Planner).",
@@ -778,6 +1081,7 @@
         "config": {
           "initialTool": "onenote",
           "onenote": {
+            "notebookName": "Klantmeldingen & BPV — Westpoort",
             "sections": [
               {
                 "id": "sec1",
@@ -812,8 +1116,8 @@
         "id": "n2-onenote-forms-planner-w5-m2",
         "title": "Praktijkproef 2 (Forms): Kort evaluatieformulier bouwen en testen",
         "engine": "productivity",
-        "briefing": "Open Microsoft Forms, voeg een tweede vraag toe, zet \"Verplicht\" aan, beperk tot organisatie en dien een test in via Voorbeeld.",
-        "hint": "Zorg voor ≥2 vragen, Verplicht aan, Alleen binnen organisatie en Voorbeeld testen.",
+        "briefing": "Open Microsoft Forms, voeg een tweede vraag toe, zet \"Verplicht\" aan, beperk delen tot je organisatie en test het formulier via Voorbeeld door een testantwoord in te vullen en op Verzenden te klikken.",
+        "hint": "Zorg voor ≥2 vragen, zet Verplicht aan, kies Alleen binnen organisatie en open daarna Voorbeeld om een testantwoord in te vullen en op Verzenden te klikken.",
         "checklist": [
           {
             "id": "c1",
@@ -821,7 +1125,7 @@
           },
           {
             "id": "c2",
-            "label": "Alleen organisatie + testinzending geslaagd"
+            "label": "Alleen organisatie + testinzending via Voorbeeld → Verzenden geslaagd"
           }
         ],
         "config": {
@@ -913,6 +1217,12 @@
                 "assignee": "",
                 "dueDate": "",
                 "overdue": false,
+                "priority": "important",
+                "labels": [
+                  "Stage",
+                  "Controle"
+                ],
+                "notes": "Laatste praktijkpunten aftekenen voor einde van week 5.",
                 "checklist": [
                   {
                     "id": "ck1",
@@ -933,6 +1243,11 @@
                 "assignee": "S. Bakker",
                 "dueDate": "2026-06-20",
                 "overdue": false,
+                "priority": "medium",
+                "labels": [
+                  "Overleg"
+                ],
+                "notes": "Nieuwe opleidingsgidsen ontvangen van drukkerij.",
                 "checklist": [
                   {
                     "id": "ck3",

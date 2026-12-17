@@ -57,12 +57,14 @@
     { id: 'Zeer vertrouwelijk', color: '#A4262C' },
   ];
   const PII_TYPES = [
-    { id: 'bsn', label: 'Burgerservicenummer (BSN)', re: /\bBSN\b|\b\d{9}\b/i },
-    { id: 'iban', label: 'IBAN-bankrekeningnummer', re: /\b[A-Z]{2}\d{2}\s?[A-Z]{4}\s?\d{6,10}\b/ },
-    { id: 'phone', label: 'Telefoonnummer', re: /(\+31|\b0)\s?6[\s-]?\d{8}\b|\b0\d{2,3}[\s-]\d{6,7}\b/ },
-    { id: 'email', label: 'E-mailadres', re: /[^\s@]+@[^\s@]+\.[a-z]{2,}/i },
-    { id: 'address', label: 'Adres / postcode', re: /\b\d{4}\s?[A-Z]{2}\b|\b[a-z]+(straat|laan|weg|plein|gracht)\s\d+/i },
-    { id: 'birth', label: 'Geboortedatum', re: /\b\d{1,2}[-/]\d{1,2}[-/](19|20)\d{2}\b|geboren/i },
+    { id: 'bsn', label: 'Burgerservicenummer (BSN)', special: true, re: /\bBSN\b|\b\d{9}\b/i },
+    { id: 'medical', label: 'Medische / gezondheidsgegevens', special: true, re: /\b(?:diabetes|diagnose|medicatie|pati[eë]ntnr|allergie|ziekmelding|astma|medisch)\b/i },
+    { id: 'empid', label: 'Personeels-, klant- of studentnummer', special: false, re: /\b(?:personeels(?:nr|nummer)|klant(?:nr|nummer)|student(?:nr|nummer)|dossier(?:nr|nummer))\b/i },
+    { id: 'iban', label: 'IBAN-bankrekeningnummer', special: false, re: /\b[A-Z]{2}\d{2}\s?[A-Z]{4}\s?\d{6,10}\b/ },
+    { id: 'phone', label: 'Telefoonnummer', special: false, re: /(\+31|\b0)\s?6[\s-]?\d{8}\b|\b0\d{2,3}[\s-]\d{6,7}\b/ },
+    { id: 'email', label: 'E-mailadres', special: false, re: /[^\s@]+@[^\s@]+\.[a-z]{2,}/i },
+    { id: 'address', label: 'Adres / postcode', special: false, re: /\b\d{4}\s?[A-Z]{2}\b|\b[a-z]+(straat|laan|weg|plein|gracht)\s\d+/i },
+    { id: 'birth', label: 'Geboortedatum', special: false, re: /\b\d{1,2}[-/]\d{1,2}[-/](19|20)\d{2}\b|geboren|\bgeb\./i },
   ];
   const COPILOT_PII_RULES = [
     { id: 'bsn', label: 'BSN (burgerservicenummer)', re: /\bbsn\b|\b\d{9}\b/i },
@@ -71,6 +73,16 @@
     { id: 'email', label: 'e-mailadres', re: /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|@prive/i },
     { id: 'secret', label: 'gevoelig persoons- of inloggegeven (wachtwoord, geboortedatum, pincode of paspoort)', re: /\b(?:wachtwoord|geboortedatum|pincode|paspoort)\b/i },
   ];
+
+  function classifyPiiSpan(text) {
+    const s = String(text || '');
+    for (let i = 0; i < PII_TYPES.length; i += 1) {
+      if (PII_TYPES[i].re.test(s)) {
+        return PII_TYPES[i];
+      }
+    }
+    return { id: 'identity', label: 'Direct persoonsgegeven (naam/identiteit)', special: false };
+  }
 
   function stripSafeCopilotPlaceholders(text) {
     return String(text || '').replace(/\[[^[\]\d@]{2,32}\]/g, ' ');
@@ -120,7 +132,13 @@
     return (n < 10 ? '0' : '') + n;
   }
 
-  function scorePassphrase(pw) {
+  const WEAK_PW_RULES = [
+    { re: /welkom|wachtwoord|password/i, label: 'veelgebruikt woord (welkom/wachtwoord/password)' },
+    { re: /qwerty|12345|abcdef/i, label: 'voorspelbare toetsenbord- of tekenreeks (qwerty/12345/abcdef)' },
+    { re: /(.)\1{3,}/i, label: 'herhaalde tekens (4× hetzelfde teken achter elkaar)' },
+  ];
+
+  function analyzePassphrase(pw) {
     const s = String(pw || '');
     let score = 0;
     if (s.length >= 12) score += 35;
@@ -129,7 +147,42 @@
     if (/[a-z]/.test(s)) score += 15;
     if (/\d/.test(s)) score += 15;
     if (/[^A-Za-z0-9]/.test(s)) score += 15;
-    return Math.min(100, score);
+    score = Math.min(100, score);
+
+    let weakPattern = '';
+    for (let i = 0; i < WEAK_PW_RULES.length; i += 1) {
+      if (WEAK_PW_RULES[i].re.test(s)) {
+        weakPattern = WEAK_PW_RULES[i].label;
+        break;
+      }
+    }
+    if (weakPattern) {
+      score = Math.min(score, 45);
+    }
+
+    let crackLabel = '';
+    let crackTier = '';
+    if (s.length > 0) {
+      if (weakPattern || score < 50) {
+        crackLabel = 'Kraakduur: seconden';
+        crackTier = 'danger';
+      } else if (score < 80) {
+        crackLabel = 'Kraakduur: uren tot dagen';
+        crackTier = 'warn';
+      } else if (s.length >= 16) {
+        crackLabel = 'Kraakduur: eeuwen';
+        crackTier = 'ok';
+      } else {
+        crackLabel = 'Kraakduur: jaren';
+        crackTier = 'ok';
+      }
+    }
+
+    return { score, weakPattern, crackLabel, crackTier };
+  }
+
+  function scorePassphrase(pw) {
+    return analyzePassphrase(pw).score;
   }
 
   function createInitialState(config) {
@@ -218,8 +271,8 @@
         const safe = state.phishing.flags.filter(function (f) { return !f.isRedFlag; });
         const allRed = reds.length > 0 && reds.every(function (f) { return f.marked === true; });
         const noFalse = safe.every(function (f) { return f.marked === false; });
-        const actOk = !rule.requiredAction || state.phishing.actionTaken === rule.requiredAction || (rule.anySafeAction && Boolean(state.phishing.actionTaken));
-        return allRed && noFalse && actOk;
+        const actOk = Boolean(!rule.requiredAction || state.phishing.actionTaken === rule.requiredAction || (rule.anySafeAction && state.phishing.actionTaken));
+        return Boolean(allRed && noFalse && actOk);
       }
       case 'copilotPiiScrubbed':
         return state.copilot.piiScrubbed === true;
@@ -261,7 +314,7 @@
     let allPassed = keys.length > 0;
     for (let i = 0; i < keys.length; i += 1) {
       const k = keys[i];
-      const ok = evaluateSingleRule(state, rules[k]);
+      const ok = Boolean(evaluateSingleRule(state, rules[k]));
       statusMap[k] = ok;
       if (!ok) allPassed = false;
     }
@@ -271,13 +324,65 @@
   // Which part of a phishing message a flag label refers to (sender, link, urgency, ...).
   function classifyFlag(label) {
     const l = String(label || '').toLowerCase();
-    if (/afzender|nummer|sticker|naam van de|verzonden door/.test(l)) return 'sender';
-    if (/link|url|http|domein|website|koppeling|\.xyz|\.ru|\.top/.test(l)) return 'link';
-    if (/tijd|dreig|spoed|binnen|direct|vandaag|urgent|druk|deadline|minuten|haast|onmiddellijk|vernietig/.test(l)) return 'urgency';
-    if (/wachtwoord|inlog|betaal|bedrag|iban|overmaken|gegevens/.test(l)) return 'request';
+    if (/afzender|gespoofd|directiedomein|nummer|sticker|naam van de|verzonden door/.test(l)) return 'sender';
+    if (/link|url|http|domein|website|koppeling|\.invalid|\.xyz|\.ru|\.top|\.co|\.biz|\.click/.test(l)) return 'link';
+    if (/tijd|dreig|spoed|binnen|\bdirect\b|vandaag|urgent|druk|deadline|minuten|haast|onmiddellijk|vernietig/.test(l)) return 'urgency';
     if (/valuta|€|euro/.test(l)) return 'currency';
+    if (/wachtwoord|inlog|betaal|bedrag|iban|overmaken|gegevens/.test(l)) return 'request';
     if (/qr/.test(l)) return 'qrcode';
     return '';
+  }
+
+  function extractPhishingUrlPreview(message) {
+    const src = String(message || '');
+    const rx = /(https?:\/\/)?([a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:invalid|ru|tk|xyz|info|com|nl|net|org|co|top|biz|click)(?:\/[^\s<),;]*)?)/gi;
+    let m;
+    while ((m = rx.exec(src)) !== null) {
+      if (m.index > 0 && src.charAt(m.index - 1) === '@') continue;
+      const proto = m[1] ? m[1].toLowerCase() : '';
+      const cleanHostPath = m[2].replace(/[.,;:!?)]+$/, '');
+      if (!cleanHostPath) continue;
+      const host = cleanHostPath.split('/')[0].toLowerCase();
+      const isExternal = !/(?:^|\.)rocva\.nl$/i.test(host);
+      const isInsecureHttp = proto === 'http://';
+      const displayUrl = proto ? (proto + cleanHostPath) : cleanHostPath;
+      return {
+        url: displayUrl,
+        host,
+        proto,
+        isExternal,
+        isInsecureHttp,
+      };
+    }
+    return null;
+  }
+
+  function evaluatePromptQuality(copilot) {
+    const c = copilot || {};
+    const goalOk = String(c.goal || '').trim().length >= 8;
+    const ctxOk = String(c.context || '').trim().length >= 8;
+    const srcOk = String(c.source || '').trim().length >= 4;
+    const expOk = String(c.expectation || '').trim().length >= 6;
+    const score = (goalOk ? 25 : 0) + (ctxOk ? 25 : 0) + (srcOk ? 25 : 0) + (expOk ? 25 : 0);
+    const missing = [];
+    if (!goalOk) missing.push('Doel');
+    if (!ctxOk) missing.push('Context');
+    if (!srcOk) missing.push('Bron');
+    if (!expOk) missing.push('Verwachting');
+    let label = '';
+    if (score === 100) {
+      label = 'Uitstekend (100%) — complete prompt met Doel, Context, Bron en Verwachting!';
+    } else if (score === 0) {
+      label = 'Start (0%) — begin met Doel en vul daarna Context, Bron en Verwachting aan.';
+    } else {
+      const tier = score >= 75 ? 'Goed' : score >= 50 ? 'Redelijk' : 'Basis';
+      label = tier + ' (' + score + '%) — voeg nog ' + missing.join(' en ') + ' toe voor een gerichter resultaat.';
+    }
+    return { score, goalOk, ctxOk, srcOk, expOk, missing, label };
+  }
+
+  function isInternalSourceRef(sourceText) {
+    return /\.(?:docx?|xlsx?|pptx?|pdf)\b|handboek|dossier|sharepoint|intranet|rocva/i.test(String(sourceText || ''));
   }
 
   function senderParts(sender) {
@@ -311,6 +416,7 @@
       replyTo: 'collect@' + domain,
       spf: 'FAIL (IP 185.220.101.42 niet geautoriseerd voor rocva.nl)',
       dkim: 'FAIL (handtekening ongeldig of ontbreekt)',
+      dmarc: 'FAIL (p=reject — afzenderdomein niet geauthenticeerd)',
     };
   }
 
@@ -340,6 +446,7 @@
         sensLabel: 'Algemeen',
         cpFeedback: '',
         cpScope: 'work',
+        lastInspectedClaim: null,
       };
     }
     const ui = freshUi();
@@ -433,6 +540,9 @@
 
     function renderAppBar() {
       const meta = MODE_META[state.activeMode] || MODE_META.mfa;
+      const whereText = state.activeMode === 'copilot'
+        ? ('Chat · ' + (ui.cpScope === 'web' ? 'Web' : 'Werk'))
+        : meta.where;
       const modeMenu =
         '<div class="collab-menu__section">Werkbank kiezen</div>' +
         '<button type="button" class="collab-menu__item' + (state.activeMode === 'mfa' ? ' is-selected' : '') + '" role="menuitem" data-smode="mfa"><span>Wachtwoord &amp; MFA</span>' + (state.activeMode === 'mfa' ? '<span class="collab-menu__check">✓</span>' : '') + '</button>' +
@@ -456,8 +566,8 @@
         '<div class="collab-menubar sec-appbar sec-appbar--' + escapeHtml(state.activeMode) + '" role="toolbar" aria-label="Cyber en AI menubalk">' +
           '<span class="sec-appbar__app">' + glyph + '<strong>' + escapeHtml(meta.app) + '</strong></span>' +
           (state.activeMode === 'mfa'
-            ? '<span class="sec-appbar__url">' + secIco('lock', 13) + '<span>' + escapeHtml(meta.where) + '</span></span>'
-            : '<span class="sec-appbar__where">' + escapeHtml(meta.where) + '</span>') +
+            ? '<span class="sec-appbar__url">' + secIco('lock', 13) + '<span>' + escapeHtml(whereText) + '</span></span>'
+            : '<span class="sec-appbar__where" data-sec-where="true">' + escapeHtml(whereText) + '</span>') +
           '<span class="sec-appbar__spacer"></span>' +
           renderDrop('mode', 'Werkbank ▾', modeMenu) +
           renderDrop('audit', 'Beeld &amp; AVG-audit ▾', auditMenu) +
@@ -474,10 +584,12 @@
         c.expectation ? 'Verwachting: ' + c.expectation : '',
       ].filter(Boolean);
       const combined = parts.join(' | ');
-      const hasRisk = /\bbsn\b|\b\d{9}\b|@prive|wachtwoord/i.test(combined);
+      const rawCombined = (c.goal || '') + ' ' + (c.context || '') + ' ' + (c.source || '') + ' ' + (c.expectation || '');
+      const piiHit = detectCopilotPiiCategory(rawCombined);
       return {
         text: combined || 'Vul hierboven Doel, Context, Bron en Verwachting in om je Microsoft 365 Copilot-prompt live op te bouwen…',
-        hasRisk,
+        hasRisk: Boolean(piiHit),
+        piiLabel: piiHit ? piiHit.label : '',
       };
     }
 
@@ -522,18 +634,21 @@
       if (m.pushPromptVisible && m.pushDecision !== 'denied') {
         return phoneShell(head,
           '<div class="sec-auth-card sec-phone-card">' +
-            '<span class="sec-auth-alert">5 aanvragen in 2 minuten · ' + clockNow() + '</span>' +
+            '<span class="sec-auth-alert">5 aanvragen in 2 minuten · 03:14</span>' +
             '<strong class="sec-auth-title">Aanmeldingsaanvraag goedkeuren?</strong>' +
             '<span class="sec-auth-acct">ROC van Amsterdam<br>student@rocva.nl</span>' +
-            '<span class="sec-auth-loc sec-inline-lbl">' + secIco('pin', 14) + '<span>Onbekende locatie · onbekend apparaat</span></span>' +
-            '<span class="sec-auth-note">Je bent op dit moment zelf níét aan het aanmelden.</span>' +
+            '<div class="sec-auth-telemetry" role="note" aria-label="Verdachte aanmeldgegevens">' +
+              '<span class="sec-auth-loc sec-inline-lbl">' + secIco('pin', 14) + '<span>Locatie: Boekarest (RO) · IP 185.220.101.42</span></span>' +
+              '<span class="sec-auth-telemetry__row">App: Microsoft 365 Mail · Chrome op Linux · 03:14</span>' +
+            '</div>' +
+            '<span class="sec-auth-note">Je bent op dit moment zelf níét aan het aanmelden. Nummervergelijking beschermt je tegen push-moeheid: er staat geen getal op jouw scherm — keur dus nooit goed.</span>' +
             '<label class="sec-auth-label" for="sec-push-num">Voer het nummer in dat wordt weergegeven om u aan te melden.</label>' +
             '<input id="sec-push-num" type="text" inputmode="numeric" maxlength="2" class="collab-input sec-auth-num" data-sinput="push-number" value="' + escapeHtml(ui.pushNumber) + '" placeholder="Nummer" aria-label="Nummer uit aanmeldscherm">' +
             '<div class="sec-auth-actions">' +
               '<button type="button" class="collab-btn sec-auth-btn" data-sact="push-deny" aria-pressed="' + (m.pushDecision === 'denied') + '"><span>Nee, ik ben het niet</span><small>Weigeren — Ik was dit niet!</small></button>' +
               '<button type="button" class="collab-btn sec-auth-btn sec-auth-btn--yes" data-sact="push-approve">Ja</button>' +
             '</div>' +
-            '<button type="button" class="collab-btn sec-auth-report" data-sact="push-report" aria-pressed="' + m.reportedIt + '">Melden bij ICT &amp; wachtwoord wijzigen</button>' +
+            '<button type="button" class="collab-btn sec-auth-report" data-sact="push-report" aria-pressed="' + m.reportedIt + '">' + (m.reportedIt ? '✓ Gemeld bij ICT (weiger ook de aanvraag)' : 'Melden bij ICT &amp; wachtwoord wijzigen') + '</button>' +
           '</div>');
       }
       if (m.pushPromptVisible && m.pushDecision === 'denied') {
@@ -557,7 +672,8 @@
 
     function renderMfa() {
       const pw = state.mfa.passphrase;
-      const score = scorePassphrase(pw);
+      const analysis = analyzePassphrase(pw);
+      const score = analysis.score;
       const barColor = score >= 80 ? '#16a34a' : score >= 50 ? '#d97706' : '#dc2626';
       const m = state.mfa;
       return (
@@ -576,7 +692,13 @@
             '</div>' +
             '<div class="pw-meter-track" aria-label="Wachtwoordsterkte ' + score + '%"><div class="pw-meter-fill" data-pw-fill="true" style="width:' + score + '%;background:' + barColor + ';"></div></div>' +
             '<div class="pw-req-row" data-pw-reqs="true">' + pwReqsHtml(pw) + '</div>' +
-            '<span class="sec-signin__strength" data-pw-label="true">Sterkte: ' + score + '/100' + (strengthWord(score) ? ' · ' + strengthWord(score) : '') + ' (streef naar ≥80: minimaal 12 tekens, hoofdletter, kleine letter, cijfer en symbool).</span>' +
+            '<div class="sec-pw-meta">' +
+              '<span class="sec-signin__strength" data-pw-label="true">Sterkte: ' + score + '/100' + (strengthWord(score) ? ' · ' + strengthWord(score) : '') + ' (streef naar ≥80: minimaal 12 tekens, hoofdletter, kleine letter, cijfer en symbool).</span>' +
+              '<span class="sec-pw-crack' + (analysis.crackTier ? ' sec-pw-crack--' + analysis.crackTier : '') + '" data-pw-crack="true"' + (analysis.crackLabel ? '' : ' hidden') + '>' + escapeHtml(analysis.crackLabel) + '</span>' +
+            '</div>' +
+            '<div class="sec-pw-weak" data-pw-weak="true" role="alert"' + (analysis.weakPattern ? '' : ' hidden') + '>' +
+              (analysis.weakPattern ? 'Zwak patroon gedetecteerd: ' + escapeHtml(analysis.weakPattern) + '. Aanvallers raden dit binnen seconden — kies liever een unieke wachtwoordzin.' : '') +
+            '</div>' +
             '<div class="sec-signin__actions"><button type="button" class="collab-btn sec-ms-btn" data-sact="check-pw">Wachtwoord opslaan</button></div>' +
             '<div class="sec-signin__mfa">' +
               '<strong>Uw account veilig houden</strong>' +
@@ -650,7 +772,7 @@
               (detected.length
                 ? '<ul class="sec-purview__list">' +
                     detected.map(function (d) {
-                      return '<li class="' + (d.allRedacted ? 'is-done' : '') + '"><span class="sec-purview__type">' + escapeHtml(d.type.label) + '</span><span class="sec-purview__state">' + (d.allRedacted ? '✓ Geredigeerd' : d.hits.length + '× gevonden') + '</span></li>';
+                      return '<li class="' + (d.allRedacted ? 'is-done' : '') + '"><span class="sec-purview__type">' + escapeHtml(d.type.label) + (d.type.special ? ' <span class="collab-badge collab-badge--danger">Art. 9 AVG</span>' : '') + '</span><span class="sec-purview__state">' + (d.allRedacted ? '✓ Geredigeerd' : d.hits.length + '× gevonden') + '</span></li>';
                     }).join('') +
                   '</ul>'
                 : '<span class="sec-purview__sub">Geen standaard gevoelige informatietypen gevonden.</span>') +
@@ -670,22 +792,29 @@
         let mm;
         const rx = new RegExp(re.source, re.flags.indexOf('g') === -1 ? re.flags + 'g' : re.flags);
         while ((mm = rx.exec(msg)) !== null) {
+          if (isLink && mm.index > 0 && msg.charAt(mm.index - 1) === '@') continue;
           let txt = mm[0];
           if (isLink) txt = txt.replace(/[.,;:!?)]+$/, '');
           if (!txt) { rx.lastIndex += 1; continue; }
           ranges.push({ start: mm.index, end: mm.index + txt.length, cls: cls, link: Boolean(isLink) });
         }
       };
-      addAll(/https?:\/\/[^\s]+|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(xyz|ru|top|co|info|biz|click)(\/[^\s]*)?/i, 'link', true);
-      addAll(/spoed!?|binnen \d+\s*(minuten|min|uur)|vandaag[^.!?,]*|\bdirect\b|onmiddellijk|anders [^.!?]*/i, 'urgency', false);
+      addAll(/https?:\/\/[^\s]+|\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(invalid|nl|com|net|org|tk|xyz|ru|top|co|info|biz|click)(\/[^\s]*)?/i, 'link', true);
+      addAll(/spoed!?|(?:binnen|over) \d+\s*(minuten|min|uur)|vandaag(?:\s+(?:vóór|voor)\s+\d{1,2}:\d{2}(?:\s*uur)?|\s+binnen\s+\d+\s*(?:minuten|min|uur)|\s+nog|\s+vernietigd)?|\bdirect\b|onmiddellijk|anders [^.!?]*/i, 'urgency', false);
       addAll(/wachtwoord|log in|inloggen|maak [^.!?]*over|betaal[^.!?]*|IBAN [A-Z0-9]+/i, 'request', false);
       addAll(/€\s?[\d.,]+/, 'currency', false);
-      ranges.sort(function (a, b) { return a.start - b.start || b.end - a.end; });
-      const kept = [];
-      let lastEnd = -1;
-      ranges.forEach(function (r) {
-        if (r.start >= lastEnd) { kept.push(r); lastEnd = r.end; }
+      ranges.sort(function (a, b) {
+        if (a.link !== b.link) return a.link ? -1 : 1;
+        return a.start - b.start || b.end - a.end;
       });
+      const kept = [];
+      ranges.forEach(function (r) {
+        const overlaps = kept.some(function (k) {
+          return r.start < k.end && r.end > k.start;
+        });
+        if (!overlaps) kept.push(r);
+      });
+      kept.sort(function (a, b) { return a.start - b.start; });
       let out = '';
       let pos = 0;
       kept.forEach(function (r) {
@@ -764,11 +893,18 @@
               '<div class="sec-ol-headers__row"><span>Reply-To:</span><code>' + escapeHtml(hdrs.replyTo) + '</code></div>' +
               '<div class="sec-ol-headers__row"><span>SPF:</span><code class="is-fail">' + escapeHtml(hdrs.spf) + '</code></div>' +
               '<div class="sec-ol-headers__row"><span>DKIM:</span><code class="is-fail">' + escapeHtml(hdrs.dkim) + '</code></div>' +
+              '<div class="sec-ol-headers__row"><span>DMARC:</span><code class="is-fail">' + escapeHtml(hdrs.dmarc) + '</code></div>' +
             '</div>'
           : '';
-        const urlMatch = /(?:https?:\/\/)?([a-z0-9.-]+\.(?:invalid|ru|tk|xyz|info|com|nl)\/[^\s<),;]+)/i.exec(p.message || '');
-        const urlPreviewBar = urlMatch
-          ? '<div class="sec-ol-urlbar" role="note" aria-label="Linkvoorbeeld onderaan venster">' + secIco('warn', 13) + '<span>Linkvoorbeeld: <code>https://' + escapeHtml(urlMatch[1]) + '</code> · <strong>Extern domein (geen rocva.nl)</strong></span></div>'
+        const urlInfo = extractPhishingUrlPreview(p.message);
+        const urlPreviewBar = urlInfo
+          ? '<div class="sec-ol-urlbar' + (urlInfo.isInsecureHttp ? ' sec-ol-urlbar--http' : '') + '" role="note" aria-label="Linkvoorbeeld onderaan venster">' +
+              secIco('warn', 13) +
+              '<span>Linkvoorbeeld: <code>' + escapeHtml(urlInfo.url) + '</code>' +
+                (urlInfo.isInsecureHttp ? ' · <strong class="sec-ol-urlbar__http">Onbeveiligd (http://)</strong>' : '') +
+                ' · <strong>' + (urlInfo.isExternal ? 'Extern domein (geen rocva.nl)' : 'Intern domein (rocva.nl)') + '</strong>' +
+              '</span>' +
+            '</div>'
           : '';
         viewer =
           '<div class="sec-ol">' +
@@ -844,17 +980,32 @@
       const c = state.copilot;
       const reqs = getCopilotPromptRequirements();
       const preview = buildCopilotPromptPreview();
+      const pq = evaluatePromptQuality(c);
       const srcName = c.source.trim() || 'Handboek Westpoort.docx';
-      const goalOk = c.goal.trim().length >= 8;
-      const ctxOk = c.context.trim().length >= 8;
-      const srcOk = c.source.trim().length >= 4;
-      const expOk = c.expectation.trim().length >= 6;
+      const isWorkScope = ui.cpScope !== 'web';
+      const showWebInternalWarn = !isWorkScope && isInternalSourceRef(c.source);
+      const totalHalls = c.aiOutputs.filter(function (o) { return o.isHallucination; }).length;
+      const flaggedHalls = c.aiOutputs.filter(function (o) { return o.isHallucination && o.flagged; }).length;
+      const allHallsFound = totalHalls > 0 && flaggedHalls === totalHalls;
+
       const claims = c.aiOutputs.map(function (o, idx) {
+        const citeHtml = o.isHallucination
+          ? ' <span class="sec-cop-unverified">[Bron controleren]</span>'
+          : ' <sup class="sec-cop-cite">' + ((idx % 2) + 1) + '</sup>';
+        const showExplain = (o.flagged || ui.lastInspectedClaim === o.id) && (o.explanation || o.flagged);
+        const explainText = o.explanation
+          ? o.explanation
+          : (o.flagged ? 'Geen betrouwbare bron gevonden voor deze bewering — controleer AI-output altijd tegen officiële werkdocumenten.' : '');
         return (
-          '<button type="button" class="sec-span-btn sec-cop-claim' + (o.flagged ? ' is-flagged' : '') + '" data-sact="toggle-hall" data-aoid="' + escapeHtml(o.id) + '" aria-pressed="' + o.flagged + '" title="' + (o.flagged ? 'Markering als onjuist opheffen' : 'Markeren als onjuist / hallucinatie') + '">' +
-            '<span class="sec-cop-claim__text">' + (o.flagged ? '<strong>Fout/Hallucinatie gemarkeerd:</strong> ' : '') + escapeHtml(o.text) + ' <sup class="sec-cop-cite">' + ((idx % 2) + 1) + '</sup></span>' +
-            '<span class="sec-cop-claim__flag" aria-hidden="true">' + secIco('flag', 14) + '</span>' +
-          '</button>'
+          '<div class="sec-cop-claimwrap">' +
+            '<button type="button" class="sec-span-btn sec-cop-claim' + (o.flagged ? ' is-flagged' : '') + '" data-sact="toggle-hall" data-aoid="' + escapeHtml(o.id) + '" aria-pressed="' + o.flagged + '" title="' + (o.flagged ? 'Markering als onjuist opheffen' : 'Markeren als onjuist / hallucinatie') + '">' +
+              '<span class="sec-cop-claim__text">' + (o.flagged ? '<strong>Fout/Hallucinatie gemarkeerd:</strong> ' : '') + escapeHtml(o.text) + citeHtml + '</span>' +
+              '<span class="sec-cop-claim__flag" aria-hidden="true">' + secIco('flag', 14) + '</span>' +
+            '</button>' +
+            (showExplain && explainText
+              ? '<div class="sec-cop-claim__explain" data-cp-explain="' + escapeHtml(o.id) + '" role="note"><strong>Factcheck:</strong> ' + escapeHtml(explainText) + '</div>'
+              : '') +
+          '</div>'
         );
       }).join('');
 
@@ -862,7 +1013,18 @@
         ? (c.goal + (c.context ? ' — ' + c.context : '') + (c.expectation ? ' (' + c.expectation + ')' : ''))
         : 'Geef me een paar feiten over veilig werken met Microsoft 365 en AI.';
 
-      const isWorkScope = ui.cpScope !== 'web';
+      const promptReflectParts = [];
+      if (c.goal.trim()) promptReflectParts.push('Doel: “' + c.goal.trim() + '”');
+      if (c.context.trim()) promptReflectParts.push('Context: ' + c.context.trim());
+      if (c.source.trim()) promptReflectParts.push('Bron: ' + c.source.trim());
+      if (c.expectation.trim()) promptReflectParts.push('Verwachting: ' + c.expectation.trim());
+
+      const sourcesHtml = isWorkScope
+        ? '<div class="sec-cop-sources" data-cp-sources="work"><span>Bronnen (Werk · SharePoint)</span><span class="sec-cop-src"><sup>1</sup> ' + escapeHtml(srcName) + '</span><span class="sec-cop-src"><sup>2</sup> SharePoint Intranet ROCvA (Microsoft 365-documentatie)</span></div>'
+        : '<div class="sec-cop-sources" data-cp-sources="web"><span>Bronnen (Publiek Web)</span><span class="sec-cop-src"><sup>1</sup> support.microsoft.com</span><span class="sec-cop-src"><sup>2</sup> autoriteitpersoonsgegevens.nl</span><span class="sec-cop-src sec-cop-src--note">Web-modus heeft geen toegang tot interne SharePoint-documenten</span></div>';
+
+      const qBarColor = pq.score >= 75 ? '#16a34a' : pq.score >= 50 ? '#d97706' : '#6366f1';
+
       return (
         '<div class="collab-body sec-cop">' +
           '<div class="sec-cop-scopebar">' +
@@ -882,12 +1044,17 @@
               : '') +
             '<div class="sec-cop-user"><span class="sec-cop-user__bubble">' + escapeHtml(userPrompt) + '</span><span class="sec-cop-user__av" aria-hidden="true">ST</span></div>' +
             (c.promptExecuted
-              ? '<div class="copilot-response-banner" role="status"><strong class="sec-inline-lbl">' + copilotMarkSvg(16) + '<span>Microsoft 365 Copilot</span></strong> heeft op basis van jouw prompt een concept opgesteld — controleer elke bewering hieronder kritisch op feiten en hallucinaties.</div>'
+              ? '<div class="copilot-response-banner" role="status"><strong class="sec-inline-lbl">' + copilotMarkSvg(16) + '<span>Microsoft 365 Copilot (' + (isWorkScope ? 'Werk' : 'Web') + ')</span></strong> heeft een concept opgesteld op basis van jouw prompt (' + escapeHtml(promptReflectParts.join(' · ')) + ') — controleer elke bewering hieronder kritisch op feiten en hallucinaties.</div>'
               : '') +
             '<div class="sec-cop-resp">' +
-              '<div class="sec-cop-resp__head"><span class="sec-cop-glyph sec-cop-glyph--sm sec-cop-glyph--svg" aria-hidden="true">' + copilotMarkSvg(20) + '</span><strong>Copilot</strong><span class="sec-cop-resp__sub">' + (c.promptExecuted ? 'Antwoord op jouw prompt' : 'Eerder antwoord in dit gesprek') + ' · klik op een bewering die niet klopt</span></div>' +
+              '<div class="sec-cop-resp__head">' +
+                '<span class="sec-cop-glyph sec-cop-glyph--sm sec-cop-glyph--svg" aria-hidden="true">' + copilotMarkSvg(20) + '</span>' +
+                '<strong>Copilot</strong>' +
+                '<span class="sec-cop-resp__sub">' + (c.promptExecuted ? 'Antwoord op jouw prompt' : 'Eerder antwoord in dit gesprek') + ' · klik op een bewering die niet klopt</span>' +
+                '<span class="collab-badge' + (allHallsFound ? ' collab-badge--ok' : '') + '" data-cp-hall-count="true">Onjuistheden gevonden: ' + flaggedHalls + ' / ' + totalHalls + '</span>' +
+              '</div>' +
               '<div class="sec-cop-claims">' + claims + '</div>' +
-              '<div class="sec-cop-sources"><span>Bronnen</span><span class="sec-cop-src"><sup>1</sup> ' + escapeHtml(srcName) + '</span><span class="sec-cop-src"><sup>2</sup> Microsoft 365-documentatie (intranet)</span></div>' +
+              sourcesHtml +
               '<div class="sec-cop-foot">' +
                 '<span class="sec-cop-disclaimer">Gegenereerd door AI. Controleer op juistheid.</span>' +
                 '<span class="sec-cop-foot__btns">' +
@@ -912,26 +1079,34 @@
             '</div>' +
           '</div>' +
           '<div class="sec-cop-composer">' +
+            '<div class="sec-cop-quality" data-cp-quality="true">' +
+              '<div class="sec-cop-quality__head"><strong>Promptkwaliteit (4-delig model)</strong><span class="sec-cop-quality__score" data-cp-qscore="true">' + pq.score + '%</span></div>' +
+              '<div class="sec-cop-quality__track" aria-hidden="true"><div class="sec-cop-quality__fill" data-cp-qfill="true" style="width:' + pq.score + '%;background:' + qBarColor + ';"></div></div>' +
+              '<span class="sec-cop-quality__lbl" data-cp-qlabel="true">' + escapeHtml(pq.label) + '</span>' +
+            '</div>' +
             '<div class="sec-cop-field">' +
-              '<label class="sec-cop-field__label" for="sec-cp-goal"><span>1. Doel <small>(vereist, ≥8 tekens)</small></span><span class="collab-badge' + (goalOk ? ' collab-badge--ok' : '') + '" data-cp-status="goal">' + (goalOk ? '✓ Ingevuld' : '○ Nog invullen') + '</span></label>' +
+              '<label class="sec-cop-field__label" for="sec-cp-goal"><span>1. Doel <small>(vereist, ≥8 tekens)</small></span><span class="collab-badge' + (pq.goalOk ? ' collab-badge--ok' : '') + '" data-cp-status="goal">' + (pq.goalOk ? '✓ Ingevuld' : '○ Nog invullen') + '</span></label>' +
               '<input id="sec-cp-goal" type="text" class="collab-input sec-cop-composer__main" data-sinput="cp-goal" value="' + escapeHtml(c.goal) + '" placeholder="Vraag Copilot iets of typ / voor opties" aria-label="Prompt Doel">' +
             '</div>' +
             '<div class="sec-cop-composer__parts">' +
               '<div class="sec-cop-field">' +
-                '<label class="sec-cop-field__label" for="sec-cp-context"><span>2. Context' + (reqs.requireContext ? ' <small>(vereist)</small>' : '') + '</span><span class="collab-badge' + (ctxOk ? ' collab-badge--ok' : '') + '" data-cp-status="context">' + (ctxOk ? '✓' : '○') + '</span></label>' +
+                '<label class="sec-cop-field__label" for="sec-cp-context"><span>2. Context' + (reqs.requireContext ? ' <small>(vereist)</small>' : '') + '</span><span class="collab-badge' + (pq.ctxOk ? ' collab-badge--ok' : '') + '" data-cp-status="context">' + (pq.ctxOk ? '✓' : '○') + '</span></label>' +
                 '<input id="sec-cp-context" type="text" class="collab-input" data-sinput="cp-context" value="' + escapeHtml(c.context) + '" placeholder="Context (bijv. Voor nieuwe MBO-stagiairs)" aria-label="Prompt Context">' +
               '</div>' +
               '<div class="sec-cop-field">' +
-                '<label class="sec-cop-field__label" for="sec-cp-source"><span>3. Bron' + (reqs.requireSource ? ' <small>(vereist)</small>' : '') + '</span><span class="collab-badge' + (srcOk ? ' collab-badge--ok' : '') + '" data-cp-status="source">' + (srcOk ? '✓' : '○') + '</span></label>' +
+                '<label class="sec-cop-field__label" for="sec-cp-source"><span>3. Bron' + (reqs.requireSource ? ' <small>(vereist)</small>' : '') + '</span><span class="collab-badge' + (pq.srcOk ? ' collab-badge--ok' : '') + '" data-cp-status="source">' + (pq.srcOk ? '✓' : '○') + '</span></label>' +
                 '<input id="sec-cp-source" type="text" class="collab-input" data-sinput="cp-source" value="' + escapeHtml(c.source) + '" placeholder="/ Bron (bijv. Handboek Westpoort.docx)" aria-label="Prompt Bron">' +
               '</div>' +
               '<div class="sec-cop-field">' +
-                '<label class="sec-cop-field__label" for="sec-cp-expect"><span>4. Verwachting' + (reqs.requireExpectation ? ' <small>(vereist)</small>' : '') + '</span><span class="collab-badge' + (expOk ? ' collab-badge--ok' : '') + '" data-cp-status="expect">' + (expOk ? '✓' : '○') + '</span></label>' +
+                '<label class="sec-cop-field__label" for="sec-cp-expect"><span>4. Verwachting' + (reqs.requireExpectation ? ' <small>(vereist)</small>' : '') + '</span><span class="collab-badge' + (pq.expOk ? ' collab-badge--ok' : '') + '" data-cp-status="expect">' + (pq.expOk ? '✓' : '○') + '</span></label>' +
                 '<input id="sec-cp-expect" type="text" class="collab-input" data-sinput="cp-expect" value="' + escapeHtml(c.expectation) + '" placeholder="Verwachting (bijv. 5 bullets op B1-niveau)" aria-label="Prompt Verwachting">' +
               '</div>' +
             '</div>' +
+            '<div class="sec-cop-webwarn" data-cp-webwarn="true" role="alert"' + (showWebInternalWarn ? '' : ' hidden') + '>' +
+              secIco('warn', 14) + '<span>Let op: je staat in <strong>Web-modus</strong> maar verwijst naar een intern bestand of SharePoint-bron. Schakel naar <strong>Werk</strong> voor toegang tot interne documenten met Enterprise Data Protection.</span>' +
+            '</div>' +
             '<div class="copilot-prompt-preview' + (preview.hasRisk ? ' copilot-prompt-preview--warn' : '') + '" data-cp-preview="true">' +
-              '<strong>' + (preview.hasRisk ? 'AVG-let op in prompt:' : 'Live Copilot-prompt:') + '</strong> ' + escapeHtml(preview.text) +
+              '<strong>' + (preview.hasRisk ? 'AVG-let op (' + escapeHtml(preview.piiLabel) + '):' : 'Live Copilot-prompt:') + '</strong> ' + escapeHtml(preview.text) +
             '</div>' +
             '<div class="sec-cop-composer__bar">' +
               '<button type="button" class="collab-btn sec-cop-scrub" data-sact="cp-scrub" aria-pressed="' + c.piiScrubbed + '">' + secIco('shield', 15) + '<span>AVG-check: geen persoonsgegevens in prompt' + (reqs.requirePiiScrub ? ' (vereist)' : '') + '</span></button>' +
@@ -1075,7 +1250,8 @@
         pwInp.addEventListener('input', function () {
           const pw = this.value;
           state.mfa.passphrase = pw;
-          const sc = scorePassphrase(pw);
+          const analysis = analyzePassphrase(pw);
+          const sc = analysis.score;
           const fill = containerEl.querySelector('[data-pw-fill="true"]');
           if (fill) {
             fill.style.width = sc + '%';
@@ -1088,6 +1264,21 @@
           const reqs = containerEl.querySelector('[data-pw-reqs="true"]');
           if (reqs) {
             reqs.innerHTML = pwReqsHtml(pw);
+          }
+          const crackEl = containerEl.querySelector('[data-pw-crack="true"]');
+          if (crackEl) {
+            crackEl.textContent = analysis.crackLabel;
+            crackEl.hidden = !analysis.crackLabel;
+            crackEl.classList.toggle('sec-pw-crack--ok', analysis.crackTier === 'ok');
+            crackEl.classList.toggle('sec-pw-crack--warn', analysis.crackTier === 'warn');
+            crackEl.classList.toggle('sec-pw-crack--danger', analysis.crackTier === 'danger');
+          }
+          const weakEl = containerEl.querySelector('[data-pw-weak="true"]');
+          if (weakEl) {
+            weakEl.hidden = !analysis.weakPattern;
+            weakEl.textContent = analysis.weakPattern
+              ? ('Zwak patroon gedetecteerd: ' + analysis.weakPattern + '. Aanvallers raden dit binnen seconden — kies liever een unieke wachtwoordzin.')
+              : '';
           }
           if (sc >= 80) {
             evaluateLive();
@@ -1137,7 +1328,7 @@
             if (prevEl) {
               const p = buildCopilotPromptPreview();
               prevEl.classList.toggle('copilot-prompt-preview--warn', p.hasRisk);
-              prevEl.innerHTML = '<strong>' + (p.hasRisk ? '⚠ AVG-let op in prompt:' : 'Live Copilot-prompt:') + '</strong> ' + escapeHtml(p.text);
+              prevEl.innerHTML = '<strong>' + (p.hasRisk ? 'AVG-let op (' + escapeHtml(p.piiLabel) + '):' : 'Live Copilot-prompt:') + '</strong> ' + escapeHtml(p.text);
             }
             const statusBadge = containerEl.querySelector('[data-cp-status="' + k + '"]');
             if (statusBadge) {
@@ -1145,6 +1336,20 @@
               const ok = this.value.trim().length >= minLen;
               statusBadge.classList.toggle('collab-badge--ok', ok);
               statusBadge.textContent = k === 'goal' ? (ok ? '✓ Ingevuld' : '○ Nog invullen') : (ok ? '✓' : '○');
+            }
+            const pq = evaluatePromptQuality(state.copilot);
+            const qScoreEl = containerEl.querySelector('[data-cp-qscore="true"]');
+            if (qScoreEl) qScoreEl.textContent = pq.score + '%';
+            const qFillEl = containerEl.querySelector('[data-cp-qfill="true"]');
+            if (qFillEl) {
+              qFillEl.style.width = pq.score + '%';
+              qFillEl.style.background = pq.score >= 75 ? '#16a34a' : pq.score >= 50 ? '#d97706' : '#6366f1';
+            }
+            const qLblEl = containerEl.querySelector('[data-cp-qlabel="true"]');
+            if (qLblEl) qLblEl.textContent = pq.label;
+            const webWarnEl = containerEl.querySelector('[data-cp-webwarn="true"]');
+            if (webWarnEl) {
+              webWarnEl.hidden = !(ui.cpScope === 'web' && isInternalSourceRef(state.copilot.source));
             }
             if (state.copilot.promptExecuted) {
               evaluateLive();
@@ -1204,12 +1409,17 @@
           } else if (act === 'check-pw') {
             const inp = containerEl.querySelector('[data-sinput="passphrase"]');
             state.mfa.passphrase = inp ? inp.value : state.mfa.passphrase;
-            if (scorePassphrase(state.mfa.passphrase) < 80) {
-              recordErr('Dit wachtwoord is nog te zwak! Gebruik een wachtwoordzin van minimaal 12 tekens met hoofdletter, kleine letter, cijfer en symbool.');
+            const analysis = analyzePassphrase(state.mfa.passphrase);
+            if (analysis.score < 80) {
+              recordErr(
+                analysis.weakPattern
+                  ? 'Dit wachtwoord is te zwak: het bevat een ' + analysis.weakPattern + ' en is binnen seconden te kraken! Kies een unieke wachtwoordzin van minimaal 12 tekens met hoofdletter, kleine letter, cijfer en symbool.'
+                  : 'Dit wachtwoord is nog te zwak! Gebruik een wachtwoordzin van minimaal 12 tekens met hoofdletter, kleine letter, cijfer en symbool.'
+              );
               render();
               return;
             }
-            sync('Sterke wachtwoordzin ingesteld!', 'success');
+            sync('Sterke wachtwoordzin ingesteld (' + analysis.crackLabel + ')!', 'success');
           } else if (act === 'toggle-mfa') {
             state.mfa.authenticatorEnabled = !state.mfa.authenticatorEnabled;
             ui.testPending = state.mfa.authenticatorEnabled;
@@ -1239,7 +1449,11 @@
             sync('Goed gehandeld! Onverwachte MFA-aanvraag direct geweigerd.', 'success');
           } else if (act === 'push-report') {
             state.mfa.reportedIt = true;
-            sync('Incident gemeld bij ICT-beveiliging en wachtwoordrotatie gestart.', 'success');
+            if (state.mfa.pushPromptVisible && state.mfa.pushDecision !== 'denied') {
+              sync('Incident gemeld bij ICT-beveiliging — klik nu ook op "Nee, ik ben het niet" om de openstaande aanmeldingsaanvraag direct te weigeren!', 'info');
+            } else {
+              sync('Incident gemeld bij ICT-beveiliging en wachtwoordrotatie gestart.', 'success');
+            }
           } else if (act === 'toggle-redact') {
             const spid = this.getAttribute('data-spid');
             const sp = state.avg.spans.find(function (x) { return x.id === spid; });
@@ -1252,7 +1466,15 @@
               if (!sp.redacted) {
                 state.avg.verified = false;
               }
-              sync(sp.redacted ? 'Persoonsgegeven veilig geanonimiseerd (AVG).' : 'Anonimisering ongedaan gemaakt.');
+              if (sp.redacted) {
+                const cat = classifyPiiSpan(sp.text);
+                const msg = cat.special
+                  ? 'Bijzonder persoonsgegeven (art. 9 AVG) — ' + cat.label + ' veilig geanonimiseerd (AVG).'
+                  : cat.label + ' veilig geanonimiseerd (AVG).';
+                sync(msg, 'success');
+              } else {
+                sync('Anonimisering ongedaan gemaakt.');
+              }
             }
           } else if (act === 'avg-verify') {
             const missedCount = state.avg.spans.filter(function (s) { return s.isPii && !s.redacted; }).length;
@@ -1288,21 +1510,32 @@
             ui.showHeaders = !ui.showHeaders;
             render();
             if (ui.showHeaders) {
-              info('Berichtkoptekst geopend: let op SPF: FAIL, DKIM: FAIL en het afwijkende Return-Path domein!', 'info');
+              info('Berichtkoptekst geopend: let op SPF: FAIL, DKIM: FAIL, DMARC: FAIL en het afwijkende Return-Path domein!', 'info');
             }
           } else if (act === 'ph-junk') {
             render();
             info('Ongewenste e-mail (spam) is voor reclame. Bij phishing met nep-inloglinks of spoedbetalingen kies je "Phishing melden" zodat ICT-beveiliging direct actie onderneemt.', 'info');
           } else if (act === 'ph-safe') {
             state.phishing.actionTaken = val;
-            sync(val === 'report_ict' ? 'Bericht gemeld als phishing bij ICT-beveiliging.' : 'Veilige vervolgactie gekozen!', 'success');
+            const rules = cfg.checks && typeof cfg.checks === 'object' ? Object.values(cfg.checks) : [];
+            const reqRule = rules.find(function (r) {
+              return r && r.type === 'phishingFlagsFound' && r.requiredAction && !r.anySafeAction;
+            });
+            if (reqRule && reqRule.requiredAction !== val) {
+              const coachMsg = reqRule.requiredAction === 'verify_phone'
+                ? 'Goed dat je niet klikt of betaalt! Bij CEO-fraude / spoedoverboeking is terugbellen via een bekend officieel nummer de vereiste stap, zodat je direct controleert of het verzoek echt van de directie komt.'
+                : 'Goed dat je voorzichtig bent! Voor deze phishingmail is blokkeren & melden bij ICT-beveiliging vereist, zodat ICT de afzender en koppeling voor alle collega\'s blokkeert.';
+              sync(coachMsg, 'info');
+            } else {
+              sync(val === 'report_ict' ? 'Bericht gemeld als phishing bij ICT-beveiliging.' : 'Veilige vervolgactie gekozen!', 'success');
+            }
           } else if (act === 'cp-scope') {
             ui.cpScope = val === 'web' ? 'web' : 'work';
             render();
             info(
               ui.cpScope === 'work'
                 ? 'Copilot Werk-modus actief: bedrijfsgegevens blijven binnen het ROCvA-account (Enterprise Data Protection). Blijf persoonsgegevens altijd anonimiseren.'
-                : 'Copilot Web-modus actief: zoekresultaten komen van het openbare internet. Voer hier nooit interne documenten of persoonsgegevens in.',
+                : 'Copilot Web-modus actief: zoekresultaten komen van het openbare internet en kunnen geen interne SharePoint-documenten lezen. Voer hier nooit interne documenten of persoonsgegevens in.',
               'info'
             );
           } else if (act === 'cp-suggest') {
@@ -1374,8 +1607,13 @@
             const aoid = this.getAttribute('data-aoid');
             const item = state.copilot.aiOutputs.find(function (x) { return x.id === aoid; });
             if (item) {
+              ui.lastInspectedClaim = item.id;
               if (!item.isHallucination && !item.flagged) {
-                recordErr('Deze bewering is feitelijk juist. Zoek de onjuiste/verzonnen beweringen (hallucinaties) in de AI-output.');
+                render();
+                recordErr(
+                  'Deze bewering is feitelijk juist. Zoek de onjuiste/verzonnen beweringen (hallucinaties) in de AI-output.' +
+                    (item.explanation ? ' (' + item.explanation + ')' : '')
+                );
                 return;
               }
               item.flagged = !item.flagged;
@@ -1383,6 +1621,7 @@
               if (item.flagged) {
                 sync(
                   'Hallucinatie gemarkeerd! AI verzint soms overtuigend klinkende feiten — door beweringen eerst te controleren en fouten te markeren voorkom je dat onjuiste informatie in werkdocumenten belandt.' +
+                    (item.explanation ? ' ' + item.explanation : '') +
                     (remainingHalls > 0 ? ' Nog ' + remainingHalls + ' onjuiste bewering(en) te vinden.' : ' Alle onjuiste beweringen gevonden!'),
                   'success'
                 );
@@ -1433,8 +1672,13 @@
     createInitialState,
     evaluateMission,
     scorePassphrase,
+    analyzePassphrase,
     buildPhishingHeaders,
+    classifyFlag,
+    extractPhishingUrlPreview,
     detectCopilotPiiCategory,
+    evaluatePromptQuality,
+    classifyPiiSpan,
   };
 
   const ns = (global.O365 = global.O365 || {});

@@ -22,10 +22,27 @@
     style: { normal: 'Standaard', nospacing: 'Geen afstand', title: 'Titel', heading1: 'Kop 1', heading2: 'Kop 2' },
     margins: { normal: 'Normaal', narrow: 'Smal', wide: 'Breed' },
     orientation: { portrait: 'Staand', landscape: 'Liggend' },
-    styleSet: { standaard: 'Standaard', zakelijk: 'Zakelijk', modern: 'Modern' },
+    styleSet: { standaard: 'Standaard', zakelijk: 'Zakelijk', modern: 'Modern', rocva: 'ROCvA Huisstijl' },
     align: { left: 'Links uitlijnen', center: 'Centreren', right: 'Rechts uitlijnen', justify: 'Uitvullen' },
     list: { bullet: 'Opsommingstekens', numbered: 'Nummering', none: 'Geen lijst' },
   };
+
+  function getRequiredAltMinLen(config) {
+    const cfg = config && typeof config === 'object' ? config : {};
+    const rules = cfg.checks && typeof cfg.checks === 'object' ? cfg.checks : {};
+    let minLen = 6;
+    const keys = Object.keys(rules);
+    for (let i = 0; i < keys.length; i += 1) {
+      const r = rules[keys[i]];
+      if (r && r.type === 'imageAltText') {
+        const candidate = r.minLength !== undefined ? Number(r.minLength) : 8;
+        if (Number.isFinite(candidate) && candidate > minLen) {
+          minLen = candidate;
+        }
+      }
+    }
+    return minLen;
+  }
 
   function formatWordLabel(category, value) {
     const map = WORD_LABELS[category];
@@ -109,9 +126,9 @@
   function createInitialState(config) {
     const cfg = config && typeof config === 'object' ? config : {};
     const defaultBlocks = [
-      { id: 'b1', text: 'Stageverslag MBO College Westpoort', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none', level: 0 },
-      { id: 'b2', text: '1. Inleiding en bedrijfscontext', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none', level: 0 },
-      { id: 'b3', text: 'Tijdens mijn BPV-periode werk ik op de administratie met Microsoft 365 (Office 365).', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none', level: 0 },
+      { id: 'b1', text: 'Stageverslag MBO College Westpoort', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, trackedEdit: false },
+      { id: 'b2', text: '1. Inleiding en bedrijfscontext', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, trackedEdit: false },
+      { id: 'b3', text: 'Tijdens mijn BPV-periode werk ik op de administratie met Microsoft 365 (Office 365).', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, trackedEdit: false },
     ];
     const blocks = Array.isArray(cfg.blocks) && cfg.blocks.length > 0
       ? cfg.blocks.map(function (b, idx) {
@@ -122,9 +139,12 @@
             bold: Boolean(b.bold),
             italic: Boolean(b.italic),
             underline: Boolean(b.underline),
+            strike: Boolean(b.strike),
+            highlight: Boolean(b.highlight),
             align: String(b.align || 'left'),
             list: String(b.list || 'none'),
             level: Math.max(0, Math.min(2, Number(b.level) || 0)),
+            trackedEdit: Boolean(b.trackedEdit),
           };
         })
       : defaultBlocks;
@@ -251,7 +271,7 @@
           ? state.images.filter(function (im) { return im.id === rule.imageId; })
           : state.images;
         if (imgs.length === 0) return false;
-        const minLen = Number(rule.minLength) || 8;
+        const minLen = rule.minLength !== undefined ? Number(rule.minLength) : 8;
         return imgs.every(function (im) {
           const altOk = String(im.altText || '').trim().length >= minLen;
           const wrapOk = !rule.wrap || im.wrap === rule.wrap;
@@ -288,6 +308,14 @@
         if (rule.revisionId && rule.revisionStatus) {
           const found = state.revisions.find(function (r) { return r.id === rule.revisionId; });
           revSpecOk = Boolean(found && found.status === rule.revisionStatus);
+        }
+        if (rule.revisionStatuses && typeof rule.revisionStatuses === 'object') {
+          const revKeys = Object.keys(rule.revisionStatuses);
+          const mapOk = revKeys.every(function (rid) {
+            const found = state.revisions.find(function (r) { return r.id === rid; });
+            return Boolean(found && found.status === rule.revisionStatuses[rid]);
+          });
+          revSpecOk = revSpecOk && mapOk;
         }
         const comOk = !rule.minComments || state.comments.length >= Number(rule.minComments);
         const resOk = !rule.allCommentsResolved || (state.comments.length > 0 && state.comments.every(function (c) { return c.resolved === true; }));
@@ -409,6 +437,7 @@
 
   function mount(containerEl, mission, api) {
     const cfg = (mission && mission.config) || {};
+    const requiredAltMinLen = getRequiredAltMinLen(cfg);
     let state = createInitialState(cfg);
     let completed = false;
     let destroyed = false;
@@ -719,6 +748,118 @@
       }
     }
 
+    function captureFormatPainter(cur) {
+      if (!cur) return null;
+      return {
+        style: cur.style,
+        bold: Boolean(cur.bold),
+        italic: Boolean(cur.italic),
+        underline: Boolean(cur.underline),
+        strike: Boolean(cur.strike),
+        highlight: Boolean(cur.highlight),
+        align: cur.align,
+        list: cur.list || 'none',
+        level: Math.max(0, Math.min(2, Number(cur.level) || 0)),
+        color: ui.blockColors[cur.id] || 'default',
+      };
+    }
+
+    function applyFormatPainter(target, painter) {
+      if (!target || !painter) return;
+      target.style = painter.style;
+      target.bold = Boolean(painter.bold);
+      target.italic = Boolean(painter.italic);
+      target.underline = Boolean(painter.underline);
+      target.strike = Boolean(painter.strike);
+      target.highlight = Boolean(painter.highlight);
+      target.align = painter.align;
+      target.list = painter.list || 'none';
+      target.level = Math.max(0, Math.min(2, Number(painter.level) || 0));
+      if (painter.color && painter.color !== 'default') {
+        ui.blockColors[target.id] = painter.color;
+      } else {
+        delete ui.blockColors[target.id];
+      }
+      if (state.trackChangesEnabled) {
+        target.trackedEdit = true;
+      }
+    }
+
+    function getDirectFormattingHeadingTip(curB) {
+      if (!curB || curB.style !== 'normal') return '';
+      const wChecks = (cfg && cfg.checks) || {};
+      const wKeys = Object.keys(wChecks);
+      for (let wi = 0; wi < wKeys.length; wi += 1) {
+        const wr = wChecks[wKeys[wi]];
+        if (wr && wr.type === 'blockStyle' && wr.blockId === curB.id && (wr.style === 'heading1' || wr.style === 'heading2' || wr.style === 'title')) {
+          return wr.style;
+        }
+      }
+      return '';
+    }
+
+    function stepFontSize(delta) {
+      const sizes = [10, 11, 12, 14, 16, 20];
+      const idx = sizes.indexOf(ui.fontSize);
+      const cur = idx === -1 ? 1 : idx;
+      const next = Math.max(0, Math.min(sizes.length - 1, cur + (Number(delta) || 0)));
+      ui.fontSize = sizes[next];
+      const curB = findBlock(state, state.selectedBlockId) || state.blocks[0];
+      const expectedHeading = getDirectFormattingHeadingTip(curB);
+      if (expectedHeading) {
+        const styleLbl = formatWordLabel('style', expectedHeading);
+        sync('Tekengrootte aangepast naar ' + ui.fontSize + ' pt. Tip (directe opmaak vs. Kopstijlen): grotere tekst alleen maakt geen echte "' + styleLbl + '". Gebruik de stijl "' + styleLbl + '" onder Start → Stijlen zodat het Navigatievenster, een automatische Inhoudsopgave en schermlezers de structuur herkennen.', 'info');
+      } else {
+        sync('Tekengrootte aangepast naar ' + ui.fontSize + ' pt.');
+      }
+    }
+
+    function runSpellCheck() {
+      const findings = [];
+      let firstIssueBlock = null;
+      const totalWords = state.blocks.reduce(function (acc, b) {
+        return acc + String(b.text || '').trim().split(/\s+/).filter(Boolean).length;
+      }, 0);
+      for (let bi = 0; bi < state.blocks.length; bi += 1) {
+        const blk = state.blocks[bi];
+        const txt = String(blk.text || '');
+        const bNum = bi + 1;
+        if (/ {2,}/.test(txt)) {
+          if (!firstIssueBlock) firstIssueBlock = blk;
+          findings.push('Alinea ' + bNum + ': dubbele spatie gevonden');
+        }
+        const repMatch = /\b([a-zA-ZÀ-ÿ]{2,})\s+\1\b/i.exec(txt);
+        if (repMatch) {
+          if (!firstIssueBlock) firstIssueBlock = blk;
+          findings.push('Alinea ' + bNum + ': herhaald woord "' + repMatch[1] + ' ' + repMatch[1] + '"');
+        }
+        const tmpMatch = /\b(TMP-[A-Z0-9?-]+|TODO|XXX)\b/i.exec(txt);
+        if (tmpMatch) {
+          if (!firstIssueBlock) firstIssueBlock = blk;
+          findings.push('Alinea ' + bNum + ': tijdelijke code "' + tmpMatch[1] + '" nog aanwezig');
+        }
+        const typoMatch = /\b(micosoft|microsft|offcie|stageversalg|begeleidng|documnet|informatieie)\b/i.exec(txt);
+        if (typoMatch) {
+          if (!firstIssueBlock) firstIssueBlock = blk;
+          findings.push('Alinea ' + bNum + ': mogelijke spelfout "' + typoMatch[1] + '"');
+        }
+      }
+      if (findings.length > 0) {
+        if (firstIssueBlock) {
+          state.selectedBlockId = firstIssueBlock.id;
+          ui.focusCaret = { blockId: firstIssueBlock.id, offset: 0 };
+          render();
+        }
+        if (api && typeof api.showFeedback === 'function') {
+          api.showFeedback('Spelling- en stijlcontrole (F7): ' + findings.length + ' aandachtspunt(en) gevonden — ' + findings.slice(0, 3).join(' · ') + '.', 'info');
+        }
+        return;
+      }
+      if (api && typeof api.showFeedback === 'function') {
+        api.showFeedback('Spelling- en grammaticacontrole (Nederlands) voltooid: ' + totalWords + ' woorden gecontroleerd, geen spelfouten of dubbele spaties gevonden.', 'success');
+      }
+    }
+
     function applyBlockChange(fn, feedbackMsg) {
       const b = findBlock(state, state.selectedBlockId) || state.blocks[0];
       if (!b) return;
@@ -726,6 +867,9 @@
         ? Math.min(ui.lastEditorCaret.offset, String(b.text || '').length)
         : String(b.text || '').length;
       fn(b);
+      if (state.trackChangesEnabled) {
+        b.trackedEdit = true;
+      }
       if (!ui.focusCaret) {
         ui.focusCaret = { blockId: b.id, offset: Math.min(savedOffset, String(b.text || '').length) };
       }
@@ -771,12 +915,14 @@
     }
 
     function renderFileMenuBody() {
+      const openInspCount = state.inspectorIssues.filter(function (it) { return !it.fixed; }).length;
       return (
         '<div class="ribbon-menu__section">Bestand — ' + escapeHtml(state.protection.savedFileName) + '</div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="open-save-dialog"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Opslaan als / Bestandsnaam wijzigen…</span><span class="ribbon-menu__sub">Bestandsnaam aanpassen, .dotx of PDF</span></span></span></button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="save-dotx"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Opslaan als sjabloon (.dotx)</span><span class="ribbon-menu__sub">Herbruikbaar Word-sjabloon</span></span></span>' + (state.protection.savedAsTemplate ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="export-pdf"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Exporteren als PDF</span><span class="ribbon-menu__sub">Definitieve opmaak delen</span></span></span>' + (state.protection.exportedPdf ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<div class="ribbon-menu__divider"></div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="focus-inspector"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Documentcontrole (AVG &amp; Toegankelijkheid)</span><span class="ribbon-menu__sub">' + (openInspCount > 0 ? openInspCount + ' aandachtspunt(en) open' : 'Persoonsgegevens &amp; toegankelijkheid controleren') + '</span></span></span>' + (state.inspectorIssues.length > 0 && openInspCount === 0 ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="restrict-editing"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Document beveiligen</span><span class="ribbon-menu__sub">Bewerken beperken aan/uit</span></span></span>' + (state.protection.restrictEditing ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-wtab-jump="verzendlijsten"><span class="ribbon-menu__item-main"><span class="ribbon-menu__item-text"><span>Verzendlijsten openen…</span><span class="ribbon-menu__sub">Samenvoegvelden &amp; brieven</span></span></span></button>'
       );
@@ -1098,7 +1244,7 @@
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Ontwerpen-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('styleset', ico('styleset') + 'Stijlset: ' + state.styleSet, 'Documentstijlset', renderStyleSetMenu()) +
+                ribbonDrop('styleset', ico('styleset') + 'Stijlset: ' + escapeHtml(formatWordLabel('styleSet', state.styleSet)), 'Documentstijlset', renderStyleSetMenu()) +
                 ribbonDrop('des-font', ico('font') + 'Lettertypen', 'Documentlettertype', m.fontFamilyMenu) +
               '</div><span class="sim-toolbar-group__label">Documentopmaak</span></div>' +
             '</div>'
@@ -1114,7 +1260,7 @@
                 ribbonDrop('breaks', ico('breaks') + 'Einden', 'Einden invoegen', m.breakMenu, '', 'Pagina- en sectie-einden (Ctrl+Enter)') +
               '</div><span class="sim-toolbar-group__label">Pagina-instelling</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                ribbonDrop('ind-styleset', ico('styleset') + 'Stijlset: ' + state.styleSet, 'Documentstijlset', renderStyleSetMenu()) +
+                ribbonDrop('ind-styleset', ico('styleset') + 'Stijlset: ' + escapeHtml(formatWordLabel('styleSet', state.styleSet)), 'Documentstijlset', renderStyleSetMenu()) +
               '</div><span class="sim-toolbar-group__label">Documentstijl</span></div>' +
             '</div>'
           );
@@ -1293,10 +1439,33 @@
         }
       }
 
+      const tocHeadings = state.blocks.filter(function (b) {
+        return b.style === 'heading1' || b.style === 'heading2';
+      });
+      const totalEstPages = estimatePages();
       const tocHtml = state.hasToc
-        ? '<div class="word-hf-bar"><strong>Automatische inhoudsopgave:</strong> ' +
-            state.blocks.filter(function (b) { return b.style === 'heading1' || b.style === 'heading2'; })
-              .map(function (b, idx) { return escapeHtml(b.text) + ' …. p.' + (idx + 1); }).join(' | ') +
+        ? '<div class="word-toc-box" role="region" aria-label="Automatische inhoudsopgave">' +
+            '<div class="word-toc-box__head">' +
+              '<strong class="word-toc-box__title">Inhoudsopgave</strong>' +
+              '<button type="button" class="sim-btn word-toc-box__refresh" data-wact="refresh-toc" title="Inhoudsopgave bijwerken">Inhoudsopgave bijwerken</button>' +
+            '</div>' +
+            '<div class="word-toc-box__list">' +
+              (tocHeadings.length > 0
+                ? tocHeadings.map(function (h) {
+                    const blockPos = state.blocks.findIndex(function (x) { return x.id === h.id; });
+                    const estPage = totalEstPages > 1 && blockPos >= Math.ceil(state.blocks.length / 2)
+                      ? Math.min(totalEstPages, 2)
+                      : 1;
+                    return (
+                      '<button type="button" class="word-toc-row word-toc-row--' + escapeHtml(h.style) + '" data-wnav="' + escapeHtml(h.id) + '" title="Spring naar kop: ' + escapeHtml(h.text) + '">' +
+                        '<span class="word-toc-row__label">' + escapeHtml(h.text || 'Naamloze kop') + '</span>' +
+                        '<span class="word-toc-row__dots" aria-hidden="true"></span>' +
+                        '<span class="word-toc-row__page">' + estPage + '</span>' +
+                      '</button>'
+                    );
+                  }).join('')
+                : '<span class="word-toc-box__empty">Geen koppen (Kop 1 / Kop 2) gevonden in het document.</span>') +
+            '</div>' +
           '</div>'
         : '';
 
@@ -1330,6 +1499,7 @@
           b.underline ? 'word-block--underline' : '',
           b.strike ? 'word-block--strike' : '',
           b.highlight ? 'word-block--highlight' : '',
+          b.trackedEdit ? 'word-block--tracked-edit' : '',
           b.align !== 'left' ? 'word-block--align-' + b.align : '',
           b.list !== 'none' ? 'word-block--' + b.list : '',
           lvl > 0 ? 'word-block--level-' + lvl : '',
@@ -1366,7 +1536,7 @@
             '<div style="flex:1 1 200px;display:flex;flex-direction:column;gap:6px;">' +
               '<strong>Afbeelding: ' + escapeHtml(im.caption || 'Figuur ' + (idx + 1)) + '</strong>' +
               '<div style="display:flex;flex-wrap:wrap;gap:6px;">' +
-                '<input type="text" class="sim-input" data-img-alt="' + idx + '" value="' + escapeHtml(im.altText || '') + '" placeholder="Alt-tekst voor toegankelijkheid..." aria-label="Alt-tekst afbeelding ' + (idx + 1) + '">' +
+                '<input type="text" class="sim-input" data-img-alt="' + idx + '" value="' + escapeHtml(im.altText || '') + '" placeholder="Alt-tekst (min. ' + requiredAltMinLen + ' tekens)..." aria-label="Alt-tekst afbeelding ' + (idx + 1) + '">' +
                 '<input type="text" class="sim-input" data-img-cap="' + idx + '" value="' + escapeHtml(im.caption || '') + '" placeholder="Bijschrift (bijv. Figuur 1: ...)" aria-label="Bijschrift afbeelding ' + (idx + 1) + '">' +
                 '<select class="sim-select" data-img-wrap="' + idx + '" aria-label="Tekstterugloop">' +
                   '<option value="inline"' + (im.wrap === 'inline' ? ' selected' : '') + '>In tekstregel</option>' +
@@ -1387,10 +1557,38 @@
 
       const recList = state.mailMerge.recipients || [];
       const curRecIdx = recList.length > 0 ? ((ui.mergePreviewIdx % recList.length) + recList.length) % recList.length : 0;
-      const curRecRaw = recList[curRecIdx] || 'A. de Vries — Westpoort Logistiek';
-      const recParts = curRecRaw.split('—');
-      const recName = (recParts[0] || curRecRaw).trim();
-      const recCompany = (recParts[1] || 'Stagebedrijf').trim();
+      const curRecEntry = recList[curRecIdx] || 'A. de Vries — Westpoort Logistiek';
+      let recName = 'A. de Vries';
+      let recCompany = 'Westpoort Logistiek';
+      let recStartDate = '1 september 2026';
+      if (curRecEntry && typeof curRecEntry === 'object') {
+        recName = String(curRecEntry.name || curRecEntry.voornaam || 'Relatie').trim();
+        recCompany = String(curRecEntry.company || curRecEntry.bedrijf || 'Organisatie').trim();
+        recStartDate = String(curRecEntry.startDate || curRecEntry.startdatum || '1 september 2026').trim();
+      } else {
+        const recParts = String(curRecEntry).split('—');
+        recName = (recParts[0] || String(curRecEntry)).trim();
+        recCompany = (recParts[1] || 'Relatiebedrijf').trim();
+        if (recParts[2] && recParts[2].trim()) recStartDate = recParts[2].trim();
+      }
+      const mergeBodyLines = state.blocks.map(function (b) {
+        return String(b.text || '')
+          .replace(/«Voornaam»|\[Voornaam\]/gi, recName)
+          .replace(/«Bedrijf»|\[Bedrijf\]/gi, recCompany)
+          .replace(/«Startdatum»|\[Startdatum\]/gi, recStartDate);
+      }).filter(Boolean);
+      const hasDocPlaceholders = state.blocks.some(function (b) {
+        return /«(Voornaam|Bedrijf|Startdatum)»|\[(Voornaam|Bedrijf|Startdatum)\]/i.test(String(b.text || ''));
+      });
+      const mergePreviewBodyHtml = hasDocPlaceholders
+        ? mergeBodyLines.map(function (ln) { return '<div class="word-merge-preview__line">' + escapeHtml(ln) + '</div>'; }).join('')
+        : '<div class="word-merge-preview__line"><em>Geachte ' + escapeHtml(recName) + ' (' + escapeHtml(recCompany) + '),</em></div>' +
+          mergeBodyLines.slice(0, 3).map(function (ln) {
+            return '<div class="word-merge-preview__line">' + escapeHtml(ln) + '</div>';
+          }).join('') +
+          (state.mailMerge.fieldsInserted.indexOf('Startdatum') !== -1
+            ? '<div class="word-merge-preview__line"><strong>Ingangsdatum:</strong> ' + escapeHtml(recStartDate) + '</div>'
+            : '');
       const mergeFieldsHtml = state.mailMerge.fieldsInserted.length > 0
         ? '<div class="word-hf-bar"><strong>Samenvoegvelden:</strong> ' +
             state.mailMerge.fieldsInserted.map(function (f) { return '«' + escapeHtml(f) + '»'; }).join(' ') +
@@ -1405,8 +1603,8 @@
                     '<button type="button" class="sim-btn" data-wact="merge-next">Volgende ▶</button>' +
                   '</div>' +
                 '</div>' +
-                '<div><strong>Ontvanger:</strong> ' + escapeHtml(recName) + ' · <strong>Bedrijf:</strong> ' + escapeHtml(recCompany) + ' · <strong>Startdatum:</strong> 1 september 2026</div>' +
-                '<div><em>“Geachte ' + escapeHtml(recName) + ', hartelijk dank voor de stageplaats bij ' + escapeHtml(recCompany) + '…”</em></div>' +
+                '<div><strong>Ontvanger:</strong> ' + escapeHtml(recName) + ' · <strong>Bedrijf:</strong> ' + escapeHtml(recCompany) + ' · <strong>Startdatum:</strong> ' + escapeHtml(recStartDate) + '</div>' +
+                '<div class="word-merge-preview__body">' + mergePreviewBodyHtml + '</div>' +
               '</div>'
             : '')
         : '';
@@ -1525,6 +1723,7 @@
         'word-page',
         'word-page--font-' + ui.fontFamily,
         'word-page--leading-' + ui.lineSpacing,
+        'word-page--styleset-' + state.styleSet,
         state.columns === 2 ? 'word-page--columns-2' : '',
         state.margins === 'narrow' ? 'word-page--margins-narrow' : '',
         state.orientation === 'landscape' ? 'word-page--landscape' : '',
@@ -1567,10 +1766,10 @@
                 '<option value="edit">Kan bewerken</option><option value="view">Kan weergeven</option>' +
               '</select>' +
             '</div>' +
-            '<p class="word-share__info">' + ico('lock', 15) + ' <span>Alleen personen in <strong>ROC van Amsterdam</strong> met de koppeling kunnen dit document openen.</span></p>' +
+            '<p class="word-share__info">' + ico('lock') + ' <span>Alleen personen in <strong>ROC van Amsterdam</strong> met de koppeling kunnen dit document openen.</span></p>' +
             '<div class="office-inline-dialog__row">' +
               '<button type="button" class="sim-btn sim-btn--primary" data-wshare-act="send">Verzenden</button>' +
-              '<button type="button" class="sim-btn" data-wshare-act="copy">' + (ui.shareCopied ? '✓ Koppeling gekopieerd' : ico('copy', 15) + '<span>Koppeling kopiëren</span>') + '</button>' +
+              '<button type="button" class="sim-btn" data-wshare-act="copy">' + (ui.shareCopied ? '✓ Koppeling gekopieerd' : ico('copy') + '<span>Koppeling kopiëren</span>') + '</button>' +
             '</div>' +
           '</div>'
         : '';
@@ -1855,11 +2054,7 @@
             ev.preventDefault();
             const target = findBlock(state, bid);
             if (target) {
-              target.style = state.formatPainter.style;
-              target.bold = state.formatPainter.bold;
-              target.italic = state.formatPainter.italic;
-              target.underline = state.formatPainter.underline;
-              target.align = state.formatPainter.align;
+              applyFormatPainter(target, state.formatPainter);
               state.selectedBlockId = bid;
               state.formatPainter = null;
               state.formatPainterUsed = true;
@@ -1891,6 +2086,11 @@
           const b = findBlock(state, bid);
           if (!b) return;
           b.text = (this.textContent || '').replace(/\r?\n/g, ' ');
+          if (state.trackChangesEnabled) {
+            b.trackedEdit = true;
+            const blkNode = containerEl.querySelector('.word-block[data-block-id="' + bid + '"]');
+            if (blkNode) blkNode.classList.add('word-block--tracked-edit');
+          }
           ui.lastEditorCaret = { blockId: bid, offset: getCaretOffset(this) };
           evaluateLive();
           updateQatInPlace();
@@ -1910,6 +2110,11 @@
           const b = findBlock(state, bid);
           if (b) {
             b.text = nextText;
+            if (state.trackChangesEnabled) {
+              b.trackedEdit = true;
+              const blkNode = containerEl.querySelector('.word-block[data-block-id="' + bid + '"]');
+              if (blkNode) blkNode.classList.add('word-block--tracked-edit');
+            }
             evaluateLive();
             updateQatInPlace();
           }
@@ -2074,11 +2279,7 @@
           if (state.formatPainter) {
             const target = findBlock(state, bid);
             if (target) {
-              target.style = state.formatPainter.style;
-              target.bold = state.formatPainter.bold;
-              target.italic = state.formatPainter.italic;
-              target.underline = state.formatPainter.underline;
-              target.align = state.formatPainter.align;
+              applyFormatPainter(target, state.formatPainter);
               state.selectedBlockId = bid;
               state.formatPainter = null;
               state.formatPainterUsed = true;
@@ -2115,15 +2316,13 @@
             applyBlockChange(function (b) { b.list = b.list === val ? 'none' : val; }, 'Lijstopmaak bijgewerkt via contextmenu.');
           } else if (act === 'painter') {
             const cur = findBlock(state, state.selectedBlockId);
-            state.formatPainter = {
-              style: cur.style, bold: cur.bold, italic: cur.italic, underline: cur.underline, align: cur.align,
-            };
+            state.formatPainter = captureFormatPainter(cur);
             sync('Opmaak gekopieerd: klik nu op een doelalinea om toe te passen.');
           } else if (act === 'insert-after') {
             const idx = state.blocks.findIndex(function (x) { return x.id === state.selectedBlockId; });
             const newId = 'b' + (state.blocks.length + 1) + '_' + Date.now().toString(36).slice(-3);
             const insAt = idx !== -1 ? idx + 1 : state.blocks.length;
-            state.blocks.splice(insAt, 0, { id: newId, text: '', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none', level: 0 });
+            state.blocks.splice(insAt, 0, { id: newId, text: '', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, trackedEdit: state.trackChangesEnabled });
             state.selectedBlockId = newId;
             ui.focusCaret = { blockId: newId, offset: 0 };
             sync('Nieuwe alinea ingevoegd.');
@@ -2181,9 +2380,21 @@
             render();
             return;
           }
+          if (ev.key === 'F7' && !mod && !ev.altKey) {
+            ev.preventDefault();
+            ui.openMenu = null;
+            ui.contextMenu = null;
+            runSpellCheck();
+            return;
+          }
           const tag = ev.target && ev.target.tagName ? ev.target.tagName.toLowerCase() : '';
           if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
           const inEditor = Boolean(ev.target && ev.target.closest && ev.target.closest('[data-wedit]'));
+          if (mod && !ev.altKey && !ev.shiftKey && (ev.key === ']' || ev.key === '[')) {
+            ev.preventDefault();
+            stepFontSize(ev.key === ']' ? 1 : -1);
+            return;
+          }
           if (mod && !ev.altKey && k === 'z' && !ev.shiftKey) {
             ev.preventDefault();
             runHistory('undo', inEditor);
@@ -2443,18 +2654,7 @@
           } else if (act === 'font-size') {
             ui.fontSize = Number(val) || 11;
             const curB = findBlock(state, state.selectedBlockId) || state.blocks[0];
-            let expectedHeading = '';
-            if (curB && curB.style === 'normal') {
-              const wChecks = (cfg && cfg.checks) || {};
-              const wKeys = Object.keys(wChecks);
-              for (let wi = 0; wi < wKeys.length; wi += 1) {
-                const wr = wChecks[wKeys[wi]];
-                if (wr && wr.type === 'blockStyle' && wr.blockId === curB.id && (wr.style === 'heading1' || wr.style === 'heading2' || wr.style === 'title')) {
-                  expectedHeading = wr.style;
-                  break;
-                }
-              }
-            }
+            const expectedHeading = getDirectFormattingHeadingTip(curB);
             if (expectedHeading) {
               const styleLbl = formatWordLabel('style', expectedHeading);
               sync('Tekengrootte ingesteld op ' + ui.fontSize + ' pt. Tip (directe opmaak vs. Kopstijlen): grotere tekst alleen maakt geen echte "' + styleLbl + '". Gebruik de stijl "' + styleLbl + '" onder Start → Stijlen zodat het Navigatievenster, een automatische Inhoudsopgave en schermlezers de structuur herkennen.', 'info');
@@ -2472,18 +2672,7 @@
             sync('Regelafstand ingesteld op ' + (ui.lineSpacing === '10' ? '1,0' : ui.lineSpacing === '15' ? '1,5' : ui.lineSpacing === '20' ? '2,0' : '1,15') + '.');
           } else if (act === 'toggle') {
             const curB = findBlock(state, state.selectedBlockId) || state.blocks[0];
-            let expectedHeading = '';
-            if (prop === 'bold' && curB && curB.style === 'normal' && !curB.bold) {
-              const wChecks = (cfg && cfg.checks) || {};
-              const wKeys = Object.keys(wChecks);
-              for (let wi = 0; wi < wKeys.length; wi += 1) {
-                const wr = wChecks[wKeys[wi]];
-                if (wr && wr.type === 'blockStyle' && wr.blockId === curB.id && (wr.style === 'heading1' || wr.style === 'heading2' || wr.style === 'title')) {
-                  expectedHeading = wr.style;
-                  break;
-                }
-              }
-            }
+            const expectedHeading = (prop === 'bold' && curB && !curB.bold) ? getDirectFormattingHeadingTip(curB) : '';
             const toggleMsg = expectedHeading
               ? 'Tip (directe opmaak vs. Kopstijlen): losse vetdruk maakt deze alinea nog geen echte "' + formatWordLabel('style', expectedHeading) + '". Kies de kopstijl "' + formatWordLabel('style', expectedHeading) + '" bij Start → Stijlen — nodig voor het Navigatievenster, een automatische Inhoudsopgave en schermlezers.'
               : 'Tekenopmaak bijgewerkt.';
@@ -2499,12 +2688,7 @@
               b.level = Math.max(0, Math.min(2, curLvl + delta));
             }, delta > 0 ? 'Inspringing vergroot.' : 'Inspringing verkleind.');
           } else if (act === 'font-step') {
-            const sizes = [10, 11, 12, 14, 16, 20];
-            const idx = sizes.indexOf(ui.fontSize);
-            const cur = idx === -1 ? 1 : idx;
-            const next = Math.max(0, Math.min(sizes.length - 1, cur + (Number(val) || 0)));
-            ui.fontSize = sizes[next];
-            sync('Tekengrootte aangepast naar ' + ui.fontSize + ' pt.');
+            stepFontSize(Number(val) || 0);
           } else if (act === 'clear-format') {
             applyBlockChange(function (b) {
               b.style = 'normal';
@@ -2549,13 +2733,11 @@
             }
           } else if (act === 'painter') {
             const cur = findBlock(state, state.selectedBlockId);
-            state.formatPainter = state.formatPainter ? null : {
-              style: cur.style, bold: cur.bold, italic: cur.italic, underline: cur.underline, align: cur.align,
-            };
+            state.formatPainter = state.formatPainter ? null : captureFormatPainter(cur);
             sync(state.formatPainter ? 'Opmaak gekopieerd: klik nu op een doelalinea om toe te passen.' : 'Opmaak kopiëren geannuleerd.');
           } else if (act === 'add-block') {
             const nextId = 'b' + (state.blocks.length + 1) + '_' + Date.now().toString(36).slice(-3);
-            state.blocks.push({ id: nextId, text: '', style: 'normal', bold: false, italic: false, underline: false, align: 'left', list: 'none', level: 0 });
+            state.blocks.push({ id: nextId, text: '', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, trackedEdit: state.trackChangesEnabled });
             state.selectedBlockId = nextId;
             ui.focusCaret = { blockId: nextId, offset: 0 };
             sync('Nieuwe alinea toegevoegd.');
@@ -2580,6 +2762,9 @@
               if (matches && matches.length > 0) {
                 replaced += matches.length;
                 state.blocks[bIdx].text = before.replace(re, repVal);
+                if (state.trackChangesEnabled) {
+                  state.blocks[bIdx].trackedEdit = true;
+                }
               }
             }
             if (replaced === 0) {
@@ -2654,6 +2839,23 @@
             }
             state.hasToc = true;
             sync('Automatische inhoudsopgave op basis van Kop 1 / Kop 2 ingevoegd.', 'success');
+          } else if (act === 'refresh-toc') {
+            sync('Inhoudsopgave bijgewerkt op basis van alle Kop 1- en Kop 2-koppen.', 'info');
+          } else if (act === 'focus-inspector') {
+            render();
+            const openIssues = state.inspectorIssues.filter(function (it) { return !it.fixed; });
+            const fixBtn = containerEl.querySelector('[data-inspect-fix]');
+            if (fixBtn) {
+              if (typeof fixBtn.scrollIntoView === 'function') fixBtn.scrollIntoView({ block: 'nearest' });
+              if (typeof fixBtn.focus === 'function') fixBtn.focus();
+            }
+            if (api && typeof api.showFeedback === 'function') {
+              if (openIssues.length > 0) {
+                api.showFeedback('Documentcontrole (AVG & Toegankelijkheid): ' + openIssues.length + ' aandachtspunt(en) gevonden in het paneel. Klik op "Verwijderen / Herstellen" om ze op te lossen.', 'info');
+              } else {
+                api.showFeedback('Documentcontrole voltooid: geen openstaande AVG- of toegankelijkheidsmeldingen.', 'success');
+              }
+            }
           } else if (act === 'add-footnote') {
             const fnEl = containerEl.querySelector('[data-winput="footnote"]');
             const txt = fnEl ? fnEl.value.trim() : '';
@@ -2680,12 +2882,7 @@
             state.hasBibliography = true;
             sync('Automatische bibliografie ingevoegd.');
           } else if (act === 'spell-check') {
-            const totalWords = state.blocks.reduce(function (acc, b) {
-              return acc + String(b.text || '').trim().split(/\s+/).filter(Boolean).length;
-            }, 0);
-            if (api && typeof api.showFeedback === 'function') {
-              api.showFeedback('Spelling- en grammaticacontrole (Nederlands) voltooid: ' + totalWords + ' woorden gecontroleerd, geen spelfouten gevonden.', 'success');
-            }
+            runSpellCheck();
           } else if (act === 'word-count') {
             const fullText = state.blocks.map(function (b) { return String(b.text || ''); }).join('\n');
             const words = fullText.trim().split(/\s+/).filter(Boolean).length;
@@ -2784,13 +2981,15 @@
             const wChecks = (cfg && cfg.checks) || {};
             const hasA11yCheck = Object.keys(wChecks).some(function (k) {
               const r = wChecks[k];
-              return r && (r.type === 'imageAltText' || r.type === 'inspectorClean');
+              if (!r) return false;
+              if (r.type === 'imageAltText') return r.minLength !== 0;
+              return r.type === 'inspector' || r.type === 'inspectorClean';
             });
             const missingImgAlt = state.images.some(function (im) {
-              return String(im.altText || '').trim().length < 6;
+              return String(im.altText || '').trim().length < requiredAltMinLen;
             });
             if (hasA11yCheck && missingImgAlt) {
-              recordErr('Toegankelijkheidswaarschuwing (PDF): een of meer afbeeldingen missen een beschrijvende alt-tekst (min. 6 tekens). Zonder alt-tekst kunnen schermlezers de afbeelding in de PDF niet voorlezen. Vul eerst de alt-tekst in!');
+              recordErr('Toegankelijkheidswaarschuwing (PDF): een of meer afbeeldingen missen een beschrijvende alt-tekst (min. ' + requiredAltMinLen + ' tekens). Zonder alt-tekst kunnen schermlezers de afbeelding in de PDF niet voorlezen. Vul eerst de alt-tekst in!');
               return;
             }
             const fnEl = containerEl.querySelector('[data-winput="backstage-filename"]') || containerEl.querySelector('[data-winput="filename"]');
@@ -2854,7 +3053,7 @@
         altInputs[i].addEventListener('input', function () {
           const idx = Number(this.getAttribute('data-img-alt'));
           const val = this.value.trim();
-          if (val.length >= 6 || val.length === 0) {
+          if (val.length >= requiredAltMinLen || val.length === 0) {
             state.images[idx].altText = val;
             evaluateLive();
           }
@@ -2862,8 +3061,8 @@
         altInputs[i].addEventListener('change', function () {
           const idx = Number(this.getAttribute('data-img-alt'));
           const val = this.value.trim();
-          if (val.length > 0 && val.length < 6) {
-            recordErr('Gebruik een beschrijvende alt-tekst (minimaal 6 tekens) zodat schermlezers de afbeelding goed uitleggen.');
+          if (val.length > 0 && val.length < requiredAltMinLen) {
+            recordErr('Gebruik een beschrijvende alt-tekst (minimaal ' + requiredAltMinLen + ' tekens) zodat schermlezers de afbeelding goed uitleggen.');
             return;
           }
           state.images[idx].altText = val;
