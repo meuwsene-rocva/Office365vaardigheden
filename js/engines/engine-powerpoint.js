@@ -416,6 +416,8 @@
       presenterSeconds: 0,
       presenterTimer: null,
       a11yReport: null, // null | { issues: [...] }
+      variant: 'orange',
+      objFmt: {},
     };
 
     let history = [JSON.stringify(state)];
@@ -739,6 +741,7 @@
       switch (state.activeTab) {
         case 'start': {
           const layoutLabel = sl.layout === 'title' ? 'Titeldia' : sl.layout === 'two-column' ? '2 kolommen' : sl.layout === 'comparison' ? 'Vergelijking' : 'Titel & inhoud';
+          const curFmt = (obj && ui.objFmt[obj.id]) || {};
           return (
             '<div class="sim-toolbar pr-ribbon" role="toolbar" aria-label="PowerPoint Start">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
@@ -747,6 +750,11 @@
                 '<button type="button" class="sim-btn" data-pact="dup-slide" title="Dia dupliceren (Ctrl+D)">' + ico('duplicate') + '<span>Dupliceren</span></button>' +
                 ribbonDrop('order', 'Volgorde', m.orderMenu, 'order') +
               '</div><span class="sim-toolbar-group__label">Dia’s</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                '<button type="button" class="sim-btn pr-fmt-btn" data-pact="obj-fmt" data-val="bold" aria-pressed="' + Boolean(curFmt.bold) + '" aria-label="Vet" title="Vet"' + (obj ? '' : ' disabled') + '><strong>B</strong></button>' +
+                '<button type="button" class="sim-btn pr-fmt-btn" data-pact="obj-fmt" data-val="italic" aria-pressed="' + Boolean(curFmt.italic) + '" aria-label="Cursief" title="Cursief"' + (obj ? '' : ' disabled') + '><em>I</em></button>' +
+                '<button type="button" class="sim-btn pr-fmt-btn" data-pact="obj-fmt" data-val="underline" aria-pressed="' + Boolean(curFmt.underline) + '" aria-label="Onderstrepen" title="Onderstrepen"' + (obj ? '' : ' disabled') + '><u>U</u></button>' +
+              '</div><span class="sim-toolbar-group__label">Lettertype</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 ribbonDrop('start-arrange', 'Schikken', m.arrangeMenu, 'arrange') +
                 '<button type="button" class="sim-btn" data-pact="add-obj" data-val="text" title="Tekstvak toevoegen">' + ico('textbox') + '<span>Tekstvak</span></button>' +
@@ -795,12 +803,29 @@
               '</button>'
             );
           }).join('');
+          const variantSwatches = [
+            { id: 'orange', label: 'PowerPoint Oranje', c1: '#C43E1C', c2: '#E36C4C' },
+            { id: 'blue', label: 'Zakelijk Blauw', c1: '#185ABD', c2: '#3B82F6' },
+            { id: 'green', label: 'Modern Groen', c1: '#107C41', c2: '#34D399' },
+            { id: 'purple', label: 'Creatief Paars', c1: '#7719AA', c2: '#A855F7' },
+          ].map(function (v) {
+            return (
+              '<button type="button" class="sim-btn pr-var-btn" data-pact="variant" data-val="' + v.id + '" aria-pressed="' + (ui.variant === v.id) + '" aria-label="Variant ' + v.label + '" title="Variant: ' + v.label + '">' +
+                '<span class="pr-var-dot" style="background:' + v.c1 + ';" aria-hidden="true"></span>' +
+                '<span class="pr-var-dot pr-var-dot--sub" style="background:' + v.c2 + ';" aria-hidden="true"></span>' +
+              '</button>'
+            );
+          }).join('');
           return (
             '<div class="sim-toolbar pr-ribbon" role="toolbar" aria-label="Ontwerp en Diamodel">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<div class="pr-theme-gallery" role="group" aria-label="Themagalerie">' + themeSwatches + '</div>' +
                 ribbonDrop('themes', 'Thema: ' + formatPptLabel('theme', state.master.theme), m.themeMenu, 'theme') +
               '</div><span class="sim-toolbar-group__label">Thema’s</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                '<div class="pr-var-gallery" role="group" aria-label="Kleurvarianten">' + variantSwatches + '</div>' +
+                '<span class="pr-aspect-pill" title="Breedbeeld diaformaat 16:9">16:9</span>' +
+              '</div><span class="sim-toolbar-group__label">Varianten</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-pinput="master-footer" value="' + escapeHtml(state.master.footerText) + '" placeholder="Voettekst op alle dia’s..." aria-label="Diamodel voettekst">' +
                 '<button type="button" class="sim-btn" data-pact="save-master-footer">' + ico('footer') + '<span>Voettekst</span></button>' +
@@ -1172,14 +1197,31 @@
         const objBadgeHtml = metaParts.length > 0
           ? '<span class="sim-badge ' + badgeCls + '">' + escapeHtml(metaParts.join(' · ')) + '</span>'
           : '';
+        const oFmt = ui.objFmt[o.id] || {};
+        const editorCls = 'ppt-obj__editor' +
+          (oFmt.bold ? ' ppt-obj__editor--bold' : '') +
+          (oFmt.italic ? ' ppt-obj__editor--italic' : '') +
+          (oFmt.underline ? ' ppt-obj__editor--underline' : '');
+        const handlesHtml = isSel
+          ? '<span class="ppt-handle ppt-handle--rot" aria-hidden="true"></span>' +
+            '<span class="ppt-handle ppt-handle--nw" aria-hidden="true"></span>' +
+            '<span class="ppt-handle ppt-handle--n" aria-hidden="true"></span>' +
+            '<span class="ppt-handle ppt-handle--ne" aria-hidden="true"></span>' +
+            '<span class="ppt-handle ppt-handle--e" aria-hidden="true"></span>' +
+            '<span class="ppt-handle ppt-handle--se" aria-hidden="true"></span>' +
+            '<span class="ppt-handle ppt-handle--s" aria-hidden="true"></span>' +
+            '<span class="ppt-handle ppt-handle--sw" aria-hidden="true"></span>' +
+            '<span class="ppt-handle ppt-handle--w" aria-hidden="true"></span>'
+          : '';
         return (
           '<div class="ppt-obj ppt-obj--editable' + (isSel ? ' is-selected' : '') + (o.grouped ? ' is-grouped' : '') + '" data-obj-id="' + escapeHtml(o.id) + '" title="Klik om direct op de dia te typen · Rechtermuisknop voor objectmenu">' +
+            handlesHtml +
             '<div class="ppt-obj__meta">' +
               '<span>' + escapeHtml(o.label) + '</span>' +
               objBadgeHtml +
             '</div>' +
             visualHtml +
-            '<div class="ppt-obj__editor" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-pedit-obj="' + escapeHtml(o.id) + '" data-placeholder="Klik om tekst toe te voegen" aria-label="' + escapeHtml(o.label) + ' direct op dia bewerken">' + escapeHtml(o.content) + '</div>' +
+            '<div class="' + editorCls + '" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-pedit-obj="' + escapeHtml(o.id) + '" data-placeholder="Klik om tekst toe te voegen" aria-label="' + escapeHtml(o.label) + ' direct op dia bewerken">' + escapeHtml(o.content) + '</div>' +
           '</div>'
         );
       }).join('');
@@ -1245,7 +1287,7 @@
         : '<div class="ppt-layout' + (ui.viewMode === 'reading' ? ' ppt-layout--reading' : '') + '">' +
             (ui.viewMode === 'reading' ? '' : '<div class="ppt-thumbs" role="listbox" aria-label="Dia-overzicht">' + thumbsHtml + '</div>') +
             '<div class="ppt-stage ppt-stage--desk">' +
-              '<div class="ppt-canvas' + canvasThemeCls + '"' + canvasZoomStyle + '>' +
+              '<div class="ppt-canvas ppt-canvas--var-' + escapeHtml(ui.variant) + canvasThemeCls + '"' + canvasZoomStyle + '>' +
                 (state.master.logoAdded ? renderMasterLogoHtml(state.master.theme) : '') +
                 '<input type="text" class="ppt-slide-title-input" data-pinput="slide-title" value="' + escapeHtml(sl.title) + '" placeholder="Klik om titel toe te voegen" aria-label="Diatitel direct op de dia bewerken">' +
                 subtitleHtml +
@@ -1892,6 +1934,15 @@
             ui.savedFlag = 'Opgeslagen in OneDrive';
             render();
             evaluateLive('Presentatie opgeslagen in OneDrive (Ctrl+S).', 'success');
+          } else if (act === 'obj-fmt' && obj) {
+            if (!ui.objFmt[obj.id]) ui.objFmt[obj.id] = {};
+            ui.objFmt[obj.id][val] = !ui.objFmt[obj.id][val];
+            render();
+            evaluateLive('Tekstopmaak van "' + obj.label + '" bijgewerkt.', 'info');
+          } else if (act === 'variant') {
+            ui.variant = val || 'orange';
+            render();
+            evaluateLive('Kleurvariant van het diathema gewijzigd.', 'info');
           } else if (act === 'toggle-find') {
             ui.findOpen = !ui.findOpen;
             if (ui.findOpen) {
@@ -2248,6 +2299,8 @@
         ui.presenterIdx = 0;
         ui.presenterSeconds = 0;
         ui.a11yReport = null;
+        ui.variant = 'orange';
+        ui.objFmt = {};
         render();
       },
       destroy: function () {

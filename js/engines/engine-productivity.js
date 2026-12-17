@@ -333,6 +333,7 @@
         plannerPivot: 'board', // 'board' | 'charts' | 'schedule'
         addCardBucket: null,
         onTextStyle: { bold: false, italic: false, underline: false },
+        formsTheme: 'teal',
       };
     }
     const ui = freshUi();
@@ -655,7 +656,10 @@
                   '<div class="onenote-datestamp prod-on-stamp"><span>' + escapeHtml(formatLongDate(now)) + '</span><span class="prod-on-stamp__sep" aria-hidden="true"> · </span><span>' + formatTime(now) + '</span></div>' +
                   tagRow +
                   meetingBlock +
-                  '<textarea class="onenote-body-area' + bodyStyleClasses + '" data-prinput="on-content" placeholder="Klik hier en begin te typen…" aria-label="Notities">' + escapeHtml(page.content) + '</textarea>' +
+                  '<div class="prod-on-notecontainer">' +
+                    '<div class="prod-on-notecontainer__grip" aria-hidden="true"><span></span></div>' +
+                    '<textarea class="onenote-body-area' + bodyStyleClasses + '" data-prinput="on-content" placeholder="Klik hier en begin te typen…" aria-label="Notities">' + escapeHtml(page.content) + '</textarea>' +
+                  '</div>' +
                   '<div class="prod-on-saved" aria-live="polite">' + ico('check', 14) + ' Alle wijzigingen opgeslagen · Sectie ' + escapeHtml(sec.name) + '</div>' +
                 '</div>'
               : '<div class="prod-empty">Deze sectie heeft nog geen pagina\'s. Klik op <strong>+ Pagina toevoegen</strong>.</div>') +
@@ -898,6 +902,18 @@
 
     function renderForms() {
       const f = state.forms;
+      const themes = [
+        { id: 'teal', label: 'Teal (Standaard)', color: '#008272' },
+        { id: 'blue', label: 'Blauw', color: '#0f6cbd' },
+        { id: 'purple', label: 'Paars', color: '#7719aa' },
+        { id: 'rocva', label: 'ROCvA Rood', color: '#ed1a3b' },
+      ];
+      const themePicker =
+        '<div class="prod-fthemes" role="group" aria-label="Formulierstijl kiezen">' +
+          themes.map(function (th) {
+            return '<button type="button" class="prod-ftheme-btn' + (ui.formsTheme === th.id ? ' is-active' : '') + '" data-pract="fm-theme" data-val="' + th.id + '" aria-pressed="' + (ui.formsTheme === th.id) + '" aria-label="Stijl: ' + th.label + '" title="Stijl: ' + th.label + '"><span class="prod-ftheme-dot" style="background:' + th.color + ';" aria-hidden="true"></span></button>';
+          }).join('') +
+        '</div>';
       return (
         '<div class="prod-fbar" role="toolbar" aria-label="Forms opdrachtbalk">' +
           '<div class="prod-pivots" role="tablist" aria-label="Forms weergave">' +
@@ -905,12 +921,13 @@
             '<button type="button" class="prod-pivot" role="tab" data-fmpivot="responses" aria-selected="' + (ui.formsPivot === 'responses') + '">Antwoorden' + (f.previewSubmitted ? ' <span class="prod-pivot__count">1</span>' : '') + '</button>' +
           '</div>' +
           '<div class="prod-fbar__actions">' +
+            themePicker +
             '<button type="button" class="collab-btn prod-fbtn" data-pract="fm-preview" aria-pressed="' + f.previewSubmitted + '">' + ico('eye', 18) + '<span>Voorbeeld <small>testen &amp; indienen</small></span></button>' +
             '<button type="button" class="collab-btn collab-btn--primary prod-fbtn" data-pract="fm-share-open" aria-expanded="' + ui.sharePanel + '">' + ico('share', 18) + '<span>Verzamelen van antwoorden</span></button>' +
             renderDrop('actions', '⋯ Meer', actionsMenuHtml(), 'prod-rb-drop--end') +
           '</div>' +
         '</div>' +
-        '<div class="prod-fwrap' + (ui.sharePanel ? ' prod-fwrap--share' : '') + '">' +
+        '<div class="prod-fwrap prod-fwrap--theme-' + escapeHtml(ui.formsTheme) + (ui.sharePanel ? ' prod-fwrap--share' : '') + '">' +
           (ui.formsPivot === 'responses' ? renderFormsResponses() : renderFormsQuestions()) +
           renderSharePanel() +
         '</div>'
@@ -991,6 +1008,13 @@
       const progLabel = prog === 'done' ? 'Voltooid' : prog === 'doing' ? 'Wordt uitgevoerd' : 'Niet gestart';
       const prio = selCard.priority || 'medium';
       const ck = Array.isArray(selCard.checklist) ? selCard.checklist : [];
+      const curLabels = Array.isArray(selCard.labels) ? selCard.labels : [];
+      const labelChoices = [
+        { name: 'Stage', color: '#0078d4' },
+        { name: 'Urgent', color: '#c50f1f' },
+        { name: 'Controle', color: '#7719aa' },
+        { name: 'Overleg', color: '#008272' },
+      ];
       return (
         '<aside class="collab-card prod-pl-detail" aria-label="Taakdetails">' +
           '<div class="prod-pl-detail__head">' + progressIcon(prog) +
@@ -999,6 +1023,14 @@
           '<div class="prod-pl-assign">' +
             (selCard.assignee ? '<span class="prod-avatar prod-avatar--sm" data-pl-detail-avatar="true">' + escapeHtml(initialsOf(selCard.assignee)) + '</span>' : '<span class="prod-avatar prod-avatar--sm prod-avatar--empty" data-pl-detail-avatar="true">+</span>') +
             '<label class="prod-field prod-field--grow"><span>Toewijzen</span><input type="text" class="collab-input" data-prinput="pl-assignee" value="' + escapeHtml(selCard.assignee) + '" placeholder="Naam (bijv. Fatima)" aria-label="Taakeigenaar"></label>' +
+          '</div>' +
+          '<div class="prod-field"><span>Labels</span>' +
+            '<div class="prod-pl-labelpicker" role="group" aria-label="Taaklabels kiezen">' +
+              labelChoices.map(function (lb) {
+                const active = curLabels.indexOf(lb.name) !== -1;
+                return '<button type="button" class="collab-btn prod-pl-lblbtn' + (active ? ' is-active' : '') + '" style="--lbl-c:' + lb.color + ';" data-pract="pl-toggle-label" data-val="' + lb.name + '" aria-pressed="' + active + '"><span class="prod-pl-lblbtn__dot" aria-hidden="true"></span><span>' + lb.name + '</span></button>';
+              }).join('') +
+            '</div>' +
           '</div>' +
           '<div class="prod-pl-grid">' +
             '<label class="prod-field"><span>Bucket</span><select class="collab-select" data-prinput="pl-move-bucket" aria-label="Verplaats taak naar bucket">' + bucketOpts + '</select></label>' +
@@ -1888,9 +1920,21 @@
           } else if (act === 'fm-preview') {
             state.forms.previewSubmitted = true;
             sync('Testinzending via Voorbeeld succesvol verwerkt! Je kunt de vragen hieronder ook interactief uitproberen.', 'success');
+          } else if (act === 'fm-theme') {
+            ui.formsTheme = val || 'teal';
+            render();
+            info('Formulierstijl gewijzigd.', 'info');
           } else if (act === 'fm-link-planner') {
             state.forms.linkedToPlanner = true;
             sync('Forms-antwoorden gekoppeld aan een automatische Planner-taakstroom!', 'success');
+          } else if (act === 'pl-toggle-label') {
+            const lCard = state.planner.cards.find(function (c) { return c.id === state.planner.selectedCardId; }) || state.planner.cards[0];
+            if (!lCard || !val) return;
+            if (!Array.isArray(lCard.labels)) lCard.labels = [];
+            const lIdx = lCard.labels.indexOf(val);
+            if (lIdx === -1) lCard.labels.push(val);
+            else lCard.labels.splice(lIdx, 1);
+            sync(lIdx === -1 ? 'Label "' + val + '" toegevoegd aan taak.' : 'Label "' + val + '" verwijderd.');
           } else if (act === 'pl-quick-move') {
             const card = state.planner.cards.find(function (c) { return c.id === state.planner.selectedCardId; }) || state.planner.cards[0];
             const targetBucket = this.getAttribute('data-bucket');

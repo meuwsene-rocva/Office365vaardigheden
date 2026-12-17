@@ -339,6 +339,7 @@
         pushNumber: '',
         sensLabel: 'Algemeen',
         cpFeedback: '',
+        cpScope: 'work',
       };
     }
     const ui = freshUi();
@@ -765,6 +766,10 @@
               '<div class="sec-ol-headers__row"><span>DKIM:</span><code class="is-fail">' + escapeHtml(hdrs.dkim) + '</code></div>' +
             '</div>'
           : '';
+        const urlMatch = /(?:https?:\/\/)?([a-z0-9.-]+\.(?:invalid|ru|tk|xyz|info|com|nl)\/[^\s<),;]+)/i.exec(p.message || '');
+        const urlPreviewBar = urlMatch
+          ? '<div class="sec-ol-urlbar" role="note" aria-label="Linkvoorbeeld onderaan venster">' + secIco('warn', 13) + '<span>Linkvoorbeeld: <code>https://' + escapeHtml(urlMatch[1]) + '</code> · <strong>Extern domein (geen rocva.nl)</strong></span></div>'
+          : '';
         viewer =
           '<div class="sec-ol">' +
             '<div class="sec-ol-cmd" role="toolbar" aria-label="Outlook opdrachten">' +
@@ -795,6 +800,7 @@
               '</div>' +
               headersDrawer +
               '<div class="sec-ol-body">' + bodyHtml + '</div>' +
+              urlPreviewBar +
             '</div>' +
           '</div>';
       }
@@ -856,8 +862,16 @@
         ? (c.goal + (c.context ? ' — ' + c.context : '') + (c.expectation ? ' (' + c.expectation + ')' : ''))
         : 'Geef me een paar feiten over veilig werken met Microsoft 365 en AI.';
 
+      const isWorkScope = ui.cpScope !== 'web';
       return (
         '<div class="collab-body sec-cop">' +
+          '<div class="sec-cop-scopebar">' +
+            '<div class="sec-cop-toggle" role="group" aria-label="Copilot-modus Werk of Web">' +
+              '<button type="button" class="sec-cop-toggle__btn' + (isWorkScope ? ' is-active' : '') + '" data-sact="cp-scope" data-val="work" aria-pressed="' + isWorkScope + '">Werk</button>' +
+              '<button type="button" class="sec-cop-toggle__btn' + (!isWorkScope ? ' is-active' : '') + '" data-sact="cp-scope" data-val="web" aria-pressed="' + (!isWorkScope) + '">Web</button>' +
+            '</div>' +
+            '<span class="sec-cop-edp' + (isWorkScope ? ' is-protected' : ' is-public') + '">' + secIco(isWorkScope ? 'shield' : 'warn', 14) + '<span>' + (isWorkScope ? 'Beschermd · ROCvA-bedrijfsgegevens blijven intern' : 'Publiek web · Geen interne documenten of persoonsgegevens delen') + '</span></span>' +
+          '</div>' +
           '<div class="sec-cop-chat">' +
             (!c.promptExecuted
               ? '<div class="sec-cop-hello"><span class="sec-cop-glyph sec-cop-glyph--svg" aria-hidden="true">' + copilotMarkSvg(32) + '</span><strong>Hallo, waarmee kan ik je vandaag helpen?</strong>' +
@@ -1282,6 +1296,15 @@
           } else if (act === 'ph-safe') {
             state.phishing.actionTaken = val;
             sync(val === 'report_ict' ? 'Bericht gemeld als phishing bij ICT-beveiliging.' : 'Veilige vervolgactie gekozen!', 'success');
+          } else if (act === 'cp-scope') {
+            ui.cpScope = val === 'web' ? 'web' : 'work';
+            render();
+            info(
+              ui.cpScope === 'work'
+                ? 'Copilot Werk-modus actief: bedrijfsgegevens blijven binnen het ROCvA-account (Enterprise Data Protection). Blijf persoonsgegevens altijd anonimiseren.'
+                : 'Copilot Web-modus actief: zoekresultaten komen van het openbare internet. Voer hier nooit interne documenten of persoonsgegevens in.',
+              'info'
+            );
           } else if (act === 'cp-suggest') {
             state.copilot.goal = String(val || '');
             render();

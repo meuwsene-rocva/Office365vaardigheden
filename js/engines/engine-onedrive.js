@@ -487,6 +487,7 @@
       compactView: false,
       showExtensions: true,
       showNavPane: true,
+      showDetailsPane: false,
     };
 
     const cleanupOutside = (global.O365 && global.O365.SimUI && typeof global.O365.SimUI.bindOutsideAndEscape === 'function')
@@ -520,6 +521,7 @@
         compactView: false,
         showExtensions: true,
         showNavPane: true,
+        showDetailsPane: false,
       };
     }
 
@@ -1420,13 +1422,33 @@
               '<button type="button" class="wex-icon-btn" data-oddrop="more" aria-label="Meer bestandsacties" aria-haspopup="menu" aria-expanded="' + (ui.openMenu === 'more') + '">' + wexIcon('more', 15) + '<span>Meer</span><span class="wex-caret" aria-hidden="true">▾</span></button>' +
               (ui.openMenu === 'more' ? '<div class="wex-menu" role="menu" aria-label="Meer acties menu">' + moreMenuHtml + '</div>' : '') +
             '</div>' +
+            '<span class="wex-cmd-spacer" aria-hidden="true"></span>' +
+            '<button type="button" class="wex-icon-btn wex-details-toggle" data-odact="toggle-details-pane" aria-pressed="' + Boolean(ui.showDetailsPane) + '" title="Detailvenster weergeven of verbergen (Alt+Shift+P)">' + wexIcon('details', 15) + '<span>Details</span></button>' +
           '</div>' +
-          '<div class="wex-body-split' + (!ui.showNavPane ? ' wex-body-split--no-sidebar' : '') + '">' +
+          '<div class="wex-body-split' + (!ui.showNavPane ? ' wex-body-split--no-sidebar' : '') + (ui.showDetailsPane ? ' wex-body-split--with-details' : '') + '">' +
             (ui.showNavPane ? '<aside class="wex-sidebar" aria-label="Windows Verkenner navigatiedeelvenster">' + sidebarHtml + '</aside>' : '') +
             '<div class="wex-canvas-wrap" data-wex-canvas="true">' +
               mainCanvasHtml +
               renderContextMenu() +
             '</div>' +
+            (ui.showDetailsPane
+              ? '<aside class="wex-detailspane" aria-label="Windows Verkenner detailvenster">' +
+                  (selFile
+                    ? '<div class="wex-detailspane__preview">' + fileSvg(selFile.name, 48) + '<strong>' + escapeHtml(selFile.name) + '</strong><span class="wex-detailspane__sub">' + escapeHtml(getFileSizeKb(selFile) + ' kB') + '</span></div>' +
+                      '<dl class="wex-detailspane__meta">' +
+                        '<dt>Cloudstatus</dt><dd class="wex-inline-lbl">' + wexIcon('check', 14, 'wex-sync-ok') + '<span>Gesynchroniseerd</span></dd>' +
+                        '<dt>Versie</dt><dd>v' + escapeHtml(selFile.version) + '</dd>' +
+                        '<dt>Toegang</dt><dd>' + renderScopeBadge(selFile.share) + '</dd>' +
+                        '<dt>Status / Afdeling</dt><dd>' + escapeHtml((selFile.metadata && selFile.metadata.status) || 'Concept') + ' · ' + escapeHtml((selFile.metadata && selFile.metadata.afdeling) || 'Algemeen') + '</dd>' +
+                      '</dl>' +
+                      '<div class="wex-detailspane__actions">' +
+                        '<button type="button" class="wex-icon-btn" data-odact="open-dialog-share">' + wexIcon('share', 15) + '<span>Delen</span></button>' +
+                        '<button type="button" class="wex-icon-btn" data-odact="open-dialog-versions">' + wexIcon('history', 15) + '<span>Versies</span></button>' +
+                        '<button type="button" class="wex-icon-btn" data-odact="open-dialog-meta">' + wexIcon('tag', 15) + '<span>Metadata</span></button>' +
+                      '</div>'
+                    : '<div class="wex-detailspane__empty">' + folderSvg(44) + '<p>Selecteer een bestand om eigenschappen, deelrechten en versies te bekijken.</p></div>') +
+                '</aside>'
+              : '') +
           '</div>' +
           '<div class="wex-statusbar">' +
             '<span>' + itemCount + ' items' +
@@ -1896,6 +1918,9 @@
             sync(ui.showExtensions ? 'Bestandsextensies (.docx/.xlsx) weergegeven.' : 'Bestandsextensies verborgen.');
           } else if (act === 'toggle-navpane') {
             ui.showNavPane = !ui.showNavPane;
+            render();
+          } else if (act === 'toggle-details-pane') {
+            ui.showDetailsPane = !ui.showDetailsPane;
             render();
           } else if (act === 'commit-new-folder') {
             const inp = containerEl.querySelector('[data-odinput="inline-new-folder"]');

@@ -1052,7 +1052,7 @@
                 ribbonDrop('styles', '<span class="wr-vh" data-wstyle-current="true">Stijl: ' + styleLabel + '</span>', 'Stijl kiezen', m.styleMenu, 'wr-gallery-more', 'Meer stijlen'),
                 'wr-group--styles') +
               rbGroup('Bewerken',
-                rbCol(
+                rbRow(
                   ribbonDrop('edit-tools', ico('search') + 'Zoeken', 'Zoeken en bewerken', editMenu, 'wr-sdrop', 'Zoeken en vervangen (Ctrl+H)') +
                   rbSmall('data-wact="toggle-findbar"', 'replace', 'Vervangen', 'Vervangen (Ctrl+H)')
                 ), 'wr-group--edit') +
@@ -1144,21 +1144,31 @@
           );
         }
 
-        case 'controleren':
+        case 'controleren': {
+          const hasPendingRev = state.revisions.some(function (r) { return r.status === 'pending'; });
           return (
-            '<div class="sim-toolbar" role="toolbar" aria-label="Controleren-werkbalk">' +
+            '<div class="sim-toolbar wr-ribbon" role="toolbar" aria-label="Controleren-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn" data-wact="toggle-track" aria-pressed="' + state.trackChangesEnabled + '" title="Wijzigingen bijhouden (Ctrl+Shift+E)">' + ico('track') + 'Wijzigingen bijhouden</button>' +
-              '</div><span class="sim-toolbar-group__label">Bijhouden</span></div>' +
+                '<button type="button" class="sim-btn" data-wact="spell-check" title="Spelling- en grammaticacontrole (F7)">' + ico('spelling') + '<span>Spelling</span></button>' +
+                '<button type="button" class="sim-btn" data-wact="word-count" title="Woorden, tekens en alinea\'s tellen">' + ico('caption') + '<span>Woorden tellen</span></button>' +
+              '</div><span class="sim-toolbar-group__label">Controle</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                '<button type="button" class="sim-btn" data-wact="toggle-track" aria-pressed="' + state.trackChangesEnabled + '" title="Wijzigingen bijhouden (Ctrl+Shift+E)">' + ico('track') + '<span>Wijzigingen bijhouden</span></button>' +
+                (state.revisions.length > 0
+                  ? '<button type="button" class="sim-btn" data-wact="rev-accept-next" title="Volgende open revisie accepteren"' + (hasPendingRev ? '' : ' disabled') + '>' + ico('accept') + '<span>Accepteren</span></button>' +
+                    '<button type="button" class="sim-btn" data-wact="rev-reject-next" title="Volgende open revisie weigeren"' + (hasPendingRev ? '' : ' disabled') + '>' + ico('reject') + '<span>Weigeren</span></button>'
+                  : '') +
+              '</div><span class="sim-toolbar-group__label">Bijhouden &amp; Wijzigingen</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<input type="text" class="sim-input" data-winput="comment" placeholder="Opmerking bij geselecteerde alinea..." aria-label="Nieuwe opmerking">' +
-                '<button type="button" class="sim-btn" data-wact="add-comment" title="Nieuwe opmerking">' + ico('comment') + 'Nieuwe opmerking</button>' +
+                '<button type="button" class="sim-btn" data-wact="add-comment" title="Nieuwe opmerking">' + ico('comment') + '<span>Nieuwe opmerking</span></button>' +
               '</div><span class="sim-toolbar-group__label">Opmerkingen</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
-                '<button type="button" class="sim-btn" data-wact="restrict-editing" aria-pressed="' + state.protection.restrictEditing + '" title="Bewerken beperken">' + ico('lock') + 'Bewerken beperken</button>' +
+                '<button type="button" class="sim-btn" data-wact="restrict-editing" aria-pressed="' + state.protection.restrictEditing + '" title="Bewerken beperken">' + ico('lock') + '<span>Bewerken beperken</span></button>' +
               '</div><span class="sim-toolbar-group__label">Beveiligen</span></div>' +
             '</div>'
           );
+        }
 
         case 'verzendlijsten': {
           const fieldMenu =
@@ -1402,14 +1412,22 @@
         : '';
 
       const revisionsCard = state.revisions.length > 0
-        ? '<div class="word-subcard"><h4>Wijzigingen bijhouden (Revisies)' + (state.trackChangesEnabled ? ' <span class="sim-badge sim-badge--danger">Bijhouden AAN</span>' : '') + '</h4>' +
+        ? '<div class="word-subcard word-revisions-pane"><h4>' + ico('track') + ' <span>Wijzigingen bijhouden (Revisies)</span>' + (state.trackChangesEnabled ? ' <span class="sim-badge sim-badge--danger">Bijhouden AAN</span>' : '') + '</h4>' +
             state.revisions.map(function (rev) {
+              const revMarkup = rev.status === 'rejected'
+                ? '<del class="word-rev-del">' + escapeHtml(rev.text) + '</del>'
+                : rev.status === 'accepted'
+                  ? '<span class="word-rev-acc">' + escapeHtml(rev.text) + '</span>'
+                  : '<ins class="word-rev-ins">' + escapeHtml(rev.text) + '</ins>';
               return (
-                '<div class="word-revision-item' + (state.trackChangesEnabled ? ' word-revision-item--tracked' : '') + '">' +
-                  '<span>' + escapeHtml(rev.text) + ' <span class="sim-badge ' + (rev.status === 'accepted' ? 'sim-badge--ok' : rev.status === 'rejected' ? 'sim-badge--danger' : 'sim-badge--warn') + '">' + escapeHtml(rev.status === 'pending' ? 'Open' : rev.status === 'accepted' ? 'Geaccepteerd' : 'Geweigerd') + '</span></span>' +
-                  '<div style="display:flex;gap:6px;">' +
-                    '<button type="button" class="sim-btn sim-btn--success" data-rev-act="accepted" data-rev-id="' + escapeHtml(rev.id) + '">Accepteren</button>' +
-                    '<button type="button" class="sim-btn sim-btn--danger" data-rev-act="rejected" data-rev-id="' + escapeHtml(rev.id) + '">Weigeren</button>' +
+                '<div class="word-revision-item word-revision-item--' + escapeHtml(rev.status) + (state.trackChangesEnabled ? ' word-revision-item--tracked' : '') + '">' +
+                  '<div class="word-rev-content">' +
+                    '<span class="word-rev-meta">' + escapeHtml(rev.author || 'Collega / Binnendienst') + ' · Voorstel</span>' +
+                    '<div class="word-rev-text">' + revMarkup + ' <span class="sim-badge ' + (rev.status === 'accepted' ? 'sim-badge--ok' : rev.status === 'rejected' ? 'sim-badge--danger' : 'sim-badge--warn') + '">' + escapeHtml(rev.status === 'pending' ? 'Open' : rev.status === 'accepted' ? 'Geaccepteerd' : 'Geweigerd') + '</span></div>' +
+                  '</div>' +
+                  '<div class="word-rev-actions">' +
+                    '<button type="button" class="sim-btn sim-btn--success" data-rev-act="accepted" data-rev-id="' + escapeHtml(rev.id) + '">' + ico('accept') + '<span>Accepteren</span></button>' +
+                    '<button type="button" class="sim-btn sim-btn--danger" data-rev-act="rejected" data-rev-id="' + escapeHtml(rev.id) + '">' + ico('reject') + '<span>Weigeren</span></button>' +
                   '</div>' +
                 '</div>'
               );
@@ -2661,6 +2679,30 @@
             }
             state.hasBibliography = true;
             sync('Automatische bibliografie ingevoegd.');
+          } else if (act === 'spell-check') {
+            const totalWords = state.blocks.reduce(function (acc, b) {
+              return acc + String(b.text || '').trim().split(/\s+/).filter(Boolean).length;
+            }, 0);
+            if (api && typeof api.showFeedback === 'function') {
+              api.showFeedback('Spelling- en grammaticacontrole (Nederlands) voltooid: ' + totalWords + ' woorden gecontroleerd, geen spelfouten gevonden.', 'success');
+            }
+          } else if (act === 'word-count') {
+            const fullText = state.blocks.map(function (b) { return String(b.text || ''); }).join('\n');
+            const words = fullText.trim().split(/\s+/).filter(Boolean).length;
+            const chars = fullText.replace(/\s/g, '').length;
+            if (api && typeof api.showFeedback === 'function') {
+              api.showFeedback('Woorden tellen — Pagina\'s: ' + estimatePages() + ' · Woorden: ' + words + ' · Tekens (excl. spaties): ' + chars + ' · Alinea\'s: ' + state.blocks.length + '.', 'info');
+            }
+          } else if (act === 'rev-accept-next' || act === 'rev-reject-next') {
+            const nextRev = state.revisions.find(function (r) { return r.status === 'pending'; });
+            if (!nextRev) {
+              if (api && typeof api.showFeedback === 'function') {
+                api.showFeedback('Alle revisies in dit document zijn al beoordeeld.', 'info');
+              }
+              return;
+            }
+            nextRev.status = act === 'rev-accept-next' ? 'accepted' : 'rejected';
+            sync(act === 'rev-accept-next' ? 'Revisie geaccepteerd in het document.' : 'Revisie geweigerd en verwijderd uit het voorstel.');
           } else if (act === 'toggle-track') {
             state.trackChangesEnabled = !state.trackChangesEnabled;
             sync(state.trackChangesEnabled ? 'Wijzigingen bijhouden (Track Changes) ingeschakeld.' : 'Wijzigingen bijhouden uitgeschakeld.');

@@ -707,6 +707,9 @@
       cellUnderline: {},
       cellAlign: {},
       cellDec: {},
+      cellBorder: {},
+      cellColor: {},
+      showFormulas: false,
       lastClickCell: null,
       lastClickAt: 0,
       lastSheetClickAt: 0,
@@ -869,32 +872,38 @@
     }
 
     function extractReferencedCells(formulaStr) {
-      const refs = new Set();
+      const refs = new Map();
       const s = String(formulaStr || '').trim();
       if (!s.startsWith('=')) return refs;
-      const rangeRe = /\$?([A-Z]+)\$?(\d+)\s*:\s*\$?([A-Z]+)\$?(\d+)/gi;
-      let m = rangeRe.exec(s);
+      let colorIdx = 0;
+      const tokenRe = /\$?([A-Z]+)\$?(\d+)\s*:\s*\$?([A-Z]+)\$?(\d+)|\$?([A-Z]+)\$?(\d+)/gi;
+      let m = tokenRe.exec(s);
       while (m) {
-        const c1 = m[1].toUpperCase().charCodeAt(0) - 65;
-        const r1 = parseInt(m[2], 10);
-        const c2 = m[3].toUpperCase().charCodeAt(0) - 65;
-        const r2 = parseInt(m[4], 10);
-        const minC = Math.min(c1, c2);
-        const maxC = Math.max(c1, c2);
-        const minR = Math.min(r1, r2);
-        const maxR = Math.max(r1, r2);
-        for (let r = minR; r <= Math.min(maxR, displayRows()); r += 1) {
-          for (let c = minC; c <= Math.min(maxC, displayCols() - 1); c += 1) {
-            refs.add(colIdxToLetter(c) + String(r));
+        const slot = colorIdx % 4;
+        if (m[1] && m[3]) {
+          const c1 = m[1].toUpperCase().charCodeAt(0) - 65;
+          const r1 = parseInt(m[2], 10);
+          const c2 = m[3].toUpperCase().charCodeAt(0) - 65;
+          const r2 = parseInt(m[4], 10);
+          const minC = Math.min(c1, c2);
+          const maxC = Math.max(c1, c2);
+          const minR = Math.min(r1, r2);
+          const maxR = Math.max(r1, r2);
+          for (let r = minR; r <= Math.min(maxR, displayRows()); r += 1) {
+            for (let c = minC; c <= Math.min(maxC, displayCols() - 1); c += 1) {
+              const cellKey = colIdxToLetter(c) + String(r);
+              if (!refs.has(cellKey)) refs.set(cellKey, slot);
+            }
+          }
+          colorIdx += 1;
+        } else if (m[5] && m[6]) {
+          const cellKey = m[5].toUpperCase() + m[6];
+          if (!refs.has(cellKey)) {
+            refs.set(cellKey, slot);
+            colorIdx += 1;
           }
         }
-        m = rangeRe.exec(s);
-      }
-      const singleRe = /\$?([A-Z]+)\$?(\d+)/gi;
-      let sm = singleRe.exec(s);
-      while (sm) {
-        refs.add(sm[1].toUpperCase() + sm[2]);
-        sm = singleRe.exec(s);
+        m = tokenRe.exec(s);
       }
       return refs;
     }
@@ -904,7 +913,13 @@
       const btns = containerEl.querySelectorAll('[data-cell-ref]');
       for (let i = 0; i < btns.length; i += 1) {
         const r = btns[i].getAttribute('data-cell-ref');
-        btns[i].classList.toggle('excel-cell-btn--ref', refs.has(r));
+        const has = refs.has(r);
+        const slot = has ? refs.get(r) : -1;
+        btns[i].classList.toggle('excel-cell-btn--ref', has);
+        btns[i].classList.toggle('excel-cell-btn--ref0', slot === 0);
+        btns[i].classList.toggle('excel-cell-btn--ref1', slot === 1);
+        btns[i].classList.toggle('excel-cell-btn--ref2', slot === 2);
+        btns[i].classList.toggle('excel-cell-btn--ref3', slot === 3);
       }
       const badge = containerEl.querySelector('[data-xformula-badge="true"]');
       if (badge) {
@@ -1316,6 +1331,20 @@
         '<button type="button" class="ribbon-menu__item' + (curBg === 'blue' ? ' is-selected' : '') + '" role="menuitem" data-xact="cell-bg" data-val="blue"><span class="ribbon-menu__item-main"><span class="ribbon-swatch" style="background:#dbeafe;"></span><span>Lichtblauw</span></span>' + (curBg === 'blue' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item' + (curBg === 'rose' ? ' is-selected' : '') + '" role="menuitem" data-xact="cell-bg" data-val="rose"><span class="ribbon-menu__item-main"><span class="ribbon-swatch" style="background:#ffe4e6;"></span><span>Lichtrood (Let op)</span></span>' + (curBg === 'rose' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
 
+      const curFg = ui.cellColor[state.selectedCell] || 'default';
+      const fgMenu =
+        '<div class="ribbon-menu__section">Tekstkleur cel ' + escapeHtml(state.selectedCell) + '</div>' +
+        '<button type="button" class="ribbon-menu__item' + (curFg === 'default' ? ' is-selected' : '') + '" role="menuitem" data-xact="cell-color" data-val="default"><span class="ribbon-menu__item-main"><span class="ribbon-swatch" style="background:#1e293b;"></span><span>Automatisch (Zwart)</span></span>' + (curFg === 'default' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (curFg === 'red' ? ' is-selected' : '') + '" role="menuitem" data-xact="cell-color" data-val="red"><span class="ribbon-menu__item-main"><span class="ribbon-swatch" style="background:#c42b1c;"></span><span>Rood (Negatief / Let op)</span></span>' + (curFg === 'red' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (curFg === 'green' ? ' is-selected' : '') + '" role="menuitem" data-xact="cell-color" data-val="green"><span class="ribbon-menu__item-main"><span class="ribbon-swatch" style="background:#107c41;"></span><span>Excel-groen</span></span>' + (curFg === 'green' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (curFg === 'blue' ? ' is-selected' : '') + '" role="menuitem" data-xact="cell-color" data-val="blue"><span class="ribbon-menu__item-main"><span class="ribbon-swatch" style="background:#0078d4;"></span><span>Blauw (Invoer)</span></span>' + (curFg === 'blue' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+
+      const textDateMenu =
+        '<div class="ribbon-menu__section">Tekst, Afronden &amp; Datum</div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=AFRONDEN(B2;2)"><span>AFRONDEN(getal; 2)</span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=TEKST.SAMENV(A2;&quot; - &quot;;B2)"><span>TEKST.SAMENV(A2; B2)</span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-xact="insert-fx" data-val="=AANTAL(B2:B4)"><span>AANTAL(bereik)</span></button>';
+
       const fmtMenu =
         '<div class="ribbon-menu__section">Getalnotatie (' + escapeHtml(state.selectedCell) + ')</div>' +
         '<button type="button" class="ribbon-menu__item' + (selCell.format === 'general' ? ' is-selected' : '') + '" role="menuitem" data-xact="format" data-val="general"><span>Standaard</span>' + (selCell.format === 'general' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
@@ -1415,7 +1444,7 @@
         '<button type="button" class="ribbon-menu__item' + (ui.zoom === 115 ? ' is-selected' : '') + '" role="menuitem" data-xact="zoom" data-val="115"><span>115%</span>' + (ui.zoom === 115 ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
 
       return {
-        fontMenu, bgMenu, fmtMenu, condMenu, tableMenu, fillMenu,
+        fontMenu, bgMenu, fgMenu, textDateMenu, fmtMenu, condMenu, tableMenu, fillMenu,
         pivotMenu, chartMenu, orientMenu, sheetOptMenu, autoSumMenu,
         logicMenu, sortMenu, toolsMenu, whatIfMenu, freezeMenu, showMenu, zoomMenu,
       };
@@ -1459,8 +1488,12 @@
           const isSelUl = Boolean(ui.cellUnderline[state.selectedCell]);
           const curAlign = ui.cellAlign[state.selectedCell] || '';
           const curBg = ui.cellBg[state.selectedCell] || 'none';
+          const curFg = ui.cellColor[state.selectedCell] || 'default';
+          const isSelBorder = Boolean(ui.cellBorder[state.selectedCell]);
           const bgHex = curBg === 'green' ? '#4ade80' : curBg === 'yellow' ? '#facc15' : curBg === 'blue' ? '#60a5fa' : curBg === 'rose' ? '#fb7185' : '#eab308';
+          const fgHex = curFg === 'red' ? '#c42b1c' : curFg === 'green' ? '#107c41' : curFg === 'blue' ? '#0078d4' : '#c42b1c';
           const fillSwatchLabel = '<span class="ribbon-color-letter xl-paint-btn">' + ico('bucket', 15) + '<span class="ribbon-color-bar" style="background:' + bgHex + ';"></span></span>';
+          const fgSwatchLabel = '<span class="ribbon-color-letter xl-paint-btn">' + ico('fontColor', 15) + '<span class="ribbon-color-bar" style="background:' + fgHex + ';"></span></span>';
           return (
             '<div class="sim-toolbar xl-ribbon" role="toolbar" aria-label="Excel Start-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
@@ -1468,7 +1501,9 @@
                 '<button type="button" class="sim-btn excel-fmt-btn" data-xact="toggle-bold" aria-pressed="' + isSelBold + '" aria-label="Vet" title="Vet (Ctrl+B)"><strong>B</strong></button>' +
                 '<button type="button" class="sim-btn excel-fmt-btn" data-xact="toggle-italic" aria-pressed="' + isSelItalic + '" aria-label="Cursief" title="Cursief (Ctrl+I)"><em>I</em></button>' +
                 '<button type="button" class="sim-btn excel-fmt-btn" data-xact="toggle-underline" aria-pressed="' + isSelUl + '" aria-label="Onderstrepen" title="Onderstrepen (Ctrl+U)"><u>U</u></button>' +
+                '<button type="button" class="sim-btn excel-fmt-btn" data-xact="toggle-border" aria-pressed="' + isSelBorder + '" aria-label="Randen" title="Alle randen aan/uit">' + ico('borders', 15) + '</button>' +
                 ribbonDrop('xbg', fillSwatchLabel, 'Opvulkleur cel', m.bgMenu, 'xl-idrop', 'Opvulkleur') +
+                ribbonDrop('xfg', fgSwatchLabel, 'Tekstkleur cel', m.fgMenu, 'xl-idrop', 'Tekstkleur') +
               '</div><span class="sim-toolbar-group__label">Lettertype</span></div>' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
                 '<button type="button" class="sim-btn excel-fmt-btn" data-xact="cell-align" data-val="left" aria-pressed="' + (curAlign === 'left') + '" aria-label="Links uitlijnen" title="Links uitlijnen">' + ico('alignLeft', 15) + '</button>' +
@@ -1531,7 +1566,11 @@
                 '<button type="button" class="sim-btn" data-xact="focus-fx" title="Functie invoegen">' + ico('fxIco', 15) + '<span>Functie invoegen</span></button>' +
                 ribbonDrop('autosum', ico('autosum', 15) + ' AutoSom', 'AutoSom functies', m.autoSumMenu, '', 'AutoSom (Alt+=)') +
                 ribbonDrop('logic', ico('logic', 15) + ' Logisch &amp; Zoeken', 'Logische en zoekfuncties', m.logicMenu) +
+                ribbonDrop('textdate', ico('fxIco', 15) + ' Tekst &amp; Datum', 'Tekst- en afrondfuncties', m.textDateMenu) +
               '</div><span class="sim-toolbar-group__label">Functiebibliotheek</span></div>' +
+              '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
+                '<button type="button" class="sim-btn" data-xact="toggle-show-formulas" aria-pressed="' + Boolean(ui.showFormulas) + '" title="Formules in cellen tonen in plaats van uitkomsten">' + ico('eye', 15) + '<span>Formules weergeven</span></button>' +
+              '</div><span class="sim-toolbar-group__label">Formules controleren</span></div>' +
             '</div>'
           );
 
@@ -1803,19 +1842,28 @@
               rangeSum += comp.value;
             }
           }
-          const disp = comp.error ? comp.error : formatDisplayValue(comp.value, cellObj.format, ui.cellDec[ref]);
+          const isFormulaRaw = typeof cellObj.raw === 'string' && cellObj.raw.trim().startsWith('=');
+          const disp = (ui.showFormulas && isFormulaRaw)
+            ? cellObj.raw.trim()
+            : (comp.error ? comp.error : formatDisplayValue(comp.value, cellObj.format, ui.cellDec[ref]));
           const classes = ['excel-cell-btn'];
           if (ref === state.selectedCell) classes.push('is-selected');
           if (inRange && ref !== state.selectedCell) classes.push('excel-cell-btn--in-range');
-          if (refSet.has(ref) && ref !== state.selectedCell) classes.push('excel-cell-btn--ref');
+          if (refSet.has(ref) && ref !== state.selectedCell) {
+            classes.push('excel-cell-btn--ref');
+            classes.push('excel-cell-btn--ref' + refSet.get(ref));
+          }
+          if (ui.showFormulas && isFormulaRaw) classes.push('excel-cell-btn--formula-view');
           if (cellObj.header || (r === 1 && c < state.cols)) classes.push('is-header');
           if (state.tableFormatted && r > 1 && r % 2 === 0 && r <= state.rows && c < state.cols) classes.push('is-table-styled');
-          if (typeof comp.value === 'number') classes.push('is-num');
+          if (typeof comp.value === 'number' && !(ui.showFormulas && isFormulaRaw)) classes.push('is-num');
           if (comp.error) classes.push('is-error');
           if (ui.cellBg[ref] && ui.cellBg[ref] !== 'none') classes.push('excel-cell-btn--bg-' + ui.cellBg[ref]);
           if (ui.cellBold[ref]) classes.push('excel-cell-btn--bold');
           if (ui.cellItalic[ref]) classes.push('excel-cell-btn--italic');
           if (ui.cellUnderline[ref]) classes.push('excel-cell-btn--underline');
+          if (ui.cellBorder[ref]) classes.push('excel-cell-btn--border');
+          if (ui.cellColor[ref] && ui.cellColor[ref] !== 'default') classes.push('excel-cell-btn--fg-' + ui.cellColor[ref]);
           if (ui.cellAlign[ref]) classes.push('excel-cell-btn--align-' + ui.cellAlign[ref]);
           if (state.conditionalFormat && typeof comp.value === 'number' && r > 1) {
             const thr = Number(state.conditionalFormat.threshold);
@@ -2992,6 +3040,24 @@
             const bgRefs = rangeRefs();
             for (let bi = 0; bi < bgRefs.length; bi += 1) ui.cellBg[bgRefs[bi]] = val || 'none';
             sync('Opvulkleur van ' + (bgRefs.length > 1 ? 'bereik ' + rangeLabel() : 'cel ' + state.selectedCell) + ' bijgewerkt.');
+          } else if (act === 'cell-color') {
+            const fgRefs = rangeRefs();
+            for (let fi = 0; fi < fgRefs.length; fi += 1) {
+              if (!val || val === 'default') delete ui.cellColor[fgRefs[fi]];
+              else ui.cellColor[fgRefs[fi]] = val;
+            }
+            sync('Tekstkleur van ' + (fgRefs.length > 1 ? 'bereik ' + rangeLabel() : 'cel ' + state.selectedCell) + ' bijgewerkt.');
+          } else if (act === 'toggle-border') {
+            const bdRefs = rangeRefs();
+            const nextBd = !ui.cellBorder[state.selectedCell];
+            for (let bdi = 0; bdi < bdRefs.length; bdi += 1) {
+              if (nextBd) ui.cellBorder[bdRefs[bdi]] = true;
+              else delete ui.cellBorder[bdRefs[bdi]];
+            }
+            sync(nextBd ? 'Celranden ingeschakeld.' : 'Celranden verwijderd.');
+          } else if (act === 'toggle-show-formulas') {
+            ui.showFormulas = !ui.showFormulas;
+            sync(ui.showFormulas ? 'Formules weergeven ingeschakeld — je ziet nu alle formules rechtstreeks in het werkblad.' : 'Formules weergeven uitgeschakeld — uitkomsten worden weer getoond.');
           } else if (act === 'toggle-bold') {
             toggleBoldAction();
           } else if (act === 'toggle-italic') {
@@ -3259,6 +3325,9 @@
         ui.cellUnderline = {};
         ui.cellAlign = {};
         ui.cellDec = {};
+        ui.cellBorder = {};
+        ui.cellColor = {};
+        ui.showFormulas = false;
         ui.selRange = null;
         ui.commentsOpen = false;
         ui.sheetView = 'normal';

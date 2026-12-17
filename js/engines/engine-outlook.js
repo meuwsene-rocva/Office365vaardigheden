@@ -414,7 +414,7 @@
             '<div class="outlook-compose-sheet">' +
               '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-to">Aan</label><input id="ol-to" type="text" class="outlook-compose-inline-input" data-oinput="to" value="' + escapeHtml(state.compose.to) + '" placeholder="ontvanger@bedrijf.nl"></div>' +
               '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-cc">CC</label><input id="ol-cc" type="text" class="outlook-compose-inline-input" data-oinput="cc" value="' + escapeHtml(state.compose.cc) + '" placeholder="collega@bedrijf.nl"></div>' +
-              '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-bcc">BCC</label><input id="ol-bcc" type="text" class="outlook-compose-inline-input" data-oinput="bcc" value="' + escapeHtml(state.compose.bcc) + '" placeholder="AVG-veilig bij meerdere externe ontvangers (externe1@klant.nl; externe2@klant.nl)"></div>' +
+              '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-bcc">BCC</label><input id="ol-bcc" type="text" class="outlook-compose-inline-input" data-oinput="bcc" value="' + escapeHtml(state.compose.bcc) + '" placeholder="AVG-veilig voor meerdere externe ontvangers"></div>' +
               '<div class="outlook-compose-row"><input id="ol-subj" type="text" class="outlook-compose-inline-input outlook-compose-inline-input--subject" data-oinput="subject" value="' + escapeHtml(state.compose.subject) + '" placeholder="Onderwerp toevoegen" aria-label="Onderwerp"></div>' +
               '<div class="outlook-compose-fmtbar" role="toolbar" aria-label="Berichtopmaak">' +
                 '<span class="outlook-fmt-meta">Aptos · 11</span><span class="outlook-fmt-sep" aria-hidden="true"></span>' +
@@ -452,10 +452,27 @@
         const busyChipsHtml = state.events.map(function (ev) {
           return '<span class="outlook-slot-chip">Bezet: ' + escapeHtml(ev.date) + ' · ' + escapeHtml(ev.time) + '</span>';
         }).join('');
+        const timelineHours = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00'];
+        const timelineHtml = timelineHours.map(function (hr) {
+          const hrPrefix = hr.slice(0, 2);
+          const matching = state.events.filter(function (ev) {
+            return String(ev.time || '').slice(0, 2) === hrPrefix;
+          });
+          const slotBody = matching.length > 0
+            ? matching.map(function (ev) {
+                return '<div class="ol-cal-ev"><strong>' + escapeHtml(ev.title) + '</strong><span>' + escapeHtml(ev.time) + ' · ' + escapeHtml(ev.room || 'Geen ruimte') + (ev.teamsLink ? ' · Teams' : '') + '</span></div>';
+              }).join('')
+            : '<span class="ol-cal-free">Beschikbaar</span>';
+          return '<div class="ol-cal-row' + (matching.length > 0 ? ' is-busy' : '') + '"><span class="ol-cal-hour">' + hr + '</span><div class="ol-cal-cell">' + slotBody + '</div></div>';
+        }).join('');
 
         return (
           '<div class="outlook-pane">' +
-            '<h3 style="margin:0;">Agenda &amp; Vergadering plannen</h3>' +
+            '<div class="ol-cal-head">' +
+              '<h3 style="margin:0;">Agenda &amp; Vergadering plannen</h3>' +
+              '<span class="ol-cal-datepill">Maandag 15 juni 2026 · Werkweek</span>' +
+            '</div>' +
+            '<div class="ol-cal-timeline" role="region" aria-label="Outlook dagplanning">' + timelineHtml + '</div>' +
             '<div class="outlook-calendar-grid">' + eventsHtml + '</div>' +
             '<div class="outlook-slot-row" aria-label="Bezette tijdsloten">' +
               '<strong style="font-size:12px;">Bezette tijdsloten (vermijd dubbel boeken):</strong>' +
@@ -647,20 +664,25 @@
               '</div>' +
             '</div>' +
             (sel.headersVisible
-              ? '<div class="word-hf-bar"><span><strong>E-mailheaders:</strong> Return-Path: ' + escapeHtml(sel.returnPath) + ' · SPF/DKIM: ' + (sel.isPhishing ? 'FAIL (verdacht domein!)' : 'PASS') + '</span></div>'
+              ? '<div class="outlook-headers-card" role="region" aria-label="E-mailheaders"><div class="outlook-headers-card__title">' + ico('shield') + ' <strong>Berichtkoptekst (Internetheaders)</strong></div><code>Return-Path: ' + escapeHtml(sel.returnPath) + '</code><code>SPF / DKIM: <strong class="' + (sel.isPhishing ? 'ol-hdr-fail' : 'ol-hdr-pass') + '">' + (sel.isPhishing ? 'FAIL (verdacht domein!)' : 'PASS') + '</strong></code></div>'
               : '') +
             '<p class="outlook-reading-body">' + escapeHtml(sel.body) + '</p>' +
             replyDraftHtml +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;padding-top:8px;border-top:1px solid var(--roc-border);">' +
-              '<button type="button" class="sim-btn" data-oact="flag" aria-pressed="' + sel.flagged + '">' + ico('flag') + '<span>Opvolgvlag</span></button>' +
-              '<button type="button" class="sim-btn" data-oact="category" data-val="Belangrijk">' + ico('tag') + '<span>Categorie: Belangrijk</span></button>' +
-              '<button type="button" class="sim-btn" data-oact="headers" aria-pressed="' + sel.headersVisible + '">' + ico('search') + '<span>Headers inspecteren</span></button>' +
-              '<button type="button" class="sim-btn sim-btn--danger" data-oact="report-phishing">' + ico('shield') + '<span>Phishing melden</span></button>' +
-              '<button type="button" class="sim-btn" data-oact="escalate">Melden bij ICT-beveiliging</button>' +
-            '</div>' +
-            '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">' +
-              '<select class="sim-select" data-oinput="move-folder" aria-label="Verplaats bericht naar map">' + moveOpts + '</select>' +
-              '<button type="button" class="sim-btn" data-oact="move-email">Verplaatsen naar map</button>' +
+            '<div class="outlook-reading-actions">' +
+              '<div class="outlook-reading-actions__row">' +
+                '<button type="button" class="sim-btn" data-oact="flag" aria-pressed="' + sel.flagged + '">' + ico('flag') + '<span>Opvolgvlag</span></button>' +
+                '<button type="button" class="sim-btn" data-oact="category" data-val="Belangrijk">' + ico('tag') + '<span>Categorie: Belangrijk</span></button>' +
+                '<div class="outlook-move-group">' +
+                  '<select class="sim-select" data-oinput="move-folder" aria-label="Verplaats bericht naar map">' + moveOpts + '</select>' +
+                  '<button type="button" class="sim-btn" data-oact="move-email">' + ico('move') + '<span>Verplaatsen naar map</span></button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="outlook-reading-security" role="group" aria-label="Beveiligingsacties">' +
+                '<span class="outlook-reading-security__lbl">' + ico('shield') + ' <span>Beveiliging</span></span>' +
+                '<button type="button" class="sim-btn" data-oact="headers" aria-pressed="' + sel.headersVisible + '">' + ico('search') + '<span>Headers inspecteren</span></button>' +
+                '<button type="button" class="sim-btn sim-btn--danger" data-oact="report-phishing">' + ico('shield') + '<span>Phishing melden</span></button>' +
+                '<button type="button" class="sim-btn" data-oact="escalate"><span>Melden bij ICT-beveiliging</span></button>' +
+              '</div>' +
             '</div>' +
           '</div>'
         : '<div class="outlook-pane">Selecteer een bericht om te lezen of klik op "Nieuw bericht".</div>';
@@ -905,16 +927,24 @@
         return '<button type="button" class="outlook-folder-btn' + (state.activeFolder.toLowerCase() === f.toLowerCase() ? ' is-active' : '') + '" data-ofolder="' + escapeHtml(f) + '" data-drop-ofolder="' + escapeHtml(f) + '"><span class="outlook-folder-btn__lbl">' + folderIcon(f) + ' <span>' + escapeHtml(folderDisplayLabel(f)) + '</span></span><span class="sim-badge">' + cnt + '</span></button>';
       }).join('');
 
+      const viewTitleSuffix = state.activeView === 'calendar'
+        ? 'Agenda'
+        : state.activeView === 'contacts'
+          ? 'Contacten & Taken'
+          : state.activeView === 'rules'
+            ? 'Postvakregels'
+            : folderDisplayLabel(state.activeFolder);
+
       containerEl.innerHTML =
         '<div class="sim-app" data-outlook-root="true" tabindex="-1" style="--sim-app-accent: ' + ACCENT_COLOR + ';">' +
           '<div class="sim-titlebar">' +
             '<div class="sim-titlebar__left">' +
-              '<span class="sim-titlebar__title">' + DISPLAY_NAME + ' — ' + escapeHtml(folderDisplayLabel(state.activeFolder)) + '</span>' +
+              '<span class="sim-titlebar__title">' + DISPLAY_NAME + ' — ' + escapeHtml(viewTitleSuffix) + '</span>' +
             '</div>' +
             '<div class="sim-titlebar__meta">' +
               '<label class="sim-titlebar__search outlook-title-search">' +
                 ico('search') +
-                '<input type="search" class="outlook-search-input" data-oinput="mail-search" value="' + escapeHtml(ui.searchQuery) + '" placeholder="Zoeken in ' + escapeHtml(folderDisplayLabel(state.activeFolder)) + ' (Ctrl+E)" aria-label="Zoeken in e-mailberichten">' +
+                '<input type="search" class="outlook-search-input" data-oinput="mail-search" value="' + escapeHtml(ui.searchQuery) + '" placeholder="Zoeken (Ctrl+E)" aria-label="Zoeken in e-mailberichten">' +
               '</label>' +
               '<span class="sim-profile-badge" aria-hidden="true">MBO</span>' +
             '</div>' +

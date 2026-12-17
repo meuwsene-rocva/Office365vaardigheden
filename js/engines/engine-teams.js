@@ -479,7 +479,7 @@
           '</div>' +
           '<div class="teams-search" role="search">' +
             icon('search', 'teams-search__ico') +
-            '<input type="search" class="teams-search__input" data-tminput="search" value="' + escapeHtml(ui.search) + '" placeholder="Zoeken" aria-label="Zoeken in berichten (Ctrl+E)" title="Zoeken (Ctrl+E)">' +
+            '<input type="search" class="teams-search__input" data-tminput="search" value="' + escapeHtml(ui.search) + '" placeholder="Zoeken (Ctrl+E)" aria-label="Zoeken in berichten (Ctrl+E)" title="Zoeken (Ctrl+E)">' +
           '</div>' +
           '<div class="teams-titlebar__right">' +
             '<div class="collab-drop">' +
@@ -705,7 +705,11 @@
           '</div>' +
         '</div>';
 
-      return '<div class="teams-feed">' + searchBanner + threadsHtml + emptyHtml + '</div>' + composer;
+      const dateDivider = chThreads.length > 0 && !needle
+        ? '<div class="teams-date-div" role="separator"><span>Recente berichten · #' + escapeHtml(ch.name) + '</span></div>'
+        : '';
+
+      return '<div class="teams-feed">' + searchBanner + dateDivider + threadsHtml + emptyHtml + '</div>' + composer;
     }
 
     function renderFiles(ch) {
