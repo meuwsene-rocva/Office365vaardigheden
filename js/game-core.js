@@ -1646,6 +1646,1935 @@
     };
   }
 
+  // ---------------------------------------------------------------------------
+  // Round 9 Pure Helpers: Voorlezen, Spotlight (102 rules), 3-Step Tour,
+  // Verified Shortcuts (?), Mid-Lesson Drafts, Safe Reset & Portal Next-Week
+  // ---------------------------------------------------------------------------
+
+  function getSpeakerIconHtml(size) {
+    const s = Math.max(12, Math.min(32, Math.round(safeFiniteNumber(size, 16))));
+    return (
+      '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>' +
+      '<path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>' +
+      '<path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>' +
+      '</svg>'
+    );
+  }
+
+  function normalizeSpeechText(text) {
+    const raw = safeString(text);
+    if (!raw) {
+      return '';
+    }
+    return raw
+      .replace(/\s*→\s*/g, ', daarna ')
+      .replace(/\s*·\s*/g, ', ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function ensureSentencePunctuation(segment) {
+    const clean = safeString(segment).trim();
+    if (!clean) {
+      return '';
+    }
+    return /[.!?]$/.test(clean) ? clean : clean + '.';
+  }
+
+  function isSpeechSupported(win) {
+    const targetWin = win === undefined ? (typeof window !== 'undefined' ? window : null) : win;
+    if (!targetWin) {
+      return false;
+    }
+    try {
+      return Boolean(
+        targetWin.speechSynthesis &&
+        typeof targetWin.speechSynthesis.speak === 'function' &&
+        typeof targetWin.speechSynthesis.cancel === 'function' &&
+        typeof targetWin.SpeechSynthesisUtterance === 'function'
+      );
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  function buildSpeechText(missionState, lessonMeta, activeIndex, practiceMode, section) {
+    const sec = section === 'checklist' || section === 'feedback' ? section : 'briefing';
+
+    if (sec === 'feedback') {
+      let rawFeedback = '';
+      if (typeof missionState === 'string') {
+        rawFeedback = missionState;
+      } else if (isPlainObject(missionState)) {
+        rawFeedback = safeString(missionState.feedbackText || missionState.message || missionState.text);
+      } else if (typeof lessonMeta === 'string') {
+        rawFeedback = lessonMeta;
+      }
+      return normalizeSpeechText(rawFeedback);
+    }
+
+    const norm = normalizeMissionForProgress(missionState);
+
+    if (sec === 'checklist') {
+      if (!norm || !Array.isArray(norm.checklistOrder) || norm.checklistOrder.length === 0) {
+        return '';
+      }
+      const items = [];
+      for (let i = 0; i < norm.checklistOrder.length; i += 1) {
+        const chkId = norm.checklistOrder[i];
+        const done = Boolean(norm.checklist && norm.checklist[chkId] === true);
+        const label = safeString((norm.checklistLabels && norm.checklistLabels[chkId]) || chkId).trim();
+        if (label) {
+          items.push(ensureSentencePunctuation((done ? 'Voltooid: ' : 'Nog te doen: ') + label));
+        }
+      }
+      return normalizeSpeechText(items.join(' '));
+    }
+
+    const parsed = parseWerkopdracht(norm || missionState, lessonMeta, activeIndex);
+    const parts = [];
+    const title = safeString(
+      (norm && norm.title) || (isPlainObject(missionState) && missionState.title) || ''
+    ).trim();
+    if (title) {
+      parts.push(ensureSentencePunctuation(title));
+    }
+    if (parsed.situatie) {
+      parts.push(ensureSentencePunctuation(parsed.situatie));
+    }
+    if (parsed.doel) {
+      parts.push(ensureSentencePunctuation(parsed.doel));
+    }
+    if (practiceMode !== 'independent' && norm) {
+      const prog = getChecklistProgress(norm);
+      if (prog.nextId !== null && prog.total > 0) {
+        parts.push(
+          ensureSentencePunctuation(
+            'Actieve stap ' + (prog.nextIndex + 1) + ' van ' + prog.total + ': ' + prog.nextLabel
+          )
+        );
+      }
+    }
+    return normalizeSpeechText(parts.join(' '));
+  }
+
+  function createSpeechHelper(win) {
+    const targetWin = win === undefined ? (typeof window !== 'undefined' ? window : null) : win;
+    let activeScope = '';
+    let speechSeq = 0;
+    let listeners = [];
+
+    function supported() {
+      return isSpeechSupported(targetWin);
+    }
+
+    function notifyChange() {
+      for (let i = 0; i < listeners.length; i += 1) {
+        try {
+          listeners[i](activeScope);
+        } catch (_err) {}
+      }
+    }
+
+    function stop() {
+      speechSeq += 1;
+      const wasActive = activeScope !== '';
+      activeScope = '';
+      if (supported()) {
+        try {
+          targetWin.speechSynthesis.cancel();
+        } catch (_err) {}
+      }
+      if (wasActive) {
+        notifyChange();
+      }
+    }
+
+    function selectDutchVoice() {
+      if (!supported() || typeof targetWin.speechSynthesis.getVoices !== 'function') {
+        return null;
+      }
+      try {
+        const voices = targetWin.speechSynthesis.getVoices();
+        if (!Array.isArray(voices) || voices.length === 0) {
+          return null;
+        }
+        let nlFallback = null;
+        for (let i = 0; i < voices.length; i += 1) {
+          const v = voices[i];
+          const lang = v && typeof v.lang === 'string' ? v.lang.trim().toLowerCase() : '';
+          if (lang === 'nl-nl' || lang === 'nl_nl') {
+            return v;
+          }
+          if (!nlFallback && (lang === 'nl' || lang.startsWith('nl-') || lang.startsWith('nl_'))) {
+            nlFallback = v;
+          }
+        }
+        return nlFallback;
+      } catch (_err) {
+        return null;
+      }
+    }
+
+    function speak(text, options) {
+      const opts = isPlainObject(options) ? options : {};
+      const scope = safeString(opts.scope || 'briefing');
+      const clean = normalizeSpeechText(text);
+      if (!supported() || !clean) {
+        stop();
+        return false;
+      }
+      if (activeScope === scope) {
+        stop();
+        return false;
+      }
+      try {
+        targetWin.speechSynthesis.cancel();
+        const UtteranceCtor = targetWin.SpeechSynthesisUtterance;
+        const utter = new UtteranceCtor(clean);
+        utter.lang = 'nl-NL';
+        utter.rate = opts.dyslexia === true ? 0.9 : 0.96;
+        const voice = selectDutchVoice();
+        if (voice) {
+          utter.voice = voice;
+        }
+        speechSeq += 1;
+        const seq = speechSeq;
+        activeScope = scope;
+        notifyChange();
+        utter.onend = function () {
+          if (seq === speechSeq && activeScope === scope) {
+            activeScope = '';
+            notifyChange();
+          }
+        };
+        utter.onerror = function () {
+          if (seq === speechSeq && activeScope === scope) {
+            activeScope = '';
+            notifyChange();
+          }
+        };
+        targetWin.speechSynthesis.speak(utter);
+        return true;
+      } catch (_err) {
+        speechSeq += 1;
+        activeScope = '';
+        notifyChange();
+        return false;
+      }
+    }
+
+    function getActiveScope() {
+      return activeScope;
+    }
+
+    function isSpeaking(scope) {
+      return scope ? activeScope === scope : activeScope !== '';
+    }
+
+    function onStateChange(fn) {
+      if (typeof fn === 'function') {
+        listeners.push(fn);
+      }
+    }
+
+    function destroy() {
+      stop();
+      listeners = [];
+    }
+
+    return {
+      isSupported: supported,
+      speak,
+      stop,
+      cancel: stop,
+      getActiveScope,
+      isSpeaking,
+      onStateChange,
+      destroy,
+    };
+  }
+
+  function cssAttrEscape(value) {
+    return safeString(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  }
+
+  const ONEDRIVE_SELECT_PRECONDITION_MSG =
+    'Selecteer eerst het bestand, daarna licht de juiste knop op in de opdrachtbalk.';
+  const ONEDRIVE_TAB_PRECONDITION_MSG =
+    'Ga eerst terug naar het tabblad SharePoint of Mijn bestanden.';
+  const ONEDRIVE_TAB_FALLBACK_SELECTOR =
+    '.wex-tab[data-odtab="sharepoint"]:not([aria-selected="true"]), .wex-tab[data-odtab="onedrive"]:not([aria-selected="true"])';
+
+  function makeOnedrivePrecondition(rule) {
+    return rule && rule.fileId
+      ? '[data-odselect="' + cssAttrEscape(rule.fileId) + '"], [data-odselect]'
+      : '[data-odselect]';
+  }
+
+  const SPOTLIGHT_MAP = Object.freeze({
+    word: Object.freeze({
+      blockStyle: function (rule) {
+        const val = rule && rule.style ? cssAttrEscape(rule.style) : '';
+        return {
+          tabSelector: '[data-wtab="start"]',
+          controlSelectors: val
+            ? ['[data-wact="style"][data-val="' + val + '"]', '[data-wdrop="styles"]']
+            : ['[data-wdrop="styles"]', '[data-wact="style"]'],
+          preconditionSelector: '',
+          label: 'Start → Stijlen',
+        };
+      },
+      blockProp: function (rule) {
+        const prop = rule && rule.prop ? String(rule.prop) : '';
+        const val = rule && rule.value !== undefined ? cssAttrEscape(rule.value) : '';
+        let controls = ['[data-wact="toggle"][data-prop="bold"]', '[data-wdrop="styles"]'];
+        if (prop === 'list') {
+          controls = val
+            ? ['[data-wact="list"][data-val="' + val + '"]', '[data-wact="list"]']
+            : ['[data-wact="list"]'];
+        } else if (prop === 'align') {
+          controls = val
+            ? ['[data-wact="align"][data-val="' + val + '"]', '[data-wact="align"]']
+            : ['[data-wact="align"]'];
+        } else if (prop === 'bold' || prop === 'italic' || prop === 'underline') {
+          controls = ['[data-wact="toggle"][data-prop="' + cssAttrEscape(prop) + '"]'];
+        }
+        return {
+          tabSelector: '[data-wtab="start"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Start → Opmaak & Alinea',
+        };
+      },
+      minHeadings: function (rule) {
+        const val = cssAttrEscape((rule && rule.style) || 'heading1');
+        return {
+          tabSelector: '[data-wtab="start"]',
+          controlSelectors: ['[data-wact="style"][data-val="' + val + '"]', '[data-wdrop="styles"]'],
+          preconditionSelector: '',
+          label: 'Start → Kopstijlen',
+        };
+      },
+      minListItems: function (rule) {
+        const val = cssAttrEscape((rule && rule.listType) || 'bullet');
+        return {
+          tabSelector: '[data-wtab="start"]',
+          controlSelectors: ['[data-wact="list"][data-val="' + val + '"]', '[data-wact="list"]'],
+          preconditionSelector: '',
+          label: 'Start → Opsomming / Nummering',
+        };
+      },
+      formatPainterUsed: function () {
+        return {
+          tabSelector: '[data-wtab="start"]',
+          controlSelectors: ['[data-wact="painter"]'],
+          preconditionSelector: '',
+          label: 'Start → Opmaak kopiëren',
+        };
+      },
+      findReplace: function () {
+        return {
+          tabSelector: '[data-wtab="start"]',
+          controlSelectors: ['[data-winput="find"]', '[data-wact="toggle-findbar"]'],
+          preconditionSelector: '',
+          label: 'Start → Zoeken en vervangen',
+        };
+      },
+      blockTextExcludes: function () {
+        return {
+          tabSelector: '[data-wtab="start"]',
+          controlSelectors: ['[data-winput="find"]', '[data-wact="toggle-findbar"]', '[data-wedit]'],
+          preconditionSelector: '',
+          label: 'Start → Zoeken en vervangen',
+        };
+      },
+      blockTextIncludes: function (rule) {
+        const bid = rule && rule.blockId ? cssAttrEscape(rule.blockId) : '';
+        return {
+          tabSelector: '',
+          controlSelectors: bid ? ['[data-wedit="' + bid + '"]', '[data-wedit]'] : ['[data-wedit]'],
+          preconditionSelector: '',
+          label: 'Documenttekst bewerken',
+        };
+      },
+      tableExists: function (rule) {
+        return {
+          tabSelector: '[data-wtab="invoegen"]',
+          controlSelectors: rule && rule.cellIncludes
+            ? ['[data-table-cell]', '[data-wdrop="table"]']
+            : ['[data-wdrop="table"]', '[data-table-cell]'],
+          preconditionSelector: '',
+          label: 'Invoegen → Tabel',
+        };
+      },
+      imageAltText: function (rule) {
+        let controls = ['[data-img-alt]', '[data-wact="insert-image"]'];
+        if (rule && rule.captionIncludes) {
+          controls = ['[data-img-cap]', '[data-img-alt]', '[data-wact="insert-image"]'];
+        } else if (rule && rule.wrap) {
+          controls = ['[data-img-wrap]', '[data-img-alt]', '[data-wact="insert-image"]'];
+        }
+        return {
+          tabSelector: '[data-wtab="invoegen"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Invoegen → Afbeelding & alt-tekst',
+        };
+      },
+      headerFooter: function (rule) {
+        let controls = ['[data-winput="header"]', '[data-winput="footer"]'];
+        if (rule && rule.pageNumbers) {
+          controls = ['[data-wact="toggle-pagenum"]'];
+        } else if (rule && rule.footerIncludes) {
+          controls = ['[data-winput="footer"]'];
+        }
+        return {
+          tabSelector: '[data-wtab="invoegen"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Invoegen → Kop- en voettekst',
+        };
+      },
+      layout: function (rule) {
+        if (rule && rule.styleSet) {
+          return {
+            tabSelector: '[data-wtab="ontwerpen"]',
+            controlSelectors: ['[data-wdrop="styleset"]'],
+            preconditionSelector: '',
+            label: 'Ontwerpen → Stijlset',
+          };
+        }
+        if (rule && rule.hasPageBreak) {
+          return {
+            tabSelector: '[data-wtab="invoegen"]',
+            controlSelectors: ['[data-wdrop="ins-breaks"]', '[data-wdrop="breaks"]'],
+            preconditionSelector: '',
+            label: 'Invoegen → Pagina-einde',
+          };
+        }
+        let controls = ['[data-wdrop="margins"]', '[data-wdrop="orientation"]', '[data-wdrop="columns"]', '[data-wdrop="breaks"]'];
+        if (rule && rule.orientation) {
+          controls = ['[data-wdrop="orientation"]'];
+        } else if (rule && rule.columns) {
+          controls = ['[data-wdrop="columns"]'];
+        } else if (rule && rule.hasSectionBreak) {
+          controls = ['[data-wdrop="breaks"]'];
+        } else if (rule && rule.margins) {
+          controls = ['[data-wdrop="margins"]'];
+        }
+        return {
+          tabSelector: '[data-wtab="indeling"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Indeling → Pagina-instelling',
+        };
+      },
+      references: function (rule) {
+        let controls = ['[data-wdrop="toc"]', '[data-winput="footnote"]', '[data-winput="citation"]', '[data-wdrop="bib"]'];
+        if (rule && rule.hasToc) {
+          controls = ['[data-wdrop="toc"]'];
+        } else if (rule && rule.minFootnotes) {
+          controls = ['[data-winput="footnote"]'];
+        } else if (rule && rule.minCitations) {
+          controls = ['[data-winput="citation"]'];
+        } else if (rule && rule.hasBibliography) {
+          controls = ['[data-wdrop="bib"]'];
+        }
+        return {
+          tabSelector: '[data-wtab="verwijzingen"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Verwijzingen',
+        };
+      },
+      mailMerge: function (rule) {
+        return {
+          tabSelector: '[data-wtab="verzendlijsten"]',
+          controlSelectors: rule && rule.merged
+            ? ['[data-wact="run-merge"]', '[data-wdrop="merge-fields"]']
+            : ['[data-wdrop="merge-fields"]', '[data-wact="run-merge"]'],
+          preconditionSelector: '',
+          label: 'Verzendlijsten → Afdruk samenvoegen',
+        };
+      },
+      review: function (rule) {
+        let controls = ['[data-wact="toggle-track"]', '[data-winput="comment"]'];
+        if (rule && rule.minResolvedComments) {
+          controls = ['[data-comment-resolve]', '[data-winput="comment"]'];
+        } else if (rule && (rule.allRevisionsHandled || rule.revisionStatuses)) {
+          controls = ['[data-rev-act="accepted"]', '[data-wact="rev-accept-next"]'];
+        } else if (rule && rule.minComments) {
+          controls = ['[data-winput="comment"]'];
+        } else if (rule && rule.trackChangesEnabled) {
+          controls = ['[data-wact="toggle-track"]'];
+        }
+        return {
+          tabSelector: '[data-wtab="controleren"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Controleren → Opmerkingen & Wijzigingen',
+        };
+      },
+      inspector: function () {
+        return {
+          tabSelector: '[data-wdrop="top-file"]',
+          controlSelectors: ['[data-inspect-fix]', '[data-wdrop="top-file"]'],
+          preconditionSelector: '',
+          label: 'Bestand → Documentcontrole',
+        };
+      },
+      formsProtection: function (rule) {
+        if (rule && rule.minFormFields) {
+          return {
+            tabSelector: '[data-wtab="invoegen"]',
+            controlSelectors: ['[data-wact="add-formfield"]'],
+            preconditionSelector: '',
+            label: 'Invoegen → Formulierveld',
+          };
+        }
+        if (rule && rule.restrictEditing) {
+          return {
+            tabSelector: '[data-wtab="controleren"]',
+            controlSelectors: ['[data-wact="restrict-editing"]'],
+            preconditionSelector: '',
+            label: 'Controleren → Bewerken beperken',
+          };
+        }
+        let controls = ['[data-wdrop="top-file"]'];
+        if (rule && rule.exportedPdf) {
+          controls = ['[data-wact="export-pdf"]', '[data-wdrop="top-file"]'];
+        } else if (rule && rule.savedAsTemplate) {
+          controls = ['[data-wact="save-dotx"]', '[data-wdrop="top-file"]'];
+        } else if (rule && rule.fileNameIncludes) {
+          controls = ['[data-winput="backstage-filename"]', '[data-wdrop="top-file"]'];
+        }
+        return {
+          tabSelector: '[data-wdrop="top-file"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Bestand → Opslaan & Exporteren',
+        };
+      },
+    }),
+
+    excel: Object.freeze({
+      cellFormula: function (rule) {
+        const ref = rule && rule.cell ? cssAttrEscape(rule.cell) : '';
+        return {
+          tabSelector: '',
+          controlSelectors: ref
+            ? ['[data-cell-ref="' + ref + '"]:not(.is-selected)', '[data-xinput="formula"]', '[data-cell-ref="' + ref + '"]']
+            : ['[data-xinput="formula"]'],
+          preconditionSelector: '',
+          label: 'Werkbladcel & Formulebalk',
+        };
+      },
+      cellValue: function (rule) {
+        const ref = rule && rule.cell ? cssAttrEscape(rule.cell) : '';
+        return {
+          tabSelector: '',
+          controlSelectors: ref
+            ? ['[data-cell-ref="' + ref + '"]:not(.is-selected)', '[data-xinput="formula"]', '[data-cell-ref="' + ref + '"]']
+            : ['[data-xinput="formula"]'],
+          preconditionSelector: '',
+          label: 'Werkbladcel & Formulebalk',
+        };
+      },
+      cellNoError: function (rule) {
+        const ref = rule && rule.cell ? cssAttrEscape(rule.cell) : '';
+        return {
+          tabSelector: '',
+          controlSelectors: ref
+            ? ['[data-cell-ref="' + ref + '"]:not(.is-selected)', '[data-xinput="formula"]', '[data-cell-ref="' + ref + '"]']
+            : ['[data-xinput="formula"]'],
+          preconditionSelector: '',
+          label: 'Fout in cel herstellen',
+        };
+      },
+      cellFormat: function (rule) {
+        const fmt = rule && rule.format ? cssAttrEscape(rule.format) : '';
+        return {
+          tabSelector: '[data-xtab="start"]',
+          controlSelectors: fmt
+            ? ['[data-xact="format"][data-val="' + fmt + '"]', '[data-xdrop="numfmt"]']
+            : ['[data-xdrop="numfmt"]'],
+          preconditionSelector: '',
+          label: 'Start → Getalnotatie',
+        };
+      },
+      tableFormatted: function () {
+        return {
+          tabSelector: '[data-xtab="start"]',
+          controlSelectors: ['[data-xdrop="fmttbl"]', '[data-xact="format-table"]'],
+          preconditionSelector: '',
+          label: 'Start → Opmaken als tabel',
+        };
+      },
+      conditionalFormat: function () {
+        return {
+          tabSelector: '[data-xtab="start"]',
+          controlSelectors: ['[data-xdrop="condfmt"]'],
+          preconditionSelector: '',
+          label: 'Start → Voorwaardelijke opmaak',
+        };
+      },
+      chart: function (rule) {
+        let controls = ['[data-xdrop="charts"]'];
+        if (rule && rule.altTextMinLength) {
+          controls = ['[data-xinput="chart-alt"]', '[data-xdrop="charts"]'];
+        } else if (rule && rule.titleIncludes) {
+          controls = ['[data-xinput="chart-title"]', '[data-xdrop="charts"]'];
+        } else if (rule && rule.chartType) {
+          controls = ['[data-xact="chart"][data-val="' + cssAttrEscape(rule.chartType) + '"]', '[data-xdrop="charts"]'];
+        }
+        return {
+          tabSelector: '[data-xtab="invoegen"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Invoegen → Grafieken',
+        };
+      },
+      pivot: function (rule) {
+        return {
+          tabSelector: '[data-xtab="invoegen"]',
+          controlSelectors: rule && rule.slicerValue
+            ? ['[data-xact="pivot-slicer"]', '[data-xdrop="pivot"]']
+            : ['[data-xinput="pivot-agg"]', '[data-xdrop="pivot"]'],
+          preconditionSelector: '',
+          label: 'Invoegen → Draaitabel',
+        };
+      },
+      sorted: function () {
+        return {
+          tabSelector: '[data-xtab="gegevens"]',
+          controlSelectors: ['[data-xdrop="sort"]'],
+          preconditionSelector: '',
+          label: 'Gegevens → Sorteren',
+        };
+      },
+      filtered: function () {
+        return {
+          tabSelector: '[data-xtab="gegevens"]',
+          controlSelectors: ['[data-xinput="filter-val"]', '[data-xact="apply-filter"]'],
+          preconditionSelector: '',
+          label: 'Gegevens → Filteren',
+        };
+      },
+      dataValidation: function () {
+        return {
+          tabSelector: '[data-xtab="gegevens"]',
+          controlSelectors: ['[data-xact="data-validation"]'],
+          preconditionSelector: '',
+          label: 'Gegevens → Gegevensvalidatie',
+        };
+      },
+      goalSeek: function () {
+        return {
+          tabSelector: '[data-xtab="gegevens"]',
+          controlSelectors: ['[data-xinput="gs-target-val"]', '[data-xdrop="whatif"]'],
+          preconditionSelector: '',
+          label: 'Gegevens → Wat-als-analyse (Doelzoeken)',
+        };
+      },
+      sheetProtected: function () {
+        return {
+          tabSelector: '[data-xtab="controleren"]',
+          controlSelectors: ['[data-xact="protect-sheet"]'],
+          preconditionSelector: '',
+          label: 'Controleren → Blad beveiligen',
+        };
+      },
+      sheetRenamed: function () {
+        return {
+          tabSelector: '',
+          controlSelectors: ['[data-xinput="sheet-name"]', '[data-xsheet-tab="true"]'],
+          preconditionSelector: '',
+          label: 'Bladtab onderaan hernoemen',
+        };
+      },
+      frozenTopRow: function () {
+        return {
+          tabSelector: '[data-xtab="beeld"]',
+          controlSelectors: ['[data-xdrop="freeze"]'],
+          preconditionSelector: '',
+          label: 'Beeld → Titels blokkeren',
+        };
+      },
+    }),
+
+    powerpoint: Object.freeze({
+      minSlides: function () {
+        return {
+          tabSelector: '[data-ptab="start"]',
+          controlSelectors: ['[data-pdrop="newslide"]'],
+          preconditionSelector: '',
+          label: 'Start → Nieuwe dia',
+        };
+      },
+      slideLayout: function () {
+        return {
+          tabSelector: '[data-ptab="start"]',
+          controlSelectors: ['[data-pdrop="layout"]'],
+          preconditionSelector: '',
+          label: 'Start → Indeling',
+        };
+      },
+      slideReordered: function () {
+        return {
+          tabSelector: '[data-ptab="start"]',
+          controlSelectors: ['[data-pdrop="order"]'],
+          preconditionSelector: '',
+          label: 'Start → Diavolgorde',
+        };
+      },
+      sectionExists: function () {
+        return {
+          tabSelector: '[data-ptab="start"]',
+          controlSelectors: ['[data-pinput="section"]'],
+          preconditionSelector: '',
+          label: 'Start → Secties',
+        };
+      },
+      slideTitleIncludes: function (rule) {
+        const idx = rule && rule.slideIndex !== undefined ? cssAttrEscape(rule.slideIndex) : '';
+        return {
+          tabSelector: '',
+          controlSelectors: idx !== ''
+            ? ['.ppt-thumb[data-slide-idx="' + idx + '"]:not(.is-selected)', '[data-pinput="slide-title"]']
+            : ['[data-pinput="slide-title"]'],
+          preconditionSelector: '',
+          label: 'Diatitel op werkvlak',
+        };
+      },
+      slideNotesMinLength: function (rule) {
+        const idx = rule && rule.slideIndex !== undefined ? cssAttrEscape(rule.slideIndex) : '';
+        return {
+          tabSelector: '',
+          controlSelectors: idx !== ''
+            ? ['.ppt-thumb[data-slide-idx="' + idx + '"]:not(.is-selected)', '[data-pinput="notes"]']
+            : ['[data-pinput="notes"]'],
+          preconditionSelector: '',
+          label: 'Notities onder de dia',
+        };
+      },
+      objectAltText: function () {
+        return {
+          tabSelector: '',
+          controlSelectors: ['[data-pinput="obj-alt"]'],
+          preconditionSelector: '',
+          label: 'Alternatieve tekst van object',
+        };
+      },
+      objectTypeExists: function (rule) {
+        const objType = rule && rule.objectType ? cssAttrEscape(rule.objectType) : '';
+        return {
+          tabSelector: '[data-ptab="invoegen"]',
+          controlSelectors: objType
+            ? ['[data-pact="add-obj"][data-val="' + objType + '"]', '[data-pdrop="insertobj"]']
+            : ['[data-pdrop="insertobj"]'],
+          preconditionSelector: '',
+          label: 'Invoegen → Objecten',
+        };
+      },
+      objectsAligned: function () {
+        return {
+          tabSelector: '[data-ptab="start"]',
+          controlSelectors: ['[data-pdrop="start-arrange"]', '[data-pdrop="arrange"]'],
+          preconditionSelector: '',
+          label: 'Start → Schikken & Uitlijnen',
+        };
+      },
+      objectsGrouped: function () {
+        return {
+          tabSelector: '[data-ptab="start"]',
+          controlSelectors: ['[data-pdrop="start-arrange"]', '[data-pdrop="arrange"]'],
+          preconditionSelector: '',
+          label: 'Start → Schikken & Groeperen',
+        };
+      },
+      zoomOrHyperlink: function () {
+        return {
+          tabSelector: '[data-ptab="invoegen"]',
+          controlSelectors: ['[data-pdrop="zoomlink"]'],
+          preconditionSelector: '',
+          label: 'Invoegen → Zoom & Hyperlink',
+        };
+      },
+      masterConfig: function (rule) {
+        let controls = ['[data-pdrop="themes"]', '[data-pinput="master-footer"]'];
+        if (rule && rule.theme) {
+          controls = ['[data-pact="set-theme"][data-val="' + cssAttrEscape(rule.theme) + '"]', '[data-pdrop="themes"]'];
+        } else if (rule && rule.footerIncludes) {
+          controls = ['[data-pinput="master-footer"]'];
+        } else if (rule && rule.showSlideNumbers) {
+          controls = ['[data-pact="toggle-slidenum"]'];
+        } else if (rule && rule.logoAdded) {
+          controls = ['[data-pact="toggle-master-logo"]'];
+        } else if (rule && rule.handoutHeaderIncludes) {
+          controls = ['[data-pinput="handout-header"]'];
+        }
+        return {
+          tabSelector: '[data-ptab="diamodel"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Diamodel & Thema',
+        };
+      },
+      transitionApplied: function (rule) {
+        const trans = rule && rule.transition ? cssAttrEscape(rule.transition) : '';
+        return {
+          tabSelector: '[data-ptab="overgangen"]',
+          controlSelectors: rule && rule.allSlides
+            ? ['[data-pact="transition-all"]', '[data-pact="transition"]']
+            : trans
+              ? ['[data-pact="transition"][data-val="' + trans + '"]', '[data-pact="transition"]']
+              : ['[data-pact="transition"]'],
+          preconditionSelector: '',
+          label: 'Overgangen',
+        };
+      },
+      animationApplied: function (rule) {
+        const anim = rule && rule.animation ? cssAttrEscape(rule.animation) : '';
+        return {
+          tabSelector: '[data-ptab="animaties"]',
+          controlSelectors: anim
+            ? ['[data-pact="animate"][data-val="' + anim + '"]', '[data-pdrop="anim"]']
+            : ['[data-pdrop="anim"]'],
+          preconditionSelector: '',
+          label: 'Animaties',
+        };
+      },
+      slideHidden: function () {
+        return {
+          tabSelector: '[data-ptab="presenteren"]',
+          controlSelectors: ['[data-pact="toggle-hide"]'],
+          preconditionSelector: '',
+          label: 'Diavoorstelling → Dia verbergen',
+        };
+      },
+      presenterOrExport: function (rule) {
+        let controls = ['[data-pact="presenter-view"]'];
+        if (rule && rule.accessibilityChecked) {
+          controls = ['[data-pact="check-a11y"]'];
+        } else if (rule && rule.exportedFormat) {
+          controls = ['[data-pdrop="export"]'];
+        }
+        return {
+          tabSelector: '[data-ptab="presenteren"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Diavoorstelling & Export',
+        };
+      },
+    }),
+
+    outlook: Object.freeze({
+      sentMail: function (rule) {
+        let controls = ['[data-oact="send-mail"]', '[data-oinput="to"]'];
+        if (rule && rule.requireAttachment) {
+          controls = ['[data-oact="attach"][aria-pressed="false"]', '[data-oact="send-mail"]'];
+        } else if (rule && rule.requireSignature) {
+          controls = ['[data-oact="toggle-sig"][aria-pressed="false"]', '[data-oact="send-mail"]'];
+        } else if (rule && rule.requireBcc) {
+          controls = ['[data-oinput="bcc"]', '[data-oact="send-mail"]'];
+        }
+        return {
+          tabSelector: '[data-oview="compose"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Nieuwe e-mail opstellen',
+        };
+      },
+      signatureConfigured: function () {
+        return {
+          tabSelector: '[data-oview="compose"]',
+          controlSelectors: ['[data-oinput="signature"]'],
+          preconditionSelector: '',
+          label: 'E-mailhandtekening instellen',
+        };
+      },
+      eventScheduled: function () {
+        return {
+          tabSelector: '.outlook-rail-btn[data-oview="calendar"]',
+          controlSelectors: ['[data-oinput="ev-title"]', '[data-oact="add-event"]'],
+          preconditionSelector: '',
+          label: 'Agenda → Nieuwe afspraak',
+        };
+      },
+      sharedCalendar: function (rule) {
+        const lvl = rule && rule.level ? cssAttrEscape(rule.level) : '';
+        return {
+          tabSelector: '.outlook-rail-btn[data-oview="calendar"]',
+          controlSelectors: lvl
+            ? ['[data-oact="share-cal"][data-val="' + lvl + '"]', '[data-oact="share-cal"]']
+            : ['[data-oact="share-cal"]'],
+          preconditionSelector: '',
+          label: 'Agenda delen',
+        };
+      },
+      ruleCreated: function () {
+        return {
+          tabSelector: '.outlook-rail-btn[data-oview="rules"]',
+          controlSelectors: ['[data-oinput="rule-cond"]', '[data-oact="add-rule"]'],
+          preconditionSelector: '',
+          label: 'Regels beheren',
+        };
+      },
+      contactGroupCreated: function () {
+        return {
+          tabSelector: '.outlook-rail-btn[data-oview="contacts"]',
+          controlSelectors: ['[data-oinput="group-name"]'],
+          preconditionSelector: '',
+          label: 'Personen → Contactgroep',
+        };
+      },
+      taskCreated: function () {
+        return {
+          tabSelector: '.outlook-rail-btn[data-oview="contacts"]',
+          controlSelectors: ['[data-oinput="task-title"]'],
+          preconditionSelector: '',
+          label: 'Taken → Nieuwe taak',
+        };
+      },
+      folderCreated: function () {
+        return {
+          tabSelector: '',
+          controlSelectors: ['[data-oinput="new-folder"]', '[data-oact="add-folder"]'],
+          preconditionSelector: '',
+          label: 'Mappenlijst → Nieuwe map',
+        };
+      },
+      emailInFolder: function (rule) {
+        const eid = rule && rule.emailId ? cssAttrEscape(rule.emailId) : '';
+        const controls = eid ? ['[data-email-id="' + eid + '"]:not(.is-selected)'] : [];
+        controls.push('[data-oact="move-email"]', '[data-odrop="move"]');
+        return {
+          tabSelector: '.outlook-rail-btn[data-oview="mail"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'E-mail verplaatsen naar map',
+        };
+      },
+      emailFlagged: function (rule) {
+        const eid = rule && rule.emailId ? cssAttrEscape(rule.emailId) : '';
+        const controls = eid ? ['[data-email-id="' + eid + '"]:not(.is-selected)'] : [];
+        controls.push('[data-oact="flag"]');
+        return {
+          tabSelector: '.outlook-rail-btn[data-oview="mail"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Opvolgvlag instellen',
+        };
+      },
+      emailCategorized: function (rule) {
+        const eid = rule && rule.emailId ? cssAttrEscape(rule.emailId) : '';
+        const cat = rule && rule.category ? cssAttrEscape(rule.category) : '';
+        const controls = eid ? ['[data-email-id="' + eid + '"]:not(.is-selected)'] : [];
+        if (cat) {
+          controls.push('[data-oact="category"][data-val="' + cat + '"]');
+        }
+        controls.push('[data-oact="category"]');
+        return {
+          tabSelector: '.outlook-rail-btn[data-oview="mail"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Categorie toewijzen',
+        };
+      },
+      emailReplied: function (rule) {
+        const eid = rule && rule.emailId ? cssAttrEscape(rule.emailId) : '';
+        const mode = cssAttrEscape((rule && rule.mode) || 'reply');
+        const controls = eid ? ['[data-email-id="' + eid + '"]:not(.is-selected)'] : [];
+        controls.push('[data-oact="reply"][data-val="' + mode + '"]', '[data-oact="reply"]');
+        return {
+          tabSelector: '.outlook-rail-btn[data-oview="mail"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'E-mail beantwoorden',
+        };
+      },
+      headersInspected: function (rule) {
+        const eid = rule && rule.emailId ? cssAttrEscape(rule.emailId) : '';
+        const controls = eid ? ['[data-email-id="' + eid + '"]:not(.is-selected)'] : [];
+        controls.push('[data-oact="headers"]');
+        return {
+          tabSelector: '.outlook-rail-btn[data-oview="mail"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Berichtheaders controleren',
+        };
+      },
+      phishingReported: function (rule) {
+        const eid = rule && rule.emailId ? cssAttrEscape(rule.emailId) : '';
+        const controls = eid ? ['[data-email-id="' + eid + '"]:not(.is-selected)'] : [];
+        controls.push('[data-oact="report-phishing"]');
+        return {
+          tabSelector: '.outlook-rail-btn[data-oview="mail"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Phishing rapporteren',
+        };
+      },
+      incidentEscalated: function () {
+        return {
+          tabSelector: '.outlook-rail-btn[data-oview="mail"]',
+          controlSelectors: ['[data-oact="escalate"]'],
+          preconditionSelector: '',
+          label: 'Incident escaleren naar IT / beveiliging',
+        };
+      },
+    }),
+
+    onedrive: Object.freeze({
+      folderExists: function (rule) {
+        const area = cssAttrEscape((rule && rule.area) || 'onedrive');
+        return {
+          tabSelector: '.wex-tab[data-odtab="' + area + '"]',
+          controlSelectors: ['[data-odinput="inline-new-folder"]', '[data-oddrop="new"]'],
+          preconditionSelector: '',
+          label: 'Opdrachtbalk → + Nieuw → Map',
+        };
+      },
+      fileShared: function (rule) {
+        return {
+          tabSelector: '',
+          controlSelectors: ['[data-odact="save-share"]', '[data-odact="open-dialog-share"]:not(:disabled)'],
+          preconditionSelector: makeOnedrivePrecondition(rule) + ', ' + ONEDRIVE_TAB_FALLBACK_SELECTOR,
+          preconditionMessage: ONEDRIVE_SELECT_PRECONDITION_MSG,
+          label: 'Bestand delen & rechten',
+        };
+      },
+      fileInFolder: function (rule) {
+        return {
+          tabSelector: '',
+          controlSelectors: ['[data-odact="move-file"]', '[data-odact="open-dialog-move"]:not(:disabled)'],
+          preconditionSelector: makeOnedrivePrecondition(rule) + ', ' + ONEDRIVE_TAB_FALLBACK_SELECTOR,
+          preconditionMessage: ONEDRIVE_SELECT_PRECONDITION_MSG,
+          label: 'Bestand verplaatsen',
+        };
+      },
+      fileRenamed: function (rule) {
+        return {
+          tabSelector: '',
+          controlSelectors: ['[data-odinput="inline-rename"]', '[data-odact="start-rename"]:not(:disabled)'],
+          preconditionSelector: makeOnedrivePrecondition(rule) + ', ' + ONEDRIVE_TAB_FALLBACK_SELECTOR,
+          preconditionMessage: ONEDRIVE_SELECT_PRECONDITION_MSG,
+          label: 'Bestandsnaam wijzigen',
+        };
+      },
+      versionRestored: function (rule) {
+        return {
+          tabSelector: '',
+          controlSelectors: ['[data-odact="restore-version"]', '[data-odact="open-dialog-versions"]:not(:disabled)'],
+          preconditionSelector: makeOnedrivePrecondition(rule) + ', ' + ONEDRIVE_TAB_FALLBACK_SELECTOR,
+          preconditionMessage: ONEDRIVE_SELECT_PRECONDITION_MSG,
+          label: 'Versiegeschiedenis herstellen',
+        };
+      },
+      fileMetadata: function (rule) {
+        return {
+          tabSelector: '.wex-tab[data-odtab="sharepoint"]',
+          controlSelectors: ['[data-odact="save-meta"]', '[data-odact="open-dialog-meta"]:not(:disabled)'],
+          preconditionSelector: makeOnedrivePrecondition(rule),
+          preconditionMessage: ONEDRIVE_SELECT_PRECONDITION_MSG,
+          label: 'SharePoint → Metadata bewerken',
+        };
+      },
+      metadataColumnAdded: function () {
+        return {
+          tabSelector: '.wex-tab[data-odtab="sharepoint"]',
+          controlSelectors: ['[data-odinput="new-col"]'],
+          preconditionSelector: '',
+          label: 'SharePoint → Metadatakolom toevoegen',
+        };
+      },
+      viewFiltered: function () {
+        return {
+          tabSelector: '.wex-tab[data-odtab="sharepoint"]',
+          controlSelectors: ['[data-odinput="view-filter"]'],
+          preconditionSelector: '',
+          label: 'SharePoint → Weergave filteren',
+        };
+      },
+      fileRestored: function () {
+        return {
+          tabSelector: '.wex-tab[data-odtab="recycle"]',
+          controlSelectors: ['[data-odact="restore-file"]'],
+          preconditionSelector: '',
+          label: 'Prullenbak → Bestand herstellen',
+        };
+      },
+      guestsRevoked: function () {
+        return {
+          tabSelector: '.wex-tab[data-odtab="guests"]',
+          controlSelectors: ['[data-odact="revoke-guest"]'],
+          preconditionSelector: '',
+          label: 'Gasten & Rechten → Toegang intrekken',
+        };
+      },
+      policySaved: function () {
+        return {
+          tabSelector: '.wex-tab[data-odtab="guests"]',
+          controlSelectors: ['[data-odact="save-policy"]'],
+          preconditionSelector: '',
+          label: 'Gasten & Rechten → Databeleid opslaan',
+        };
+      },
+      syncResolved: function () {
+        return {
+          tabSelector: '',
+          controlSelectors: ['[data-odact="resolve-sync"]'],
+          preconditionSelector: '',
+          label: 'Synchronisatieconflict oplossen',
+        };
+      },
+    }),
+
+    teams: Object.freeze({
+      threadReply: function (rule) {
+        const tid = rule && rule.threadId ? cssAttrEscape(rule.threadId) : '';
+        return {
+          tabSelector: '.teams-pivot__tab[data-tmsec="posts"]',
+          controlSelectors: tid
+            ? ['[data-tminput="reply-' + tid + '"]', '[data-tminput^="reply-"]']
+            : ['[data-tminput^="reply-"]'],
+          preconditionSelector: '',
+          label: 'Berichten → Reageren in thread',
+        };
+      },
+      postCreated: function (rule) {
+        const controls = [];
+        if (rule && rule.channelId) {
+          controls.push('[data-tmch="' + cssAttrEscape(rule.channelId) + '"]:not(.is-active)');
+        }
+        if (rule && rule.postType === 'announcement') {
+          controls.push('[data-tminput="post-type"]');
+        }
+        controls.push('[data-tminput="post-text"]');
+        return {
+          tabSelector: '.teams-pivot__tab[data-tmsec="posts"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Berichten → Nieuw kanaalbericht',
+        };
+      },
+      channelCreated: function () {
+        return {
+          tabSelector: '.teams-pivot__tab[data-tmsec="posts"]',
+          controlSelectors: ['[data-tminput="new-chan"]'],
+          preconditionSelector: '',
+          label: 'Kanalen → Nieuw kanaal aanmaken',
+        };
+      },
+      fileAction: function (rule) {
+        return {
+          tabSelector: '.teams-pivot__tab[data-tmsec="files"]',
+          controlSelectors: rule && rule.pinnedAsTab
+            ? ['[data-tmact="pin-file"]', '[data-tmact="edit-file"]']
+            : ['[data-tmact="edit-file"]', '[data-tmact="pin-file"]'],
+          preconditionSelector: '',
+          label: 'Bestanden → Samenwerken of vastmaken',
+        };
+      },
+      tabPinned: function () {
+        return {
+          tabSelector: '.teams-pivot__tab[data-tmsec="files"]',
+          controlSelectors: ['[data-tminput="new-tab"]'],
+          preconditionSelector: '',
+          label: 'Bestanden → Tabblad toevoegen',
+        };
+      },
+      governance: function (rule) {
+        return {
+          tabSelector: '.teams-pivot__tab[data-tmsec="governance"]',
+          controlSelectors: rule && rule.memberRoles
+            ? ['[data-tmact="set-roles"]', '[data-tmact="save-gov"]']
+            : ['[data-tmact="save-gov"]', '[data-tmact="set-roles"]'],
+          preconditionSelector: '',
+          label: 'Beheer → Teaminstellingen & Rollen',
+        };
+      },
+      meetingState: function (rule) {
+        const controls = [];
+        if (rule && rule.joined) {
+          controls.push('[data-tmact="toggle-join"]');
+        }
+        if (rule && rule.micMuted) {
+          controls.push('[data-tmact="toggle-mute"]');
+        }
+        if (rule && rule.handRaised) {
+          controls.push('[data-tmact="toggle-hand"]');
+        }
+        if (rule && rule.shareMode) {
+          controls.push('[data-tmact="share-window"]', '[data-tmmshare="toggle"]');
+        }
+        if (rule && rule.lobbyEnabled) {
+          controls.push('[data-tmact="toggle-lobby"]');
+        }
+        if (rule && rule.recordingWithConsent) {
+          controls.push('[data-tmact="ask-consent"][aria-pressed="false"]', '[data-tmact="start-rec"]');
+        }
+        if (rule && rule.breakoutRoomsCreated) {
+          controls.push('[data-tmact="breakout"]');
+        }
+        if (rule && rule.scheduledIncludes) {
+          controls.push('[data-tminput="sched-title"]');
+        }
+        if (controls.length === 0) {
+          controls.push('[data-tmact="toggle-join"]');
+        }
+        return {
+          tabSelector: '.teams-pivot__tab[data-tmsec="meeting"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Vergadering → Bedieningsbalk',
+        };
+      },
+    }),
+
+    productivity: Object.freeze({
+      onenoteSection: function () {
+        return {
+          tabSelector: '[data-prtool="onenote"]',
+          controlSelectors: ['[data-prinput="on-new-sec"]'],
+          preconditionSelector: '',
+          label: 'OneNote → Nieuwe sectie',
+        };
+      },
+      onenotePage: function (rule) {
+        let controls = ['[data-prinput="on-title"]', '[data-prinput="on-content"]'];
+        if (rule && rule.tag) {
+          controls = ['[data-pract="on-tag"][data-val="' + cssAttrEscape(rule.tag) + '"]', '[data-prribbon="start"]', '[data-pract="on-tag"]'];
+        } else if (rule && rule.meetingLinked) {
+          controls = ['[data-pract="on-link-meeting"]'];
+        } else if (rule && rule.titleIncludes) {
+          controls = ['[data-prinput="on-new-page"]', '[data-prinput="on-title"]'];
+        } else if (rule && rule.contentMinLength) {
+          controls = ['[data-prinput="on-content"]'];
+        }
+        return {
+          tabSelector: '[data-prtool="onenote"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'OneNote → Pagina & Tags',
+        };
+      },
+      onenoteTag: function (rule) {
+        const tag = rule && rule.tag ? cssAttrEscape(rule.tag) : '';
+        return {
+          tabSelector: '[data-prtool="onenote"]',
+          controlSelectors: tag
+            ? ['[data-pract="on-tag"][data-val="' + tag + '"]', '[data-prribbon="start"]', '[data-pract="on-tag"]']
+            : ['[data-pract="on-tag"]', '[data-prribbon="start"]'],
+          preconditionSelector: '',
+          label: 'OneNote → Tags',
+        };
+      },
+      formsQuestions: function (rule) {
+        let controls = ['[data-prinput="fm-qtext"]', '[data-pract="fm-new"]'];
+        if (rule && (rule.requireAnyRequired || rule.requireAllRequired)) {
+          controls = ['[data-pract="fm-req"][aria-pressed="false"]', '[data-pract="fm-req"]'];
+        } else if (rule && (rule.requireValidation || rule.requireBranching)) {
+          controls = ['[data-prdrop^="qmenu-"]', '[data-pract="fm-new"]'];
+        } else if (rule && rule.minSections) {
+          controls = ['[data-pract="fm-add-sec"]', '[data-pract="fm-new"]'];
+        }
+        return {
+          tabSelector: '[data-prtool="forms"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Forms → Vragen bewerken',
+        };
+      },
+      formsShare: function (rule) {
+        let controls = ['[data-pract="fm-share-open"]', '[data-pract="fm-preview"]'];
+        if (rule && rule.previewSubmitted) {
+          controls = ['[data-pract="fm-prev-submit"]', '[data-pract="fm-preview"]'];
+        } else if (rule && rule.scope === 'org') {
+          controls = ['[data-pract="fm-share-org"]', '[data-pract="fm-share-open"]'];
+        } else if (rule && rule.linkedToPlanner) {
+          controls = ['[data-pract="fm-link-planner"]', '[data-pract="fm-share-open"]'];
+        }
+        return {
+          tabSelector: '[data-prtool="forms"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Forms → Voorbeeld & Delen',
+        };
+      },
+      plannerBucket: function () {
+        return {
+          tabSelector: '[data-prtool="planner"]',
+          controlSelectors: ['[data-plpivot="board"]:not([aria-selected="true"])', '[data-prinput="pl-new-bucket"]'],
+          preconditionSelector: '',
+          label: 'Planner → Nieuwe bucket',
+        };
+      },
+      plannerNoOverdueInTodo: function () {
+        return {
+          tabSelector: '[data-prtool="planner"]',
+          controlSelectors: ['.planner-card--overdue [data-plcard]', '[data-pract="pl-quick-move"]:not(:disabled)', '[data-plcard]'],
+          preconditionSelector: '',
+          label: 'Planner → Verlopen taken bijwerken',
+        };
+      },
+      plannerCard: function (rule) {
+        let controls = ['[data-plcard]', '[data-pract="pl-open-add"]'];
+        if (rule && rule.minCards) {
+          controls = ['[data-pract="pl-open-add"]'];
+        } else if (rule && rule.requireAssignee) {
+          controls = ['[data-prinput="pl-assignee"]', '[data-plcard]'];
+        } else if (rule && rule.requireDueDate) {
+          controls = ['[data-prinput="pl-due"]', '[data-plcard]'];
+        } else if (rule && rule.requireAllChecklistDone) {
+          controls = ['[data-pract="pl-chk"][aria-pressed="false"]', '[data-plcard]'];
+        } else if (rule && (rule.bucketId || rule.bucketNameIncludes)) {
+          controls = ['[data-prinput="pl-move-bucket"]', '[data-pract="pl-quick-move"]:not(:disabled)', '[data-plcard]'];
+        }
+        return {
+          tabSelector: '[data-prtool="planner"]',
+          controlSelectors: controls,
+          preconditionSelector: '',
+          label: 'Planner → Taakkaart bijwerken',
+        };
+      },
+    }),
+
+    'security-ai': Object.freeze({
+      strongPassphrase: function () {
+        return {
+          tabSelector: '[data-smode="mfa"]',
+          controlSelectors: ['[data-sinput="passphrase"]'],
+          preconditionSelector: '',
+          label: 'Wachtwoord & MFA → Wachtwoordzin',
+        };
+      },
+      mfaEnabled: function () {
+        return {
+          tabSelector: '[data-smode="mfa"]',
+          controlSelectors: ['[data-sact="toggle-mfa"]'],
+          preconditionSelector: '',
+          label: 'Wachtwoord & MFA → Tweestapsverificatie',
+        };
+      },
+      pushFatigueBlocked: function () {
+        return {
+          tabSelector: '[data-smode="mfa"]',
+          controlSelectors: ['[data-sact="push-deny"][aria-pressed="false"]', '[data-sact="push-report"]', '[data-sact="push-deny"]'],
+          preconditionSelector: '',
+          label: 'Wachtwoord & MFA → Push-verzoek weigeren',
+        };
+      },
+      avgAllRedacted: function () {
+        return {
+          tabSelector: '[data-smode="avg"]',
+          controlSelectors: ['.sec-doc-box'],
+          preconditionSelector: '',
+          label: 'AVG-werkdocument (controleer zelf op persoonsgegevens)',
+        };
+      },
+      avgVerified: function () {
+        return {
+          tabSelector: '[data-smode="avg"]',
+          controlSelectors: ['[data-sact="avg-verify"]'],
+          preconditionSelector: '',
+          label: 'AVG-controle uitvoeren',
+        };
+      },
+      datalekGemeld: function () {
+        return {
+          tabSelector: '[data-smode="avg"]',
+          controlSelectors: ['[data-sact="avg-report"]'],
+          preconditionSelector: '',
+          label: 'AVG → Datalek melden',
+        };
+      },
+      phishingFlagsFound: function () {
+        return {
+          tabSelector: '[data-smode="phishing"]',
+          controlSelectors: ['.sec-ph__flags', '.sec-ph__actions', '[data-sact="ph-headers"]'],
+          preconditionSelector: '',
+          label: 'Phishingcontrole (beoordeel zelf afzender, links en meldingen)',
+        };
+      },
+      copilotPromptBuilt: function () {
+        return {
+          tabSelector: '[data-smode="copilot"]',
+          controlSelectors: ['[data-sinput="cp-goal"]', '.sec-cop-composer'],
+          preconditionSelector: '',
+          label: 'Copilot AI → Prompt opbouwen',
+        };
+      },
+      copilotPiiScrubbed: function () {
+        return {
+          tabSelector: '[data-smode="copilot"]',
+          controlSelectors: ['[data-sact="cp-scrub"]'],
+          preconditionSelector: '',
+          label: 'Copilot AI → Persoonsgegevens verwijderen',
+        };
+      },
+      copilotHallucinationsFlagged: function () {
+        return {
+          tabSelector: '[data-smode="copilot"]',
+          controlSelectors: ['.sec-cop-claims'],
+          preconditionSelector: '',
+          label: 'Copilot AI → Controleer beweringen zelf op fouten',
+        };
+      },
+      copilotLabeled: function () {
+        return {
+          tabSelector: '[data-smode="copilot"]',
+          controlSelectors: ['[data-sact="cp-label"]'],
+          preconditionSelector: '',
+          label: 'Copilot AI → AI-herkomst labelen',
+        };
+      },
+      licenseSelected: function () {
+        return {
+          tabSelector: '[data-smode="copilot"]',
+          controlSelectors: ['[data-sinput="cp-license"]'],
+          preconditionSelector: '',
+          label: 'Copilot AI → Licentie kiezen',
+        };
+      },
+      sustainabilityAction: function () {
+        return {
+          tabSelector: '[data-smode="copilot"]',
+          controlSelectors: ['[data-sact="cp-green"]'],
+          preconditionSelector: '',
+          label: 'Copilot AI → Duurzaam AI-gebruik',
+        };
+      },
+    }),
+  });
+
+  function isUsableSpotlightEl(el) {
+    if (!el) {
+      return false;
+    }
+    if (el.hidden === true || el.disabled === true) {
+      return false;
+    }
+    if (typeof el.getAttribute === 'function' && el.getAttribute('aria-hidden') === 'true') {
+      return false;
+    }
+    if (typeof el.closest === 'function' && el.closest('[hidden]')) {
+      return false;
+    }
+    return true;
+  }
+
+  function isSpotlightTabActive(el) {
+    if (!el) {
+      return false;
+    }
+    if (typeof el.getAttribute === 'function') {
+      if (el.getAttribute('aria-selected') === 'true' || el.getAttribute('aria-pressed') === 'true') {
+        return true;
+      }
+    }
+    if (el.classList && typeof el.classList.contains === 'function' && el.classList.contains('is-active')) {
+      return true;
+    }
+    return false;
+  }
+
+  function safeQuerySpotlight(containerEl, selector) {
+    if (!containerEl || typeof containerEl.querySelector !== 'function' || !selector) {
+      return null;
+    }
+    try {
+      return containerEl.querySelector(selector);
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  function resolveSpotlightTarget(engineKey, rule, containerEl) {
+    const eng = normalizeEngineKey(engineKey);
+    const ruleObj = isPlainObject(rule) ? rule : null;
+    const ruleType = ruleObj && typeof ruleObj.type === 'string' ? ruleObj.type.trim() : '';
+
+    let spec = null;
+    if (eng && ruleType && Object.prototype.hasOwnProperty.call(SPOTLIGHT_MAP, eng)) {
+      const engMap = SPOTLIGHT_MAP[eng];
+      if (Object.prototype.hasOwnProperty.call(engMap, ruleType)) {
+        const entry = engMap[ruleType];
+        spec = typeof entry === 'function' ? entry(ruleObj) : entry;
+      }
+    }
+
+    const hasDom = Boolean(containerEl && typeof containerEl.querySelector === 'function');
+    if (!spec) {
+      if (!hasDom) {
+        return null;
+      }
+      const fallbackEl =
+        safeQuerySpotlight(containerEl, '[data-has-open-step="true"]') ||
+        safeQuerySpotlight(containerEl, '.sim-ribbon-tabs, .wex-commandbar, .teams-pivot, .prod-apptabs, .sec-tabs');
+      if (!fallbackEl) {
+        return null;
+      }
+      return {
+        engine: eng,
+        ruleType,
+        tabSelector: '',
+        controlSelectors: [],
+        preconditionSelector: '',
+        label: 'Werkbalk in de simulator',
+        preconditionMessage: '',
+        element: fallbackEl,
+        stage: 'fallback',
+      };
+    }
+
+    const descriptor = {
+      engine: eng,
+      ruleType,
+      tabSelector: safeString(spec.tabSelector),
+      controlSelectors: Array.isArray(spec.controlSelectors) ? spec.controlSelectors.slice() : [],
+      preconditionSelector: safeString(spec.preconditionSelector),
+      label: safeString(spec.label),
+      preconditionMessage: safeString(spec.preconditionMessage),
+    };
+
+    if (!hasDom) {
+      return descriptor;
+    }
+
+    // Check whether a direct visible enabled control already exists on screen
+    let directEl = null;
+    for (let i = 0; i < descriptor.controlSelectors.length; i += 1) {
+      const candidate = safeQuerySpotlight(containerEl, descriptor.controlSelectors[i]);
+      if (isUsableSpotlightEl(candidate)) {
+        directEl = candidate;
+        break;
+      }
+    }
+
+    // Stage 1: If tabSelector exists and is NOT active (and control is not already visible), highlight tab first
+    const tabEl = descriptor.tabSelector ? safeQuerySpotlight(containerEl, descriptor.tabSelector) : null;
+    if (tabEl && isUsableSpotlightEl(tabEl) && !isSpotlightTabActive(tabEl) && !directEl) {
+      return Object.assign({}, descriptor, { element: tabEl, stage: 'tab' });
+    }
+
+    // Stage 2: Highlight direct control
+    if (directEl) {
+      return Object.assign({}, descriptor, { element: directEl, stage: 'control' });
+    }
+
+    // Stage 2b: Precondition (e.g. select a file in OneDrive before toolbar action enables, or return from Recycle Bin)
+    if (descriptor.preconditionSelector) {
+      const preParts = descriptor.preconditionSelector.split(',');
+      for (let p = 0; p < preParts.length; p += 1) {
+        const preEl = safeQuerySpotlight(containerEl, preParts[p].trim());
+        if (isUsableSpotlightEl(preEl)) {
+          const isWexTab = Boolean(
+            (preEl.classList && typeof preEl.classList.contains === 'function' && preEl.classList.contains('wex-tab')) ||
+            (typeof preEl.className === 'string' && (' ' + preEl.className + ' ').indexOf(' wex-tab ') !== -1)
+          );
+          return Object.assign({}, descriptor, {
+            element: preEl,
+            stage: 'precondition',
+            preconditionMessage: isWexTab ? ONEDRIVE_TAB_PRECONDITION_MSG : descriptor.preconditionMessage,
+          });
+        }
+      }
+    }
+
+    // Stage 2c: Tab element fallback if present
+    if (tabEl && isUsableSpotlightEl(tabEl)) {
+      return Object.assign({}, descriptor, { element: tabEl, stage: 'tab' });
+    }
+
+    // Stage 3: Safe engine fallback
+    const openStepEl = safeQuerySpotlight(containerEl, '[data-has-open-step="true"]');
+    if (isUsableSpotlightEl(openStepEl)) {
+      return Object.assign({}, descriptor, { element: openStepEl, stage: 'fallback' });
+    }
+    const barEl = safeQuerySpotlight(
+      containerEl,
+      '.sim-ribbon-tabs, .wex-commandbar, .teams-pivot, .prod-apptabs, .sec-tabs'
+    );
+    return Object.assign({}, descriptor, {
+      element: isUsableSpotlightEl(barEl) ? barEl : null,
+      stage: 'fallback',
+    });
+  }
+
+  const TOUR_STEPS = Object.freeze([
+    Object.freeze({
+      step: 1,
+      title: '1. Werkopdracht & controlelijst',
+      text: 'Lees links je praktijksituatie en volg de live controlelijst. Elke geslaagde handeling vinkt automatisch groen af.',
+      focusSelector: '.mission-checklist',
+    }),
+    Object.freeze({
+      step: 2,
+      title: '2. Echt klikken in de simulator',
+      text: 'Voer echte klikken, opmaak, formules of instellingen uit in de Microsoft 365-werkplek aan de rechterkant.',
+      focusSelector: '.win11-desktop',
+    }),
+    Object.freeze({
+      step: 3,
+      title: '3. Hints & PDF-oefencertificaat',
+      text: 'Kom je er niet uit? Open Hint of Spiekbriefje (en druk op ? voor sneltoetsen). Vanaf 80% download je je A4 PDF-oefencertificaat.',
+      focusSelector: '.shell-topbar__actions',
+    }),
+  ]);
+
+  function shouldShowOnboardingTour(lessonMeta, practiceMode, tourSeen) {
+    if (Boolean(tourSeen)) {
+      return false;
+    }
+    if (practiceMode !== 'guided') {
+      return false;
+    }
+    if (isPlainObject(lessonMeta) && lessonMeta.isExam === true) {
+      return false;
+    }
+    return true;
+  }
+
+  const ENGINE_SHORTCUTS = Object.freeze({
+    word: Object.freeze([
+      Object.freeze({ keys: 'Ctrl+B / Ctrl+I / Ctrl+U', action: 'Vet / Cursief / Onderstrepen' }),
+      Object.freeze({ keys: 'Ctrl+Z / Ctrl+Y', action: 'Ongedaan maken / Opnieuw uitvoeren' }),
+      Object.freeze({ keys: 'Ctrl+E / Ctrl+L / Ctrl+R / Ctrl+J', action: 'Centreren / Links / Rechts / Uitvullen' }),
+      Object.freeze({ keys: 'Ctrl+] / Ctrl+[', action: 'Tekengrootte vergroten / verkleinen' }),
+      Object.freeze({ keys: 'Ctrl+F / Ctrl+H', action: 'Zoeken / Zoeken en vervangen openen' }),
+      Object.freeze({ keys: 'F7', action: 'Spelling- en grammaticacontrole uitvoeren' }),
+      Object.freeze({ keys: 'Ctrl+Shift+E', action: 'Wijzigingen bijhouden aan/uit' }),
+      Object.freeze({ keys: 'Ctrl+Enter', action: 'Pagina-einde invoegen (in document)' }),
+      Object.freeze({ keys: 'Tab / Shift+Tab', action: 'Lijstniveau verhogen / verlagen (in lijst)' }),
+      Object.freeze({ keys: 'Ctrl+S / F12', action: 'Document opslaan / Opslaan als openen' }),
+      Object.freeze({ keys: 'Escape', action: 'Open menu, zoekbalk of dialoog sluiten' }),
+    ]),
+    excel: Object.freeze([
+      Object.freeze({ keys: 'F2', action: 'Geselecteerde cel direct bewerken' }),
+      Object.freeze({ keys: 'F4', action: 'Celverwijzing wisselen met $ (tijdens formule bewerken)' }),
+      Object.freeze({ keys: 'Alt+=', action: 'AutoSom (=SOM(...)) invoegen' }),
+      Object.freeze({ keys: 'Enter / Ctrl+Enter', action: 'Bevestigen en omlaag / op dezelfde cel blijven' }),
+      Object.freeze({ keys: 'Tab / Shift+Tab', action: 'Naar volgende / vorige kolom' }),
+      Object.freeze({ keys: 'Pijltoetsen / Shift+Pijlen / Ctrl+Home', action: 'Navigeren / bereik selecteren / naar A1 springen' }),
+      Object.freeze({ keys: 'Ctrl+B / Ctrl+I / Ctrl+U', action: 'Vet / Cursief / Onderstrepen (op geselecteerde cel)' }),
+      Object.freeze({ keys: 'Ctrl+Shift+4 / Ctrl+Shift+5', action: 'Valutanotatie (€) / Procentnotatie (%)' }),
+      Object.freeze({ keys: 'Ctrl+T / Ctrl+D', action: 'Opmaken als tabel / Doorvoeren omlaag' }),
+      Object.freeze({ keys: 'Alt+F1', action: 'Kolomgrafiek direct invoegen' }),
+      Object.freeze({ keys: 'Ctrl+Z / Ctrl+Y', action: 'Ongedaan maken / Opnieuw uitvoeren' }),
+      Object.freeze({ keys: 'Ctrl+S / Ctrl+F', action: 'Werkmap opslaan / Zoeken in werkblad' }),
+      Object.freeze({ keys: 'Delete / Escape', action: 'Celinhoud wissen / bewerking of dialoog annuleren' }),
+    ]),
+    powerpoint: Object.freeze([
+      Object.freeze({ keys: 'Ctrl+M', action: 'Nieuwe dia toevoegen' }),
+      Object.freeze({ keys: 'Ctrl+D', action: 'Geselecteerd object of dia dupliceren' }),
+      Object.freeze({ keys: 'Ctrl+B / Ctrl+I / Ctrl+U', action: 'Vet / Cursief / Onderstrepen (in geselecteerd tekstvak)' }),
+      Object.freeze({ keys: 'Ctrl+G / Ctrl+Shift+G', action: 'Objecten groeperen / groepering opheffen' }),
+      Object.freeze({ keys: 'Ctrl+K', action: 'Overzichtszoom / dia-hyperlink invoegen' }),
+      Object.freeze({ keys: 'F5 / Shift+F5', action: 'Diavoorstelling starten (vanaf dia 1 / huidige dia)' }),
+      Object.freeze({ keys: '← / → / Spatie', action: 'Vorige / volgende dia (in Presentatorweergave)' }),
+      Object.freeze({ keys: 'Ctrl+Z / Ctrl+Y', action: 'Ongedaan maken / Opnieuw uitvoeren' }),
+      Object.freeze({ keys: 'Ctrl+S / Ctrl+F', action: 'Presentatie opslaan / Zoeken in dia\'s' }),
+      Object.freeze({ keys: 'Escape', action: 'Presentatorweergave, menu of zoekbalk sluiten' }),
+    ]),
+    outlook: Object.freeze([
+      Object.freeze({ keys: 'Ctrl+E', action: 'Zoeken in e-mailberichten' }),
+      Object.freeze({ keys: 'Ctrl+R / Ctrl+Shift+R', action: 'Beantwoorden / Allen beantwoorden' }),
+      Object.freeze({ keys: 'Ctrl+Enter', action: 'Opgeslagen e-mail of antwoord verzenden' }),
+      Object.freeze({ keys: 'Ctrl+B / Ctrl+I / Ctrl+U', action: 'Vet / Cursief / Onderstrepen (in berichttekst)' }),
+      Object.freeze({ keys: 'Ctrl+1 / Ctrl+2 / Ctrl+3', action: 'Wisselen naar E-mail / Agenda / Personen' }),
+      Object.freeze({ keys: 'Insert', action: 'Opvolgvlag aan/uit op geselecteerd bericht' }),
+      Object.freeze({ keys: 'Enter', action: 'Nieuwe map, regel, groep, taak of afspraak bevestigen' }),
+      Object.freeze({ keys: 'Escape', action: 'Open menu, antwoordscherm of zoekterm wissen' }),
+    ]),
+    onedrive: Object.freeze([
+      Object.freeze({ keys: 'Ctrl+Shift+N', action: 'Nieuwe map aanmaken' }),
+      Object.freeze({ keys: 'F2', action: 'Naam van geselecteerd bestand of map wijzigen' }),
+      Object.freeze({ keys: 'Ctrl+X / Ctrl+V', action: 'Bestand knippen / plakken in huidige map' }),
+      Object.freeze({ keys: 'Enter', action: 'Geselecteerde map openen (of invoer bevestigen)' }),
+      Object.freeze({ keys: 'Alt+↑ / Backspace', action: 'Een mapniveau omhoog gaan' }),
+      Object.freeze({ keys: 'Alt+Shift+P', action: 'Detailvenster weergeven of verbergen' }),
+      Object.freeze({ keys: 'Delete', action: 'Geselecteerd bestand naar Prullenbak verplaatsen' }),
+      Object.freeze({ keys: 'Ctrl+Z / Ctrl+Y', action: 'Ongedaan maken / Opnieuw uitvoeren' }),
+      Object.freeze({ keys: 'Escape', action: 'Dialoog, menu of hernoemen annuleren' }),
+    ]),
+    teams: Object.freeze([
+      Object.freeze({ keys: 'Ctrl+E', action: 'Zoeken in berichten en kanalen' }),
+      Object.freeze({ keys: 'Ctrl+Shift+X', action: 'Berichtopmaak uitklappen of inklappen (in Berichten)' }),
+      Object.freeze({ keys: 'Enter / Shift+Enter', action: 'Bericht plaatsen / nieuwe regel in berichtvak' }),
+      Object.freeze({ keys: 'Ctrl+Shift+M', action: 'Microfoon dempen / dempen opheffen (in Vergadering)' }),
+      Object.freeze({ keys: 'Ctrl+Shift+K', action: 'Hand opsteken / omlaag (in Vergadering)' }),
+      Object.freeze({ keys: 'Ctrl+Shift+O', action: 'Camera aan/uit (in Vergadering)' }),
+      Object.freeze({ keys: 'Escape', action: 'Menu, deelpaneel, @-kiezer of zoekopdracht sluiten' }),
+    ]),
+    productivity: Object.freeze([
+      Object.freeze({ keys: 'Ctrl+B / Ctrl+I / Ctrl+U', action: 'Vet / Cursief / Onderstrepen', scope: 'onenote' }),
+      Object.freeze({ keys: 'Ctrl+1 / Ctrl+2 / Ctrl+3', action: 'Tag Taak / Belangrijk / Vraag aan/uit', scope: 'onenote' }),
+      Object.freeze({ keys: 'Ctrl+Z / Ctrl+Y', action: 'Ongedaan maken / Opnieuw uitvoeren', scope: 'onenote' }),
+      Object.freeze({ keys: 'Ctrl+E', action: 'Zoeken in notitieblok', scope: 'onenote' }),
+      Object.freeze({ keys: 'Enter', action: 'Nieuwe sectie, pagina, vraag, bucket, taak of subtaak bevestigen', scope: 'all' }),
+      Object.freeze({ keys: 'Escape', action: 'Menu, deelpaneel, voorbeeldweergave of invoer sluiten', scope: 'all' }),
+    ]),
+    'security-ai': Object.freeze([
+      Object.freeze({ keys: 'Enter', action: 'Wachtwoordzin opslaan, Authenticator-nummer bevestigen of Copilot-prompt uitvoeren' }),
+      Object.freeze({ keys: 'Enter / Spatie', action: 'Phishingkenmerk in het bericht markeren of demarkeren' }),
+      Object.freeze({ keys: 'Escape', action: 'Geopend menu (zoals Rapporteren) sluiten' }),
+    ]),
+  });
+
+  const SHELL_SHORTCUTS = Object.freeze([
+    Object.freeze({ keys: '?', action: 'Sneltoetsenkaart openen of sluiten' }),
+    Object.freeze({ keys: 'Escape', action: 'Geopend paneel, venster of menu sluiten' }),
+    Object.freeze({ keys: '← / →', action: 'Wisselen tussen opdrachttabs (op tabbalk)' }),
+  ]);
+
+  function getShortcutsForEngine(engineKey, subTool) {
+    const key = normalizeEngineKey(engineKey);
+    if (!key || !Object.prototype.hasOwnProperty.call(ENGINE_SHORTCUTS, key)) {
+      return [];
+    }
+    const list = ENGINE_SHORTCUTS[key];
+    if (key === 'productivity') {
+      const sub = safeString(subTool).trim().toLowerCase();
+      if (sub === 'forms' || sub === 'planner') {
+        return list
+          .filter(function (row) {
+            return row.scope === 'all' || row.scope === sub;
+          })
+          .map(function (row) {
+            return Object.assign({}, row);
+          });
+      }
+    }
+    return list.map(function (row) {
+      return Object.assign({}, row);
+    });
+  }
+
+  function isEditableEventTarget(target) {
+    if (!target || typeof target !== 'object') {
+      return false;
+    }
+    const tag = target.tagName ? String(target.tagName).toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') {
+      return true;
+    }
+    if (target.isContentEditable === true) {
+      return true;
+    }
+    if (typeof target.getAttribute === 'function') {
+      const ce = target.getAttribute('contenteditable');
+      if (ce === '' || ce === 'true' || ce === 'plaintext-only') {
+        return true;
+      }
+    }
+    if (typeof target.closest === 'function') {
+      return Boolean(target.closest('[contenteditable="true"], [contenteditable=""]'));
+    }
+    return false;
+  }
+
+  function formatShortcutComboHtml(keysStr) {
+    const parts = safeString(keysStr).split(/\s*\/\s*/);
+    return parts
+      .map(function (part) {
+        const clean = part.trim();
+        return clean ? '<kbd>' + escapeHtml(clean) + '</kbd>' : '';
+      })
+      .filter(Boolean)
+      .join(' <span class="shortcuts-sep">/</span> ');
+  }
+
+  function buildLessonDraftPayload(state, elapsedSeconds) {
+    if (!state || !Array.isArray(state.missions)) {
+      return null;
+    }
+    const missionsMap = {};
+    let completedCount = 0;
+    for (let i = 0; i < state.missions.length; i += 1) {
+      const m = state.missions[i];
+      if (!m || m.completed !== true || !isSafeKey(m.id)) {
+        continue;
+      }
+      const flatErrorLog = [];
+      if (Array.isArray(m.errorLog)) {
+        for (let j = 0; j < m.errorLog.length && flatErrorLog.length < 30; j += 1) {
+          const item = m.errorLog[j];
+          if (typeof item === 'string') {
+            const cleanStr = item.trim().slice(0, 240);
+            if (cleanStr) {
+              flatErrorLog.push(cleanStr);
+            }
+          } else if (isPlainObject(item) && typeof item.message === 'string') {
+            const cleanMsg = item.message.trim().slice(0, 240);
+            const reps = Math.max(1, Math.min(5, Math.round(safeFiniteNumber(item.count, 1))));
+            for (let r = 0; r < reps && flatErrorLog.length < 30 && cleanMsg; r += 1) {
+              flatErrorLog.push(cleanMsg);
+            }
+          }
+        }
+      }
+      Object.defineProperty(missionsMap, m.id, {
+        value: {
+          completed: true,
+          errors: Math.max(0, Math.round(safeFiniteNumber(m.errors, 0))),
+          summary: safeString(m.summary).trim().slice(0, 300),
+          errorLog: flatErrorLog,
+        },
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
+      completedCount += 1;
+    }
+    if (completedCount === 0 || completedCount >= state.missions.length) {
+      return null;
+    }
+    return {
+      version: 1,
+      savedAt: new Date().toISOString(),
+      missions: missionsMap,
+      elapsedSeconds: Math.max(0, Math.round(safeFiniteNumber(elapsedSeconds, 0))),
+      hintsUsed: Math.max(0, Math.round(safeFiniteNumber(state.hintsUsed, 0))),
+      usedGuidedHelp: Boolean(state.usedGuidedHelp),
+      usedSpiekbriefje: Boolean(state.usedSpiekbriefje),
+      practiceMode: state.practiceMode === 'independent' ? 'independent' : 'guided',
+    };
+  }
+
+  function hydrateDraftErrorLog(rawErrorLog) {
+    if (!Array.isArray(rawErrorLog) || rawErrorLog.length === 0) {
+      return [];
+    }
+    const grouped = [];
+    const byMsg = new Map();
+    for (let i = 0; i < rawErrorLog.length && grouped.length < 15; i += 1) {
+      const entry = rawErrorLog[i];
+      let msg = '';
+      let stepLabel = '';
+      let addCount = 1;
+      if (typeof entry === 'string') {
+        msg = entry.trim().slice(0, 240);
+      } else if (isPlainObject(entry) && typeof entry.message === 'string') {
+        msg = entry.message.trim().slice(0, 240);
+        stepLabel = safeString(entry.stepLabel).trim().slice(0, 40);
+        addCount = Math.max(1, Math.round(safeFiniteNumber(entry.count, 1)));
+      }
+      if (!msg) {
+        continue;
+      }
+      if (byMsg.has(msg)) {
+        byMsg.get(msg).count += addCount;
+      } else {
+        const obj = { message: msg, stepLabel, count: addCount };
+        byMsg.set(msg, obj);
+        grouped.push(obj);
+      }
+    }
+    return grouped;
+  }
+
+  function applyLessonDraft(state, draft) {
+    const emptyRes = { restoredCount: 0, firstUnfinishedIndex: 0, elapsedSeconds: 0 };
+    if (
+      !state ||
+      !Array.isArray(state.missions) ||
+      state.missions.length === 0 ||
+      !isPlainObject(draft) ||
+      !isPlainObject(draft.missions)
+    ) {
+      return emptyRes;
+    }
+
+    let matchingCompleted = 0;
+    for (let i = 0; i < state.missions.length; i += 1) {
+      const m = state.missions[i];
+      if (!m || !isSafeKey(m.id)) {
+        continue;
+      }
+      if (Object.prototype.hasOwnProperty.call(draft.missions, m.id)) {
+        const saved = draft.missions[m.id];
+        if (isPlainObject(saved) && saved.completed === true) {
+          matchingCompleted += 1;
+        }
+      }
+    }
+
+    if (matchingCompleted === 0 || matchingCompleted >= state.missions.length) {
+      return emptyRes;
+    }
+
+    let firstUnfinishedIndex = -1;
+    for (let i = 0; i < state.missions.length; i += 1) {
+      const m = state.missions[i];
+      const hasSaved = Boolean(m && isSafeKey(m.id) && Object.prototype.hasOwnProperty.call(draft.missions, m.id));
+      const saved = hasSaved ? draft.missions[m.id] : null;
+      if (isPlainObject(saved) && saved.completed === true) {
+        m.completed = true;
+        m.errors = Math.max(0, Math.round(safeFiniteNumber(saved.errors, 0)));
+        m.summary = safeString(saved.summary).trim();
+        m.errorLog = hydrateDraftErrorLog(saved.errorLog);
+        for (let c = 0; c < m.checklistOrder.length; c += 1) {
+          m.checklist[m.checklistOrder[c]] = true;
+        }
+      } else if (firstUnfinishedIndex === -1) {
+        firstUnfinishedIndex = i;
+      }
+    }
+
+    state.hintsUsed = Math.max(
+      Math.max(0, Math.round(safeFiniteNumber(state.hintsUsed, 0))),
+      Math.max(0, Math.round(safeFiniteNumber(draft.hintsUsed, 0)))
+    );
+    state.usedGuidedHelp = Boolean(state.usedGuidedHelp || draft.usedGuidedHelp);
+    state.usedSpiekbriefje = Boolean(state.usedSpiekbriefje || draft.usedSpiekbriefje);
+
+    return {
+      restoredCount: matchingCompleted,
+      firstUnfinishedIndex: firstUnfinishedIndex >= 0 ? firstUnfinishedIndex : 0,
+      elapsedSeconds: Math.max(0, Math.round(safeFiniteNumber(draft.elapsedSeconds, 0))),
+    };
+  }
+
+  function needsMissionResetConfirmation(missionState) {
+    return Boolean(missionState && missionState.completed === true);
+  }
+
+  function resolveNextWeekLesson(lessonMeta, curriculum) {
+    if (!isPlainObject(lessonMeta)) {
+      return null;
+    }
+    const level = Math.round(safeFiniteNumber(lessonMeta.level, 0));
+    const week = Math.round(safeFiniteNumber(lessonMeta.week, 0));
+    if (level < 1 || level > 4 || week < 1 || week >= 5) {
+      return null;
+    }
+    const nextWeek = week + 1;
+    const onderdeel = safeString(lessonMeta.onderdeel).trim().toLowerCase();
+    let nextId = '';
+    if (level === 1) {
+      nextId = 'n1-basis-w' + nextWeek;
+    } else if (onderdeel) {
+      nextId = 'n' + level + '-' + onderdeel + '-w' + nextWeek;
+    } else {
+      return null;
+    }
+    const curr = curriculum === undefined ? ((global.O365 && global.O365.CURRICULUM) || null) : curriculum;
+    const found = curr && typeof curr.getLesson === 'function' ? curr.getLesson(nextId) : null;
+    if (!found) {
+      return null;
+    }
+    const resolvedId = safeString(found.id || nextId).trim();
+    return {
+      id: resolvedId,
+      week: nextWeek,
+      title: safeString(found.title || ('Week ' + nextWeek)),
+      href: 'les.html?id=' + encodeURIComponent(resolvedId),
+    };
+  }
+
   // Headless lesson session controller (testable directly in Node without DOM)
   function createLessonSession(lessonDef, options) {
     const opts = isPlainObject(options) ? options : {};
@@ -2389,16 +4318,28 @@
     const mergedLesson = resolveLessonMeta(lessonInput && lessonInput.id, curriculum, overlayLessons) || lessonInput;
     const state = createShellState(mergedLesson, { modes });
     const audio = createAudioHelper(storage);
+    const speech = createSpeechHelper(typeof window !== 'undefined' ? window : null);
+    const speechSupported = speech.isSupported();
 
     let shellDestroyed = false;
     let mountToken = 0;
     let activeController = null;
     let lastSpiekTrigger = null;
+    let lastShortcutsTriggerEl = null;
+    let lastResetTriggerEl = null;
     let elapsedSeconds = 0;
     let sessionCompleted = false;
     let sessionAttemptCounted = false;
     let currentHintTier = 0;
     let worstRetryMissionIndex = 0;
+    let readingPrefs = { largeText: false, dyslexia: false };
+    let sidebarCollapsed = false;
+    let tourStepIndex = 0;
+    let tourFocusedEl = null;
+    let pendingResetMode = '';
+    let spotlightEl = null;
+    let spotlightTimer = null;
+    let currentFeedbackText = '';
 
     appEl.setAttribute('data-lesson-id', safeString(mergedLesson && mergedLesson.id));
     appEl.setAttribute('data-level', safeString(mergedLesson && mergedLesson.level, '1'));
@@ -2418,6 +4359,19 @@
         ? '<a class="shell-topbar__back" href="' + escapeHtml(root + 'index.html') + '" data-portal-only="true">' +
           getUiIconHtml('home', 16) + ' Keuzeportaal</a>'
         : '';
+
+    const nextWeekMeta =
+      !modes.isLocked && !modes.isEmbed
+        ? resolveNextWeekLesson(mergedLesson, curriculum)
+        : null;
+    const nextWeekLinkHtml = nextWeekMeta
+      ? '<a class="shell-btn shell-btn--secondary no-print" href="' + escapeHtml(root + nextWeekMeta.href) +
+        '" data-portal-only="true" data-action="next-week-lesson" title="' + escapeHtml(nextWeekMeta.title) +
+        '">Volgende week (Week ' + escapeHtml(nextWeekMeta.week) + ') ' + getUiIconHtml('chevron-right', 18) + '</a>'
+      : '';
+    const debriefNextWeekHtml = nextWeekLinkHtml
+      ? '<div class="debrief-card__actions no-print" data-portal-only="true">' + nextWeekLinkHtml + '</div>'
+      : '';
 
     const examBadge = mergedLesson.isExam
       ? '<span class="shell-badge shell-badge--red">Week 5 · Praktijkproef</span>'
@@ -2441,6 +4395,8 @@
     const certHeading = mergedLesson.isExam
       ? 'Oefencertificaat Praktijkproef — Microsoft 365 (Office 365)'
       : 'Voortgangsbewijs — Microsoft 365 (Office 365)';
+
+    const speechHiddenAttr = speechSupported ? '' : ' hidden';
 
     appEl.innerHTML =
       '<section class="shell-topbar" aria-label="Lesinformatie en voortgang">' +
@@ -2476,11 +4432,35 @@
       getUiIconHtml('lightbulb', 18) + ' Spiekbriefje</button>' +
       '<button type="button" class="shell-btn" data-action="reset-mission">' +
       getUiIconHtml('reset', 18) + ' Opnieuw</button>' +
+      '<button type="button" class="shell-btn shell-btn--icon" data-action="toggle-leescomfort" aria-expanded="false" aria-controls="o365-leescomfort-panel" aria-label="Leescomfort: grotere tekst en dyslexieweergave" title="Leescomfort">Aa</button>' +
+      '<button type="button" class="shell-btn shell-btn--icon" data-action="toggle-shortcuts" aria-keyshortcuts="?" aria-expanded="false" aria-controls="o365-shortcuts-panel" aria-label="Sneltoetsen voor deze app (?)" title="Sneltoetsen (?)">?</button>' +
       '<button type="button" class="shell-btn shell-btn--icon" data-action="toggle-audio" aria-pressed="' + (audio.isMuted() ? 'true' : 'false') + '" aria-label="' + (audio.isMuted() ? 'Geluid inschakelen' : 'Geluid dempen') + '" title="' + (audio.isMuted() ? 'Geluid inschakelen' : 'Geluid dempen') + '" data-muted="' + (audio.isMuted() ? 'true' : 'false') + '">' +
       getUiIconHtml(audio.isMuted() ? 'sound-off' : 'sound-on', 18) + '</button>' +
       '<button type="button" class="shell-btn shell-btn--icon" data-action="toggle-fullscreen" aria-pressed="false" aria-label="Volledig scherm" title="Volledig scherm">' +
       getUiIconHtml('fullscreen', 18) + '</button>' +
       '</div></div></section>' +
+
+      '<section id="o365-leescomfort-panel" class="leescomfort-panel no-print" data-panel="leescomfort" aria-label="Leescomfort en leesondersteuning" hidden>' +
+      '<div class="leescomfort-panel__header">' +
+      '<div class="leescomfort-panel__intro">' +
+      '<h2 class="leescomfort-panel__title">Leescomfort</h2>' +
+      '<p class="leescomfort-panel__desc">Pas de leesweergave van opdrachten en uitleg aan. De Microsoft 365-simulator blijft ongewijzigd.</p>' +
+      '</div>' +
+      '<button type="button" class="shell-btn shell-btn--ghost" data-action="close-leescomfort" aria-label="Sluit leescomfort">Sluiten</button>' +
+      '</div>' +
+      '<div class="leescomfort-panel__controls">' +
+      '<button type="button" class="shell-btn leescomfort-switch" role="switch" data-reading-toggle="largeText" aria-checked="false">' +
+      '<span class="leescomfort-switch__label">Grotere tekst</span>' +
+      '<span class="leescomfort-switch__state" data-role="reading-state-largeText">Uit</span>' +
+      '</button>' +
+      '<button type="button" class="shell-btn leescomfort-switch" role="switch" data-reading-toggle="dyslexia" aria-checked="false">' +
+      '<span class="leescomfort-switch__label">Dyslexievriendelijk lezen</span>' +
+      '<span class="leescomfort-switch__state" data-role="reading-state-dyslexia">Uit</span>' +
+      '</button>' +
+      '<button type="button" class="shell-btn shell-btn--ghost" data-action="reset-reading-prefs">Standaard herstellen</button>' +
+      '<button type="button" class="shell-btn shell-btn--ghost" data-action="replay-tour">? Uitleg: rondleiding tonen</button>' +
+      '</div>' +
+      '</section>' +
 
       '<section id="o365-lesplan-panel" class="lesplan-panel" data-panel="lesplan" aria-label="Lesopbouw 90 minuten" hidden>' +
       renderLesplanHtml(mergedLesson) +
@@ -2497,18 +4477,48 @@
       '</div>' +
       '</section>' +
 
-      '<div class="mission-tabs" role="tablist" aria-label="Praktische opdrachten">' + tabsHtml + '</div>' +
+      '<section id="o365-shortcuts-panel" class="shell-modal no-print" data-panel="shortcuts" role="dialog" aria-modal="true" aria-labelledby="o365-shortcuts-title" hidden>' +
+      '<div class="shell-modal__backdrop" data-role="shortcuts-backdrop"></div>' +
+      '<div class="shell-modal__dialog" tabindex="-1">' +
+      '<div class="shell-modal__header">' +
+      '<h2 id="o365-shortcuts-title" data-role="shortcuts-title">Sneltoetsen voor deze app</h2>' +
+      '<button type="button" class="shell-btn shell-btn--ghost" data-action="close-shortcuts" aria-label="Sluit sneltoetsen">Sluiten</button>' +
+      '</div>' +
+      '<div class="shell-modal__body" data-role="shortcuts-body"></div>' +
+      '<div class="shortcuts-modal__footer">' +
+      '<div class="shortcuts-modal__global" data-role="shortcuts-global"></div>' +
+      '<button type="button" class="shell-btn shell-btn--ghost" data-action="replay-tour">3-stappen rondleiding (? Uitleg)</button>' +
+      '</div>' +
+      '</div>' +
+      '</section>' +
 
-      '<div class="shell-workspace">' +
-      '<aside class="shell-sidebar" aria-label="Opdrachtbeschrijving en controlelijst">' +
+      '<div class="mission-tabs-row no-print">' +
+      '<div class="mission-tabs" role="tablist" aria-label="Praktische opdrachten">' + tabsHtml + '</div>' +
+      '<button type="button" class="shell-btn shell-sidebar-toggle" data-action="toggle-sidebar" aria-expanded="true" aria-controls="o365-shell-sidebar" aria-pressed="false" title="Klap opdrachtzijbalk in voor meer schermruimte">Meer schermruimte</button>' +
+      '</div>' +
+
+      '<div class="shell-workspace" data-sidebar-collapsed="false">' +
+      '<aside id="o365-shell-sidebar" class="shell-sidebar" aria-label="Opdrachtbeschrijving en controlelijst">' +
+      '<section id="o365-tour-card" class="shell-tour-card no-print" data-panel="tour" aria-label="Korte rondleiding in 3 stappen" hidden>' +
+      '<span class="shell-tour-card__eyebrow" data-role="tour-step-badge">Rondleiding · Stap 1 van 3</span>' +
+      '<h2 class="shell-tour-card__title" data-role="tour-title"></h2>' +
+      '<p class="shell-tour-card__text" data-role="tour-text"></p>' +
+      '<div class="shell-tour-card__actions">' +
+      '<button type="button" class="shell-btn shell-btn--primary shell-tour-card__next" data-action="tour-next">Volgende (1/3)</button>' +
+      '<button type="button" class="shell-btn shell-btn--ghost shell-tour-card__dismiss" data-action="tour-dismiss">Overslaan</button>' +
+      '</div>' +
+      '</section>' +
       '<div class="practice-mode-bar" data-role="practice-mode-bar">' +
       '<div class="practice-mode-bar__info">' +
       '<span class="practice-mode-bar__pill" data-role="practice-mode-label">Oefenmodus</span>' +
       '<span class="practice-mode-bar__sub" data-role="practice-mode-sub">Met stapsgewijze begeleiding</span>' +
       '</div>' +
+      '<div class="practice-mode-bar__controls">' +
       '<button type="button" class="practice-mode-bar__toggle" data-action="toggle-practice-mode" aria-pressed="' + (state.practiceMode === 'independent' ? 'true' : 'false') + '">' +
       '<span data-role="practice-mode-btn-text">' + (state.practiceMode === 'independent' ? 'Oefenhulp aan' : 'Zelfstandig') + '</span>' +
       '</button>' +
+      '<button type="button" class="shell-btn shell-btn--sm shell-sidebar-help-btn no-print" data-action="replay-tour" aria-label="Uitleg: toon de 3-stappen rondleiding" title="3-stappen rondleiding tonen">? Uitleg</button>' +
+      '</div>' +
       '</div>' +
       '<div class="mission-briefing">' +
       '<div class="mission-briefing__eyebrow-row">' +
@@ -2531,13 +4541,19 @@
       '<span class="mission-briefing__norm-pill" data-role="mission-norm-badge" hidden></span>' +
       '</div>' +
       '</div>' +
+      '<button type="button" class="shell-btn mission-briefing__speech-btn no-print" data-action="toggle-speech" data-speech-scope="briefing" aria-pressed="false"' + speechHiddenAttr + '>' +
+      getSpeakerIconHtml(16) + ' <span data-role="speech-btn-label">Lees opdracht voor</span></button>' +
       '<button type="button" class="shell-mobile-jump" data-action="jump-to-simulator">Direct naar simulator ↓</button>' +
       '</div>' +
       '<div class="mission-checklist" data-role="checklist-card">' +
+      '<div class="mission-checklist__header">' +
       '<h3 class="mission-checklist__heading">' +
       '<span>Live controlelijst</span>' +
       '<span class="mission-checklist__counter" data-role="checklist-counter" aria-live="polite">0 van 0 stappen klaar</span>' +
       '</h3>' +
+      '<button type="button" class="shell-btn shell-btn--sm mission-checklist__speech-btn no-print" data-action="toggle-speech" data-speech-scope="checklist" aria-pressed="false" aria-label="Lees controlelijst voor" title="Lees controlelijst voor"' + speechHiddenAttr + '>' +
+      getSpeakerIconHtml(15) + ' <span data-role="speech-btn-label">Lees lijst voor</span></button>' +
+      '</div>' +
       '<div class="mission-checklist__progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Voortgang controlelijst" data-role="checklist-progress">' +
       '<div class="mission-checklist__progress-bar" data-role="checklist-progress-bar" style="width: 0%;"></div>' +
       '</div>' +
@@ -2565,6 +4581,7 @@
       '</div>' +
       '<div class="hint-ladder__actions" data-role="hint-ladder-actions">' +
       '<button type="button" class="shell-btn mission-hint__step-btn" data-action="next-hint-tier">Volgende tip (Trap 2/3)</button>' +
+      '<button type="button" class="shell-btn mission-hint__spotlight-btn no-print" data-action="spotlight-hint" hidden>Wijs aan in het lint</button>' +
       '</div>' +
       '</div>' +
       '</div>' +
@@ -2589,6 +4606,28 @@
       '</div>' +
       '</aside>' +
       '<section class="shell-stage" aria-label="Interactieve Windows 11 & Microsoft 365 werkplek">' +
+      '<div class="focus-progress-bar no-print" data-panel="focus-progress" hidden>' +
+      '<div class="focus-progress-bar__info">' +
+      '<strong class="focus-progress-bar__title" data-role="focus-mission-title"></strong>' +
+      '<span class="shell-badge shell-badge--accent focus-progress-bar__badge" data-role="focus-progress-badge">0/0 klaar</span>' +
+      '<span class="focus-progress-bar__next" data-role="focus-next-step" hidden></span>' +
+      '</div>' +
+      '<button type="button" class="shell-btn shell-btn--primary focus-progress-bar__expand" data-action="expand-sidebar">Toon opdrachtzijbalk</button>' +
+      '</div>' +
+      '<div id="o365-draft-restored" class="draft-restored-bar no-print" data-panel="draft-restored" role="status" hidden>' +
+      '<p class="draft-restored-bar__text" data-role="draft-restored-text"></p>' +
+      '<div class="draft-restored-bar__actions">' +
+      '<button type="button" class="shell-btn" data-action="discard-draft">Opnieuw beginnen</button>' +
+      '<button type="button" class="shell-btn shell-btn--ghost" data-action="dismiss-draft-banner">Sluiten</button>' +
+      '</div>' +
+      '</div>' +
+      '<div id="o365-reset-confirm" class="reset-confirm-bar no-print" data-panel="reset-confirm" role="alert" hidden>' +
+      '<p class="reset-confirm-bar__text" data-role="reset-confirm-text"></p>' +
+      '<div class="reset-confirm-bar__actions">' +
+      '<button type="button" class="shell-btn shell-btn--primary" data-action="confirm-reset">Ja, opnieuw beginnen</button>' +
+      '<button type="button" class="shell-btn" data-action="cancel-reset">Behouden</button>' +
+      '</div>' +
+      '</div>' +
       '<div class="feedback-banner" data-role="feedback" data-feedback-type="info" role="status" aria-live="polite">Voer de stappen uit in de Windows 11 / Microsoft 365 werkomgeving hieronder. De controlelijst werkt direct live bij.</div>' +
       '<button type="button" class="shell-mobile-jump shell-mobile-jump--back" data-action="jump-to-checklist">↑ Terug naar controlelijst</button>' +
       '<div class="win11-desktop" data-win11-desktop="true">' +
@@ -2703,6 +4742,7 @@
       '<p class="debrief-bpv__intro">Geef per praktijkvraag aan hoe zeker je bent voor je stage of werkplek en voeg optioneel een korte notitie toe.</p>' +
       '<div class="debrief-bpv__list" data-role="debrief-bpv-list"></div>' +
       '</div>' +
+      debriefNextWeekHtml +
       '</div>' +
       '</section>' +
 
@@ -2733,6 +4773,7 @@
       '<p class="certificate-card__error" data-role="cert-error" role="alert" hidden></p>' +
       '<div class="certificate-card__actions">' +
       '<button type="button" class="shell-btn shell-btn--primary" data-action="print-certificate" disabled>' + getUiIconHtml('printer', 18) + ' Printen / Opslaan als PDF</button>' +
+      nextWeekLinkHtml +
       '</div></div>' +
       '<p class="certificate-card__footer">ROC van Amsterdam | Flevoland · MBO College Westpoort — Microsoft 365 (Office 365) Studentvaardigheden (90 min praktijkles, slaagnorm ≥ 80%). Oefencertificaat / voortgangsbewijs voor intern onderwijsgebruik (Canvas LMS / BPV) — geen officieel Microsoft Office Specialist (MOS)-certificaat. Onafhankelijk onderwijsproject, niet verbonden aan Microsoft Corporation.</p>' +
       '</div>' +
@@ -2752,6 +4793,43 @@
     const errorsWrapEl = appEl.querySelector('[data-role="errors-wrap"]');
     const lesplanBtn = appEl.querySelector('[data-action="toggle-lesplan"]');
     const lesplanPanel = appEl.querySelector('[data-panel="lesplan"]');
+    const leescomfortBtn = appEl.querySelector('[data-action="toggle-leescomfort"]');
+    const leescomfortPanel = appEl.querySelector('[data-panel="leescomfort"]');
+    const closeLeescomfortBtn = appEl.querySelector('[data-action="close-leescomfort"]');
+    const resetReadingPrefsBtn = appEl.querySelector('[data-action="reset-reading-prefs"]');
+    const readingLargeToggleBtn = appEl.querySelector('[data-reading-toggle="largeText"]');
+    const readingDyslexiaToggleBtn = appEl.querySelector('[data-reading-toggle="dyslexia"]');
+    const readingLargeStateEl = appEl.querySelector('[data-role="reading-state-largeText"]');
+    const readingDyslexiaStateEl = appEl.querySelector('[data-role="reading-state-dyslexia"]');
+    const shortcutsBtn = appEl.querySelector('[data-action="toggle-shortcuts"]');
+    const shortcutsModal = appEl.querySelector('[data-panel="shortcuts"]');
+    const shortcutsDialog = shortcutsModal ? shortcutsModal.querySelector('.shell-modal__dialog') : null;
+    const shortcutsTitleEl = appEl.querySelector('[data-role="shortcuts-title"]');
+    const shortcutsBodyEl = appEl.querySelector('[data-role="shortcuts-body"]');
+    const shortcutsGlobalEl = appEl.querySelector('[data-role="shortcuts-global"]');
+    const workspaceEl = appEl.querySelector('.shell-workspace');
+    const sidebarToggleBtn = appEl.querySelector('[data-action="toggle-sidebar"]');
+    const focusProgressBar = appEl.querySelector('[data-panel="focus-progress"]');
+    const focusMissionTitleEl = appEl.querySelector('[data-role="focus-mission-title"]');
+    const focusProgressBadgeEl = appEl.querySelector('[data-role="focus-progress-badge"]');
+    const focusNextStepEl = appEl.querySelector('[data-role="focus-next-step"]');
+    const expandSidebarBtn = appEl.querySelector('[data-action="expand-sidebar"]');
+    const tourCardEl = appEl.querySelector('[data-panel="tour"]');
+    const tourStepBadgeEl = appEl.querySelector('[data-role="tour-step-badge"]');
+    const tourTitleEl = appEl.querySelector('[data-role="tour-title"]');
+    const tourTextEl = appEl.querySelector('[data-role="tour-text"]');
+    const tourNextBtn = appEl.querySelector('[data-action="tour-next"]');
+    const tourDismissBtn = appEl.querySelector('[data-action="tour-dismiss"]');
+    const briefingSpeechBtn = appEl.querySelector('[data-action="toggle-speech"][data-speech-scope="briefing"]');
+    const checklistSpeechBtn = appEl.querySelector('[data-action="toggle-speech"][data-speech-scope="checklist"]');
+    const draftRestoredBar = appEl.querySelector('[data-panel="draft-restored"]');
+    const draftRestoredTextEl = appEl.querySelector('[data-role="draft-restored-text"]');
+    const discardDraftBtn = appEl.querySelector('[data-action="discard-draft"]');
+    const dismissDraftBannerBtn = appEl.querySelector('[data-action="dismiss-draft-banner"]');
+    const resetConfirmBar = appEl.querySelector('[data-panel="reset-confirm"]');
+    const resetConfirmTextEl = appEl.querySelector('[data-role="reset-confirm-text"]');
+    const confirmResetBtn = appEl.querySelector('[data-action="confirm-reset"]');
+    const cancelResetBtn = appEl.querySelector('[data-action="cancel-reset"]');
     const spiekBtn = appEl.querySelector('[data-action="toggle-spiekbriefje"]');
     const spiekModal = appEl.querySelector('[data-panel="spiekbriefje"]');
     const spiekDialog = spiekModal ? spiekModal.querySelector('.shell-modal__dialog') : null;
@@ -2797,6 +4875,7 @@
     const hintTier2TextEl = appEl.querySelector('[data-role="hint-tier-text-2"]');
     const inlineHintTextEl = appEl.querySelector('[data-role="inline-hint-text"]');
     const nextHintTierBtn = appEl.querySelector('[data-action="next-hint-tier"]');
+    const spotlightBtn = appEl.querySelector('[data-action="spotlight-hint"]');
     const hintLadderActionsEl = appEl.querySelector('[data-role="hint-ladder-actions"]');
     const errorLogWrap = appEl.querySelector('[data-role="error-log-wrap"]');
     const errorLogBtn = appEl.querySelector('[data-action="toggle-error-log"]');
@@ -2926,9 +5005,390 @@
       certModeBadgeEl.setAttribute('data-mode-variant', modeInfo.variant);
     }
 
+    function syncLeescomfortDom() {
+      if (readingLargeToggleBtn) {
+        readingLargeToggleBtn.setAttribute('aria-checked', readingPrefs.largeText ? 'true' : 'false');
+      }
+      if (readingDyslexiaToggleBtn) {
+        readingDyslexiaToggleBtn.setAttribute('aria-checked', readingPrefs.dyslexia ? 'true' : 'false');
+      }
+      if (readingLargeStateEl) {
+        readingLargeStateEl.textContent = readingPrefs.largeText ? 'Aan' : 'Uit';
+      }
+      if (readingDyslexiaStateEl) {
+        readingDyslexiaStateEl.textContent = readingPrefs.dyslexia ? 'Aan' : 'Uit';
+      }
+      if (leescomfortBtn) {
+        const anyActive = Boolean(readingPrefs.largeText || readingPrefs.dyslexia);
+        leescomfortBtn.setAttribute('data-reading-active', anyActive ? 'true' : 'false');
+      }
+    }
+
+    function applyCurrentReadingPrefs(prefs) {
+      const clean = {
+        largeText: Boolean(prefs && prefs.largeText),
+        dyslexia: Boolean(prefs && prefs.dyslexia),
+      };
+      readingPrefs = clean;
+      const doc = typeof document !== 'undefined' ? document : null;
+      if (storage && typeof storage.applyReadingPrefsToDocument === 'function') {
+        storage.applyReadingPrefsToDocument(clean, doc);
+      } else if (global.O365 && typeof global.O365.applyReadingPrefsToDocument === 'function') {
+        global.O365.applyReadingPrefsToDocument(clean, doc);
+      } else if (doc && doc.documentElement) {
+        if (clean.largeText) {
+          doc.documentElement.setAttribute('data-reading-large', 'true');
+        } else {
+          doc.documentElement.removeAttribute('data-reading-large');
+        }
+        if (clean.dyslexia) {
+          doc.documentElement.setAttribute('data-reading-dyslexia', 'true');
+        } else {
+          doc.documentElement.removeAttribute('data-reading-dyslexia');
+        }
+      }
+      syncLeescomfortDom();
+    }
+
+    function setLeescomfortOpen(isOpen, restoreFocus) {
+      if (!leescomfortPanel) {
+        return;
+      }
+      const open = Boolean(isOpen);
+      leescomfortPanel.hidden = !open;
+      if (leescomfortBtn) {
+        leescomfortBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open && restoreFocus && typeof leescomfortBtn.focus === 'function') {
+          leescomfortBtn.focus();
+        }
+      }
+    }
+
+    function clearSpotlight() {
+      if (spotlightTimer !== null && typeof clearTimeout === 'function') {
+        clearTimeout(spotlightTimer);
+      }
+      spotlightTimer = null;
+      if (spotlightEl && spotlightEl.classList) {
+        spotlightEl.classList.remove('o365-spotlight-pulse');
+      }
+      spotlightEl = null;
+    }
+
+    function syncFocusProgressBar(missionState) {
+      const m = missionState || state.missions[state.activeIndex];
+      if (!focusProgressBar) {
+        return;
+      }
+      focusProgressBar.hidden = !sidebarCollapsed;
+      if (!m) {
+        return;
+      }
+      const prog = getChecklistProgress(m);
+      if (focusMissionTitleEl) {
+        focusMissionTitleEl.textContent = m.title;
+      }
+      if (focusProgressBadgeEl) {
+        focusProgressBadgeEl.textContent = prog.completed + '/' + prog.total + ' klaar';
+      }
+      if (focusNextStepEl) {
+        const showNext = Boolean(
+          state.practiceMode !== 'independent' && !m.completed && prog.nextId !== null && prog.nextLabel
+        );
+        focusNextStepEl.hidden = !showNext;
+        focusNextStepEl.textContent = showNext ? 'Volgende: ' + prog.nextLabel : '';
+      }
+    }
+
+    function setSidebarCollapsed(collapsed, restoreFocus) {
+      sidebarCollapsed = Boolean(collapsed);
+      if (workspaceEl) {
+        workspaceEl.setAttribute('data-sidebar-collapsed', sidebarCollapsed ? 'true' : 'false');
+      }
+      if (sidebarToggleBtn) {
+        sidebarToggleBtn.setAttribute('aria-expanded', sidebarCollapsed ? 'false' : 'true');
+        sidebarToggleBtn.setAttribute('aria-pressed', sidebarCollapsed ? 'true' : 'false');
+        sidebarToggleBtn.textContent = sidebarCollapsed ? 'Toon opdrachtzijbalk' : 'Meer schermruimte';
+        if (!sidebarCollapsed && restoreFocus && typeof sidebarToggleBtn.focus === 'function') {
+          sidebarToggleBtn.focus();
+        }
+      }
+      syncFocusProgressBar();
+    }
+
+    function clearTourFocus() {
+      if (tourFocusedEl && tourFocusedEl.classList) {
+        tourFocusedEl.classList.remove('is-tour-focus');
+      }
+      tourFocusedEl = null;
+    }
+
+    function renderTourStep(stepIdx) {
+      if (!tourCardEl || TOUR_STEPS.length === 0) {
+        return;
+      }
+      const clamped = Math.max(0, Math.min(TOUR_STEPS.length - 1, stepIdx));
+      tourStepIndex = clamped;
+      const stepObj = TOUR_STEPS[clamped];
+      if (tourStepBadgeEl) {
+        tourStepBadgeEl.textContent = 'Rondleiding · Stap ' + (clamped + 1) + ' van ' + TOUR_STEPS.length;
+      }
+      if (tourTitleEl) {
+        tourTitleEl.textContent = stepObj.title;
+      }
+      if (tourTextEl) {
+        tourTextEl.textContent = stepObj.text;
+      }
+      if (tourNextBtn) {
+        tourNextBtn.textContent =
+          clamped < TOUR_STEPS.length - 1
+            ? 'Volgende (' + (clamped + 1) + '/' + TOUR_STEPS.length + ')'
+            : 'Begrepen, start les';
+      }
+      clearTourFocus();
+      if (stepObj.focusSelector) {
+        const focusTarget = appEl.querySelector(stepObj.focusSelector);
+        if (focusTarget && focusTarget.classList) {
+          focusTarget.classList.add('is-tour-focus');
+          tourFocusedEl = focusTarget;
+        }
+      }
+    }
+
+    function openTour(startStep) {
+      if (!tourCardEl) {
+        return;
+      }
+      tourCardEl.hidden = false;
+      renderTourStep(typeof startStep === 'number' ? startStep : 0);
+    }
+
+    function dismissTour(persistSeen) {
+      if (tourCardEl) {
+        tourCardEl.hidden = true;
+      }
+      clearTourFocus();
+      if (persistSeen && storage && typeof storage.set === 'function') {
+        storage.set('tour_seen', true);
+      }
+    }
+
+    function syncSpeechButtonsDom() {
+      const activeScope = speech.getActiveScope();
+      if (briefingSpeechBtn) {
+        const active = activeScope === 'briefing';
+        briefingSpeechBtn.hidden = !speechSupported;
+        briefingSpeechBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        const lbl = briefingSpeechBtn.querySelector('[data-role="speech-btn-label"]');
+        if (lbl) {
+          lbl.textContent = active ? 'Stop voorlezen' : 'Lees opdracht voor';
+        }
+      }
+      if (checklistSpeechBtn) {
+        const active = activeScope === 'checklist';
+        checklistSpeechBtn.hidden = !speechSupported;
+        checklistSpeechBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        checklistSpeechBtn.setAttribute(
+          'aria-label',
+          active ? 'Stop voorlezen van controlelijst' : 'Lees controlelijst voor'
+        );
+        const lbl = checklistSpeechBtn.querySelector('[data-role="speech-btn-label"]');
+        if (lbl) {
+          lbl.textContent = active ? 'Stop' : 'Lees lijst voor';
+        }
+      }
+      if (feedbackEl) {
+        const fbSpeechBtn = feedbackEl.querySelector('[data-action="toggle-speech"][data-speech-scope="feedback"]');
+        if (fbSpeechBtn) {
+          const active = activeScope === 'feedback';
+          fbSpeechBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          fbSpeechBtn.setAttribute(
+            'aria-label',
+            active ? 'Stop voorlezen van feedback' : 'Lees feedback voor'
+          );
+          const lbl = fbSpeechBtn.querySelector('[data-role="speech-btn-label"]');
+          if (lbl) {
+            lbl.textContent = active ? 'Stop' : 'Voorlezen';
+          }
+        }
+      }
+    }
+
+    speech.onStateChange(function () {
+      if (!shellDestroyed) {
+        syncSpeechButtonsDom();
+      }
+    });
+
+    function handleSpeechToggle(scope) {
+      if (!speechSupported) {
+        return;
+      }
+      const m = state.missions[state.activeIndex];
+      let text = '';
+      if (scope === 'feedback') {
+        text = buildSpeechText(currentFeedbackText, mergedLesson, state.activeIndex, state.practiceMode, 'feedback');
+      } else if (scope === 'checklist') {
+        text = buildSpeechText(m, mergedLesson, state.activeIndex, state.practiceMode, 'checklist');
+      } else {
+        text = buildSpeechText(m, mergedLesson, state.activeIndex, state.practiceMode, 'briefing');
+      }
+      speech.speak(text, { scope, dyslexia: readingPrefs.dyslexia });
+    }
+
+    function detectProductivitySubTool() {
+      if (!simulatorHost) {
+        return '';
+      }
+      const activeToolEl = simulatorHost.querySelector('[data-prtool][aria-selected="true"]');
+      return activeToolEl ? safeString(activeToolEl.getAttribute('data-prtool')).trim().toLowerCase() : '';
+    }
+
+    function renderShortcutsModalContent() {
+      if (!shortcutsBodyEl) {
+        return;
+      }
+      const m = state.missions[state.activeIndex];
+      const engineKey = (m && m.engine) || mergedLesson.primaryEngine || mergedLesson.onderdeel || 'word';
+      const subTool = engineKey === 'productivity' ? detectProductivitySubTool() : '';
+      const rows = getShortcutsForEngine(engineKey, subTool);
+      const appNames = {
+        word: 'Microsoft Word',
+        excel: 'Microsoft Excel',
+        powerpoint: 'Microsoft PowerPoint',
+        outlook: 'Microsoft Outlook',
+        onedrive: 'OneDrive & Windows 11 Verkenner',
+        teams: 'Microsoft Teams',
+        productivity: subTool === 'forms'
+          ? 'Microsoft Forms'
+          : subTool === 'planner'
+            ? 'Microsoft Planner'
+            : 'OneNote, Forms & Planner',
+        'security-ai': 'Veilig Werken, AVG & Copilot AI',
+      };
+      const appTitle = appNames[engineKey] || 'Microsoft 365';
+      if (shortcutsTitleEl) {
+        shortcutsTitleEl.textContent = 'Sneltoetsen — ' + appTitle;
+      }
+      const rowsHtml = rows
+        .map(function (row) {
+          const scopeTag =
+            engineKey === 'productivity' && !subTool && row.scope === 'onenote'
+              ? ' <span class="shell-badge">OneNote</span>'
+              : '';
+          return (
+            '<tr>' +
+            '<th scope="row" class="shortcuts-table__keys">' + formatShortcutComboHtml(row.keys) + '</th>' +
+            '<td class="shortcuts-table__action">' + escapeHtml(row.action) + scopeTag + '</td>' +
+            '</tr>'
+          );
+        })
+        .join('');
+      const outlookNote = engineKey === 'outlook'
+        ? '<p class="shortcuts-modal__note">Tip: In desktop-Outlook werkt ook <kbd>Ctrl+N</kbd> voor een nieuwe e-mail (in de browser opent die toets meestal een nieuw browservenster).</p>'
+        : '';
+      shortcutsBodyEl.innerHTML =
+        '<table class="shortcuts-table">' +
+        '<thead><tr><th scope="col">Sneltoets</th><th scope="col">Actie in de simulator</th></tr></thead>' +
+        '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>' +
+        outlookNote;
+      if (shortcutsGlobalEl) {
+        shortcutsGlobalEl.innerHTML =
+          '<span class="shortcuts-modal__global-label">Algemeen:</span> ' +
+          SHELL_SHORTCUTS.map(function (item) {
+            return '<span class="shortcuts-modal__global-item">' + formatShortcutComboHtml(item.keys) + ' ' + escapeHtml(item.action) + '</span>';
+          }).join(' ');
+      }
+    }
+
+    function openShortcutsModal(triggerEl) {
+      if (!shortcutsModal) {
+        return;
+      }
+      lastShortcutsTriggerEl = triggerEl || shortcutsBtn;
+      renderShortcutsModalContent();
+      shortcutsModal.hidden = false;
+      if (shortcutsBtn) {
+        shortcutsBtn.setAttribute('aria-expanded', 'true');
+      }
+      if (shortcutsDialog && typeof shortcutsDialog.focus === 'function') {
+        shortcutsDialog.focus();
+      }
+    }
+
+    function closeShortcutsModal() {
+      if (!shortcutsModal || shortcutsModal.hidden) {
+        return;
+      }
+      shortcutsModal.hidden = true;
+      if (shortcutsBtn) {
+        shortcutsBtn.setAttribute('aria-expanded', 'false');
+      }
+      const restoreTarget =
+        lastShortcutsTriggerEl && lastShortcutsTriggerEl.isConnected !== false
+          ? lastShortcutsTriggerEl
+          : shortcutsBtn;
+      if (restoreTarget && typeof restoreTarget.focus === 'function') {
+        restoreTarget.focus();
+      }
+    }
+
+    function syncDraftInStorage() {
+      if (!storage || !mergedLesson || !mergedLesson.id) {
+        return;
+      }
+      const metrics = calculateScore(state);
+      if (metrics.allMissionsCompleted || metrics.completedMissions === 0) {
+        if (typeof storage.clearLessonDraft === 'function') {
+          storage.clearLessonDraft(mergedLesson.id);
+        }
+        return;
+      }
+      if (typeof storage.saveLessonDraft === 'function') {
+        const payload = buildLessonDraftPayload(state, elapsedSeconds);
+        if (payload) {
+          storage.saveLessonDraft(mergedLesson.id, payload);
+        } else if (typeof storage.clearLessonDraft === 'function') {
+          storage.clearLessonDraft(mergedLesson.id);
+        }
+      }
+    }
+
+    function closeResetConfirm(restoreFocus) {
+      const hadPending = pendingResetMode !== '';
+      pendingResetMode = '';
+      if (resetConfirmBar) {
+        resetConfirmBar.hidden = true;
+      }
+      if (hadPending && restoreFocus && lastResetTriggerEl && typeof lastResetTriggerEl.focus === 'function') {
+        lastResetTriggerEl.focus();
+      }
+    }
+
+    function openResetConfirm(mode, message, triggerEl) {
+      if (!resetConfirmBar || !resetConfirmTextEl) {
+        return;
+      }
+      pendingResetMode = mode;
+      lastResetTriggerEl = triggerEl || resetMissionBtn;
+      resetConfirmTextEl.textContent = message;
+      resetConfirmBar.hidden = false;
+      if (typeof resetConfirmBar.scrollIntoView === 'function') {
+        const reduced =
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        resetConfirmBar.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'nearest' });
+      }
+    }
+
     function syncPracticeModeDom() {
       const isIndep = state.practiceMode === 'independent';
       appEl.setAttribute('data-practice-mode', state.practiceMode);
+      if (isIndep) {
+        clearSpotlight();
+      }
       if (practiceModeLabelEl) {
         practiceModeLabelEl.textContent = isIndep ? 'Zelfstandig / Praktijkproef' : 'Oefenmodus';
       }
@@ -2947,6 +5407,11 @@
         inlineHintLabelEl.textContent = isIndep
           ? '🔒 Hint (zelfstandig — klik alleen bij noodhulp)'
           : '💡 Hint voor deze opdracht';
+      }
+      const activeM = state.missions[state.activeIndex];
+      if (activeM) {
+        renderProgressiveHintDom(activeM);
+        syncFocusProgressBar(activeM);
       }
       updateCertModeBadge();
     }
@@ -2995,13 +5460,17 @@
       if (hintTier2El) hintTier2El.hidden = unlocked < 2;
       if (hintTier3El) hintTier3El.hidden = unlocked < 3;
 
-      if (nextHintTierBtn && hintLadderActionsEl) {
-        if (unlocked >= 3) {
-          hintLadderActionsEl.hidden = true;
-          nextHintTierBtn.hidden = true;
-        } else {
-          hintLadderActionsEl.hidden = false;
-          nextHintTierBtn.hidden = false;
+      const showNextTier = unlocked < 3;
+      const showSpotlight = Boolean(
+        state.practiceMode !== 'independent' &&
+        unlocked >= 2 &&
+        missionState &&
+        !missionState.completed
+      );
+
+      if (nextHintTierBtn) {
+        nextHintTierBtn.hidden = !showNextTier;
+        if (showNextTier) {
           if (unlocked === 1) {
             nextHintTierBtn.textContent = 'Volgende tip (Trap 2/3)';
           } else {
@@ -3011,6 +5480,13 @@
                 : 'Toon volledige aanpak (Trap 3/3)';
           }
         }
+      }
+      if (spotlightBtn) {
+        spotlightBtn.hidden = !showSpotlight;
+        spotlightBtn.disabled = !showSpotlight;
+      }
+      if (hintLadderActionsEl) {
+        hintLadderActionsEl.hidden = !(showNextTier || showSpotlight);
       }
       return ladder;
     }
@@ -3263,6 +5739,11 @@
       }
       const opts = isPlainObject(options) ? options : {};
       const safeType = type === 'success' || type === 'error' || type === 'warning' ? type : 'info';
+      const cleanMsg = safeString(message);
+      currentFeedbackText = cleanMsg;
+      if (speech.isSpeaking('feedback')) {
+        speech.stop();
+      }
       feedbackEl.setAttribute('data-feedback-type', safeType);
       feedbackEl.setAttribute('role', safeType === 'error' ? 'alert' : 'status');
 
@@ -3278,12 +5759,17 @@
           '<button type="button" class="feedback-banner__cta" data-action="open-inline-hint">💡 Hint openen</button>';
       }
 
-      if (ctaHtml) {
-        feedbackEl.innerHTML =
-          '<span class="feedback-banner__text">' + escapeHtml(safeString(message)) + '</span>' + ctaHtml;
-      } else {
-        feedbackEl.textContent = safeString(message);
-      }
+      const showFbSpeech = speechSupported && cleanMsg.trim().length > 0;
+      const fbSpeechHtml =
+        '<button type="button" class="shell-btn shell-btn--sm feedback-banner__speech-btn no-print" data-action="toggle-speech" data-speech-scope="feedback" aria-pressed="false" aria-label="Lees feedback voor" title="Lees feedback voor"' +
+        (showFbSpeech ? '' : ' hidden') +
+        '>' +
+        getSpeakerIconHtml(15) +
+        ' <span data-role="speech-btn-label">Voorlezen</span></button>';
+
+      feedbackEl.innerHTML =
+        '<span class="feedback-banner__text">' + escapeHtml(cleanMsg) + '</span>' +
+        '<span class="feedback-banner__controls">' + ctaHtml + fbSpeechHtml + '</span>';
     }
 
     function renderSpiekbriefjeContent() {
@@ -3372,6 +5858,7 @@
       if (checklistProgressBarEl) {
         checklistProgressBarEl.style.width = progress.percent + '%';
       }
+      syncFocusProgressBar();
     }
 
     function updateChecklistDom(missionState) {
@@ -3616,6 +6103,9 @@
       if (shellDestroyed || !state.missions[index]) {
         return;
       }
+      speech.stop();
+      clearSpotlight();
+      closeResetConfirm(false);
       state.activeIndex = index;
       mountToken += 1;
       const token = mountToken;
@@ -3642,6 +6132,7 @@
       renderChecklistForMission(m);
       renderErrorLogDom(m);
       renderSpiekbriefjeContent();
+      syncFocusProgressBar(m);
       const status = updateHudAndCertificate();
 
       if (m.completed) {
@@ -3745,7 +6236,9 @@
           if (!res.newlyCompleted) {
             return;
           }
+          clearSpotlight();
           updateChecklistDom(m);
+          renderProgressiveHintDom(m);
           renderErrorLogDom(m);
           const compStatus = updateHudAndCertificate();
           const compCta = compStatus.gate.unlocked
@@ -3782,6 +6275,7 @@
               sessionAttemptCounted = true;
             }
           }
+          syncDraftInStorage();
           audio.playTone(compStatus.gate.unlocked ? 'complete' : 'success');
         },
         getMissionState: function () {
@@ -3885,6 +6379,188 @@
       });
     }
 
+    // Wire Visual Spotlight button (strictly Oefenmodus / guided mode at Trap 2/3)
+    if (spotlightBtn) {
+      spotlightBtn.addEventListener('click', function () {
+        if (state.practiceMode === 'independent') {
+          clearSpotlight();
+          return;
+        }
+        const activeM = state.missions[state.activeIndex];
+        if (!activeM || activeM.completed || !simulatorHost) {
+          return;
+        }
+        const prog = getChecklistProgress(activeM);
+        const checksMap =
+          activeM.raw && isPlainObject(activeM.raw.config) && isPlainObject(activeM.raw.config.checks)
+            ? activeM.raw.config.checks
+            : null;
+        const nextRule =
+          checksMap && prog.nextId && Object.prototype.hasOwnProperty.call(checksMap, prog.nextId)
+            ? checksMap[prog.nextId]
+            : null;
+        const engineKey = activeM.engine || mergedLesson.primaryEngine || mergedLesson.onderdeel;
+        const resolved = resolveSpotlightTarget(engineKey, nextRule, simulatorHost);
+        if (!resolved || !resolved.element) {
+          setFeedback('Kijk in het lint of de werkbalk van de geopende simulator om de volgende stap uit te voeren.', 'info');
+          return;
+        }
+        clearSpotlight();
+        restoreWinWindow();
+        spotlightEl = resolved.element;
+        if (spotlightEl.classList) {
+          spotlightEl.classList.add('o365-spotlight-pulse');
+        }
+        if (typeof spotlightEl.scrollIntoView === 'function') {
+          const reducedMotion =
+            typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          spotlightEl.scrollIntoView({
+            behavior: reducedMotion ? 'auto' : 'smooth',
+            block: 'center',
+            inline: 'nearest',
+          });
+        }
+        if (resolved.stage === 'precondition' && resolved.preconditionMessage) {
+          setFeedback(resolved.preconditionMessage, 'info');
+        } else if (resolved.stage === 'tab') {
+          setFeedback(
+            'Open eerst het gemarkeerde tabblad in de simulator' +
+            (resolved.label ? ' (' + resolved.label + ')' : '') +
+            '.',
+            'info'
+          );
+        } else {
+          setFeedback(
+            'Kijk naar het gemarkeerde onderdeel in de simulator' +
+            (resolved.label ? ' (' + resolved.label + ')' : '') +
+            '.',
+            'info'
+          );
+        }
+        if (typeof setTimeout === 'function') {
+          spotlightTimer = setTimeout(clearSpotlight, 4000);
+        }
+      });
+    }
+
+    function onSimulatorInteractClearSpotlight() {
+      clearSpotlight();
+    }
+
+    if (simulatorHost) {
+      simulatorHost.addEventListener('pointerdown', onSimulatorInteractClearSpotlight, true);
+      simulatorHost.addEventListener('click', onSimulatorInteractClearSpotlight, true);
+    }
+
+    // Wire Voorlezen (Web Speech API) buttons for Werkopdracht & Controlelijst
+    if (briefingSpeechBtn) {
+      briefingSpeechBtn.addEventListener('click', function () {
+        handleSpeechToggle('briefing');
+      });
+    }
+    if (checklistSpeechBtn) {
+      checklistSpeechBtn.addEventListener('click', function () {
+        handleSpeechToggle('checklist');
+      });
+    }
+
+    // Wire Leescomfort menu & toggles (SafeStorage unified contract)
+    if (leescomfortBtn && leescomfortPanel) {
+      leescomfortBtn.addEventListener('click', function () {
+        setLeescomfortOpen(leescomfortPanel.hidden, false);
+      });
+    }
+    if (closeLeescomfortBtn) {
+      closeLeescomfortBtn.addEventListener('click', function () {
+        setLeescomfortOpen(false, true);
+      });
+    }
+    function updateReadingPrefs(partial) {
+      let nextPrefs = Object.assign({}, readingPrefs, partial);
+      if (storage && typeof storage.setReadingPrefs === 'function') {
+        nextPrefs = storage.setReadingPrefs(partial);
+      }
+      applyCurrentReadingPrefs(nextPrefs);
+    }
+    if (readingLargeToggleBtn) {
+      readingLargeToggleBtn.addEventListener('click', function () {
+        updateReadingPrefs({ largeText: !readingPrefs.largeText });
+      });
+    }
+    if (readingDyslexiaToggleBtn) {
+      readingDyslexiaToggleBtn.addEventListener('click', function () {
+        updateReadingPrefs({ dyslexia: !readingPrefs.dyslexia });
+      });
+    }
+    if (resetReadingPrefsBtn) {
+      resetReadingPrefsBtn.addEventListener('click', function () {
+        updateReadingPrefs({ largeText: false, dyslexia: false });
+      });
+    }
+
+    // Wire Collapsible Sidebar ("Focus / Meer schermruimte")
+    if (sidebarToggleBtn) {
+      sidebarToggleBtn.addEventListener('click', function () {
+        setSidebarCollapsed(!sidebarCollapsed, false);
+      });
+    }
+    if (expandSidebarBtn) {
+      expandSidebarBtn.addEventListener('click', function () {
+        setSidebarCollapsed(false, true);
+      });
+    }
+
+    // Wire 3-Step Non-Blocking Onboarding Tour & Replay (? Uitleg)
+    if (tourNextBtn) {
+      tourNextBtn.addEventListener('click', function () {
+        if (tourStepIndex < TOUR_STEPS.length - 1) {
+          renderTourStep(tourStepIndex + 1);
+        } else {
+          dismissTour(true);
+        }
+      });
+    }
+    if (tourDismissBtn) {
+      tourDismissBtn.addEventListener('click', function () {
+        dismissTour(true);
+      });
+    }
+    const replayTourBtns = appEl.querySelectorAll('[data-action="replay-tour"]');
+    for (let rt = 0; rt < replayTourBtns.length; rt += 1) {
+      replayTourBtns[rt].addEventListener('click', function () {
+        setLeescomfortOpen(false, false);
+        closeShortcutsModal();
+        if (sidebarCollapsed) {
+          setSidebarCollapsed(false, false);
+        }
+        openTour(0);
+        if (tourCardEl && typeof tourCardEl.scrollIntoView === 'function') {
+          const reducedMotion =
+            typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          tourCardEl.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    // Wire Interactive Shortcuts Modal (?)
+    if (shortcutsBtn) {
+      shortcutsBtn.addEventListener('click', function () {
+        if (shortcutsModal && shortcutsModal.hidden) {
+          openShortcutsModal(shortcutsBtn);
+        } else {
+          closeShortcutsModal();
+        }
+      });
+    }
+    const closeShortcutsEls = appEl.querySelectorAll('[data-action="close-shortcuts"], [data-role="shortcuts-backdrop"]');
+    for (let sc = 0; sc < closeShortcutsEls.length; sc += 1) {
+      closeShortcutsEls[sc].addEventListener('click', closeShortcutsModal);
+    }
+
     // Wire Aandachtspunten error log drawer toggle & denkhulp CTA
     if (errorLogBtn && errorLogBody) {
       errorLogBtn.addEventListener('click', function () {
@@ -3939,6 +6615,7 @@
           sessionAttemptCounted = false;
         }
         applyMissionReset(state, target.id);
+        syncDraftInStorage();
         mountMission(idx);
         setFeedback(
           'Opdracht ' + (idx + 1) + ' is gereset. Werk deze opnieuw foutloos uit om je score te verbeteren!',
@@ -3996,7 +6673,7 @@
       });
     }
 
-    // Wire delegated Feedback Banner CTAs (inline hint nudge, next mission, certificate scroll)
+    // Wire delegated Feedback Banner CTAs (inline hint nudge, next mission, certificate scroll, feedback speech)
     if (feedbackEl) {
       feedbackEl.addEventListener('click', function (event) {
         const btn = event && event.target && typeof event.target.closest === 'function'
@@ -4006,7 +6683,9 @@
           return;
         }
         const act = btn.getAttribute('data-action');
-        if (act === 'open-inline-hint') {
+        if (act === 'toggle-speech') {
+          handleSpeechToggle('feedback');
+        } else if (act === 'open-inline-hint') {
           setInlineHintOpen(true, true);
           if (inlineHintBody && typeof inlineHintBody.scrollIntoView === 'function') {
             inlineHintBody.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -4117,16 +6796,61 @@
       });
     }
 
-    // Wire Reset Mission button (always remounts via mountMission so mountToken invalidates stale callbacks)
+    function executeActiveMissionReset() {
+      const current = state.missions[state.activeIndex];
+      if (!current) {
+        return;
+      }
+      speech.stop();
+      clearSpotlight();
+      closeResetConfirm(false);
+      applyMissionReset(state, current.id);
+      syncDraftInStorage();
+      mountMission(state.activeIndex);
+      setFeedback('Opdracht gereset. Je kunt nu opnieuw beginnen met 0 fouten.', 'info');
+    }
+
+    function executeFullLessonReset() {
+      speech.stop();
+      clearSpotlight();
+      closeResetConfirm(false);
+      if (draftRestoredBar) {
+        draftRestoredBar.hidden = true;
+      }
+      applyLessonReset(state);
+      if (storage && typeof storage.clearLessonDraft === 'function' && mergedLesson.id) {
+        storage.clearLessonDraft(mergedLesson.id);
+      }
+      elapsedSeconds = 0;
+      sessionCompleted = false;
+      sessionAttemptCounted = false;
+      if (sessionTimerEl) {
+        sessionTimerEl.textContent = '00:00';
+      }
+      mountMission(0);
+      setFeedback('Alle opdrachten zijn gereset. Start opnieuw vanaf Opdracht 1 voor een score van minimaal 80%.', 'info');
+    }
+
+    // Wire Safe Reset Mission button (immediate 1-click on partial progress; inline confirm on completed mission)
     if (resetMissionBtn) {
       resetMissionBtn.addEventListener('click', function () {
         const current = state.missions[state.activeIndex];
         if (!current) {
           return;
         }
-        applyMissionReset(state, current.id);
-        mountMission(state.activeIndex);
-        setFeedback('Opdracht gereset. Je kunt nu opnieuw beginnen met 0 fouten.', 'info');
+        if (!needsMissionResetConfirmation(current)) {
+          executeActiveMissionReset();
+          return;
+        }
+        if (pendingResetMode === 'mission') {
+          executeActiveMissionReset();
+          return;
+        }
+        openResetConfirm(
+          'mission',
+          'Opdracht ' + (state.activeIndex + 1) + ' is al afgerond. Opnieuw beginnen wist je voltooide voortgang voor deze opdracht.',
+          resetMissionBtn
+        );
       });
     }
 
@@ -4141,6 +6865,7 @@
           sessionAttemptCounted = false;
         }
         applyMissionReset(state, target.id);
+        syncDraftInStorage();
         mountMission(worstRetryMissionIndex);
         setFeedback(
           'Opdracht ' + (worstRetryMissionIndex + 1) + ' is gereset. Werk deze opnieuw foutloos uit om op 80% of hoger te komen!',
@@ -4149,18 +6874,52 @@
       });
     }
 
-    // Wire Full Lesson Retry button
+    // Wire Full Lesson Retry button (inline confirm if any missions are completed)
     if (retryLessonBtn) {
       retryLessonBtn.addEventListener('click', function () {
-        applyLessonReset(state);
-        elapsedSeconds = 0;
-        sessionCompleted = false;
-        sessionAttemptCounted = false;
-        if (sessionTimerEl) {
-          sessionTimerEl.textContent = '00:00';
+        if (calculateScore(state).completedMissions > 0) {
+          if (pendingResetMode === 'lesson') {
+            executeFullLessonReset();
+            return;
+          }
+          openResetConfirm(
+            'lesson',
+            'Je hebt al opdrachten in deze les voltooid. Weet je zeker dat je de hele les opnieuw wilt beginnen?',
+            retryLessonBtn
+          );
+          return;
         }
-        mountMission(0);
-        setFeedback('Alle opdrachten zijn gereset. Start opnieuw vanaf Opdracht 1 voor een score van minimaal 80%.', 'info');
+        executeFullLessonReset();
+      });
+    }
+
+    // Wire Inline Reset Confirm Bar buttons
+    if (confirmResetBtn) {
+      confirmResetBtn.addEventListener('click', function () {
+        if (pendingResetMode === 'mission') {
+          executeActiveMissionReset();
+        } else if (pendingResetMode === 'lesson') {
+          executeFullLessonReset();
+        } else {
+          closeResetConfirm(false);
+        }
+      });
+    }
+    if (cancelResetBtn) {
+      cancelResetBtn.addEventListener('click', function () {
+        closeResetConfirm(true);
+      });
+    }
+
+    // Wire Draft Restored Banner buttons
+    if (discardDraftBtn) {
+      discardDraftBtn.addEventListener('click', function () {
+        executeFullLessonReset();
+      });
+    }
+    if (dismissDraftBannerBtn && draftRestoredBar) {
+      dismissDraftBannerBtn.addEventListener('click', function () {
+        draftRestoredBar.hidden = true;
       });
     }
 
@@ -4352,9 +7111,40 @@
       });
     }
 
-    // Document-level Escape, Start-menu outside-click & fullscreen listeners (cleaned up on destroy)
+    // Document-level ?, Escape cascade, Start-menu outside-click, fullscreen & window listeners (cleaned up on destroy)
     function onDocKeydown(event) {
+      if (
+        !event.defaultPrevented &&
+        event.key === '?' &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.altKey &&
+        !isEditableEventTarget(event.target)
+      ) {
+        event.preventDefault();
+        if (shortcutsModal && shortcutsModal.hidden) {
+          openShortcutsModal((typeof document !== 'undefined' && document.activeElement) || shortcutsBtn);
+        } else {
+          closeShortcutsModal();
+        }
+        return;
+      }
       if (event.key !== 'Escape') {
+        return;
+      }
+      if (shortcutsModal && !shortcutsModal.hidden) {
+        event.preventDefault();
+        closeShortcutsModal();
+        return;
+      }
+      if (leescomfortPanel && !leescomfortPanel.hidden) {
+        event.preventDefault();
+        setLeescomfortOpen(false, true);
+        return;
+      }
+      if (resetConfirmBar && !resetConfirmBar.hidden) {
+        event.preventDefault();
+        closeResetConfirm(true);
         return;
       }
       if (winStartMenuEl && !winStartMenuEl.hidden) {
@@ -4379,10 +7169,30 @@
       }
     }
 
+    function onWindowPagehide() {
+      speech.stop();
+    }
+
+    function onWindowStorage(event) {
+      if (shellDestroyed) {
+        return;
+      }
+      const key = event && typeof event.key === 'string' ? event.key : '';
+      if (!key || key === 'o365_mbo_v1_reading_prefs') {
+        if (storage && typeof storage.getReadingPrefs === 'function') {
+          applyCurrentReadingPrefs(storage.getReadingPrefs());
+        }
+      }
+    }
+
     if (typeof document !== 'undefined') {
       document.addEventListener('click', onDocWinStartClick);
       document.addEventListener('keydown', onDocKeydown);
       document.addEventListener('fullscreenchange', syncFullscreenState);
+    }
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('pagehide', onWindowPagehide);
+      window.addEventListener('storage', onWindowStorage);
     }
 
     const clockInterval = typeof setInterval === 'function' ? setInterval(updateWinClock, 30000) : null;
@@ -4401,12 +7211,50 @@
         }, 1000)
       : null;
 
-    // Mount Mission 0 immediately if missions exist
+    // Read-only hydrate of saved Leescomfort prefs (ZERO passive writes!)
+    if (storage && typeof storage.getReadingPrefs === 'function') {
+      applyCurrentReadingPrefs(storage.getReadingPrefs());
+    } else {
+      applyCurrentReadingPrefs(readingPrefs);
+    }
+
+    // Restore mid-lesson completed missions from SafeStorage draft (if any)
+    let initialMissionIndex = 0;
+    if (state.missions.length > 0 && storage && typeof storage.getLessonDraft === 'function' && mergedLesson.id) {
+      const savedDraft = storage.getLessonDraft(mergedLesson.id);
+      const draftResult = applyLessonDraft(state, savedDraft);
+      if (draftResult.restoredCount > 0) {
+        initialMissionIndex = draftResult.firstUnfinishedIndex;
+        elapsedSeconds = draftResult.elapsedSeconds || 0;
+        if (sessionTimerEl) {
+          sessionTimerEl.textContent = formatElapsedTimer(elapsedSeconds);
+        }
+        if (draftRestoredBar && draftRestoredTextEl) {
+          draftRestoredTextEl.textContent =
+            'Voortgang hervat: ' +
+            draftResult.restoredCount +
+            ' van ' +
+            state.missions.length +
+            ' opdrachten waren al opgeslagen. Je gaat verder bij Opdracht ' +
+            (initialMissionIndex + 1) +
+            '.';
+          draftRestoredBar.hidden = false;
+        }
+      }
+    }
+
+    // Mount initial mission (0 or first unfinished from draft) immediately if missions exist
     if (state.missions.length > 0) {
-      mountMission(0);
+      mountMission(initialMissionIndex);
     } else {
       syncPracticeModeDom();
       updateHudAndCertificate();
+    }
+
+    // Show non-blocking 3-step onboarding tour ONLY in guided non-exam lessons when tour_seen is false (ZERO passive writes!)
+    const tourSeen = Boolean(storage && typeof storage.get === 'function' && storage.get('tour_seen', false));
+    if (shouldShowOnboardingTour(mergedLesson, state.practiceMode, tourSeen)) {
+      openTour(0);
     }
 
     const shellHandle = {
@@ -4418,17 +7266,28 @@
       destroy: function () {
         shellDestroyed = true;
         mountToken += 1;
+        speech.destroy();
+        clearSpotlight();
+        clearTourFocus();
         if (clockInterval !== null && typeof clearInterval === 'function') {
           clearInterval(clockInterval);
         }
         if (sessionTimerInterval !== null && typeof clearInterval === 'function') {
           clearInterval(sessionTimerInterval);
         }
+        if (simulatorHost) {
+          simulatorHost.removeEventListener('pointerdown', onSimulatorInteractClearSpotlight, true);
+          simulatorHost.removeEventListener('click', onSimulatorInteractClearSpotlight, true);
+        }
         teardownActiveController();
         if (typeof document !== 'undefined') {
           document.removeEventListener('click', onDocWinStartClick);
           document.removeEventListener('keydown', onDocKeydown);
           document.removeEventListener('fullscreenchange', syncFullscreenState);
+        }
+        if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+          window.removeEventListener('pagehide', onWindowPagehide);
+          window.removeEventListener('storage', onWindowStorage);
         }
       },
     };
@@ -4449,6 +7308,14 @@
     const modes = detectModes();
     applyModesToDom(appEl, modes);
     hydrateChromeIcons();
+    const bootStorage = global.O365 && global.O365.SafeStorage;
+    if (
+      bootStorage &&
+      typeof bootStorage.getReadingPrefs === 'function' &&
+      typeof bootStorage.applyReadingPrefsToDocument === 'function'
+    ) {
+      bootStorage.applyReadingPrefsToDocument(bootStorage.getReadingPrefs(), document);
+    }
 
     const root = sanitizeRoot(document.body.dataset.root);
     const idInfo = resolveLessonId();
@@ -4594,6 +7461,21 @@
     buildMissionTakeaway,
     getCertificateModeInfo,
     buildDebriefScorecard,
+    isSpeechSupported,
+    buildSpeechText,
+    createSpeechHelper,
+    SPOTLIGHT_MAP,
+    resolveSpotlightTarget,
+    TOUR_STEPS,
+    shouldShowOnboardingTour,
+    ENGINE_SHORTCUTS,
+    SHELL_SHORTCUTS,
+    getShortcutsForEngine,
+    isEditableEventTarget,
+    buildLessonDraftPayload,
+    applyLessonDraft,
+    needsMissionResetConfirmation,
+    resolveNextWeekLesson,
     createLessonSession,
     formatDutchDate,
     mount,
@@ -4665,6 +7547,21 @@
       buildMissionTakeaway,
       getCertificateModeInfo,
       buildDebriefScorecard,
+      isSpeechSupported,
+      buildSpeechText,
+      createSpeechHelper,
+      SPOTLIGHT_MAP,
+      resolveSpotlightTarget,
+      TOUR_STEPS,
+      shouldShowOnboardingTour,
+      ENGINE_SHORTCUTS,
+      SHELL_SHORTCUTS,
+      getShortcutsForEngine,
+      isEditableEventTarget,
+      buildLessonDraftPayload,
+      applyLessonDraft,
+      needsMissionResetConfirmation,
+      resolveNextWeekLesson,
       createLessonSession,
       formatDutchDate,
     };

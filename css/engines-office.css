@@ -2577,7 +2577,7 @@
 .excel-title-orient {
   font-size: 11px;
   font-weight: 600;
-  opacity: 0.85;
+  opacity: 1;
   white-space: nowrap;
 }
 
@@ -5064,7 +5064,11 @@
   color: #f8fafc;
 }
 
-.ppt-thumb__preview--dark .ppt-thumb__mini-bar,
+.ppt-thumb__preview--dark .ppt-thumb__mini-bar {
+  background: #334155;
+  color: #f1f5f9;
+}
+
 .ppt-thumb__preview--dark .ppt-thumb__mini-meta {
   color: #cbd5e1;
 }

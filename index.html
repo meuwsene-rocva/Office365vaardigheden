@@ -38,6 +38,64 @@
           </li>
         </ul>
       </nav>
+      <div class="reading-menu no-print">
+        <button
+          type="button"
+          class="reading-menu__toggle"
+          data-action="toggle-reading-menu"
+          aria-expanded="false"
+          aria-controls="reading-menu-popover"
+        >
+          <span class="reading-menu__badge" aria-hidden="true">Aa</span>
+          <span class="reading-menu__label">Leescomfort</span>
+        </button>
+        <div
+          id="reading-menu-popover"
+          class="reading-menu__popover"
+          data-panel="reading-menu"
+          role="dialog"
+          aria-label="Leescomfort-instellingen"
+          hidden
+        >
+          <p class="reading-menu__title">Leescomfort (lokaal opgeslagen)</p>
+          <p class="reading-menu__desc">Geldt voor het portaal en alle lessen. De Office-simulatoren en print-PDF&apos;s blijven ongewijzigd.</p>
+          <div class="reading-menu__switches">
+            <button
+              type="button"
+              class="reading-menu__switch"
+              role="switch"
+              aria-checked="false"
+              data-reading-toggle="largeText"
+            >
+              <span class="reading-menu__switch-text">
+                <strong>Grotere tekst</strong>
+                <span class="reading-menu__switch-sub">Duidelijkere letters voor taken en overzichten</span>
+              </span>
+              <span class="reading-menu__pill" aria-hidden="true">Uit</span>
+            </button>
+            <button
+              type="button"
+              class="reading-menu__switch"
+              role="switch"
+              aria-checked="false"
+              data-reading-toggle="dyslexia"
+            >
+              <span class="reading-menu__switch-text">
+                <strong>Dyslexievriendelijk lezen</strong>
+                <span class="reading-menu__switch-sub">Ruimere letter- en regelafstand, rustiger schermtint</span>
+              </span>
+              <span class="reading-menu__pill" aria-hidden="true">Uit</span>
+            </button>
+          </div>
+          <button
+            type="button"
+            class="btn btn--sm btn--secondary reading-menu__reset"
+            data-action="reset-reading-prefs"
+          >
+            Standaard herstellen
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -189,6 +247,67 @@
           Selecteer jouw MBO-niveau om alle modules en wekelijkse 90-minuten praktijklessen te openen. Week 5 is per onderdeel altijd de afsluitende Praktijkproef met printbaar oefencertificaat / voortgangsbewijs vanaf 80%.
         </p>
 
+        <details class="quickstart-bar no-print" data-panel="quickstart">
+          <summary class="quickstart-bar__summary">
+            <span class="quickstart-bar__summary-left">
+              <span class="quickstart-bar__icon" data-ui-icon="lightbulb" aria-hidden="true"></span>
+              <span class="quickstart-bar__summary-text">
+                <strong>Nieuw hier? Kies je startpunt</strong>
+                <span class="quickstart-bar__sub">Uitleg MBO Niveau 1–4 en Oefenmodus vs. Praktijkproef</span>
+              </span>
+            </span>
+            <span class="quickstart-bar__chevron" aria-hidden="true">▾</span>
+          </summary>
+          <div class="quickstart-bar__body">
+            <div class="quickstart-grid">
+              <div class="quickstart-card">
+                <span class="badge badge--red">Niveau 1</span>
+                <h3 class="quickstart-card__title">Entree · 5 weken basiscursus</h3>
+                <p class="quickstart-card__desc">Dagelijkse basis in OneDrive, Outlook, Word, Teams, Excel en PowerPoint (5 lessen van 90 min).</p>
+                <div class="quickstart-card__actions">
+                  <button type="button" class="btn btn--sm btn--primary" data-quickstart-level="1">Kies Niveau 1</button>
+                  <a class="btn btn--sm btn--secondary" href="les.html?id=n1-basis-w1">Start Week 1 →</a>
+                </div>
+              </div>
+              <div class="quickstart-card">
+                <span class="badge badge--info">Niveau 2</span>
+                <h3 class="quickstart-card__title">Basisberoeps · 8 onderdelen</h3>
+                <p class="quickstart-card__desc">40 lessen · MOS-basis &amp; MBO Raad Niveau A–B voor alle 8 Microsoft 365-onderdelen.</p>
+                <div class="quickstart-card__actions">
+                  <button type="button" class="btn btn--sm btn--primary" data-quickstart-level="2">Kies Niveau 2</button>
+                  <a class="btn btn--sm btn--secondary" href="les.html?id=n2-word-w1">Start Week 1 →</a>
+                </div>
+              </div>
+              <div class="quickstart-card">
+                <span class="badge badge--info">Niveau 3</span>
+                <h3 class="quickstart-card__title">Vakopleiding · 8 onderdelen</h3>
+                <p class="quickstart-card__desc">40 lessen · MOS Associate &amp; MBO Raad Niveau B voor zelfstandig vakwerk en samenwerken.</p>
+                <div class="quickstart-card__actions">
+                  <button type="button" class="btn btn--sm btn--primary" data-quickstart-level="3">Kies Niveau 3</button>
+                  <a class="btn btn--sm btn--secondary" href="les.html?id=n3-word-w1">Start Week 1 →</a>
+                </div>
+              </div>
+              <div class="quickstart-card">
+                <span class="badge badge--info">Niveau 4</span>
+                <h3 class="quickstart-card__title">Middenkader · 8 onderdelen</h3>
+                <p class="quickstart-card__desc">40 lessen · MOS Expert &amp; MBO Raad Niveau B–C met data-analyse, governance en Copilot AI.</p>
+                <div class="quickstart-card__actions">
+                  <button type="button" class="btn btn--sm btn--primary" data-quickstart-level="4">Kies Niveau 4</button>
+                  <a class="btn btn--sm btn--secondary" href="les.html?id=n4-word-w1">Start Week 1 →</a>
+                </div>
+              </div>
+            </div>
+            <div class="quickstart-modes">
+              <div class="quickstart-mode-pill">
+                <strong>Week 1–4 · Oefenmodus:</strong> 3-traps hints, Spiekbriefje, live controlelijst en WAAROM-feedback bij elke stap.
+              </div>
+              <div class="quickstart-mode-pill quickstart-mode-pill--exam">
+                <strong>Week 5 · Praktijkproef:</strong> Zelfstandig zonder weggeef-hints; vanaf <strong>≥ 80%</strong> printbaar A4 PDF-oefencertificaat.
+              </div>
+            </div>
+          </div>
+        </details>
+
         <div class="level-tabs" role="tablist" aria-label="MBO-niveaus">
           <button
             type="button"
@@ -259,6 +378,48 @@
           </button>
         </div>
 
+        <div class="portal-app-bar no-print" role="group" aria-label="Filter lessen op Microsoft 365-app">
+          <span class="portal-filter-bar__label">App:</span>
+          <div class="portal-app-bar__pills">
+            <button type="button" class="portal-app-pill" data-portal-app="alle" style="--pill-accent: var(--roc-red);" aria-pressed="true">
+              <span class="portal-app-pill__dot" style="background-color: var(--roc-red);" aria-hidden="true"></span>
+              <span>Alle apps</span>
+            </button>
+            <button type="button" class="portal-app-pill" data-portal-app="word" style="--pill-accent: var(--app-word);" aria-pressed="false">
+              <span class="portal-app-pill__dot" style="background-color: var(--app-word);" aria-hidden="true"></span>
+              <span>Word</span>
+            </button>
+            <button type="button" class="portal-app-pill" data-portal-app="excel" style="--pill-accent: var(--app-excel);" aria-pressed="false">
+              <span class="portal-app-pill__dot" style="background-color: var(--app-excel);" aria-hidden="true"></span>
+              <span>Excel</span>
+            </button>
+            <button type="button" class="portal-app-pill" data-portal-app="powerpoint" style="--pill-accent: var(--app-powerpoint);" aria-pressed="false">
+              <span class="portal-app-pill__dot" style="background-color: var(--app-powerpoint);" aria-hidden="true"></span>
+              <span>PowerPoint</span>
+            </button>
+            <button type="button" class="portal-app-pill" data-portal-app="outlook" style="--pill-accent: var(--app-outlook);" aria-pressed="false">
+              <span class="portal-app-pill__dot" style="background-color: var(--app-outlook);" aria-hidden="true"></span>
+              <span>Outlook</span>
+            </button>
+            <button type="button" class="portal-app-pill" data-portal-app="onedrive-sharepoint" style="--pill-accent: var(--app-onedrive);" aria-pressed="false">
+              <span class="portal-app-pill__dot" style="background-color: var(--app-onedrive);" aria-hidden="true"></span>
+              <span>OneDrive/SharePoint</span>
+            </button>
+            <button type="button" class="portal-app-pill" data-portal-app="teams" style="--pill-accent: var(--app-teams);" aria-pressed="false">
+              <span class="portal-app-pill__dot" style="background-color: var(--app-teams);" aria-hidden="true"></span>
+              <span>Teams</span>
+            </button>
+            <button type="button" class="portal-app-pill" data-portal-app="onenote-forms-planner" style="--pill-accent: var(--app-productivity);" aria-pressed="false">
+              <span class="portal-app-pill__dot" style="background-color: var(--app-productivity);" aria-hidden="true"></span>
+              <span>OneNote/Forms/Planner</span>
+            </button>
+            <button type="button" class="portal-app-pill" data-portal-app="veilig-ai" style="--pill-accent: var(--app-security);" aria-pressed="false">
+              <span class="portal-app-pill__dot" style="background-color: var(--app-security);" aria-hidden="true"></span>
+              <span>Veilig &amp; AI</span>
+            </button>
+          </div>
+        </div>
+
         <div class="portal-filter-bar" role="group" aria-label="Filter lessen op voortgangsstatus en onderwerp">
           <span class="portal-filter-bar__label">Filter:</span>
           <div class="portal-filter-bar__pills">
@@ -278,6 +439,7 @@
               placeholder="Zoek op onderwerp (bijv. VERT.ZOEKEN, BCC, phishing)..."
             >
           </div>
+          <button type="button" class="btn btn--sm btn--secondary portal-filter-reset" data-action="reset-portal-filters-bar" hidden>Filters wissen</button>
           <span class="portal-filter-bar__summary" data-role="portal-filter-summary" aria-live="polite"></span>
         </div>
 

@@ -16,6 +16,18 @@
   const PASS_THRESHOLD = 80;
   const KEY_STUDENT_NAME = 'student_name';
   const KEY_RESULTS = 'results';
+  const KEY_READING_PREFS = 'reading_prefs';
+  const KEY_TOUR_SEEN = 'tour_seen';
+  const DRAFT_KEY_PREFIX = 'draft_';
+  const DRAFT_VERSION = 1;
+  const DRAFT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+  const MAX_DRAFT_MISSIONS = 12;
+  const MAX_ERROR_LOG = 30;
+  const MAX_DRAFT_SUMMARY_LEN = 300;
+  const MAX_DRAFT_ERROR_LEN = 240;
+  const MAX_DRAFT_ELAPSED_SECONDS = 28800;
+  const MAX_DRAFT_HINTS_USED = 500;
+  const VALID_LESSON_ID_RE = /^[a-z0-9][a-z0-9-]{1,48}$/i;
   const PROBE_KEY = STORAGE_PREFIX + '__probe__';
   const UNSAFE_OBJECT_KEYS = new Set([
     '__proto__',
@@ -233,6 +245,200 @@
     return typeof res.score === 'number' && Number.isFinite(res.score);
   }
 
+  function normalizeReadingPrefs(raw) {
+    if (!isPlainObject(raw)) {
+      return { largeText: false, dyslexia: false };
+    }
+    let largeText = false;
+    let dyslexia = false;
+    try {
+      if (Object.prototype.hasOwnProperty.call(raw, 'largeText')) {
+        largeText = Boolean(raw.largeText);
+      }
+    } catch (_err) {
+      largeText = false;
+    }
+    try {
+      if (Object.prototype.hasOwnProperty.call(raw, 'dyslexia')) {
+        dyslexia = Boolean(raw.dyslexia);
+      }
+    } catch (_err) {
+      dyslexia = false;
+    }
+    return { largeText, dyslexia };
+  }
+
+  function applyReadingPrefsToDocument(prefs, doc) {
+    const clean = normalizeReadingPrefs(prefs);
+    const targetDoc =
+      doc === undefined ? (typeof document !== 'undefined' ? document : null) : doc;
+    const rootEl = targetDoc && targetDoc.documentElement ? targetDoc.documentElement : null;
+    if (rootEl) {
+      try {
+        if (clean.largeText === true) {
+          if (typeof rootEl.setAttribute === 'function') {
+            rootEl.setAttribute('data-reading-large', 'true');
+          }
+        } else if (typeof rootEl.removeAttribute === 'function') {
+          rootEl.removeAttribute('data-reading-large');
+        }
+        if (clean.dyslexia === true) {
+          if (typeof rootEl.setAttribute === 'function') {
+            rootEl.setAttribute('data-reading-dyslexia', 'true');
+          }
+        } else if (typeof rootEl.removeAttribute === 'function') {
+          rootEl.removeAttribute('data-reading-dyslexia');
+        }
+      } catch (_err) {}
+    }
+    return clean;
+  }
+
+  function normalizeValidLessonId(lessonId) {
+    if (typeof lessonId !== 'string') {
+      return null;
+    }
+    const id = lessonId.trim();
+    if (!isSafeKey(id) || !VALID_LESSON_ID_RE.test(id)) {
+      return null;
+    }
+    return id;
+  }
+
+  function sanitizeLessonDraft(raw, nowMs) {
+    try {
+      if (!isPlainObject(raw)) {
+        return null;
+      }
+      if (!Object.prototype.hasOwnProperty.call(raw, 'version') || raw.version !== DRAFT_VERSION) {
+        return null;
+      }
+      if (
+        !Object.prototype.hasOwnProperty.call(raw, 'savedAt') ||
+        typeof raw.savedAt !== 'string' ||
+        raw.savedAt.trim().length === 0
+      ) {
+        return null;
+      }
+      const savedDate = new Date(raw.savedAt.trim());
+      const savedTime = savedDate.getTime();
+      if (Number.isNaN(savedTime)) {
+        return null;
+      }
+      const currentMs = typeof nowMs === 'number' && Number.isFinite(nowMs) ? nowMs : Date.now();
+      if (currentMs - savedTime > DRAFT_MAX_AGE_MS) {
+        return null;
+      }
+      if (!Object.prototype.hasOwnProperty.call(raw, 'missions') || !isPlainObject(raw.missions)) {
+        return null;
+      }
+
+      const cleanMissions = {};
+      const missionKeys = Object.keys(raw.missions);
+      let completedCount = 0;
+
+      for (let i = 0; i < missionKeys.length && completedCount < MAX_DRAFT_MISSIONS; i += 1) {
+        const rawMid = missionKeys[i];
+        if (typeof rawMid !== 'string') {
+          continue;
+        }
+        const mid = rawMid.trim();
+        if (!isSafeKey(mid) || mid.length > 80 || /[\r\n\0]/.test(mid)) {
+          continue;
+        }
+        if (Object.prototype.hasOwnProperty.call(cleanMissions, mid)) {
+          continue;
+        }
+        const entry = raw.missions[rawMid];
+        if (
+          !isPlainObject(entry) ||
+          !Object.prototype.hasOwnProperty.call(entry, 'completed') ||
+          entry.completed !== true
+        ) {
+          continue;
+        }
+
+        const errors = toNonNegativeInt(
+          Object.prototype.hasOwnProperty.call(entry, 'errors') ? entry.errors : 0
+        );
+        const rawSummary =
+          Object.prototype.hasOwnProperty.call(entry, 'summary') && typeof entry.summary === 'string'
+            ? entry.summary
+            : '';
+        const summary = rawSummary.trim().slice(0, MAX_DRAFT_SUMMARY_LEN);
+
+        const errorLog = [];
+        const rawErrorLog = Object.prototype.hasOwnProperty.call(entry, 'errorLog')
+          ? entry.errorLog
+          : null;
+        if (Array.isArray(rawErrorLog)) {
+          for (let j = 0; j < rawErrorLog.length && errorLog.length < MAX_ERROR_LOG; j += 1) {
+            const item = rawErrorLog[j];
+            if (typeof item !== 'string') {
+              continue;
+            }
+            const cleanedItem = item.trim().slice(0, MAX_DRAFT_ERROR_LEN);
+            if (cleanedItem.length > 0) {
+              errorLog.push(cleanedItem);
+            }
+          }
+        }
+
+        Object.defineProperty(cleanMissions, mid, {
+          value: {
+            completed: true,
+            errors,
+            summary,
+            errorLog,
+          },
+          enumerable: true,
+          writable: true,
+          configurable: true,
+        });
+        completedCount += 1;
+      }
+
+      if (completedCount === 0) {
+        return null;
+      }
+
+      const elapsedSeconds = Math.min(
+        MAX_DRAFT_ELAPSED_SECONDS,
+        toNonNegativeInt(
+          Object.prototype.hasOwnProperty.call(raw, 'elapsedSeconds') ? raw.elapsedSeconds : 0
+        )
+      );
+      const hintsUsed = Math.min(
+        MAX_DRAFT_HINTS_USED,
+        toNonNegativeInt(Object.prototype.hasOwnProperty.call(raw, 'hintsUsed') ? raw.hintsUsed : 0)
+      );
+      const usedGuidedHelp = Boolean(
+        Object.prototype.hasOwnProperty.call(raw, 'usedGuidedHelp') && raw.usedGuidedHelp
+      );
+      const usedSpiekbriefje = Boolean(
+        Object.prototype.hasOwnProperty.call(raw, 'usedSpiekbriefje') && raw.usedSpiekbriefje
+      );
+      const rawPracticeMode = Object.prototype.hasOwnProperty.call(raw, 'practiceMode')
+        ? raw.practiceMode
+        : null;
+      const practiceMode =
+        rawPracticeMode === 'guided' || rawPracticeMode === 'independent' ? rawPracticeMode : null;
+
+      return {
+        version: DRAFT_VERSION,
+        savedAt: savedDate.toISOString(),
+        missions: cleanMissions,
+        elapsedSeconds,
+        hintsUsed,
+        usedGuidedHelp,
+        usedSpiekbriefje,
+        practiceMode,
+      };
+    } catch (_err) {
+      return null;
+    }
+  }
+
   function createStorage(backend) {
     const resolvedBackend = backend === undefined ? resolveDefaultBackend() : backend;
     let persistent = probeBackend(resolvedBackend);
@@ -240,6 +446,8 @@
     const trackedFullKeys = new Set([
       STORAGE_PREFIX + KEY_STUDENT_NAME,
       STORAGE_PREFIX + KEY_RESULTS,
+      STORAGE_PREFIX + KEY_READING_PREFS,
+      STORAGE_PREFIX + KEY_TOUR_SEEN,
     ]);
 
     function hydrateMemoryFromBackend() {
@@ -274,6 +482,28 @@
       return persistent;
     }
 
+    function hasStoredKey(key) {
+      if (typeof key !== 'string' || key.length === 0) {
+        return false;
+      }
+      const fullKey = STORAGE_PREFIX + key;
+      if (persistent) {
+        try {
+          const existing = resolvedBackend.getItem(fullKey);
+          if (existing !== null && existing !== undefined) {
+            trackedFullKeys.add(fullKey);
+            return true;
+          }
+          return false;
+        } catch (_err) {
+          hydrateMemoryFromBackend();
+          persistent = false;
+          return memoryMap.has(fullKey);
+        }
+      }
+      return memoryMap.has(fullKey);
+    }
+
     function get(key, fallback) {
       const defaultFallback = fallback === undefined ? null : fallback;
       if (typeof key !== 'string' || key.length === 0) {
@@ -285,6 +515,9 @@
       if (persistent) {
         try {
           raw = resolvedBackend.getItem(fullKey);
+          if (raw !== null && raw !== undefined) {
+            trackedFullKeys.add(fullKey);
+          }
         } catch (_err) {
           hydrateMemoryFromBackend();
           persistent = false;
@@ -381,6 +614,93 @@
       const cleaned = raw.trim().slice(0, 120);
       set(KEY_STUDENT_NAME, cleaned);
       return cleaned;
+    }
+
+    function getReadingPrefs() {
+      return normalizeReadingPrefs(get(KEY_READING_PREFS, null));
+    }
+
+    function setReadingPrefs(partial) {
+      const current = getReadingPrefs();
+      const merged = {
+        largeText: current.largeText,
+        dyslexia: current.dyslexia,
+      };
+      if (isPlainObject(partial)) {
+        try {
+          if (
+            Object.prototype.hasOwnProperty.call(partial, 'largeText') &&
+            partial.largeText !== undefined
+          ) {
+            merged.largeText = Boolean(partial.largeText);
+          }
+        } catch (_err) {}
+        try {
+          if (
+            Object.prototype.hasOwnProperty.call(partial, 'dyslexia') &&
+            partial.dyslexia !== undefined
+          ) {
+            merged.dyslexia = Boolean(partial.dyslexia);
+          }
+        } catch (_err) {}
+      }
+      const next = normalizeReadingPrefs(merged);
+      set(KEY_READING_PREFS, next);
+      return next;
+    }
+
+    function clearLessonDraft(lessonId) {
+      const id = normalizeValidLessonId(lessonId);
+      if (!id) {
+        return false;
+      }
+      remove(DRAFT_KEY_PREFIX + id);
+      return true;
+    }
+
+    function saveLessonDraft(lessonId, draft) {
+      const id = normalizeValidLessonId(lessonId);
+      if (!id) {
+        return false;
+      }
+      if (!isPlainObject(draft)) {
+        clearLessonDraft(id);
+        return false;
+      }
+      const candidate = cloneSafePlainObject(draft);
+      if (
+        !Object.prototype.hasOwnProperty.call(candidate, 'version') ||
+        candidate.version === undefined
+      ) {
+        candidate.version = DRAFT_VERSION;
+      }
+      if (!Object.prototype.hasOwnProperty.call(candidate, 'savedAt') || !candidate.savedAt) {
+        candidate.savedAt = new Date().toISOString();
+      }
+      const sanitized = sanitizeLessonDraft(candidate);
+      if (!sanitized) {
+        clearLessonDraft(id);
+        return false;
+      }
+      return set(DRAFT_KEY_PREFIX + id, sanitized);
+    }
+
+    function getLessonDraft(lessonId, nowMs) {
+      const id = normalizeValidLessonId(lessonId);
+      if (!id) {
+        return null;
+      }
+      const key = DRAFT_KEY_PREFIX + id;
+      if (!hasStoredKey(key)) {
+        return null;
+      }
+      const raw = get(key, null);
+      const clean = sanitizeLessonDraft(raw, nowMs);
+      if (!clean) {
+        remove(key);
+        return null;
+      }
+      return clean;
     }
 
     function readRawResultsMap() {
@@ -593,7 +913,6 @@
     const BPV_REFLECTION_PREFIX = 'bpv_reflection_';
     const BACKUP_VERSION = 1;
     const MAX_BACKUP_JSON_LENGTH = 524288;
-    const VALID_LESSON_ID_RE = /^[a-z0-9][a-z0-9-]{1,48}$/i;
 
     function listUnprefixedKeys() {
       const fullKeys = new Set(trackedFullKeys);
@@ -921,6 +1240,8 @@
       trackedFullKeys.clear();
       trackedFullKeys.add(STORAGE_PREFIX + KEY_STUDENT_NAME);
       trackedFullKeys.add(STORAGE_PREFIX + KEY_RESULTS);
+      trackedFullKeys.add(STORAGE_PREFIX + KEY_READING_PREFS);
+      trackedFullKeys.add(STORAGE_PREFIX + KEY_TOUR_SEEN);
     }
 
     return Object.freeze({
@@ -930,6 +1251,14 @@
       remove,
       getStudentName,
       setStudentName,
+      getReadingPrefs,
+      setReadingPrefs,
+      normalizeReadingPrefs,
+      applyReadingPrefsToDocument,
+      sanitizeLessonDraft,
+      saveLessonDraft,
+      getLessonDraft,
+      clearLessonDraft,
       saveLessonResult,
       getLessonResult,
       getAllResults,
@@ -947,8 +1276,18 @@
   global.O365.SafeStorage = SafeStorage;
   global.O365.STORAGE_PREFIX = STORAGE_PREFIX;
   global.O365.createStorage = createStorage;
+  global.O365.normalizeReadingPrefs = normalizeReadingPrefs;
+  global.O365.applyReadingPrefsToDocument = applyReadingPrefsToDocument;
+  global.O365.sanitizeLessonDraft = sanitizeLessonDraft;
 
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { SafeStorage, STORAGE_PREFIX, createStorage };
+    module.exports = {
+      SafeStorage,
+      STORAGE_PREFIX,
+      createStorage,
+      normalizeReadingPrefs,
+      applyReadingPrefsToDocument,
+      sanitizeLessonDraft,
+    };
   }
 })(typeof window !== 'undefined' ? window : globalThis);

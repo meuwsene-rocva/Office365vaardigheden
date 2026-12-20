@@ -38,6 +38,64 @@
           </li>
         </ul>
       </nav>
+      <div class="reading-menu no-print">
+        <button
+          type="button"
+          class="reading-menu__toggle"
+          data-action="toggle-reading-menu"
+          aria-expanded="false"
+          aria-controls="reading-menu-popover"
+        >
+          <span class="reading-menu__badge" aria-hidden="true">Aa</span>
+          <span class="reading-menu__label">Leescomfort</span>
+        </button>
+        <div
+          id="reading-menu-popover"
+          class="reading-menu__popover"
+          data-panel="reading-menu"
+          role="dialog"
+          aria-label="Leescomfort-instellingen"
+          hidden
+        >
+          <p class="reading-menu__title">Leescomfort (lokaal opgeslagen)</p>
+          <p class="reading-menu__desc">Geldt voor het portaal en alle lessen. De Office-simulatoren en print-PDF&apos;s blijven ongewijzigd.</p>
+          <div class="reading-menu__switches">
+            <button
+              type="button"
+              class="reading-menu__switch"
+              role="switch"
+              aria-checked="false"
+              data-reading-toggle="largeText"
+            >
+              <span class="reading-menu__switch-text">
+                <strong>Grotere tekst</strong>
+                <span class="reading-menu__switch-sub">Duidelijkere letters voor taken en overzichten</span>
+              </span>
+              <span class="reading-menu__pill" aria-hidden="true">Uit</span>
+            </button>
+            <button
+              type="button"
+              class="reading-menu__switch"
+              role="switch"
+              aria-checked="false"
+              data-reading-toggle="dyslexia"
+            >
+              <span class="reading-menu__switch-text">
+                <strong>Dyslexievriendelijk lezen</strong>
+                <span class="reading-menu__switch-sub">Ruimere letter- en regelafstand, rustiger schermtint</span>
+              </span>
+              <span class="reading-menu__pill" aria-hidden="true">Uit</span>
+            </button>
+          </div>
+          <button
+            type="button"
+            class="btn btn--sm btn--secondary reading-menu__reset"
+            data-action="reset-reading-prefs"
+          >
+            Standaard herstellen
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -193,6 +251,38 @@
               </button>
             </div>
             <div id="embed-live-frame-wrap" class="embed-live-frame-wrap" data-panel="embed-live-frame-wrap" hidden></div>
+
+            <div class="embed-share-panel" data-panel="direct-share">
+              <h3 class="embed-share-panel__title">Directe deellink &amp; QR-code (100% lokaal)</h3>
+              <div class="embed-share-grid">
+                <div class="embed-share-url-col">
+                  <label for="embed-direct-url" class="form-label">Directe leslink (zonder Canvas-iframe)</label>
+                  <input
+                    type="text"
+                    id="embed-direct-url"
+                    class="form-control embed-direct-url"
+                    readonly
+                    spellcheck="false"
+                    data-output="direct-url"
+                  >
+                  <div class="embed-actions embed-share-actions">
+                    <button type="button" class="btn btn--secondary" data-action="copy-direct-url">
+                      <span data-ui-icon="copy"></span>
+                      <span>Kopieer directe link</span>
+                    </button>
+                    <button type="button" class="btn btn--secondary" data-action="download-qr-svg">
+                      <span>Download QR (SVG)</span>
+                    </button>
+                  </div>
+                  <p class="copy-status" data-role="direct-copy-status" role="status" aria-live="polite"></p>
+                  <p class="form-hint" data-role="direct-url-hint"></p>
+                </div>
+                <div class="embed-qr-card">
+                  <div class="embed-qr-canvas" data-panel="embed-qr"></div>
+                  <p class="embed-qr-caption" data-role="embed-qr-caption"></p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -234,6 +324,7 @@
   <script src="js/storage.js"></script>
   <script src="assets/rocva-icons.js"></script>
   <script src="js/curriculum-index.js"></script>
+  <script src="js/qr-svg.js"></script>
   <script src="js/portal.js"></script>
 </body>
 </html>

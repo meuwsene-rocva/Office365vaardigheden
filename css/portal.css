@@ -2606,6 +2606,1082 @@
 }
 
 /* --------------------------------------------------------------------------
+   11c. Round 9: Hub Leescomfort, Portal Quickstart & App Filter, Docent Tools & Embed QR
+   -------------------------------------------------------------------------- */
+
+/* Unified Hub Leescomfort-Menu (Header) */
+.reading-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.reading-menu__toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--roc-border-strong);
+  background-color: var(--roc-surface);
+  color: var(--roc-anthracite);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.reading-menu__toggle:hover {
+  background-color: var(--roc-surface-subtle);
+  border-color: var(--roc-anthracite);
+}
+
+.reading-menu__toggle--active,
+.reading-menu__toggle[aria-expanded="true"] {
+  background-color: var(--roc-red-soft);
+  border-color: var(--roc-red);
+  color: var(--roc-red-text);
+}
+
+.reading-menu__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: var(--radius-xs);
+  background-color: var(--roc-anthracite);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.reading-menu__toggle--active .reading-menu__badge {
+  background-color: var(--roc-red-hover);
+  color: #FFFFFF;
+}
+
+.reading-menu__popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: var(--z-drawer);
+  width: min(328px, calc(100vw - 24px));
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--roc-anthracite);
+  border-top: 4px solid var(--roc-red);
+  background-color: var(--roc-surface);
+  color: var(--roc-anthracite);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.reading-menu__popover[hidden] {
+  display: none;
+}
+
+.reading-menu__title {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--roc-anthracite);
+}
+
+.reading-menu__desc {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+  line-height: 1.45;
+}
+
+.reading-menu__switches {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.reading-menu__switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--roc-border-strong);
+  background-color: var(--roc-surface-subtle);
+  color: var(--roc-anthracite);
+  text-align: left;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.reading-menu__switch:hover {
+  border-color: var(--roc-anthracite);
+}
+
+.reading-menu__switch[aria-checked="true"] {
+  background-color: var(--roc-red-soft);
+  border-color: var(--roc-red);
+}
+
+.reading-menu__switch-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.reading-menu__switch-text strong {
+  font-size: var(--text-sm);
+  color: var(--roc-anthracite);
+}
+
+.reading-menu__switch-sub {
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+  line-height: 1.35;
+}
+
+.reading-menu__pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--roc-bg-alt);
+  color: var(--roc-anthracite);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.reading-menu__switch[aria-checked="true"] .reading-menu__pill {
+  background-color: var(--roc-anthracite);
+  color: #FFFFFF;
+}
+
+.reading-menu__reset {
+  width: 100%;
+}
+
+/* Portal Collapsible Quickstart Bar */
+.quickstart-bar {
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--roc-border);
+  border-left: 4px solid var(--roc-info);
+  border-radius: var(--radius-md);
+  background-color: var(--roc-surface);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.quickstart-bar__summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--touch-min);
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  list-style: none;
+  color: var(--roc-anthracite);
+  transition: background-color var(--transition-fast);
+}
+
+.quickstart-bar__summary::-webkit-details-marker {
+  display: none;
+}
+
+.quickstart-bar__summary:hover {
+  background-color: var(--roc-surface-subtle);
+}
+
+.quickstart-bar__summary-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.quickstart-bar__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-sm);
+  background-color: var(--roc-info-bg);
+  color: var(--roc-info);
+  flex-shrink: 0;
+}
+
+.quickstart-bar__summary-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px var(--space-3);
+  min-width: 0;
+}
+
+.quickstart-bar__summary-text strong {
+  font-size: var(--text-sm);
+  color: var(--roc-anthracite);
+}
+
+.quickstart-bar__sub {
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+}
+
+.quickstart-bar__chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-pill);
+  background-color: var(--roc-bg-alt);
+  color: var(--roc-anthracite);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  flex-shrink: 0;
+  transition: transform var(--transition-fast);
+}
+
+.quickstart-bar[open] .quickstart-bar__chevron {
+  transform: rotate(180deg);
+}
+
+.quickstart-bar__body {
+  padding: var(--space-4);
+  border-top: 1px solid var(--roc-border);
+  background-color: var(--roc-surface-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.quickstart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-3);
+}
+
+.quickstart-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--roc-border);
+  background-color: var(--roc-surface);
+  min-width: 0;
+}
+
+.quickstart-card__title {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--roc-anthracite);
+}
+
+.quickstart-card__desc {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+  line-height: 1.45;
+  flex: 1;
+}
+
+.quickstart-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.quickstart-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-3);
+}
+
+.quickstart-mode-pill {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--roc-border);
+  border-left: 4px solid var(--roc-info);
+  background-color: var(--roc-surface);
+  font-size: var(--text-xs);
+  color: var(--roc-ink);
+  line-height: 1.45;
+}
+
+.quickstart-mode-pill--exam {
+  border-left-color: var(--roc-red);
+}
+
+/* Portal 9-Pill App Filter Bar */
+.portal-app-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--roc-surface);
+  border: 1px solid var(--roc-border);
+  border-left: 4px solid var(--roc-red);
+  border-radius: var(--radius-md);
+}
+
+.portal-app-bar__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.portal-app-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--roc-border-strong);
+  background-color: var(--roc-surface);
+  color: var(--roc-anthracite);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.portal-app-pill:hover:not([aria-pressed="true"]) {
+  background-color: var(--roc-surface-subtle);
+  border-color: var(--roc-anthracite);
+}
+
+.portal-app-pill[aria-pressed="true"] {
+  background-color: var(--roc-anthracite);
+  border-color: var(--roc-anthracite);
+  color: #FFFFFF;
+  box-shadow: inset 0 -3px 0 var(--pill-accent, var(--roc-red));
+}
+
+.portal-app-pill__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.portal-filter-reset[hidden] {
+  display: none;
+}
+
+/* Docent 90-Minuten Digibord-Lesklok */
+.docent-clock {
+  background-color: var(--roc-surface);
+  border: 1.5px solid var(--roc-border-strong);
+  border-left: 5px solid var(--roc-red);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  margin-bottom: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.docent-clock__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.docent-clock__title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.docent-clock__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  background-color: var(--roc-red-soft);
+  color: var(--roc-red-text);
+  flex-shrink: 0;
+}
+
+.docent-clock__title {
+  margin: 0 0 2px;
+  font-size: var(--text-lg);
+  color: var(--roc-anthracite);
+}
+
+.docent-clock__subtitle {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+}
+
+.docent-clock__readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-5);
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background-color: var(--roc-warm-surface);
+  border: 1px solid var(--roc-border);
+}
+
+.docent-clock__time-wrap {
+  min-width: 140px;
+}
+
+.docent-clock__time {
+  display: block;
+  font-size: clamp(2.2rem, 5vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--roc-anthracite);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.docent-clock__meta {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.docent-clock__phase {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 800;
+  color: var(--roc-anthracite);
+}
+
+.docent-clock__total {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--roc-slate);
+  font-variant-numeric: tabular-nums;
+}
+
+.docent-clock__bar {
+  display: flex;
+  width: 100%;
+  height: 14px;
+  gap: 3px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background-color: var(--roc-bg-alt);
+}
+
+.docent-clock__seg {
+  position: relative;
+  height: 100%;
+  background-color: rgba(27, 25, 24, 0.12);
+  overflow: hidden;
+}
+
+.docent-clock__seg--0 {
+  flex: 10 1 0;
+}
+
+.docent-clock__seg--1 {
+  flex: 15 1 0;
+}
+
+.docent-clock__seg--2 {
+  flex: 50 1 0;
+}
+
+.docent-clock__seg--3 {
+  flex: 10 1 0;
+}
+
+.docent-clock__seg--4 {
+  flex: 5 1 0;
+}
+
+.docent-clock__seg-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  transition: width 0.3s linear;
+}
+
+.docent-clock__seg--0 .docent-clock__seg-fill {
+  background-color: #4A5A6B;
+}
+
+.docent-clock__seg--1 .docent-clock__seg-fill {
+  background-color: #0369A1;
+}
+
+.docent-clock__seg--2 .docent-clock__seg-fill {
+  background-color: #ED1A3B;
+}
+
+.docent-clock__seg--3 .docent-clock__seg-fill {
+  background-color: #0D8A52;
+}
+
+.docent-clock__seg--4 .docent-clock__seg-fill {
+  background-color: #7719AA;
+}
+
+.docent-clock__phases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.docent-clock__phase-pill {
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--roc-border-strong);
+  background-color: var(--roc-surface);
+  color: var(--roc-anthracite);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+
+.docent-clock__phase-pill:hover {
+  border-color: var(--roc-anthracite);
+  background-color: var(--roc-surface-subtle);
+}
+
+.docent-clock__phase-pill.is-completed {
+  background-color: var(--roc-success-bg);
+  border-color: var(--roc-success-border);
+  color: var(--roc-success-text);
+}
+
+.docent-clock__phase-pill[aria-current="step"] {
+  background-color: var(--roc-anthracite);
+  border-color: var(--roc-anthracite);
+  color: #FFFFFF;
+  box-shadow: inset 0 -3px 0 var(--roc-red);
+}
+
+.docent-clock__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.docent-clock__status {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--roc-slate);
+}
+
+/* Digibord Full-Viewport Presentation Overlay */
+body.is-digibord-open {
+  overflow: hidden;
+}
+
+.docent-clock--digibord {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  margin: 0;
+  border: 0;
+  border-top: 6px solid var(--roc-red);
+  border-radius: 0;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: linear-gradient(135deg, #1B1918 0%, #231E1F 65%, #2C161B 100%);
+  color: #FFFFFF;
+  overflow-y: auto;
+  justify-content: center;
+  gap: var(--space-6);
+}
+
+.docent-clock--digibord .docent-clock__title,
+.docent-clock--digibord .docent-clock__phase,
+.docent-clock--digibord .docent-clock__time {
+  color: #FFFFFF;
+}
+
+.docent-clock--digibord .docent-clock__subtitle,
+.docent-clock--digibord .docent-clock__total,
+.docent-clock--digibord .docent-clock__status {
+  color: #E2E8F0;
+}
+
+.docent-clock--digibord .docent-clock__readout {
+  background-color: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.18);
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+}
+
+.docent-clock--digibord .docent-clock__time {
+  font-size: clamp(3.2rem, 9vw, 6rem);
+}
+
+.docent-clock--digibord .docent-clock__phase {
+  font-size: clamp(1.25rem, 2.6vw, 2rem);
+}
+
+.docent-clock--digibord .docent-clock__total {
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+}
+
+.docent-clock--digibord .docent-clock__bar {
+  height: 20px;
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.docent-clock--digibord .docent-clock__seg {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.docent-clock--digibord .docent-clock__phase-pill {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #FFFFFF;
+}
+
+.docent-clock--digibord .docent-clock__phase-pill[aria-current="step"] {
+  background-color: var(--roc-red-hover);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+
+.docent-clock--digibord .docent-clock__phase-pill.is-completed {
+  background-color: #09693E;
+  border-color: #ABEFC6;
+  color: #FFFFFF;
+}
+
+.docent-clock--digibord .btn--secondary {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #FFFFFF;
+}
+
+.docent-clock--digibord .btn--secondary:hover:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.24);
+  border-color: #FFFFFF;
+}
+
+/* Docent Section 4: Offline Klasoverzicht & Excel CSV */
+.class-overview-card {
+  background-color: var(--roc-surface);
+  border: 1px solid var(--roc-border);
+  border-top: 4px solid var(--roc-red);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.class-dropzone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-sm);
+  border: 2px dashed var(--roc-border-strong);
+  background-color: var(--roc-surface-subtle);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.class-dropzone--active {
+  border-color: var(--roc-red);
+  background-color: var(--roc-red-soft);
+}
+
+.class-dropzone__copy {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.class-dropzone__title {
+  margin: 0 0 4px;
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--roc-anthracite);
+}
+
+.class-dropzone__hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+}
+
+.class-dropzone__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.class-import-status {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--roc-info-border);
+  background-color: var(--roc-info-bg);
+  color: var(--roc-anthracite);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.class-import-status--error {
+  border-color: var(--roc-danger-border);
+  background-color: var(--roc-danger-bg);
+  color: var(--roc-danger);
+}
+
+.class-import-status[hidden] {
+  display: none;
+}
+
+.class-overview-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--roc-border);
+}
+
+.class-overview-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(min(100%, 200px), 1fr));
+  gap: var(--space-3);
+  flex: 1 1 380px;
+  min-width: 0;
+}
+
+.class-overview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.class-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.class-kpi-grid[hidden] {
+  display: none;
+}
+
+.class-kpi-card {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--roc-border);
+  border-left: 4px solid var(--roc-anthracite);
+  background-color: var(--roc-warm-surface);
+  min-width: 0;
+}
+
+.class-kpi-card dt {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--roc-slate);
+  margin-bottom: 4px;
+}
+
+.class-kpi-card dd {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 800;
+  color: var(--roc-anthracite);
+  font-variant-numeric: tabular-nums;
+}
+
+.class-student-name {
+  display: block;
+  color: var(--roc-anthracite);
+}
+
+.class-student-file {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+  overflow-wrap: anywhere;
+}
+
+.class-week-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.class-week-pill--passed {
+  background-color: var(--roc-success-bg);
+  color: var(--roc-success-text);
+  border: 1px solid var(--roc-success-border);
+}
+
+.class-week-pill--retry {
+  background-color: var(--roc-warning-bg);
+  color: var(--roc-warning-text);
+  border: 1px solid var(--roc-warning-border);
+}
+
+.class-week-pill--partial {
+  background-color: var(--roc-info-bg);
+  color: var(--roc-info);
+  border: 1px solid var(--roc-info-border);
+}
+
+.class-week-pill--open {
+  background-color: var(--roc-surface);
+  color: var(--roc-slate);
+  border: 1px solid var(--roc-border);
+}
+
+/* Embed Direct Share & Inline SVG QR-Code Panel */
+.embed-share-panel {
+  margin-top: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1.5px solid var(--roc-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.embed-share-panel__title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 800;
+  color: var(--roc-anthracite);
+}
+
+.embed-share-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.embed-share-url-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.embed-direct-url {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  background-color: var(--roc-surface-subtle);
+  color: var(--roc-anthracite);
+}
+
+.embed-share-actions {
+  margin-top: var(--space-1);
+}
+
+.embed-qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--roc-border-strong);
+  background-color: var(--roc-surface);
+  width: 212px;
+  max-width: 100%;
+}
+
+.embed-qr-canvas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 180px;
+  max-width: 100%;
+  min-height: 180px;
+  background-color: #FFFFFF;
+}
+
+.embed-qr-canvas svg {
+  display: block;
+  width: 180px;
+  max-width: 100%;
+  height: auto;
+}
+
+.embed-qr-caption {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--roc-slate);
+  text-align: center;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+@media (max-width: 680px) {
+  .embed-share-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .embed-qr-card {
+    margin-inline: auto;
+  }
+
+  .class-overview-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .reading-menu__toggle {
+    padding: 0 var(--space-2);
+  }
+
+  .portal-app-pill {
+    font-size: var(--text-xs);
+    padding: 8px 10px;
+  }
+
+  .docent-clock,
+  .class-overview-card {
+    padding: var(--space-4);
+  }
+
+  .docent-clock__controls .btn,
+  .class-overview-actions .btn,
+  .class-dropzone__actions .btn {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* Unified Leescomfort Rules — STRICTLY @media screen ONLY (0 print PDF drift!) */
+@media screen {
+  html[data-reading-large="true"] body[data-page] .site-main {
+    --text-xs: 0.875rem;
+    --text-sm: 1rem;
+    --text-base: 1.125rem;
+    --text-lg: 1.25rem;
+    font-size: 1.125rem;
+  }
+
+  html[data-reading-large="true"] body[data-page] .site-main .embed-code-textarea,
+  html[data-reading-large="true"] body[data-page] .site-main .embed-direct-url {
+    font-size: 0.875rem;
+  }
+
+  html[data-reading-large="true"] body[data-page] .site-main .btn,
+  html[data-reading-large="true"] body[data-page] .site-main .portal-app-pill,
+  html[data-reading-large="true"] body[data-page] .site-main .portal-filter-pill,
+  html[data-reading-large="true"] body[data-page] .site-main .docent-clock__phase-pill {
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-align: center;
+  }
+
+  html[data-reading-large="true"] body[data-page] .site-main .level-tab,
+  html[data-reading-large="true"] body[data-page] .site-main .kpi-card,
+  html[data-reading-large="true"] body[data-page] .site-main .module-card,
+  html[data-reading-large="true"] body[data-page] .site-main .docent-lesson-card,
+  html[data-reading-large="true"] body[data-page] .site-main .embed-card,
+  html[data-reading-large="true"] body[data-page] .site-main .quickstart-card,
+  html[data-reading-large="true"] body[data-page] .site-main .class-overview-card {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  html[data-reading-dyslexia="true"] body[data-page] .site-main {
+    font-family: 'Verdana', 'Trebuchet MS', 'Segoe UI', Arial, sans-serif;
+    letter-spacing: 0.035em;
+    word-spacing: 0.12em;
+    line-height: 1.7;
+  }
+
+  html[data-reading-dyslexia="true"] body[data-page] .site-main code,
+  html[data-reading-dyslexia="true"] body[data-page] .site-main kbd,
+  html[data-reading-dyslexia="true"] body[data-page] .site-main .embed-code-textarea,
+  html[data-reading-dyslexia="true"] body[data-page] .site-main .embed-direct-url,
+  html[data-reading-dyslexia="true"] body[data-page] .site-main .canvas-preview-url,
+  html[data-reading-dyslexia="true"] body[data-page] .site-main .docent-clock__time {
+    font-family: var(--font-mono);
+    letter-spacing: normal;
+    word-spacing: normal;
+  }
+
+  html[data-reading-dyslexia="true"] body[data-page] .site-main .btn,
+  html[data-reading-dyslexia="true"] body[data-page] .site-main .portal-app-pill,
+  html[data-reading-dyslexia="true"] body[data-page] .site-main .portal-filter-pill,
+  html[data-reading-dyslexia="true"] body[data-page] .site-main .docent-clock__phase-pill {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  html[data-reading-dyslexia="true"] body[data-page] .student-bar__card,
+  html[data-reading-dyslexia="true"] body[data-page] .quickstart-bar,
+  html[data-reading-dyslexia="true"] body[data-page] .quickstart-card,
+  html[data-reading-dyslexia="true"] body[data-page] .level-banner,
+  html[data-reading-dyslexia="true"] body[data-page] .module-card,
+  html[data-reading-dyslexia="true"] body[data-page] .docent-lesson-card,
+  html[data-reading-dyslexia="true"] body[data-page] .phase-model-card,
+  html[data-reading-dyslexia="true"] body[data-page] .embed-card,
+  html[data-reading-dyslexia="true"] body[data-page] .embed-guide,
+  html[data-reading-dyslexia="true"] body[data-page] .class-overview-card {
+    background-color: #FAF8F4;
+  }
+}
+
+/* --------------------------------------------------------------------------
    12. Print Styles (@media print — A4 Portrait Voortgangspaspoort, Handleiding & Embed)
    -------------------------------------------------------------------------- */
 @media print {
@@ -2625,6 +3701,11 @@
   .site-header,
   .site-nav,
   .site-footer,
+  .reading-menu,
+  .quickstart-bar,
+  .portal-app-bar,
+  .docent-clock,
+  #klasoverzicht,
   .filter-bar,
   .embed-live-controls,
   .embed-live-frame-wrap,
@@ -3042,6 +4123,58 @@
   .embed-guide {
     margin-top: 4mm !important;
     padding: 3.5mm 4mm !important;
+  }
+
+  .embed-share-panel {
+    margin-top: 2.5mm !important;
+    padding-top: 2.5mm !important;
+    border-top: 1pt solid #1B1918 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .embed-share-grid {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    gap: 4mm !important;
+    align-items: center !important;
+  }
+
+  .embed-direct-url {
+    background-color: #FFFFFF !important;
+    color: #1B1918 !important;
+    border: 1pt solid #1B1918 !important;
+    font-size: 7.5pt !important;
+    padding: 2mm 2.5mm !important;
+    min-height: auto !important;
+  }
+
+  .embed-qr-card {
+    background-color: #FFFFFF !important;
+    border: 1pt solid #1B1918 !important;
+    padding: 2.5mm !important;
+    width: auto !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .embed-qr-canvas {
+    background-color: #FFFFFF !important;
+    width: 140px !important;
+    min-height: 140px !important;
+  }
+
+  .embed-qr-canvas svg {
+    width: 140px !important;
+    height: 140px !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .embed-qr-caption {
+    color: #1B1918 !important;
+    font-size: 7pt !important;
   }
 
   .data-table thead th,

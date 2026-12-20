@@ -2957,7 +2957,7 @@
           } else if (ev.key === 'Delete' || ev.key === 'Backspace') {
             ev.preventDefault();
             clearSelection();
-          } else if (ev.key.length === 1) {
+          } else if (ev.key.length === 1 && ev.key !== '?') {
             // Typen op een geselecteerde cel vervangt de inhoud (modus Invoeren).
             ev.preventDefault();
             ui.contextMenu = null;

@@ -3359,6 +3359,629 @@ body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
 }
 
 /* --------------------------------------------------------------------------
+   11c. Round 9 UX & Inclusivity Upgrades (Voorlezen, Leescomfort, Focus,
+        Spotlight, Non-Blocking Tour, Shortcuts Modal, Drafts & Safe Reset)
+   -------------------------------------------------------------------------- */
+.shell-btn--sm {
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 4px 10px;
+  font-size: var(--text-xs);
+  white-space: normal;
+  text-align: center;
+}
+
+.shell-btn--secondary {
+  background-color: var(--roc-anthracite);
+  border-color: var(--roc-anthracite);
+  color: var(--roc-surface);
+}
+
+.shell-btn--secondary:hover:not(:disabled) {
+  background-color: var(--roc-charcoal);
+  border-color: var(--roc-charcoal);
+  color: var(--roc-surface);
+}
+
+.shell-topbar__actions .shell-btn--icon {
+  min-width: var(--touch-min);
+  padding-inline: 6px;
+}
+
+[data-action="toggle-leescomfort"][data-reading-active="true"] {
+  background-color: var(--roc-red-soft);
+  border-color: var(--roc-red-hover);
+  color: var(--roc-red-text);
+}
+
+/* Leescomfort collapsible panel */
+.leescomfort-panel {
+  background-color: var(--roc-surface);
+  border: 1px solid var(--roc-border);
+  border-top: 4px solid var(--roc-red);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.leescomfort-panel[hidden] {
+  display: none;
+}
+
+.leescomfort-panel__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.leescomfort-panel__intro {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.leescomfort-panel__title {
+  margin: 0 0 2px;
+  font-size: var(--text-base);
+  color: var(--roc-anthracite);
+}
+
+.leescomfort-panel__desc {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+  line-height: 1.4;
+}
+
+.leescomfort-panel__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.leescomfort-switch {
+  justify-content: space-between;
+  gap: var(--space-3);
+  white-space: normal;
+  text-align: left;
+}
+
+.leescomfort-switch[aria-checked="true"] {
+  background-color: var(--roc-red-soft);
+  border-color: var(--roc-red-hover);
+  color: var(--roc-anthracite);
+}
+
+.leescomfort-switch__state {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--roc-bg-alt);
+  color: var(--roc-slate);
+  font-size: var(--text-xs);
+  font-weight: 800;
+}
+
+.leescomfort-switch[aria-checked="true"] .leescomfort-switch__state {
+  background-color: var(--roc-red-hover);
+  color: var(--roc-surface);
+}
+
+/* Practice mode controls & ? Uitleg trigger */
+.practice-mode-bar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.shell-sidebar-help-btn {
+  flex-shrink: 0;
+}
+
+/* Voorlezen controls (Briefing, Checklist & Feedback banner) */
+.mission-briefing__speech-btn {
+  margin-top: var(--space-2);
+  width: 100%;
+  font-size: var(--text-xs);
+  white-space: normal;
+  text-align: center;
+}
+
+.mission-checklist__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: var(--space-2);
+}
+
+.mission-checklist__header .mission-checklist__heading {
+  flex: 1 1 150px;
+  margin-bottom: 0;
+}
+
+.mission-checklist__speech-btn {
+  flex-shrink: 0;
+}
+
+.feedback-banner__controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  max-width: 100%;
+}
+
+.feedback-banner__speech-btn {
+  flex-shrink: 0;
+}
+
+/* Collapsible Sidebar ("Focus / Meer schermruimte") */
+.mission-tabs-row {
+  margin-bottom: var(--space-3);
+}
+
+.mission-tabs-row > .mission-tabs {
+  margin-bottom: 0;
+}
+
+.shell-sidebar-toggle,
+.focus-progress-bar {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .mission-tabs-row {
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+  }
+
+  .mission-tabs-row > .mission-tabs {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  .shell-sidebar-toggle {
+    display: inline-flex;
+    flex-shrink: 0;
+    min-height: var(--touch-min);
+    padding: 4px 12px;
+    font-size: var(--text-xs);
+  }
+
+  .shell-workspace[data-sidebar-collapsed="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell-workspace[data-sidebar-collapsed="true"] > .shell-sidebar {
+    display: none;
+  }
+
+  .focus-progress-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    background-color: var(--roc-surface);
+    border: 1.5px solid var(--roc-border-strong);
+    border-left: 4px solid var(--roc-red);
+    box-shadow: var(--shadow-xs);
+  }
+
+  .focus-progress-bar[hidden] {
+    display: none;
+  }
+}
+
+.focus-progress-bar__info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.focus-progress-bar__title {
+  font-size: var(--text-sm);
+  color: var(--roc-anthracite);
+  overflow-wrap: break-word;
+}
+
+.focus-progress-bar__next {
+  font-size: var(--text-xs);
+  color: var(--roc-ink);
+  overflow-wrap: break-word;
+}
+
+.focus-progress-bar__expand {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  padding: 4px 12px;
+}
+
+/* Non-Blocking 3-Step Onboarding Tour Card */
+.shell-tour-card {
+  position: static;
+  background-color: var(--roc-surface);
+  border: 1.5px solid var(--roc-red-border);
+  border-left: 4px solid var(--roc-red);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.shell-tour-card[hidden] {
+  display: none;
+}
+
+.shell-tour-card__eyebrow {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--roc-red-text);
+}
+
+.shell-tour-card__title {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--roc-anthracite);
+}
+
+.shell-tour-card__text {
+  margin: 0;
+  font-size: var(--text-xs);
+  line-height: 1.45;
+  color: var(--roc-ink);
+  overflow-wrap: break-word;
+}
+
+.shell-tour-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.shell-tour-card__next,
+.shell-tour-card__dismiss {
+  flex: 1 1 auto;
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 4px 10px;
+  font-size: var(--text-xs);
+  white-space: normal;
+  text-align: center;
+}
+
+.is-tour-focus {
+  box-shadow: 0 0 0 3px rgba(208, 18, 48, 0.34) !important;
+  transition: box-shadow var(--transition-fast);
+}
+
+/* Visual Spotlight in Oefenmodus ("Wijs aan in het lint") */
+.hint-ladder__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.mission-hint__spotlight-btn {
+  width: 100%;
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  font-size: var(--text-xs);
+  white-space: normal;
+  text-align: center;
+  background-color: var(--roc-surface);
+  border-color: var(--roc-red-hover);
+  color: var(--roc-red-text);
+}
+
+.mission-hint__spotlight-btn:hover:not(:disabled) {
+  background-color: var(--roc-red-soft);
+  border-color: var(--roc-red-active);
+  color: var(--roc-red-text);
+}
+
+#app[data-practice-mode="independent"] [data-action="spotlight-hint"] {
+  display: none !important;
+}
+
+@keyframes o365SpotlightPulse {
+  0% {
+    box-shadow: inset 0 0 0 3px #d01230, inset 0 0 0 5px #fde047, 0 0 0 2px rgba(237, 26, 59, 0.3);
+  }
+  50% {
+    box-shadow: inset 0 0 0 3px #d01230, inset 0 0 0 6px #fde047, 0 0 0 3px rgba(237, 26, 59, 0.65);
+  }
+  100% {
+    box-shadow: inset 0 0 0 3px #d01230, inset 0 0 0 5px #fde047, 0 0 0 2px rgba(237, 26, 59, 0.3);
+  }
+}
+
+.o365-spotlight-pulse {
+  position: relative;
+  z-index: 3;
+  scroll-margin-top: 96px;
+  scroll-margin-bottom: 24px;
+  box-shadow: inset 0 0 0 3px #d01230, inset 0 0 0 5px #fde047, 0 0 0 2px rgba(237, 26, 59, 0.45) !important;
+  animation: o365SpotlightPulse 1.2s ease-in-out 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .o365-spotlight-pulse {
+    animation: none !important;
+    box-shadow: inset 0 0 0 3px #d01230, inset 0 0 0 5px #fde047 !important;
+  }
+}
+
+/* Interactive Shortcuts Modal (?) */
+.shortcuts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.shortcuts-table th,
+.shortcuts-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--roc-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.shortcuts-table thead th {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--roc-slate);
+  background-color: var(--roc-surface-subtle);
+}
+
+.shortcuts-table__keys {
+  white-space: normal;
+  font-weight: 700;
+  width: 40%;
+}
+
+.shortcuts-table__action {
+  color: var(--roc-ink);
+  overflow-wrap: break-word;
+}
+
+.shortcuts-sep {
+  color: var(--roc-slate);
+  font-weight: 600;
+}
+
+.shortcuts-modal__note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+  line-height: 1.45;
+}
+
+.shortcuts-modal__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--roc-border);
+}
+
+.shortcuts-modal__global {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.shortcuts-modal__global-label {
+  font-weight: 800;
+  color: var(--roc-anthracite);
+}
+
+.shortcuts-modal__global-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Mid-Lesson Draft Restored & Inline Safe Reset Confirmation Bars */
+.draft-restored-bar,
+.reset-confirm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.draft-restored-bar[hidden],
+.reset-confirm-bar[hidden] {
+  display: none;
+}
+
+.draft-restored-bar {
+  background-color: var(--roc-info-bg);
+  border: 1.5px solid var(--roc-info-border);
+  border-left: 4px solid var(--roc-info);
+  color: var(--roc-anthracite);
+}
+
+.reset-confirm-bar {
+  background-color: var(--roc-warning-bg);
+  border: 1.5px solid var(--roc-warning-border);
+  border-left: 4px solid var(--roc-warning);
+  color: var(--roc-anthracite);
+}
+
+.draft-restored-bar__text,
+.reset-confirm-bar__text {
+  margin: 0;
+  flex: 1 1 220px;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: break-word;
+}
+
+.draft-restored-bar__actions,
+.reset-confirm-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+/* Debrief Portal-Only Next Week Action Row */
+.debrief-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--roc-border);
+}
+
+/* Explicit Typography Isolation Firewall for all 8 Office 365 Simulators */
+.win11-desktop,
+.simulator-host {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal, 1.5);
+  letter-spacing: normal;
+  word-spacing: normal;
+}
+
+/* Screen-Only Leescomfort Rules (100% isolated from A4 print PDFs & simulators) */
+@media screen {
+  html[data-reading-large="true"] .shell-sidebar,
+  html[data-reading-large="true"] .mission-briefing,
+  html[data-reading-large="true"] .mission-checklist,
+  html[data-reading-large="true"] .feedback-banner,
+  html[data-reading-large="true"] .lesplan-panel,
+  html[data-reading-large="true"] .shell-modal__dialog,
+  html[data-reading-large="true"] .debrief-panel,
+  html[data-reading-large="true"] .retry-banner,
+  html[data-reading-large="true"] .focus-progress-bar,
+  html[data-reading-large="true"] .shell-tour-card,
+  html[data-reading-large="true"] .leescomfort-panel,
+  html[data-reading-large="true"] .reset-confirm-bar,
+  html[data-reading-large="true"] .draft-restored-bar {
+    font-size: 1.08rem;
+  }
+
+  html[data-reading-large="true"] .mission-briefing__title,
+  html[data-reading-large="true"] .leescomfort-panel__title,
+  html[data-reading-large="true"] .shell-tour-card__title {
+    font-size: 1.2rem;
+  }
+
+  html[data-reading-large="true"] .mission-briefing__text,
+  html[data-reading-large="true"] .checklist-item,
+  html[data-reading-large="true"] .feedback-banner,
+  html[data-reading-large="true"] .mission-hint__text,
+  html[data-reading-large="true"] .shell-modal__body,
+  html[data-reading-large="true"] .retry-banner__text,
+  html[data-reading-large="true"] .reset-confirm-bar,
+  html[data-reading-large="true"] .draft-restored-bar {
+    font-size: 1.06rem;
+    line-height: 1.6;
+  }
+
+  html[data-reading-large="true"] .mission-briefing__situatie-text,
+  html[data-reading-large="true"] .mission-briefing__goal-text,
+  html[data-reading-large="true"] .hint-ladder__text,
+  html[data-reading-large="true"] .mission-takeaway__result,
+  html[data-reading-large="true"] .mission-takeaway__goal,
+  html[data-reading-large="true"] .mission-takeaway__tip,
+  html[data-reading-large="true"] .mission-error-log__item,
+  html[data-reading-large="true"] .shell-tour-card__text,
+  html[data-reading-large="true"] .leescomfort-panel__desc,
+  html[data-reading-large="true"] .lesplan-phase__desc,
+  html[data-reading-large="true"] .debrief-list,
+  html[data-reading-large="true"] .debrief-error-list,
+  html[data-reading-large="true"] .focus-progress-bar__next {
+    font-size: 0.96rem;
+    line-height: 1.55;
+  }
+
+  html[data-reading-dyslexia="true"] .shell-sidebar,
+  html[data-reading-dyslexia="true"] .mission-briefing,
+  html[data-reading-dyslexia="true"] .mission-checklist,
+  html[data-reading-dyslexia="true"] .feedback-banner,
+  html[data-reading-dyslexia="true"] .lesplan-panel,
+  html[data-reading-dyslexia="true"] .shell-modal__dialog,
+  html[data-reading-dyslexia="true"] .debrief-panel,
+  html[data-reading-dyslexia="true"] .retry-banner,
+  html[data-reading-dyslexia="true"] .focus-progress-bar,
+  html[data-reading-dyslexia="true"] .shell-tour-card,
+  html[data-reading-dyslexia="true"] .leescomfort-panel,
+  html[data-reading-dyslexia="true"] .reset-confirm-bar,
+  html[data-reading-dyslexia="true"] .draft-restored-bar {
+    font-family: 'Verdana', 'Trebuchet MS', 'Segoe UI', Arial, sans-serif;
+    letter-spacing: 0.035em;
+    word-spacing: 0.12em;
+    line-height: 1.7;
+  }
+
+  html[data-reading-dyslexia="true"] .mission-briefing,
+  html[data-reading-dyslexia="true"] .mission-checklist,
+  html[data-reading-dyslexia="true"] .mission-hint,
+  html[data-reading-dyslexia="true"] .practice-mode-bar,
+  html[data-reading-dyslexia="true"] .lesplan-panel,
+  html[data-reading-dyslexia="true"] .shell-modal__dialog,
+  html[data-reading-dyslexia="true"] .debrief-card,
+  html[data-reading-dyslexia="true"] .focus-progress-bar,
+  html[data-reading-dyslexia="true"] .shell-tour-card,
+  html[data-reading-dyslexia="true"] .leescomfort-panel {
+    background-color: #FAF8F4;
+    color: #1B1918;
+  }
+
+  html[data-reading-dyslexia="true"] .mission-briefing kbd,
+  html[data-reading-dyslexia="true"] .mission-hint kbd,
+  html[data-reading-dyslexia="true"] .shell-modal__dialog kbd,
+  html[data-reading-dyslexia="true"] .shell-sidebar code {
+    letter-spacing: normal;
+    word-spacing: normal;
+  }
+}
+
+/* --------------------------------------------------------------------------
    12. Print Styles (@media print — A4 Portrait Certificate, Open Lesplan & Locked Notice)
    -------------------------------------------------------------------------- */
 @media print {
@@ -3377,12 +4000,19 @@ body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
   .site-nav,
   .site-footer,
   .shell-topbar,
+  [data-panel="leescomfort"],
   [data-panel="lesplan"][hidden],
+  .mission-tabs-row,
   .mission-tabs,
   .shell-workspace,
   .retry-banner,
   [data-panel="debrief"],
   [data-panel="spiekbriefje"],
+  [data-panel="shortcuts"],
+  [data-panel="tour"],
+  [data-panel="focus-progress"],
+  [data-panel="draft-restored"],
+  [data-panel="reset-confirm"],
   .shell-fallback,
   .shell-loading,
   .certificate-card__form,

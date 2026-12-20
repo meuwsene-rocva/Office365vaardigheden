@@ -415,7 +415,8 @@
           openTabs.file = true;
           break;
         case 'formsProtection':
-          if (rule.minFormFields || rule.restrictEditing) openTabs.controleren = true;
+          if (rule.minFormFields) openTabs.invoegen = true;
+          if (rule.restrictEditing) openTabs.controleren = true;
           if (rule.savedAsTemplate || rule.exportedPdf || rule.fileNameIncludes) openTabs.file = true;
           break;
         default:

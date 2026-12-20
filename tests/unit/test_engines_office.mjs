@@ -2244,3 +2244,215 @@ test('ExcelFormula (R8 Iter 2): shiftReferences preserves trailing-dot scientifi
   assert.equal(ExcelFormula.shiftReferences('=Sheet1!A1', 1, 0), '=Sheet1!A2');
   assert.equal(ExcelFormula.shiftReferences("='Q1.2'!A1", 1, 0), "='Q1.2'!A2");
 });
+
+test('Office CSS (R9-1C): dark PPT thumbnail mini-bar and Excel title-orient meet WCAG AA/AAA contrast with zero url() or @import', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { fileURLToPath } = require('node:url');
+  const cssPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../css/engines-office.css');
+  const css = fs.readFileSync(cssPath, 'utf8');
+
+  assert.equal(/url\s*\(/i.test(css), false, 'css/engines-office.css must contain zero url() references');
+  assert.equal(/@import/i.test(css), false, 'css/engines-office.css must contain zero @import directives');
+
+  const darkBarMatch = /\.ppt-thumb__preview--dark\s+\.ppt-thumb__mini-bar\s*\{([^}]*)\}/.exec(css);
+  assert.ok(darkBarMatch, '.ppt-thumb__preview--dark .ppt-thumb__mini-bar must have its own dedicated CSS block');
+  const darkBarBody = darkBarMatch[1];
+  const barBg = /background\s*:\s*(#[0-9a-f]{6})/i.exec(darkBarBody);
+  const barFg = /(?:^|[\s;])color\s*:\s*(#[0-9a-f]{6})/i.exec(darkBarBody);
+  assert.ok(barBg, 'dark mini-bar must explicitly override light background');
+  assert.ok(barFg, 'dark mini-bar must explicitly declare foreground color');
+  assert.equal(barBg[1].toLowerCase(), '#334155');
+  assert.equal(barFg[1].toLowerCase(), '#f1f5f9');
+
+  const darkMetaMatch = /\.ppt-thumb__preview--dark\s+\.ppt-thumb__mini-meta\s*\{([^}]*)\}/.exec(css);
+  assert.ok(darkMetaMatch, '.ppt-thumb__preview--dark .ppt-thumb__mini-meta must keep its own CSS block');
+  const metaFg = /(?:^|[\s;])color\s*:\s*(#[0-9a-f]{6})/i.exec(darkMetaMatch[1]);
+  assert.ok(metaFg, 'dark mini-meta must declare foreground color');
+  assert.equal(metaFg[1].toLowerCase(), '#cbd5e1');
+
+  const orientMatch = /\.excel-title-orient\s*\{([^}]*)\}/.exec(css);
+  assert.ok(orientMatch, '.excel-title-orient rule must exist');
+  assert.match(orientMatch[1], /opacity\s*:\s*1\s*;/, '.excel-title-orient must set opacity: 1 for >= 4.5:1 contrast');
+  assert.doesNotMatch(orientMatch[1], /opacity\s*:\s*0\./, '.excel-title-orient must not dim text below opacity 1');
+
+  function hexLuminance(hex) {
+    const clean = String(hex).replace(/^#/, '');
+    const rgb = [0, 2, 4].map((idx) => {
+      const c = parseInt(clean.slice(idx, idx + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  }
+  function contrastRatio(hexA, hexB) {
+    const l1 = hexLuminance(hexA);
+    const l2 = hexLuminance(hexB);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+
+  assert.ok(contrastRatio(barFg[1], barBg[1]) >= 7.0, 'dark PPT mini-bar contrast must pass WCAG AAA (>= 7.0:1)');
+  assert.ok(contrastRatio(metaFg[1], '#1e252d') >= 7.0, 'dark PPT mini-meta on #1e252d must pass WCAG AAA (>= 7.0:1)');
+  assert.ok(contrastRatio('#ffffff', ExcelEngine.accentColor) >= 4.5, 'Excel title-orient #ffffff on accentColor must pass WCAG AA (>= 4.5:1)');
+});
+
+test('ExcelEngine (R9-1C): gridcell keydown lets ? bubble without entering inline edit while normal characters and inputs still work', () => {
+  const container = createOfficeMockContainerR8();
+  const mission = {
+    config: {
+      rows: 3,
+      cols: 2,
+      selectedCell: 'B2',
+      cells: {
+        A1: { raw: 'Product', header: true },
+        B1: { raw: 'Aantal', header: true },
+        A2: { raw: 'Pen' },
+        B2: { raw: 42 },
+      },
+      checks: {
+        c1: { type: 'cellValue', cell: 'B2', expectedValue: 42 },
+      },
+    },
+  };
+
+  const ctrl = ExcelEngine.mount(container, mission, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+
+  // Pressing '?' (both with and without shiftKey) on a focused gridcell must NOT preventDefault or enter inline edit
+  for (const shiftKey of [true, false]) {
+    let prevented = false;
+    const cellBtn = container.querySelector('[data-cell-ref="B2"]');
+    assert.ok(cellBtn, 'Gridcell button B2 must exist');
+    cellBtn.dispatchEvent({
+      type: 'keydown',
+      key: '?',
+      shiftKey,
+      preventDefault() { prevented = true; },
+    });
+    assert.equal(prevented, false, `Gridcell '?' keydown (shiftKey=${shiftKey}) must not call preventDefault`);
+    assert.equal(container.querySelector('[data-xinput="inline-cell"]'), null, 'Pressing ? on gridcell must not enter inline edit mode');
+    assert.equal(ctrl.getState().cells.B2.raw, 42, 'Pressing ? on gridcell must not overwrite cell B2');
+  }
+
+  // Pressing a normal character like '5' still enters inline edit mode
+  let preventedFive = false;
+  container.querySelector('[data-cell-ref="B2"]').dispatchEvent({
+    type: 'keydown',
+    key: '5',
+    preventDefault() { preventedFive = true; },
+  });
+  assert.equal(preventedFive, true, "Gridcell '5' keydown must call preventDefault and enter inline edit");
+  const inlineInp = container.querySelector('[data-xinput="inline-cell"]');
+  assert.ok(inlineInp, "Pressing '5' on gridcell must render [data-xinput=\"inline-cell\"]");
+  assert.equal(inlineInp.value, '5', "Inline editor must start with typed character '5'");
+
+  // Typing '?' inside inline-cell input still works normally
+  let preventedInlineQ = false;
+  inlineInp.dispatchEvent({
+    type: 'keydown',
+    key: '?',
+    shiftKey: true,
+    preventDefault() { preventedInlineQ = true; },
+  });
+  assert.equal(preventedInlineQ, false, "Typing '?' inside inline-cell input must not be blocked");
+  inlineInp.value = '5?';
+  inlineInp.dispatchEvent({ type: 'input' });
+  inlineInp.dispatchEvent({ type: 'keydown', key: 'Enter' });
+  assert.equal(ctrl.getState().cells.B2.raw, '5?', "Committing '?' inside inline-cell input must persist value");
+
+  // Typing '?' inside formula bar input still works normally
+  container.querySelector('[data-cell-ref="B2"]').click();
+  const formulaInp = container.querySelector('[data-xinput="formula"]');
+  assert.ok(formulaInp, 'Formula bar input must exist');
+  let preventedFormulaQ = false;
+  formulaInp.dispatchEvent({
+    type: 'keydown',
+    key: '?',
+    shiftKey: true,
+    preventDefault() { preventedFormulaQ = true; },
+  });
+  assert.equal(preventedFormulaQ, false, "Typing '?' inside formula bar input must not be blocked");
+  formulaInp.value = 'Vraag?';
+  formulaInp.dispatchEvent({ type: 'input' });
+  formulaInp.dispatchEvent({ type: 'keydown', key: 'Enter' });
+  assert.equal(ctrl.getState().cells.B2.raw, 'Vraag?', "Committing '?' inside formula bar input must persist value");
+
+  ctrl.destroy();
+});
+
+test('WordEngine (R9-1C): getOpenTabsForMission maps formsProtection minFormFields to invoegen and restrictEditing to controleren', () => {
+  const baseState = WordEngine.createInitialState({
+    blocks: [{ id: 'b1', text: 'Intakeformulier', style: 'heading1' }],
+  });
+
+  const ffOnlyTabs = WordEngine.getOpenTabsForMission(baseState, {
+    checks: { c1: { type: 'formsProtection', minFormFields: 2 } },
+  });
+  assert.equal(ffOnlyTabs.invoegen, true, 'minFormFields must highlight invoegen tab where add-formfield lives');
+  assert.equal(ffOnlyTabs.controleren, undefined, 'minFormFields alone must not highlight controleren tab');
+  assert.equal(ffOnlyTabs.file, undefined, 'minFormFields alone must not highlight file tab');
+
+  const restrictOnlyTabs = WordEngine.getOpenTabsForMission(baseState, {
+    checks: { c1: { type: 'formsProtection', restrictEditing: true } },
+  });
+  assert.equal(restrictOnlyTabs.controleren, true, 'restrictEditing must highlight controleren tab');
+  assert.equal(restrictOnlyTabs.invoegen, undefined, 'restrictEditing alone must not highlight invoegen tab');
+
+  const fileOnlyTabs = WordEngine.getOpenTabsForMission(baseState, {
+    checks: { c1: { type: 'formsProtection', exportedPdf: true } },
+  });
+  assert.equal(fileOnlyTabs.file, true, 'exportedPdf must preserve file tab mapping');
+  assert.equal(fileOnlyTabs.invoegen, undefined);
+  assert.equal(fileOnlyTabs.controleren, undefined);
+
+  const combinedTabs = WordEngine.getOpenTabsForMission(baseState, {
+    checks: {
+      c1: { type: 'formsProtection', minFormFields: 1, restrictEditing: true, savedAsTemplate: true },
+    },
+  });
+  assert.equal(combinedTabs.invoegen, true);
+  assert.equal(combinedTabs.controleren, true);
+  assert.equal(combinedTabs.file, true);
+
+  // Verify live mounted Word ribbon tab indicator + add-formfield completion on Invoegen tab
+  const container = createOfficeMockContainerR8();
+  const mission = {
+    config: {
+      blocks: [{ id: 'b1', text: 'Aanvraagformulier', style: 'heading1' }],
+      checks: {
+        c1: { type: 'formsProtection', minFormFields: 1 },
+      },
+    },
+  };
+  const ctrl = WordEngine.mount(container, mission, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+  assert.equal(
+    container.querySelector('[data-wtab="invoegen"]').getAttribute('data-has-open-step'),
+    'true',
+    'Mounted Word ribbon must mark Invoegen tab as open step for minFormFields'
+  );
+  assert.notEqual(
+    container.querySelector('[data-wtab="controleren"]').getAttribute('data-has-open-step'),
+    'true',
+    'Mounted Word ribbon must not mark Controleren tab as open step for minFormFields alone'
+  );
+  container.querySelector('[data-wtab="invoegen"]').click();
+  const addFieldBtn = container.querySelector('[data-wact="add-formfield"]');
+  assert.ok(addFieldBtn, 'add-formfield button must be rendered on the Invoegen tab');
+  addFieldBtn.click();
+  assert.equal(ctrl.evaluate().allPassed, true, 'Clicking add-formfield on Invoegen must satisfy minFormFields: 1');
+  assert.notEqual(
+    container.querySelector('[data-wtab="invoegen"]').getAttribute('data-has-open-step'),
+    'true',
+    'Completed minFormFields check must clear open-step dot from Invoegen tab'
+  );
+
+  ctrl.destroy();
+});

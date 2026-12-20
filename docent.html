@@ -38,6 +38,64 @@
           </li>
         </ul>
       </nav>
+      <div class="reading-menu no-print">
+        <button
+          type="button"
+          class="reading-menu__toggle"
+          data-action="toggle-reading-menu"
+          aria-expanded="false"
+          aria-controls="reading-menu-popover"
+        >
+          <span class="reading-menu__badge" aria-hidden="true">Aa</span>
+          <span class="reading-menu__label">Leescomfort</span>
+        </button>
+        <div
+          id="reading-menu-popover"
+          class="reading-menu__popover"
+          data-panel="reading-menu"
+          role="dialog"
+          aria-label="Leescomfort-instellingen"
+          hidden
+        >
+          <p class="reading-menu__title">Leescomfort (lokaal opgeslagen)</p>
+          <p class="reading-menu__desc">Geldt voor het portaal en alle lessen. De Office-simulatoren en print-PDF&apos;s blijven ongewijzigd.</p>
+          <div class="reading-menu__switches">
+            <button
+              type="button"
+              class="reading-menu__switch"
+              role="switch"
+              aria-checked="false"
+              data-reading-toggle="largeText"
+            >
+              <span class="reading-menu__switch-text">
+                <strong>Grotere tekst</strong>
+                <span class="reading-menu__switch-sub">Duidelijkere letters voor taken en overzichten</span>
+              </span>
+              <span class="reading-menu__pill" aria-hidden="true">Uit</span>
+            </button>
+            <button
+              type="button"
+              class="reading-menu__switch"
+              role="switch"
+              aria-checked="false"
+              data-reading-toggle="dyslexia"
+            >
+              <span class="reading-menu__switch-text">
+                <strong>Dyslexievriendelijk lezen</strong>
+                <span class="reading-menu__switch-sub">Ruimere letter- en regelafstand, rustiger schermtint</span>
+              </span>
+              <span class="reading-menu__pill" aria-hidden="true">Uit</span>
+            </button>
+          </div>
+          <button
+            type="button"
+            class="btn btn--sm btn--secondary reading-menu__reset"
+            data-action="reset-reading-prefs"
+          >
+            Standaard herstellen
+          </button>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -56,8 +114,10 @@
             </p>
             <div class="page-hero__actions no-print">
               <a class="btn btn--secondary" href="#lesopbouw-gids">90-Minuten Lesmodel</a>
+              <a class="btn btn--secondary" href="#digibord-lesklok">90-Min Digibord-klok</a>
               <a class="btn btn--secondary" href="#lesplannen-overzicht">Alle 125 Lesplannen</a>
               <a class="btn btn--secondary" href="#digcomp-matrix">MOS &amp; DigComp 3.0 Matrix</a>
+              <a class="btn btn--secondary" href="#klasoverzicht">Offline Klasoverzicht</a>
               <button type="button" class="btn btn--primary" data-action="print-guide">
                 <span data-ui-icon="printer"></span>
                 <span>Print / PDF Handleiding</span>
@@ -111,6 +171,57 @@
               <p class="phase-legend__desc">Voortgangspaspoort bijwerken; in Week 5 printbaar A4 PDF-oefencertificaat (≥ 80%) voor Canvas LMS.</p>
             </li>
           </ol>
+        </div>
+
+        <div id="digibord-lesklok" class="docent-clock no-print" data-panel="lesson-clock" role="region" aria-labelledby="digibord-klok-heading">
+          <div class="docent-clock__head">
+            <div class="docent-clock__title-group">
+              <span class="docent-clock__icon" data-ui-icon="clock" aria-hidden="true"></span>
+              <div>
+                <h3 id="digibord-klok-heading" class="docent-clock__title">90-Minuten Digibord-lesklok</h3>
+                <p class="docent-clock__subtitle">Optionele fasetimer voor op het smartboard (10 → 15 → 50 → 10 → 5 min = exact 90 min).</p>
+              </div>
+            </div>
+            <button type="button" class="btn btn--secondary docent-clock__digibord-btn" data-clock-action="digibord" aria-pressed="false">
+              <span data-ui-icon="fullscreen" aria-hidden="true"></span>
+              <span data-clock-display="digibord-label">Digibord-modus</span>
+            </button>
+          </div>
+
+          <div class="docent-clock__readout">
+            <div class="docent-clock__time-wrap">
+              <span class="docent-clock__time" data-clock-display="time">10:00</span>
+            </div>
+            <div class="docent-clock__meta">
+              <p class="docent-clock__phase" data-clock-display="phase">Fase 1 van 5 · Start &amp; Beroepscasus</p>
+              <p class="docent-clock__total" data-clock-display="total">Totaal resterend: 90:00 / 90:00</p>
+              <div class="docent-clock__bar" aria-hidden="true">
+                <span class="docent-clock__seg docent-clock__seg--0" data-clock-seg="0"><span class="docent-clock__seg-fill"></span></span>
+                <span class="docent-clock__seg docent-clock__seg--1" data-clock-seg="1"><span class="docent-clock__seg-fill"></span></span>
+                <span class="docent-clock__seg docent-clock__seg--2" data-clock-seg="2"><span class="docent-clock__seg-fill"></span></span>
+                <span class="docent-clock__seg docent-clock__seg--3" data-clock-seg="3"><span class="docent-clock__seg-fill"></span></span>
+                <span class="docent-clock__seg docent-clock__seg--4" data-clock-seg="4"><span class="docent-clock__seg-fill"></span></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="docent-clock__phases" role="group" aria-label="Spring direct naar lesfase">
+            <button type="button" class="docent-clock__phase-pill" data-clock-phase="0" aria-current="step">1. Start (10 min)</button>
+            <button type="button" class="docent-clock__phase-pill" data-clock-phase="1">2. Uitleg (15 min)</button>
+            <button type="button" class="docent-clock__phase-pill" data-clock-phase="2">3. Praktijk (50 min)</button>
+            <button type="button" class="docent-clock__phase-pill" data-clock-phase="3">4. BPV-reflectie (10 min)</button>
+            <button type="button" class="docent-clock__phase-pill" data-clock-phase="4">5. Afronding (5 min)</button>
+          </div>
+
+          <div class="docent-clock__controls">
+            <button type="button" class="btn btn--primary" data-clock-action="toggle">Start</button>
+            <button type="button" class="btn btn--secondary" data-clock-action="prev">Vorige fase</button>
+            <button type="button" class="btn btn--secondary" data-clock-action="next">Volgende fase</button>
+            <button type="button" class="btn btn--secondary" data-clock-action="reset">Reset</button>
+            <button type="button" class="btn btn--secondary" data-clock-action="mute" aria-pressed="false">Geluid: Aan</button>
+          </div>
+
+          <p class="docent-clock__status" data-clock-display="status" role="status" aria-live="polite">Klaar voor fase 1: Start &amp; Beroepscasus (10 min).</p>
         </div>
 
         <div class="table-scroll">
@@ -298,6 +409,94 @@
             Bronvermelding &amp; merkborging: Gebaseerd op DigComp 3.0 (Europese Commissie / JRC, 5e editie 2025, CC BY 4.0) en MBO Raad / btg ICT &amp; CI — Servicedocument Digitale vaardigheden 3.1 (mei 2026). Conform de JRC-richtlijnen wordt het officiële EU-embleem niet geplaatst op aangepast lesmateriaal. Onafhankelijk onderwijsproject, niet verbonden aan Microsoft Corporation; printbare PDF-bewijzen zijn interne oefen- en voortgangsbewijzen (geen officiële MOS-certificaten).
           </p>
         </aside>
+      </section>
+
+      <section id="klasoverzicht" class="docent-section no-print" data-section="class-overview" aria-labelledby="klasoverzicht-heading">
+        <h2 id="klasoverzicht-heading" class="section-heading">4. Offline Klasoverzicht &amp; CSV-Export (Excel)</h2>
+        <p class="section-intro">
+          Lees gedownloade JSON-voortgangsback-ups van meerdere studenten tegelijk lokaal in voor direct klassenoverzicht en exporteer het resultaat naar een Excel-vriendelijk CSV-bestand.
+        </p>
+
+        <div class="class-overview-card">
+          <div class="notice notice--info class-overview-privacy">
+            <span data-ui-icon="shield" aria-hidden="true"></span>
+            <div>
+              <strong>100% lokaal &amp; AVG-veilig:</strong> Alle ingelezen bestanden blijven uitsluitend tijdelijk in het werkgeheugen van deze browserpagina. Er zijn nul netwerkaanroepen en lokaal opgeslagen voortgang (<code>localStorage</code>) wordt nooit overschreven.
+            </div>
+          </div>
+
+          <div class="class-dropzone" data-role="class-dropzone">
+            <div class="class-dropzone__copy">
+              <p class="class-dropzone__title">Sleep één of meerdere student-back-ups (.json) hierheen</p>
+              <p class="class-dropzone__hint">Of selecteer meerdere bestanden vanaf je computer (max. 512 KB per bestand; zelfde formaat als <em>Backup opslaan</em> op het Keuzeportaal).</p>
+            </div>
+            <div class="class-dropzone__actions">
+              <button type="button" class="btn btn--primary" data-action="class-upload-trigger">JSON-back-ups kiezen (meerdere mogelijk)</button>
+              <input
+                type="file"
+                id="class-backup-input"
+                class="sr-only"
+                accept=".json,application/json"
+                multiple
+                tabindex="-1"
+                aria-hidden="true"
+              >
+            </div>
+          </div>
+
+          <p class="class-import-status" data-role="class-import-status" role="status" aria-live="polite" hidden></p>
+
+          <div class="class-overview-toolbar">
+            <div class="class-overview-filters">
+              <div class="field-group">
+                <label for="class-filter-level" class="form-label">Filter op MBO-niveau</label>
+                <select id="class-filter-level" class="form-control" name="classLevel" data-class-filter="level">
+                  <option value="alle">Alle niveaus (1–4)</option>
+                  <option value="1">Niveau 1 — Entree (5 weken)</option>
+                  <option value="2">Niveau 2 — Basisberoeps</option>
+                  <option value="3">Niveau 3 — Vakopleiding</option>
+                  <option value="4">Niveau 4 — Middenkader</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="class-filter-onderdeel" class="form-label">Filter op onderdeel</label>
+                <select id="class-filter-onderdeel" class="form-control" name="classOnderdeel" data-class-filter="onderdeel">
+                  <option value="alle">Alle onderdelen</option>
+                </select>
+              </div>
+            </div>
+            <div class="class-overview-actions">
+              <button type="button" class="btn btn--primary" data-action="class-export-csv" disabled>Exporteer CSV (Excel)</button>
+              <button type="button" class="btn btn--secondary" data-action="class-clear-all" disabled>Lijst wissen</button>
+            </div>
+          </div>
+
+          <dl class="class-kpi-grid" data-panel="class-kpis" hidden>
+            <div class="class-kpi-card">
+              <dt>Studenten ingelezen</dt>
+              <dd data-class-kpi="students">0</dd>
+            </div>
+            <div class="class-kpi-card">
+              <dt>Gem. behaalde lessen (≥ 80%)</dt>
+              <dd data-class-kpi="avg-passed">0</dd>
+            </div>
+            <div class="class-kpi-card">
+              <dt>Gemiddelde score</dt>
+              <dd data-class-kpi="avg-score">—</dd>
+            </div>
+            <div class="class-kpi-card">
+              <dt>Praktijkproeven behaald (Week 5)</dt>
+              <dd data-class-kpi="exams">0 / 0</dd>
+            </div>
+          </dl>
+
+          <div class="class-table-wrap" data-panel="class-table-wrap">
+            <div class="empty-state-card class-empty-state">
+              <p><strong>Nog geen student-back-ups ingelezen.</strong></p>
+              <p>Vraag studenten om op het Keuzeportaal op <em>Backup opslaan</em> te klikken en kies hierboven de gedownloade <code>.json</code>-bestanden om direct de klasmatrix te zien.</p>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   </main>

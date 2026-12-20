@@ -2329,3 +2329,1546 @@ describe('Round 8 Iter 2: SafeStorage.importBackup passed-rule consistency', () 
     assert.equal(shieldStore.getLessonResult('n2-excel-w1').completedMissions, 3);
   });
 });
+
+// =============================================================================
+// 11. Round 9 (F43-F47): SafeStorage Prefs/Drafts, Offline QR SVG, Shell & Portal
+// =============================================================================
+const StorageModR9 = require(path.join(ROOT_DIR, 'js', 'storage.js'));
+const QrSvgR9 = require(path.join(ROOT_DIR, 'js', 'qr-svg.js'));
+
+describe('Round 9 (F43): SafeStorage Reading Prefs & Mid-Lesson Drafts (js/storage.js)', () => {
+  it('normalizes reading prefs safely and applies/removes data-reading-* attributes strictly when true', () => {
+    assert.deepEqual(StorageModR9.normalizeReadingPrefs(null), { largeText: false, dyslexia: false });
+    assert.deepEqual(StorageModR9.normalizeReadingPrefs(undefined), { largeText: false, dyslexia: false });
+    assert.deepEqual(StorageModR9.normalizeReadingPrefs('true'), { largeText: false, dyslexia: false });
+    assert.deepEqual(StorageModR9.normalizeReadingPrefs(123), { largeText: false, dyslexia: false });
+    assert.deepEqual(StorageModR9.normalizeReadingPrefs(true), { largeText: false, dyslexia: false });
+    assert.deepEqual(StorageModR9.normalizeReadingPrefs(['largeText']), { largeText: false, dyslexia: false });
+    assert.deepEqual(
+      StorageModR9.normalizeReadingPrefs({ largeText: true, dyslexia: false, extra: 'ignored' }),
+      { largeText: true, dyslexia: false }
+    );
+    assert.deepEqual(
+      StorageModR9.normalizeReadingPrefs({ largeText: 1, dyslexia: 'yes' }),
+      { largeText: true, dyslexia: true }
+    );
+
+    // Prototype-inherited keys and prototype-pollution payloads must be ignored
+    const inherited = Object.create({ largeText: true, dyslexia: true });
+    assert.deepEqual(StorageModR9.normalizeReadingPrefs(inherited), { largeText: false, dyslexia: false });
+    const parsedProto = JSON.parse('{"__proto__":{"largeText":true},"constructor":{"dyslexia":true}}');
+    assert.deepEqual(StorageModR9.normalizeReadingPrefs(parsedProto), { largeText: false, dyslexia: false });
+    assert.equal(({}).largeText, undefined);
+    assert.equal(({}).dyslexia, undefined);
+
+    // Hostile getter must not throw and degrades cleanly to false for that field
+    const hostile = {
+      get largeText() {
+        throw new Error('hostile getter');
+      },
+      dyslexia: true,
+    };
+    assert.deepEqual(StorageModR9.normalizeReadingPrefs(hostile), { largeText: false, dyslexia: true });
+
+    // applyReadingPrefsToDocument sets attributes strictly when true and removes when false
+    const attrs = new Map();
+    const fakeDoc = {
+      documentElement: {
+        setAttribute(name, val) {
+          attrs.set(name, String(val));
+        },
+        removeAttribute(name) {
+          attrs.delete(name);
+        },
+      },
+    };
+
+    const applied1 = StorageModR9.applyReadingPrefsToDocument({ largeText: true, dyslexia: false }, fakeDoc);
+    assert.deepEqual(applied1, { largeText: true, dyslexia: false });
+    assert.equal(attrs.get('data-reading-large'), 'true');
+    assert.equal(attrs.has('data-reading-dyslexia'), false);
+
+    const applied2 = StorageModR9.applyReadingPrefsToDocument({ largeText: false, dyslexia: true }, fakeDoc);
+    assert.deepEqual(applied2, { largeText: false, dyslexia: true });
+    assert.equal(attrs.has('data-reading-large'), false);
+    assert.equal(attrs.get('data-reading-dyslexia'), 'true');
+
+    const applied3 = StorageModR9.applyReadingPrefsToDocument({ largeText: true, dyslexia: true }, fakeDoc);
+    assert.deepEqual(applied3, { largeText: true, dyslexia: true });
+    assert.equal(attrs.get('data-reading-large'), 'true');
+    assert.equal(attrs.get('data-reading-dyslexia'), 'true');
+
+    const applied4 = StorageModR9.applyReadingPrefsToDocument(null, fakeDoc);
+    assert.deepEqual(applied4, { largeText: false, dyslexia: false });
+    assert.equal(attrs.has('data-reading-large'), false);
+    assert.equal(attrs.has('data-reading-dyslexia'), false);
+
+    // Null document does not throw and returns sanitized prefs
+    assert.deepEqual(
+      StorageModR9.applyReadingPrefsToDocument({ largeText: true, dyslexia: false }, null),
+      { largeText: true, dyslexia: false }
+    );
+  });
+
+  it('merges partial reading prefs, avoids passive writes on init, cleans prefs/tour/drafts on resetAll, and survives SecurityError sandbox', () => {
+    const backend = createMockBackend([['canvas_lms_session', 'preserve-me']]);
+    const st = createStorage(backend);
+
+    // Zero passive writes during initialization or read
+    assert.equal(backend._raw.size, 1);
+    assert.equal(backend._raw.has(STORAGE_PREFIX + 'reading_prefs'), false);
+    assert.equal(backend._raw.has(STORAGE_PREFIX + 'tour_seen'), false);
+    assert.deepEqual(st.getReadingPrefs(), { largeText: false, dyslexia: false });
+    assert.equal(backend._raw.size, 1);
+
+    // Partial merges preserve unspecified preference
+    assert.deepEqual(st.setReadingPrefs({ largeText: true }), { largeText: true, dyslexia: false });
+    assert.deepEqual(st.setReadingPrefs({ dyslexia: true }), { largeText: true, dyslexia: true });
+    assert.deepEqual(st.setReadingPrefs({ largeText: undefined, extra: true }), { largeText: true, dyslexia: true });
+    assert.deepEqual(st.setReadingPrefs({ largeText: false }), { largeText: false, dyslexia: true });
+    assert.deepEqual(st.getReadingPrefs(), { largeText: false, dyslexia: true });
+
+    // Store tour_seen and a mid-lesson draft, then verify resetAll removes all o365_mbo_v1_* keys only
+    assert.equal(st.set('tour_seen', true), true);
+    assert.equal(
+      st.saveLessonDraft('n2-word-w1', {
+        missions: { m1: { completed: true, errors: 1, summary: 'Kop 1 klaar', errorLog: ['Let op stijl'] } },
+        elapsedSeconds: 95,
+      }),
+      true
+    );
+    assert.equal(backend._raw.has(STORAGE_PREFIX + 'reading_prefs'), true);
+    assert.equal(backend._raw.has(STORAGE_PREFIX + 'tour_seen'), true);
+    assert.equal(backend._raw.has(STORAGE_PREFIX + 'draft_n2-word-w1'), true);
+
+    st.resetAll();
+    assert.equal(backend._raw.has(STORAGE_PREFIX + 'reading_prefs'), false);
+    assert.equal(backend._raw.has(STORAGE_PREFIX + 'tour_seen'), false);
+    assert.equal(backend._raw.has(STORAGE_PREFIX + 'draft_n2-word-w1'), false);
+    assert.deepEqual(st.getReadingPrefs(), { largeText: false, dyslexia: false });
+    assert.equal(st.get('tour_seen', false), false);
+    assert.equal(st.getLessonDraft('n2-word-w1'), null);
+    assert.equal(backend.getItem('canvas_lms_session'), 'preserve-me');
+
+    // SecurityError sandbox fallback keeps reading prefs and drafts functional in-memory
+    const sandboxBackend = {
+      getItem() {
+        throw new Error('SecurityError: sandboxed iframe');
+      },
+      setItem() {
+        throw new Error('SecurityError: sandboxed iframe');
+      },
+      removeItem() {
+        throw new Error('SecurityError: sandboxed iframe');
+      },
+    };
+    const sandboxStore = createStorage(sandboxBackend);
+    assert.equal(sandboxStore.isPersistent(), false);
+    assert.deepEqual(sandboxStore.setReadingPrefs({ largeText: true, dyslexia: true }), {
+      largeText: true,
+      dyslexia: true,
+    });
+    assert.deepEqual(sandboxStore.getReadingPrefs(), { largeText: true, dyslexia: true });
+    assert.equal(
+      sandboxStore.saveLessonDraft('n1-basis-w1', {
+        missions: { m1: { completed: true, errors: 0, summary: 'Klaar', errorLog: [] } },
+      }),
+      true
+    );
+    assert.equal(sandboxStore.getLessonDraft('n1-basis-w1').missions.m1.completed, true);
+    sandboxStore.resetAll();
+    assert.deepEqual(sandboxStore.getReadingPrefs(), { largeText: false, dyslexia: false });
+    assert.equal(sandboxStore.getLessonDraft('n1-basis-w1'), null);
+  });
+
+  it('sanitizes, persists, expires (30-day TTL), and cleans mid-lesson drafts against invalid IDs, corrupt JSON, zero completed, and prototype pollution', () => {
+    const DAY_30_MS = 30 * 24 * 60 * 60 * 1000;
+    const baseMs = Date.parse('2026-12-01T12:00:00.000Z');
+    const savedAt = new Date(baseMs).toISOString();
+
+    // Reject malformed / invalid draft structures
+    assert.equal(StorageModR9.sanitizeLessonDraft(null, baseMs), null);
+    assert.equal(StorageModR9.sanitizeLessonDraft({ version: 2, savedAt, missions: { m1: { completed: true } } }, baseMs), null);
+    assert.equal(StorageModR9.sanitizeLessonDraft({ version: 1, savedAt: 'not-a-date', missions: { m1: { completed: true } } }, baseMs), null);
+    assert.equal(StorageModR9.sanitizeLessonDraft({ version: 1, savedAt, missions: [] }, baseMs), null);
+    assert.equal(
+      StorageModR9.sanitizeLessonDraft({ version: 1, savedAt, missions: { m1: { completed: false } } }, baseMs),
+      null
+    );
+
+    // Completed-only filtering, prototype-pollution stripping, and telemetry clamping
+    const pollutedRaw = JSON.parse(
+      '{"version":1,"savedAt":"' +
+      savedAt +
+      '","elapsedSeconds":999999,"hintsUsed":9999,"usedGuidedHelp":1,"usedSpiekbriefje":false,"practiceMode":"invalid","missions":{"__proto__":{"completed":true},"constructor":{"completed":true},"prototype":{"completed":true},"m1":{"completed":true,"errors":-7,"summary":"' +
+      'S'.repeat(350) +
+      '","errorLog":["  Fout 1  ","",123,"' +
+      'E'.repeat(280) +
+      '"]},"m2":{"completed":false,"errors":2},"m3":{"completed":"true"}}}'
+    );
+    const clean = StorageModR9.sanitizeLessonDraft(pollutedRaw, baseMs);
+    assert.ok(clean);
+    assert.deepEqual(Object.keys(clean.missions), ['m1']);
+    assert.equal(clean.missions.m1.completed, true);
+    assert.equal(clean.missions.m1.errors, 0);
+    assert.equal(clean.missions.m1.summary.length, 300);
+    assert.deepEqual(clean.missions.m1.errorLog, ['Fout 1', 'E'.repeat(240)]);
+    assert.equal(clean.elapsedSeconds, 28800);
+    assert.equal(clean.hintsUsed, 500);
+    assert.equal(clean.usedGuidedHelp, true);
+    assert.equal(clean.usedSpiekbriefje, false);
+    assert.equal(clean.practiceMode, null);
+    assert.equal(({}).completed, undefined);
+
+    // Exact 30-day TTL boundary (inclusive at 30d, expired at 30d + 1ms)
+    assert.ok(StorageModR9.sanitizeLessonDraft(clean, baseMs + DAY_30_MS));
+    assert.equal(StorageModR9.sanitizeLessonDraft(clean, baseMs + DAY_30_MS + 1), null);
+
+    // Instance saveLessonDraft / getLessonDraft / clearLessonDraft behavior
+    const backend = createMockBackend();
+    const st = createStorage(backend);
+
+    // Reject invalid lesson IDs
+    for (const badId of ['', '   ', '__proto__', 'constructor', '../n2-word-w1', 'bad id', 123, null]) {
+      assert.equal(st.saveLessonDraft(badId, { missions: { m1: { completed: true } } }), false);
+      assert.equal(st.getLessonDraft(badId), null);
+      assert.equal(st.clearLessonDraft(badId), false);
+    }
+
+    // Valid save & read round-trip
+    assert.equal(
+      st.saveLessonDraft('n2-excel-w2', {
+        savedAt,
+        missions: {
+          m1: { completed: true, errors: 2, summary: 'Formule ok', errorLog: ['Let op $'] },
+          m2: { completed: false, errors: 1, summary: 'Nog bezig', errorLog: [] },
+        },
+        elapsedSeconds: 140,
+        hintsUsed: 3,
+        practiceMode: 'guided',
+      }),
+      true
+    );
+    assert.equal(backend._raw.has(STORAGE_PREFIX + 'draft_n2-excel-w2'), true);
+    const loaded = st.getLessonDraft('n2-excel-w2', baseMs + 1000);
+    assert.ok(loaded);
+    assert.deepEqual(Object.keys(loaded.missions), ['m1']);
+    assert.equal(loaded.elapsedSeconds, 140);
+    assert.equal(loaded.hintsUsed, 3);
+    assert.equal(loaded.practiceMode, 'guided');
+
+    // Saving a 0-completed-mission draft returns false AND clears any prior draft
+    assert.equal(
+      st.saveLessonDraft('n2-excel-w2', {
+        savedAt,
+        missions: { m1: { completed: false } },
+      }),
+      false
+    );
+    assert.equal(backend._raw.has(STORAGE_PREFIX + 'draft_n2-excel-w2'), false);
+    assert.equal(st.getLessonDraft('n2-excel-w2', baseMs + 1000), null);
+
+    // Expired draft is auto-removed on read
+    assert.equal(
+      st.saveLessonDraft('n2-excel-w3', {
+        savedAt,
+        missions: { m1: { completed: true, errors: 0, summary: 'Ok', errorLog: [] } },
+      }),
+      true
+    );
+    assert.equal(backend._raw.has(STORAGE_PREFIX + 'draft_n2-excel-w3'), true);
+    assert.equal(st.getLessonDraft('n2-excel-w3', baseMs + DAY_30_MS + 1), null);
+    assert.equal(backend._raw.has(STORAGE_PREFIX + 'draft_n2-excel-w3'), false);
+
+    // Corrupt JSON draft is auto-removed on read
+    backend.setItem(STORAGE_PREFIX + 'draft_n2-excel-w4', '{not-valid-json');
+    assert.equal(st.getLessonDraft('n2-excel-w4', baseMs), null);
+    assert.equal(backend._raw.has(STORAGE_PREFIX + 'draft_n2-excel-w4'), false);
+
+    // Explicit clearLessonDraft removes valid draft
+    assert.equal(
+      st.saveLessonDraft('n2-excel-w5', {
+        savedAt,
+        missions: { m1: { completed: true, errors: 0, summary: 'Ok', errorLog: [] } },
+      }),
+      true
+    );
+    assert.equal(st.clearLessonDraft('n2-excel-w5'), true);
+    assert.equal(st.getLessonDraft('n2-excel-w5', baseMs), null);
+  });
+});
+
+describe('Round 9 (F44): Pure Offline ISO/IEC 18004 QR SVG Encoder (js/qr-svg.js)', () => {
+  it('encodes UTF-8 bytes accurately for ASCII, Dutch accents, euro sign, emoji, and lone surrogates', () => {
+    assert.deepEqual(Array.from(QrSvgR9.utf8Bytes('HELLO')), [0x48, 0x45, 0x4c, 0x4c, 0x4f]);
+    assert.deepEqual(
+      Array.from(QrSvgR9.utf8Bytes('éën café')),
+      Array.from(Buffer.from('éën café', 'utf8'))
+    );
+    assert.deepEqual(
+      Array.from(QrSvgR9.utf8Bytes('€12,50')),
+      [0xe2, 0x82, 0xac, 0x31, 0x32, 0x2c, 0x35, 0x30]
+    );
+    assert.deepEqual(
+      Array.from(QrSvgR9.utf8Bytes('🚀')),
+      [0xf0, 0x9f, 0x9a, 0x80]
+    );
+
+    // Malformed lone surrogates must emit UTF-8 U+FFFD (0xEF 0xBF 0xBD)
+    assert.deepEqual(Array.from(QrSvgR9.utf8Bytes('\uD800')), [0xef, 0xbf, 0xbd]);
+    assert.deepEqual(Array.from(QrSvgR9.utf8Bytes('\uDC00')), [0xef, 0xbf, 0xbd]);
+    assert.deepEqual(Array.from(QrSvgR9.utf8Bytes('\uD800A')), [0xef, 0xbf, 0xbd, 0x41]);
+    assert.deepEqual(Array.from(QrSvgR9.utf8Bytes('')), []);
+    assert.deepEqual(Array.from(QrSvgR9.utf8Bytes(null)), []);
+  });
+
+  it('computes exact ISO/IEC 18004 BCH(15,5) format bits and BCH(18,6) version bits', () => {
+    assert.equal(QrSvgR9.computeFormatBits('L', 0), 0x77c4);
+    assert.equal(QrSvgR9.computeFormatBits('M', 0), 0x5412);
+    assert.equal(QrSvgR9.computeFormatBits('M', 7), 0x4aa0);
+    assert.equal(QrSvgR9.computeFormatBits('Q', 0), 0x355f);
+    assert.equal(QrSvgR9.computeFormatBits('H', 0), 0x1689);
+    assert.equal(QrSvgR9.computeFormatBits('X', 0), 0);
+    assert.equal(QrSvgR9.computeFormatBits('M', -1), 0);
+    assert.equal(QrSvgR9.computeFormatBits('M', 8), 0);
+
+    assert.equal(QrSvgR9.computeVersionBits(6), 0);
+    assert.equal(QrSvgR9.computeVersionBits(1), 0);
+    assert.equal(QrSvgR9.computeVersionBits(7), 0x07c94);
+    assert.equal(QrSvgR9.computeVersionBits(8), 0x085bc);
+    assert.equal(QrSvgR9.computeVersionBits(9), 0x09a99);
+    assert.equal(QrSvgR9.computeVersionBits(10), 0x0a4d3);
+    assert.equal(QrSvgR9.computeVersionBits(41), 0);
+  });
+
+  it('encodes V1..V10 matrices with EC-M/EC-L fallback, strictEcl, capacity boundaries, and valid finder/timing/dark-module geometry', () => {
+    function assertQrGeometry(symbol, label) {
+      assert.ok(symbol, `${label}: expected non-null encoded symbol`);
+      const { version, size, mask, modules } = symbol;
+      assert.equal(size, 17 + 4 * version, `${label}: size formula mismatch`);
+      assert.equal(modules.length, size * size, `${label}: module count mismatch`);
+      assert.ok(mask >= 0 && mask <= 7, `${label}: invalid mask ${mask}`);
+
+      // 3 finder patterns (7x7) + 1-module light separators
+      const origins = [
+        [0, 0],
+        [0, size - 7],
+        [size - 7, 0],
+      ];
+      for (const [r0, c0] of origins) {
+        for (let dr = -1; dr <= 7; dr += 1) {
+          const r = r0 + dr;
+          if (r < 0 || r >= size) {
+            continue;
+          }
+          for (let dc = -1; dc <= 7; dc += 1) {
+            const c = c0 + dc;
+            if (c < 0 || c >= size) {
+              continue;
+            }
+            let expected = 0;
+            if (dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6) {
+              const dist = Math.max(Math.abs(dr - 3), Math.abs(dc - 3));
+              expected = dist === 2 ? 0 : 1;
+            }
+            assert.equal(
+              modules[r * size + c],
+              expected,
+              `${label}: finder/separator mismatch at (${r},${c})`
+            );
+          }
+        }
+      }
+
+      // Alternating timing patterns on row 6 and col 6
+      for (let i = 8; i < size - 8; i += 1) {
+        const expected = i % 2 === 0 ? 1 : 0;
+        assert.equal(modules[6 * size + i], expected, `${label}: horizontal timing mismatch at col ${i}`);
+        assert.equal(modules[i * size + 6], expected, `${label}: vertical timing mismatch at row ${i}`);
+      }
+
+      // Fixed ISO/IEC 18004 dark module at (size - 8, 8)
+      assert.equal(modules[(size - 8) * size + 8], 1, `${label}: dark module (size-8, 8) must be 1`);
+    }
+
+    const v1 = QrSvgR9.encode('HELLO WORLD');
+    assertQrGeometry(v1, 'V1 HELLO WORLD');
+    assert.equal(v1.version, 1);
+    assert.equal(v1.ecl, 'M');
+    assert.equal(v1.size, 21);
+
+    const urlV6 = 'https://meuwsene-rocva.github.io/Office365vaardigheden/lessen/niveau-2/word/week-1.html';
+    const encV6 = QrSvgR9.encode(urlV6);
+    assertQrGeometry(encV6, 'V6 GitHub Pages URL');
+    assert.equal(encV6.version, 6);
+    assert.equal(encV6.ecl, 'M');
+
+    const urlV7 =
+      'https://meuwsene-rocva.github.io/Office365vaardigheden/lessen/niveau-4/onenote-forms-planner/week-5.html?mode=independent';
+    const encV7 = QrSvgR9.encode(urlV7);
+    assertQrGeometry(encV7, 'V7 GitHub Pages Exam URL');
+    assert.equal(encV7.version, 7);
+    assert.equal(encV7.ecl, 'M');
+    // Verify V7 version information bits in both copies (top-right 6x3 & bottom-left 3x6)
+    const v7Bits = QrSvgR9.computeVersionBits(7);
+    for (let bit = 0; bit < 18; bit += 1) {
+      const expected = (v7Bits >> bit) & 1;
+      const a = Math.floor(bit / 3);
+      const b = encV7.size - 11 + (bit % 3);
+      assert.equal(encV7.modules[a * encV7.size + b], expected);
+      assert.equal(encV7.modules[b * encV7.size + a], expected);
+    }
+
+    // V10 EC-M max (213 B)
+    const enc213 = QrSvgR9.encode('a'.repeat(213));
+    assertQrGeometry(enc213, 'V10 EC-M 213B');
+    assert.equal(enc213.version, 10);
+    assert.equal(enc213.ecl, 'M');
+
+    // EC-M -> EC-L auto-fallback above 213 B: 214 B fits in V9 EC-L (max 230 B), 231..271 B uses V10 EC-L
+    const enc214 = QrSvgR9.encode('a'.repeat(214));
+    assertQrGeometry(enc214, 'V9 EC-L fallback 214B');
+    assert.equal(enc214.version, 9);
+    assert.equal(enc214.ecl, 'L');
+
+    const enc231 = QrSvgR9.encode('a'.repeat(231));
+    assertQrGeometry(enc231, 'V10 EC-L fallback 231B');
+    assert.equal(enc231.version, 10);
+    assert.equal(enc231.ecl, 'L');
+
+    const enc271 = QrSvgR9.encode('a'.repeat(271));
+    assertQrGeometry(enc271, 'V10 EC-L max 271B');
+    assert.equal(enc271.version, 10);
+    assert.equal(enc271.ecl, 'L');
+
+    // strictEcl: true disables EC-M -> EC-L fallback at 214 B
+    assert.equal(QrSvgR9.encode('a'.repeat(214), { ecl: 'M', strictEcl: true }), null);
+
+    // Over-capacity (272 B) and empty / invalid input return null
+    assert.equal(QrSvgR9.encode('a'.repeat(272)), null);
+    assert.equal(QrSvgR9.encode(''), null);
+    assert.equal(QrSvgR9.encode(null), null);
+  });
+
+  it('renders crisp inline SVG with zero external URLs, zero url(#), XML-escaped aria-label, and sanitized colors', () => {
+    const svg = QrSvgR9.renderSvg(
+      'https://meuwsene-rocva.github.io/Office365vaardigheden/lessen/niveau-1/week-1.html',
+      {
+        size: 180,
+        fg: '#1B1918',
+        bg: '#FFFFFF',
+        ariaLabel: 'QR <Les "1" & \'A\'>',
+      }
+    );
+
+    assert.ok(svg.startsWith('<svg ') && svg.endsWith('</svg>'));
+    assert.ok(svg.includes('<rect ') && svg.includes('<path d="M'));
+    assert.ok(svg.includes('shape-rendering="crispEdges"'));
+    assert.ok(svg.includes('role="img"'));
+    assert.ok(svg.includes('aria-label="QR &lt;Les &quot;1&quot; &amp; &#39;A&#39;&gt;"'));
+    assert.equal(svg.includes('<Les'), false);
+    assert.equal(/\burl\s*\(/i.test(svg), false);
+
+    // Zero external URLs outside the static XML namespace declaration
+    const withoutXmlns = svg.replace('xmlns="http://www.w3.org/2000/svg"', '');
+    assert.equal(/https?:\/\//i.test(withoutXmlns), false);
+
+    // Color injection payloads fall back strictly to safe hex defaults
+    const injectedSvg = QrSvgR9.renderSvg('HELLO WORLD', {
+      fg: 'url(#evil)" onclick="alert(1)',
+      bg: 'javascript:alert(2)',
+    });
+    assert.ok(injectedSvg.includes('fill="#FFFFFF"') && injectedSvg.includes('fill="#1B1918"'));
+    assert.equal(injectedSvg.includes('onclick'), false);
+    assert.equal(injectedSvg.includes('url(#'), false);
+    assert.equal(injectedSvg.includes('javascript:'), false);
+
+    assert.equal(QrSvgR9.renderSvg(''), '');
+    assert.equal(QrSvgR9.renderSvg('a'.repeat(272)), '');
+  });
+});
+
+describe('Round 9 (F46): Lesson Shell UX & Inclusivity Pure Contracts (js/game-core.js)', () => {
+  it('Voorlezen: detects Web Speech API support and builds exam-neutral speech text for briefing, checklist, and feedback', () => {
+    assert.equal(GameCore.isSpeechSupported(null), false);
+    assert.equal(GameCore.isSpeechSupported({}), false);
+    assert.equal(GameCore.isSpeechSupported({ speechSynthesis: { speak() {} } }), false);
+    assert.equal(
+      GameCore.isSpeechSupported({
+        speechSynthesis: { speak() {}, cancel() {} },
+        SpeechSynthesisUtterance: function FakeUtterance() {},
+      }),
+      true
+    );
+
+    const lessonMeta = {
+      id: 'n2-word-w1',
+      level: 2,
+      onderdeel: 'word',
+      subtitle: 'Stageverslag opmaken · Microsoft Word',
+      leerdoelen: ['Past kopstijlen toe in Word.'],
+      missions: [
+        {
+          id: 'm1',
+          engine: 'word',
+          title: 'Opdracht 1: Kopstijl',
+          briefing: 'Ga naar Start → Stijlen · Kop 1 en maak de titel op.',
+          checklist: [
+            { id: 'c1', label: 'Titel op Kop 1 gezet' },
+            { id: 'c2', label: 'Document opgeslagen → PDF' },
+          ],
+        },
+      ],
+    };
+    const st = GameCore.createShellState(lessonMeta);
+    GameCore.applyChecklistUpdate(st, 'm1', { c1: true, c2: false });
+
+    const guidedBriefing = GameCore.buildSpeechText(st.missions[0], lessonMeta, 0, 'guided', 'briefing');
+    assert.ok(guidedBriefing.includes('Opdracht 1: Kopstijl'));
+    assert.ok(guidedBriefing.includes('Start, daarna Stijlen, Kop 1'));
+    assert.equal(guidedBriefing.includes('→'), false);
+    assert.equal(guidedBriefing.includes('·'), false);
+    assert.ok(
+      guidedBriefing.includes('Actieve stap 2 van 2: Document opgeslagen, daarna PDF'),
+      'Guided mode must read active next step'
+    );
+
+    const independentBriefing = GameCore.buildSpeechText(st.missions[0], lessonMeta, 0, 'independent', 'briefing');
+    assert.ok(independentBriefing.includes('Opdracht 1: Kopstijl'));
+    assert.equal(
+      independentBriefing.includes('Actieve stap'),
+      false,
+      'Independent / exam mode must omit active next-step hint'
+    );
+
+    const checklistSpeech = GameCore.buildSpeechText(st.missions[0], lessonMeta, 0, 'guided', 'checklist');
+    assert.ok(checklistSpeech.includes('Voltooid: Titel op Kop 1 gezet.'));
+    assert.ok(checklistSpeech.includes('Nog te doen: Document opgeslagen, daarna PDF.'));
+
+    const feedbackStr = GameCore.buildSpeechText('Klik op Start → Uitlijnen · Centreren', null, 0, 'guided', 'feedback');
+    assert.equal(feedbackStr, 'Klik op Start, daarna Uitlijnen, Centreren');
+    const feedbackObj = GameCore.buildSpeechText(
+      { feedbackText: 'Tip: Bestand → Opslaan als · PDF' },
+      null,
+      0,
+      'guided',
+      'feedback'
+    );
+    assert.equal(feedbackObj, 'Tip: Bestand, daarna Opslaan als, PDF');
+  });
+
+  it('Visuele spotlight: resolves 814/814 checklist rules across all 25 data packs (375 missions), supports onenoteTag alias, rejects unknown rules, and enforces anti-spoiler zone targeting', () => {
+    const dataDir = path.join(ROOT_DIR, 'js', 'data');
+    const dataFiles = fs
+      .readdirSync(dataDir)
+      .filter((f) => f.endsWith('.js'))
+      .sort();
+    assert.equal(dataFiles.length, 25, 'Expected exactly 25 js/data/*.js lesson packs');
+
+    let totalLessons = 0;
+    let totalMissions = 0;
+    let totalRules = 0;
+
+    for (const file of dataFiles) {
+      const lessons = require(path.join(dataDir, file));
+      for (const lesson of lessons) {
+        totalLessons += 1;
+        for (const mission of lesson.missions) {
+          totalMissions += 1;
+          const checksMap = (mission.config && mission.config.checks) || {};
+          for (const chk of mission.checklist) {
+            totalRules += 1;
+            const rule = checksMap[chk.id];
+            assert.ok(
+              rule && typeof rule.type === 'string' && rule.type.length > 0,
+              `Missing rule definition for ${lesson.id}/${mission.id}/${chk.id}`
+            );
+            const desc = GameCore.resolveSpotlightTarget(mission.engine, rule, null);
+            assert.ok(
+              desc,
+              `resolveSpotlightTarget returned null for ${mission.engine}::${rule.type} (${lesson.id}/${mission.id}/${chk.id})`
+            );
+            assert.ok(
+              (typeof desc.tabSelector === 'string' && desc.tabSelector.length > 0) ||
+                (Array.isArray(desc.controlSelectors) && desc.controlSelectors.length > 0),
+              `resolveSpotlightTarget returned no selectors for ${mission.engine}::${rule.type}`
+            );
+            for (const sel of desc.controlSelectors) {
+              assert.equal(typeof sel, 'string');
+              assert.ok(sel.trim().length > 0, `Empty selector in ${mission.engine}::${rule.type}`);
+            }
+          }
+        }
+      }
+    }
+
+    assert.equal(totalLessons, 125);
+    assert.equal(totalMissions, 375);
+    assert.equal(totalRules, 814);
+
+    // productivity::onenoteTag alias
+    const onenoteTagDesc = GameCore.resolveSpotlightTarget(
+      'productivity',
+      { type: 'onenoteTag', tag: 'todo' },
+      null
+    );
+    assert.ok(onenoteTagDesc);
+    assert.equal(onenoteTagDesc.tabSelector, '[data-prtool="onenote"]');
+    assert.ok(onenoteTagDesc.controlSelectors.some((s) => s.includes('[data-pract="on-tag"]')));
+
+    // Unknown rule / unknown engine returns null when no DOM container is provided
+    assert.equal(GameCore.resolveSpotlightTarget('word', { type: 'nonExistentRuleXyz' }, null), null);
+    assert.equal(GameCore.resolveSpotlightTarget('unknown-engine', { type: 'blockStyle' }, null), null);
+
+    // Anti-spoiler zone targeting on security-ai rules (never exposes specific winning IDs/indices/answers)
+    const antiSpoilerCases = [
+      {
+        rule: { type: 'avgAllRedacted', targetIds: ['pii-bsn-99', 'pii-iban-42'] },
+        expectedZone: '.sec-doc-box',
+        forbiddenTokens: ['pii-bsn-99', 'pii-iban-42', 'data-pii'],
+      },
+      {
+        rule: { type: 'phishingFlagsFound', flagIds: ['flag-domain-7', 'flag-urgent-3'] },
+        expectedZone: '.sec-ph__flags',
+        forbiddenTokens: ['flag-domain-7', 'flag-urgent-3', 'data-flag'],
+      },
+      {
+        rule: { type: 'copilotHallucinationsFlagged', claimIds: ['claim-fake-4'] },
+        expectedZone: '.sec-cop-claims',
+        forbiddenTokens: ['claim-fake-4', 'data-claim'],
+      },
+      {
+        rule: { type: 'licenseSelected', expected: 'CC-BY-4.0' },
+        expectedZone: '[data-sinput="cp-license"]',
+        forbiddenTokens: ['CC-BY-4.0', 'option[value'],
+      },
+    ];
+    for (const tc of antiSpoilerCases) {
+      const desc = GameCore.resolveSpotlightTarget('security-ai', tc.rule, null);
+      assert.ok(desc, `Missing anti-spoiler descriptor for ${tc.rule.type}`);
+      assert.ok(
+        desc.controlSelectors.includes(tc.expectedZone),
+        `${tc.rule.type} must target neutral zone ${tc.expectedZone}`
+      );
+      const joined = desc.controlSelectors.join(' ') + ' ' + desc.label;
+      for (const token of tc.forbiddenTokens) {
+        assert.equal(
+          joined.includes(token),
+          false,
+          `${tc.rule.type} spotlight leaked spoiler token "${token}"`
+        );
+      }
+    }
+  });
+
+  it('Sneltoetsenkaart (?): returns verified arrays for all 8 engines (zero Excel Shift+F11, Productivity sub-tool aware) and guards editable targets', () => {
+    const engines = [
+      'word',
+      'excel',
+      'powerpoint',
+      'outlook',
+      'onedrive',
+      'teams',
+      'productivity',
+      'security-ai',
+    ];
+    for (const eng of engines) {
+      const rows = GameCore.getShortcutsForEngine(eng);
+      assert.ok(Array.isArray(rows) && rows.length > 0, `Expected non-empty shortcuts for ${eng}`);
+      for (const row of rows) {
+        assert.equal(typeof row.keys, 'string');
+        assert.ok(row.keys.trim().length > 0);
+        assert.equal(typeof row.action, 'string');
+        assert.ok(row.action.trim().length > 0);
+      }
+    }
+
+    // Excel must NEVER advertise Shift+F11
+    const excelShortcuts = GameCore.getShortcutsForEngine('excel');
+    for (const row of excelShortcuts) {
+      assert.equal(/shift\s*\+\s*f11/i.test(row.keys + ' ' + row.action), false);
+    }
+
+    // Productivity sub-tool filtering: OneNote vs Forms/Planner
+    const oneNoteShortcuts = GameCore.getShortcutsForEngine('productivity', 'onenote');
+    const formsShortcuts = GameCore.getShortcutsForEngine('productivity', 'forms');
+    const plannerShortcuts = GameCore.getShortcutsForEngine('productivity', 'planner');
+    assert.ok(oneNoteShortcuts.some((r) => r.keys.includes('Ctrl+1')));
+    assert.ok(formsShortcuts.length > 0 && formsShortcuts.length < oneNoteShortcuts.length);
+    assert.ok(plannerShortcuts.length > 0 && plannerShortcuts.length < oneNoteShortcuts.length);
+    assert.equal(formsShortcuts.some((r) => r.keys.includes('Ctrl+1')), false);
+    assert.equal(plannerShortcuts.some((r) => r.keys.includes('Ctrl+1')), false);
+
+    assert.deepEqual(GameCore.getShortcutsForEngine('unknown'), []);
+    assert.ok(Array.isArray(GameCore.SHELL_SHORTCUTS) && GameCore.SHELL_SHORTCUTS.some((r) => r.keys === '?'));
+
+    // isEditableEventTarget blocks inputs/textareas/selects/contenteditable and allows buttons/divs
+    assert.equal(GameCore.isEditableEventTarget({ tagName: 'INPUT' }), true);
+    assert.equal(GameCore.isEditableEventTarget({ tagName: 'TEXTAREA' }), true);
+    assert.equal(GameCore.isEditableEventTarget({ tagName: 'SELECT' }), true);
+    assert.equal(GameCore.isEditableEventTarget({ tagName: 'DIV', isContentEditable: true }), true);
+    assert.equal(
+      GameCore.isEditableEventTarget({
+        tagName: 'SPAN',
+        getAttribute(attr) {
+          return attr === 'contenteditable' ? 'true' : null;
+        },
+      }),
+      true
+    );
+    assert.equal(
+      GameCore.isEditableEventTarget({
+        tagName: 'SPAN',
+        closest(sel) {
+          return sel.includes('contenteditable') ? {} : null;
+        },
+      }),
+      true
+    );
+    assert.equal(GameCore.isEditableEventTarget({ tagName: 'BUTTON' }), false);
+    assert.equal(GameCore.isEditableEventTarget({ tagName: 'DIV', isContentEditable: false }), false);
+    assert.equal(GameCore.isEditableEventTarget(null), false);
+    assert.equal(GameCore.isEditableEventTarget(undefined), false);
+  });
+
+  it('3-Stappen Rondleiding: exposes exact 3 TOUR_STEPS and shows tour strictly for guided non-exam lessons before tourSeen', () => {
+    assert.equal(GameCore.TOUR_STEPS.length, 3);
+    assert.deepEqual(
+      GameCore.TOUR_STEPS.map((s) => s.step),
+      [1, 2, 3]
+    );
+    for (const step of GameCore.TOUR_STEPS) {
+      assert.ok(typeof step.title === 'string' && step.title.length > 0);
+      assert.ok(typeof step.text === 'string' && step.text.length > 0);
+      assert.ok(typeof step.focusSelector === 'string' && step.focusSelector.length > 0);
+    }
+
+    assert.equal(GameCore.shouldShowOnboardingTour({ isExam: false }, 'guided', false), true);
+    assert.equal(GameCore.shouldShowOnboardingTour({ isExam: true }, 'guided', false), false);
+    assert.equal(GameCore.shouldShowOnboardingTour({ isExam: false }, 'independent', false), false);
+    assert.equal(GameCore.shouldShowOnboardingTour({ isExam: false }, 'guided', true), false);
+    assert.equal(GameCore.shouldShowOnboardingTour({ isExam: true }, 'independent', true), false);
+  });
+
+  it('Tussentijds opslaan: round-trips completed missions only via buildLessonDraftPayload -> SafeStorage -> applyLessonDraft', () => {
+    const lessonDef = {
+      id: 'n2-word-w2',
+      missions: [
+        { id: 'm1', engine: 'word', checklist: [{ id: 'c1', label: 'Stap 1' }] },
+        { id: 'm2', engine: 'word', checklist: [{ id: 'c2a', label: 'Stap 2A' }, { id: 'c2b', label: 'Stap 2B' }] },
+        { id: 'm3', engine: 'word', checklist: [{ id: 'c3', label: 'Stap 3' }] },
+      ],
+    };
+
+    const st = GameCore.createShellState(lessonDef);
+    // 0 completed missions -> null payload
+    assert.equal(GameCore.buildLessonDraftPayload(st, 30), null);
+
+    // Complete m1 with 1 error; leave m2 partial (not completed) and m3 untouched
+    GameCore.applyMissionError(st, 'm1', 'Gebruik Kop 1');
+    GameCore.applyChecklistUpdate(st, 'm1', { c1: true });
+    GameCore.applyMissionCompletion(st, 'm1', 'Opdracht 1 voltooid');
+    GameCore.applyChecklistUpdate(st, 'm2', { c2a: true, c2b: false });
+    st.hintsUsed = 2;
+    st.usedSpiekbriefje = true;
+
+    const payload = GameCore.buildLessonDraftPayload(st, 185);
+    assert.ok(payload);
+    assert.deepEqual(Object.keys(payload.missions), ['m1']);
+    assert.equal(payload.elapsedSeconds, 185);
+    assert.equal(payload.hintsUsed, 2);
+    assert.equal(payload.usedSpiekbriefje, true);
+
+    const store = createStorage(createMockBackend());
+    assert.equal(store.saveLessonDraft('n2-word-w2', payload), true);
+    const loaded = store.getLessonDraft('n2-word-w2');
+    assert.ok(loaded);
+
+    const restoredState = GameCore.createShellState(lessonDef);
+    const applyRes = GameCore.applyLessonDraft(restoredState, loaded);
+    assert.deepEqual(applyRes, {
+      restoredCount: 1,
+      firstUnfinishedIndex: 1,
+      elapsedSeconds: 185,
+    });
+    assert.equal(restoredState.missions[0].completed, true);
+    assert.equal(restoredState.missions[0].errors, 1);
+    assert.equal(restoredState.missions[0].summary, 'Opdracht 1 voltooid');
+    assert.equal(restoredState.missions[0].checklist.c1, true);
+    assert.equal(restoredState.missions[0].errorLog.length, 1);
+    assert.equal(restoredState.missions[0].errorLog[0].message, 'Gebruik Kop 1');
+    assert.equal(restoredState.missions[1].completed, false);
+    assert.equal(restoredState.missions[2].completed, false);
+    assert.equal(restoredState.hintsUsed, 2);
+    assert.equal(restoredState.usedSpiekbriefje, true);
+
+    // Non-sequential completion (m1 + m3 done, m2 unfinished) -> firstUnfinishedIndex === 1
+    GameCore.applyChecklistUpdate(st, 'm3', { c3: true });
+    GameCore.applyMissionCompletion(st, 'm3', 'Opdracht 3 voltooid');
+    const nonSeqPayload = GameCore.buildLessonDraftPayload(st, 240);
+    const nonSeqState = GameCore.createShellState(lessonDef);
+    const nonSeqRes = GameCore.applyLessonDraft(nonSeqState, nonSeqPayload);
+    assert.equal(nonSeqRes.restoredCount, 2);
+    assert.equal(nonSeqRes.firstUnfinishedIndex, 1);
+
+    // Full completion (3/3) -> buildLessonDraftPayload returns null and applyLessonDraft skips full or 0-match drafts
+    GameCore.applyChecklistUpdate(st, 'm2', { c2a: true, c2b: true });
+    GameCore.applyMissionCompletion(st, 'm2', 'Opdracht 2 voltooid');
+    assert.equal(GameCore.buildLessonDraftPayload(st, 300), null);
+
+    const fullDraft = {
+      version: 1,
+      savedAt: new Date().toISOString(),
+      missions: {
+        m1: { completed: true, errors: 0, summary: '', errorLog: [] },
+        m2: { completed: true, errors: 0, summary: '', errorLog: [] },
+        m3: { completed: true, errors: 0, summary: '', errorLog: [] },
+      },
+      elapsedSeconds: 300,
+    };
+    const skipFullState = GameCore.createShellState(lessonDef);
+    assert.equal(GameCore.applyLessonDraft(skipFullState, fullDraft).restoredCount, 0);
+    assert.equal(skipFullState.missions[0].completed, false);
+
+    const zeroMatchDraft = {
+      version: 1,
+      savedAt: new Date().toISOString(),
+      missions: { m99: { completed: true, errors: 0, summary: '', errorLog: [] } },
+      elapsedSeconds: 50,
+    };
+    assert.equal(GameCore.applyLessonDraft(skipFullState, zeroMatchDraft).restoredCount, 0);
+  });
+
+  it('Veilige Opnieuw & Volgende week: preserves 1-click partial reset (test_f04_06), resolves Weeks 1..4 -> 2..5 (null for Week 5), and enforces !modes.isLocked && !modes.isEmbed gating', () => {
+    // Protecting test_f04_06: partial progress (completed: false, errors > 0, checks done > 0) MUST NOT require confirmation
+    assert.equal(GameCore.needsMissionResetConfirmation(null), false);
+    assert.equal(
+      GameCore.needsMissionResetConfirmation({
+        completed: false,
+        errors: 3,
+        checklist: { c1: true, c2: false },
+      }),
+      false
+    );
+    assert.equal(GameCore.needsMissionResetConfirmation({ completed: true, errors: 0 }), true);
+
+    // Volgende week -> Weeks 1..4 resolve to Weeks 2..5 for N1 basis and N2-N4 canonical slugs; Week 5 -> null
+    for (let w = 1; w <= 4; w += 1) {
+      const n1Next = GameCore.resolveNextWeekLesson({ level: 1, onderdeel: 'basis', week: w }, CURRICULUM);
+      assert.ok(n1Next, `Expected next week for N1 week ${w}`);
+      assert.equal(n1Next.id, 'n1-basis-w' + (w + 1));
+      assert.equal(n1Next.week, w + 1);
+      assert.equal(n1Next.href, 'les.html?id=n1-basis-w' + (w + 1));
+      assert.ok(n1Next.title.length > 0);
+    }
+    assert.equal(GameCore.resolveNextWeekLesson({ level: 1, onderdeel: 'basis', week: 5 }, CURRICULUM), null);
+
+    for (const [level, slug] of [[2, 'word'], [3, 'excel'], [4, 'veilig-ai']]) {
+      for (let w = 1; w <= 4; w += 1) {
+        const next = GameCore.resolveNextWeekLesson({ level, onderdeel: slug, week: w }, CURRICULUM);
+        assert.ok(next, `Expected next week for n${level}-${slug}-w${w}`);
+        assert.equal(next.id, `n${level}-${slug}-w${w + 1}`);
+        assert.equal(next.week, w + 1);
+        assert.equal(next.href, `les.html?id=n${level}-${slug}-w${w + 1}`);
+      }
+      assert.equal(GameCore.resolveNextWeekLesson({ level, onderdeel: slug, week: 5 }, CURRICULUM), null);
+    }
+    assert.equal(GameCore.resolveNextWeekLesson(null, CURRICULUM), null);
+    assert.equal(GameCore.resolveNextWeekLesson({ level: 5, onderdeel: 'word', week: 1 }, CURRICULUM), null);
+
+    // Source verification: Volgende week -> strictly gated by !modes.isLocked && !modes.isEmbed
+    const coreSrc = fs.readFileSync(path.join(ROOT_DIR, 'js', 'game-core.js'), 'utf8');
+    assert.ok(
+      /!modes\.isLocked\s*&&\s*!modes\.isEmbed\s*\?\s*resolveNextWeekLesson\(/.test(coreSrc),
+      'js/game-core.js must gate resolveNextWeekLesson behind !modes.isLocked && !modes.isEmbed'
+    );
+    assert.ok(
+      coreSrc.includes('data-portal-only="true" data-action="next-week-lesson"'),
+      'Volgende week link must carry data-portal-only="true" and data-action="next-week-lesson"'
+    );
+  });
+});
+
+describe('Round 9 (F47): Portal App Filter, Digibord-Lesklok, Offline Klasoverzicht + CSV, Direct Share & HTML/CSS Hygiene', () => {
+  it('App filter matches N1 (including dual-engine n1-basis-w5) and all N2-N4 lessons accurately', () => {
+    assert.equal(PortalApp.APP_FILTER_OPTIONS.length, 9);
+
+    const n1Expected = {
+      'n1-basis-w1': ['onedrive-sharepoint'],
+      'n1-basis-w2': ['outlook'],
+      'n1-basis-w3': ['word'],
+      'n1-basis-w4': ['teams'],
+      'n1-basis-w5': ['excel', 'powerpoint'],
+    };
+    for (const [lessonId, expectedSlugs] of Object.entries(n1Expected)) {
+      const lesson = CURRICULUM.getLesson(lessonId);
+      assert.ok(lesson, `Missing ${lessonId}`);
+      assert.equal(PortalApp.lessonMatchesAppFilter(lesson, 'alle'), true);
+      for (const slug of expectedSlugs) {
+        assert.equal(
+          PortalApp.lessonMatchesAppFilter(lesson, slug),
+          true,
+          `${lessonId} must match app filter "${slug}"`
+        );
+      }
+      assert.equal(PortalApp.lessonMatchesAppFilter(lesson, 'veilig-ai'), false);
+      assert.equal(PortalApp.lessonMatchesAppFilter(lesson, 'onenote-forms-planner'), false);
+    }
+
+    // Dual-engine n1-basis-w5 matches BOTH excel and powerpoint, not word
+    const n1w5 = CURRICULUM.getLesson('n1-basis-w5');
+    assert.equal(PortalApp.lessonMatchesAppFilter(n1w5, 'excel'), true);
+    assert.equal(PortalApp.lessonMatchesAppFilter(n1w5, 'powerpoint'), true);
+    assert.equal(PortalApp.lessonMatchesAppFilter(n1w5, 'word'), false);
+
+    // Every N2-N4 lesson matches 'alle' and its own canonical onderdeel slug, not an unrelated slug
+    for (const lesson of CURRICULUM.LESSONS) {
+      if (lesson.level >= 2) {
+        assert.equal(PortalApp.lessonMatchesAppFilter(lesson, 'alle'), true);
+        assert.equal(PortalApp.lessonMatchesAppFilter(lesson, lesson.onderdeel), true);
+        const unrelated = lesson.onderdeel === 'word' ? 'excel' : 'word';
+        assert.equal(PortalApp.lessonMatchesAppFilter(lesson, unrelated), false);
+      }
+    }
+  });
+
+  it('90-min Digibord-lesklok sums to exact 90 min (5400s) and transitions cleanly across all 5 phases, jump, and reset', () => {
+    assert.equal(PortalApp.LESSON_CLOCK_PHASES.length, 5);
+    assert.deepEqual(
+      PortalApp.LESSON_CLOCK_PHASES.map((p) => p.minutes),
+      [10, 15, 50, 10, 5]
+    );
+    assert.deepEqual(
+      PortalApp.LESSON_CLOCK_PHASES.map((p) => p.seconds),
+      [600, 900, 3000, 600, 300]
+    );
+    assert.equal(
+      PortalApp.LESSON_CLOCK_PHASES.reduce((acc, p) => acc + p.minutes, 0),
+      90
+    );
+    assert.equal(
+      PortalApp.LESSON_CLOCK_PHASES.reduce((acc, p) => acc + p.seconds, 0),
+      5400
+    );
+
+    assert.equal(PortalApp.formatClockTime(0), '00:00');
+    assert.equal(PortalApp.formatClockTime(65), '01:05');
+    assert.equal(PortalApp.formatClockTime(600), '10:00');
+    assert.equal(PortalApp.formatClockTime(3000), '50:00');
+    assert.equal(PortalApp.formatClockTime(5400), '90:00');
+    assert.equal(PortalApp.formatClockTime(-10), '00:00');
+    assert.equal(PortalApp.formatClockTime(NaN), '00:00');
+
+    let state = PortalApp.createLessonClockState();
+    assert.deepEqual(state, {
+      phaseIndex: 0,
+      remainingSeconds: 600,
+      running: false,
+      finished: false,
+      muted: false,
+    });
+    assert.equal(PortalApp.getClockTotalRemaining(state), 5400);
+
+    // Simulate all 5400 seconds and confirm exact phase transition ticks
+    state.running = true;
+    const transitionTicks = [];
+    let finishedTick = -1;
+    for (let tick = 1; tick <= 5400; tick += 1) {
+      const step = PortalApp.advanceClockSecond(state);
+      state = step.state;
+      assert.equal(PortalApp.getClockTotalRemaining(state), 5400 - tick);
+      if (step.phaseChanged) {
+        transitionTicks.push(tick);
+      }
+      if (step.finished && finishedTick === -1) {
+        finishedTick = tick;
+      }
+    }
+    assert.deepEqual(transitionTicks, [600, 1500, 4500, 5100]);
+    assert.equal(finishedTick, 5400);
+    assert.equal(state.finished, true);
+    assert.equal(state.running, false);
+    assert.equal(state.remainingSeconds, 0);
+
+    // Advancing after finish stays finished idempotently
+    const afterDone = PortalApp.advanceClockSecond(state);
+    assert.equal(afterDone.finished, true);
+    assert.equal(afterDone.phaseChanged, false);
+    assert.equal(afterDone.state.remainingSeconds, 0);
+
+    // Jump & clamping
+    const jumped = PortalApp.jumpToClockPhase({ ...state, running: true, muted: true }, 2);
+    assert.equal(jumped.phaseIndex, 2);
+    assert.equal(jumped.remainingSeconds, 3000);
+    assert.equal(jumped.finished, false);
+    assert.equal(PortalApp.getClockTotalRemaining(jumped), 3900);
+    assert.equal(PortalApp.jumpToClockPhase(jumped, -3).phaseIndex, 0);
+    assert.equal(PortalApp.jumpToClockPhase(jumped, 99).phaseIndex, 4);
+
+    // Reset restores phase 0 (600s) stopped while preserving muted setting
+    const reset = PortalApp.resetClockState(jumped);
+    assert.deepEqual(reset, {
+      phaseIndex: 0,
+      remainingSeconds: 600,
+      running: false,
+      finished: false,
+      muted: true,
+    });
+  });
+
+  it('Offline Klasoverzicht validates backups, blocks forged passed:true & prototype pollution, computes KPIs/5-week pills, and exports formula-safe Dutch Excel CSV', () => {
+    // Reject oversized (>524288 B), malformed JSON, wrong version, and invalid results
+    assert.equal(
+      PortalApp.parseStudentBackupForClass('x'.repeat(524289), 'huge.json', CURRICULUM).ok,
+      false
+    );
+    assert.equal(
+      PortalApp.parseStudentBackupForClass('{corrupt', 'bad.json', CURRICULUM).ok,
+      false
+    );
+    assert.equal(
+      PortalApp.parseStudentBackupForClass({ version: 2, results: {} }, 'v2.json', CURRICULUM).ok,
+      false
+    );
+    assert.equal(
+      PortalApp.parseStudentBackupForClass({ version: 1, results: [] }, 'arr.json', CURRICULUM).ok,
+      false
+    );
+
+    // Prototype pollution stripping + forged passed:true blocking (meetsPassRule)
+    const rawStudent1 =
+      '{"version":1,"exportedAt":"2026-12-20T09:30:00.000Z","studentName":"=HYPERLINK(\\"http://evil\\")","results":{"__proto__":{"polluted":true},"constructor":{"polluted":true},"prototype":{"polluted":true},"n1-basis-w1":{"score":90,"passed":true,"errors":1,"completedMissions":3,"totalMissions":3},"n1-basis-w2":{"score":75,"passed":true,"errors":5,"completedMissions":3,"totalMissions":3},"n1-basis-w3":{"score":100,"passed":true,"errors":0,"completedMissions":1,"totalMissions":3},"n1-basis-w5":{"score":85,"passed":true,"errors":2,"completedMissions":3,"totalMissions":3}},"reflections":{"n1-basis-w1":{"items":{}}}}';
+    const parsed1 = PortalApp.parseStudentBackupForClass(rawStudent1, 'student1.json', CURRICULUM);
+    assert.equal(parsed1.ok, true);
+    assert.equal(({}).polluted, undefined);
+    assert.equal(parsed1.record.reflectionCount, 1);
+    assert.equal(parsed1.record.results['n1-basis-w1'].passed, true);
+    assert.equal(parsed1.record.results['n1-basis-w2'].passed, false, 'Score < 80 must block forged passed:true');
+    assert.equal(parsed1.record.results['n1-basis-w3'].passed, false, 'Incomplete missions must block forged passed:true');
+    assert.equal(parsed1.record.results['n1-basis-w5'].passed, true);
+
+    const parsed2 = PortalApp.parseStudentBackupForClass(
+      {
+        version: 1,
+        exportedAt: '2026-12-20T10:00:00.000Z',
+        studentName: 'Samira; "Team A"',
+        results: {
+          'n1-basis-w1': { score: 100, passed: true, errors: 0, completedMissions: 3, totalMissions: 3 },
+          'n1-basis-w2': { score: 80, passed: true, errors: 4, completedMissions: 3, totalMissions: 3 },
+        },
+        reflections: {},
+      },
+      'samira.json',
+      CURRICULUM
+    );
+    assert.equal(parsed2.ok, true);
+
+    // Compute class overview for Niveau 1 (5-week scope)
+    const overview = PortalApp.computeClassOverview([parsed1, parsed2], { level: '1', onderdeel: 'alle' }, CURRICULUM);
+    assert.equal(overview.isFiveWeekScope, true);
+    assert.equal(overview.scopedLessons.length, 5);
+    assert.equal(overview.kpis.studentCount, 2);
+    assert.equal(overview.kpis.totalScopedLessons, 5);
+    assert.equal(overview.kpis.totalExamsPassed, 1);
+    assert.equal(overview.kpis.totalExamsPossible, 2);
+    assert.equal(overview.kpis.avgPassedLessons, 2);
+    // Student 1 scored avg(90, 75, 85)=83 (partial w3 excluded); Student 2 avg(100, 80)=90 -> class avg Math.round((83+90)/2)=87
+    assert.equal(overview.rows[0].avgScore, 83);
+    assert.equal(overview.rows[1].avgScore, 90);
+    assert.equal(overview.kpis.avgScore, 87);
+    assert.deepEqual(
+      overview.rows[0].weekStatuses.map((ws) => ws.state),
+      ['passed', 'retry', 'partial', 'open', 'passed']
+    );
+
+    // sanitizeCsvCell neutralizes formula injection (including leading whitespace) and applies RFC 4180 quoting
+    assert.equal(PortalApp.sanitizeCsvCell('=SUM(A1:A5)'), "'=SUM(A1:A5)");
+    assert.equal(PortalApp.sanitizeCsvCell('+1+1'), "'+1+1");
+    assert.equal(PortalApp.sanitizeCsvCell('-2+3'), "'-2+3");
+    assert.equal(PortalApp.sanitizeCsvCell('@CMD'), "'@CMD");
+    assert.equal(PortalApp.sanitizeCsvCell('\t=1+1'), "'\t=1+1");
+    assert.equal(PortalApp.sanitizeCsvCell('\r=1+1'), '"\'\r=1+1"');
+    assert.equal(PortalApp.sanitizeCsvCell('   =EVIL()'), "'   =EVIL()");
+    assert.equal(PortalApp.sanitizeCsvCell('  +cmd'), "'  +cmd");
+    assert.equal(PortalApp.sanitizeCsvCell('Samira; "Team A"'), '"Samira; ""Team A"""');
+    assert.equal(PortalApp.sanitizeCsvCell('Fatima Benali'), 'Fatima Benali');
+
+    // buildClassOverviewCsv: UTF-8 BOM, ';' delimiter, '\r\n' CRLF, formula-safe rows
+    const csv = PortalApp.buildClassOverviewCsv([parsed1, parsed2], { level: '1', onderdeel: 'alle' }, CURRICULUM);
+    assert.equal(csv.startsWith('\uFEFF'), true, 'CSV must begin with UTF-8 BOM');
+    assert.equal(csv.includes('\r\n'), true, 'CSV must use CRLF line endings');
+    const lines = csv.slice(1).split('\r\n');
+    assert.equal(lines.length, 3);
+    assert.ok(lines[0].includes('Student;Bestand;Exportdatum;Selectie'));
+    assert.ok(lines[0].endsWith(';Week 1;Week 2;Week 3;Week 4;Week 5 (Praktijkproef)'));
+    assert.ok(
+      lines[1].startsWith('"\'=HYPERLINK(""http://evil"")";'),
+      'Formula-injected student name must be neutralized and RFC-4180 escaped'
+    );
+    assert.ok(lines[2].startsWith('"Samira; ""Team A""";'));
+  });
+
+  it('Direct share URL preserves backwards-compatible buildLessonEmbedUrl and verifies embed.html, docent.html, and screen-scoped Leescomfort CSS hygiene', () => {
+    const lessonN1 = { level: 1, onderdeel: 'basis', week: 3, title: 'Word Basis' };
+    const lessonN3 = { level: 3, onderdeel: 'excel', week: 5, title: 'Praktijkproef Excel' };
+
+    // Direct share URL defaults empty baseUrl to GitHub Pages absolute URL and omits embed=true
+    assert.equal(
+      PortalApp.buildDirectLessonUrl(lessonN1, '', 'standalone', false),
+      PortalApp.DEFAULT_BASE_URL + 'lessen/niveau-1/week-3.html'
+    );
+    assert.equal(
+      PortalApp.buildDirectLessonUrl(lessonN3, '', 'standalone', true),
+      PortalApp.DEFAULT_BASE_URL + 'lessen/niveau-3/excel/week-5.html?mode=independent'
+    );
+    assert.equal(
+      PortalApp.buildDirectLessonUrl(lessonN3, 'https://school.example/o365/', 'player', false),
+      'https://school.example/o365/les.html?id=n3-excel-w5&lock=1'
+    );
+    assert.equal(
+      PortalApp.buildDirectLessonUrl(lessonN3, 'https://school.example/o365/', 'player', true),
+      'https://school.example/o365/les.html?id=n3-excel-w5&lock=1&mode=independent'
+    );
+    assert.equal(PortalApp.buildDirectLessonUrl({ level: 9, onderdeel: 'word', week: 1 }), '');
+
+    // Backwards compatibility of buildLessonEmbedUrl (relative when baseUrl === '', retains ?embed=true)
+    assert.equal(
+      PortalApp.buildLessonEmbedUrl(lessonN1, '', 'standalone', false),
+      'lessen/niveau-1/week-3.html?embed=true'
+    );
+    assert.equal(
+      PortalApp.buildLessonEmbedUrl(lessonN3, '', 'player', true),
+      'les.html?id=n3-excel-w5&embed=true&lock=1&mode=independent'
+    );
+
+    // embed.html: exact 4 <select> controls and js/qr-svg.js loaded strictly before js/portal.js
+    const embedHtml = fs.readFileSync(path.join(ROOT_DIR, 'embed.html'), 'utf8');
+    const embedSelects = embedHtml.match(/<select\b/gi) || [];
+    assert.equal(embedSelects.length, 4, 'embed.html must preserve exact 4 <select> controls');
+    const qrScriptPos = embedHtml.indexOf('src="js/qr-svg.js"');
+    const portalScriptPos = embedHtml.indexOf('src="js/portal.js"');
+    assert.ok(qrScriptPos > 0 && portalScriptPos > 0, 'embed.html must load both js/qr-svg.js and js/portal.js');
+    assert.ok(qrScriptPos < portalScriptPos, 'embed.html must load js/qr-svg.js strictly before js/portal.js');
+
+    // docent.html: zero <select> controls above #filter-level (first <select> in DOM must be #filter-level)
+    const docentHtml = fs.readFileSync(path.join(ROOT_DIR, 'docent.html'), 'utf8');
+    const docentSelectTags = docentHtml.match(/<select\b[^>]*>/gi) || [];
+    assert.ok(docentSelectTags.length >= 2, 'docent.html must contain filter <select> controls');
+    assert.ok(
+      docentSelectTags[0].includes('id="filter-level"'),
+      'First <select> in docent.html must be #filter-level (zero <select> above it)'
+    );
+    const filterLevelSelectPos = docentHtml.indexOf(docentSelectTags[0]);
+    const beforeFilterLevel = docentHtml.slice(0, filterLevelSelectPos);
+    assert.equal(
+      /<select\b/i.test(beforeFilterLevel),
+      false,
+      'docent.html must have zero <select> elements above #filter-level'
+    );
+
+    // css/game-ui.css must still start with #app { after comments, and all data-reading-large / data-reading-dyslexia
+    // rules in css/portal.css and css/game-ui.css must be strictly nested inside @media screen { ... }
+    function assertReadingRulesScopedToMediaScreen(cssText, relPath) {
+      let inComment = false;
+      let quote = null;
+      let braceDepth = 0;
+      let screenMediaDepth = null;
+      let headerBuf = '';
+      let matchedLarge = 0;
+      let matchedDyslexia = 0;
+
+      for (let i = 0; i < cssText.length; i += 1) {
+        const ch = cssText[i];
+        const next = cssText[i + 1];
+
+        if (inComment) {
+          if (ch === '*' && next === '/') {
+            inComment = false;
+            i += 1;
+          }
+          continue;
+        }
+        if (quote) {
+          if (ch === '\\' && i + 1 < cssText.length) {
+            i += 1;
+            continue;
+          }
+          if (ch === quote) {
+            quote = null;
+          }
+          continue;
+        }
+        if (ch === '"' || ch === "'") {
+          quote = ch;
+          headerBuf += ch;
+          continue;
+        }
+        if (ch === '/' && next === '*') {
+          inComment = true;
+          i += 1;
+          continue;
+        }
+        if (ch === '{') {
+          const prelude = headerBuf.trim();
+          const enteringDepth = braceDepth + 1;
+          if (/^@media\b/i.test(prelude) && /\bscreen\b/i.test(prelude) && !/\bprint\b/i.test(prelude)) {
+            if (screenMediaDepth === null) {
+              screenMediaDepth = enteringDepth;
+            }
+          }
+          if (prelude.includes('data-reading-large')) {
+            matchedLarge += 1;
+            assert.ok(
+              screenMediaDepth !== null && braceDepth >= screenMediaDepth,
+              `${relPath}: data-reading-large rule outside @media screen (${prelude.slice(0, 80)})`
+            );
+          }
+          if (prelude.includes('data-reading-dyslexia')) {
+            matchedDyslexia += 1;
+            assert.ok(
+              screenMediaDepth !== null && braceDepth >= screenMediaDepth,
+              `${relPath}: data-reading-dyslexia rule outside @media screen (${prelude.slice(0, 80)})`
+            );
+          }
+          braceDepth = enteringDepth;
+          headerBuf = '';
+        } else if (ch === '}') {
+          if (screenMediaDepth !== null && braceDepth === screenMediaDepth) {
+            screenMediaDepth = null;
+          }
+          braceDepth -= 1;
+          headerBuf = '';
+        } else if (ch === ';') {
+          headerBuf = '';
+        } else {
+          headerBuf += ch;
+        }
+      }
+
+      assert.ok(matchedLarge >= 1, `${relPath} must define @media screen data-reading-large rules`);
+      assert.ok(matchedDyslexia >= 1, `${relPath} must define @media screen data-reading-dyslexia rules`);
+    }
+
+    assert.throws(() => {
+      assertReadingRulesScopedToMediaScreen('html[data-reading-large="true"] .site-main { font-size: 2rem; }', 'synthetic-top');
+    });
+    assert.throws(() => {
+      assertReadingRulesScopedToMediaScreen('@media print { html[data-reading-dyslexia="true"] .site-main { letter-spacing: 0.1em; } }', 'synthetic-print');
+    });
+
+    const portalCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'portal.css'), 'utf8');
+    const gameUiCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'game-ui.css'), 'utf8');
+    const gameUiNoComments = gameUiCss.replace(/\/\*[\s\S]*?\*\//g, '').trimStart();
+    assert.ok(gameUiNoComments.startsWith('#app {'), 'css/game-ui.css must still start with #app {');
+    assertReadingRulesScopedToMediaScreen(portalCss, 'css/portal.css');
+    assertReadingRulesScopedToMediaScreen(gameUiCss, 'css/game-ui.css');
+  });
+});
+
+// =============================================================================
+// Round 9 (Iter 2): Adversarial Security, Spotlight & Storage Hardening
+// =============================================================================
+describe('Round 9 (Iter 2): Adversarial Security, Spotlight & Storage Hardening', () => {
+  it('parseStudentBackupForClass enforces strict finite numbers, blocks forged passes & Symbol throws, and caps UTF-8 byte length', () => {
+    const forgedPayload = {
+      version: 1,
+      studentName: 'Adversarial Test',
+      results: {
+        // Ghost 0% coercion attempts — MUST be skipped cleanly without throwing
+        'n2-word-w1': { score: null, completedMissions: 3, totalMissions: 3 },
+        'n2-word-w2': { score: '', completedMissions: 3, totalMissions: 3 },
+        'n2-word-w3': { score: false, completedMissions: 3, totalMissions: 3 },
+        'n2-word-w4': { score: [], completedMissions: 3, totalMissions: 3 },
+        'n2-excel-w1': { score: Symbol('x'), completedMissions: 3, totalMissions: 3 },
+        'n2-excel-w2': { score: '   ', completedMissions: 3, totalMissions: 3 },
+        // Forged passed:true attempts via invalid/omitted totalMissions or boolean missions
+        'n2-word-w5': { score: 85, passed: true, completedMissions: 1, totalMissions: null },
+        'n2-excel-w5': { score: 85, passed: true, completedMissions: 1, totalMissions: -3 },
+        'n2-outlook-w5': { score: 85, passed: true, completedMissions: 1, totalMissions: 0 },
+        'n2-powerpoint-w5': { score: 85, passed: true, completedMissions: true, totalMissions: true },
+        'n2-teams-w5': { score: 85, passed: true, completedMissions: 1 },
+        // Valid legacy backup omitting BOTH totalMissions and completedMissions remains backwards-compatible
+        'n2-onedrive-sharepoint-w1': { score: 88, passed: true },
+        'n2-onedrive-sharepoint-w2': { score: 79, passed: true },
+        // Valid Symbol in bestScore/errors must not throw
+        'n2-onedrive-sharepoint-w3': {
+          score: 92,
+          bestScore: Symbol('b'),
+          errors: Symbol('e'),
+          passed: true,
+          completedMissions: 3,
+          totalMissions: 3,
+        },
+      },
+    };
+
+    const parsed = PortalApp.parseStudentBackupForClass(forgedPayload, 'forged.json', CURRICULUM);
+    assert.equal(parsed.ok, true);
+    const res = parsed.record.results;
+
+    // Ghost 0% scores & Symbol score skipped cleanly
+    assert.equal('n2-word-w1' in res, false, 'score: null must be skipped');
+    assert.equal('n2-word-w2' in res, false, 'score: "" must be skipped');
+    assert.equal('n2-word-w3' in res, false, 'score: false must be skipped');
+    assert.equal('n2-word-w4' in res, false, 'score: [] must be skipped');
+    assert.equal('n2-excel-w1' in res, false, 'score: Symbol must be skipped without throwing');
+    assert.equal('n2-excel-w2' in res, false, 'whitespace-only score must be skipped');
+
+    // Forged Week-5 Praktijkproef passes MUST all be blocked
+    assert.equal(res['n2-word-w5'].passed, false, 'totalMissions: null must block forged pass');
+    assert.equal(res['n2-excel-w5'].passed, false, 'totalMissions: -3 must block forged pass');
+    assert.equal(res['n2-outlook-w5'].passed, false, 'totalMissions: 0 must block forged pass');
+    assert.equal(res['n2-powerpoint-w5'].passed, false, 'boolean missions must block forged pass');
+    assert.equal(res['n2-teams-w5'].passed, false, 'completedMissions without totalMissions must block forged pass');
+
+    // Legacy backups omitting both mission counts remain valid based on score >= 80
+    assert.equal(res['n2-onedrive-sharepoint-w1'].passed, true);
+    assert.equal(res['n2-onedrive-sharepoint-w2'].passed, false);
+    assert.equal(res['n2-onedrive-sharepoint-w3'].passed, true);
+    assert.equal(res['n2-onedrive-sharepoint-w3'].bestScore, 92);
+    assert.equal(res['n2-onedrive-sharepoint-w3'].errors, 0);
+
+    // Overview KPIs must report 0 passed exams for forged Word W5
+    const wordOv = PortalApp.computeClassOverview([parsed], { level: '2', onderdeel: 'word' }, CURRICULUM);
+    assert.equal(wordOv.rows[0].examsPassed, 0);
+    assert.equal(wordOv.rows[0].passed, 0);
+    assert.equal(wordOv.rows[0].completed, 1, 'Only w5 was retained; w1..w4 ghost scores were dropped');
+
+    // Multi-byte UTF-8 payload: UTF-16 length 200,035 <= 524,288 yet UTF-8 byte length 600,035 > 524,288 -> MUST reject
+    const multiByteHuge = '{"version":1,"results":{},"pad":"' + '\u20AC'.repeat(200000) + '"}';
+    assert.ok(multiByteHuge.length <= 524288, 'Test string UTF-16 length should be <= 512 KB');
+    assert.ok(Buffer.byteLength(multiByteHuge, 'utf8') > 524288, 'Test string UTF-8 bytes must exceed 512 KB');
+    const hugeRes = PortalApp.parseStudentBackupForClass(multiByteHuge, 'euro.json', CURRICULUM);
+    assert.equal(hugeRes.ok, false, 'Multi-byte UTF-8 backup > 512 KB must be rejected');
+  });
+
+  it('strips C0/DEL control chars from studentName and neutralizes LF/VT/FF/C0 formula-injection payloads in CSV export', () => {
+    const ctrlBackup = {
+      version: 1,
+      studentName: "\u0001=CMD|' /C calc'!A0",
+      results: {
+        'n2-word-w1': { score: 90, passed: true, completedMissions: 3, totalMissions: 3 },
+      },
+    };
+    const parsed = PortalApp.parseStudentBackupForClass(ctrlBackup, 'ctrl.json', CURRICULUM);
+    assert.equal(parsed.ok, true);
+    assert.equal(parsed.record.studentName, "=CMD|' /C calc'!A0", 'C0 control char must be stripped from studentName');
+
+    const csv = PortalApp.buildClassOverviewCsv([parsed.record], { level: '2', onderdeel: 'word' }, CURRICULUM);
+    const dataRow = csv.slice(1).split('\r\n')[1];
+    assert.ok(
+      dataRow.startsWith("'=CMD|") || dataRow.startsWith("\"'=CMD|"),
+      `Expected neutralized CSV row prefix, got: ${JSON.stringify(dataRow.slice(0, 32))}`
+    );
+    assert.equal(dataRow.includes('\u0001'), false, 'No C0 control char may survive into CSV');
+
+    // Direct sanitizeCsvCell checks for LF, VT, FF, NUL, SOH, DEL
+    assert.equal(PortalApp.sanitizeCsvCell('\n=1+1'), '"\'\n=1+1"');
+    assert.equal(PortalApp.sanitizeCsvCell('\v=1+1'), "'=1+1");
+    assert.equal(PortalApp.sanitizeCsvCell('\f=1+1'), "'=1+1");
+    assert.equal(PortalApp.sanitizeCsvCell('\u0001=1+1'), "'=1+1");
+    assert.equal(PortalApp.sanitizeCsvCell('\u0000+2+2'), "'+2+2");
+    assert.equal(PortalApp.sanitizeCsvCell('\u007f@SUM(A1)'), "'@SUM(A1)");
+    assert.equal(PortalApp.sanitizeCsvCell('\ngewone tekst'), '"\'\ngewone tekst"');
+  });
+
+  it('OneDrive spotlight includes SharePoint/OneDrive tab fallback after Recycle Bin restore and spotlight CSS/JS clears sticky header', () => {
+    const odRules = [
+      { type: 'fileShared', fileId: 'f1' },
+      { type: 'fileInFolder', fileId: 'f1', folderId: 'sp-team' },
+      { type: 'fileRenamed', fileId: 'f1' },
+      { type: 'versionRestored', fileId: 'f1', version: '1.0' },
+    ];
+
+    for (const rule of odRules) {
+      const desc = GameCore.resolveSpotlightTarget('onedrive', rule, null);
+      assert.ok(desc, `Expected descriptor for onedrive::${rule.type}`);
+      assert.ok(
+        desc.preconditionSelector.includes('[data-odselect="f1"]'),
+        `${rule.type} must prioritize file selection first`
+      );
+      assert.ok(
+        desc.preconditionSelector.includes('.wex-tab[data-odtab="sharepoint"]:not([aria-selected="true"])'),
+        `${rule.type} must include SharePoint tab fallback`
+      );
+      assert.ok(
+        desc.preconditionSelector.includes('.wex-tab[data-odtab="onedrive"]:not([aria-selected="true"])'),
+        `${rule.type} must include Mijn bestanden tab fallback`
+      );
+      assert.ok(
+        desc.preconditionSelector.indexOf('[data-odselect]') <
+          desc.preconditionSelector.indexOf('.wex-tab[data-odtab="sharepoint"]'),
+        `${rule.type} must check file selection BEFORE tab fallback`
+      );
+    }
+
+    // Mock DOM on Prullenbak (0 [data-odselect] nodes, SharePoint tab unselected) -> resolves to SharePoint tab
+    const sharePointTabEl = {
+      className: 'wex-tab',
+      disabled: false,
+      hidden: false,
+      classList: { contains: (c) => c === 'wex-tab' },
+      getAttribute: (attr) => (attr === 'data-odtab' ? 'sharepoint' : attr === 'aria-selected' ? 'false' : null),
+    };
+    const recycleMockContainer = {
+      querySelector(sel) {
+        if (sel === '.wex-tab[data-odtab="sharepoint"]:not([aria-selected="true"])') {
+          return sharePointTabEl;
+        }
+        return null;
+      },
+    };
+    const resolvedRecycle = GameCore.resolveSpotlightTarget(
+      'onedrive',
+      { type: 'versionRestored', fileId: 'f1', version: '1.0' },
+      recycleMockContainer
+    );
+    assert.equal(resolvedRecycle.stage, 'precondition');
+    assert.equal(resolvedRecycle.element, sharePointTabEl);
+    assert.ok(
+      resolvedRecycle.preconditionMessage.includes('SharePoint'),
+      `Expected Dutch tab guidance message, got: ${resolvedRecycle.preconditionMessage}`
+    );
+
+    // Mock DOM on SharePoint with f1 visible -> resolves to f1 file row first
+    const fileRowEl = {
+      className: 'wex-icon-btn wex-details-name',
+      disabled: false,
+      hidden: false,
+      classList: { contains: () => false },
+      getAttribute: () => null,
+    };
+    const spMockContainer = {
+      querySelector(sel) {
+        if (sel === '[data-odselect="f1"]') {
+          return fileRowEl;
+        }
+        if (sel === '.wex-tab[data-odtab="onedrive"]:not([aria-selected="true"])') {
+          return sharePointTabEl;
+        }
+        return null;
+      },
+    };
+    const resolvedFile = GameCore.resolveSpotlightTarget(
+      'onedrive',
+      { type: 'versionRestored', fileId: 'f1', version: '1.0' },
+      spMockContainer
+    );
+    assert.equal(resolvedFile.stage, 'precondition');
+    assert.equal(resolvedFile.element, fileRowEl);
+    assert.ok(resolvedFile.preconditionMessage.includes('Selecteer eerst het bestand'));
+
+    // Verify spotlight scroll-margin-top in css/game-ui.css and block: 'center' in js/game-core.js
+    const gameUiCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'game-ui.css'), 'utf8');
+    const pulseBlockMatch = gameUiCss.match(/\.o365-spotlight-pulse\s*\{[^}]*\}/);
+    assert.ok(pulseBlockMatch, 'css/game-ui.css must define .o365-spotlight-pulse');
+    assert.ok(
+      /scroll-margin-top\s*:\s*96px\s*;/.test(pulseBlockMatch[0]),
+      '.o365-spotlight-pulse must set scroll-margin-top: 96px'
+    );
+    assert.ok(
+      /scroll-margin-bottom\s*:\s*24px\s*;/.test(pulseBlockMatch[0]),
+      '.o365-spotlight-pulse must set scroll-margin-bottom: 24px'
+    );
+
+    const gameCoreSrc = fs.readFileSync(path.join(ROOT_DIR, 'js', 'game-core.js'), 'utf8');
+    assert.ok(
+      /spotlightEl\.scrollIntoView\(\{[\s\S]{0,160}block:\s*'center'/.test(gameCoreSrc),
+      "js/game-core.js spotlightEl.scrollIntoView must use block: 'center'"
+    );
+  });
+
+  it('SafeStorage.sanitizeLessonDraft catches hostile throwing getters and createSpeechHelper guards rapid same-scope stop/restart', () => {
+    const { SafeStorage } = require(path.join(ROOT_DIR, 'js', 'storage.js'));
+    const nowIso = new Date().toISOString();
+
+    const hostileTop = {};
+    Object.defineProperty(hostileTop, 'version', {
+      enumerable: true,
+      get() {
+        throw new Error('hostile version getter');
+      },
+    });
+    assert.equal(SafeStorage.sanitizeLessonDraft(hostileTop), null);
+
+    const hostileMissions = {};
+    Object.defineProperty(hostileMissions, 'm1', {
+      enumerable: true,
+      get() {
+        throw new Error('hostile mission getter');
+      },
+    });
+    assert.equal(
+      SafeStorage.sanitizeLessonDraft({
+        version: 1,
+        savedAt: nowIso,
+        missions: hostileMissions,
+      }),
+      null
+    );
+
+    const hostileEntry = {};
+    Object.defineProperty(hostileEntry, 'completed', {
+      enumerable: true,
+      get() {
+        throw new Error('hostile completed getter');
+      },
+    });
+    assert.equal(
+      SafeStorage.sanitizeLessonDraft({
+        version: 1,
+        savedAt: nowIso,
+        missions: { m1: hostileEntry },
+      }),
+      null
+    );
+
+    // createSpeechHelper rapid same-scope stop/restart race guard
+    const spokenUtterances = [];
+    const mockWin = {
+      speechSynthesis: {
+        speak(u) {
+          spokenUtterances.push(u);
+        },
+        cancel() {},
+        getVoices() {
+          return [];
+        },
+      },
+      SpeechSynthesisUtterance: function MockUtterance(text) {
+        this.text = text;
+        this.lang = '';
+        this.rate = 1;
+        this.onend = null;
+        this.onerror = null;
+      },
+    };
+
+    const helper = GameCore.createSpeechHelper(mockWin);
+    const scopeHistory = [];
+    helper.onStateChange((s) => scopeHistory.push(s));
+
+    assert.equal(helper.speak('Eerste opdracht', { scope: 'briefing' }), true);
+    assert.equal(helper.getActiveScope(), 'briefing');
+    const firstUtter = spokenUtterances[0];
+
+    // Stop and immediately restart the SAME scope before stale firstUtter.onerror arrives
+    helper.stop();
+    assert.equal(helper.getActiveScope(), '');
+    assert.equal(helper.speak('Tweede opdracht', { scope: 'briefing' }), true);
+    assert.equal(helper.getActiveScope(), 'briefing');
+    const secondUtter = spokenUtterances[1];
+
+    // Late async onerror & onend from cancelled first utterance MUST NOT clear activeScope
+    firstUtter.onerror();
+    firstUtter.onend();
+    assert.equal(helper.getActiveScope(), 'briefing', 'Stale onerror/onend must not clear active speech scope');
+    assert.equal(helper.isSpeaking('briefing'), true);
+
+    // Genuine onend from current utterance clears activeScope cleanly
+    secondUtter.onend();
+    assert.equal(helper.getActiveScope(), '');
+    assert.equal(helper.isSpeaking(), false);
+    assert.deepEqual(scopeHistory, ['briefing', '', 'briefing', '']);
+  });
+});
