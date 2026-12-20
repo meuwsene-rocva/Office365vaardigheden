@@ -22,8 +22,8 @@
     ],
     "leerdoelen": [
       "Richt een werkblad overzichtelijk in met duidelijke kolomkoppen, passende kolombreedte en logische gegevensinvoer.",
-      "Past getalnotaties zoals Valuta (€) en hele getallen toe zonder eurotekens handmatig in cellen te typen.",
-      "Geeft een koprij en totaalregel een verzorgde, goed leesbare celopmaak voor collega’s in het magazijn."
+      "Past getalnotaties zoals Valuta (€) en Procent (%) toe zonder valuta- of procenttekens handmatig in cellen te typen.",
+      "Blokkeert de bovenste koprij en maakt een gegevensbereik op als overzichtelijke Excel-tabel voor collega’s in het magazijn."
     ],
     "lesopbouw": [
       {
@@ -204,8 +204,8 @@
         "id": "n2-excel-w1-m3",
         "title": "Opdracht 3: Koprij blokkeren en opmaken als tabel",
         "engine": "excel",
-        "briefing": "Zorg dat de kolomkoppen altijd zichtbaar blijven: kies op tabblad Beeld voor \"Titels blokkeren → Bovenste rij blokkeren\" en maak het bereik op tabblad Start op via \"Tabel ▾ → Opmaken als tabel\".",
-        "hint": "Ga naar Beeld → Titels blokkeren voor de koprij en Start → Tabel ▾ → Opmaken als tabel (of Ctrl+T).",
+        "briefing": "Zorg dat de kolomkoppen altijd zichtbaar blijven: kies op tabblad Beeld voor \"Titels blokkeren → Bovenste rij blokkeren\" en maak het bereik op tabblad Start op via \"Tabel ▾ → Tabelstijl Groen (Medium)\".",
+        "hint": "Ga naar Beeld → Titels blokkeren voor de koprij en Start → Tabel ▾ → Tabelstijl Groen (Medium) (of Ctrl+T).",
         "checklist": [
           {
             "id": "c1",
@@ -285,9 +285,9 @@
       "5.1 (Niveau A)"
     ],
     "leerdoelen": [
-      "Bouwt werkende Nederlandse of Engelse basisformules (=SOM/SUM, =GEMIDDELDE/AVERAGE, =MIN, =MAX) met celbereiken.",
-      "Verklaart waarom een dynamische formule met celverwijzingen altijd beter is dan een handmatig ingetypt eindbedrag.",
-      "Controleert of een formule direct automatisch meerekent zodra een dagomzet verandert."
+      "Berekent weektotaal en gemiddelde met echte dynamische celformules (=SOM/SUM en =GEMIDDELDE/AVERAGE) zonder eindbedragen hard in te typen.",
+      "Bepaalt automatisch de laagste en hoogste dagomzet in een verkoopoverzicht met de functies =MIN en =MAX.",
+      "Telt het aantal ingevulde diensten met =AANTAL (COUNT) en sommeert gewerkte uren met =SOM zodat wijzigingen direct meerekenen."
     ],
     "lesopbouw": [
       {
@@ -627,8 +627,8 @@
     ],
     "leerdoelen": [
       "Gebruikt de vulgreep (AutoFill) om reeksen en relatieve vermenigvuldigingsformules foutloos door te voeren.",
-      "Herleidt veelvoorkomende Excel-foutcodes (#NAAM?, #DEEL/0!, #WAARDE!) tot hun concrete oorzaak.",
-      "Herstelt kapotte formules in een bestaande urenstaat zonder handmatige data te verliezen."
+      "Herleidt en herstelt veelvoorkomende Excel-foutcodes (#NAAM?, #DEEL/0!, #WAARDE!) zonder handmatige data te verliezen.",
+      "Berekent nettoprijzen na een vaste korting met een vermenigvuldigingsformule en voert deze foutloos door over alle productrijen."
     ],
     "lesopbouw": [
       {
@@ -678,7 +678,7 @@
         "title": "Opdracht 1: Regelbedragen uitrekenen en doorvoeren met de vulgreep",
         "engine": "excel",
         "briefing": "Reken in cel D2 het regelbedrag uit met =B2*C2 en gebruik daarna op tabblad Start de knop \"Doorvoeren ▾\" om D3 en D4 automatisch te laten berekenen.",
-        "hint": "Typ =B2*C2 in D2, druk op Enter en klik op \"Doorvoeren ▾\" op tabblad Start.",
+        "hint": "Typ =B2*C2 in D2, bevestig met Ctrl+Enter (of klik na Enter opnieuw op cel D2) en klik daarna op \"Doorvoeren ▾\" op tabblad Start (of sleep de groene vulgreep naar D4).",
         "checklist": [
           {
             "id": "c1",
@@ -867,7 +867,7 @@
         "title": "Opdracht 3: Nettoprijs met vaste korting berekenen over alle rijen",
         "engine": "excel",
         "briefing": "Bereken in cel C2 de prijs na 10% korting (=B2*0,9 of =B2*0.9) en voer de formule door naar C3 en C4 met de vulgreep.",
-        "hint": "Typ =B2*0.9 in C2, druk op Enter en klik op Start op \"Doorvoeren ▾\".",
+        "hint": "Typ =B2*0,9 (of =B2*0.9) in C2, bevestig met Ctrl+Enter (of klik na Enter opnieuw op cel C2) en klik op Start op \"Doorvoeren ▾\" (of sleep de vulgreep naar C4).",
         "checklist": [
           {
             "id": "c1",
@@ -959,8 +959,8 @@
       "3.1 (Niveau B)"
     ],
     "leerdoelen": [
-      "Sorteert een bestellijst op bedrag of datum zonder dat rijen uit elkaar getrokken worden.",
-      "Past een filter toe om gericht alleen de bestellingen van één specifiek filiaal te tonen.",
+      "Blokkeert de koprij en sorteert een verkooplijst van hoog naar laag zonder dat rijen uit elkaar getrokken worden.",
+      "Maakt een verkoopoverzicht op als Excel-tabel en past een filter toe om alleen de bestellingen van één specifieke categorie te tonen.",
       "Maakt een overzichtelijke kolomgrafiek met duidelijke grafiektitel op basis van het juiste gegevensbereik."
     ],
     "lesopbouw": [
@@ -1094,8 +1094,8 @@
         "id": "n2-excel-w4-m2",
         "title": "Opdracht 2: Filteren op specifieke categorie in verkoopoverzicht",
         "engine": "excel",
-        "briefing": "Maak van het verkoopoverzicht op tabblad \"Start\" eerst een overzichtelijke Excel-tabel (\"Tabel ▾ → Opmaken als tabel\", of Ctrl+T) en filter daarna op tabblad \"Gegevens\" op \"Bakkerij\" zodat alleen de relevante regel in beeld blijft.",
-        "hint": "Klik op tabblad Start op \"Tabel ▾ → Opmaken als tabel\" (of druk op Ctrl+T) en filter daarna op tabblad Gegevens op \"Bakkerij\".",
+        "briefing": "Maak van het verkoopoverzicht op tabblad \"Start\" eerst een overzichtelijke Excel-tabel (\"Tabel ▾ → Tabelstijl Groen (Medium)\", of Ctrl+T) en filter daarna op tabblad \"Gegevens\" op \"Bakkerij\" zodat alleen de relevante regel in beeld blijft.",
+        "hint": "Klik op tabblad Start op \"Tabel ▾ → Tabelstijl Groen (Medium)\" (of druk op Ctrl+T) en filter daarna op tabblad Gegevens op \"Bakkerij\".",
         "checklist": [
           {
             "id": "c1",
@@ -1236,9 +1236,9 @@
       "5.1 (Niveau B)"
     ],
     "leerdoelen": [
-      "Richt een compleet afdelingsbudget in met correcte valuta-opmaak, basisformules (=SOM, =GEMIDDELDE, =MIN, =MAX) en doorgevoerde rijen.",
-      "Spoort een opzettelijke formulefout op, sorteert de tabel en maakt een leesbare grafiek voor het teamoverleg.",
-      "Behaalt minimaal 80% op de Praktijkproef Excel Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Berekent regelbedragen en weektotaal van een afdelingsbudget met doorgevoerde formules en =SOM, inclusief juiste € Valuta-notatie.",
+      "Analyseert weekverkopen zelfstandig met de dynamische functies =GEMIDDELDE en =MAX zonder handmatige uitkomsten in te typen.",
+      "Sorteert verkoopcijfers van hoog naar laag, maakt een leesbare verkoopgrafiek en hernoemt het werkblad netjes (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

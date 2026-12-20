@@ -38,7 +38,7 @@
       fade: 'Vervagen',
       push: 'Duwen',
       wipe: 'Vegen',
-      morph: 'Morphing',
+      morph: 'Morph',
     },
     animation: {
       none: 'Geen',
@@ -53,6 +53,11 @@
     const map = PPT_LABELS[category];
     const key = String(value === null || value === undefined ? '' : value);
     return (map && map[key]) || key;
+  }
+
+  function displayAnimLabel(value) {
+    if (String(value || '') === 'motion-path') return 'Bewegingspad';
+    return formatPptLabel('animation', value);
   }
 
   function ico(name) {
@@ -165,6 +170,19 @@
     return minLen;
   }
 
+  function objectNeedsAltText(obj, config) {
+    if (!obj || obj.type === 'text') return false;
+    if (obj.type === 'image') return true;
+    const cfg = config && typeof config === 'object' ? config : {};
+    const rules = cfg.checks && typeof cfg.checks === 'object' ? cfg.checks : {};
+    return Object.keys(rules).some(function (k) {
+      const r = rules[k];
+      if (!r || r.type !== 'objectAltText') return false;
+      if (r.minLength === 0) return false;
+      return !r.objectType || r.objectType === obj.type;
+    });
+  }
+
   function createInitialState(config) {
     const cfg = config && typeof config === 'object' ? config : {};
     const defaultSlides = [
@@ -177,6 +195,7 @@
         hidden: false,
         transition: 'none',
         notes: '',
+        comments: [],
         objects: [
           { id: 'o1', type: 'text', label: 'Hoofdpunten', content: 'Stagebedrijf, taken en leerdoelen', altText: '', aligned: false, grouped: false, animation: 'none', zIndex: 1, bold: false, italic: false, underline: false },
         ],
@@ -190,6 +209,7 @@
         hidden: false,
         transition: 'none',
         notes: '',
+        comments: [],
         objects: [
           { id: 'o2', type: 'image', label: 'Werkplekfoto', content: 'Foto van balie en voorraadbeheer', altText: '', aligned: false, grouped: false, animation: 'none', zIndex: 1, bold: false, italic: false, underline: false },
         ],
@@ -209,6 +229,7 @@
             notes: String(s.notes || ''),
             hyperlinkTarget: String(s.hyperlinkTarget || ''),
             hasZoom: Boolean(s.hasZoom),
+            comments: Array.isArray(s.comments) ? cloneDeep(s.comments) : [],
             objects: Array.isArray(s.objects)
               ? s.objects.map(function (o, oIdx) {
                   return {
@@ -407,6 +428,11 @@
           openTabs.animaties = true;
           break;
         case 'slideHidden':
+          openTabs.presenteren = true;
+          if (state.slides.length <= (Number(rule.slideIndex) || 0)) {
+            openTabs.start = true;
+          }
+          break;
         case 'presenterOrExport':
           openTabs.presenteren = true;
           if (rule.accessibilityChecked) openTabs.controleren = true;
@@ -718,7 +744,10 @@
         '<div class="ribbon-menu__section">Objecten schikken</div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="align-obj"><span>Netjes uitlijnen</span>' + (obj && obj.aligned ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="group-objs"><span>Objecten groeperen</span><span class="office-ctx-kbd">Ctrl+G</span>' + (obj && obj.grouped ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="ungroup-objs"><span>Groepering opheffen</span><span class="office-ctx-kbd">Ctrl+Shift+G</span></button>';
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="ungroup-objs"><span>Groepering opheffen</span><span class="office-ctx-kbd">Ctrl+Shift+G</span></button>' +
+        '<div class="ribbon-menu__divider"></div>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="layer-obj" data-val="front"><span>Naar voorgrond</span></button>' +
+        '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="layer-obj" data-val="back"><span>Naar achtergrond</span></button>';
       const zoomMenu =
         '<div class="ribbon-menu__section">Koppelingen &amp; Zoom</div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="add-zoom"><span class="ribbon-menu__item-text"><span>Overzichtszoom / Dia-hyperlink</span><span class="ribbon-menu__sub">Interactief navigeren tijdens presentatie</span></span><span class="office-ctx-kbd">Ctrl+K</span>' + (sl.hasZoom ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
@@ -740,12 +769,15 @@
         '<div class="ribbon-menu__section">Overgang naar deze dia</div>' +
         '<button type="button" class="ribbon-menu__item' + (sl.transition === 'none' ? ' is-selected' : '') + '" role="menuitem" data-pact="transition" data-val="none"><span>Geen</span>' + (sl.transition === 'none' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item' + (sl.transition === 'fade' ? ' is-selected' : '') + '" role="menuitem" data-pact="transition" data-val="fade"><span>Vervagen (Rustig zakelijk)</span>' + (sl.transition === 'fade' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (sl.transition === 'push' ? ' is-selected' : '') + '" role="menuitem" data-pact="transition" data-val="push"><span>Duwen</span>' + (sl.transition === 'push' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item' + (sl.transition === 'morph' ? ' is-selected' : '') + '" role="menuitem" data-pact="transition" data-val="morph"><span>Morph (Vloeiende overgang)</span>' + (sl.transition === 'morph' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<div class="ribbon-menu__divider"></div>' +
         '<button type="button" class="ribbon-menu__item" role="menuitem" data-pact="transition-all"><span>Overgang op alle dia’s toepassen</span></button>';
       const animMenu =
         '<div class="ribbon-menu__section">Objectanimatie</div>' +
         '<button type="button" class="ribbon-menu__item' + (obj && obj.animation === 'appear' ? ' is-selected' : '') + '" role="menuitem" data-pact="animate" data-val="appear"><span>Verschijnen</span>' + (obj && obj.animation === 'appear' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (obj && obj.animation === 'fade' ? ' is-selected' : '') + '" role="menuitem" data-pact="animate" data-val="fade"><span>Vervagen</span>' + (obj && obj.animation === 'fade' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
+        '<button type="button" class="ribbon-menu__item' + (obj && obj.animation === 'fly-in' ? ' is-selected' : '') + '" role="menuitem" data-pact="animate" data-val="fly-in"><span>Binnenvliegen</span>' + (obj && obj.animation === 'fly-in' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
         '<button type="button" class="ribbon-menu__item' + (obj && obj.animation === 'motion-path' ? ' is-selected' : '') + '" role="menuitem" data-pact="animate" data-val="motion-path"><span>Bewegingspad</span>' + (obj && obj.animation === 'motion-path' ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
       const expMenu =
         '<div class="ribbon-menu__section">Exporteren</div>' +
@@ -1011,6 +1043,7 @@
         notes: '',
         hyperlinkTarget: '',
         hasZoom: false,
+        comments: [],
         objects: [{ id: 'o' + n + '_1', type: 'text', label: 'Tekstvak', content: 'Kernpunt invullen', altText: '', aligned: false, grouped: false, animation: 'none', zIndex: 1, bold: false, italic: false, underline: false }],
       });
       state.selectedSlideIndex = state.slides.length - 1;
@@ -1343,7 +1376,7 @@
           : '';
         return (
           headerHtml +
-          '<button type="button" class="ppt-thumb ppt-thumb--mini' + (idx === state.selectedSlideIndex ? ' is-selected' : '') + (s.hidden ? ' is-hidden-slide' : '') + '" draggable="true" data-slide-idx="' + idx + '" title="Dia ' + (idx + 1) + ' — Sleep om diavolgorde te wijzigen · Rechtermuisknop voor diamenu">' +
+          '<button type="button" class="ppt-thumb ppt-thumb--mini' + (idx === state.selectedSlideIndex ? ' is-selected' : '') + (s.hidden ? ' is-hidden-slide' : '') + '" draggable="true" data-slide-idx="' + idx + '"' + (idx === state.selectedSlideIndex ? ' aria-current="true"' : '') + ' title="Dia ' + (idx + 1) + ' — Sleep om diavolgorde te wijzigen · Rechtermuisknop voor diamenu">' +
             '<span class="ppt-thumb__num" aria-hidden="true">' + (idx + 1) + '</span>' +
             '<span class="ppt-thumb__preview' + (state.master.theme !== 'default' ? ' ppt-thumb__preview--' + state.master.theme : '') + '">' +
               '<strong class="ppt-thumb__mini-title">' + (idx + 1) + '. ' + escapeHtml(s.title || 'Naamloze dia') + '</strong>' +
@@ -1365,7 +1398,7 @@
       const objsHtml = sl.objects.map(function (o) {
         const isSel = obj && o.id === obj.id;
         const visualHtml = renderObjectRichVisual(o);
-        const needsAltText = o.type !== 'text';
+        const needsAltText = objectNeedsAltText(o, cfg);
         const altLen = String(o.altText || '').trim().length;
         const altOk = altLen >= requiredAltMinLen;
         const metaParts = [];
@@ -1379,12 +1412,13 @@
         let animOrderBadge = '';
         if (o.animation && o.animation !== 'none') {
           animOrderCounter += 1;
-          metaParts.push('Animatie: ' + formatPptLabel('animation', o.animation));
-          animOrderBadge = '<span class="ppt-anim-badge" data-panim-order="' + animOrderCounter + '" title="Animatievolgorde ' + animOrderCounter + ': ' + escapeHtml(formatPptLabel('animation', o.animation)) + '">' + animOrderCounter + '</span>';
+          const animLbl = displayAnimLabel(o.animation);
+          metaParts.push('Animatie: ' + animLbl);
+          animOrderBadge = '<span class="ppt-anim-badge" data-panim-order="' + animOrderCounter + '" title="Animatievolgorde ' + animOrderCounter + ': ' + escapeHtml(animLbl) + '">' + animOrderCounter + '</span>';
         }
         const badgeCls = needsAltText ? (altOk ? 'sim-badge--ok' : 'sim-badge--warn') : 'sim-badge--ok';
         const objBadgeHtml = metaParts.length > 0
-          ? '<span class="sim-badge ' + badgeCls + '">' + escapeHtml(metaParts.join(' · ')) + '</span>'
+          ? '<span class="sim-badge ' + badgeCls + '" data-pobj-badge="' + escapeHtml(o.id) + '">' + escapeHtml(metaParts.join(' · ')) + '</span>'
           : '';
         const editorCls = 'ppt-obj__editor' +
           (o.bold ? ' ppt-obj__editor--bold' : '') +
@@ -1403,7 +1437,7 @@
             '<span class="ppt-handle ppt-handle--w" aria-hidden="true"></span>'
           : '';
         return (
-          '<div class="ppt-obj ppt-obj--editable' + (isSel ? ' is-selected' : '') + (o.grouped ? ' is-grouped' : '') + objPreviewCls + '" data-obj-id="' + escapeHtml(o.id) + '" title="Klik om direct op de dia te typen · Rechtermuisknop voor objectmenu">' +
+          '<div class="ppt-obj ppt-obj--editable' + (isSel ? ' is-selected' : '') + (o.grouped ? ' is-grouped' : '') + objPreviewCls + '" data-obj-id="' + escapeHtml(o.id) + '" style="z-index:' + (Number(o.zIndex) || 1) + ';" title="Klik om direct op de dia te typen · Rechtermuisknop voor objectmenu">' +
             handlesHtml +
             animOrderBadge +
             '<div class="ppt-obj__meta">' +
@@ -1416,10 +1450,26 @@
         );
       }).join('');
 
+      const slideComments = Array.isArray(sl.comments) ? sl.comments : [];
+      const commentsListHtml = slideComments.length > 0
+        ? '<div class="ppt-comments-list">' + slideComments.map(function (cm) {
+            return '<div class="ppt-comment-item' + (cm.resolved ? ' is-resolved' : '') + '">' +
+              '<span><strong>' + escapeHtml(cm.author || 'Student') + ':</strong> ' + escapeHtml(cm.text) + '</span>' +
+              '<button type="button" class="sim-btn" data-pact="resolve-comment" data-val="' + escapeHtml(cm.id) + '" aria-pressed="' + Boolean(cm.resolved) + '">' + (cm.resolved ? '✓ Opgelost' : 'Oplossen') + '</button>' +
+            '</div>';
+          }).join('') + '</div>'
+        : '<span class="ppt-comments-empty">Nog geen opmerkingen op deze dia.</span>';
       const commentsPaneHtml = ui.showComments
         ? '<div class="ppt-comments-bar" role="region" aria-label="Opmerkingen bij dia">' +
-            '<span><strong>Opmerkingen (Dia ' + (state.selectedSlideIndex + 1) + '):</strong> Nog geen opmerkingen van collega’s op deze dia.</span>' +
-            '<button type="button" class="sim-btn" data-pact="toggle-comments">Sluiten</button>' +
+            '<div class="ppt-comments-bar__head">' +
+              '<strong>Opmerkingen (Dia ' + (state.selectedSlideIndex + 1) + ' · ' + slideComments.length + ')</strong>' +
+              '<button type="button" class="sim-btn" data-pact="toggle-comments">Sluiten</button>' +
+            '</div>' +
+            commentsListHtml +
+            '<div class="ppt-comments-bar__form">' +
+              '<input type="text" class="sim-input" style="flex:1 1 180px;" data-pinput="slide-comment" placeholder="Nieuwe opmerking bij deze dia..." aria-label="Nieuwe opmerking bij dia">' +
+              '<button type="button" class="sim-btn sim-btn--primary" data-pact="add-comment">Opmerking plaatsen</button>' +
+            '</div>' +
           '</div>'
         : '';
 
@@ -1463,10 +1513,10 @@
         : '';
 
       const mainWorkspaceHtml = ui.viewMode === 'sorter'
-        ? '<div class="ppt-sorter-grid" role="listbox" aria-label="Diasorteerder">' +
+        ? '<div class="ppt-sorter-grid" role="region" aria-label="Diasorteerder">' +
             state.slides.map(function (s, idx) {
               return (
-                '<button type="button" class="ppt-sorter-card' + (idx === state.selectedSlideIndex ? ' is-selected' : '') + (s.hidden ? ' is-hidden-slide' : '') + '" draggable="true" data-slide-idx="' + idx + '">' +
+                '<button type="button" class="ppt-sorter-card' + (idx === state.selectedSlideIndex ? ' is-selected' : '') + (s.hidden ? ' is-hidden-slide' : '') + '" draggable="true" data-slide-idx="' + idx + '"' + (idx === state.selectedSlideIndex ? ' aria-current="true"' : '') + '>' +
                   '<span class="sim-badge">Dia ' + (idx + 1) + ' · ' + escapeHtml(formatPptLabel('layout', s.layout)) + '</span>' +
                   '<strong>' + escapeHtml(s.title) + '</strong>' +
                   '<span>Sectie: ' + escapeHtml(s.section) + (s.transition !== 'none' ? ' · ' + escapeHtml(formatPptLabel('transition', s.transition)) : '') + '</span>' +
@@ -1475,7 +1525,7 @@
             }).join('') +
           '</div>'
         : '<div class="ppt-layout' + (ui.viewMode === 'reading' ? ' ppt-layout--reading' : '') + '">' +
-            (ui.viewMode === 'reading' ? '' : '<div class="ppt-thumbs" role="listbox" aria-label="Dia-overzicht">' + thumbsHtml + '</div>') +
+            (ui.viewMode === 'reading' ? '' : '<div class="ppt-thumbs" role="navigation" aria-label="Dia-overzicht">' + thumbsHtml + '</div>') +
             '<div class="ppt-stage ppt-stage--desk">' +
               '<div class="ppt-canvas ppt-canvas--var-' + escapeHtml(ui.variant) + canvasThemeCls + '"' + canvasZoomStyle + '>' +
                 (state.master.logoAdded ? renderMasterLogoHtml(state.master.theme) : '') +
@@ -1858,7 +1908,7 @@
             sync('Objecten op de dia gegroepeerd via contextmenu.');
           } else if (act === 'animate' && obj) {
             obj.animation = val;
-            sync('Animatie "' + formatPptLabel('animation', val) + '" gekoppeld aan ' + obj.label + ' via contextmenu.');
+            sync('Animatie "' + displayAnimLabel(val) + '" gekoppeld aan ' + obj.label + ' via contextmenu.');
           } else if (act === 'edit-alt') {
             ui.focusAlt = true;
             render();
@@ -2036,16 +2086,49 @@
       if (altInpLive) {
         altInpLive.addEventListener('input', function () {
           const obj = curObj();
-          if (obj && this.value.trim().length >= requiredAltMinLen) {
+          if (obj) {
             obj.altText = this.value.trim();
+            const badgeEl = containerEl.querySelector('[data-pobj-badge="' + obj.id + '"]');
+            if (badgeEl) {
+              const needsAlt = objectNeedsAltText(obj, cfg);
+              const altLen = obj.altText.length;
+              const altOk = altLen >= requiredAltMinLen;
+              const parts = [];
+              if (needsAlt) {
+                parts.push(altOk ? 'Alt-tekst OK' : (altLen > 0 ? 'Alt-tekst te kort (' + altLen + '/' + requiredAltMinLen + ')' : 'Geen alt-tekst'));
+              } else if (obj.altText) {
+                parts.push('Alt-tekst OK');
+              }
+              if (obj.aligned) parts.push('Uitgelijnd');
+              if (obj.grouped) parts.push('Gegroepeerd');
+              if (obj.animation && obj.animation !== 'none') parts.push('Animatie: ' + displayAnimLabel(obj.animation));
+              badgeEl.textContent = parts.join(' · ');
+              badgeEl.classList.toggle('sim-badge--ok', !needsAlt || altOk);
+              badgeEl.classList.toggle('sim-badge--warn', needsAlt && !altOk);
+            }
             evaluateLive();
           }
+        });
+        altInpLive.addEventListener('blur', function () {
+          recordHistory();
         });
         altInpLive.addEventListener('keydown', function (ev) {
           if (ev.key === 'Enter') {
             ev.preventDefault();
             const saveBtn = containerEl.querySelector('[data-pact="save-obj"]');
             if (saveBtn) saveBtn.click();
+          }
+        });
+      }
+
+      const slideCommentInp = containerEl.querySelector('[data-pinput="slide-comment"]');
+      if (slideCommentInp) {
+        slideCommentInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        slideCommentInp.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const btn = containerEl.querySelector('[data-pact="add-comment"]');
+            if (btn) btn.click();
           }
         });
       }
@@ -2196,7 +2279,7 @@
                 : sl.objects.find(function (o) { return o.animation && o.animation !== 'none'; });
               if (!targetAnimObj) {
                 if (api && typeof api.showFeedback === 'function') {
-                  api.showFeedback('Kies eerst een objectanimatie (zoals Verschijnen, Vervagen of Invliegen) om een voorbeeld af te spelen.', 'info');
+                  api.showFeedback('Kies eerst een objectanimatie (zoals Verschijnen, Vervagen of Binnenvliegen) om een voorbeeld af te spelen.', 'info');
                 }
                 return;
               }
@@ -2214,7 +2297,7 @@
                 const oEl = targetId ? containerEl.querySelector('.ppt-obj[data-obj-id="' + targetId + '"]') : null;
                 if (oEl && cls) oEl.classList.remove(cls);
               }, 550);
-              evaluateLive('Voorbeeld van animatie "' + formatPptLabel('animation', targetAnimObj.animation) + '" op "' + targetAnimObj.label + '" afgespeeld.', 'info');
+              evaluateLive('Voorbeeld van animatie "' + displayAnimLabel(targetAnimObj.animation) + '" op "' + targetAnimObj.label + '" afgespeeld.', 'info');
             }
           } else if (act === 'variant') {
             ui.variant = val || 'orange';
@@ -2241,6 +2324,31 @@
           } else if (act === 'toggle-comments') {
             ui.showComments = !ui.showComments;
             render();
+          } else if (act === 'add-comment') {
+            const cInp = containerEl.querySelector('[data-pinput="slide-comment"]');
+            const txt = cInp ? cInp.value.trim() : '';
+            if (!txt) {
+              if (api && typeof api.showFeedback === 'function') {
+                api.showFeedback('Typ eerst een opmerking voordat je deze plaatst.', 'info');
+              }
+              return;
+            }
+            if (!Array.isArray(sl.comments)) sl.comments = [];
+            sl.comments.push({
+              id: 'cm_' + (sl.comments.length + 1) + '_' + Date.now().toString(36).slice(-3),
+              author: 'Student',
+              text: txt,
+              resolved: false,
+            });
+            sync('Opmerking toegevoegd bij dia ' + (state.selectedSlideIndex + 1) + '.', 'info');
+          } else if (act === 'resolve-comment' && val) {
+            if (Array.isArray(sl.comments)) {
+              const targetCm = sl.comments.find(function (cm) { return cm.id === val; });
+              if (targetCm) {
+                targetCm.resolved = !targetCm.resolved;
+                sync(targetCm.resolved ? 'Opmerking gemarkeerd als opgelost.' : 'Opmerking heropend.', 'info');
+              }
+            }
           } else if (act === 'share-deck') {
             ui.shareOpen = !ui.shareOpen;
             ui.shareCopied = false;
@@ -2368,6 +2476,25 @@
               sl.objects[k].aligned = true;
             }
             sync('Objecten op deze dia strak uitgelijnd.');
+          } else if (act === 'layer-obj') {
+            if (!obj) {
+              if (api && typeof api.showFeedback === 'function') {
+                api.showFeedback('Selecteer of voeg eerst een object op de dia toe om de laagvolgorde aan te passen.', 'info');
+              }
+              return;
+            }
+            const oIdx = sl.objects.findIndex(function (o) { return o.id === obj.id; });
+            if (oIdx !== -1 && sl.objects.length > 1) {
+              const moved = sl.objects.splice(oIdx, 1)[0];
+              if (val === 'front') sl.objects.push(moved);
+              else sl.objects.unshift(moved);
+              for (let zi = 0; zi < sl.objects.length; zi += 1) {
+                sl.objects[zi].zIndex = zi + 1;
+              }
+            } else {
+              obj.zIndex = val === 'front' ? Math.max(2, (Number(obj.zIndex) || 1) + 1) : 1;
+            }
+            sync(val === 'front' ? 'Object "' + obj.label + '" naar de voorgrond geplaatst.' : 'Object "' + obj.label + '" naar de achtergrond geplaatst.');
           } else if (act === 'group-objs') {
             groupSlideObjects();
           } else if (act === 'ungroup-objs') {
@@ -2384,6 +2511,10 @@
             const aInp = containerEl.querySelector('[data-pinput="obj-alt"]');
             if (aInp) {
               const alt = aInp.value.trim();
+              if (alt.length === 0 && objectNeedsAltText(obj, cfg)) {
+                recordErr('Vul eerst een beschrijvende alt-tekst in (minimaal ' + requiredAltMinLen + ' tekens) voordat je opslaat.');
+                return;
+              }
               if (alt.length > 0 && alt.length < requiredAltMinLen) {
                 recordErr('Gebruik een beschrijvende alt-tekst van minimaal ' + requiredAltMinLen + ' tekens.');
                 return;
@@ -2426,7 +2557,7 @@
               return;
             }
             obj.animation = val;
-            sync('Animatie "' + formatPptLabel('animation', val) + '" gekoppeld aan ' + obj.label + '.');
+            sync('Animatie "' + displayAnimLabel(val) + '" gekoppeld aan ' + obj.label + '.');
           } else if (act === 'presenter-view') {
             state.presenterViewOpened = true;
             ui.presenterActive = true;
@@ -2473,9 +2604,9 @@
               }
               for (let o = 0; o < sld.objects.length; o += 1) {
                 const ob = sld.objects[o];
-                if (ob.type === 'image' && ob.altText.trim().length < requiredAltMinLen) {
+                if (objectNeedsAltText(ob, cfg) && ob.altText.trim().length < requiredAltMinLen) {
                   missingAlt = true;
-                  issues.push({ slideIdx: s, objId: ob.id, message: 'Dia ' + (s + 1) + ': afbeelding "' + ob.label + '" mist beschrijvende alt-tekst (min. ' + requiredAltMinLen + ' tekens).' });
+                  issues.push({ slideIdx: s, objId: ob.id, message: 'Dia ' + (s + 1) + ': object "' + ob.label + '" mist beschrijvende alt-tekst (min. ' + requiredAltMinLen + ' tekens).' });
                 }
               }
             }
@@ -2484,11 +2615,11 @@
               render();
               let errText;
               if (missingTitle && missingAlt) {
-                errText = 'Toegankelijkheidscontrole: er ontbreekt een diatitel én een afbeelding mist beschrijvende alt-tekst (min. ' + requiredAltMinLen + ' tekens)! Klik op "Ga naar dia" om dit direct op te lossen.';
+                errText = 'Toegankelijkheidscontrole: er ontbreekt een diatitel én een object mist beschrijvende alt-tekst (min. ' + requiredAltMinLen + ' tekens)! Klik op "Ga naar dia" om dit direct op te lossen.';
               } else if (missingTitle) {
                 errText = 'Toegankelijkheidscontrole: een of meer dia’s missen een duidelijke diatitel (nodig voor schermlezers en overzicht). Klik op "Ga naar dia" om dit direct op te lossen.';
               } else {
-                errText = 'Toegankelijkheidscontrole: er is nog een afbeelding zonder beschrijvende alt-tekst (min. ' + requiredAltMinLen + ' tekens)! Klik op "Ga naar dia" om dit direct op te lossen.';
+                errText = 'Toegankelijkheidscontrole: er is nog een object zonder beschrijvende alt-tekst (min. ' + requiredAltMinLen + ' tekens)! Klik op "Ga naar dia" om dit direct op te lossen.';
               }
               recordErr(errText);
               return;
@@ -2509,9 +2640,11 @@
         if (destroyed) return;
         const isEsc = ev && ev.type === 'keydown' && ev.key === 'Escape';
         if (isEsc) {
-          if (ui.contextMenu || ui.openMenu || ui.presenterActive) {
+          if (ui.contextMenu || ui.openMenu || ui.presenterActive || ui.findOpen || ui.shareOpen) {
             ui.contextMenu = null;
             ui.openMenu = null;
+            ui.findOpen = false;
+            ui.shareOpen = false;
             if (ui.presenterActive) {
               stopPresenterTimer();
               ui.presenterActive = false;

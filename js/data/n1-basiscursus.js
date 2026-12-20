@@ -778,9 +778,9 @@
       "2.6 (Niveau A)"
     ],
     "leerdoelen": [
-      "Kiest het passende kanaal binnen Microsoft Teams voor een melding over rooster of materiaal.",
-      "Reageert beleefd binnen de lopende gespreksthread in plaats van een nieuw los bericht te starten.",
-      "Bedient microfoon, camera en hand-opsteken correct tijdens een online werk- of lesmoment."
+      "Reageert beleefd binnen de lopende gespreksthread in Microsoft Teams en gebruikt een gerichte @vermelding.",
+      "Neemt ordelijk deel aan een online les in Teams en bedient microfoon (dempen) en hand-opsteken correct.",
+      "Opent en bewerkt een gezamenlijk groepsbestand op het tabblad Bestanden en plant een korte SLB-vergadering in Teams."
     ],
     "lesopbouw": [
       {
@@ -1055,9 +1055,9 @@
       "5.4 (Niveau A)"
     ],
     "leerdoelen": [
-      "Berekent totaal en gemiddelde van een eenvoudig weekbudget in Excel met echte formules (=SOM en =GEMIDDELDE).",
-      "Maakt één overzichtelijke voorsteldia in PowerPoint met titel, kernpunten en passend beeld voor de stagebegeleider.",
-      "Rondt de Praktijkproef Basiscursus zelfstandig af met minimaal 80% score en levert het PDF-certificaat in via Canvas LMS."
+      "Berekent het totaalbedrag van een eenvoudig klasbudget in Excel met =SOM en past de juiste € Valuta-opmaak toe.",
+      "Berekent het gemiddelde van de uitgaven in Excel met =GEMIDDELDE en maakt het overzicht visueel met een kolomgrafiek.",
+      "Bouwt zelfstandig een korte voorstelpresentatie van minimaal twee dia’s in PowerPoint met ROCvA Huisstijl (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {
@@ -1111,7 +1111,7 @@
         "title": "Praktijkproef 1 (Excel): Klasbudget automatisch optellen",
         "engine": "excel",
         "briefing": "Voor de klassenlunch reken je de kosten uit. Zet in cel B5 een echte formule (=SOM(B2:B4)) voor het totaalbedrag en stel voor B5 de valutanotatie (€ Valuta) in.",
-        "hint": "Klik op cel B5, typ =SOM(B2:B4) in de formulebalk, druk op Enter en klik op \"€ Valuta\".",
+        "hint": "Klik op cel B5, typ =SOM(B2:B4) in de formulebalk, druk op Enter, klik opnieuw op B5 (of gebruik Ctrl+Enter) en klik dan op \"€ Valuta\".",
         "checklist": [
           {
             "id": "c1",

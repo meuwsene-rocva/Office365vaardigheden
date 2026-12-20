@@ -21,9 +21,9 @@
       "4.2 (Niveau C)"
     ],
     "leerdoelen": [
-      "Bepaalt scherp wanneer een Standaardkanaal, een Privékanaal (slotje) of een apart Team vereist is vanuit AVG en governance.",
-      "Richt een Privékanaal in met strikte ledenlijst en voorkomt dat onbevoegde teamleden of stagiairs gevoelige dossiers zien.",
-      "Beheert eigenaar- en lidrechten (zoals het beperken van kanaalverwijdering en gastuitnodigingen) op teamniveau."
+      "Richt een afgeschermd Privékanaal (slotje) in voor vertrouwelijke HR-dossiers en opent dit met een heldere geheimhoudingsmelding.",
+      "Beperkt eigenaar-, lid- en gastmachtigingen in Teambeheer en legt het governance-beleid voor kanaalbeheer officieel vast.",
+      "Communiceert de vernieuwde kanaalstructuur en geheimhoudingsregels teambreed via een Aankondiging met gerichte @Team-vermelding."
     ],
     "lesopbouw": [
       {
@@ -308,7 +308,7 @@
     "leerdoelen": [
       "Ontwerpt een geïntegreerde projecthub in Teams door SharePoint-weergaven, Planner-borden, Forms en OneNote als kanaaltabs te koppelen.",
       "Richt een co-creatieproces in waarbij teamleden zonder schakelen tussen losse vensters notulen, taken en documenten bijwerken.",
-      "Evalueert welke app-koppelingen echte meerwaarde bieden en vermijdt onnodige tabblad-wildgroei."
+      "Stemt de taakverdeling voor een vastgepind kernbestand direct af in de bijbehorende gespreksthread met een gerichte @vermelding."
     ],
     "lesopbouw": [
       {
@@ -614,9 +614,9 @@
       "4.1 (Niveau C)"
     ],
     "leerdoelen": [
-      "Configureert vooraf vergaderrollen (Organisator, Mede-organisator, Presentator, Deelnemer) voor een grootschalige online workshop.",
-      "Maakt en bestuurt breakout rooms (handmatig of automatisch indelen, tijdmelding sturen, groepen veilig terughalen).",
-      "Handhaaft strikte schermdeel-hygiëne door uitsluitend vensters te delen, Niet storen te activeren en risicovolle browser-tabs vooraf te sluiten."
+      "Faciliteert een grootschalige online workshop in Teams door de Lobby te activeren en Breakout rooms voor werkgroepen in te richten.",
+      "Handhaaft strikte schermdeel-hygiëne tijdens een plenaire presentatie met uitsluitend venster-delen en AVG-conforme opnameregie ná toestemming.",
+      "Plant een beveiligde vervolgworkshop voor externe deelnemers in Teams in met vooraf ingeschakelde Lobby-ontvangst."
     ],
     "lesopbouw": [
       {
@@ -904,9 +904,9 @@
       "5.4 (Niveau C)"
     ],
     "leerdoelen": [
-      "Stelt een concreet Teams-samenwerkingscharter op met afspraken over bereikbaarheid, kanaalgebruik, reactietijden en AVG-opname-ethiek.",
-      "Beheert de eigen professionele digitale identiteit (profielfoto, functietitel, statusbericht en grenzen buiten werktijd) voorbeeldig.",
-      "Coacht een nieuwe stagiair of collega constructief op veelgemaakte Teams-fouten en eigen digitale groeipunten."
+      "Stelt in Teambeheer strakke rol- en gastrechten in en legt een concreet Teams-samenwerkingscharter vast voor reactietijden, naamgeving en opname-ethiek.",
+      "Coacht een nieuwe stagiair constructief binnen een feedbackthread met gerichte @vermelding op professioneel Teams-gebruik en digitale etiquette.",
+      "Richt een speciaal onboarding-kanaal voor nieuwe teamleden in en verwelkomt hen met een gestructureerde welkomst-aankondiging."
     ],
     "lesopbouw": [
       {
@@ -1189,9 +1189,9 @@
       "4.1 (Niveau C)"
     ],
     "leerdoelen": [
-      "Bouwt een volledige Teams-projecthub met standaard- en privékanaal, strikte rolrechten en geïntegreerde M365-tabbladen.",
-      "Regisseert een grootschalige online conferentie met breakout rooms, presentatorbeperking en foutloze schermdeel-hygiëne.",
-      "Behaalt minimaal 80% op de Praktijkproef Teams Niveau 4 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Configureert zelfstandig een vertrouwelijk Privékanaal en legt strikte rolrechten en teamgovernance vast in Teambeheer.",
+      "Bouwt een geïntegreerde Teams-projecthub door het centrale programmaplan samen te bewerken, vast te pinnen en aan Microsoft Planner te koppelen.",
+      "Regisseert een online conferentie met actieve Lobby, Breakout rooms, veilig venster-delen en AVG-conforme opname ná toestemming (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

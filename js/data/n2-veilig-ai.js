@@ -21,9 +21,9 @@
       "2.6 (Niveau A)"
     ],
     "leerdoelen": [
-      "Stelt een lange, unieke wachtwoordzin samen zonder voorspelbare persoonsgegevens of hergebruik.",
-      "Activeert tweestapsverificatie (MFA/2FA) via een authenticator-app en herkent waarom sms minder veilig is.",
-      "Vergrendelt werkapparaten direct bij het verlaten van de werkplek ter bescherming van de eigen digitale identiteit."
+      "Stelt een lange, unieke wachtwoordzin (score ≥80) samen zonder persoonsgegevens en activeert tweestapsverificatie (2FA) via een authenticator-app.",
+      "Herkent een ongevraagde nachtelijke MFA-inlogmelding, weigert deze direct en meldt de aanvalspoging bij ICT-beveiliging.",
+      "Herstelt de accountbeveiliging volledig na een incident door wachtwoordzin, 2FA en het weigeren van verdachte push-verzoeken te combineren."
     ],
     "lesopbouw": [
       {
@@ -193,9 +193,9 @@
       "1.2 (Niveau A)"
     ],
     "leerdoelen": [
-      "Signaleert typische kenmerken van phishing, smishing (nep-sms) en quishing (valse QR-codes) op de werkvloer.",
-      "Controleert het werkelijke domein van een link en afzender in plaats van te vertrouwen op een logo of haastige toon.",
-      "Kiest veilig handelen (verifiëren via officieel kanaal en melden) in plaats van klikken of gegevens invullen."
+      "Signaleert typische rode vlaggen in een zakelijke phishing-mail (afzenderdomein, tijdsdruk, verdachte link) en meldt deze bij ICT.",
+      "Ontmaskert smishing (nep-SMS over pakketkosten) door het onbekende nummer en de valse betaallink te herkennen en veilig af te handelen.",
+      "Herkent quishing (overgeplakte valse QR-code bij de balie) aan de verdachte inlog-URL en escaleert direct naar ICT-beveiliging."
     ],
     "lesopbouw": [
       {
@@ -368,7 +368,7 @@
         "id": "n2-veilig-ai-w2-m3",
         "title": "Opdracht 3: Valse QR-code (Quishing) bij de receptie controleren",
         "engine": "security-ai",
-        "briefing": "Op een parkeerbord bij het bedrijf is een sticker met een QR-code geplakt die naar een vreemde inlogpagina leidt. Markeer de rode vlaggen en meld bij ICT-beveiliging.",
+        "briefing": "Op de balie bij de receptie is een sticker met een QR-code over het originele bordje geplakt die naar een vreemde inlogpagina leidt. Markeer de rode vlaggen en meld bij ICT-beveiliging.",
         "hint": "Markeer de echte quishing-kenmerken en klik op \"Blokkeren & melden bij ICT-beveiliging\".",
         "checklist": [
           {
@@ -445,9 +445,9 @@
       "4.4 (Niveau A)"
     ],
     "leerdoelen": [
-      "Herkent directe en indirecte persoonsgegevens (BSN, naam, adres, telefoon, medische info) in alledaagse werkbestanden.",
-      "Verwijdert of anonimiseert overbodige persoonsgegevens uit een document voordat het intern of extern gedeeld wordt.",
-      "Past clean-desk- en papierloos-werken-regels toe zodat gevoelige klantgegevens niet bij de printer achterblijven."
+      "Herkent en anonimiseert directe persoonsgegevens (BSN, naam, telefoon en privé-e-mail) in een klantrapportage volgens de AVG-basisregels.",
+      "Schermt gelekte klantgegevens direct af en meldt een mogelijk datalek volgens bedrijfsprotocol bij de Functionaris Gegevensbescherming (FG).",
+      "Verwijdert bijzondere medische en herleidbare adresgegevens uit een stage- of zorgverslag voordat het op school wordt ingeleverd."
     ],
     "lesopbouw": [
       {
@@ -721,9 +721,9 @@
       "3.3 (Niveau A)"
     ],
     "leerdoelen": [
-      "Onderscheidt wat AI-assistenten zoals Microsoft Copilot wel en niet betrouwbaar kunnen in Microsoft 365.",
-      "Stelt een duidelijke, privacyveilige basisprompt op zonder klantnamen of geheime bedrijfsgegevens in te voeren.",
-      "Controleert AI-tekst op feitelijke juistheid en vermeldt eerlijk wanneer een tekst met AI-hulp is opgesteld."
+      "Stelt een duidelijke, privacyveilige basisprompt in Microsoft Copilot op met actieve AVG-check zonder klantnamen of persoonsgegevens.",
+      "Herkent onjuiste AI-beweringen (hallucinaties) in een Copilot-antwoord en voegt een eerlijk, transparant AI-label toe.",
+      "Kiest de juiste Creative Commons-licentie (CC-BY met bronvermelding) voor extern beeldmateriaal en labelt AI-ondersteuning transparant."
     ],
     "lesopbouw": [
       {
@@ -976,9 +976,9 @@
       "3.3 (Niveau A)"
     ],
     "leerdoelen": [
-      "Beveiligt een werkaccount met sterke wachtwoordzin en 2FA en filtert phishing- en smishingaanvallen foutloos.",
-      "Anonimiseert klantgegevens conform de AVG en stelt een veilige, eerlijk gelabelde Copilot-prompt op.",
-      "Behaalt minimaal 80% op de Praktijkproef Veilig & AI Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Beveiligt een werkaccount zelfstandig met een sterke wachtwoordzin (≥80), actieve 2FA en het weigeren van een verdachte MFA-melding.",
+      "Anonimiseert klantgegevens foutloos volgens de AVG en onderschept en meldt een phishing-poging direct bij ICT-beveiliging.",
+      "Voert een AVG-gecheckte Copilot-prompt uit, ontmaskert AI-hallucinaties en voorziet het resultaat van een transparant AI-label (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

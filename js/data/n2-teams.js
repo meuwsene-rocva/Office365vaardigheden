@@ -20,9 +20,9 @@
       "1.1 (Niveau A)"
     ],
     "leerdoelen": [
-      "Navigeert doelgericht tussen meerdere teams en kanalen op basis van onderwerp en doelgroep.",
-      "Zoekt eerdere werkafspraken gericht terug binnen het juiste kanaal zonder collega’s dubbel te vragen.",
-      "Plaatst een concrete, duidelijke werkmelding in het passende subkanaal in plaats van in Algemeen."
+      "Kiest doelgericht het juiste projectkanaal in Microsoft Teams en plaatst een zakelijke werkupdate met @vermelding in plaats van in Algemeen.",
+      "Maakt een nieuw openbaar werkkanaal voor teamplanning aan en opent het kanaal met een helder welkomstbericht.",
+      "Gebruikt een opvallende Aankondiging met banner en gerichte @vermelding zodat het hele team een belangrijke wijziging direct opmerkt."
     ],
     "lesopbouw": [
       {
@@ -165,7 +165,7 @@
           },
           {
             "id": "c2",
-            "label": "Eerste welkomstbericht (≥10 tekens) geplaatst in Teams"
+            "label": "Eerste welkomstbericht (≥10 tekens) geplaatst in kanaal Planning"
           }
         ],
         "config": {
@@ -217,6 +217,7 @@
             },
             "c2": {
               "type": "postCreated",
+              "channelNameIncludes": "planning",
               "minLength": 10
             }
           }
@@ -315,8 +316,8 @@
     ],
     "leerdoelen": [
       "Reageert consequent via de knop Beantwoorden binnen de bestaande gespreksthread.",
-      "Schrijft duidelijke, beleefde en volledige chatberichten in plaats van tien losse “hoi”-meldingen achter elkaar.",
-      "Gebruikt reacties (zoals duimpje of vinkje) slim om een bericht te bevestigen zonder een kanaal te vervuilen."
+      "Gebruikt in een threadantwoord een duidelijke, beleefde reactie met gerichte @vermelding zodat de juiste collega direct een melding krijgt.",
+      "Plaatst een volledige, zakelijke dienstoverdracht met @vermelding in het juiste projectkanaal zodat collega’s direct verder kunnen."
     ],
     "lesopbouw": [
       {
@@ -597,9 +598,9 @@
       "1.3 (Niveau A)"
     ],
     "leerdoelen": [
-      "Vindt en opent gedeelde teamdocumenten via het tabblad Bestanden binnen het juiste Teams-kanaal.",
-      "Koppelt een gedeeld bestand uit het kanaal aan een bericht in plaats van losse dubbele bijlagen te uploaden.",
-      "Werkt een gezamenlijke taaklijst bij in één centrale versie zodat alle collega’s dezelfde stand zien."
+      "Opent en bewerkt een gezamenlijk planningsbestand direct via het tabblad Bestanden in Teams en koppelt Planner als kanaaltabblad.",
+      "Pint een veelgebruikt werkhandboek vast als kanaaltabblad en werkt het gelijktijdig in de cloud bij zodat niemand met oude kopieën werkt.",
+      "Werkt een gedeelde taaklijst bij in Bestanden en informeert collega’s direct binnen de bijbehorende gespreksthread over de nieuwe stand."
     ],
     "lesopbouw": [
       {
@@ -890,9 +891,9 @@
       "2.6 (Niveau A)"
     ],
     "leerdoelen": [
-      "Controleert audio-, camera- en achtergrondinstellingen nog vóór het deelnemen aan een online vergadering.",
-      "Dempt de microfoon bij niet-spreken, gebruikt Hand opsteken bij vragen en zet de vergaderchat gepast in.",
-      "Presenteert zich verzorgd en professioneel zodat de eigen digitale uitstraling past bij de beroepspraktijk."
+      "Neemt professioneel deel aan een online Teams-vergadering door de microfoon te dempen bij luisteren en de hand op te steken bij vragen.",
+      "Deelt tijdens een online overleg AVG-veilig uitsluitend één toepassingsvenster in plaats van het volledige bureaublad om privéberichten af te schermen.",
+      "Plant een online stage-overleg overzichtelijk in Teams en schakelt de Lobby in zodat externe deelnemers gecontroleerd worden binnengelaten."
     ],
     "lesopbouw": [
       {
@@ -1172,9 +1173,9 @@
       "2.1 (Niveau B)"
     ],
     "leerdoelen": [
-      "Combineert kanaalkeuze, thread-reactie en zakelijke chatetiquette foutloos tijdens een drukke teamdienst.",
-      "Werkt een centraal bestand bij in het tabblad Bestanden en neemt professioneel deel aan de afsluitende online briefing.",
-      "Behaalt minimaal 80% op de Praktijkproef Teams Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Combineert zakelijk antwoorden in een gespreksthread met @vermelding en het aanmaken van een eigen dienstoverdracht-kanaal.",
+      "Werkt een centraal dienstlogboek live bij op het tabblad Bestanden en pint het vast als kanaaltabblad voor snelle toegang tijdens de dienst.",
+      "Neemt professioneel deel aan het afsluitende online teamoverleg met gedempte microfoon en AVG-veilig venster-delen (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {
@@ -1300,7 +1301,7 @@
         "title": "Praktijkproef 2: Teamdocument bijwerken en vastpinnen",
         "engine": "teams",
         "briefing": "Open \"Bestanden\", bewerk het dienstbestand \"Dienstlogboek_Balie_2026.docx\" samen in Teams en pin het vast als kanaaltabblad.",
-        "hint": "Klik op \"Samen bewerken\" en \"Vastpinnen als tabblad\".",
+        "hint": "Open eerst het tabblad \"Bestanden\" in het juiste kanaal. Gebruik bij het dienstlogboek de knoppen \"Samen bewerken\" (om direct in de cloud bij te werken) en \"Vastpinnen als tabblad\" (zodat collega’s het altijd bovenaan zien).",
         "checklist": [
           {
             "id": "c1",

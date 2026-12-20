@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Microsoft 365 (Office 365) Studentvaardigheden voor MBO Niveaus 1 t/m 4 — 125 praktische HTML-oefengames van 90 minuten voor ROC van Amsterdam · MBO College Westpoort.">
+  <meta name="description" content="Microsoft 365 (Office 365) Studentvaardigheden voor MBO Niveaus 1 t/m 4 — 125 praktische HTML-oefengames van 90 minuten voor ROC van Amsterdam | Flevoland · MBO College Westpoort.">
   <title>Microsoft 365 (Office 365) Studentvaardigheden — MBO Niveaus 1–4 | ROC van Amsterdam</title>
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/portal.css">
@@ -49,7 +49,7 @@
             <p class="portal-hero__eyebrow">ROC van Amsterdam | Flevoland · MBO College Westpoort</p>
             <h1 id="portal-title">Microsoft 365 (Office 365) Studentvaardigheden</h1>
             <p class="portal-hero__lead">
-              Volledige praktijklijn voor MBO Niveaus 1 t/m 4: een 5-weekse basiscursus op Niveau 1 en 8 Microsoft 365-onderdelen van elk 5 weken op Niveaus 2, 3 en 4. Elke wekelijkse les duurt 90 minuten en bestaat uit echte praktische HTML-oefengames waarin je zelf handelingen uitvoert — inclusief directe vakfeedback, live controlelijst en printbaar A4 PDF-certificaat vanaf 80%.
+              Volledige praktijklijn voor MBO Niveaus 1 t/m 4: een 5-weekse basiscursus op Niveau 1 en 8 Microsoft 365-onderdelen van elk 5 weken op Niveaus 2, 3 en 4. Elke wekelijkse les duurt 90 minuten en bestaat uit echte praktische HTML-oefengames waarin je zelf handelingen uitvoert — inclusief directe vakfeedback, live controlelijst en printbaar A4 PDF-oefencertificaat vanaf 80%.
             </p>
           </div>
           <div class="hero-split__visual" data-rocva-hero="portal" aria-hidden="true"></div>
@@ -81,7 +81,7 @@
           <h2 id="student-bar-heading" class="sr-only">Studentgegevens en voortgangsbeheer</h2>
           <div class="student-bar__row">
             <div class="field-group student-bar__field">
-              <label for="student-name-input" class="form-label">Naam student (voor Voortgangspaspoort &amp; PDF-certificaat)</label>
+              <label for="student-name-input" class="form-label">Naam student (voor Voortgangspaspoort &amp; oefencertificaat)</label>
               <input
                 type="text"
                 id="student-name-input"
@@ -97,6 +97,23 @@
                 <span data-ui-icon="printer"></span>
                 <span>Print / PDF Voortgangspaspoort</span>
               </button>
+              <button type="button" class="btn btn--secondary student-bar__backup-btn" data-action="export-backup" title="Download voortgang lokaal als JSON-bestand">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Backup opslaan</span>
+              </button>
+              <button type="button" class="btn btn--secondary student-bar__backup-btn" data-action="import-backup-trigger" title="Herstel eerder opgeslagen voortgang uit JSON-bestand">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span>Backup laden</span>
+              </button>
+              <input
+                type="file"
+                id="backup-file-input"
+                class="sr-only"
+                accept=".json,application/json"
+                data-input="import-backup"
+                tabindex="-1"
+                aria-hidden="true"
+              >
               <button
                 type="button"
                 class="btn btn--ghost-danger"
@@ -109,6 +126,8 @@
               </button>
             </div>
           </div>
+
+          <p class="backup-status" data-role="backup-status" role="status" aria-live="polite" hidden></p>
 
           <div
             id="reset-confirm-panel"

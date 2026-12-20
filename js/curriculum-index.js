@@ -808,6 +808,10 @@
       },
       docenttips:
         'Laat Entree-studenten eerst op een groot scherm zien dat dubbelklikken op een map opent en één tik selecteert; wijs bij iPad-gebruikers direct op de 2-tiks verplaatsknop.',
+      bpvReflectie: [
+        'Welke mappen gebruikt jouw stagebedrijf om werkbonnen, roosters en formulieren overzichtelijk te bewaren?',
+        'Waarom kost een bestand met de naam "Nieuw document (3)" op de werkvloer extra tijd voor jou en je collega’s?',
+      ],
     },
     {
       level: 1,
@@ -838,6 +842,10 @@
       },
       docenttips:
         'Gebruik voor Niveau 1 een korte voorbeeldstructuur op het bord (Onderwerp – Beste … – Korte reden – Met vriendelijke groet) zodat studenten met faalangst vlot durven beginnen.',
+      bpvReflectie: [
+        'Waarom is een duidelijk onderwerp belangrijk als je een ziekmelding of urenbriefje naar je begeleider stuurt?',
+        'Wat doe je op je stageplek als je een verdachte e-mail krijgt waarin om je wachtwoord wordt gevraagd?',
+      ],
     },
     {
       level: 1,
@@ -868,6 +876,10 @@
       },
       docenttips:
         'Laat snelle leerlingen extra aandacht besteden aan rustige regelafstand en spelling; herinner langzamere typers eraan dat ze eerst de bestaande tekst kunnen selecteren en opmaken.',
+      bpvReflectie: [
+        'Waarom leest een voorstelbrief met een duidelijke titel en opsomming prettiger dan één groot tekstblok?',
+        'Wanneer stuur je op je stage liever een PDF-bestand dan een gewoon Word-bestand?',
+      ],
     },
     {
       level: 1,
@@ -880,9 +892,9 @@
       mosRefs: ['MS Digital Literacy 6', 'Teams Education Basis'],
       digCompRefs: ['2.1 (Niveau A)', '2.4 (Niveau A)', '2.6 (Niveau A)'],
       leerdoelen: [
-        'Kiest het passende kanaal binnen Microsoft Teams voor een melding over rooster of materiaal.',
-        'Reageert beleefd binnen de lopende gespreksthread in plaats van een nieuw los bericht te starten.',
-        'Bedient microfoon, camera en hand-opsteken correct tijdens een online werk- of lesmoment.',
+        'Reageert beleefd binnen de lopende gespreksthread in Microsoft Teams en gebruikt een gerichte @vermelding.',
+        'Neemt ordelijk deel aan een online les in Teams en bedient microfoon (dempen) en hand-opsteken correct.',
+        'Opent en bewerkt een gezamenlijk groepsbestand op het tabblad Bestanden en plant een korte SLB-vergadering in Teams.',
       ],
       fases: {
         start:
@@ -898,6 +910,10 @@
       },
       docenttips:
         'Oefen het begrip “Beantwoorden in een thread” één keer live met de hele klas; dit is de meest voorkomende beginnersfout op zowel school als stage.',
+      bpvReflectie: [
+        'Waarom is het belangrijk om je microfoon te dempen tijdens een online les of teamoverleg?',
+        'Hoe zorg je ervoor dat berichten in Teams netjes en begrijpelijk blijven voor je klas en docent?',
+      ],
     },
     {
       level: 1,
@@ -910,9 +926,9 @@
       mosRefs: ['MS Digital Literacy 1–6', 'M365 Basis Praktijkproef'],
       digCompRefs: ['3.1 (Niveau A)', '5.1 (Niveau A)', '5.4 (Niveau A)'],
       leerdoelen: [
-        'Berekent totaal en gemiddelde van een eenvoudig weekbudget in Excel met echte formules (=SOM en =GEMIDDELDE).',
-        'Maakt één overzichtelijke voorsteldia in PowerPoint met titel, kernpunten en passend beeld voor de stagebegeleider.',
-        'Rondt de Praktijkproef Basiscursus zelfstandig af met minimaal 80% score en levert het PDF-certificaat in via Canvas LMS.',
+        'Berekent het totaalbedrag van een eenvoudig klasbudget in Excel met =SOM en past de juiste € Valuta-opmaak toe.',
+        'Berekent het gemiddelde van de uitgaven in Excel met =GEMIDDELDE en maakt het overzicht visueel met een kolomgrafiek.',
+        'Bouwt zelfstandig een korte voorstelpresentatie van minimaal twee dia’s in PowerPoint met ROCvA Huisstijl (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -928,6 +944,10 @@
       },
       docenttips:
         'Laat studenten die net onder de 80% eindigen direct hun foutenlog bekijken en één gerichte herkansing doen met behulp van het Spiekbriefje voordat ze het PDF-certificaat uitdraaien.',
+      bpvReflectie: [
+        'Welk onderdeel uit de basiscursus (OneDrive, Outlook, Word, Teams, Excel of PowerPoint) gebruik je het meest tijdens je opleiding?',
+        'Waar ben je het meest trots op nu je de 5-weekse basiscursus met de praktijkproef hebt afgerond?',
+      ],
     },
 
     // =========================================================================
@@ -945,7 +965,7 @@
       leerdoelen: [
         'Past een leesbaar zakelijk lettertype, passende tekengrootte en subtiele accenten consistent toe in een mededeling.',
         'Stelt alinea-uitlijning, regelafstand en witruimte na alinea’s in zonder losse lege Enter-regels te gebruiken.',
-        'Past persoonlijke weergave- en opmaakinstellingen in Word aan om foutloos en overzichtelijk te werken.',
+        'Herstelt herhaalde naam- en typfouten snel en foutloos over het hele document met Zoeken en vervangen.',
       ],
       fases: {
         start:
@@ -961,6 +981,10 @@
       },
       docenttips:
         'Laat studenten het verschil ervaren tussen tekst vet maken en tekst schreeuwerig in hoofdletters zetten; dat sluit direct aan bij zakelijke klantcommunicatie.',
+      bpvReflectie: [
+        'Waarom maakt nette uitlijning een mededeling bij Sportwinkel IJ-Plein betrouwbaarder voor klanten en collega’s?',
+        'Wanneer gebruik je vetgedrukte tekst wel en wanneer juist niet?',
+      ],
     },
     {
       level: 2,
@@ -974,7 +998,7 @@
       leerdoelen: [
         'Gebruikt ingebouwde Kop 1- en Kop 2-stijlen om een werkinstructie hiërarchisch en snel scanbaar in te delen.',
         'Kiest doelgericht tussen opsommingstekens voor losse punten en nummering voor vaste stapvolgordes.',
-        'Ordent losse werkstappen tot een logisch opgebouwd document dat nieuwe collega’s zonder uitleg kunnen volgen.',
+        'Combineert opsommingstekens met smalle paginamarges zodat een controlelijst overzichtelijk op één pagina past.',
       ],
       fases: {
         start:
@@ -990,6 +1014,10 @@
       },
       docenttips:
         'Benadruk het ezelsbruggetje “Volgorde belangrijk = nummers; volgorde vrij = bolletjes” — studenten passen dit daarna vrijwel foutloos toe.',
+      bpvReflectie: [
+        'Waarom is een genummerde lijst beter voor een sluitingsprocedure bij Hotel Westpoort dan gewone bullets?',
+        'Hoe helpen koppen nieuwe collega’s om sneller informatie terug te vinden?',
+      ],
     },
     {
       level: 2,
@@ -1002,8 +1030,8 @@
       digCompRefs: ['3.1 (Niveau A)', '3.2 (Niveau A)'],
       leerdoelen: [
         'Voegt een tabel met het juiste aantal rijen en kolommen in en past bestaande roostergegevens overzichtelijk in cellen.',
-        'Voegt rijen toe, verwijdert lege rijen en voorziet de koprij van duidelijke arcering en uitlijning.',
-        'Sorteert tabelgegevens logisch zodat diensten en noodnummers in één oogopslag vindbaar zijn.',
+        'Vult rooster- en contactgegevens gestructureerd in tabelcellen in en breidt een bestaande tabel netjes uit met extra rijen.',
+        'Stelt liggende afdrukstand en een herkenbare voettekst in zodat brede dienstroosters overzichtelijk leesbaar blijven.',
       ],
       fases: {
         start:
@@ -1019,6 +1047,10 @@
       },
       docenttips:
         'Waarschuw studenten expliciet tegen het uitlijnen van kolommen met tientallen spaties; laat ze direct het verschil zien zodra één naam langer wordt.',
+      bpvReflectie: [
+        'Waarom werkt een tabel bij Kinderopvang De Kade veel beter voor een dienstrooster dan losse spaties?',
+        'Welke gegevens zet je bovenaan in de koprij van een werkoverzicht?',
+      ],
     },
     {
       level: 2,
@@ -1030,9 +1062,9 @@
       mosRefs: ['MO-110 1.2', 'MO-110 1.3', 'MO-110 5.1'],
       digCompRefs: ['3.2 (Niveau A)', '4.4 (Niveau A)'],
       leerdoelen: [
-        'Plaatst een relevante werkplekfoto in Word, snijdt overbodige randen weg en stelt passende tekstterugloop in.',
+        'Plaatst een relevante werkplekfoto in Word met beschrijvende alt-tekst en passende tekstterugloop (Vierkant).',
         'Voegt een zakelijke kop- en voettekst met paginanummering toe aan een veiligheidsdocument.',
-        'Exporteert een definitief document als beveiligde, lay-outvaste PDF om dubbel printen te vermijden.',
+        'Voegt een handmatig pagina-einde in en exporteert het definitieve document als lay-outvaste PDF om dubbel printen te vermijden.',
       ],
       fases: {
         start:
@@ -1048,6 +1080,10 @@
       },
       docenttips:
         'Laat zien dat “In tekstregel” de afbeelding als grote letter behandelt terwijl “Vierkant” tekst eromheen laat lopen; dit verklaart voor studenten waarom afbeeldingen vaak “springen”.',
+      bpvReflectie: [
+        'Waarom is het toevoegen van alt-tekst belangrijk voor toegankelijke veiligheidsinstructies bij Bouwbedrijf Noordzee?',
+        'Welke milieuvriendelijke winst levert digitaal delen als PDF op ten opzichte van uitprinten?',
+      ],
     },
     {
       level: 2,
@@ -1059,9 +1095,9 @@
       mosRefs: ['MO-110 1.3', 'MO-110 2.2', 'MO-110 3.1'],
       digCompRefs: ['3.1 (Niveau B)', '5.4 (Niveau A)'],
       leerdoelen: [
-        'Combineert alinea-opmaak, kopstijlen, opsommingen, tabel en afbeelding tot één samenhangend stageverslag.',
-        'Controleert het volledige document zelfstandig op opmaakconsistentie, paginanummers en foutloze PDF-export.',
-        'Behaalt minimaal 80% op de Praktijkproef Word Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Structureert een stageverslag zelfstandig met gecentreerde Titel, Kop 1-stijl en een duidelijke opsomming van werkzaamheden.',
+        'Voegt een overzichtelijke BPV-urentabel in en voorziet de werkplekfoto van toegankelijke alt-tekst.',
+        'Rondt het stageverslag verzendklaar af met zakelijke koptekst, paginanummering en lay-outvaste PDF-export (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -1077,6 +1113,10 @@
       },
       docenttips:
         'Plan de laatste 10 minuten strak zodat ook studenten die één extra poging nodig hebben voor de 80%-grens hun PDF-certificaat rustig kunnen opslaan en inleveren.',
+      bpvReflectie: [
+        'Welke controlepunten loop je altijd nog even na voordat je een stageverslag inlevert in Canvas?',
+        'Welke Word-functie bespaart jou op je stage de meeste tijd?',
+      ],
     },
 
     // =========================================================================
@@ -1093,8 +1133,8 @@
       digCompRefs: ['1.3 (Niveau A)', '3.1 (Niveau A)'],
       leerdoelen: [
         'Richt een werkblad overzichtelijk in met duidelijke kolomkoppen, passende kolombreedte en logische gegevensinvoer.',
-        'Past getalnotaties zoals Valuta (€) en hele getallen toe zonder eurotekens handmatig in cellen te typen.',
-        'Geeft een koprij en totaalregel een verzorgde, goed leesbare celopmaak voor collega’s in het magazijn.',
+        'Past getalnotaties zoals Valuta (€) en Procent (%) toe zonder valuta- of procenttekens handmatig in cellen te typen.',
+        'Blokkeert de bovenste koprij en maakt een gegevensbereik op als overzichtelijke Excel-tabel voor collega’s in het magazijn.',
       ],
       fases: {
         start:
@@ -1110,6 +1150,10 @@
       },
       docenttips:
         'Laat de fout “€ zelf typen vs. valuta-opmaak” visueel zien; zodra studenten merken dat tekst links en getallen rechts uitlijnen, spotten ze dit voortaan zelf.',
+      bpvReflectie: [
+        'Waarom is het belangrijk om bedragen consequent als valuta op te maken in een kas- of voorraadlijst?',
+        'Hoe voorkom je dat getallen en tekst door elkaar raken in één Excel-kolom?',
+      ],
     },
     {
       level: 2,
@@ -1121,9 +1165,9 @@
       mosRefs: ['MO-210 4.2'],
       digCompRefs: ['3.1 (Niveau A)', '5.1 (Niveau A)'],
       leerdoelen: [
-        'Bouwt werkende Nederlandse of Engelse basisformules (=SOM/SUM, =GEMIDDELDE/AVERAGE, =MIN, =MAX) met celbereiken.',
-        'Verklaart waarom een dynamische formule met celverwijzingen altijd beter is dan een handmatig ingetypt eindbedrag.',
-        'Controleert of een formule direct automatisch meerekent zodra een dagomzet verandert.',
+        'Berekent weektotaal en gemiddelde met echte dynamische celformules (=SOM/SUM en =GEMIDDELDE/AVERAGE) zonder eindbedragen hard in te typen.',
+        'Bepaalt automatisch de laagste en hoogste dagomzet in een verkoopoverzicht met de functies =MIN en =MAX.',
+        'Telt het aantal ingevulde diensten met =AANTAL (COUNT) en sommeert gewerkte uren met =SOM zodat wijzigingen direct meerekenen.',
       ],
       fases: {
         start:
@@ -1139,6 +1183,10 @@
       },
       docenttips:
         'Wijs studenten erop dat ze zowel Nederlandse (=SOM) als Engelse (=SUM) functies mogen gebruiken, passend bij de taalinstelling op hun stage-laptop.',
+      bpvReflectie: [
+        'Waarom geeft Excel je meteen een foutmelding als je het totaal zelf uitrekent en intypt in plaats van =SOM te gebruiken?',
+        'Welke basisformules komen in jouw toekomstige beroep het vaakst van pas?',
+      ],
     },
     {
       level: 2,
@@ -1151,8 +1199,8 @@
       digCompRefs: ['5.1 (Niveau A)', '3.2 (Niveau A)'],
       leerdoelen: [
         'Gebruikt de vulgreep (AutoFill) om reeksen en relatieve vermenigvuldigingsformules foutloos door te voeren.',
-        'Herleidt veelvoorkomende Excel-foutcodes (#NAAM?, #DEEL/0!, #WAARDE!) tot hun concrete oorzaak.',
-        'Herstelt kapotte formules in een bestaande urenstaat zonder handmatige data te verliezen.',
+        'Herleidt en herstelt veelvoorkomende Excel-foutcodes (#NAAM?, #DEEL/0!, #WAARDE!) zonder handmatige data te verliezen.',
+        'Berekent nettoprijzen na een vaste korting met een vermenigvuldigingsformule en voert deze foutloos door over alle productrijen.',
       ],
       fases: {
         start:
@@ -1168,6 +1216,10 @@
       },
       docenttips:
         'Moedig studenten aan om foutcodes als handige hints te zien in plaats van “kapot”; #NAAM? betekent vrijwel altijd een tikfout in de functienaam.',
+      bpvReflectie: [
+        'Hoe voorkomt de vulgreep typfouten bij een factuur met 40 artikelregels?',
+        'Wat controleer je direct als je #NAAM? of #DEEL/0! in een spreadsheet ziet staan?',
+      ],
     },
     {
       level: 2,
@@ -1179,8 +1231,8 @@
       mosRefs: ['MO-210 3.3', 'MO-210 5.1'],
       digCompRefs: ['1.1 (Niveau A)', '3.1 (Niveau B)'],
       leerdoelen: [
-        'Sorteert een bestellijst op bedrag of datum zonder dat rijen uit elkaar getrokken worden.',
-        'Past een filter toe om gericht alleen de bestellingen van één specifiek filiaal te tonen.',
+        'Blokkeert de koprij en sorteert een verkooplijst van hoog naar laag zonder dat rijen uit elkaar getrokken worden.',
+        'Maakt een verkoopoverzicht op als Excel-tabel en past een filter toe om alleen de bestellingen van één specifieke categorie te tonen.',
         'Maakt een overzichtelijke kolomgrafiek met duidelijke grafiektitel op basis van het juiste gegevensbereik.',
       ],
       fases: {
@@ -1197,6 +1249,10 @@
       },
       docenttips:
         'Let erop dat studenten het verschil zien tussen filteren (rijen tijdelijk verbergen) en verwijderen; dat voorkomt paniek op de werkvloer.',
+      bpvReflectie: [
+        'Wanneer kies je voor een kolomgrafiek en wanneer liever voor een lijngrafiek?',
+        'Hoe helpt filteren om in een lijst van 500 bestellingen snel één klant of regio te vinden?',
+      ],
     },
     {
       level: 2,
@@ -1208,9 +1264,9 @@
       mosRefs: ['MO-210 2.2', 'MO-210 4.2', 'MO-210 5.1'],
       digCompRefs: ['3.1 (Niveau B)', '5.1 (Niveau B)'],
       leerdoelen: [
-        'Richt een compleet afdelingsbudget in met correcte valuta-opmaak, basisformules (=SOM, =GEMIDDELDE, =MIN, =MAX) en doorgevoerde rijen.',
-        'Spoort een opzettelijke formulefout op, sorteert de tabel en maakt een leesbare grafiek voor het teamoverleg.',
-        'Behaalt minimaal 80% op de Praktijkproef Excel Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Berekent regelbedragen en weektotaal van een afdelingsbudget met doorgevoerde formules en =SOM, inclusief juiste € Valuta-notatie.',
+        'Analyseert weekverkopen zelfstandig met de dynamische functies =GEMIDDELDE en =MAX zonder handmatige uitkomsten in te typen.',
+        'Sorteert verkoopcijfers van hoog naar laag, maakt een leesbare verkoopgrafiek en hernoemt het werkblad netjes (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -1226,6 +1282,10 @@
       },
       docenttips:
         'Moedig studenten aan om na het invullen van elke formule even één invoergetal mentaal te checken: beweegt de formule mee, dan zit de logica goed.',
+      bpvReflectie: [
+        'Hoe controleer je of alle formules in je weekbudget nog kloppen nadat één prijs verandert?',
+        'Wat maakt een verkoopgrafiek in één oogopslag duidelijk voor je teamleider?',
+      ],
     },
 
     // =========================================================================
@@ -1241,9 +1301,9 @@
       mosRefs: ['MO-310 2.1', 'MO-310 3.1'],
       digCompRefs: ['3.1 (Niveau A)', '2.1 (Niveau A)'],
       leerdoelen: [
-        'Kiest passende dia-indelingen (Titeldia, Titel en inhoud, Twee inhoud) voor de opbouw van een presentatie.',
-        'Voegt dia’s toe, wijzigt de diavolgorde en vult de juiste tekstvakken met heldere koppen.',
-        'Bouwt een logische begin-midden-eindstructuur die het publiek in één oogopslag meeneemt.',
+        'Kiest passende dia-indelingen (Titeldia, Titel en inhoud, Twee kolommen) voor een heldere presentatie-opbouw.',
+        'Wijzigt de diavolgorde en groepeert dia’s in duidelijke secties voor een logische presentatiestructuur.',
+        'Verbergt een reserve-dia voor het publiek en noteert korte houvastpunten in de sprekersnotities.',
       ],
       fases: {
         start:
@@ -1259,6 +1319,10 @@
       },
       docenttips:
         'Leer studenten direct om de knop “Indeling” te gebruiken in plaats van steeds handmatig nieuwe tekstvakken op een lege dia te tekenen.',
+      bpvReflectie: [
+        'Waarom helpt een vaste diavolgorde (introductie → kern → afsluiting) je publiek om je verhaal te volgen?',
+        'Hoeveel kernpunten zet je maximaal op één dia?',
+      ],
     },
     {
       level: 2,
@@ -1270,9 +1334,9 @@
       mosRefs: ['MO-310 3.1', 'MO-310 3.3'],
       digCompRefs: ['3.2 (Niveau A)', '3.3 (Niveau A)'],
       leerdoelen: [
-        'Kort lange lappen tekst in tot maximaal vijf bondige kernpunten met voldoende lettergrootte voor achter in de zaal.',
-        'Herstelt slecht kleurcontrast tussen tekst en achtergrond zodat elke dia toegankelijk leesbaar blijft.',
-        'Voegt een rechtenvrije, passende afbeelding met korte bronvermelding toe zonder vervorming.',
+        'Herstelt slecht kleurcontrast met het thema Hoog Contrast (WCAG) en schakelt duidelijke dianummers in voor het publiek.',
+        'Voegt een relevante werkplekfoto toe aan een dia en voorziet deze van toegankelijke alt-tekst voor schermlezers.',
+        'Past via het Diamodel centraal de ROCvA Huisstijl en een consistente organisatievoettekst toe op alle dia’s.',
       ],
       fases: {
         start:
@@ -1288,6 +1352,10 @@
       },
       docenttips:
         'Wijs op de valkuil “uitrekken aan de zijkant van een foto”; laat zien dat schalen altijd vanuit een hoekpunt gebeurt om vervormde gezichten te voorkomen.',
+      bpvReflectie: [
+        'Waarom is slecht kleurcontrast (zoals lichtgrijs op wit) vervelend bij een presentatie op een beamer?',
+        'Hoe ondersteunt een goede foto jouw mondelinge uitleg in plaats van af te leiden?',
+      ],
     },
     {
       level: 2,
@@ -1299,9 +1367,9 @@
       mosRefs: ['MO-310 3.4', 'MO-310 3.5', 'MO-310 4.1'],
       digCompRefs: ['3.1 (Niveau A)', '3.2 (Niveau A)'],
       leerdoelen: [
-        'Bouwt een visueel stappenplan met vormen en pijlen in plaats van alleen platte tekst.',
-        'Lijnt meerdere objecten strak uit met de uitlijnfuncties zodat een dia professioneel oogt.',
-        'Presenteert kerngegevens in een beknopte, rustig opgemaakte PowerPoint-tabel.',
+        'Presenteert kerngegevens overzichtelijk in een compacte PowerPoint-tabel met een passende Vergelijkingsindeling.',
+        'Lijnt meerdere dia-objecten strak uit met de uitlijnfuncties en voegt ze met Groeperen samen tot één geheel.',
+        'Visualiseert cijfers met een overzichtelijke PowerPoint-grafiek en groepeert bijbehorende dia-objecten netjes samen.',
       ],
       fases: {
         start:
@@ -1317,6 +1385,10 @@
       },
       docenttips:
         'Laat studenten bewust zien dat de knop “Uitlijnen” sneller en preciezer werkt dan op het oog met de muis schuiven.',
+      bpvReflectie: [
+        'Waarom oogt een dia met uitgelijnde blokken professioneler dan scheef geplaatste tekstvakken?',
+        'Hoeveel rijen en kolommen houd je maximaal aan in een PowerPoint-tabel?',
+      ],
     },
     {
       level: 2,
@@ -1330,7 +1402,7 @@
       leerdoelen: [
         'Past één rustige, consistente dia-overgang toe op de presentatie in plaats van drukke kermiseffecten.',
         'Schrijft korte, ondersteunende sprekersnotities onder elke dia zodat de dia zelf overzichtelijk blijft.',
-        'Controleert de weergave en deelt de presentatie op een nette manier met collega’s.',
+        'Test de presentatie in Presentatorweergave en exporteert een verzorgde PDF om netjes met collega’s te delen.',
       ],
       fases: {
         start:
@@ -1346,6 +1418,10 @@
       },
       docenttips:
         'Tip voor onzekere sprekers: sprekersnotities mogen korte steekwoorden zijn, geen hele zinnen — zo blijf je oogcontact houden met het publiek.',
+      bpvReflectie: [
+        'Waarom werken drukke animaties op elke regel averechts tijdens een zakelijke presentatie?',
+        'Hoe helpen korte steekwoorden in je sprekersnotities om rustig en vrij te presenteren?',
+      ],
     },
     {
       level: 2,
@@ -1357,9 +1433,9 @@
       mosRefs: ['MO-310 2.1', 'MO-310 3.5', 'MO-310 5.1'],
       digCompRefs: ['3.1 (Niveau B)', '5.4 (Niveau A)'],
       leerdoelen: [
-        'Stelt zelfstandig een vijf-diapresentatie samen met passende indelingen, goed contrast, afbeelding en tabel.',
-        'Past consistente uitlijning, rustige overgang en bruikbare sprekersnotities foutloos toe.',
-        'Behaalt minimaal 80% op de Praktijkproef PowerPoint Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Bouwt een gestructureerde stagepresentatie van minimaal drie dia’s op met ROCvA Huisstijl en consistente dianummers.',
+        'Integreert een compacte tabel en werkplekfoto met alt-tekst en lijnt de dia-objecten strak uit.',
+        'Rondt de stagepresentatie af met een rustige overgang op alle dia’s, sprekersnotities en PDF-export (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -1375,6 +1451,10 @@
       },
       docenttips:
         'Laat studenten vóór het afronden alle vijf dia’s nog één keer snel doorlopen in de miniatuurbalk om te controleren of titel, contrast en overgang overal kloppen.',
+      bpvReflectie: [
+        'Wat viel je op toen je jouw stagepresentatie via de Presentatorweergave en toegankelijkheidscontrole naliep?',
+        'Welke tip geef je een klasgenoot voor een sterke 5-minuten stagepresentatie?',
+      ],
     },
 
     // =========================================================================
@@ -1391,8 +1471,8 @@
       digCompRefs: ['2.1 (Niveau A)', '2.6 (Niveau A)'],
       leerdoelen: [
         'Stelt een vaste zakelijke e-mailhandtekening in met naam, functie en bedrijfsgegevens.',
-        'Formuleert een concrete onderwerpregel waarmee de ontvanger direct weet waar de mail over gaat.',
-        'Verstuurt een verzorgde e-mail met passende aanhef, heldere boodschap en professionele afsluiting.',
+        'Formuleert een concrete onderwerpregel en beleefde afspraakbevestiging waarmee de klant direct weet waar de mail over gaat.',
+        'Beantwoordt een inkomende klantvraag enkelvoudig en netjes via Beantwoorden en archiveert het afgehandelde bericht in de map Archief.',
       ],
       fases: {
         start:
@@ -1408,6 +1488,10 @@
       },
       docenttips:
         'Laat studenten het verschil horen tussen “vraagje” en “Bevestiging afspraak donderdag 14:00 uur” als onderwerp; dat blijft direct hangen.',
+      bpvReflectie: [
+        'Welke gegevens horen wel en niet in een zakelijke e-mailhandtekening op je stageplek?',
+        'Waarom leest een klant een e-mail met een helder onderwerp sneller dan een mail met onderwerp "Vraagje"?',
+      ],
     },
     {
       level: 2,
@@ -1420,8 +1504,8 @@
       digCompRefs: ['2.2 (Niveau A)', '4.2 (Niveau A)'],
       leerdoelen: [
         'Past Aan, CC en BCC correct toe zodat externe klantadressen niet zichtbaar zijn voor elkaar (AVG).',
-        'Voegt de juiste bestandsbijlage toe en controleert bestandsnaam en bestandsformaat vóór verzending.',
-        'Voorkomt datalekken door adressen en bijlagen systematisch te dubbelchecken vóór het klikken op Verzenden.',
+        'Voegt de juiste bestandsbijlage toe en controleert bestandsnaam en zakelijke handtekening vóór verzending.',
+        'Inspecteert e-mailheaders en herkent en meldt gevaarlijke .exe-bijlagen als phishing zonder het bestand te openen.',
       ],
       fases: {
         start:
@@ -1437,6 +1521,10 @@
       },
       docenttips:
         'Het ezelsbruggetje “BCC = Blind / Beschermt Contacten” werkt bij MBO Niveau 2 uitstekend om de AVG-regel direct paraat te houden.',
+      bpvReflectie: [
+        'Wat is het privacyrisico als je 30 klanten in het veld Aan of CC zet in plaats van BCC?',
+        'Hoe voorkom je dat je per ongeluk de verkeerde bijlage naar een klant stuurt?',
+      ],
     },
     {
       level: 2,
@@ -1448,9 +1536,9 @@
       mosRefs: ['MO-400 2.3'],
       digCompRefs: ['1.3 (Niveau A)', '2.1 (Niveau A)'],
       leerdoelen: [
-        'Maakt overzichtelijke submappen aan in Outlook en verplaatst afgehandelde e-mails naar de juiste map.',
-        'Kiest bewust tussen Beantwoorden, Allen beantwoorden en Doorsturen afhankelijk van de ontvangers.',
-        'Houdt het Postvak IN overzichtelijk zodat dringende werkberichten niet ondersneeuwen.',
+        'Maakt overzichtelijke submappen aan in Outlook en verplaatst afgehandelde e-mails direct naar de juiste map.',
+        'Markeert belangrijke inkomende berichten met een opvolgvlag en kleurcategorie zodat dringende acties nooit ondersneeuwen.',
+        'Kiest bewust voor Allen beantwoorden om een projectteam gelijktijdig te informeren en houdt het overzicht met een categorie.',
       ],
       fases: {
         start:
@@ -1466,6 +1554,10 @@
       },
       docenttips:
         'Herinner iPad- en touch-gebruikers eraan dat elk sleepdoel in de Outlook-simulator ook via selecteren en de knop “Verplaats naar map” werkt.',
+      bpvReflectie: [
+        'Waarom helpt een opgeruimd Postvak IN met duidelijke mappen om geen belangrijke klantvragen te missen?',
+        'Wanneer kies je voor "Beantwoorden" en wanneer voor "Allen beantwoorden"?',
+      ],
     },
     {
       level: 2,
@@ -1477,9 +1569,9 @@
       mosRefs: ['MO-400 3.1', 'Zelfverzekerd Digitaal'],
       digCompRefs: ['4.1 (Niveau A)', '1.2 (Niveau A)'],
       leerdoelen: [
-        'Plant een afspraak met juiste datum, begin- en eindtijd, locatie en herinnering zonder dubbele boeking.',
-        'Inspecteert afzenderadres, linkbestemming en urgentiedruk om phishingmails betrouwbaar te onderscheiden van echte mail.',
-        'Rapporteert verdachte berichten via de juiste meldknop in plaats van ze te beantwoorden of bijlagen te openen.',
+        'Plant een afspraak op een conflictvrij tijdstip in de Outlook-agenda en voegt direct een Microsoft Teams-vergaderlink toe.',
+        'Reserveert bij het inplannen van een fysiek werkoverleg een geschikte vergaderruimte op een vrij tijdslot.',
+        'Inspecteert e-mailheaders om phishingmails betrouwbaar te ontmaskeren en rapporteert verdachte berichten via de meldknop.',
       ],
       fases: {
         start:
@@ -1495,6 +1587,10 @@
       },
       docenttips:
         'Laat studenten altijd eerst het echte domein achter de @-apenstaart voorlezen; een valse naam met een vreemd domein valt dan meteen door de mand.',
+      bpvReflectie: [
+        'Hoe voorkom je dubbele afspraken als je voor je team of begeleider een overleg inplant?',
+        'Aan welke drie kenmerken herken je een phishingmail binnen 5 seconden?',
+      ],
     },
     {
       level: 2,
@@ -1506,9 +1602,9 @@
       mosRefs: ['MO-400 2.1', 'MO-400 2.3', 'MO-400 3.1'],
       digCompRefs: ['2.1 (Niveau B)', '4.1 (Niveau A)'],
       leerdoelen: [
-        'Handelt een realistische balie-inbox integraal af met mappenordening, veilige BCC-mail en correcte bijlage.',
-        'Blokkeert en meldt verdachte phishingmails foutloos en plant twee afspraken zonder agendaconflict.',
-        'Behaalt minimaal 80% op de Praktijkproef Outlook Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Schoont een balie-inbox veilig op door phishing direct te rapporteren en stageberichten te vlaggen en in de juiste map te archiveren.',
+        'Verstuurt een AVG-veilige klantennieuwsbrief via BCC compleet met gecontroleerde bijlage en zakelijke handtekening.',
+        'Plant een hybride balieoverleg op een conflictvrij tijdslot met vergaderruimte en Microsoft Teams-link (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -1524,6 +1620,10 @@
       },
       docenttips:
         'Wijs studenten erop dat rustig lezen sneller is dan snel klikken: één verkeerde klik op een phishingbijlage kost direct strafpunten op de foutenteller.',
+      bpvReflectie: [
+        'Welke vaste ochtendroutine houd je aan als je op je stage je Outlook-postvak opent?',
+        'Waarom combineer je e-mail en agenda steeds vaker met een Teams-link?',
+      ],
     },
 
     // =========================================================================
@@ -1540,7 +1640,7 @@
       digCompRefs: ['1.3 (Niveau A)', '5.2 (Niveau A)'],
       leerdoelen: [
         'Ontwerpt een logische hoofd- en submappenstructuur in OneDrive op basis van klant, jaar of project.',
-        'Past weergave- en sorteervoorkeuren in de cloudverkenner aan om bestanden sneller terug te vinden.',
+        'Maakt een aparte archiefmap in OneDrive aan en verplaatst verouderde bestanden veilig zonder dubbele kopieën achter te laten.',
         'Plaatst bestaande losse documenten op de juiste plek zodat nieuwe collega’s niet hoeven te zoeken.',
       ],
       fases: {
@@ -1557,6 +1657,10 @@
       },
       docenttips:
         'Laat studenten direct op de sorteerknoppen klikken (Naam, Gewijzigd) — veel MBO-studenten kennen die standaardfunctie nog niet.',
+      bpvReflectie: [
+        'Waarom helpt een genummerde mappenstructuur om bestanden op je stage binnen tien seconden terug te vinden?',
+        'Welke drie hoofdmappen gebruik je zelf het liefst in je ROCvA OneDrive?',
+      ],
     },
     {
       level: 2,
@@ -1569,8 +1673,8 @@
       digCompRefs: ['1.3 (Niveau A)', '1.1 (Niveau A)'],
       leerdoelen: [
         'Hernoemt onduidelijke bestanden volgens een vaste naamconventie (JJJJ-MM-DD_Onderwerp_Versie).',
-        'Gebruikt de zoek- en filterbalk in OneDrive om een specifiek bestand binnen enkele seconden op te sporen.',
-        'Verplaatst hernoemde documenten zonder kopieën achter te laten naar de juiste doelmap.',
+        'Hernoemt onduidelijke scans met een herkenbaar onderwerp zonder spaties en verplaatst ze direct naar de juiste jaarmap.',
+        'Werkt een conceptbestand bij naar een eenduidig versienummer (v2) zonder spaties en plaatst het in de gedeelde SharePoint-bibliotheek.',
       ],
       fases: {
         start:
@@ -1586,6 +1690,10 @@
       },
       docenttips:
         'Laat op het scherm direct zien dat 2026-03-09 automatisch netjes vóór 2026-11-02 sorteert, terwijl 9-3-2026 door elkaar husselt.',
+      bpvReflectie: [
+        'Waarom werken datums in formaat 2026-06-15 beter bij sorteren op naam dan 15-06-2026?',
+        'Welke problemen ontstaan er als collega’s bestanden opslaan als "Document (1)" of "Nieuw_def_ECHT"?',
+      ],
     },
     {
       level: 2,
@@ -1597,9 +1705,9 @@
       mosRefs: ['MS Learn M365 Collaboration'],
       digCompRefs: ['2.2 (Niveau A)', '4.2 (Niveau A)'],
       leerdoelen: [
-        'Kiest bij het delen van een cloudlink bewust de juiste doelgroep (Specifieke personen of Personen binnen de organisatie).',
-        'Stelt het juiste machtigingsniveau in (Alleen weergeven versus Kan bewerken) passend bij het doel van het document.',
-        'Voorkomt datalekken door de gevaarlijke optie “Iedereen met de link kan bewerken” voor interne bestanden te blokkeren.',
+        'Voorkomt datalekken op klantbestanden door een openbare link direct te beperken tot Specifieke personen met alleen leesrechten.',
+        'Stelt het juiste deelbereik en machtigingsniveau (binnen organisatie met Kan bewerken) in voor samenwerking aan een projectplan.',
+        'Beveiligt een tijdelijke deellink op een stageverslag met Specifieke personen, Alleen weergeven en een automatische vervaldatum.',
       ],
       fases: {
         start:
@@ -1615,6 +1723,10 @@
       },
       docenttips:
         'Laat de foutfeedback op “Iedereen met de link kan bewerken” klassikaal één keer voorbijkomen zodat iedereen de gevaren van anonieme bewerklinks direct herkent.',
+      bpvReflectie: [
+        'Waarom is "Iedereen met de link kan bewerken" bijna altijd een slecht idee op de werkvloer?',
+        'Wanneer geef je een collega alleen leesrechten ("Alleen weergeven")?',
+      ],
     },
     {
       level: 2,
@@ -1626,9 +1738,9 @@
       mosRefs: ['MS Learn M365 Collaboration'],
       digCompRefs: ['1.3 (Niveau B)', '5.1 (Niveau A)'],
       leerdoelen: [
-        'Onderscheidt persoonlijke werkbestanden (OneDrive) van gezamenlijke afdelingsdocumenten (SharePoint-bibliotheek).',
-        'Slaat een gezamenlijk leveringsdocument direct op in de juiste gedeelde teammap in plaats van lokaal.',
-        'Herstelt een per ongeluk verwijderd bestand veilig uit de cloud-Prullenbak naar de oorspronkelijke locatie.',
+        'Herstelt per ongeluk verwijderde werkbestanden veilig uit de cloud-Prullenbak naar hun oorspronkelijke locatie.',
+        'Verplaatst een gezamenlijk handboek vanuit persoonlijke OneDrive naar de gedeelde SharePoint-bibliotheek met interne bewerkrechten.',
+        'Haalt na een foutieve bewerking een eerdere documentversie (v1.0) terug via Versiegeschiedenis en geeft het bestand een eenduidige naam.',
       ],
       fases: {
         start:
@@ -1644,6 +1756,10 @@
       },
       docenttips:
         'De metafoor “OneDrive = eigen bureau/kluisje, SharePoint = afdelingskast” blijft bij alle MBO-niveaus direct hangen.',
+      bpvReflectie: [
+        'Waarom zet je gezamenlijke afdelingsbestanden op SharePoint en niet in je persoonlijke OneDrive?',
+        'Hoe helpt de Prullenbak je wanneer een collega per ongeluk een belangrijk bestand wist?',
+      ],
     },
     {
       level: 2,
@@ -1655,9 +1771,9 @@
       mosRefs: ['MS Learn M365 Collaboration'],
       digCompRefs: ['1.3 (Niveau B)', '2.2 (Niveau B)', '4.2 (Niveau A)'],
       leerdoelen: [
-        'Richt zelfstandig een nette projectmap in SharePoint in met consistente bestandsnamen volgens datumconventie.',
-        'Stelt AVG-veilige leesrechten in voor collega’s en herstelt een verdwenen projectbestand uit de Prullenbak.',
-        'Behaalt minimaal 80% op de Praktijkproef OneDrive & SharePoint Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Richt zelfstandig een overzichtelijke OneDrive-projectmap in met een eenduidige, spatieloze bestandsnaam volgens datumconventie.',
+        'Stelt AVG-veilige deelrechten binnen de organisatie in met uitsluitend leesrechten en een automatische vervaldatum voor klantbestanden.',
+        'Redt een per ongeluk gewist notulenbestand uit de Prullenbak en plaatst het direct in de gedeelde SharePoint-teammap (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -1673,6 +1789,10 @@
       },
       docenttips:
         'Wijs studenten er vóór de start op dat ze de deelrechten pas bevestigen nadat ze zowel doelgroep als Alleen lezen/Bewerken hebben gecontroleerd.',
+      bpvReflectie: [
+        'Wat zijn de drie belangrijkste regels voor veilig en overzichtelijk cloudwerken in jouw BPV-bedrijf?',
+        'Hoe leg je aan een nieuwe stagiair het verschil uit tussen OneDrive en SharePoint?',
+      ],
     },
 
     // =========================================================================
@@ -1688,9 +1808,9 @@
       mosRefs: ['MS Learn Teams Education'],
       digCompRefs: ['2.1 (Niveau A)', '1.1 (Niveau A)'],
       leerdoelen: [
-        'Navigeert doelgericht tussen meerdere teams en kanalen op basis van onderwerp en doelgroep.',
-        'Zoekt eerdere werkafspraken gericht terug binnen het juiste kanaal zonder collega’s dubbel te vragen.',
-        'Plaatst een concrete, duidelijke werkmelding in het passende subkanaal in plaats van in Algemeen.',
+        'Kiest doelgericht het juiste projectkanaal in Microsoft Teams en plaatst een zakelijke werkupdate met @vermelding in plaats van in Algemeen.',
+        'Maakt een nieuw openbaar werkkanaal voor teamplanning aan en opent het kanaal met een helder welkomstbericht.',
+        'Gebruikt een opvallende Aankondiging met banner en gerichte @vermelding zodat het hele team een belangrijke wijziging direct opmerkt.',
       ],
       fases: {
         start:
@@ -1706,6 +1826,10 @@
       },
       docenttips:
         'Vraag studenten bij elke casus hardop: “Wie moet dit lezen, en wie hoeft hier juist niet door gestoord te worden?”',
+      bpvReflectie: [
+        'Waarom wordt het kanaal #Algemeen snel onoverzichtelijk als iedereen daar losse vragen plaatst?',
+        'Welke kanalen heeft het Teams-team van jouw klas of stagebedrijf?',
+      ],
     },
     {
       level: 2,
@@ -1718,8 +1842,8 @@
       digCompRefs: ['2.4 (Niveau A)', '2.2 (Niveau A)'],
       leerdoelen: [
         'Reageert consequent via de knop Beantwoorden binnen de bestaande gespreksthread.',
-        'Schrijft duidelijke, beleefde en volledige chatberichten in plaats van tien losse “hoi”-meldingen achter elkaar.',
-        'Gebruikt reacties (zoals duimpje of vinkje) slim om een bericht te bevestigen zonder een kanaal te vervuilen.',
+        'Gebruikt in een threadantwoord een duidelijke, beleefde reactie met gerichte @vermelding zodat de juiste collega direct een melding krijgt.',
+        'Plaatst een volledige, zakelijke dienstoverdracht met @vermelding in het juiste projectkanaal zodat collega’s direct verder kunnen.',
       ],
       fases: {
         start:
@@ -1735,6 +1859,10 @@
       },
       docenttips:
         'Laat de bekende “No Hello”-regel kort terugkomen: groet én stel je vraag direct in één helder bericht.',
+      bpvReflectie: [
+        'Waarom leidt een los nieuw gesprek in plaats van "Beantwoorden" tot verwarring op de werkvloer?',
+        'Wat valt er onder zakelijke chatetiquette in Microsoft Teams?',
+      ],
     },
     {
       level: 2,
@@ -1746,9 +1874,9 @@
       mosRefs: ['MS Learn Teams Education'],
       digCompRefs: ['2.4 (Niveau A)', '1.3 (Niveau A)'],
       leerdoelen: [
-        'Vindt en opent gedeelde teamdocumenten via het tabblad Bestanden binnen het juiste Teams-kanaal.',
-        'Koppelt een gedeeld bestand uit het kanaal aan een bericht in plaats van losse dubbele bijlagen te uploaden.',
-        'Werkt een gezamenlijke taaklijst bij in één centrale versie zodat alle collega’s dezelfde stand zien.',
+        'Opent en bewerkt een gezamenlijk planningsbestand direct via het tabblad Bestanden in Teams en koppelt Planner als kanaaltabblad.',
+        'Pint een veelgebruikt werkhandboek vast als kanaaltabblad en werkt het gelijktijdig in de cloud bij zodat niemand met oude kopieën werkt.',
+        'Werkt een gedeelde taaklijst bij in Bestanden en informeert collega’s direct binnen de bijbehorende gespreksthread over de nieuwe stand.',
       ],
       fases: {
         start:
@@ -1764,6 +1892,10 @@
       },
       docenttips:
         'Benadruk dat “Downloaden en opnieuw mailen” in Teams bijna altijd een stap terug is; werken in het tabblad Bestanden houdt één waarheid in stand.',
+      bpvReflectie: [
+        'Waarom is direct samenwerken in het tabblad Bestanden beter dan een Word-bestand telkens heen en weer te mailen?',
+        'Welk belangrijk document zou jij bovenaan een Teams-kanaal vastpinnen als tabblad?',
+      ],
     },
     {
       level: 2,
@@ -1775,9 +1907,9 @@
       mosRefs: ['MS Learn Teams Education'],
       digCompRefs: ['2.1 (Niveau A)', '2.6 (Niveau A)'],
       leerdoelen: [
-        'Controleert audio-, camera- en achtergrondinstellingen nog vóór het deelnemen aan een online vergadering.',
-        'Dempt de microfoon bij niet-spreken, gebruikt Hand opsteken bij vragen en zet de vergaderchat gepast in.',
-        'Presenteert zich verzorgd en professioneel zodat de eigen digitale uitstraling past bij de beroepspraktijk.',
+        'Neemt professioneel deel aan een online Teams-vergadering door de microfoon te dempen bij luisteren en de hand op te steken bij vragen.',
+        'Deelt tijdens een online overleg AVG-veilig uitsluitend één toepassingsvenster in plaats van het volledige bureaublad om privéberichten af te schermen.',
+        'Plant een online stage-overleg overzichtelijk in Teams en schakelt de Lobby in zodat externe deelnemers gecontroleerd worden binnengelaten.',
       ],
       fases: {
         start:
@@ -1793,6 +1925,10 @@
       },
       docenttips:
         'Laat studenten het belang van “microfoon uit zodra je niet praat” koppelen aan eigen ervaring met achtergrondgeluid in de klas of op kantoor.',
+      bpvReflectie: [
+        'Wat kan er misgaan als je tijdens een vergadering je volledige bureaublad deelt in plaats van één venster?',
+        'Waarom is het netjes om je hand op te steken in plaats van door een spreker heen te praten?',
+      ],
     },
     {
       level: 2,
@@ -1804,9 +1940,9 @@
       mosRefs: ['MS Learn Teams Education'],
       digCompRefs: ['2.4 (Niveau B)', '2.1 (Niveau B)'],
       leerdoelen: [
-        'Combineert kanaalkeuze, thread-reactie en zakelijke chatetiquette foutloos tijdens een drukke teamdienst.',
-        'Werkt een centraal bestand bij in het tabblad Bestanden en neemt professioneel deel aan de afsluitende online briefing.',
-        'Behaalt minimaal 80% op de Praktijkproef Teams Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Combineert zakelijk antwoorden in een gespreksthread met @vermelding en het aanmaken van een eigen dienstoverdracht-kanaal.',
+        'Werkt een centraal dienstlogboek live bij op het tabblad Bestanden en pint het vast als kanaaltabblad voor snelle toegang tijdens de dienst.',
+        'Neemt professioneel deel aan het afsluitende online teamoverleg met gedempte microfoon en AVG-veilig venster-delen (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -1822,6 +1958,10 @@
       },
       docenttips:
         'Check bij studenten met een foutmelding vooral of ze niet per ongeluk een nieuw gesprek zijn gestart in plaats van in de thread te antwoorden.',
+      bpvReflectie: [
+        'Hoe zorgen duidelijke Teams-afspraken ervoor dat een teamdienst soepeler verloopt?',
+        'Welke vaardigheid in Teams gebruik je straks direct op je stageplek?',
+      ],
     },
 
     // =========================================================================
@@ -1839,7 +1979,7 @@
       leerdoelen: [
         'Structureert een OneNote-notitieblok overzichtelijk met logische secties en gedateerde pagina’s.',
         'Legt werkafspraken, materiaalmaten en stage-ervaringen gestructureerd vast in duidelijke dagnotities.',
-        'Vindt eerdere aantekeningen snel terug zonder losse kwijtgeraakte kladbriefjes.',
+        'Richt een aparte veiligheidssectie met een overzichtspagina voor noodnummers in zodat kritieke werkinfo altijd direct vindbaar is.',
       ],
       fases: {
         start:
@@ -1855,6 +1995,10 @@
       },
       docenttips:
         'De vergelijking “OneNote = digitale ringband met gekleurde tabbladen” maakt de indeling in secties en pagina’s direct tastbaar.',
+      bpvReflectie: [
+        'Waarom raak je in een digitaal OneNote-notitieblok minder snel stage-afspraken kwijt dan op losse briefjes?',
+        'Welke secties zou jij aanmaken voor jouw eigen BPV-periode?',
+      ],
     },
     {
       level: 2,
@@ -1867,8 +2011,8 @@
       digCompRefs: ['1.3 (Niveau A)', '5.3 (Niveau A)'],
       leerdoelen: [
         'Markeert openstaande taken, belangrijke afspraken en vragen gericht met OneNote-tags (Taak, Belangrijk, Vraag).',
-        'Vinkt uitgevoerde actiepunten direct af in het notitieblok om de actuele status zichtbaar te houden.',
-        'Zet OneNote creatief in als persoonlijk overzicht voor zowel BPV-opdrachten als werkoverleggen.',
+        'Markeert een kritieke deadline met Tag: Belangrijk en koppelt vergaderdetails zodat datum en deelnemers direct vastliggen.',
+        'Bouwt een overzichtelijke evaluatiepagina op in OneNote waarin zowel openstaande taken (Tag: Taak) als prioriteiten (Tag: Belangrijk) zijn gemarkeerd.',
       ],
       fases: {
         start:
@@ -1884,6 +2028,10 @@
       },
       docenttips:
         'Beperk studenten op Niveau 2 tot drie heldere tags (Taak, Belangrijk, Vraag); te veel verschillende labels maken notities weer onoverzichtelijk.',
+      bpvReflectie: [
+        'Hoe helpen tags in OneNote om na een overleg direct te zien wat jouw eigen actiepunten zijn?',
+        'Wanneer gebruik je de tag "Taak" en wanneer de tag "Belangrijk"?',
+      ],
     },
     {
       level: 2,
@@ -1895,9 +2043,9 @@
       mosRefs: ['MS Learn M365 Education'],
       digCompRefs: ['3.1 (Niveau A)', '2.2 (Niveau A)'],
       leerdoelen: [
-        'Bouwt een helder Microsoft Forms-formulier met duidelijke titel, korte inleiding en passende vraagtypen (Keuze, Beoordeling, Tekst).',
-        'Stelt essentiële velden in als Vereist en vermijdt het onnodig opvragen van gevoelige persoonsgegevens.',
-        'Test het formulier in de voorbeeldweergave en kiest de juiste deelinstelling voor klanten of collega’s.',
+        'Bouwt een helder Microsoft Forms-feedbackformulier op met meerdere vragen en markeert essentiële velden als Verplicht.',
+        'Beperkt een intern Forms-formulier AVG-veilig tot de eigen organisatie en controleert de werking met een proefinzending via Voorbeeld.',
+        'Breidt een aanmeldformulier uit met extra vragen en stelt invoervalidatie (1–10) in zodat alleen geldige beoordelingen worden geaccepteerd.',
       ],
       fases: {
         start:
@@ -1913,6 +2061,10 @@
       },
       docenttips:
         'Laat studenten hun eigen formulier altijd één keer in de voorbeeldmodus invullen; slordige vraagformuleringen vallen dan direct op.',
+      bpvReflectie: [
+        'Waarom is een digitaal Forms-formulier handiger voor aanmeldingen of klantfeedback dan losse papieren strookjes?',
+        'Wanneer zet je een formulier op "Alleen binnen organisatie delen"?',
+      ],
     },
     {
       level: 2,
@@ -1924,9 +2076,9 @@
       mosRefs: ['MS Learn M365 Education'],
       digCompRefs: ['2.4 (Niveau A)', '5.3 (Niveau A)'],
       leerdoelen: [
-        'Maakt concrete taken aan op een Planner-bord met duidelijke titel, uitvoerder en einddatum.',
-        'Verplaatst taakkaarten (via slepen of 2-tiks verplaatsen) overzichtelijk tussen de kolommen Te doen, Bezig en Voltooid.',
-        'Werkt subtaken op de checklist van een kaart bij zodat het hele team de voortgang live ziet.',
+        'Wijst een taakkaart op een Microsoft Planner-bord toe aan een eigenaar met einddatum en verplaatst deze naar de kolom Bezig.',
+        'Vinkt alle checklist-subtaken op een lopende Planner-kaart af en verplaatst de voltooide opdracht naar de kolom Afgerond.',
+        'Breidt een team-Planner-bord uit met een extra fasebucket (Controle) en voegt een nieuwe concrete projecttaak toe.',
       ],
       fases: {
         start:
@@ -1942,6 +2094,10 @@
       },
       docenttips:
         'Wijs iPad-gebruikers op de duidelijke verplaatsknop op elke Planner-kaart als volledig gelijkwaardig alternatief voor slepen.',
+      bpvReflectie: [
+        'Hoe geeft een Planner-bord met buckets (Te doen / Bezig / Afgerond) direct overzicht tijdens de weekstart?',
+        'Waarom is het belangrijk dat elke taak een duidelijke eigenaar en einddatum heeft?',
+      ],
     },
     {
       level: 2,
@@ -1953,9 +2109,9 @@
       mosRefs: ['MS Learn M365 Education'],
       digCompRefs: ['3.1 (Niveau B)', '2.4 (Niveau B)'],
       leerdoelen: [
-        'Verwerkt een klantvraag gestructureerd in OneNote met de juiste actiepunt-tags.',
-        'Bouwt en test een kort terugbelformulier in Microsoft Forms en zet de vervolgtaken met eigenaar en status op het Planner-bord.',
-        'Behaalt minimaal 80% op de Praktijkproef Productiviteit Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Legt in OneNote zelfstandig een nieuwe sectie met een gestructureerde BPV-actienotitie en Tag: Taak vast.',
+        'Bouwt een verplicht evaluatieformulier in Microsoft Forms, schermt het af voor de eigen organisatie en verifieert de werking via Voorbeeld.',
+        'Handelt een taakkaart op het Microsoft Planner-bord volledig af met eigenaar, einddatum, afgevinkte subtaken en status Afgerond (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -1971,6 +2127,10 @@
       },
       docenttips:
         'Laat studenten bewust zien hoe dezelfde klantcasus door drie apps reist: vastleggen (OneNote) → uitvragen (Forms) → uitvoeren (Planner).',
+      bpvReflectie: [
+        'Hoe sluiten OneNote (notities), Forms (input ophalen) en Planner (taken uitvoeren) op elkaar aan?',
+        'Welke van deze drie apps ga je deze week al direct gebruiken voor je opleiding?',
+      ],
     },
 
     // =========================================================================
@@ -1986,9 +2146,9 @@
       mosRefs: ['Zelfverzekerd Digitaal', 'MBO Raad 4.1'],
       digCompRefs: ['4.1 (Niveau A)', '2.6 (Niveau A)'],
       leerdoelen: [
-        'Stelt een lange, unieke wachtwoordzin samen zonder voorspelbare persoonsgegevens of hergebruik.',
-        'Activeert tweestapsverificatie (MFA/2FA) via een authenticator-app en herkent waarom sms minder veilig is.',
-        'Vergrendelt werkapparaten direct bij het verlaten van de werkplek ter bescherming van de eigen digitale identiteit.',
+        'Stelt een lange, unieke wachtwoordzin (score ≥80) samen zonder persoonsgegevens en activeert tweestapsverificatie (2FA) via een authenticator-app.',
+        'Herkent een ongevraagde nachtelijke MFA-inlogmelding, weigert deze direct en meldt de aanvalspoging bij ICT-beveiliging.',
+        'Herstelt de accountbeveiliging volledig na een incident door wachtwoordzin, 2FA en het weigeren van verdachte push-verzoeken te combineren.',
       ],
       fases: {
         start:
@@ -2004,6 +2164,10 @@
       },
       docenttips:
         'Laat de Windows-sneltoets Win + L (vergrendelen) direct een keer oefenen; dit is op iedere MBO-werkplek de snelste veiligheidsgewoonte.',
+      bpvReflectie: [
+        'Waarom is een lange wachtwoordzin veel veiliger én makkelijker te onthouden dan "Welkom123"?',
+        'Wat doe je direct als je ’s avonds onverwacht een MFA-inlogmelding op je telefoon krijgt?',
+      ],
     },
     {
       level: 2,
@@ -2015,9 +2179,9 @@
       mosRefs: ['Zelfverzekerd Digitaal', 'MS Digital Literacy 4'],
       digCompRefs: ['4.1 (Niveau A)', '1.2 (Niveau A)'],
       leerdoelen: [
-        'Signaleert typische kenmerken van phishing, smishing (nep-sms) en quishing (valse QR-codes) op de werkvloer.',
-        'Controleert het werkelijke domein van een link en afzender in plaats van te vertrouwen op een logo of haastige toon.',
-        'Kiest veilig handelen (verifiëren via officieel kanaal en melden) in plaats van klikken of gegevens invullen.',
+        'Signaleert typische rode vlaggen in een zakelijke phishing-mail (afzenderdomein, tijdsdruk, verdachte link) en meldt deze bij ICT.',
+        'Ontmaskert smishing (nep-SMS over pakketkosten) door het onbekende nummer en de valse betaallink te herkennen en veilig af te handelen.',
+        'Herkent quishing (overgeplakte valse QR-code bij de balie) aan de verdachte inlog-URL en escaleert direct naar ICT-beveiliging.',
       ],
       fases: {
         start:
@@ -2033,6 +2197,10 @@
       },
       docenttips:
         'Maak het verschil tussen een echte domeinnaam (`mijn.rocva.nl`) en een lookalike (`rocva-login.veilig-check.com`) visueel duidelijk met kleurmarkering.',
+      bpvReflectie: [
+        'Welke vorm van digitale oplichting (phishingmail, nep-SMS of valse QR-code) kom je zelf het vaakst tegen?',
+        'Waarom is het gevaarlijk om het telefoonnummer uit een verdachte SMS zelf terug te bellen?',
+      ],
     },
     {
       level: 2,
@@ -2044,9 +2212,9 @@
       mosRefs: ['Zelfverzekerd Digitaal', 'MBO Raad 4.2'],
       digCompRefs: ['4.2 (Niveau A)', '4.4 (Niveau A)'],
       leerdoelen: [
-        'Herkent directe en indirecte persoonsgegevens (BSN, naam, adres, telefoon, medische info) in alledaagse werkbestanden.',
-        'Verwijdert of anonimiseert overbodige persoonsgegevens uit een document voordat het intern of extern gedeeld wordt.',
-        'Past clean-desk- en papierloos-werken-regels toe zodat gevoelige klantgegevens niet bij de printer achterblijven.',
+        'Herkent en anonimiseert directe persoonsgegevens (BSN, naam, telefoon en privé-e-mail) in een klantrapportage volgens de AVG-basisregels.',
+        'Schermt gelekte klantgegevens direct af en meldt een mogelijk datalek volgens bedrijfsprotocol bij de Functionaris Gegevensbescherming (FG).',
+        'Verwijdert bijzondere medische en herleidbare adresgegevens uit een stage- of zorgverslag voordat het op school wordt ingeleverd.',
       ],
       fases: {
         start:
@@ -2062,6 +2230,10 @@
       },
       docenttips:
         'Gebruik de simpele toetsvraag: “Heeft de ontvanger dit gegeven echt nodig om zijn werk te doen?” Zo niet, dan gaat het eruit.',
+      bpvReflectie: [
+        'Welke gegevens van klanten of cliënten op jouw stage zijn persoonsgegevens volgens de AVG?',
+        'Wat doe je als je per ongeluk een lijst met klantgegevens naar een verkeerd adres hebt gestuurd?',
+      ],
     },
     {
       level: 2,
@@ -2073,9 +2245,9 @@
       mosRefs: ['MS Learn Copilot M365', 'MBO Raad 2.1'],
       digCompRefs: ['2.1 (Niveau A)', '3.3 (Niveau A)'],
       leerdoelen: [
-        'Onderscheidt wat AI-assistenten zoals Microsoft Copilot wel en niet betrouwbaar kunnen in Microsoft 365.',
-        'Stelt een duidelijke, privacyveilige basisprompt op zonder klantnamen of geheime bedrijfsgegevens in te voeren.',
-        'Controleert AI-tekst op feitelijke juistheid en vermeldt eerlijk wanneer een tekst met AI-hulp is opgesteld.',
+        'Stelt een duidelijke, privacyveilige basisprompt in Microsoft Copilot op met actieve AVG-check zonder klantnamen of persoonsgegevens.',
+        'Herkent onjuiste AI-beweringen (hallucinaties) in een Copilot-antwoord en voegt een eerlijk, transparant AI-label toe.',
+        'Kiest de juiste Creative Commons-licentie (CC-BY met bronvermelding) voor extern beeldmateriaal en labelt AI-ondersteuning transparant.',
       ],
       fases: {
         start:
@@ -2091,6 +2263,10 @@
       },
       docenttips:
         'Benadruk dat Copilot een “snelle stagiair zonder werkervaring” is: handig voor een eerste opzet, maar jij controleert elk feit voordat het de deur uitgaat.',
+      bpvReflectie: [
+        'Waarom mag je het antwoord van Copilot of ChatGPT nooit blindelings overnemen in je werk?',
+        'Hoe geef je eerlijk aan dat je AI hebt gebruikt bij een tekst of presentatie?',
+      ],
     },
     {
       level: 2,
@@ -2102,9 +2278,9 @@
       mosRefs: ['Zelfverzekerd Digitaal', 'MS Learn Copilot M365'],
       digCompRefs: ['4.1 (Niveau B)', '4.2 (Niveau B)', '3.3 (Niveau A)'],
       leerdoelen: [
-        'Beveiligt een werkaccount met sterke wachtwoordzin en 2FA en filtert phishing- en smishingaanvallen foutloos.',
-        'Anonimiseert klantgegevens conform de AVG en stelt een veilige, eerlijk gelabelde Copilot-prompt op.',
-        'Behaalt minimaal 80% op de Praktijkproef Veilig & AI Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Beveiligt een werkaccount zelfstandig met een sterke wachtwoordzin (≥80), actieve 2FA en het weigeren van een verdachte MFA-melding.',
+        'Anonimiseert klantgegevens foutloos volgens de AVG en onderschept en meldt een phishing-poging direct bij ICT-beveiliging.',
+        'Voert een AVG-gecheckte Copilot-prompt uit, ontmaskert AI-hallucinaties en voorziet het resultaat van een transparant AI-label (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -2120,6 +2296,10 @@
       },
       docenttips:
         'Bespreek na afloop vooral de AVG-anonimisering: één vergeten e-mailadres of BSN in een AI-prompt is een leerzaam gespreksmoment voor de hele groep.',
+      bpvReflectie: [
+        'Welke veiligheidsregel uit deze module pas je vanaf vandaag direct op je eigen telefoon en schoolaccount toe?',
+        'Hoe leg je aan een klasgenoot uit wat een AI-hallucinatie is?',
+      ],
     },
 
     // =========================================================================
@@ -2153,6 +2333,10 @@
       },
       docenttips:
         'Laat het “aha-moment” van stijlen zien: wijzig één Kop 1-kleur en laat de klas zien dat alle hoofdstukken in één seconde mee veranderen.',
+      bpvReflectie: [
+        'Hoe bespaart werken met stijlsets en Opmaak kopiëren tijd bij beleidsdocumenten van Wijkteam Gezond West?',
+        'Waarom is het riskant om documentopmaak handmatig per alinea aan te passen in plaats van stijlen te gebruiken?',
+      ],
     },
     {
       level: 3,
@@ -2164,9 +2348,9 @@
       mosRefs: ['MO-110 1.2', 'MO-110 2.3'],
       digCompRefs: ['3.1 (Niveau B)', '5.2 (Niveau B)'],
       leerdoelen: [
-        'Past sectie-einden (Volgende pagina en Doorlopend) toe om verschillende pagina-instellingen binnen één document te combineren.',
-        'Stelt een tweecolomsindeling in voor een artikelgedeelte en een liggende pagina-afdrukstand voor een brede bijlage.',
-        'Ontkoppelt kop- en voetteksten (“Aan vorige koppelen” uit) zodat het voorblad en de bijlage juiste paginanummers krijgen.',
+        'Past sectie-einden (Volgende pagina) en een tweecolomsindeling toe om een vakbladartikel professioneel op te bouwen.',
+        'Configureert een liggende bijlagesectie met smalle marges binnen hetzelfde Word-document via een eigen sectie-einde.',
+        'Richt consistente kop- en voetteksten met dynamische paginanummering in voor een verzorgd advies- of portfoliodocument.',
       ],
       fases: {
         start:
@@ -2182,6 +2366,10 @@
       },
       docenttips:
         'Leer studenten om bij sectiewerk altijd de knop “Alles weergeven (¶)” aan te zetten; onzichtbare sectie-einden zijn anders lastig te debuggen.',
+      bpvReflectie: [
+        'Wanneer gebruik je in een beroepsrapport een sectie-einde in plaats van een gewoon pagina-einde?',
+        'In welke situaties op je stage is een tweekolomsopmaak handiger dan één brede kolom?',
+      ],
     },
     {
       level: 3,
@@ -2194,8 +2382,8 @@
       digCompRefs: ['3.1 (Niveau B)', '1.3 (Niveau B)'],
       leerdoelen: [
         'Genereert en werkt een automatische inhoudsopgave bij op basis van correcte Kop 1- en Kop 2-stijlen.',
-        'Voegt professionele voetnoten in voor bron- en begripsverklaringen in een beroepsrapport.',
-        'Configureert een lange tabel met herhalende veldnamenrij en gesorteerde gegevens voor optimale leesbaarheid.',
+        'Voegt professionele voetnoten en APA-bronvermeldingen in voor transparante begrips- en cijferverantwoording.',
+        'Breidt een toegankelijke datatabel uit met een duidelijke totaalrij en past Stijlset Modern consequent toe.',
       ],
       fases: {
         start:
@@ -2211,6 +2399,10 @@
       },
       docenttips:
         'Als een kop ontbreekt in de automatische inhoudsopgave, laat de student dan eerst controleren of die tekst echt de stijl Kop 1/Kop 2 heeft in plaats van los vetgedrukt.',
+      bpvReflectie: [
+        'Waarom moet je een inhoudsopgave in een lang beroepsrapport nooit handmatig intypen?',
+        'Hoe gebruik je voetnoten om vakjargon voor een lezer begrijpelijk toe te lichten?',
+      ],
     },
     {
       level: 3,
@@ -2240,6 +2432,10 @@
       },
       docenttips:
         'Laat studenten ervaren dat een goede alt-tekst kort de functie van het beeld beschrijft (“Grafiek kwartaalomzet Q1–Q4”) in plaats van “afbeelding1.jpg”.',
+      bpvReflectie: [
+        'Waarom kan het versturen van een Word-offerte mét verborgen opmerkingen of auteursmetadata gevaarlijk zijn?',
+        'Hoe voorkom je misverstanden wanneer drie collega’s tegelijk aan dezelfde offerte reviseren?',
+      ],
     },
     {
       level: 3,
@@ -2251,9 +2447,9 @@
       mosRefs: ['MO-110 1.4', 'MO-110 2.3', 'MO-110 4.2', 'MO-110 6.2'],
       digCompRefs: ['3.1 (Niveau B)', '4.2 (Niveau B)', '5.4 (Niveau B)'],
       leerdoelen: [
-        'Integreert stijlsets, sectie-einden, ontkoppelde paginanummers en automatische inhoudsopgave in een compleet adviesrapport.',
-        'Verwerkt Track Changes en opmerkingen zorgvuldig, voegt alt-tekst toe en maakt het rapport AVG-schoon via de Documentcontrole.',
-        'Behaalt minimaal 80% op de Praktijkproef Word Niveau 3 (MO-110) en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Uniformeert een adviesrapport met Stijlset ROCvA Huisstijl, consistente Kop 1-hoofdstukken en een automatische inhoudsopgave.',
+        'Combineert een sectie-einde met een overzichtelijke 2-kolomsindeling en onderbouwt kerncijfers met een verklarende voetnoot.',
+        'Handelt revisies af, verwijdert AVG-metadata via de Documentcontrole, voegt alt-tekst toe en levert de eind-PDF op (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -2269,6 +2465,10 @@
       },
       docenttips:
         'Adviseer studenten een vaste werkvolgorde in de praktijkproef: eerst revisies verwerken, dan stijlen/secties, dan inhoudsopgave bijwerken, en als allerlaatste de Documentcontrole.',
+      bpvReflectie: [
+        'Welke MO-110 vaardigheden maken het grootste verschil in de kwaliteit van jouw beroepsrapporten?',
+        'Hoe controleer je systematisch of een eindrapport zowel professioneel als AVG-veilig is?',
+      ],
     },
 
     // =========================================================================
@@ -2284,9 +2484,9 @@
       mosRefs: ['MO-210 1.4', 'MO-210 2.3', 'MO-210 3.1', 'MO-210 3.2'],
       digCompRefs: ['1.3 (Niveau B)', '3.1 (Niveau B)'],
       leerdoelen: [
-        'Zet een ruwe verkoopexport om in een officiële Excel-tabel met een zinvolle tabelnaam en gestreepte rijen.',
-        'Activeert de automatische Totaalrij en wijst een benoemd bereik toe aan een vaste parameterscel.',
-        'Blokkeert de bovenste koprij (Titels blokkeren) zodat kolomkoppen tijdens het scrollen zichtbaar blijven.',
+        'Zet een ruwe orderlijst om in een officiële Excel-tabel, blokkeert de bovenste koprij en berekent de totaalrij dynamisch met =SOM.',
+        'Controleert de datakwaliteit van een werklijst met =AANTALARG (COUNTA) en =AANTAL.LEEG (COUNTBLANK) om ontbrekende invoer op te sporen.',
+        'Filtert een Excel-tabel gericht op openstaande posten en geeft het werkblad een duidelijke functionele tabbladnaam.',
       ],
       fases: {
         start:
@@ -2302,6 +2502,10 @@
       },
       docenttips:
         'Laat zien dat een Excel-tabel automatisch nieuwe rijen opneemt in bestaande SOM-formules — dat overtuigt elke student direct.',
+      bpvReflectie: [
+        'Welke voordelen biedt een officiële Excel-tabel bij grote bestellijsten ten opzichte van losse cellen?',
+        'Waarom hernoem je werkbladen altijd met duidelijke namen zoals "Orders_Q1" in plaats van "Blad1"?',
+      ],
     },
     {
       level: 3,
@@ -2313,9 +2517,9 @@
       mosRefs: ['MO-210 4.1', 'MO-210 4.2'],
       digCompRefs: ['3.1 (Niveau B)', '5.1 (Niveau B)'],
       leerdoelen: [
-        'Past absolute celverwijzingen ($B$2) correct toe zodat BTW- en kortingspercentages bij doorvoeren vast blijven staan.',
+        'Past absolute celverwijzingen ($D$1) correct toe zodat BTW- en kortingspercentages bij doorvoeren vast blijven staan.',
         'Bouwt werkende =ALS- (of =IF-) formules met drempelwaarden en tekstuitkomsten in zowel NL- als EN-notatie.',
-        'Combineert =AANTAL / =AANTALARG om automatisch gevulde rijen en ontbrekende invoer te tellen.',
+        'Bepaalt automatisch de voorraadstatus met =ALS en rondt kostprijzen nauwkeurig af op twee decimalen met =AFRONDEN (ROUND).',
       ],
       fases: {
         start:
@@ -2331,6 +2535,10 @@
       },
       docenttips:
         'Herinner studenten aan de sneltoets F4 in Excel om snel dollartekens toe te voegen, en wijs op het gebruik van puntkomma `;` bij Nederlandse decimaalkomma’s.',
+      bpvReflectie: [
+        'Wat gaat er mis als je een btw-tarief zonder $-tekens doorvoert naar tien onderliggende factuurregels?',
+        'Waar kun je de ALS-functie inzetten in de administratie van jouw BPV-bedrijf?',
+      ],
     },
     {
       level: 3,
@@ -2360,6 +2568,10 @@
       },
       docenttips:
         'Laat studenten bij VERT.ZOEKEN altijd eerst de tabelmatrix vastzetten met `$` voordat ze doorvoeren — dat voorkomt 90% van alle #N/B-fouten.',
+      bpvReflectie: [
+        'Waarom zet je bij VERT.ZOEKEN bijna altijd 0 of ONWAAR als vierde argument?',
+        'Hoe vervangt SOM.ALS handmatig filteren en optellen per filiaal?',
+      ],
     },
     {
       level: 3,
@@ -2371,9 +2583,9 @@
       mosRefs: ['MO-210 1.5', 'MO-210 2.4', 'MO-210 5.2', 'MO-210 5.3'],
       digCompRefs: ['3.1 (Niveau B)', '4.4 (Niveau B)'],
       leerdoelen: [
-        'Past voorwaardelijke opmaakregels toe zodat voorraadtekorten en uitschieters direct visueel opvallen.',
-        'Voegt sparklines in voor snelle trendherkenning per productregel naast de cijfers.',
-        'Richt een grafiek met duidelijke titel, gegevenslabels en alt-tekst in en stelt een zuinig afdrukbereik (Passend op 1 pagina) in.',
+        'Past voorwaardelijke opmaakregels toe op KPI-scores en berekent het afdelingsgemiddelde dynamisch met =GEMIDDELDE.',
+        'Maakt een toegankelijke lijngrafiek met duidelijke kwartaaltitel en beschrijvende alt-tekst zodat trendgegevens voor iedereen begrijpelijk zijn.',
+        'Berekent voorwaardelijke gemiddelden per afdeling met =GEMIDDELDE.ALS (AVERAGEIF) voor gerichte prestatieanalyse.',
       ],
       fases: {
         start:
@@ -2389,6 +2601,10 @@
       },
       docenttips:
         'Laat altijd zien dat voorwaardelijke opmaak dynamisch blijft: zodra een voorraad weer wordt aangevuld, verdwijnt de rode markering automatisch.',
+      bpvReflectie: [
+        'Hoe helpt voorwaardelijke opmaak een manager om direct afwijkingen in een KPI-overzicht te zien?',
+        'Waarom is een grafiek zonder duidelijke titel en alt-tekst niet compleet?',
+      ],
     },
     {
       level: 3,
@@ -2400,9 +2616,9 @@
       mosRefs: ['MO-210 3.1', 'MO-210 4.1', 'MO-210 4.2', 'MO-210 5.3'],
       digCompRefs: ['3.1 (Niveau B)', '5.1 (Niveau B)'],
       leerdoelen: [
-        'Bouwt zelfstandig een kwartaalrapportage met officiële Excel-tabel, absolute $-verwijzingen, ALS, SOM.ALS en VERT.ZOEKEN.',
-        'Past voorwaardelijke opmaak en een toegankelijke grafiek met titel en alt-tekst foutloos toe zonder hardgecodeerde waarden.',
-        'Behaalt minimaal 80% op de Praktijkproef Excel Niveau 3 (MO-210) en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Berekent verkoopcommissies met een absolute $-verwijzing ($E$1) en beoordeelt targets automatisch over alle rijen met =ALS.',
+        'Combineert =SOM.ALS voor regionale omzetanalyse met =VERT.ZOEKEN om klantgegevens foutloos uit een referentietabel op te halen.',
+        'Rondt een kwartaalrapportage af als Excel-tabel met voorwaardelijke opmaak en toegankelijke kolomgrafiek (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -2418,6 +2634,10 @@
       },
       docenttips:
         'Herinner studenten eraan dat zowel Nederlandse als Engelse functienamen worden goedgekeurd, zolang ze de bijbehorende scheidingstekens consequent gebruiken.',
+      bpvReflectie: [
+        'Welke MO-210 functies geven je het meeste vertrouwen bij een echt Excel-examen of op de werkvloer?',
+        'Hoe voorkom je formulefouten als een collega jouw kwartaalrapportage volgend kwartaal opnieuw gebruikt?',
+      ],
     },
 
     // =========================================================================
@@ -2435,7 +2655,7 @@
       leerdoelen: [
         'Past lettertype, huisstijlkleuren, voettekst en logo centraal aan in het Diamodel (Slide Master) voor alle dia’s tegelijk.',
         'Verdeelt een grotere presentatie in logische, benoemde secties om overzicht en volgorde strak te beheren.',
-        'Voorkomt handmatig knip- en plakwerk op losse dia’s door lay-outwijzigingen altijd op masterniveau door te voeren.',
+        'Kiest de Vergelijkingsindeling voor gestructureerde keuzedia’s en bereidt de toelichting voor met gerichte sprekersnotities.',
       ],
       fases: {
         start:
@@ -2451,6 +2671,10 @@
       },
       docenttips:
         'Waarschuw studenten om na het bewerken van het Diamodel eerst op “Modelweergave sluiten” te klikken voordat ze normale dia-inhoud typen.',
+      bpvReflectie: [
+        'Waarom bespaart het aanpassen van het Diamodel enorm veel tijd bij een presentatie van 25 dia’s?',
+        'Hoe helpen secties in PowerPoint om een teampresentatie netjes te verdelen?',
+      ],
     },
     {
       level: 3,
@@ -2462,9 +2686,9 @@
       mosRefs: ['MO-310 4.1', 'MO-310 4.2', 'MO-310 4.3'],
       digCompRefs: ['3.2 (Niveau B)', '3.1 (Niveau B)'],
       leerdoelen: [
-        'Zet droge opsommingstekst om in een helder SmartArt-diagram dat de relatie tussen stappen direct zichtbaar maakt.',
-        'Integreert een compacte tabel en een overzichtelijke kolom- of cirkelgrafiek met duidelijke gegevenslabels.',
-        'Kiest per boodschap het meest effectieve visuele middel (SmartArt, tabel of grafiek) zonder de dia te overladen.',
+        'Zet droge opsommingstekst om in een helder SmartArt-diagram met beschrijvende alt-tekst dat processtappen direct zichtbaar maakt.',
+        'Integreert een compacte tabel en een overzichtelijke kolom- of cirkelgrafiek met nette objectuitlijning op één resultatendia.',
+        'Configureert het Hand-outmodel met een herkenbare koptekst en exporteert een verzorgde hand-out voor vergaderdeelnemers.',
       ],
       fases: {
         start:
@@ -2480,6 +2704,10 @@
       },
       docenttips:
         'Leer studenten om een SmartArt-type te kiezen op basis van de relatie (proces = pijlen, hiërarchie = organigram, cyclus = herhaling) in plaats van willekeurig op uiterlijk.',
+      bpvReflectie: [
+        'Wanneer werkt een SmartArt-procesdiagram beter dan een standaard lijst met bullets?',
+        'Hoe zorg je dat een grafiek in PowerPoint ook zonder mondelinge uitleg begrijpelijk blijft?',
+      ],
     },
     {
       level: 3,
@@ -2491,9 +2719,9 @@
       mosRefs: ['MO-310 3.4', 'MO-310 3.5'],
       digCompRefs: ['3.1 (Niveau B)', '2.2 (Niveau B)'],
       leerdoelen: [
-        'Lijnt meerdere vormen en iconen nauwkeurig uit, verdeelt ze gelijkmatig en groepeert ze tot één verplaatsbaar geheel.',
-        'Beheert de laagvolgorde (Naar voorgrond / Naar achtergrond) zodat tekst en afbeeldingen elkaar nooit ongewenst bedekken.',
-        'Voorziet alle visuele objecten en grafieken van duidelijke alt-tekst voor toegankelijk delen.',
+        'Lijnt meerdere vormen en tekstblokken nauwkeurig uit en groepeert ze tot één verplaatsbaar en overzichtelijk geheel.',
+        'Voorziet visuele dia-objecten van beschrijvende alt-tekst en doorloopt de Toegankelijkheidscontrole foutloos.',
+        'Stemt een presentatie professioneel af met een donker zakelijk kleurenthema en een gestructureerd SmartArt-procesblok.',
       ],
       fases: {
         start:
@@ -2509,6 +2737,10 @@
       },
       docenttips:
         'Wijs erop dat decoratieve vormen gemarkeerd kunnen worden als decoratief, terwijl informatieve beelden altijd een beknopte alt-tekst nodig hebben.',
+      bpvReflectie: [
+        'Waarom is het groeperen van iconen en bijschriften zo handig als een dia later wordt aangepast?',
+        'Hoe voorkomt de Toegankelijkheidscontrole dat afbeeldingen zonder alt-tekst in de eindversie belanden?',
+      ],
     },
     {
       level: 3,
@@ -2520,9 +2752,9 @@
       mosRefs: ['MO-310 1.5', 'MO-310 2.2', 'MO-310 5.1', 'MO-310 5.2'],
       digCompRefs: ['2.4 (Niveau B)', '5.1 (Niveau B)'],
       leerdoelen: [
-        'Bouwt functionele, stapsgewijze animaties op in logische volgorde met passende startopties (Bij klikken / Na vorige).',
-        'Verwerkt revisie-opmerkingen van collega’s en verbergt een gedetailleerde back-updia voor eventuele vragen na afloop.',
-        'Voert een eindcontrole uit op toegankelijkheid, spelling en opmerkingen voordat de presentatie gedeeld wordt.',
+        'Past een vloeiende Morph-overgang en gerichte verschijningsanimaties functioneel toe zonder de boodschap af te leiden.',
+        'Bereidt een overtuigende presentatie voor met gestructureerde sprekersnotities en test de timing in Presentatorweergave.',
+        'Voert een volledige toegankelijkheidscontrole met alt-tekst uit en levert de eindversie verzorgd op als PDF.',
       ],
       fases: {
         start:
@@ -2538,6 +2770,10 @@
       },
       docenttips:
         'Geef als richtlijn: gebruik animatie alleen om het publiek stap voor stap door een verhaal te leiden, nooit om elke regel op elke dia te laten binnenvliegen.',
+      bpvReflectie: [
+        'Hoe voorkomt het stapsgewijs laten verschijnen van punten dat het publiek al vooruit leest?',
+        'Waar let je op bij een laatste presentatiecontrole vóór een klantpitch?',
+      ],
     },
     {
       level: 3,
@@ -2549,9 +2785,9 @@
       mosRefs: ['MO-310 1.1', 'MO-310 3.5', 'MO-310 4.3', 'MO-310 5.2'],
       digCompRefs: ['3.1 (Niveau B)', '2.2 (Niveau B)'],
       leerdoelen: [
-        'Levert zelfstandig een huisstijlconforme directiepitch op vanuit het Diamodel met secties, SmartArt en datagrafiek.',
-        'Past objectuitlijning, groepering, toegankelijke alt-tekst, logische animatievolgorde en back-updia foutloos toe.',
-        'Behaalt minimaal 80% op de Praktijkproef PowerPoint Niveau 3 (MO-310) en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Richt vanuit het Diamodel zelfstandig een huisstijlconforme directiepitch in met logo, voettekst, dianummers en minimaal drie dia’s.',
+        'Visualiseert projectstappen met SmartArt en past objectuitlijning en groepering foutloos toe op de dia.',
+        'Rondt de directiepitch af met een rustige overgang, alt-tekst, geslaagde Toegankelijkheidscontrole en PDF-export (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -2567,6 +2803,10 @@
       },
       docenttips:
         'Tip studenten om altijd met het Diamodel en de secties te starten voordat ze losse dia-objecten uitlijnen; anders moeten ze later dubbel werk doen.',
+      bpvReflectie: [
+        'Welke onderdelen uit het Diamodel maken jouw directiepitch direct herkenbaar als één geheel?',
+        'Hoe toets je in 2 minuten of een presentatie klaar is voor de directie?',
+      ],
     },
 
     // =========================================================================
@@ -2583,8 +2823,8 @@
       digCompRefs: ['1.1 (Niveau B)', '5.2 (Niveau B)'],
       leerdoelen: [
         'Bouwt automatische Outlook-regels waarmee facturen en systeemmeldingen direct naar de juiste map verplaatst worden.',
-        'Labelt berichten consequent met kleurcategorieën (bijv. Urgent, Project, Facturatie) voor direct overzicht.',
-        'Gebruikt gerichte zoekfilters op afzender, bijlage en trefwoord om in seconden een specifieke mail terug te vinden.',
+        'Labelt berichten consequent met kleurcategorieën en een opvolgvlag voor direct actieoverzicht.',
+        'Automatiseert de archivering van terugkerende stage-updates door een postvakregel direct op bestaande inboxberichten uit te voeren.',
       ],
       fases: {
         start:
@@ -2600,6 +2840,10 @@
       },
       docenttips:
         'Waarschuw studenten om geen al te brede regel op één algemeen woord (zoals “factuur”) te maken zonder te checken of belangrijke klachtenmails dan niet per ongeluk uit beeld verdwijnen.',
+      bpvReflectie: [
+        'Hoeveel tijd besparen automatische inboxregels en kleurcategorieën op een drukke kantoorafdeling?',
+        'Welke e-mails zou je zelf automatisch naar een aparte map laten verplaatsen?',
+      ],
     },
     {
       level: 3,
@@ -2611,9 +2855,9 @@
       mosRefs: ['MO-400 3.1', 'MO-400 3.2'],
       digCompRefs: ['2.1 (Niveau B)', '2.4 (Niveau B)'],
       leerdoelen: [
-        'Leest de beschikbaarheid van meerdere deelnemers af in de Planningassistent en kiest een conflictvrij tijdslot.',
-        'Boekt een beschikbare vergaderruimte én activeert een Microsoft Teams-vergaderlink voor hybride deelnemers.',
-        'Configureert een terugkerende vergaderreeks met heldere agenda, vereiste versus optionele deelnemers en einddatum.',
+        'Plant een terugkerende hybride teamvergadering op een conflictvrij tijdslot met zowel een fysieke vergaderruimte als een Teams-link.',
+        'Stelt agendamachtigingen AVG-bewust in op Alleen bezet/beschikbaar en plant vertrouwelijke klantgesprekken zonder dubbele boeking.',
+        'Verstuurt tijdig een zakelijke bevestigingsmail met de vergaderagenda als PDF-bijlage aan het projectteam.',
       ],
       fases: {
         start:
@@ -2629,6 +2873,10 @@
       },
       docenttips:
         'Leg het verschil tussen “Vereist” en “Optioneel” uit met een echt voorbeeld: de projectleider moet aanwezig zijn, een meelezende stagiair kan optioneel aansluiten.',
+      bpvReflectie: [
+        'Waarom is het boeken van een vergaderruimte via Outlook handiger dan losse afspraken op de gang?',
+        'Wanneer kies je voor "Alleen bezet/beschikbaar" bij het delen van je agenda met collega’s?',
+      ],
     },
     {
       level: 3,
@@ -2640,9 +2888,9 @@
       mosRefs: ['MO-400 4.1', 'MO-400 4.2'],
       digCompRefs: ['1.3 (Niveau B)', '2.1 (Niveau B)'],
       leerdoelen: [
-        'Maakt en onderhoudt een contactgroep (distributielijst) zodat het hele projectteam in één keer foutloos gemaild wordt.',
-        'Markeert actie-e-mails met opvolgvlaggen en concrete vervaldatums zodat geen enkele klantbelofte wegzakt.',
-        'Beheert openstaande en voltooide taken overzichtelijk binnen het Taken-overzicht van Outlook.',
+        'Maakt een afdelingscontactgroep aan zodat het projectteam in één keer bereikbaar is en legt direct de weekactie als taak vast.',
+        'Zet inkomende klantverzoeken om in opvolgvlaggen en concrete opvolgtaken zodat geen enkele afspraak wegzakt.',
+        'Configureert een volledige zakelijke handtekening en verstuurt een overzichtelijke statusupdate aan de leidinggevende.',
       ],
       fases: {
         start:
@@ -2658,6 +2906,10 @@
       },
       docenttips:
         'Laat studenten merken hoe snel je fouten voorkomt met een contactgroep: geen verkeerde naamgenoot meer uit de auto-aanvullijst kiezen.',
+      bpvReflectie: [
+        'Hoe voorkomt een contactgroep dat je bij interne aankondigingen telkens één collega vergeet?',
+        'Hoe gebruik je opvolgvlaggen en taken samen zodat geen enkel verzoek blijft liggen?',
+      ],
     },
     {
       level: 3,
@@ -2669,9 +2921,9 @@
       mosRefs: ['MO-400 2.1', 'Zelfverzekerd Digitaal'],
       digCompRefs: ['1.2 (Niveau B)', '4.1 (Niveau B)', '2.6 (Niveau B)'],
       leerdoelen: [
-        'Stelt een rustige, oplossingsgerichte zakelijke reactie op bij een geëscaleerde klantklacht met behoud van professionele toon.',
-        'Beoordeelt gevaarlijke bestandsextensies (zoals .docm, .xlsm, .zip, .exe) en dubbele extensies in inkomende mailbijlagen.',
-        'Inspecteert domeinafwijkingen in afzender en reply-to-adres en blokkeert en rapporteert kwaadaardige berichten correct.',
+        'Beoordeelt gevaarlijke macro- en uitvoerbare bijlagen via e-mailheaders, meldt phishing en escaleert het incident bij ICT-beveiliging.',
+        'Schrijft een rustige, feitelijke zakelijke escalatiemail met professionele handtekening naar een leverancier bij leveringsproblemen.',
+        'Plant bij een verstoorde levering direct een conflictvrij spoedoverleg met Microsoft Teams-link in voor teamleider en inkoop.',
       ],
       fases: {
         start:
@@ -2687,6 +2939,10 @@
       },
       docenttips:
         'Wijs specifiek op het verschil tussen een veilige `.docx`/`.pdf` en een macro-enabled `.docm`/`.xlsm` van een onbekende afzender.',
+      bpvReflectie: [
+        'Wat doe je als een collega per ongeluk toch op een verdachte link in een e-mail heeft geklikt?',
+        'Waarom is een neutrale, feitelijke toon zo belangrijk bij een zakelijke escalatiemail?',
+      ],
     },
     {
       level: 3,
@@ -2698,9 +2954,9 @@
       mosRefs: ['MO-400 1.3', 'MO-400 3.2', 'MO-400 4.2'],
       digCompRefs: ['2.1 (Niveau B)', '4.1 (Niveau B)'],
       leerdoelen: [
-        'Configureert automatische inboxregels, kleurcategorieën, contactgroep en taken met opvolgvlag voor een druk kantoorpostvak.',
-        'Plant een conflictvrije terugkerende vergadering met ruimte en Teams-link en weert verdachte macro- en phishingmails.',
-        'Behaalt minimaal 80% op de Praktijkproef Outlook Niveau 3 (MO-400) en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Automatiseert postvakordening met een werkende Outlook-regel en elimineert een verdachte phishingmail zonder deze te beantwoorden.',
+        'Plant een terugkerend hybride afdelingsoverleg met vergaderruimte en richt direct een teamcontactgroep en opvolgtaak in.',
+        'Verstuurt een extern kwartaalbericht AVG-veilig via BCC met gecontroleerde bijlage en zakelijke handtekening (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -2716,6 +2972,10 @@
       },
       docenttips:
         'Laat studenten eerst de verdachte berichten melden en wegwerken voordat ze inboxregels testen — zo werken ze met een veilige, schone inbox.',
+      bpvReflectie: [
+        'Welke Outlook-functie uit MO-400 heeft jouw eigen werkstroom het meest versneld?',
+        'Hoe waarborg je zowel snelheid als veiligheid in een druk kantoorpostvak?',
+      ],
     },
 
     // =========================================================================
@@ -2731,9 +2991,9 @@
       mosRefs: ['MS Learn M365 Collaboration'],
       digCompRefs: ['1.3 (Niveau B)', '2.4 (Niveau B)'],
       leerdoelen: [
-        'Richt een gestructureerde SharePoint-documentbibliotheek in voor een projectteam met duidelijke werk- en archiefmappen.',
-        'Migreert gedeelde projectdocumenten vanuit persoonlijke OneDrive-opslag naar de centrale teamomgeving.',
-        'Past een eenduidige projectnaamconventie met versienummers en datumnotatie consequent toe op alle teamfiles.',
+        'Richt een gestructureerde SharePoint-documentbibliotheek in voor een projectteam met duidelijke werk- en projectmappen.',
+        'Werkt de metadata-status van een SharePoint-beleidsdocument bij naar Definitief en filtert de bibliotheekweergave gericht op status.',
+        'Migreert gedeelde teamroosters vanuit persoonlijke OneDrive-opslag naar SharePoint en past een spatieloze datumconventie toe.',
       ],
       fases: {
         start:
@@ -2749,6 +3009,10 @@
       },
       docenttips:
         'Laat Niveau 3-studenten benoemen welke bestanden wél in OneDrive horen (concepten, eigen stageverslag) en welke direct in SharePoint thuishoren (alle teambestanden).',
+      bpvReflectie: [
+        'Hoe voorkomt een vaste SharePoint-documentbibliotheek dat documenten kwijtraken wanneer een medewerker uit dienst gaat?',
+        'Welke metadata-statussen (Concept, Definitief, Gearchiveerd) helpen jullie team het meest?',
+      ],
     },
     {
       level: 3,
@@ -2760,9 +3024,9 @@
       mosRefs: ['MS Learn M365 Collaboration'],
       digCompRefs: ['2.2 (Niveau B)', '4.2 (Niveau B)'],
       leerdoelen: [
-        'Stelt doelgerichte deelrechten in per ontvanger (Alleen weergeven, Controleren of Bewerken) passend bij de rol.',
-        'Voegt een vervaldatum en downloadblokkade toe bij tijdelijke externe deellinks met vertrouwelijke inhoud.',
-        'Inspecteert de lijst “Toegang beheren” en trekt verouderde of te ruime bewerkrechten direct in.',
+        'Dicht openbare oversharing op een vertrouwelijke klantenlijst door Specifieke personen, alleen leesrechten en een vervaldatum in te stellen.',
+        'Inspecteert externe gasttoegang in SharePoint, trekt verlopen accounts van oud-leveranciers en ex-stagiairs in en legt de databeheerprocedure vast.',
+        'Stelt voor een intern projectvoorstel gecontroleerde bewerkrechten binnen de organisatie met vervaldatum in.',
       ],
       fases: {
         start:
@@ -2778,6 +3042,10 @@
       },
       docenttips:
         'Benadruk dat het verwijderen van een link in “Toegang beheren” direct de toegang stopt zonder het bestand zelf te hoeven verplaatsen of verwijderen.',
+      bpvReflectie: [
+        'Waarom is het instellen van een vervaldatum op een externe deellink zo belangrijk volgens de AVG?',
+        'Wie moet er in een organisatie regelmatig controleren of oud-stagiairs nog toegang hebben?',
+      ],
     },
     {
       level: 3,
@@ -2789,9 +3057,9 @@
       mosRefs: ['MS Learn M365 Collaboration'],
       digCompRefs: ['2.4 (Niveau B)', '5.1 (Niveau B)'],
       leerdoelen: [
-        'Opent en vergelijkt eerdere documentversies in de SharePoint-versiegeschiedenis op basis van auteur en tijdstip.',
-        'Herstelt een per ongeluk overschreven offerte veilig naar de juiste voorgaande versie zonder losse kopieën te maken.',
-        'Werkt ordelijk samen in één gedeeld document met duidelijke afspraken over gelijktijdige bewerkingen.',
+        'Herstelt een per ongeluk overschreven offerte veilig naar versie 1.0 via SharePoint-versiegeschiedenis en markeert deze als Definitief.',
+        'Bereidt een gezamenlijk draaiboek voor op gelijktijdig co-editing door het naar SharePoint te verplaatsen met interne bewerkrechten.',
+        'Combineert Prullenbak-herstel en Versiegeschiedenis om een zowel gewiste als overschreven bestuursbijlage zonder dataverlies terug te zetten.',
       ],
       fases: {
         start:
@@ -2807,6 +3075,10 @@
       },
       docenttips:
         'Laat zien dat het herstellen van een eerdere versie geen geschiedenis wist — de overschreven versie blijft als voorlaatste nummer zichtbaar.',
+      bpvReflectie: [
+        'Hoe voorkomt gelijktijdig samenwerken in één cloudbestand dat collega’s langs elkaar heen werken in losse e-mailbijlagen?',
+        'Wanneer herstel je een eerdere versie via Versiegeschiedenis in plaats van alles opnieuw te typen?',
+      ],
     },
     {
       level: 3,
@@ -2818,9 +3090,9 @@
       mosRefs: ['MS Learn M365 Collaboration'],
       digCompRefs: ['5.1 (Niveau B)', '4.4 (Niveau B)'],
       leerdoelen: [
-        'Herkent en lost veelvoorkomende OneDrive-synchronisatiestatussen en conflictbestanden (met computernaam) op.',
-        'Spoort dubbele grote mediabestanden en verouderde kladkopieën op om digitale opslagvervuiling te verminderen.',
-        'Bepaalt welke bestanden gearchiveerd of definitief opgeruimd worden voor lagere datacenterbelasting en overzicht.',
+        'Herkent en lost een OneDrive-synchronisatieconflict veilig op en herstelt de goedgekeurde documentversie zonder gegevensverlies.',
+        'Archiveert verouderde jaaroverzichten gestructureerd met status Gearchiveerd in een aparte archiefmap om opslagvervuiling te voorkomen.',
+        'Ruimt overbodige externe gastaccounts op en legt een duurzame cloud-databeheerprocedure vast voor overzicht en lagere opslagbelasting.',
       ],
       fases: {
         start:
@@ -2836,6 +3108,10 @@
       },
       docenttips:
         'Koppel het thema “opslag opschonen” expliciet aan MBO Raad 4.4 (milieu): onnodige dubbele gigabytes in de cloud verbruiken continu stroom en koeling.',
+      bpvReflectie: [
+        'Waardoor ontstaat een synchronisatieconflict tussen je laptop en OneDrive?',
+        'Hoe draagt het opschonen van dubbele bestanden en oude versies bij aan een lager energieverbruik in datacenters (MBO Raad 4.4)?',
+      ],
     },
     {
       level: 3,
@@ -2847,9 +3123,9 @@
       mosRefs: ['MS Learn M365 Collaboration'],
       digCompRefs: ['1.3 (Niveau B)', '2.2 (Niveau B)', '4.2 (Niveau B)'],
       leerdoelen: [
-        'Richt zelfstandig een SharePoint-projectbibliotheek in met rolgebonden rechten, vervaldatums en zonder publieke leklinks.',
-        'Herstelt een overschreven document via Versiegeschiedenis en lost een synchronisatieconflict zonder dataverlies op.',
-        'Behaalt minimaal 80% op de Praktijkproef OneDrive & SharePoint Niveau 3 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Richt zelfstandig een SharePoint-projectmap in, plaatst het teamdocument op de juiste plek en herstelt de juiste versie (v1.0).',
+        'Lost een OneDrive-synchronisatieconflict zonder dataverlies op en schermt een klantbestand af met specifieke leesrechten en vervaldatum.',
+        'Trekt alle verlopen externe gastrechten in een teamomgeving in en borgt het centrale deelbeleid (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -2865,6 +3141,10 @@
       },
       docenttips:
         'Herinner studenten eraan om na het aanpassen van een publieke link nog één keer de lijst “Toegang beheren” te openen ter verificatie.',
+      bpvReflectie: [
+        'Welke beheertaken in SharePoint vind je het belangrijkst voor een professioneel team?',
+        'Hoe herken en voorkom je datalekken bij het samenwerken met externe partijen?',
+      ],
     },
 
     // =========================================================================
@@ -2880,9 +3160,9 @@
       mosRefs: ['MS Learn Teams Education'],
       digCompRefs: ['2.1 (Niveau B)', '2.4 (Niveau B)'],
       leerdoelen: [
-        'Maakt logisch benoemde standaardkanalen aan met duidelijke omschrijving voor een nieuw afdelingsproject.',
-        'Formatteert een belangrijke mededeling als opvallende Aankondiging met koptekst en duidelijke actiepunten.',
-        'Zet @persoon-, @kanaal- en @team-vermeldingen gericht en spaarzaam in zonder onnodige meldingsdrukte.',
+        'Richt een logisch benoemd projectkanaal in Microsoft Teams in en opent dit met een opvallende Aankondiging en gerichte @vermelding.',
+        'Houdt een lopende projectthread overzichtelijk door concreet te antwoorden en de verantwoordelijke collega gericht te @vermelden.',
+        'Configureert rol- en gastmachtigingen in Teambeheer en legt heldere teamafspraken en nettiquette voor kanaalgebruik vast.',
       ],
       fases: {
         start:
@@ -2898,6 +3178,10 @@
       },
       docenttips:
         'Laat studenten het verschil ervaren tussen een plat bericht en een Aankondiging met duidelijke kop; op een drukke werkdag vergroot dat de leesbereidheid enorm.',
+      bpvReflectie: [
+        'Wanneer gebruik je in Teams een Aankondiging met banner en wanneer een gewoon kanaalbericht?',
+        'Hoe voorkom je meldingsmoeheid door @vermeldingen verstandig in te zetten?',
+      ],
     },
     {
       level: 3,
@@ -2909,9 +3193,9 @@
       mosRefs: ['MS Learn Teams Education'],
       digCompRefs: ['2.4 (Niveau B)', '1.3 (Niveau B)'],
       leerdoelen: [
-        'Pint veelgebruikte documenten (zoals projectplanning of draaiboek) vast als eigen tabblad bovenaan een Teams-kanaal.',
-        'Start een inhoudelijke documentbespreking direct naast het gedeelde bestand in plaats van losse e-mails te sturen.',
-        'Houdt de bestandenlijst in het kanaal schoon met logische submappen en één actuele werkversie.',
+        'Bewerkt een centraal projectdraaiboek gezamenlijk in Teams en pint het vast als kanaaltabblad voor snelle toegang.',
+        'Integreert Microsoft Planner en OneNote als vaste kanaal-tabbladen zodat taken en vergadernotulen direct binnen Teams bereikbaar zijn.',
+        'Koppelt Microsoft Forms als kanaaltabblad en informeert het projectteam direct via een duidelijke aankondiging op Berichten.',
       ],
       fases: {
         start:
@@ -2927,6 +3211,10 @@
       },
       docenttips:
         'Wijs erop dat het verwijderen van een kanaaltabblad alleen de snelkoppeling weghaalt en niet het onderliggende SharePoint-bestand wist.',
+      bpvReflectie: [
+        'Hoe vermindert het koppelen van tabs (zoals Planner en belangrijke bestanden) het zoeken in losse vensters?',
+        'Welke apps zou jouw projectteam standaard als tabblad koppelen?',
+      ],
     },
     {
       level: 3,
@@ -2938,9 +3226,9 @@
       mosRefs: ['MS Learn Teams Education'],
       digCompRefs: ['4.2 (Niveau B)', '2.2 (Niveau B)'],
       leerdoelen: [
-        'Plant een externe Teams-vergadering met een beveiligde digitale lobby zodat gasten niet ongezien binnenkomen.',
-        'Stelt presentator- en deelnemersrechten goed in zodat externe bezoekers geen ongewenste controle over de sessie krijgen.',
-        'Vraagt aantoonbaar vooraf AVG-toestemming aan alle deelnemers voordat een vergaderopname of transcriptie wordt gestart.',
+        'Leidt een extern klantoverleg veilig in Microsoft Teams met een actieve Lobby en aantoonbare AVG-toestemming vóór het starten van de opname.',
+        'Plant een externe klantvergadering gestructureerd in met een herkenbare titel en vooraf geconfigureerde Lobby-beveiliging.',
+        'Bereidt een interactieve online groepssessie voor door de Lobby te activeren en Breakout rooms voor deelgroepen in te richten.',
       ],
       fases: {
         start:
@@ -2956,6 +3244,10 @@
       },
       docenttips:
         'Laat studenten onthouden: “Lobby = gesloten spreekkamerdeur”; bij externe klanten zet je “Alleen personen in mijn organisatie” om de lobby te omzeilen.',
+      bpvReflectie: [
+        'Waarom is het zonder toestemming opnemen van een online klantgesprek in strijd met de AVG?',
+        'Wanneer schakel je de vergaderlobby in bij online overleggen?',
+      ],
     },
     {
       level: 3,
@@ -2967,9 +3259,9 @@
       mosRefs: ['MS Learn Teams Education'],
       digCompRefs: ['5.2 (Niveau B)', '4.1 (Niveau B)', '2.6 (Niveau B)'],
       leerdoelen: [
-        'Stelt beschikbaarheidsstatus (Niet storen bij presenteren) en kanaalmeldingen doelgericht in voor geconcentreerd werken.',
-        'Deelt tijdens een online meeting specifiek één toepassingsvenster in plaats van het volledige bureaublad.',
-        'Voorkomt datalekken en gênante pop-ups door meldingen te dempen en gevoelige tabbladen vooraf te sluiten.',
+        'Past schermdeel-hygiëne toe tijdens een klantdemo door de microfoon gepast te dempen en AVG-veilig uitsluitend één app-venster te delen.',
+        'Borgt afspraken over beschikbaarheidsstatus, meldingen en schermdeel-hygiëne samen met duidelijke rolrechten in Teambeheer.',
+        'Waarschuwt het hele team via een gerichte Aankondiging met @Team voor privacyrisico’s bij het delen van schermen tijdens klantgesprekken.',
       ],
       fases: {
         start:
@@ -2985,6 +3277,10 @@
       },
       docenttips:
         'Laat de foutfeedback op “Heel scherm delen terwijl mailbox openstaat” bespreken; dit is in de praktijk één van de meest voorkomende privacy-incidenten.',
+      bpvReflectie: [
+        'Welke voorbereidingen tref je vijf minuten voordat je jouw scherm deelt tijdens een klantdemo?',
+        'Hoe voorkom je dat privé- of collega-pop-ups zichtbaar worden tijdens het presenteren?',
+      ],
     },
     {
       level: 3,
@@ -2996,9 +3292,9 @@
       mosRefs: ['MS Learn Teams Education'],
       digCompRefs: ['2.4 (Niveau B)', '4.2 (Niveau B)'],
       leerdoelen: [
-        'Richt zelfstandig een projectkanaal in met duidelijke aankondiging, gerichte @vermelding en vastgepind werktabblad.',
-        'Leidt een veilig klantoverleg met geconfigureerde lobby, AVG-opnametoestemming, status Niet storen en venster-delen.',
-        'Behaalt minimaal 80% op de Praktijkproef Teams Niveau 3 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Richt zelfstandig een projectkanaal in Microsoft Teams in met een duidelijke aankondiging en gerichte @vermelding voor het team.',
+        'Werkt een gedeeld klantdraaiboek live bij, pint het vast als kanaaltabblad en koppelt Microsoft Planner als centrale takenhub.',
+        'Leidt een veilig klantoverleg met actieve lobby, AVG-opnametoestemming en uitsluitend venster-delen (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -3014,6 +3310,10 @@
       },
       docenttips:
         'Controleer of studenten vóór het delen van het venster ook echt de status “Niet storen” hebben aangezet; dat bespaart onnodige foutpunten.',
+      bpvReflectie: [
+        'Hoe leid je een online klantoverleg professioneel van uitnodiging tot AVG-veilige opname en follow-up?',
+        'Welke drie instellingen controleer je altijd vóórdat je externe deelnemers uit de lobby toelaat?',
+      ],
     },
 
     // =========================================================================
@@ -3029,9 +3329,9 @@
       mosRefs: ['MS Learn M365 Education'],
       digCompRefs: ['1.3 (Niveau B)', '2.4 (Niveau B)'],
       leerdoelen: [
-        'Structureert een gedeeld teamnotitieblok met sectiegroepen en subpagina’s voor wekelijkse teamoverleggen.',
-        'Richt een herbruikbaar vergadersjabloon in met vaste onderdelen (Aanwezigen, Besluiten, Actiepunten met eigenaar).',
-        'Labelt besluiten en actiepunten consequent met zoekbare tags zodat elk teamlid openstaande punten in één overzicht ziet.',
+        'Richt in OneNote een sectie voor teamnotulen in, koppelt vergaderdetails en labelt openstaande acties met Tag: Taak.',
+        'Documenteert concrete kwartaalbesluiten overzichtelijk op een aparte OneNote-pagina en markeert prioriteiten met Tag: Belangrijk.',
+        'Zet gemarkeerde OneNote-actiepunten direct door naar het Microsoft Planner-bord als toegewezen taak met eigenaar en einddatum.',
       ],
       fases: {
         start:
@@ -3047,6 +3347,10 @@
       },
       docenttips:
         'Laat de “Wie-Wat-Wanneer”-regel terugkomen bij elk actiepunt in OneNote; een actie zonder eigenaar of datum blijft in de praktijk liggen.',
+      bpvReflectie: [
+        'Waarom werken gekoppelde OneNote-vergadernotulen beter voor een team dan losse Word-bestanden per vergadering?',
+        'Hoe zorg je dat besluiten en actiepunten direct opvallen in jouw notulen?',
+      ],
     },
     {
       level: 3,
@@ -3058,9 +3362,9 @@
       mosRefs: ['MS Learn M365 Education'],
       digCompRefs: ['3.1 (Niveau B)', '4.2 (Niveau B)'],
       leerdoelen: [
-        'Verdeelt een langer Microsoft Forms-formulier in logische, overzichtelijke secties voor een prettige invulervaring.',
-        'Voegt invoervalidatie toe (zoals numerieke grenzen en verplichte keuzes) om foutieve en onvolledige antwoorden te voorkomen.',
-        'Beveiligt een intern evaluatieformulier met organisatie-only toegang en één reactie per persoon (AVG-bewust).',
+        'Verdeelt een intern Microsoft Forms-onderzoek in overzichtelijke secties en stelt alle benodigde vragen in als Verplicht.',
+        'Voegt numerieke invoervalidatie (1–10) en AVG-organisatiedeling toe aan een formulier en test de uitvoer met een proefinzending.',
+        'Breidt een meldingsformulier uit met een vervolgvraag en koppelt de inzendingen direct aan het Microsoft Planner-takenbord.',
       ],
       fases: {
         start:
@@ -3076,6 +3380,10 @@
       },
       docenttips:
         'Laat studenten bij het testen expres een ongeldige waarde (bijv. 99 uur of tekst) invoeren zodat ze zelf zien dat hun validatie echt werkt.',
+      bpvReflectie: [
+        'Hoe verhoogt het indelen in secties met validatie de kwaliteit van binnengekomen antwoorden?',
+        'Waarom test je een intern formulier altijd eerst zelf via Voorbeeld voordat je de link deelt?',
+      ],
     },
     {
       level: 3,
@@ -3089,7 +3397,7 @@
       leerdoelen: [
         'Structureert een teamproject in logische Planner-buckets per fase of discipline (Voorbereiding, Uitvoering, Communicatie).',
         'Werkt taakkaarten uit met prioriteit, vervaldatum, kleurlabels, eigenaar en concrete checklist-subtaken.',
-        'Gebruikt kaartvoorbeelden en labels slim om een realistisch uitvoeringsplan voor het hele team inzichtelijk te maken.',
+        'Breidt een projectsprint uit met meerdere nieuwe Planner-taken en voorziet projectkaarten direct van een eigenaar en einddatum.',
       ],
       fases: {
         start:
@@ -3105,6 +3413,10 @@
       },
       docenttips:
         'Wijs op het verschil tussen één eigenaar per taak en “iedereen toevoegen”: als zes mensen aan één kaart hangen, voelt niemand zich eindverantwoordelijk.',
+      bpvReflectie: [
+        'Hoe voorkomt een bucket-indeling per projectfase dat taken door elkaar lopen?',
+        'Wanneer splits je één grote taak liever op in checklist-subtaken binnen dezelfde kaart?',
+      ],
     },
     {
       level: 3,
@@ -3116,9 +3428,9 @@
       mosRefs: ['MS Learn M365 Education'],
       digCompRefs: ['1.1 (Niveau B)', '5.1 (Niveau B)'],
       leerdoelen: [
-        'Filtert en groepeert het Planner-bord op Toegewezen aan, Vervaldatum en Voortgang om knelpunten direct bloot te leggen.',
-        'Identificeert overbelaste teamleden en achterstallige taken met verlopen deadline nog vóór het project vastloopt.',
-        'Herverdeelt taken en actualiseert prioriteiten en vervaldatums zodat de planning weer haalbaar is.',
+        'Spoort een verlopen knelpunt-taak in de kolom Te doen op, herplant de einddatum met een eigenaar en zet deze actief in Bezig.',
+        'Rondt een goedgekeurde achterstallige spoedtaak op het Planner-bord gecontroleerd af door de checklist af te vinken en naar Afgerond te verplaatsen.',
+        'Legt leerpunten en een concreet verbetervoorstel uit de knelpuntanalyse vast op een gemarkeerde OneNote-pagina (Tag: Belangrijk).',
       ],
       fases: {
         start:
@@ -3134,6 +3446,10 @@
       },
       docenttips:
         'Laat studenten eerst de grafiek-/overzichtsstand bekijken voordat ze schuiven — zo leren ze sturen op feiten in plaats van op gevoel.',
+      bpvReflectie: [
+        'Hoe herken je in Microsoft Planner snel waar de knelpunten in een team zitten?',
+        'Welke actie onderneem je als één collega vijf verlopen taken tegelijk heeft?',
+      ],
     },
     {
       level: 3,
@@ -3145,9 +3461,9 @@
       mosRefs: ['MS Learn M365 Education'],
       digCompRefs: ['2.4 (Niveau B)', '3.1 (Niveau B)', '5.3 (Niveau B)'],
       leerdoelen: [
-        'Organiseert een volledig klantproject met gestructureerde OneNote-vergadernotulen en doorzoekbare actiepunt-tags.',
-        'Bouwt een intern gevalideerd Forms-intakeformulier met secties en balanceert het bijbehorende Planner-bord zonder achterstand.',
-        'Behaalt minimaal 80% op de Praktijkproef Productiviteit Niveau 3 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Organiseert zelfstandig klantprojectnotulen in een nieuwe OneNote-sectie met gekoppelde vergaderdetails en actiepunt-tag.',
+        'Bouwt een intern beveiligd Microsoft Forms-intakeformulier met meerdere secties, verplichte vragen, invoervalidatie (1–10) en Planner-koppeling.',
+        'Lost een achterstallig knelpunt op het Microsoft Planner-bord volledig op met eigenaar, datum, afgevinkte checklist en verplaatsing naar Afgerond (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -3163,6 +3479,10 @@
       },
       docenttips:
         'Wijs studenten op de duidelijke modus-tabs in de productiviteitssimulator zodat ze geen van de drie onderdelen (OneNote, Forms, Planner) overslaan.',
+      bpvReflectie: [
+        'Hoe houd je als vakspecialist op MBO Niveau 3 overzicht over notulen, klantinput en taakdeadlines?',
+        'Wat werkt het best om collega’s actief te laten meewerken in een gezamenlijk Planner-bord?',
+      ],
     },
 
     // =========================================================================
@@ -3178,9 +3498,9 @@
       mosRefs: ['MBO Raad 4.2', 'Zelfverzekerd Digitaal'],
       digCompRefs: ['4.2 (Niveau B)', '2.2 (Niveau B)'],
       leerdoelen: [
-        'Onderscheidt gewone en bijzondere persoonsgegevens (zoals gezondheid, BSN, financiële data) in complexe werkteksten.',
-        'Anonimiseert en pseudonimiseert een cliëntrapport zodanig dat personen ook indirect niet meer herleidbaar zijn.',
-        'Past de juiste AVG-beslisregel toe voordat gegevens intern gedeeld of ingevoerd worden in een AI-hulpmiddel.',
+        'Anonimiseert directe persoonsgegevens uit een klantrapportage vóór overleg terwijl de zakelijke afdelingscontext bruikbaar blijft.',
+        'Escaleert een privacy-incident direct bij de Functionaris Gegevensbescherming (FG) en gebruikt daarna uitsluitend geanonimiseerde context in Copilot.',
+        'Schoont een personeelsdossier volledig op van herleidbare werknemersgegevens (naam, IBAN, e-mail) voordat een externe adviseur meedenkt.',
       ],
       fases: {
         start:
@@ -3196,6 +3516,10 @@
       },
       docenttips:
         'Laat studenten specifiek zoeken naar indirecte herkenningspunten (combinatie van woonplaats + zeldzaam beroep + datum); dat tilt AVG-bewustzijn echt naar Niveau B.',
+      bpvReflectie: [
+        'Wat is het verschil tussen anonimiseren en pseudonimiseren op de werkvloer?',
+        'Wanneer moet een organisatie een datalek binnen 72 uur melden bij de Autoriteit Persoonsgegevens?',
+      ],
     },
     {
       level: 3,
@@ -3209,7 +3533,7 @@
       leerdoelen: [
         'Leest Creative Commons-licenties (CC0, CC BY, CC BY-NC, CC BY-ND) en standaard auteursrecht correct af.',
         'Selecteert uitsluitend rechtmatig bruikbaar beeld- en tekstmateriaal voor een commerciële bedrijfspresentatie of website.',
-        'Stelt een correcte bron- en naamsvermelding op, inclusief transparante vermelding bij AI-gegenereerd materiaal.',
+        'Combineert rechtmatige open bronkeuze (Publiek domein CC0) met transparante AI-labeling en duurzaam AI- & databeleid.',
       ],
       fases: {
         start:
@@ -3225,6 +3549,10 @@
       },
       docenttips:
         'Maak het verschil tussen “CC BY-NC” (niet-commercieel — mag dus NIET op een bedrijfswebsite!) en “CC BY” concreet met een stagevoorbeeld.',
+      bpvReflectie: [
+        'Wat is het verschil tussen een afbeelding onder CC0 (Publiek domein), CC-BY en regulier auteursrecht?',
+        'Waarom blijft auteursrecht ook relevant wanneer AI een tekst of afbeelding voor je genereert?',
+      ],
     },
     {
       level: 3,
@@ -3237,8 +3565,8 @@
       digCompRefs: ['2.1 (Niveau B)', '5.3 (Niveau B)'],
       leerdoelen: [
         'Bouwt een gestructureerde Microsoft Copilot-prompt op volgens het officiële vierluik: Doel, Context, Bron en Verwachting.',
-        'Verwijdert vertrouwelijke klant- en persoonsgegevens systematisch uit prompts voordat ze worden uitgevoerd.',
-        'Vergelijkt de kwaliteit van een vage prompt met een gerichte beroepsprompt voor Word, Excel of Outlook.',
+        'Stelt een AVG-gecheckte Copilot-prompt op voor een heldere Excel-formule-uitleg en voorziet het resultaat van een transparant AI-label.',
+        'Formuleert een volledige 4-delige prompt voor een zakelijke Outlook-herinneringsmail zonder persoonsgegevens en past duurzaam AI-gebruik toe.',
       ],
       fases: {
         start:
@@ -3254,6 +3582,10 @@
       },
       docenttips:
         'Laat studenten bij “Verwachting” altijd concrete randvoorwaarden opnemen: gewenste toon (B1/zakelijk), opmaak (3 bullets) en maximale lengte.',
+      bpvReflectie: [
+        'Waarom levert een prompt met alle vier de bouwstenen (Doel, Context, Bron, Verwachting) een veel beter resultaat op dan één korte zin?',
+        'Voor welke dagelijkse taak in Word, Excel of Outlook helpt Copilot jou het meest?',
+      ],
     },
     {
       level: 3,
@@ -3267,7 +3599,7 @@
       leerdoelen: [
         'Herkent typische AI-hallucinaties zoals verzonnen wetsartikelen, niet-bestaande bronnen, rekenfouten en te stellige beweringen.',
         'Controleert AI-output systematisch tegen betrouwbare primaire bronnen en corrigeert onjuistheden en ongepaste toon.',
-        'Labelt AI-ondersteunde beroepsproducten transparant conform school- en bedrijfsrichtlijnen.',
+        'Rondt een AI-factcheck compleet af met transparante AI-labeling en de juiste Creative Commons-bronlicentie (CC-BY).',
       ],
       fases: {
         start:
@@ -3283,6 +3615,10 @@
       },
       docenttips:
         'Laat studenten één vuistregel onthouden: “Hoe zekerder een AI-tekst klinkt over getallen, jaartallen of regels, hoe belangrijker jouw eigen broncheck is.”',
+      bpvReflectie: [
+        'Waarom verzinnen taalmodellen soms overtuigend klinkende maar niet-bestaande bronnen of wetsartikelen?',
+        'Hoe controleer je een AI-samenvatting van een beleidsdocument op weggelaten nuances?',
+      ],
     },
     {
       level: 3,
@@ -3294,9 +3630,9 @@
       mosRefs: ['MS Learn Copilot M365', 'MBO Raad 1.2–4.2'],
       digCompRefs: ['1.2 (Niveau B)', '2.1 (Niveau B)', '4.2 (Niveau B)', '5.4 (Niveau B)'],
       leerdoelen: [
-        'Combineert AVG-anonimisering, juiste licentiekeuze en gestructureerde Copilot-prompting (Doel/Context/Bron/Verwachting) in één beroepscasus.',
-        'Factcheckt gegenereerde AI-output op hallucinaties en voorziet het eindproduct van correcte bronvermelding en transparant AI-label.',
-        'Behaalt minimaal 80% op de Praktijkproef Veilig & Copilot AI Niveau 3 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Combineert volledige AVG-anonimisering van een klantcase met het foutloos herkennen en melden van een phishing-aanval bij ICT.',
+        'Bouwt en voert een complete, AVG-veilige 4-delige Microsoft Copilot-prompt (Doel, Context, Bron en Verwachting) zelfstandig uit.',
+        'Factcheckt AI-output op hallucinaties en borgt het eindproduct met transparante AI-labeling en juiste CC-BY-bronlicentie (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -3312,6 +3648,10 @@
       },
       docenttips:
         'Bespreek na de proef kort welk AI-label studenten in hun eigen opleiding mogen gebruiken; dat koppelt de simulator direct aan het actuele schoolbeleid.',
+      bpvReflectie: [
+        'Hoe pas je de combinatie van AVG, auteursrecht en Copilot-factchecking toe tijdens je BPV?',
+        'Wat is jouw persoonlijke gouden regel bij het inzetten van generatieve AI op de werkvloer?',
+      ],
     },
 
     // =========================================================================
@@ -3327,9 +3667,9 @@
       mosRefs: ['MO-111 1.1', 'MO-111 2.3', 'MO-111 3.1', 'MO-111 3.2'],
       digCompRefs: ['3.1 (Niveau C)', '5.2 (Niveau C)'],
       leerdoelen: [
-        'Ontwerpt een herbruikbaar Word-huisstijlsjabloon (.dotx) met eigen kleurenpalet, lettertypeset en vaste stijlhiërarchie.',
-        'Maakt en wijzigt aangepaste alinea- en tabelstijlen met strikte regelovergangsopties (Bij volgende alinea houden).',
-        'Slaat terugkerende tekstblokken zoals juridische disclaimers op als herbruikbare bouwstenen (Snelonderdelen).',
+        'Ontwerpt een herbruikbaar Word-huisstijlsjabloon (.dotx) met vaste stijlset en zakelijke koptekst voor de organisatie.',
+        'Richt een sjabloonstructuur in met vaste Kop 1-secties en herbruikbare formuliervelden (inhoudsbesturingselementen).',
+        'Beveiligt een organisatiesjabloon met Bewerken beperken tegen ongewenste opmaakwijzigingen en bewaart het als .dotx-bestand.',
       ],
       fases: {
         start:
@@ -3345,6 +3685,10 @@
       },
       docenttips:
         'Benadruk het kernverschil tussen .docx en .dotx: dubbelklikken op een .dotx opent automatisch een nieuw naamloos document zodat het bronsjabloon nooit per ongeluk overschreven wordt.',
+      bpvReflectie: [
+        'Waarom kiest Amstel Advies voor een centraal .dotx-sjabloon in plaats van telkens een oud Word-document te kopiëren?',
+        'Hoe borg je huisstijlconsistentie wanneer twintig adviseurs rapporten opleveren?',
+      ],
     },
     {
       level: 4,
@@ -3357,8 +3701,8 @@
       digCompRefs: ['3.2 (Niveau C)', '5.3 (Niveau C)'],
       leerdoelen: [
         'Stelt gerichte jokertekenpatronen (wildcards zoals [0-9]{4}, ?, *) op om variabele codes en data betrouwbaar te matchen.',
-        'Combineert Zoeken en vervangen met opmaakcriteria (stijl, vet, kleur) en speciale tekens (^p, ^t) om grote bestanden op te schonen.',
-        'Valideert wildcard-vervangingen gecontroleerd op steekproeven voordat “Alles vervangen” wordt uitgevoerd.',
+        'Gebruikt de wildcard * in Zoeken en vervangen om variabele jaartal- en concept-tags in één bewerking uit een dossier te verwijderen.',
+        'Uniformeert een opgeschoond dossier met Opmaak kopiëren voor koppen en brengt een heldere documentstructuur aan met een sectie-einde.',
       ],
       fases: {
         start:
@@ -3374,6 +3718,10 @@
       },
       docenttips:
         'Laat studenten eerst een eenvoudig cijferpatroon `[0-9]{4}` testen voordat ze hergroepering met `\\1` toepassen; zo groeit het vertrouwen in wildcards snel.',
+      bpvReflectie: [
+        'Hoeveel foutgevoelig handwerk bespaar je met jokertekens in een dossier van 80 pagina’s?',
+        'Waarom controleer je na een wildcard-vervanging altijd een steekproef in het document?',
+      ],
     },
     {
       level: 4,
@@ -3385,9 +3733,9 @@
       mosRefs: ['MO-111 3.3', 'MO-111 3.4', 'MO-111 3.5'],
       digCompRefs: ['1.3 (Niveau C)', '3.3 (Niveau C)'],
       leerdoelen: [
-        'Koppelt dynamische, automatisch genummerde bijschriften en kruisverwijzingen aan figuren en tabellen.',
-        'Genereert een automatische Lijst van afbeeldingen en markeert vaktermen voor een gestructureerd alfabetisch register (Index).',
-        'Beheert bronnen in APA-stijl met citaten en een bijgewerkte literatuurlijst conform auteursrechtelijke normen.',
+        'Koppelt een automatisch genummerd figuurbijschrift met toegankelijke alt-tekst en een verklarende voetnoot aan onderzoeksfiguren.',
+        'Beheert bronnen in APA-stijl met citaten en genereert een bijgewerkte automatische literatuurlijst conform auteursrechtelijke normen.',
+        'Bouwt een volledige navigatiestructuur op met Kop 1- en Kop 2-stijlen, een automatische inhoudsopgave en consistente paginanummering.',
       ],
       fases: {
         start:
@@ -3403,6 +3751,10 @@
       },
       docenttips:
         'Herinner studenten eraan dat Ctrl+A gevolgd door F9 in Word in één keer alle velden (inhoudsopgave, bijschriften, kruisverwijzingen en index) ververst.',
+      bpvReflectie: [
+        'Waarom is correcte APA-bronvermelding cruciaal in een MBO Niveau 4 onderzoeks- of kwaliteitsrapport?',
+        'Hoe vergemakkelijken figuurbijschriften en inhoudsopgaven de beoordeling door een examencommissie?',
+      ],
     },
     {
       level: 4,
@@ -3414,9 +3766,9 @@
       mosRefs: ['MO-111 1.2', 'MO-111 4.1', 'MO-111 4.3'],
       digCompRefs: ['3.1 (Niveau C)', '4.1 (Niveau C)'],
       leerdoelen: [
-        'Voegt inhoudsbesturingselementen (tekstvak, keuzelijst, datumkiezer, selectievakje) in om foutvrije invoerformulieren te bouwen.',
-        'Stelt bewerkingsbeperkingen (“Formulieren invullen”) in zodat gebruikers de vaste contracttekst niet kunnen aanpassen.',
-        'Koppelt een gegevensbestand aan een hoofddocument via Afdruk samenvoegen (Mail Merge) met voorwaardelijke samenvoegvelden.',
+        'Bouwt een foutvrij intakeformulier met inhoudsbesturingselementen en vergrendelt de vaste contracttekst via Bewerken beperken.',
+        'Koppelt een ontvangerslijst aan een hoofddocument via Afdruk samenvoegen (Mail Merge) met dynamische samenvoegvelden.',
+        'Voert een AVG-audit uit via de Documentcontrole op samengevoegde brieven en exporteert een schone, definitieve PDF.',
       ],
       fases: {
         start:
@@ -3432,6 +3784,10 @@
       },
       docenttips:
         'Laat studenten het verschil testen tussen “bewerken onbeperkt” en “alleen formuliervelden invullen” zodat ze direct merken waarom beveiliging een formulier pas echt bruikbaar maakt.',
+      bpvReflectie: [
+        'In welke werkprocessen bespaart Afdruk samenvoegen (Mail Merge) uren aan repetitief werk?',
+        'Waarom vergrendel je een intakeformulier met Bewerken beperken voordat je het naar klanten stuurt?',
+      ],
     },
     {
       level: 4,
@@ -3443,9 +3799,9 @@
       mosRefs: ['MO-111 1.2', 'MO-111 2.1', 'MO-111 3.5', 'MO-111 4.3'],
       digCompRefs: ['3.1 (Niveau C)', '4.1 (Niveau C)'],
       leerdoelen: [
-        'Ontwerpt en beveiligt een MO-111 Expert huisstijlsjabloon met eigen stijlen, bouwsteen en vergrendelde formuliervelden.',
-        'Past wildcard-opschoning, bijschriften met bronvermelding en foutloze Afdruk samenvoegen-personalisatie zelfstandig toe.',
-        'Behaalt minimaal 80% op de Praktijkproef Word Niveau 4 (MO-111 Expert) en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Schoont tijdelijke sjablooncodes foutloos op met jokertekens (wildcards) en verantwoordt bronnen met een APA-citaat en bibliografie.',
+        'Richt een vergrendeld MO-111 Expert-contractsjabloon (.dotx) in met formuliervelden en actieve bewerkingsbeveiliging.',
+        'Voltooit Afdruk samenvoegen, verhelpt AVG-risico’s in de Documentcontrole en levert de definitieve PDF op (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -3461,6 +3817,10 @@
       },
       docenttips:
         'Herinner studenten eraan de documentbeveiliging als laatste stap in te schakelen nadat alle wildcards en samenvoegvelden zijn gecontroleerd.',
+      bpvReflectie: [
+        'Hoe licht je als middenkaderfunctionaris het verschil toe tussen een standaard Word-document en een geautomatiseerd .dotx-contractpakket?',
+        'Welke beveiligings- en AVG-stappen horen standaard in een organisatiebreed documentprotocol?',
+      ],
     },
 
     // =========================================================================
@@ -3476,9 +3836,9 @@
       mosRefs: ['MO-211 3.1'],
       digCompRefs: ['3.1 (Niveau C)', '5.1 (Niveau C)'],
       leerdoelen: [
-        'Bouwt geneste =ALS- of =ALS.VOORWAARDEN-formules gecombineerd met =EN en =OF voor meerlagige bedrijfsregels.',
+        'Bouwt geneste =ALS-formules gecombineerd met =EN voor meerlagige bonusregels en voert deze foutloos door.',
         'Analyseert verkoopdata op meerdere criteria tegelijk met =SOM.ALS.VOORWAARDEN (SUMIFS) en =AANTAL.ALS.VOORWAARDEN (COUNTIFS).',
-        'Test grenswaarden (exact gelijk aan de drempel) om subtiele logicafouten in rekenmodellen op te sporen.',
+        'Combineert geneste =ALS en =OF voor flexibele kortingsregels en controleert grenswaarden over alle klantrijen.',
       ],
       fases: {
         start:
@@ -3494,6 +3854,10 @@
       },
       docenttips:
         'Wijs op de meest voorkomende MO-211-vergissing: bij SOM.ALS staat het optelbereik achteraan, maar bij SOM.ALS.VOORWAARDEN staat het optelbereik helemaal vooraan!',
+      bpvReflectie: [
+        'Wanneer kies je bij Groothandel Vers & Co voor SOM.ALS.VOORWAARDEN in plaats van geneste ALS-formules?',
+        'Hoe voorkom je dat geneste formules onleesbaar worden voor collega’s die jouw model overnemen?',
+      ],
     },
     {
       level: 4,
@@ -3523,6 +3887,10 @@
       },
       docenttips:
         'Laat zien hoe het vierde argument van X.ZOEKEN (`"Niet gevonden"`) lelijke `#N/B`-fouten voorkomt zonder een extra ALS.FOUT-schil.',
+      bpvReflectie: [
+        'Waarom heeft X.ZOEKEN in moderne Microsoft 365-werkbladen de voorkeur boven het oudere VERT.ZOEKEN?',
+        'Wanneer zet je dynamische functies zoals FILTER en UNIEK in voor managementrapportages?',
+      ],
     },
     {
       level: 4,
@@ -3534,9 +3902,9 @@
       mosRefs: ['MO-211 2.2', 'MO-211 2.3', 'MO-211 3.4'],
       digCompRefs: ['4.1 (Niveau C)', '5.3 (Niveau C)'],
       leerdoelen: [
-        'Configureert gegevensvalidatie (keuzelijsten, getalbereiken en duidelijke foutmeldingen) om vervuilde invoer bij de bron te stoppen.',
-        'Past formule-gestuurde voorwaardelijke opmaak toe om complete rijen automatisch te markeren op basis van status of overschrijding.',
-        'Berekent doelscenario’s zoals het break-evenpunt of de benodigde verkoopprijs nauwkeurig met Doelzoeken (Goal Seek).',
+        'Configureert gegevensvalidatie (getalbereiken en duidelijke foutmeldingen) om vervuilde invoer direct bij de bron te stoppen.',
+        'Berekent doelscenario’s zoals het break-evenpunt nauwkeurig met Doelzoeken (Goal Seek) via Wat-als-analyse.',
+        'Berekent periodieke financierings- en maandlasten foutloos met de financiële Excel-functie =BET (PMT).',
       ],
       fases: {
         start:
@@ -3552,6 +3920,10 @@
       },
       docenttips:
         'Bij formule-gestuurde opmaak over een hele rij is het dollarteken alléén voor de kolom (`=$E2`) het sleutelconcept; oefen dit kort klassikaal.',
+      bpvReflectie: [
+        'Hoe voorkomt gegevensvalidatie vervuilde dashboards wanneer tien collega’s hetzelfde invulblad gebruiken?',
+        'Voor welke bedrijfsvraagstukken (zoals break-even of marge) zet je Doelzoeken in?',
+      ],
     },
     {
       level: 4,
@@ -3563,9 +3935,9 @@
       mosRefs: ['MO-211 1.2', 'MO-211 3.5', 'MO-211 4.2', 'MO-211 4.3'],
       digCompRefs: ['1.3 (Niveau C)', '4.1 (Niveau C)'],
       leerdoelen: [
-        'Bouwt een overzichtelijke Draaitabel met juiste rijen, kolommen, waardenvelden en gegroepeerde periodes (kwartalen/maanden).',
-        'Koppelt interactieve slicers aan een Draaitabel en Draaigrafiek zodat managers zonder formulekennis kunnen filteren.',
-        'Controleert voorgangers/afhankelijken via Formulecontrole en vergrendelt formulecellen terwijl invoercellen bewerkbaar blijven.',
+        'Bouwt een overzichtelijke Draaitabel met SOM-aggregatie en koppelt een interactieve slicer om snel op regio te filteren.',
+        'Spoort formulefouten op via formulecontrole, herstelt de totaalformule en vergrendelt formulecellen met werkbladbeveiliging.',
+        'Combineert meerdere tekstcellen overzichtelijk met een vast scheidingsteken via =TEKST.COMBINEREN (TEXTJOIN).',
       ],
       fases: {
         start:
@@ -3581,6 +3953,10 @@
       },
       docenttips:
         'Benadruk de tweestaps-logica van Excel-beveiliging: eerst de invoercellen ONTGRENDELEN (Geblokkeerd uit), en daarna pas Blad beveiligen aanzetten!',
+      bpvReflectie: [
+        'Waarom werkt een Draaitabel met Slicers beter in een directie-overleg dan een statische tabel?',
+        'Welke cellen ontgrendel je wél en welke beveilig je juist als je een Excel-dashboard deelt?',
+      ],
     },
     {
       level: 4,
@@ -3592,9 +3968,9 @@
       mosRefs: ['MO-211 1.2', 'MO-211 2.2', 'MO-211 3.2', 'MO-211 4.2'],
       digCompRefs: ['3.1 (Niveau C)', '5.3 (Niveau C)'],
       leerdoelen: [
-        'Integreert X.ZOEKEN, geneste ALS/EN/OF-regels en meervoudige voorwaardeformules foutloos in een managementmodel.',
-        'Richt gegevensvalidatie, break-even Doelzoeken, een Draaitabel met interactieve slicer en selectieve bladbeveiliging in.',
-        'Behaalt minimaal 80% op de Praktijkproef Excel Niveau 4 (MO-211 Expert) en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Combineert =X.ZOEKEN met een geneste =ALS/=EN-beslisregel om productmarges automatisch in een managementmodel te beoordelen.',
+        'Waarborgt invoerkwaliteit met gegevensvalidatie en berekent het vereiste break-evenvolume zelfstandig met Doelzoeken.',
+        'Rondt een managementdashboard af met Draaitabel, interactieve Slicer en werkbladbeveiliging tegen overschrijven (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -3610,6 +3986,10 @@
       },
       docenttips:
         'Tip voor de praktijkproef: schakel de werkbladbeveiliging pas als allerlaatste stap in, nadat X.ZOEKEN, Doelzoeken en de Draaitabel volledig geverifieerd zijn.',
+      bpvReflectie: [
+        'Hoe presenteer je een interactief Excel-managementdashboard overtuigend aan een directieteam?',
+        'Welke controles bouw je altijd in om stille rekenfouten in een beslissingsmodel uit te sluiten?',
+      ],
     },
 
     // =========================================================================
@@ -3625,9 +4005,9 @@
       mosRefs: ['MO-310 1.1', 'MO-310 1.3'],
       digCompRefs: ['3.1 (Niveau C)', '5.2 (Niveau C)'],
       leerdoelen: [
-        'Ontwerpt een aangepaste dia-indeling binnen het Diamodel met specifieke plekmarkeringen (Afbeelding, Grafiek, Tekst).',
-        'Configureert het Hand-outmodel en Notitiemodel met consistente kop- en voetteksten voor professioneel naslagwerk.',
-        'Bewaart en past een herbruikbare organisatietemplate toe zodat het hele team moeiteloos binnen de huisstijl blijft.',
+        'Ontwerpt een maatwerk bedrijfssjabloon in het Diamodel en Hand-outmodel met logo, voettekst, dianummers en klantdossier-koptekst.',
+        'Richt een modulair adviesdeck in met maatwerkindelingen (Vergelijking) en overzichtelijke benoemde secties voor adviseurs.',
+        'Controleert de presentatie-opbouw in Presentatorweergave en exporteert een professionele klant-hand-out als naslagwerk.',
       ],
       fases: {
         start:
@@ -3643,6 +4023,10 @@
       },
       docenttips:
         'Laat het verschil zien tussen een los tekstvak in het Diamodel (vast op de achtergrond, niet bewerkbaar op dia’s) en een Plekmarkering (wel invulbaar door de gebruiker).',
+      bpvReflectie: [
+        'Hoe voorkomt een maatwerk huisstijlsjabloon van Marketingstudio West dat adviseurs eigen kleuren of lettertypes mixen?',
+        'Wanneer lever je naast de presentatie ook een printklaar hand-outmodel aan?',
+      ],
     },
     {
       level: 4,
@@ -3654,9 +4038,9 @@
       mosRefs: ['MO-310 2.1', 'MO-310 3.2'],
       digCompRefs: ['3.2 (Niveau C)', '5.3 (Niveau C)'],
       leerdoelen: [
-        'Bouwt een interactief menudashboard met Overzichtszoom of Sectiezoom zodat sprekers flexibel per klantvraag kunnen navigeren.',
-        'Koppelt interne hyperlinks en actieknoppen (zoals “Terug naar overzicht”) met duidelijke beschrijvende labels.',
-        'Test alle navigatiepaden volledig zodat er geen dode links of vastlopende secties in de presentatie voorkomen.',
+        'Bouwt een interactief menudashboard met secties en Overzichtszoom zodat sprekers flexibel per klantvraag kunnen navigeren.',
+        'Voegt een verdiepingsdia toe, verbergt deze uit de standaardvolgorde en houdt haar direct bereikbaar via Zoom-navigatie.',
+        'Versterkt interactieve Zoom-navigatie met vloeiende Morph-overgangen en duidelijke navigatie-notities voor de spreker.',
       ],
       fases: {
         start:
@@ -3672,6 +4056,10 @@
       },
       docenttips:
         'Tip studenten om bij Overzichtszoom altijd de optie “Terugkeren naar Zoom” aan te vinken; anders loopt de presentatie na de gekozen sectie gewoon lineair door.',
+      bpvReflectie: [
+        'Waarom is een niet-lineaire presentatie met Zoom-navigatie waardevol tijdens een interactief adviesgesprek?',
+        'Hoe houd je bij niet-lineaire navigatie overzicht voor het publiek?',
+      ],
     },
     {
       level: 4,
@@ -3683,9 +4071,9 @@
       mosRefs: ['MO-310 4.5', 'MO-310 5.2'],
       digCompRefs: ['3.1 (Niveau C)', '5.1 (Niveau C)'],
       leerdoelen: [
-        'Past nauwkeurige bewegingspaden en overlappende timing (Met vorige / Na vorige + vertraging) toe in het Animatiedeelvenster.',
-        'Configureert ingesloten audio- of videofragmenten met bijgesneden start-/eindtijd, volume en afspeeltrigger.',
-        'Lost haperende animatieketens en conflicterende triggers systematisch op via de animatietijdlijn.',
+        'Koppelt een doelgericht Bewegingspad aan een SmartArt-procesblok om complexe werkstromen visueel te timen.',
+        'Combineert tekst en een datagrafiek door objecten uit te lijnen, te groeperen tot één samengesteld blok en gezamenlijk te animeren.',
+        'Controleert de animatievolgorde en spreekregie systematisch in Presentatorweergave aan de hand van concrete regienotities.',
       ],
       fases: {
         start:
@@ -3701,6 +4089,10 @@
       },
       docenttips:
         'Leer studenten om complexe animaties kort te houden (0,5–0,8 seconde per beweging); langzame effecten halen het tempo uit een zakelijke presentatie.',
+      bpvReflectie: [
+        'Wanneer voegt een bewegingspad echt begrip toe aan een technisch of logistiek proces, en wanneer is het overbodig?',
+        'Hoe bewaak je de volgorde in een animatietijdlijn met meerdere objecten?',
+      ],
     },
     {
       level: 4,
@@ -3712,9 +4104,9 @@
       mosRefs: ['MO-310 1.4', 'MO-310 1.5'],
       digCompRefs: ['2.2 (Niveau C)', '4.2 (Niveau C)'],
       leerdoelen: [
-        'Configureert een aangepaste diavoorstelling (Custom Show) voor verschillende doelgroepen vanuit één brondossier.',
-        'Voert een volledige toegankelijkheids- en AVG-inspectie uit (leesvolgorde, alt-tekst, contrast, verborgen notities en metadata).',
-        'Markeert een presentatie als definitief of exporteert een beveiligde distributieversie (PDF/hand-out) zonder interne sprekersnotities.',
+        'Voert een volledige toegankelijkheidsaudit uit met Hoog Contrast (WCAG), beschrijvende alt-tekst en een foutloze Toegankelijkheidscontrole.',
+        'Stelt een aangepaste presentatieversie voor externe doelgroepen samen door vertrouwelijke dia’s te verbergen en gerichte externe inhoud toe te voegen.',
+        'Markeert een directiedossier als definitief via het Diamodel, test de Presentatorweergave en exporteert een beveiligde eind-PDF.',
       ],
       fases: {
         start:
@@ -3730,6 +4122,10 @@
       },
       docenttips:
         'Wijs op de “Leesvolgorde” in de Toegankelijkheidscontrole: voor schermlezers bepaalt die volgorde in welke reeks vakken een dia wordt voorgelezen.',
+      bpvReflectie: [
+        'Welke WCAG-eisen gelden voor een publieke presentatie van een onderwijs- of overheidsinstelling?',
+        'Wanneer verspreid je een presentatie als PDF in plaats van een bewerkbaar .pptx-bestand?',
+      ],
     },
     {
       level: 4,
@@ -3741,9 +4137,9 @@
       mosRefs: ['MO-310 1.1', 'MO-310 1.5', 'MO-310 3.2', 'MO-310 5.2'],
       digCompRefs: ['3.1 (Niveau C)', '2.2 (Niveau C)'],
       leerdoelen: [
-        'Ontwerpt een interactief directiedossier met maatwerk diamodel-indeling, Zoom-menunavigatie en getimede procesanimatie.',
-        'Maakt een aangepaste klantvoorstelling en levert een AVG- en toegankelijkheidsschoon eindbestand op zonder metadata-lekken.',
-        'Behaalt minimaal 80% op de Praktijkproef PowerPoint Niveau 4 (MO-310 Gevorderd) en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Ontwerpt zelfstandig een directie-Diamodel en Hand-outmodel met logo, voettekst, dianummers en consistente bestuurskoptekst.',
+        'Bouwt een interactieve bestuursnavigatie met Overzichtszoom, vloeiende Morph-overgang op alle dia’s en getimed Bewegingspad.',
+        'Rondt het directiedossier af met volledige alt-tekst, geslaagde WCAG-controle, Presentatorweergave en PDF-export (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -3759,6 +4155,10 @@
       },
       docenttips:
         'Laat studenten bij de eindaudit extra letten op interne sprekersnotities en alt-tekst op alle diagramobjecten voordat ze de export bevestigen.',
+      bpvReflectie: [
+        'Hoe onderscheidt een interactief directiedossier op MBO Niveau 4 zich van een standaard lineaire presentatie?',
+        'Welke rol speelt jouw eindcontrole op toegankelijkheid en privacy bij externe stakeholderpresentaties?',
+      ],
     },
 
     // =========================================================================
@@ -3774,9 +4174,9 @@
       mosRefs: ['MO-400 1.1', 'MO-400 3.3'],
       digCompRefs: ['2.4 (Niveau C)', '4.2 (Niveau C)'],
       leerdoelen: [
-        'Configureert gedelegeerde agenda- en postvakmachtigingen (Alleen vrij/bezet, Lezer, Redacteur) passend bij elke functie.',
-        'Organiseert een gedeeld afdelingspostvak met categorie-eigenaren zodat geen klantmail dubbel of niet beantwoord wordt.',
-        'Beschermt vertrouwelijke HR-afspraken door privémarkeringen en minimaal noodzakelijke inzage-rechten correct in te stellen.',
+        'Configureert gedelegeerde teamagendamachtigingen (Bewerker) en plant een wekelijkse hybride HR-overdracht met ruimte en Teams-link.',
+        'Richt een gedeelde overdrachtsstructuur in met gerichte statusmappen en kleurcategorieën zodat geen enkel HR-ticket blijft liggen.',
+        'Onderhoudt een HR-servicedesk contactgroep en borgt kritieke overdrachtsacties systematisch in het Outlook-takenoverzicht.',
       ],
       fases: {
         start:
@@ -3792,6 +4192,10 @@
       },
       docenttips:
         'Leg uit dat de standaardinstelling voor een organisatie-agenda “Alleen vrij/bezet” hoort te zijn, en dat alleen gemachtigde collega’s details of bewerkrechten krijgen.',
+      bpvReflectie: [
+        'Welke afspraken maak je bij HR-servicedesk West als vijf collega’s samen in één gedeeld postvak werken?',
+        'Wanneer geef je een collega Bewerker-rechten op een teamagenda en wanneer juist niet?',
+      ],
     },
     {
       level: 4,
@@ -3803,9 +4207,9 @@
       mosRefs: ['MO-400 1.3', 'MO-400 2.3'],
       digCompRefs: ['5.2 (Niveau C)', '5.3 (Niveau C)'],
       leerdoelen: [
-        'Ontwerpt multi-conditie Outlook-regels met uitzonderingen (“behalve als…”) en de optie “Geen regels meer verwerken”.',
-        'Richt automatische mailroutering en prioriteitscategorisering in voor urgente storings- en VIP-klantberichten.',
-        'Test regelvolgorde en herstelt conflicterende postvakregels die berichten verkeerd sorteren.',
+        'Bouwt automatische routeringsmappen en een directe postvakregel waarmee binnenkomende klantklachten direct gesorteerd worden.',
+        'Breidt de mailroutering uit met een tweede gescheiden regelstroom zodat facturatieberichten foutloos bij Crediteuren landen.',
+        'Volgt urgente klanttickets gestructureerd op door opvolgvlag, prioriteitscategorie en een concrete SLA-opvolgtaak te combineren.',
       ],
       fases: {
         start:
@@ -3821,6 +4225,10 @@
       },
       docenttips:
         'Laat studenten regelvolgorde zien als een zeef van fijn naar grof: de meest specifieke uitzonderingsregel (bijv. VIP + Spoed) staat altijd bovenaan met “Stop met verwerken”.',
+      bpvReflectie: [
+        'Hoe voorkom je dat twee postvakregels elkaar tegenwerken in een druk klantcontactcentrum?',
+        'Wanneer test je een nieuwe routeringsregel eerst op een kleine set e-mails?',
+      ],
     },
     {
       level: 4,
@@ -3832,9 +4240,9 @@
       mosRefs: ['MO-400 2.1', 'MBO Raad 4.2'],
       digCompRefs: ['4.2 (Niveau C)', '2.2 (Niveau C)'],
       leerdoelen: [
-        'Voert een systematische AVG-audit uit op uitgaande conceptmails (BCC-controle, ontvangersdomeinen, verborgen bijlagedata).',
-        'Kiest een veilig alternatief (beveiligde SharePoint-link met beperkte rechten) in plaats van gevoelige bestanden als open e-mailbijlage te mailen.',
-        'Stopt risicovolle Reply-All-ketens met interne opmerkingen en formuleert een helder uitgaand mailprotocol voor collega’s.',
+        'Voert een AVG-audit uit op uitgaande bulkcommunicatie en verstuurt externe uitnodigingen uitsluitend via BCC met zakelijke handtekening.',
+        'Stopt risicovolle Reply-All-ketens door vertrouwelijke berichten enkelvoudig te beantwoorden en met een opvolgvlag te bewaken.',
+        'Escaleert een dreigend e-maildatalek direct bij ICT/FG en scherpt de agendaprivacy aan naar Alleen bezet/beschikbaar.',
       ],
       fases: {
         start:
@@ -3850,6 +4258,10 @@
       },
       docenttips:
         'Attendeer Niveau 4-studenten vooral op oude mailhistorie onderaan een doorgestuurde thread — daar zitten vaak ongemerkt gevoelige interne opmerkingen verstopt.',
+      bpvReflectie: [
+        'Waarom valt het per ongeluk zichtbaar mailen van 50 klantadressen in het Aan-veld onder een meldplichtig AVG-datalek?',
+        'Welk protocol spreek je met collega’s af voordat gevoelige bijlagen per e-mail worden verstuurd?',
+      ],
     },
     {
       level: 4,
@@ -3861,9 +4273,9 @@
       mosRefs: ['Zelfverzekerd Digitaal', 'MBO Raad 4.1'],
       digCompRefs: ['1.2 (Niveau C)', '4.1 (Niveau C)'],
       leerdoelen: [
-        'Leest kernvelden in een e-mailheader (From, Return-Path, Reply-To, SPF/DKIM-status) om domeinspoofing aan te tonen.',
-        'Ontmaskert geraffineerde CEO-fraude (BEC) en factuurvervalsing met veranderde IBAN-nummers en kunstmatige geheimhouding.',
-        'Escaleert verdachte incidenten compleet (met header-bewijs) naar ICT-security en verifieert betaalverzoeken out-of-band.',
+        'Ontmaskert geraffineerde CEO-fraude door SPF/DKIM- en Return-Path-afwijkingen in e-mailheaders te analyseren, te rapporteren en te escaleren.',
+        'Waarschuwt de financiële administratie direct met een heldere, feitelijke waarschuwingsmail en zakelijke handtekening tegen frauduleuze betaalverzoeken.',
+        'Plant aansluitend een gestructureerde incidentevaluatie met ICT-servicedesk in op een vrij tijdslot met vergaderruimte en Teams-link.',
       ],
       fases: {
         start:
@@ -3879,6 +4291,10 @@
       },
       docenttips:
         'Focus bij headers op de drie direct herkenbare signalen voor MBO 4: afwijkend `Reply-To`, `SPF: FAIL` / `DKIM: FAIL`, en een lookalike-domein zoals `bedrijff.nl`.',
+      bpvReflectie: [
+        'Waarom is CEO-fraude (spoofing van een directeur) zo gevaarlijk voor financiële en administratieve afdelingen?',
+        'Welke stappen doorloop je binnen 5 minuten na het ontdekken van een gespoofde spoedbetaling?',
+      ],
     },
     {
       level: 4,
@@ -3890,9 +4306,9 @@
       mosRefs: ['MO-400 1.3', 'MO-400 3.3', 'MBO Raad 4.1–4.2'],
       digCompRefs: ['2.1 (Niveau C)', '4.1 (Niveau C)'],
       leerdoelen: [
-        'Beheert een gedeeld afdelingspostvak en teamagenda met passende rolrechten en een foutloze multi-conditie regelketen.',
-        'Onderschept een AVG-datalek in uitgaande bulkmail en analyseert en escaleert een CEO-fraude-aanval met header-bewijs.',
-        'Behaalt minimaal 80% op de Praktijkproef Outlook Niveau 4 (MO-400 Gevorderd) en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Analyseert forensische e-mailheaders om CEO-fraude onomstotelijk aan te tonen, escaleert bij ICT-beveiliging en meldt de phishingmail.',
+        'Richt een geautomatiseerde mailroutering in en beheert een gedeelde teamagenda met Bewerker-rechten en terugkerend servicedeskoverleg.',
+        'Verstuurt een extern serviceprotocol AVG-veilig via BCC compleet met bijlage en zakelijke handtekening (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -3908,6 +4324,10 @@
       },
       docenttips:
         'Wijs studenten erop dat het negeren van een `SPF: FAIL` of een afwijkend `Reply-To`-adres in de praktijkproef zwaar meetelt op de veiligheidsscore.',
+      bpvReflectie: [
+        'Hoe borg je op MBO Niveau 4 dat zowel een gedeeld postvak als incident-escalatie vlekkeloos werken?',
+        'Welke controle geef je nieuwe collega’s mee om CEO-fraude altijd voor te blijven?',
+      ],
     },
 
     // =========================================================================
@@ -3924,8 +4344,8 @@
       digCompRefs: ['1.3 (Niveau C)', '2.4 (Niveau C)'],
       leerdoelen: [
         'Ontwerpt een heldere SharePoint-informatiearchitectuur met gescheiden bibliotheken per vertrouwelijkheidsniveau.',
-        'Stelt eigenaarschap, toegangsstructuur en documentbeheerregels vast voor een afdelingssite met meerdere projectgroepen.',
-        'Voorkomt wildgroei aan losse schaduwmappen door een logisch en overdraagbaar bibliotheekontwerp neer te zetten.',
+        'Classificeert een gevoelig personeelsdossier als Vertrouwelijk en schermt de toegang af met Specifieke personen, leesrechten en vervaldatum.',
+        'Voert een nulmeting op verlopen externe gastaccounts uit en legt een organisatiebreed databeheerprotocol met bewaarregels vast.',
       ],
       fases: {
         start:
@@ -3941,6 +4361,10 @@
       },
       docenttips:
         'Laat Niveau 4-studenten het principe “rechten op bibliotheek- of kanaalniveau, niet op elk los bestand” uitleggen aan een medestudent — dat borgt echt beheerniveau C.',
+      bpvReflectie: [
+        'Waarom ontwerp je op MBO Niveau 4 een informatiearchitectuur vóórdat het hele team bestanden gaat uploaden?',
+        'Hoe verdeel je vertrouwelijke HR-documenten en algemene sjablonen over bibliotheken?',
+      ],
     },
     {
       level: 4,
@@ -3953,8 +4377,8 @@
       digCompRefs: ['1.1 (Niveau C)', '1.3 (Niveau C)'],
       leerdoelen: [
         'Voegt gestructureerde metadatakolommen (Keuze, Datum, Eigenaar) zoals Klant, Status en Bewaartermijn toe aan een SharePoint-bibliotheek.',
-        'Tagt projectdocumenten consequent met metadata zodat bestanden op meerdere invalshoeken tegelijk vindbaar worden.',
-        'Bouwt en bewaart aangepaste gefilterde en gegroepeerde teamweergaven (bijv. “Alleen ter goedkeuring”) voor collega’s.',
+        'Tagt een beleidsplan met status Definitief en bouwt daarop een gefilterde SharePoint-teamweergave voor directe vindbaarheid.',
+        'Breidt een bibliotheek uit met de metadatakolom Project en standaardiseert verouderde documentnamen volgens datumconventie zonder spaties.',
       ],
       fases: {
         start:
@@ -3970,6 +4394,10 @@
       },
       docenttips:
         'Gebruik de keuzekolom (dropdown) in plaats van vrije tekst voor “Status”; anders ontstaan er varianten zoals “Klaar”, “Definitief” en “Afgerond” die filters breken.',
+      bpvReflectie: [
+        'Waarom werken metadatakolommen en gefilterde weergaven beter dan zeven lagen submappen?',
+        'Welke metadatakolommen zou jij invoeren voor een afdeling met 2.000 klantcontracten?',
+      ],
     },
     {
       level: 4,
@@ -3981,9 +4409,9 @@
       mosRefs: ['MS Learn M365 Collaboration', 'MBO Raad 4.1 & 4.2'],
       digCompRefs: ['4.1 (Niveau C)', '4.2 (Niveau C)'],
       leerdoelen: [
-        'Voert een gestructureerde kwartaalaudit uit op alle gedeelde links en externe gastaccounts in een SharePoint-bibliotheek.',
-        'Herkent en herstelt oversharing (zoals anonieme links, te brede bewerkrechten en toegang van vertrokken oud-leveranciers).',
-        'Past het least-privilege-principe met vervaldatums en verplichte verificatie consequent toe op legitieme externe samenwerking.',
+        'Voert een gestructureerde kwartaalaudit uit op verlopen externe gastaccounts in SharePoint en legt het auditprotocol vast.',
+        'Herstelt anonieme oversharing op een gevoelig klantcontract volgens het least-privilege-principe (Specifieke personen, Alleen weergeven en vervaldatum).',
+        'Schoont resterende verlopen gastrechten volledig op en borgt een organisatiebreed anti-oversharing beleid tegen anonieme links.',
       ],
       fases: {
         start:
@@ -3999,6 +4427,10 @@
       },
       docenttips:
         'De relatie “Oversharing in SharePoint = direct datalek bij Copilot-zoekopdrachten” is een actueel en zeer sprekend inzicht voor Niveau 4-studenten.',
+      bpvReflectie: [
+        'Waarom is een kwartaalaudit op externe gastaccounts essentieel voor AVG-compliance?',
+        'Hoe pas je het least-privilege-principe toe bij een tijdelijk project met een extern adviesbureau?',
+      ],
     },
     {
       level: 4,
@@ -4010,9 +4442,9 @@
       mosRefs: ['MBO Raad 1.3 & 4.4'],
       digCompRefs: ['1.3 (Niveau C)', '4.4 (Niveau C)'],
       leerdoelen: [
-        'Stelt een concrete databeheerprocedure op voor levenscyclusbeheer (actief, archief, wettelijke bewaartermijn en vernietiging).',
-        'Past opslag- en versiebeheerregels toe zodat grote overbodige tussentijdse versies en dode archieven gecontroleerd worden opgeschoond.',
-        'Adviseert collega’s hoe bewust databeheer zowel AVG-bewaartermijnen naleeft als de CO2-voetafdruk van cloudopslag verlaagt.',
+        'Richt levenscyclusbeheer in SharePoint in met een Bewaartermijn-kolom, status Gearchiveerd en een gefilterde archiefweergave.',
+        'Voert een gecontroleerd calamiteitenherstel uit door een gewist dossier uit de Prullenbak terug te halen en de gevalideerde versie 1.0 te herstellen.',
+        'Lost een synchronisatieconflict op een bewaartermijnenregister op en legt een duurzaam cloud-databeheerbeleid vast voor AVG-naleving en lagere CO2-belasting.',
       ],
       fases: {
         start:
@@ -4028,6 +4460,10 @@
       },
       docenttips:
         'Benoem twee concrete wettelijke voorbeelden die direct herkenbaar zijn op stage: sollicitatiebrieven maximaal 4 weken (of 1 jaar met toestemming) vs. facturen 7 jaar bewaren.',
+      bpvReflectie: [
+        'Wat is de relatie tussen goed informatiebeheer (bewaartermijnen) en duurzaamheid (CO2-uitstoot van datacenters)?',
+        'Hoe stel je een helder herstelplan op als een teammap per ongeluk wordt gewist?',
+      ],
     },
     {
       level: 4,
@@ -4039,9 +4475,9 @@
       mosRefs: ['MS Learn M365 Collaboration', 'MBO Raad 1.3 & 4.2'],
       digCompRefs: ['1.3 (Niveau C)', '4.2 (Niveau C)'],
       leerdoelen: [
-        'Richt zelfstandig een SharePoint-bibliotheek in met vertrouwelijkheidsscheiding, metadatakolommen en opgeslagen teamweergave.',
-        'Voert een volledige gast- en oversharing-audit uit en past AVG-bewaartermijnen en duurzaam versiebeheer foutloos toe.',
-        'Behaalt minimaal 80% op de Praktijkproef OneDrive & SharePoint Niveau 4 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Bouwt zelfstandig een SharePoint-auditweergave met een eigen Classificatie-metadatakolom en een actief filter op Vertrouwelijk.',
+        'Dicht een openbaar AVG-datalek op een klantbestand met specifieke leesrechten en vervaldatum en herstelt de gevalideerde versie 1.0.',
+        'Rondt een SharePoint-governance-audit af door alle risicovolle externe gastaccounts in te trekken en het databeheerbeleid definitief te borgen (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -4057,6 +4493,10 @@
       },
       docenttips:
         'Laat studenten bij de gastaudit in de praktijkproef ook het effect op externe links mét vervaldatum controleren — niet elke externe partner hoeft weg, zolang rechten strikt kloppen.',
+      bpvReflectie: [
+        'Hoe adviseer je het management op basis van deze audit over de risico’s van onbeheerde SharePoint-sites?',
+        'Welke KPI’s zou je gebruiken om maandelijks de AVG-veiligheid van de cloudomgeving te meten?',
+      ],
     },
 
     // =========================================================================
@@ -4072,9 +4512,9 @@
       mosRefs: ['MS Learn Teams Education', 'MBO Raad 2.4 & 4.2'],
       digCompRefs: ['2.4 (Niveau C)', '4.2 (Niveau C)'],
       leerdoelen: [
-        'Bepaalt scherp wanneer een Standaardkanaal, een Privékanaal (slotje) of een apart Team vereist is vanuit AVG en governance.',
-        'Richt een Privékanaal in met strikte ledenlijst en voorkomt dat onbevoegde teamleden of stagiairs gevoelige dossiers zien.',
-        'Beheert eigenaar- en lidrechten (zoals het beperken van kanaalverwijdering en gastuitnodigingen) op teamniveau.',
+        'Richt een afgeschermd Privékanaal (slotje) in voor vertrouwelijke HR-dossiers en opent dit met een heldere geheimhoudingsmelding.',
+        'Beperkt eigenaar-, lid- en gastmachtigingen in Teambeheer en legt het governance-beleid voor kanaalbeheer officieel vast.',
+        'Communiceert de vernieuwde kanaalstructuur en geheimhoudingsregels teambreed via een Aankondiging met gerichte @Team-vermelding.',
       ],
       fases: {
         start:
@@ -4090,6 +4530,10 @@
       },
       docenttips:
         'Benadruk dat leden van een Privékanaal altijd eerst lid van het bovenliggende Team moeten zijn — een subtiel maar belangrijk detail in Teams-beheer.',
+      bpvReflectie: [
+        'Wanneer richt je binnen een team een Privékanaal in en wanneer maak je liever een geheel apart team aan?',
+        'Hoe voorkomt strikte teamgovernance dat er wilde kanaalgroei of rechtenlekken ontstaan?',
+      ],
     },
     {
       level: 4,
@@ -4103,7 +4547,7 @@
       leerdoelen: [
         'Ontwerpt een geïntegreerde projecthub in Teams door SharePoint-weergaven, Planner-borden, Forms en OneNote als kanaaltabs te koppelen.',
         'Richt een co-creatieproces in waarbij teamleden zonder schakelen tussen losse vensters notulen, taken en documenten bijwerken.',
-        'Evalueert welke app-koppelingen echte meerwaarde bieden en vermijdt onnodige tabblad-wildgroei.',
+        'Stemt de taakverdeling voor een vastgepind kernbestand direct af in de bijbehorende gespreksthread met een gerichte @vermelding.',
       ],
       fases: {
         start:
@@ -4119,6 +4563,10 @@
       },
       docenttips:
         'Laat studenten herkenbare, korte tabnamen kiezen (“Takenbord”, “Notulen”, “Contracten”) in plaats van lange standaardnamen met systeemcodes.',
+      bpvReflectie: [
+        'Hoe versnelt een geïntegreerde Teams-hub met Planner, Forms en OneNote de samenwerking in een multidisciplinair project?',
+        'Welke afspraken maak je over eigenaarschap van gedeelde documenten in een projecthub?',
+      ],
     },
     {
       level: 4,
@@ -4130,9 +4578,9 @@
       mosRefs: ['MS Learn Teams Education', 'MBO Raad 2.1 & 4.1'],
       digCompRefs: ['2.1 (Niveau C)', '4.1 (Niveau C)'],
       leerdoelen: [
-        'Configureert vooraf vergaderrollen (Organisator, Mede-organisator, Presentator, Deelnemer) voor een grootschalige online workshop.',
-        'Maakt en bestuurt breakout rooms (handmatig of automatisch indelen, tijdmelding sturen, groepen veilig terughalen).',
-        'Handhaaft strikte schermdeel-hygiëne door uitsluitend vensters te delen, Niet storen te activeren en risicovolle browser-tabs vooraf te sluiten.',
+        'Faciliteert een grootschalige online workshop in Teams door de Lobby te activeren en Breakout rooms voor werkgroepen in te richten.',
+        'Handhaaft strikte schermdeel-hygiëne tijdens een plenaire presentatie met uitsluitend venster-delen en AVG-conforme opnameregie ná toestemming.',
+        'Plant een beveiligde vervolgworkshop voor externe deelnemers in Teams in met vooraf ingeschakelde Lobby-ontvangst.',
       ],
       fases: {
         start:
@@ -4148,6 +4596,10 @@
       },
       docenttips:
         'Herinner studenten aan het nut van een 2-minutenwaarschuwing via “Aankondiging maken” voordat je breakout rooms sluit — dat voorkomt abrupt afgekapte gesprekken.',
+      bpvReflectie: [
+        'Hoe bereid je breakout rooms en presentatorrollen voor als je een online workshop voor 30 deelnemers leidt?',
+        'Welke privacyrisico’s voorkom je door strikte schermdeel-hygiëne tijdens een grote conferentie?',
+      ],
     },
     {
       level: 4,
@@ -4159,9 +4611,9 @@
       mosRefs: ['MBO Raad 2.6 & 2.4'],
       digCompRefs: ['2.6 (Niveau C)', '5.4 (Niveau C)'],
       leerdoelen: [
-        'Stelt een concreet Teams-samenwerkingscharter op met afspraken over bereikbaarheid, kanaalgebruik, reactietijden en AVG-opname-ethiek.',
-        'Beheert de eigen professionele digitale identiteit (profielfoto, functietitel, statusbericht en grenzen buiten werktijd) voorbeeldig.',
-        'Coacht een nieuwe stagiair of collega constructief op veelgemaakte Teams-fouten en eigen digitale groeipunten.',
+        'Stelt in Teambeheer strakke rol- en gastrechten in en legt een concreet Teams-samenwerkingscharter vast voor reactietijden, naamgeving en opname-ethiek.',
+        'Coacht een nieuwe stagiair constructief binnen een feedbackthread met gerichte @vermelding op professioneel Teams-gebruik en digitale etiquette.',
+        'Richt een speciaal onboarding-kanaal voor nieuwe teamleden in en verwelkomt hen met een gestructureerde welkomst-aankondiging.',
       ],
       fases: {
         start:
@@ -4177,6 +4629,10 @@
       },
       docenttips:
         'Laat Niveau 4-studenten merken dat “regie voeren” niet betekent streng commanderen, maar heldere afspraken maken waar iedereen beter van wordt.',
+      bpvReflectie: [
+        'Hoe begeleid je als middenkaderfunctionaris een nieuwe stagiair in professioneel online gedrag en digitale reputatie?',
+        'Welke afspraken over bereikbaarheid buiten werktijd horen in een gezond teamcharter?',
+      ],
     },
     {
       level: 4,
@@ -4188,9 +4644,9 @@
       mosRefs: ['MS Learn Teams Education', 'MBO Raad 2.4 & 4.1'],
       digCompRefs: ['2.4 (Niveau C)', '4.1 (Niveau C)'],
       leerdoelen: [
-        'Bouwt een volledige Teams-projecthub met standaard- en privékanaal, strikte rolrechten en geïntegreerde M365-tabbladen.',
-        'Regisseert een grootschalige online conferentie met breakout rooms, presentatorbeperking en foutloze schermdeel-hygiëne.',
-        'Behaalt minimaal 80% op de Praktijkproef Teams Niveau 4 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Configureert zelfstandig een vertrouwelijk Privékanaal en legt strikte rolrechten en teamgovernance vast in Teambeheer.',
+        'Bouwt een geïntegreerde Teams-projecthub door het centrale programmaplan samen te bewerken, vast te pinnen en aan Microsoft Planner te koppelen.',
+        'Regisseert een online conferentie met actieve Lobby, Breakout rooms, veilig venster-delen en AVG-conforme opname ná toestemming (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -4206,6 +4662,10 @@
       },
       docenttips:
         'Check dat studenten vóór de breakout-room-start alle rollen en de lobby goed hebben gezet; achteraf corrigeren tijdens een live sessie levert strafpunten op.',
+      bpvReflectie: [
+        'Hoe evalueer je na een grote online conferentie of zowel de techniek als de privacyregels goed zijn nageleefd?',
+        'Welke governance-maatregelen neem je standaard op in de checklist voor nieuwe Teams-projecthubs?',
+      ],
     },
 
     // =========================================================================
@@ -4221,9 +4681,9 @@
       mosRefs: ['MS Learn M365 Education', 'MBO Raad 3.1 & 5.3'],
       digCompRefs: ['3.1 (Niveau C)', '5.3 (Niveau C)'],
       leerdoelen: [
-        'Ontwerpt een beslisboom voor een dynamisch Microsoft Forms-formulier met meerdere doelgroepen of meldingstypen.',
-        'Configureert voorwaardelijke vertakkingslogica (Branching) tussen vragen en secties, inclusief correcte eindpunten (“Einde van formulier”).',
-        'Test alle mogelijke antwoordpaden systematisch om lussen, overgeslagen verplichte velden en dode paden uit te sluiten.',
+        'Ontwerpt een dynamisch Microsoft Forms-intakeformulier met meerdere secties, verplichte vragen en voorwaardelijke vertakkingslogica (Branching).',
+        'Valideert numerieke invoer (1–10), beperkt de deling AVG-veilig tot de organisatie en test alle vertakkingspaden via Voorbeeld → Verzenden.',
+        'Koppelt een vertakt Forms-meldingsformulier direct aan Microsoft Planner zodat urgente meldingen automatisch een opvolgtaak aanmaken.',
       ],
       fases: {
         start:
@@ -4239,6 +4699,10 @@
       },
       docenttips:
         'Laat studenten eerst de vertakking op papier als simpel stroomdiagram schetsen (3 minuten); dat halveert de foutkans tijdens het bouwen in Forms.',
+      bpvReflectie: [
+        'Waarom leidt vertakkingslogica (branching) tot hogere invulpercentages en minder foutieve meldingen?',
+        'Hoe voorkom je zogenoemde "dode paden" als je een vertakt formulier test?',
+      ],
     },
     {
       level: 4,
@@ -4250,9 +4714,9 @@
       mosRefs: ['MS Learn M365 Education', 'MBO Raad 1.3 & 2.4'],
       digCompRefs: ['1.3 (Niveau C)', '2.4 (Niveau C)'],
       leerdoelen: [
-        'Analyseert gestructureerde Microsoft Forms-inzendingen op urgentie, categorie en benodigde expertise.',
-        'Vertaalt binnengekomen meldingen naar eenduidige Planner-taken met SLA-vervaldatum, prioriteit, label en verantwoordelijke eigenaar.',
-        'Borgt een sluitende keten zodat geen enkele ingediende melding tussen formulier en uitvoering blijft liggen.',
+        'Richt een prioritaire SLA-bucket in Microsoft Planner in en wijst een urgente storingsmelding direct toe met eigenaar en deadline.',
+        'Koppelt een Microsoft Forms SLA-intakeformulier aan Planner en verifieert de geautomatiseerde taakstroom met een proefinzending.',
+        'Werkt een verlopen SLA-melding zonder achterstand weg door eigenaar, einddatum en subtaken volledig af te ronden naar Afgerond.',
       ],
       fases: {
         start:
@@ -4268,6 +4732,10 @@
       },
       docenttips:
         'Benadruk dat automatisering een rommelig proces alleen maar sneller rommelig maakt: eerst moet de menselijke triage- en SLA-logica 100% kloppen.',
+      bpvReflectie: [
+        'Hoe bewaak je SLA-afspraken (bijv. reactie binnen 24 uur) met een gekoppeld Planner-bord?',
+        'Welke rolverdeling spreek je af voor het dagelijks triageren van nieuwe meldingen?',
+      ],
     },
     {
       level: 4,
@@ -4279,9 +4747,9 @@
       mosRefs: ['MS Learn M365 Education', 'MBO Raad 1.3 & 3.2'],
       digCompRefs: ['1.3 (Niveau C)', '3.2 (Niveau C)'],
       leerdoelen: [
-        'Ontwerpt een gestandaardiseerde OneNote-kennisbank met vaste sectiestructuur, inhoudspagina en interne paginakoppelingen.',
-        'Integreert bestaande losse werkinstructies en FAQ’s tot eenduidige, doorzoekbare procedures met datum en eigenaar.',
-        'Richt een helder overdrachtsprotocol in zodat nieuwe collega’s en stagiairs zichzelf snel kunnen inwerken.',
+        'Ontwerpt een gestandaardiseerde OneNote-afdelingswiki met gescheiden secties voor Werkinstructies en Overdracht.',
+        'Schrijft een helder, doorzoekbaar overdrachtsprotocol in OneNote en verrijkt dit met Tag: Belangrijk en gekoppelde vergaderdetails.',
+        'Borgt periodiek kennisbankonderhoud door de OneNote-pagina te taggen met Taak en een vaste controletaak in Planner in te plannen.',
       ],
       fases: {
         start:
@@ -4297,6 +4765,10 @@
       },
       docenttips:
         'Laat elke werkinstructiepagina eindigen met “Laatst gecontroleerd door … op …”; dat simpele veld houdt een teamwiki jarenlang betrouwbaar.',
+      bpvReflectie: [
+        'Wat maakt een OneNote-kennisbank echt overdraagbaar als een sleutelmedewerker plotseling uitvalt?',
+        'Hoe houd je een afdelingswiki actueel zonder dat pagina’s verouderen?',
+      ],
     },
     {
       level: 4,
@@ -4310,7 +4782,7 @@
       leerdoelen: [
         'Spoort systeem- en procesfouten op over een volledige keten (kapotte Forms-vertakking, dubbele Planner-taken, verouderde OneNote-procedure).',
         'Analyseert doorlooptijden en werkbelasting om structurele oorzaken van vertraging aan te pakken in plaats van symptomen.',
-        'Herstelt en optimaliseert alle drie tools zodanig dat een aanvraag zonder dubbel werk of vertraging wordt afgehandeld.',
+        'Documenteert en borgt het geoptimaliseerde ketenproces overzichtelijk op een gemarkeerde OneNote-pagina (Tag: Belangrijk).',
       ],
       fases: {
         start:
@@ -4326,6 +4798,10 @@
       },
       docenttips:
         'Moedig studenten aan om de keten als één klantreis door te lopen van begin (invullen Form) tot eind (afvinken taak volgens bijgewerkte OneNote-instructie).',
+      bpvReflectie: [
+        'Hoe spoor je dubbele registraties op tussen e-mail, Forms, Planner en OneNote?',
+        'Welke procesverbetering levert in jouw organisatie de grootste tijdwinst op?',
+      ],
     },
     {
       level: 4,
@@ -4337,9 +4813,9 @@
       mosRefs: ['MS Learn M365 Education', 'MBO Raad 2.4 & 5.3'],
       digCompRefs: ['2.4 (Niveau C)', '5.3 (Niveau C)'],
       leerdoelen: [
-        'Levert een sluitende end-to-end projectketen op met foutloze Forms-vertakkingslogica zonder dode paden.',
-        'Vertaalt meldingen naar een gebalanceerd SLA-Planner-bord zonder knelpunten en koppelt een actuele OneNote-kennisbank.',
-        'Behaalt minimaal 80% op de Praktijkproef Productiviteit Niveau 4 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Levert een gevalideerd en vertakt Microsoft Forms-formulier op met organisatiedeling, Planner-koppeling en geslaagde proefinzending.',
+        'Herstelt de balans op het Microsoft Planner-bord door achterstallige taken volledig af te ronden en een Evaluatie-bucket toe te voegen.',
+        'Finaliseert een overdraagbare OneNote-kennisbank met een nieuwe eindsectie, gemarkeerd overdrachtsdocument en gekoppelde vergaderdetails (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -4355,6 +4831,10 @@
       },
       docenttips:
         'Laat studenten bij de Forms-vertakking echt alle antwoordopties één keer in de testmodus doorlopen voordat ze de praktijkproef afronden.',
+      bpvReflectie: [
+        'Hoe presenteer je deze geïntegreerde M365-projectketen als advies aan het management?',
+        'Welke controle bouw je in zodat de keten ook over een jaar nog foutloos draait?',
+      ],
     },
 
     // =========================================================================
@@ -4370,9 +4850,9 @@
       mosRefs: ['MBO Raad 4.1', 'Zelfverzekerd Digitaal'],
       digCompRefs: ['4.1 (Niveau C)', '2.6 (Niveau C)'],
       leerdoelen: [
-        'Herkent geavanceerde aanvalstechnieken zoals MFA-push-moeheid (MFA-bombing), whaling, voice-phishing en nep-helpdeskverzoeken.',
-        'Reageert direct en volgens incidentprotocol door ongevraagde MFA-meldingen te weigeren, wachtwoorden te resetten en ICT te alarmeren.',
-        'Schrijft concrete beveiligingsmaatregelen (number matching, FIDO2/authenticator, identiteitscontrole) voor aan collega’s.',
+        'Stopt een MFA-bombing-aanval volgens incidentprotocol door de push-melding te weigeren, ICT te alarmeren en het account met sterke wachtwoordzin en 2FA te hardenen.',
+        'Ontmaskert gerichte Whaling- en CEO-fraude door forensische aanvalssignalen te markeren en de afzender via een apart officieel telefoonnummer te verifiëren.',
+        'Stelt met een veilige, transparant gelabelde 4-delige Copilot-prompt een concrete teamwaarschuwing over MFA-bombing op voor collega’s.',
       ],
       fases: {
         start:
@@ -4388,6 +4868,10 @@
       },
       docenttips:
         'Benadruk de kernregel bij MFA-meldingen: “Heb jij op dit exacte moment niet zelf ingelogd? Altijd WEIGEREN en direct wachtwoord wijzigen + melden!”',
+      bpvReflectie: [
+        'Hoe leg je als middenkaderfunctionaris aan je hele afdeling uit hoe MFA-push-moeheid (MFA-bombing) werkt?',
+        'Welke organisatorische maatregelen (zoals nummerovereenkomst / number matching) verlagen het risico op MFA-misbruik?',
+      ],
     },
     {
       level: 4,
@@ -4401,7 +4885,7 @@
       leerdoelen: [
         'Spoort verborgen en gecombineerde persoonsgegevens op over meerdere M365-bestanden heen (verborgen werkbladen, metadata, gedeelde links).',
         'Beoordeelt de ernst van een privacy-incident aan de hand van risico voor betrokkenen en bepaalt de juiste escalatiestap binnen 72 uur.',
-        'Implementeert preventieve AVG-maatregelen (dataminimalisatie, afscherming en verwerkingsafspraken) op afdelingsniveau.',
+        'Past dataminimalisatie toe bij AI-verwerking via een geanonimiseerde 4-delige Copilot-prompt en onderschept onjuiste AVG-beweringen.',
       ],
       fases: {
         start:
@@ -4417,6 +4901,10 @@
       },
       docenttips:
         'Laat zien dat een medewerker nooit zelf rechtstreeks de AP belt, maar het incident altijd direct en volledig meldt bij het interne datalekloket / de FG van de organisatie.',
+      bpvReflectie: [
+        'Waarom kunnen twee onschuldige losse bestanden samen toch een ernstig AVG-risico vormen (indirecte herleidbaarheid)?',
+        'Welke afweging maak je bij het beoordelen of een datalek gemeld moet worden bij de Autoriteit Persoonsgegevens?',
+      ],
     },
     {
       level: 4,
@@ -4428,9 +4916,9 @@
       mosRefs: ['MS Learn Copilot M365', 'MBO Raad 2.1 & 5.3'],
       digCompRefs: ['2.1 (Niveau C)', '5.3 (Niveau C)'],
       leerdoelen: [
-        'Verfijnt een complexe beroepsprompt iteratief (rol, doelgroep, gestructureerd uitvoerformaat, randvoorwaarden en vervolgprompt).',
-        'Koppelt veilige, geanonimiseerde context uit Word-, Excel- en Outlook-workflows zonder datalek of schaduw-AI-gebruik.',
-        'Stelt een herbruikbare promptbibliotheek met duidelijke kwaliteits- en privacykaders op voor het eigen team.',
+        'Ontwerpt een geavanceerde 4-delige Copilot-prompt (Doel, Context, Bron, Verwachting) voor een managementrapportage met strikte AVG-dataminimalisatie.',
+        'Borgt het AI-kwaliteitskader door een AVG-veilige prompt uit te voeren, hallucinaties direct te onderscheppen en het resultaat transparant te labelen.',
+        'Past een spaarzaam en duurzaam AI-promptbeleid toe door gerichte prompts te schrijven en het duurzame AI- & databeleid (MBO Raad 4.4 C) te activeren.',
       ],
       fases: {
         start:
@@ -4446,6 +4934,10 @@
       },
       docenttips:
         'Laat Niveau 4-studenten ook een “kritische controle-prompt” schrijven (bijv. “Noem drie mogelijke zwakke punten of ontbrekende aannames in mijn voorstel”).',
+      bpvReflectie: [
+        'Hoe verfijn je een eerste matige Copilot-uitkomst in twee gerichte vervolgprompts tot een bruikbaar directieadvies?',
+        'Welke kwaliteitskaders spreek je binnen een afdeling af voor zakelijk gebruik van Copilot?',
+      ],
     },
     {
       level: 4,
@@ -4459,7 +4951,7 @@
       leerdoelen: [
         'Voert een grondige hallucinatie- en bias-audit uit op een AI-gegenereerd beleidsrapport door elke bron, statistiek en claim te verifiëren.',
         'Beoordeelt auteursrecht, databankrecht en verplichte transparantie-labeling bij AI-teksten en -beelden volgens actuele richtlijnen.',
-        'Formuleert een praktisch duurzaamheidsadvies over bewust AI- en cloudgebruik (energie- en waterverbruik van onnodige AI-aanroepen beperken).',
+        'Legt een duurzaam AI- en databeleid (MBO Raad 4.4 C) vast en kiest de open CC-BY-licentie voor verantwoorde kennisdeling.',
       ],
       fases: {
         start:
@@ -4475,6 +4967,10 @@
       },
       docenttips:
         'Bespreek expliciet dat elke onnodige generatieve AI-prompt een veelvoud aan stroom kost van een standaard zoekopdracht — een sterke koppeling met MBO Raad 4.4 C.',
+      bpvReflectie: [
+        'Hoe toon je aan een opdrachtgever aan dat AI-ondersteunde rapporten volledig feitelijk zijn geverifieerd?',
+        'Welke duurzame maatregelen adviseer je collega’s rondom cloudopslag en generatieve AI?',
+      ],
     },
     {
       level: 4,
@@ -4486,9 +4982,9 @@
       mosRefs: ['MS Learn Copilot M365', 'MBO Raad 4.1–5.4'],
       digCompRefs: ['4.1 (Niveau C)', '4.2 (Niveau C)', '5.4 (Niveau C)'],
       leerdoelen: [
-        'Voert zelfstandig een integrale security- en AVG-audit uit: stopt MFA-push-aanvallen, schermt verborgen persoonsdata af en escaleert volgens protocol.',
-        'Verfijnt een veilige Copilot-prompt, ontmaskert hallucinaties en licentierisico’s en adviseert collega’s over veilig, ethisch en duurzaam AI-gebruik.',
-        'Behaalt minimaal 80% op de Praktijkproef Veilig & Copilot AI Niveau 4 en levert het A4 PDF-certificaat in via Canvas LMS.',
+        'Voert een integrale security-verdediging uit door een MFA-bombing-aanval te stoppen, het account met sterk wachtwoord en 2FA te hardenen en CEO-fraude te ontmaskeren.',
+        'Dicht een AVG-datalek zelfstandig door alle verborgen persoonsgegevens volledig te anonimiseren en het incident direct bij de FG te melden.',
+        'Rondt een volledige Copilot AI-governance-audit af met een 4-delige AVG-veilige prompt, foutloze hallucinatie-detectie, AI-labeling, CC-BY-licentie en duurzaam beleid (≥80% Praktijkproef-norm).',
       ],
       fases: {
         start:
@@ -4504,6 +5000,10 @@
       },
       docenttips:
         'Laat geslaagde Niveau 4-studenten hun belangrijkste adviespunt uit de audit kort pitchen — dat bevestigt hun rol als digitaal aanspreekpunt op de werkvloer.',
+      bpvReflectie: [
+        'Hoe blijf je na je diplomering up-to-date over nieuwe cyberdreigingen en AI-regelgeving (MBO Raad 5.4 C)?',
+        'Welke drie concrete verbeterpunten uit deze security- en AI-audit adviseer je direct aan jouw stageorganisatie?',
+      ],
     },
   ];
 
@@ -4629,6 +5129,7 @@
       leerdoelen: spec.leerdoelen.slice(),
       lesopbouw,
       docenttips: spec.docenttips,
+      bpvReflectie: Array.isArray(spec.bpvReflectie) ? spec.bpvReflectie.slice() : [],
     };
 
     LESSONS.push(lesson);
@@ -4660,6 +5161,7 @@
       lesson.digCompRefs.join(' '),
       lesson.leerdoelen.join(' '),
       lesson.docenttips,
+      lesson.bpvReflectie.join(' '),
       phaseText,
     ]
       .join(' ')

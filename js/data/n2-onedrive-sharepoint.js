@@ -21,7 +21,7 @@
     ],
     "leerdoelen": [
       "Ontwerpt een logische hoofd- en submappenstructuur in OneDrive op basis van klant, jaar of project.",
-      "Past weergave- en sorteervoorkeuren in de cloudverkenner aan om bestanden sneller terug te vinden.",
+      "Maakt een aparte archiefmap in OneDrive aan en verplaatst verouderde bestanden veilig zonder dubbele kopieën achter te laten.",
       "Plaatst bestaande losse documenten op de juiste plek zodat nieuwe collega’s niet hoeven te zoeken."
     ],
     "lesopbouw": [
@@ -302,8 +302,8 @@
     ],
     "leerdoelen": [
       "Hernoemt onduidelijke bestanden volgens een vaste naamconventie (JJJJ-MM-DD_Onderwerp_Versie).",
-      "Gebruikt de zoek- en filterbalk in OneDrive om een specifiek bestand binnen enkele seconden op te sporen.",
-      "Verplaatst hernoemde documenten zonder kopieën achter te laten naar de juiste doelmap."
+      "Hernoemt onduidelijke scans met een herkenbaar onderwerp zonder spaties en verplaatst ze direct naar de juiste jaarmap.",
+      "Werkt een conceptbestand bij naar een eenduidig versienummer (v2) zonder spaties en plaatst het in de gedeelde SharePoint-bibliotheek."
     ],
     "lesopbouw": [
       {
@@ -343,7 +343,7 @@
       },
       {
         "titel": "Verplaatsen zonder dubbele kopieën",
-        "tekst": "Gebruik Ctrl+X (knippen) en Ctrl+V (plakken) of de knop Verplaatsen naar zodat je geen dubbele versies in verschillende mappen krijgt."
+        "tekst": "Gebruik Ctrl+X (knippen) en Ctrl+V (plakken) of de knop Verplaatsen zodat je geen dubbele versies in verschillende mappen krijgt."
       }
     ],
     "docenttips": "Laat op het scherm direct zien dat 2026-03-09 automatisch netjes vóór 2026-11-02 sorteert, terwijl 9-3-2026 door elkaar husselt.",
@@ -524,9 +524,9 @@
       "4.2 (Niveau A)"
     ],
     "leerdoelen": [
-      "Kiest bij het delen van een cloudlink bewust de juiste doelgroep (Specifieke personen of Personen binnen de organisatie).",
-      "Stelt het juiste machtigingsniveau in (Alleen weergeven versus Kan bewerken) passend bij het doel van het document.",
-      "Voorkomt datalekken door de gevaarlijke optie “Iedereen met de link kan bewerken” voor interne bestanden te blokkeren."
+      "Voorkomt datalekken op klantbestanden door een openbare link direct te beperken tot Specifieke personen met alleen leesrechten.",
+      "Stelt het juiste deelbereik en machtigingsniveau (binnen organisatie met Kan bewerken) in voor samenwerking aan een projectplan.",
+      "Beveiligt een tijdelijke deellink op een stageverslag met Specifieke personen, Alleen weergeven en een automatische vervaldatum."
     ],
     "lesopbouw": [
       {
@@ -778,9 +778,9 @@
       "5.1 (Niveau A)"
     ],
     "leerdoelen": [
-      "Onderscheidt persoonlijke werkbestanden (OneDrive) van gezamenlijke afdelingsdocumenten (SharePoint-bibliotheek).",
-      "Slaat een gezamenlijk leveringsdocument direct op in de juiste gedeelde teammap in plaats van lokaal.",
-      "Herstelt een per ongeluk verwijderd bestand veilig uit de cloud-Prullenbak naar de oorspronkelijke locatie."
+      "Herstelt per ongeluk verwijderde werkbestanden veilig uit de cloud-Prullenbak naar hun oorspronkelijke locatie.",
+      "Verplaatst een gezamenlijk handboek vanuit persoonlijke OneDrive naar de gedeelde SharePoint-bibliotheek met interne bewerkrechten.",
+      "Haalt na een foutieve bewerking een eerdere documentversie (v1.0) terug via Versiegeschiedenis en geeft het bestand een eenduidige naam."
     ],
     "lesopbouw": [
       {
@@ -1039,9 +1039,9 @@
       "4.2 (Niveau A)"
     ],
     "leerdoelen": [
-      "Richt zelfstandig een nette projectmap in SharePoint in met consistente bestandsnamen volgens datumconventie.",
-      "Stelt AVG-veilige leesrechten in voor collega’s en herstelt een verdwenen projectbestand uit de Prullenbak.",
-      "Behaalt minimaal 80% op de Praktijkproef OneDrive & SharePoint Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Richt zelfstandig een overzichtelijke OneDrive-projectmap in met een eenduidige, spatieloze bestandsnaam volgens datumconventie.",
+      "Stelt AVG-veilige deelrechten binnen de organisatie in met uitsluitend leesrechten en een automatische vervaldatum voor klantbestanden.",
+      "Redt een per ongeluk gewist notulenbestand uit de Prullenbak en plaatst het direct in de gedeelde SharePoint-teammap (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

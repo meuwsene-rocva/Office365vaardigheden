@@ -21,9 +21,9 @@
       "4.2 (Niveau C)"
     ],
     "leerdoelen": [
-      "Configureert gedelegeerde agenda- en postvakmachtigingen (Alleen vrij/bezet, Lezer, Redacteur) passend bij elke functie.",
-      "Organiseert een gedeeld afdelingspostvak met categorie-eigenaren zodat geen klantmail dubbel of niet beantwoord wordt.",
-      "Beschermt vertrouwelijke HR-afspraken door privémarkeringen en minimaal noodzakelijke inzage-rechten correct in te stellen."
+      "Configureert gedelegeerde teamagendamachtigingen (Bewerker) en plant een wekelijkse hybride HR-overdracht met ruimte en Teams-link.",
+      "Richt een gedeelde overdrachtsstructuur in met gerichte statusmappen en kleurcategorieën zodat geen enkel HR-ticket blijft liggen.",
+      "Onderhoudt een HR-servicedesk contactgroep en borgt kritieke overdrachtsacties systematisch in het Outlook-takenoverzicht."
     ],
     "lesopbouw": [
       {
@@ -280,9 +280,9 @@
       "5.3 (Niveau C)"
     ],
     "leerdoelen": [
-      "Ontwerpt multi-conditie Outlook-regels met uitzonderingen (“behalve als…”) en de optie “Geen regels meer verwerken”.",
-      "Richt automatische mailroutering en prioriteitscategorisering in voor urgente storings- en VIP-klantberichten.",
-      "Test regelvolgorde en herstelt conflicterende postvakregels die berichten verkeerd sorteren."
+      "Bouwt automatische routeringsmappen en een directe postvakregel waarmee binnenkomende klantklachten direct gesorteerd worden.",
+      "Breidt de mailroutering uit met een tweede gescheiden regelstroom zodat facturatieberichten foutloos bij Crediteuren landen.",
+      "Volgt urgente klanttickets gestructureerd op door opvolgvlag, prioriteitscategorie en een concrete SLA-opvolgtaak te combineren."
     ],
     "lesopbouw": [
       {
@@ -532,9 +532,9 @@
       "2.2 (Niveau C)"
     ],
     "leerdoelen": [
-      "Voert een systematische AVG-audit uit op uitgaande conceptmails (BCC-controle, ontvangersdomeinen, verborgen bijlagedata).",
-      "Kiest een veilig alternatief (beveiligde SharePoint-link met beperkte rechten) in plaats van gevoelige bestanden als open e-mailbijlage te mailen.",
-      "Stopt risicovolle Reply-All-ketens met interne opmerkingen en formuleert een helder uitgaand mailprotocol voor collega’s."
+      "Voert een AVG-audit uit op uitgaande bulkcommunicatie en verstuurt externe uitnodigingen uitsluitend via BCC met zakelijke handtekening.",
+      "Stopt risicovolle Reply-All-ketens door vertrouwelijke berichten enkelvoudig te beantwoorden en met een opvolgvlag te bewaken.",
+      "Escaleert een dreigend e-maildatalek direct bij ICT/FG en scherpt de agendaprivacy aan naar Alleen bezet/beschikbaar."
     ],
     "lesopbouw": [
       {
@@ -805,9 +805,9 @@
       "4.1 (Niveau C)"
     ],
     "leerdoelen": [
-      "Leest kernvelden in een e-mailheader (From, Return-Path, Reply-To, SPF/DKIM-status) om domeinspoofing aan te tonen.",
-      "Ontmaskert geraffineerde CEO-fraude (BEC) en factuurvervalsing met veranderde IBAN-nummers en kunstmatige geheimhouding.",
-      "Escaleert verdachte incidenten compleet (met header-bewijs) naar ICT-security en verifieert betaalverzoeken out-of-band."
+      "Ontmaskert geraffineerde CEO-fraude door SPF/DKIM- en Return-Path-afwijkingen in e-mailheaders te analyseren, te rapporteren en te escaleren.",
+      "Waarschuwt de financiële administratie direct met een heldere, feitelijke waarschuwingsmail en zakelijke handtekening tegen frauduleuze betaalverzoeken.",
+      "Plant aansluitend een gestructureerde incidentevaluatie met ICT-servicedesk in op een vrij tijdslot met vergaderruimte en Teams-link."
     ],
     "lesopbouw": [
       {
@@ -1054,6 +1054,8 @@
             "c2": {
               "type": "eventScheduled",
               "titleIncludes": "incident",
+              "notTime": "09:00",
+              "requireRoom": true,
               "requireTeamsLink": true
             }
           }
@@ -1081,9 +1083,9 @@
       "4.1 (Niveau C)"
     ],
     "leerdoelen": [
-      "Beheert een gedeeld afdelingspostvak en teamagenda met passende rolrechten en een foutloze multi-conditie regelketen.",
-      "Onderschept een AVG-datalek in uitgaande bulkmail en analyseert en escaleert een CEO-fraude-aanval met header-bewijs.",
-      "Behaalt minimaal 80% op de Praktijkproef Outlook Niveau 4 (MO-400 Gevorderd) en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Analyseert forensische e-mailheaders om CEO-fraude onomstotelijk aan te tonen, escaleert bij ICT-beveiliging en meldt de phishingmail.",
+      "Richt een geautomatiseerde mailroutering in en beheert een gedeelde teamagenda met Bewerker-rechten en terugkerend servicedeskoverleg.",
+      "Verstuurt een extern serviceprotocol AVG-veilig via BCC compleet met bijlage en zakelijke handtekening (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {
@@ -1241,6 +1243,16 @@
               "body": "Zet een automatische postvakregel op voor alle stageberichten naar map Stage en geef het servicedeskteam bewerkrechten op de gedeelde teamagenda.",
               "attachment": "",
               "isPhishing": false
+            },
+            {
+              "id": "m2",
+              "folder": "inbox",
+              "from": "stagebureau@westpoort.nl",
+              "returnPath": "stagebureau@westpoort.nl",
+              "subject": "Stageplanning nieuwe lichting MBO Westpoort",
+              "body": "Hierbij het overzicht van de nieuwe stageplaatsingen voor het servicedeskteam. Graag automatisch routeren naar de map Stage.",
+              "attachment": "",
+              "isPhishing": false
             }
           ],
           "events": [
@@ -1282,8 +1294,8 @@
         "id": "n4-outlook-w5-m3",
         "title": "Praktijkproef MO-400 Gevorderd (3): AVG-veilige communicatie via BCC",
         "engine": "outlook",
-        "briefing": "Stuur via \"+ Nieuwe e-mail\" een externe update met onderwerp \"Serviceprotocol\", gebruik BCC voor alle externe ontvangers, voeg een bijlage toe en sluit af met een zakelijke handtekening.",
-        "hint": "Vul BCC, Onderwerp, Bijlage en Handtekening in en klik op Verzenden.",
+        "briefing": "Stuur via \"+ Nieuwe e-mail\" een externe update met onderwerp \"Serviceprotocol\", gebruik BCC voor alle externe ontvangers, voeg de bijlage \"Serviceprotocol_2026.pdf\" toe en sluit af met een zakelijke handtekening.",
+        "hint": "Vul BCC en Onderwerp in, voeg bijlage \"Serviceprotocol_2026.pdf\" en Handtekening toe en klik op Verzenden.",
         "checklist": [
           {
             "id": "c1",

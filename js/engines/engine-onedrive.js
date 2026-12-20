@@ -433,12 +433,14 @@
     const undoHistory = makeHistory(40);
     function snapshotWorkspace() {
       return {
+        activeArea: state.activeArea,
         folders: cloneDeep(state.folders),
         files: cloneDeep(state.files),
         currentFolderId: state.currentFolderId,
         selectedFileId: state.selectedFileId,
         selectedFolderId: state.selectedFolderId,
         externalGuests: cloneDeep(state.externalGuests),
+        policySaved: Boolean(state.policySaved),
         syncConflictResolved: state.syncConflictResolved,
         metadataColumns: state.metadataColumns.slice(),
       };
@@ -450,12 +452,14 @@
 
     function restoreSnapshot(snap, msg) {
       if (!snap) return;
+      if (snap.activeArea) state.activeArea = snap.activeArea;
       state.folders = cloneDeep(snap.folders);
       state.files = cloneDeep(snap.files);
       state.currentFolderId = snap.currentFolderId;
       state.selectedFileId = snap.selectedFileId;
       state.selectedFolderId = snap.selectedFolderId;
       if (Array.isArray(snap.externalGuests)) state.externalGuests = cloneDeep(snap.externalGuests);
+      if (snap.policySaved !== undefined) state.policySaved = Boolean(snap.policySaved);
       if (snap.syncConflictResolved !== undefined) state.syncConflictResolved = Boolean(snap.syncConflictResolved);
       if (Array.isArray(snap.metadataColumns)) state.metadataColumns = snap.metadataColumns.slice();
       ui.creatingFolder = false;
@@ -686,7 +690,7 @@
       ui.renamingType = targetType;
       ui.renamingId = targetId;
       render();
-      focusInlineInput('[data-odinput="inline-rename"]');
+      focusInlineInput('[data-odinput="inline-rename"]', targetType === 'file');
     }
 
     function commitInlineRename(rawName) {
@@ -747,11 +751,19 @@
       sync('"' + f.name + '" verplaatst naar map "' + dest.name + '".', 'success');
     }
 
-    function focusInlineInput(sel) {
+    function focusInlineInput(sel, basenameOnly) {
       try {
         const el = containerEl.querySelector(sel);
         if (el) {
           el.focus();
+          if (basenameOnly && typeof el.setSelectionRange === 'function') {
+            const val = String(el.value || '');
+            const dot = val.lastIndexOf('.');
+            if (dot > 0) {
+              el.setSelectionRange(0, dot);
+              return;
+            }
+          }
           if (typeof el.select === 'function') {
             el.select();
           }
@@ -863,11 +875,32 @@
             '</div>'
           );
         }).join('');
+        const firstVerRaw = String(verList[0] || '1.0');
+        const lastVerRaw = String(verList[verList.length - 1] || '2.0');
+        const firstNumMatch = firstVerRaw.match(/^(\d+(?:\.\d+)?)/);
+        const lastNumMatch = lastVerRaw.match(/^(\d+(?:\.\d+)?)/);
+        const firstVerTag = 'v' + (firstNumMatch ? firstNumMatch[1] : '1.0');
+        const lastVerTag = 'v' + (lastNumMatch ? lastNumMatch[1] : '2.0');
+        const firstNote = firstVerRaw.replace(/\s*\(Huidig\)/ig, '').replace(/^\d+(?:\.\d+)?\s*/, '').replace(/^\(|\)$/g, '').trim() || 'Goedgekeurd';
+        const lastNote = lastVerRaw.replace(/\s*\(Huidig\)/ig, '').replace(/^\d+(?:\.\d+)?\s*/, '').replace(/^\(|\)$/g, '').trim() || 'Bewerkt';
+        const extLow = (String(selFile.name || '').split('.').pop() || '').toLowerCase();
+        let addDetail = 'Volledige paragraaf met ondertekende werkafspraken en goedgekeurde tekst.';
+        let delDetail = '2 alinea\'s en samenvattingstabel per ongeluk overschreven met concepttekst.';
+        if (extLow === 'xlsx' || extLow === 'xls' || extLow === 'csv') {
+          addDetail = 'Werkblad met gecontroleerde SOM-formules en goedgekeurde kwartaalcijfers.';
+          delDetail = 'Formules in totaalrij en 3 rijen per ongeluk overschreven met voorlopige cijfers.';
+        } else if (extLow === 'pptx' || extLow === 'ppt') {
+          addDetail = 'Volledige presentatie met 6 opgemaakte dia\'s en goedgekeurde sprekersnotities.';
+          delDetail = 'Dia 3 en 4 per ongeluk verwijderd en indeling gewijzigd naar concept.';
+        } else if (extLow === 'pdf') {
+          addDetail = 'Definitief geëxporteerd PDF-document met ondertekende bijlagen.';
+          delDetail = 'Onvolledige conceptexport zonder goedgekeurde bijlage.';
+        }
         const diffHtml = verList.length >= 2
           ? '<div class="wex-ver-diff" role="region" aria-label="Verschiloverzicht versies">' +
-              '<strong class="wex-ver-diff__title">Visuele vergelijking: v1.0 ↔ v2.0 (' + escapeHtml(selFile.name) + ')</strong>' +
-              '<div class="wex-ver-diff__line wex-ver-diff__add">+ v1.0 (Goedgekeurd): Volledige paragraaf met ondertekende werkafspraken en goedgekeurde cijfers.</div>' +
-              '<div class="wex-ver-diff__line wex-ver-diff__del">− v2.0 (Bewerkt): 2 alinea\'s en samenvattingstabel per ongeluk overschreven met concepttekst.</div>' +
+              '<strong class="wex-ver-diff__title">Visuele vergelijking: ' + escapeHtml(firstVerTag) + ' ↔ ' + escapeHtml(lastVerTag) + ' (' + escapeHtml(selFile.name) + ')</strong>' +
+              '<div class="wex-ver-diff__line wex-ver-diff__add">+ ' + escapeHtml(firstVerTag) + ' (' + escapeHtml(firstNote) + '): ' + escapeHtml(addDetail) + '</div>' +
+              '<div class="wex-ver-diff__line wex-ver-diff__del">− ' + escapeHtml(lastVerTag) + ' (' + escapeHtml(lastNote) + '): ' + escapeHtml(delDetail) + '</div>' +
             '</div>'
           : '';
         return (
@@ -1158,7 +1191,7 @@
           if (f.deleted) return false;
           if (f.folderId !== state.currentFolderId) return false;
           if (queryNeedle && f.name.toLowerCase().indexOf(queryNeedle) === -1) return false;
-          if (state.activeViewFilter) {
+          if (state.activeArea === 'sharepoint' && state.activeViewFilter) {
             const needle = state.activeViewFilter.toLowerCase();
             const metaText = (f.name + ' ' + Object.values(f.metadata || {}).join(' ')).toLowerCase();
             if (metaText.indexOf(needle) === -1) return false;
@@ -1598,7 +1631,7 @@
             renderDetailsPane() +
           '</div>' +
           '<div class="wex-statusbar">' +
-            '<span>' + itemCount + ' items' +
+            '<span>' + itemCount + (itemCount === 1 ? ' item' : ' items') +
               selectionStatusText +
               (state.clipboardFileId ? ' · 1 bestand geknipt' : '') +
               ' · <span class="wex-status-tip">' + escapeHtml(statusHelpText) + '</span>' +
@@ -1671,18 +1704,32 @@
           ev.stopPropagation();
           const area = this.getAttribute('data-odtab');
           state.activeArea = area;
+          state.selectedFolderId = null;
           ui.contextMenu = null;
           ui.openMenu = null;
           ui.activeDialog = null;
           ui.creatingFolder = false;
           ui.renamingType = null;
           ui.renamingId = null;
-          if (area === 'sharepoint') {
-            const sp = state.folders.find(function (f) { return f.area === 'sharepoint'; });
-            if (sp) state.currentFolderId = sp.id;
-          } else if (area === 'onedrive') {
-            const od = state.folders.find(function (f) { return f.id === 'root'; }) || state.folders.find(function (f) { return f.area === 'onedrive'; });
-            if (od) state.currentFolderId = od.id;
+          if (area === 'sharepoint' || area === 'onedrive') {
+            const destFolder = area === 'sharepoint'
+              ? state.folders.find(function (f) { return f.area === 'sharepoint'; })
+              : (state.folders.find(function (f) { return f.id === 'root'; }) || state.folders.find(function (f) { return f.area === 'onedrive'; }));
+            if (destFolder) state.currentFolderId = destFolder.id;
+            const qNeedle = state.searchQuery.trim().toLowerCase();
+            const vNeedle = area === 'sharepoint' && state.activeViewFilter ? state.activeViewFilter.toLowerCase() : '';
+            const firstVisible = state.files.find(function (f) {
+              if (f.deleted || f.folderId !== state.currentFolderId) return false;
+              if (qNeedle && f.name.toLowerCase().indexOf(qNeedle) === -1) return false;
+              if (vNeedle) {
+                const metaText = (f.name + ' ' + Object.values(f.metadata || {}).join(' ')).toLowerCase();
+                if (metaText.indexOf(vNeedle) === -1) return false;
+              }
+              return true;
+            });
+            state.selectedFileId = firstVisible ? firstVisible.id : null;
+          } else {
+            state.selectedFileId = null;
           }
           render();
         });
@@ -2291,6 +2338,16 @@
               recordErr('Vul eerst een naam in voor de nieuwe metadatakolom.');
               return;
             }
+            const duplicate = (state.metadataColumns || []).some(function (col) {
+              return String(col).toLowerCase() === nm.toLowerCase();
+            });
+            if (duplicate) {
+              if (api && typeof api.showFeedback === 'function') {
+                api.showFeedback('De metadatakolom "' + nm + '" bestaat al in deze SharePoint-bibliotheek. Kies een unieke kolomnaam.', 'info');
+              }
+              if (inp && typeof inp.focus === 'function') inp.focus();
+              return;
+            }
             state.metadataColumns.push(nm);
             pushHistory();
             sync('Metadatakolom "' + nm + '" toegevoegd aan SharePoint.', 'success');
@@ -2308,6 +2365,7 @@
             }
           } else if (act === 'save-policy') {
             state.policySaved = true;
+            pushHistory();
             sync('Databeheerprocedure vastgelegd voor de organisatie.', 'success');
           } else if (act === 'resolve-sync') {
             state.syncConflictResolved = true;

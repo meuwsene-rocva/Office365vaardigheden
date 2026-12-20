@@ -116,6 +116,13 @@
         })
       : defaultEmails;
 
+    const rawEvents = Array.isArray(cfg.events) ? cloneDeep(cfg.events) : [
+      { id: 'ev1', title: 'Weekstart team', date: '2026-06-15', time: '09:00', room: 'Lokaal B2.04', teamsLink: false, recurring: false, attendees: 'team@rocva.nl' },
+    ];
+    const events = rawEvents.map(function (ev) {
+      return Object.assign({}, ev, { isExisting: true });
+    });
+
     return {
       activeView: String(cfg.initialView || 'mail'), // 'mail' | 'compose' | 'calendar' | 'rules' | 'contacts'
       activeFolder: 'inbox',
@@ -136,9 +143,7 @@
       },
       sentMessages: [],
       rules: Array.isArray(cfg.rules) ? cloneDeep(cfg.rules) : [],
-      events: Array.isArray(cfg.events) ? cloneDeep(cfg.events) : [
-        { id: 'ev1', title: 'Weekstart team', date: '2026-06-15', time: '09:00', room: 'Lokaal B2.04', teamsLink: false, recurring: false, attendees: 'team@rocva.nl' },
-      ],
+      events,
       sharedCalendarAccess: String(cfg.sharedCalendarAccess || ''),
       contactGroups: Array.isArray(cfg.contactGroups) ? cloneDeep(cfg.contactGroups) : [],
       tasks: Array.isArray(cfg.tasks) ? cloneDeep(cfg.tasks) : [],
@@ -203,7 +208,7 @@
       }
       case 'eventScheduled': {
         return state.events.some(function (ev) {
-          if (ev.id === 'ev1' && !rule.allowExisting) return false;
+          if ((ev.isExisting || ev.id === 'ev1') && !rule.allowExisting) return false;
           const tOk = !rule.titleIncludes || ev.title.toLowerCase().indexOf(String(rule.titleIncludes).toLowerCase()) !== -1;
           const rOk = !rule.requireRoom || Boolean(ev.room && ev.room.trim());
           const tmOk = !rule.requireTeamsLink || ev.teamsLink === true;
@@ -360,6 +365,20 @@
     let completed = false;
     let destroyed = false;
     let isRendering = false;
+    function pickDefaultFreeTime(eventsList, activeDate) {
+      const preferred = ['10:00', '11:00', '13:00', '14:00', '15:00', '16:00', '08:00', '09:00', '12:00', '17:00'];
+      for (let i = 0; i < preferred.length; i += 1) {
+        const hrPrefix = preferred[i].slice(0, 2);
+        const busy = (eventsList || []).some(function (ev) {
+          const dateOk = !ev.date || ev.date === activeDate;
+          return dateOk && String(ev.time || '').slice(0, 2) === hrPrefix;
+        });
+        if (!busy) return preferred[i];
+      }
+      return '10:00';
+    }
+
+    const initialEvDate = (state.events[0] && state.events[0].date) || '2026-06-15';
     const ui = {
       contextMenu: null,
       openMenu: null,
@@ -371,12 +390,15 @@
       inboxPivot: 'focused', // 'focused' | 'other'
       readIds: {},
       searchQuery: '',
+      searchSelStart: null,
+      searchSelEnd: null,
       focusReply: false,
       focusSearch: false,
       focusEvTitle: false,
+      focusSignature: false,
       evTitle: '',
-      evDate: (state.events[0] && state.events[0].date) || '2026-06-15',
-      evTime: '10:30',
+      evDate: initialEvDate,
+      evTime: pickDefaultFreeTime(state.events, initialEvDate),
       evRoom: '',
       evTeams: false,
       evRec: false,
@@ -384,6 +406,47 @@
       composeFmt: { bold: false, italic: false, underline: false },
     };
 
+    function getVisibleFolderEmails() {
+      const q = String(ui.searchQuery || '').trim().toLowerCase();
+      let list = state.emails.filter(function (e) {
+        return e.folder.toLowerCase() === state.activeFolder.toLowerCase();
+      });
+      if (state.activeFolder.toLowerCase() === 'inbox' && !q) {
+        if (ui.inboxPivot === 'other') {
+          list = list.filter(function (e) {
+            return Boolean(e.other) || String(e.category || '').toLowerCase() === 'overige';
+          });
+        } else {
+          list = list.filter(function (e) {
+            return !e.other && String(e.category || '').toLowerCase() !== 'overige';
+          });
+        }
+      }
+      if (q) {
+        list = list.filter(function (e) {
+          const hay = (e.subject + ' ' + e.from + ' ' + e.body).toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+      }
+      return list;
+    }
+
+    function syncSelectedEmail() {
+      const visible = getVisibleFolderEmails();
+      const stillVisible = visible.some(function (e) { return e.id === state.selectedEmailId; });
+      if (!stillVisible) {
+        state.selectedEmailId = visible[0] ? visible[0].id : null;
+        if (state.selectedEmailId) {
+          ui.readIds[state.selectedEmailId] = true;
+        }
+        if (ui.replyDraft && ui.replyDraft.emailId !== state.selectedEmailId) {
+          ui.replyDraft = null;
+        }
+      }
+      return visible;
+    }
+
+    syncSelectedEmail();
     if (state.selectedEmailId) {
       ui.readIds[state.selectedEmailId] = true;
     }
@@ -554,7 +617,7 @@
               '<div class="outlook-field"><label for="ol-ev-title">Titel afspraak / vergadering:</label><input id="ol-ev-title" type="text" class="sim-input" data-oinput="ev-title" value="' + escapeHtml(ui.evTitle) + '" placeholder="Bijv. Voortgangsgesprek BPV"></div>' +
               '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
                 '<input type="date" class="sim-input" data-oinput="ev-date" value="' + escapeHtml(activeDate) + '" aria-label="Datum">' +
-                '<input type="time" class="sim-input" data-oinput="ev-time" value="' + escapeHtml(ui.evTime || '10:30') + '" aria-label="Tijd">' +
+                '<input type="time" class="sim-input" data-oinput="ev-time" value="' + escapeHtml(ui.evTime || '10:00') + '" aria-label="Tijd">' +
                 '<select class="sim-select" data-oinput="ev-room" aria-label="Vergaderruimte">' +
                   '<option value=""' + (ui.evRoom === '' ? ' selected' : '') + '>Geen fysieke ruimte</option>' +
                   '<option value="Vergaderruimte IJ"' + (ui.evRoom === 'Vergaderruimte IJ' ? ' selected' : '') + '>Vergaderruimte IJ</option>' +
@@ -631,26 +694,7 @@
 
       // Mail view
       const q = String(ui.searchQuery || '').trim().toLowerCase();
-      let folderEmails = state.emails.filter(function (e) {
-        return e.folder.toLowerCase() === state.activeFolder.toLowerCase();
-      });
-      if (state.activeFolder.toLowerCase() === 'inbox' && !q) {
-        if (ui.inboxPivot === 'other') {
-          folderEmails = folderEmails.filter(function (e) {
-            return Boolean(e.other) || String(e.category || '').toLowerCase() === 'overige';
-          });
-        } else {
-          folderEmails = folderEmails.filter(function (e) {
-            return !e.other && String(e.category || '').toLowerCase() !== 'overige';
-          });
-        }
-      }
-      if (q) {
-        folderEmails = folderEmails.filter(function (e) {
-          const hay = (e.subject + ' ' + e.from + ' ' + e.body).toLowerCase();
-          return hay.indexOf(q) !== -1;
-        });
-      }
+      const folderEmails = syncSelectedEmail();
       const sel = folderEmails.find(function (e) { return e.id === state.selectedEmailId; }) || folderEmails[0] || null;
 
       const pivotBarHtml =
@@ -1070,7 +1114,7 @@
           renderContextMenu() +
           '<div class="sim-statusbar">' +
             '<span>Map: ' + escapeHtml(folderDisplayLabel(state.activeFolder)) + ' · Items: ' + state.emails.filter(function (e) { return e.folder.toLowerCase() === state.activeFolder.toLowerCase(); }).length + ' · Leesvenster: ' + (ui.readingPane === 'bottom' ? 'Onder' : ui.readingPane === 'off' ? 'Uit' : 'Rechts') + '</span>' +
-            '<span>' + (state.signature ? 'Handtekening ingesteld · ' : '') + 'Ctrl+N Nieuwe e-mail · Ctrl+R Beantwoorden · Ctrl+E Zoeken · Verbonden met Microsoft Exchange</span>' +
+            '<span>' + (state.signature ? 'Handtekening ingesteld · ' : '') + '+ Nieuwe e-mail (of Ctrl+N in desktop-Outlook) · Ctrl+R Beantwoorden · Ctrl+E Zoeken · Verbonden met Microsoft Exchange</span>' +
           '</div>' +
         '</div>';
 
@@ -1085,12 +1129,20 @@
         if (srchEl) {
           srchEl.focus();
           const len = srchEl.value.length;
-          srchEl.setSelectionRange(len, len);
+          const s = typeof ui.searchSelStart === 'number' ? Math.min(ui.searchSelStart, len) : len;
+          const e = typeof ui.searchSelEnd === 'number' ? Math.min(ui.searchSelEnd, len) : s;
+          srchEl.setSelectionRange(s, e);
         }
+        ui.searchSelStart = null;
+        ui.searchSelEnd = null;
       } else if (ui.focusEvTitle) {
         ui.focusEvTitle = false;
         const evEl = containerEl.querySelector('[data-oinput="ev-title"]');
         if (evEl) evEl.focus();
+      } else if (ui.focusSignature) {
+        ui.focusSignature = false;
+        const sigEl = containerEl.querySelector('[data-oinput="signature"]');
+        if (sigEl) sigEl.focus();
       }
     }
 
@@ -1175,11 +1227,10 @@
           ev.stopPropagation();
           state.activeFolder = this.getAttribute('data-ofolder');
           state.activeView = 'mail';
-          const first = state.emails.find(function (e) { return e.folder.toLowerCase() === state.activeFolder.toLowerCase(); });
-          state.selectedEmailId = first ? first.id : null;
           ui.contextMenu = null;
           ui.openMenu = null;
           ui.replyDraft = null;
+          syncSelectedEmail();
           render();
         });
         fBtns[i].addEventListener('dragover', function (ev) {
@@ -1199,6 +1250,7 @@
           if (em && destFolder) {
             em.folder = destFolder;
             ui.contextMenu = null;
+            syncSelectedEmail();
             sync('Bericht "' + em.subject + '" naar map "' + folderDisplayLabel(destFolder) + '" gesleept.', 'success');
           }
         });
@@ -1289,6 +1341,7 @@
             sync(em.headersVisible ? 'E-mailheaders geopend: controleer Return-Path en SPF/DKIM.' : 'Headers verborgen.');
           } else if (act === 'move' && val) {
             em.folder = val;
+            syncSelectedEmail();
             sync('Bericht verplaatst naar map "' + folderDisplayLabel(val) + '" via contextmenu.', 'success');
           } else if (act === 'report-phishing') {
             if (!em.isPhishing) {
@@ -1298,6 +1351,7 @@
             }
             em.phishingReported = true;
             em.folder = 'Ongewenst';
+            syncSelectedEmail();
             sync('Goed gezien! Phishingmail gemeld via contextmenu en verplaatst naar Ongewenst.', 'success');
           }
         });
@@ -1400,7 +1454,10 @@
         searchEl.addEventListener('click', function (ev) { ev.stopPropagation(); });
         searchEl.addEventListener('input', function () {
           ui.searchQuery = this.value;
+          ui.searchSelStart = typeof this.selectionStart === 'number' ? this.selectionStart : this.value.length;
+          ui.searchSelEnd = typeof this.selectionEnd === 'number' ? this.selectionEnd : ui.searchSelStart;
           if (state.activeView !== 'mail') state.activeView = 'mail';
+          syncSelectedEmail();
           ui.focusSearch = true;
           render();
         });
@@ -1408,6 +1465,9 @@
           if (ev.key === 'Escape' && ui.searchQuery) {
             ev.preventDefault();
             ui.searchQuery = '';
+            ui.searchSelStart = 0;
+            ui.searchSelEnd = 0;
+            syncSelectedEmail();
             ui.focusSearch = true;
             render();
           }
@@ -1544,6 +1604,7 @@
 
           if (act === 'inbox-pivot') {
             ui.inboxPivot = val === 'other' ? 'other' : 'focused';
+            syncSelectedEmail();
             render();
           } else if (act === 'discard-draft') {
             state.compose = { to: '', cc: '', bcc: '', subject: '', body: '', attachment: '', useSignature: state.compose.useSignature };
@@ -1622,6 +1683,7 @@
             if (nfInp) nfInp.focus();
           } else if (act === 'move-direct' && sel && val) {
             sel.folder = val;
+            syncSelectedEmail();
             sync('Bericht verplaatst naar map "' + folderDisplayLabel(val) + '" via lintmenu.', 'success');
           } else if (act === 'add-folder') {
             const inp = containerEl.querySelector('[data-oinput="new-folder"]');
@@ -1630,7 +1692,14 @@
               recordErr('Vul eerst een mapnaam in.');
               return;
             }
-            if (state.folders.indexOf(nm) === -1) state.folders.push(nm);
+            const exists = state.folders.some(function (f) {
+              return f.toLowerCase() === nm.toLowerCase();
+            });
+            if (exists) {
+              sync('Map "' + nm + '" bestaat al in je postvak.', 'info');
+              return;
+            }
+            state.folders.push(nm);
             sync('Map "' + nm + '" aangemaakt.');
           } else if (act === 'attach') {
             state.compose.attachment = state.compose.attachment ? '' : (cfg.defaultAttachment || 'Urenformulier.pdf');
@@ -1638,7 +1707,16 @@
           } else if (act === 'toggle-sig') {
             const sigInp = containerEl.querySelector('[data-oinput="signature"]');
             if (sigInp && sigInp.value.trim()) state.signature = sigInp.value.trim();
+            const hasSigRule = Object.keys((cfg && cfg.checks) || {}).some(function (k) {
+              const r = cfg.checks[k];
+              return r && r.type === 'signatureConfigured';
+            });
             if (!state.signature) {
+              if (hasSigRule) {
+                ui.focusSignature = true;
+                sync('Vul eerst je eigen zakelijke handtekening in bij "Handtekening (Instellingen)" onderaan en klik daarna op Handtekening invoegen.', 'info');
+                return;
+              }
               state.signature = 'Met vriendelijke groet, Student — MBO College Westpoort';
             }
             state.compose.useSignature = !state.compose.useSignature;
@@ -1719,18 +1797,25 @@
             }
 
             if (missingReasons.length > 0) {
-              // Keep draft in compose so student can click "+ Nieuwe e-mail" and fix immediately
+              // Keep compose open with draft intact so the student can fix immediately
               state.compose = cloneDeep(sentMsg);
-              state.activeView = 'mail';
-              sync('Je e-mail is verzonden, maar mist nog: ' + missingReasons.join(', ') + '. Klik op "+ Nieuwe e-mail" om aan te vullen (je vorige tekst blijft bewaard als concept).', 'info');
+              state.activeView = 'compose';
+              sync('Je e-mail is verzonden, maar mist nog: ' + missingReasons.join(', ') + '. Vul dit hieronder direct aan (je concept blijft open) en klik opnieuw op Verzenden.', 'info');
             } else {
               state.compose = { to: '', cc: '', bcc: '', subject: '', body: '', attachment: '', useSignature: state.compose.useSignature };
               state.activeView = 'mail';
               sync('E-mail succesvol verzonden!', 'success');
             }
           } else if (act === 'open-att' && sel) {
-            if (sel.isPhishing || /\.(exe|js|bat|scr|zip)$/i.test(sel.attachment)) {
-              recordErr('Gevaarlijk! Open nooit een verdachte bijlage (' + sel.attachment + ') uit een phishingmail. Uitvoerbare bestanden (.exe, .js, .bat, .scr) of onbekende archieven (.zip) kunnen ransomware of malware installeren op het werknetwerk. Meld het bericht als phishing!');
+            const isMacroAtt = /\.(docm|xlsm|pptm)$/i.test(sel.attachment);
+            if (sel.isPhishing || /\.(exe|js|bat|scr|zip|docm|xlsm|pptm|vbs|msi)$/i.test(sel.attachment)) {
+              recordErr(
+                'Gevaarlijk! Open nooit een verdachte bijlage (' + sel.attachment + ')' +
+                (isMacroAtt
+                  ? '. Office-bestanden met macro\'s (.docm, .xlsm, .pptm) kunnen verborgen schadelijke code uitvoeren zodra je "Inhoud inschakelen" klikt.'
+                  : '. Uitvoerbare bestanden (.exe, .js, .bat, .scr, .vbs, .msi), macro-bestanden (.docm, .xlsm, .pptm) of onbekende archieven (.zip) kunnen ransomware of malware installeren op het werknetwerk.') +
+                ' Meld het bericht als phishing!'
+              );
               return;
             }
             sync('Veilige bijlage "' + sel.attachment + '" geopend.');
@@ -1744,6 +1829,7 @@
             }
             sel.phishingReported = true;
             sel.folder = 'Ongewenst';
+            syncSelectedEmail();
             sync('Goed gezien! Phishingmail gemeld en verplaatst naar Ongewenst.', 'success');
           } else if (act === 'escalate' && sel) {
             const hasPhishingInMission = state.emails.some(function (e) { return e.isPhishing; });
@@ -1815,6 +1901,7 @@
             const dest = selFolder ? selFolder.value : '';
             if (dest) {
               sel.folder = dest;
+              syncSelectedEmail();
               sync('Bericht verplaatst naar map "' + folderDisplayLabel(dest) + '".');
             }
           } else if (act === 'add-rule') {
@@ -1837,6 +1924,7 @@
                 }
               }
             }
+            syncSelectedEmail();
             sync('Postvakregel aangemaakt en direct uitgevoerd op Postvak IN.', 'success');
           } else if (act === 'add-event') {
             const tEl = containerEl.querySelector('[data-oinput="ev-title"]');
@@ -1847,18 +1935,20 @@
             const recEl = containerEl.querySelector('[data-oinput="ev-rec"]');
             const title = tEl ? tEl.value.trim() : '';
             const date = dEl ? dEl.value : (ui.evDate || '2026-06-15');
-            const time = tmEl ? tmEl.value : (ui.evTime || '10:30');
+            const time = tmEl ? tmEl.value : (ui.evTime || '10:00');
             if (!title) {
               recordErr('Geef je afspraak een duidelijke titel.');
               return;
             }
-            const conflict = state.events.some(function (e) { return e.date === date && e.time === time; });
-            if (conflict) {
-              recordErr('Agendaconflict! Op ' + date + ' om ' + time + ' staat al een afspraak gepland. Kies een vrij tijdslot.');
+            const timeHour = String(time || '').slice(0, 2);
+            const conflictEv = state.events.find(function (e) {
+              return e.date === date && (e.time === time || (timeHour && String(e.time || '').slice(0, 2) === timeHour));
+            });
+            if (conflictEv) {
+              recordErr('Agendaconflict! Op ' + date + ' overlapt ' + time + ' met "' + conflictEv.title + '" (' + conflictEv.time + '). Kies een vrij tijdslot.');
               return;
             }
             ui.evDate = date;
-            ui.evTime = time;
             state.events.push({
               id: 'ev' + (state.events.length + 1),
               title,
@@ -1867,7 +1957,9 @@
               room: rEl ? rEl.value : '',
               teamsLink: Boolean(teamsEl && teamsEl.checked),
               recurring: Boolean(recEl && recEl.checked),
+              isExisting: false,
             });
+            ui.evTime = pickDefaultFreeTime(state.events, date);
             ui.evTitle = '';
             ui.evRoom = '';
             ui.evTeams = false;
@@ -1955,17 +2047,21 @@
         ui.inboxPivot = 'focused';
         ui.readIds = {};
         ui.searchQuery = '';
+        ui.searchSelStart = null;
+        ui.searchSelEnd = null;
         ui.focusReply = false;
         ui.focusSearch = false;
         ui.focusEvTitle = false;
+        ui.focusSignature = false;
         ui.evTitle = '';
         ui.evDate = (state.events[0] && state.events[0].date) || '2026-06-15';
-        ui.evTime = '10:30';
+        ui.evTime = pickDefaultFreeTime(state.events, ui.evDate);
         ui.evRoom = '';
         ui.evTeams = false;
         ui.evRec = false;
         ui.taskDone = {};
         ui.composeFmt = { bold: false, italic: false, underline: false };
+        syncSelectedEmail();
         if (state.selectedEmailId) ui.readIds[state.selectedEmailId] = true;
         render();
       },

@@ -23,9 +23,9 @@
       "5.2 (Niveau C)"
     ],
     "leerdoelen": [
-      "Ontwerpt een herbruikbaar Word-huisstijlsjabloon (.dotx) met eigen kleurenpalet, lettertypeset en vaste stijlhiërarchie.",
-      "Maakt en wijzigt aangepaste alinea- en tabelstijlen met strikte regelovergangsopties (Bij volgende alinea houden).",
-      "Slaat terugkerende tekstblokken zoals juridische disclaimers op als herbruikbare bouwstenen (Snelonderdelen)."
+      "Ontwerpt een herbruikbaar Word-huisstijlsjabloon (.dotx) met vaste stijlset en zakelijke koptekst voor de organisatie.",
+      "Richt een sjabloonstructuur in met vaste Kop 1-secties en herbruikbare formuliervelden (inhoudsbesturingselementen).",
+      "Beveiligt een organisatiesjabloon met Bewerken beperken tegen ongewenste opmaakwijzigingen en bewaart het als .dotx-bestand."
     ],
     "lesopbouw": [
       {
@@ -254,8 +254,8 @@
     ],
     "leerdoelen": [
       "Stelt gerichte jokertekenpatronen (wildcards zoals [0-9]{4}, ?, *) op om variabele codes en data betrouwbaar te matchen.",
-      "Combineert Zoeken en vervangen met opmaakcriteria (stijl, vet, kleur) en speciale tekens (^p, ^t) om grote bestanden op te schonen.",
-      "Valideert wildcard-vervangingen gecontroleerd op steekproeven voordat “Alles vervangen” wordt uitgevoerd."
+      "Gebruikt de wildcard * in Zoeken en vervangen om variabele jaartal- en concept-tags in één bewerking uit een dossier te verwijderen.",
+      "Uniformeert een opgeschoond dossier met Opmaak kopiëren voor koppen en brengt een heldere documentstructuur aan met een sectie-einde."
     ],
     "lesopbouw": [
       {
@@ -488,9 +488,9 @@
       "3.3 (Niveau C)"
     ],
     "leerdoelen": [
-      "Koppelt dynamische, automatisch genummerde bijschriften en kruisverwijzingen aan figuren en tabellen.",
-      "Genereert een automatische Lijst van afbeeldingen en markeert vaktermen voor een gestructureerd alfabetisch register (Index).",
-      "Beheert bronnen in APA-stijl met citaten en een bijgewerkte literatuurlijst conform auteursrechtelijke normen."
+      "Koppelt een automatisch genummerd figuurbijschrift met toegankelijke alt-tekst en een verklarende voetnoot aan onderzoeksfiguren.",
+      "Beheert bronnen in APA-stijl met citaten en genereert een bijgewerkte automatische literatuurlijst conform auteursrechtelijke normen.",
+      "Bouwt een volledige navigatiestructuur op met Kop 1- en Kop 2-stijlen, een automatische inhoudsopgave en consistente paginanummering."
     ],
     "lesopbouw": [
       {
@@ -732,9 +732,9 @@
       "4.1 (Niveau C)"
     ],
     "leerdoelen": [
-      "Voegt inhoudsbesturingselementen (tekstvak, keuzelijst, datumkiezer, selectievakje) in om foutvrije invoerformulieren te bouwen.",
-      "Stelt bewerkingsbeperkingen (“Formulieren invullen”) in zodat gebruikers de vaste contracttekst niet kunnen aanpassen.",
-      "Koppelt een gegevensbestand aan een hoofddocument via Afdruk samenvoegen (Mail Merge) met voorwaardelijke samenvoegvelden."
+      "Bouwt een foutvrij intakeformulier met inhoudsbesturingselementen en vergrendelt de vaste contracttekst via Bewerken beperken.",
+      "Koppelt een ontvangerslijst aan een hoofddocument via Afdruk samenvoegen (Mail Merge) met dynamische samenvoegvelden.",
+      "Voert een AVG-audit uit via de Documentcontrole op samengevoegde brieven en exporteert een schone, definitieve PDF."
     ],
     "lesopbouw": [
       {
@@ -962,9 +962,9 @@
       "4.1 (Niveau C)"
     ],
     "leerdoelen": [
-      "Ontwerpt en beveiligt een MO-111 Expert huisstijlsjabloon met eigen stijlen, bouwsteen en vergrendelde formuliervelden.",
-      "Past wildcard-opschoning, bijschriften met bronvermelding en foutloze Afdruk samenvoegen-personalisatie zelfstandig toe.",
-      "Behaalt minimaal 80% op de Praktijkproef Word Niveau 4 (MO-111 Expert) en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Schoont tijdelijke sjablooncodes foutloos op met jokertekens (wildcards) en verantwoordt bronnen met een APA-citaat en bibliografie.",
+      "Richt een vergrendeld MO-111 Expert-contractsjabloon (.dotx) in met formuliervelden en actieve bewerkingsbeveiliging.",
+      "Voltooit Afdruk samenvoegen, verhelpt AVG-risico’s in de Documentcontrole en levert de definitieve PDF op (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

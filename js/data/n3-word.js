@@ -238,9 +238,9 @@
       "5.2 (Niveau B)"
     ],
     "leerdoelen": [
-      "Past sectie-einden (Volgende pagina en Doorlopend) toe om verschillende pagina-instellingen binnen één document te combineren.",
-      "Stelt een tweecolomsindeling in voor een artikelgedeelte en een liggende pagina-afdrukstand voor een brede bijlage.",
-      "Ontkoppelt kop- en voetteksten (“Aan vorige koppelen” uit) zodat het voorblad en de bijlage juiste paginanummers krijgen."
+      "Past sectie-einden (Volgende pagina) en een tweecolomsindeling toe om een vakbladartikel professioneel op te bouwen.",
+      "Configureert een liggende bijlagesectie met smalle marges binnen hetzelfde Word-document via een eigen sectie-einde.",
+      "Richt consistente kop- en voetteksten met dynamische paginanummering in voor een verzorgd advies- of portfoliodocument."
     ],
     "lesopbouw": [
       {
@@ -459,8 +459,8 @@
     ],
     "leerdoelen": [
       "Genereert en werkt een automatische inhoudsopgave bij op basis van correcte Kop 1- en Kop 2-stijlen.",
-      "Voegt professionele voetnoten in voor bron- en begripsverklaringen in een beroepsrapport.",
-      "Configureert een lange tabel met herhalende veldnamenrij en gesorteerde gegevens voor optimale leesbaarheid."
+      "Voegt professionele voetnoten en APA-bronvermeldingen in voor transparante begrips- en cijferverantwoording.",
+      "Breidt een toegankelijke datatabel uit met een duidelijke totaalrij en past Stijlset Modern consequent toe."
     ],
     "lesopbouw": [
       {
@@ -971,9 +971,9 @@
       "5.4 (Niveau B)"
     ],
     "leerdoelen": [
-      "Integreert stijlsets, sectie-einden, ontkoppelde paginanummers en automatische inhoudsopgave in een compleet adviesrapport.",
-      "Verwerkt Track Changes en opmerkingen zorgvuldig, voegt alt-tekst toe en maakt het rapport AVG-schoon via de Documentcontrole.",
-      "Behaalt minimaal 80% op de Praktijkproef Word Niveau 3 (MO-110) en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Uniformeert een adviesrapport met Stijlset ROCvA Huisstijl, consistente Kop 1-hoofdstukken en een automatische inhoudsopgave.",
+      "Combineert een sectie-einde met een overzichtelijke 2-kolomsindeling en onderbouwt kerncijfers met een verklarende voetnoot.",
+      "Handelt revisies af, verwijdert AVG-metadata via de Documentcontrole, voegt alt-tekst toe en levert de eind-PDF op (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

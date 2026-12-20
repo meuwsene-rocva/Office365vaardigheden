@@ -20,9 +20,9 @@
       "2.4 (Niveau B)"
     ],
     "leerdoelen": [
-      "Structureert een gedeeld teamnotitieblok met sectiegroepen en subpagina’s voor wekelijkse teamoverleggen.",
-      "Richt een herbruikbaar vergadersjabloon in met vaste onderdelen (Aanwezigen, Besluiten, Actiepunten met eigenaar).",
-      "Labelt besluiten en actiepunten consequent met zoekbare tags zodat elk teamlid openstaande punten in één overzicht ziet."
+      "Richt in OneNote een sectie voor teamnotulen in, koppelt vergaderdetails en labelt openstaande acties met Tag: Taak.",
+      "Documenteert concrete kwartaalbesluiten overzichtelijk op een aparte OneNote-pagina en markeert prioriteiten met Tag: Belangrijk.",
+      "Zet gemarkeerde OneNote-actiepunten direct door naar het Microsoft Planner-bord als toegewezen taak met eigenaar en einddatum."
     ],
     "lesopbouw": [
       {
@@ -278,9 +278,9 @@
       "4.2 (Niveau B)"
     ],
     "leerdoelen": [
-      "Verdeelt een langer Microsoft Forms-formulier in logische, overzichtelijke secties voor een prettige invulervaring.",
-      "Voegt invoervalidatie toe (zoals numerieke grenzen en verplichte keuzes) om foutieve en onvolledige antwoorden te voorkomen.",
-      "Beveiligt een intern evaluatieformulier met organisatie-only toegang en één reactie per persoon (AVG-bewust)."
+      "Verdeelt een intern Microsoft Forms-onderzoek in overzichtelijke secties en stelt alle benodigde vragen in als Verplicht.",
+      "Voegt numerieke invoervalidatie (1–10) en AVG-organisatiedeling toe aan een formulier en test de uitvoer met een proefinzending.",
+      "Breidt een meldingsformulier uit met een vervolgvraag en koppelt de inzendingen direct aan het Microsoft Planner-takenbord."
     ],
     "lesopbouw": [
       {
@@ -509,7 +509,7 @@
     "leerdoelen": [
       "Structureert een teamproject in logische Planner-buckets per fase of discipline (Voorbereiding, Uitvoering, Communicatie).",
       "Werkt taakkaarten uit met prioriteit, vervaldatum, kleurlabels, eigenaar en concrete checklist-subtaken.",
-      "Gebruikt kaartvoorbeelden en labels slim om een realistisch uitvoeringsplan voor het hele team inzichtelijk te maken."
+      "Breidt een projectsprint uit met meerdere nieuwe Planner-taken en voorziet projectkaarten direct van een eigenaar en einddatum."
     ],
     "lesopbouw": [
       {
@@ -839,9 +839,9 @@
       "5.1 (Niveau B)"
     ],
     "leerdoelen": [
-      "Filtert en groepeert het Planner-bord op Toegewezen aan, Vervaldatum en Voortgang om knelpunten direct bloot te leggen.",
-      "Identificeert overbelaste teamleden en achterstallige taken met verlopen deadline nog vóór het project vastloopt.",
-      "Herverdeelt taken en actualiseert prioriteiten en vervaldatums zodat de planning weer haalbaar is."
+      "Spoort een verlopen knelpunt-taak in de kolom Te doen op, herplant de einddatum met een eigenaar en zet deze actief in Bezig.",
+      "Rondt een goedgekeurde achterstallige spoedtaak op het Planner-bord gecontroleerd af door de checklist af te vinken en naar Afgerond te verplaatsen.",
+      "Legt leerpunten en een concreet verbetervoorstel uit de knelpuntanalyse vast op een gemarkeerde OneNote-pagina (Tag: Belangrijk)."
     ],
     "lesopbouw": [
       {
@@ -1115,9 +1115,9 @@
       "5.3 (Niveau B)"
     ],
     "leerdoelen": [
-      "Organiseert een volledig klantproject met gestructureerde OneNote-vergadernotulen en doorzoekbare actiepunt-tags.",
-      "Bouwt een intern gevalideerd Forms-intakeformulier met secties en balanceert het bijbehorende Planner-bord zonder achterstand.",
-      "Behaalt minimaal 80% op de Praktijkproef Productiviteit Niveau 3 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Organiseert zelfstandig klantprojectnotulen in een nieuwe OneNote-sectie met gekoppelde vergaderdetails en actiepunt-tag.",
+      "Bouwt een intern beveiligd Microsoft Forms-intakeformulier met meerdere secties, verplichte vragen, invoervalidatie (1–10) en Planner-koppeling.",
+      "Lost een achterstallig knelpunt op het Microsoft Planner-bord volledig op met eigenaar, datum, afgevinkte checklist en verplaatsing naar Afgerond (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

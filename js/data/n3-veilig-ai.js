@@ -21,9 +21,9 @@
       "2.2 (Niveau B)"
     ],
     "leerdoelen": [
-      "Onderscheidt gewone en bijzondere persoonsgegevens (zoals gezondheid, BSN, financiële data) in complexe werkteksten.",
-      "Anonimiseert en pseudonimiseert een cliëntrapport zodanig dat personen ook indirect niet meer herleidbaar zijn.",
-      "Past de juiste AVG-beslisregel toe voordat gegevens intern gedeeld of ingevoerd worden in een AI-hulpmiddel."
+      "Anonimiseert directe persoonsgegevens uit een klantrapportage vóór overleg terwijl de zakelijke afdelingscontext bruikbaar blijft.",
+      "Escaleert een privacy-incident direct bij de Functionaris Gegevensbescherming (FG) en gebruikt daarna uitsluitend geanonimiseerde context in Copilot.",
+      "Schoont een personeelsdossier volledig op van herleidbare werknemersgegevens (naam, IBAN, e-mail) voordat een externe adviseur meedenkt."
     ],
     "lesopbouw": [
       {
@@ -327,7 +327,7 @@
     "leerdoelen": [
       "Leest Creative Commons-licenties (CC0, CC BY, CC BY-NC, CC BY-ND) en standaard auteursrecht correct af.",
       "Selecteert uitsluitend rechtmatig bruikbaar beeld- en tekstmateriaal voor een commerciële bedrijfspresentatie of website.",
-      "Stelt een correcte bron- en naamsvermelding op, inclusief transparante vermelding bij AI-gegenereerd materiaal."
+      "Combineert rechtmatige open bronkeuze (Publiek domein CC0) met transparante AI-labeling en duurzaam AI- & databeleid."
     ],
     "lesopbouw": [
       {
@@ -588,8 +588,8 @@
     ],
     "leerdoelen": [
       "Bouwt een gestructureerde Microsoft Copilot-prompt op volgens het officiële vierluik: Doel, Context, Bron en Verwachting.",
-      "Verwijdert vertrouwelijke klant- en persoonsgegevens systematisch uit prompts voordat ze worden uitgevoerd.",
-      "Vergelijkt de kwaliteit van een vage prompt met een gerichte beroepsprompt voor Word, Excel of Outlook."
+      "Stelt een AVG-gecheckte Copilot-prompt op voor een heldere Excel-formule-uitleg en voorziet het resultaat van een transparant AI-label.",
+      "Formuleert een volledige 4-delige prompt voor een zakelijke Outlook-herinneringsmail zonder persoonsgegevens en past duurzaam AI-gebruik toe."
     ],
     "lesopbouw": [
       {
@@ -852,7 +852,7 @@
     "leerdoelen": [
       "Herkent typische AI-hallucinaties zoals verzonnen wetsartikelen, niet-bestaande bronnen, rekenfouten en te stellige beweringen.",
       "Controleert AI-output systematisch tegen betrouwbare primaire bronnen en corrigeert onjuistheden en ongepaste toon.",
-      "Labelt AI-ondersteunde beroepsproducten transparant conform school- en bedrijfsrichtlijnen."
+      "Rondt een AI-factcheck compleet af met transparante AI-labeling en de juiste Creative Commons-bronlicentie (CC-BY)."
     ],
     "lesopbouw": [
       {
@@ -1112,9 +1112,9 @@
       "5.4 (Niveau B)"
     ],
     "leerdoelen": [
-      "Combineert AVG-anonimisering, juiste licentiekeuze en gestructureerde Copilot-prompting (Doel/Context/Bron/Verwachting) in één beroepscasus.",
-      "Factcheckt gegenereerde AI-output op hallucinaties en voorziet het eindproduct van correcte bronvermelding en transparant AI-label.",
-      "Behaalt minimaal 80% op de Praktijkproef Veilig & Copilot AI Niveau 3 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Combineert volledige AVG-anonimisering van een klantcase met het foutloos herkennen en melden van een phishing-aanval bij ICT.",
+      "Bouwt en voert een complete, AVG-veilige 4-delige Microsoft Copilot-prompt (Doel, Context, Bron en Verwachting) zelfstandig uit.",
+      "Factcheckt AI-output op hallucinaties en borgt het eindproduct met transparante AI-labeling en juiste CC-BY-bronlicentie (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

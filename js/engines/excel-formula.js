@@ -221,6 +221,23 @@
     return false;
   }
 
+  const SINGLE_ARG_FUNCTIONS = new Set([
+    'ABS',
+    'SQRT',
+    'LEN',
+    'UPPER',
+    'LOWER',
+    'TRIM',
+    'PROPER',
+    'NOT',
+    'ISERROR',
+    'YEAR',
+    'MONTH',
+    'DAY',
+    'UNIQUE',
+    'COUNTBLANK',
+  ]);
+
   function tokenize(rawFormula) {
     if (typeof rawFormula !== 'string') {
       throw new ExcelError(ERROR_CODES.VALUE, 'Formule moet tekst zijn');
@@ -237,7 +254,18 @@
     const tokens = [];
     let i = 0;
     const len = src.length;
-    let parenDepth = 0;
+    const parenStack = [];
+
+    function allowDecimalComma() {
+      if (useSemicolon || parenStack.length === 0) {
+        return true;
+      }
+      const top = parenStack[parenStack.length - 1];
+      if (top.kind === 'group') {
+        return true;
+      }
+      return top.kind === 'func' && SINGLE_ARG_FUNCTIONS.has(top.canonical);
+    }
 
     while (i < len) {
       const ch = src[i];
@@ -286,7 +314,7 @@
         continue;
       }
 
-      // Number literal (supports Dutch decimal comma when ';' is used or outside function parens)
+      // Number literal (supports Dutch decimal comma with ';', outside parens, inside grouping parens, or inside 1-arg functions)
       if (/\d/.test(ch) || (ch === '.' && /\d/.test(src[i + 1] || ''))) {
         let numStr = '';
         let hasDec = false;
@@ -299,7 +327,7 @@
             hasDec = true;
             numStr += '.';
             i += 1;
-          } else if (c === ',' && !hasDec && (useSemicolon || parenDepth === 0) && /\d/.test(src[i + 1] || '')) {
+          } else if (c === ',' && !hasDec && allowDecimalComma() && /\d/.test(src[i + 1] || '')) {
             hasDec = true;
             numStr += '.';
             i += 1;
@@ -350,13 +378,20 @@
         continue;
       }
       if (ch === '(') {
-        parenDepth += 1;
+        const prevTok = tokens.length > 0 ? tokens[tokens.length - 1] : null;
+        if (prevTok && prevTok.type === 'FUNC') {
+          parenStack.push({ kind: 'func', canonical: canonicalizeFunctionName(prevTok.value) });
+        } else {
+          parenStack.push({ kind: 'group', canonical: '' });
+        }
         tokens.push({ type: 'LPAREN', value: '(' });
         i += 1;
         continue;
       }
       if (ch === ')') {
-        parenDepth = Math.max(0, parenDepth - 1);
+        if (parenStack.length > 0) {
+          parenStack.pop();
+        }
         tokens.push({ type: 'RPAREN', value: ')' });
         i += 1;
         continue;
@@ -650,14 +685,22 @@
   }
 
   function compareScalar(a, b) {
-    if (typeof a === 'number' && typeof b === 'number') {
-      return a < b ? -1 : a > b ? 1 : 0;
+    let na = a;
+    let nb = b;
+    if (isBlank(na) && typeof nb === 'number') {
+      na = 0;
     }
-    if (typeof a === 'boolean' && typeof b === 'boolean') {
-      return a === b ? 0 : a ? 1 : -1;
+    if (isBlank(nb) && typeof na === 'number') {
+      nb = 0;
     }
-    const sa = String(a === null || a === undefined ? '' : a).toLowerCase();
-    const sb = String(b === null || b === undefined ? '' : b).toLowerCase();
+    if (typeof na === 'number' && typeof nb === 'number') {
+      return na < nb ? -1 : na > nb ? 1 : 0;
+    }
+    if (typeof na === 'boolean' && typeof nb === 'boolean') {
+      return na === nb ? 0 : na ? 1 : -1;
+    }
+    const sa = String(na === null || na === undefined ? '' : na).toLowerCase();
+    const sb = String(nb === null || nb === undefined ? '' : nb).toLowerCase();
     if (sa < sb) {
       return -1;
     }
@@ -671,6 +714,9 @@
     if (isBlank(a) && isBlank(b)) {
       return true;
     }
+    if ((isBlank(a) && b === 0) || (a === 0 && isBlank(b))) {
+      return true;
+    }
     if (typeof a === 'number' && typeof b === 'number') {
       return Math.abs(a - b) < 1e-12;
     }
@@ -681,6 +727,62 @@
       return a.toLowerCase() === b.toLowerCase();
     }
     return false;
+  }
+
+  function compileWildcardRegex(pattern) {
+    const escaped = String(pattern)
+      .replace(/[.+^${}()|[\]\\]/g, '\\$&')
+      .replace(/\*/g, '.*')
+      .replace(/\?/g, '.');
+    return new RegExp('^' + escaped + '$', 'i');
+  }
+
+  function parseExcelDate(val) {
+    if (val instanceof Date && !Number.isNaN(val.getTime())) {
+      return { year: val.getFullYear(), month: val.getMonth() + 1, day: val.getDate() };
+    }
+    if (typeof val === 'number' && Number.isFinite(val)) {
+      if (val < 0) {
+        throw new ExcelError(ERROR_CODES.VALUE, 'Ongeldige datumwaarde');
+      }
+      const ms = Date.UTC(1899, 11, 30) + Math.floor(val) * 86400000;
+      const dt = new Date(ms);
+      if (Number.isNaN(dt.getTime())) {
+        throw new ExcelError(ERROR_CODES.VALUE, 'Ongeldige datumwaarde');
+      }
+      return { year: dt.getUTCFullYear(), month: dt.getUTCMonth() + 1, day: dt.getUTCDate() };
+    }
+    if (typeof val !== 'string') {
+      throw new ExcelError(ERROR_CODES.VALUE, 'Ongeldige datum');
+    }
+    const s = val.trim();
+    if (!s) {
+      throw new ExcelError(ERROR_CODES.VALUE, 'Lege datum');
+    }
+    let y = 0;
+    let m = 0;
+    let d = 0;
+    const isoM = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})(?:[T\s].*)?$/.exec(s);
+    const nlM = !isoM ? /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})$/.exec(s) : null;
+    if (isoM) {
+      y = parseInt(isoM[1], 10);
+      m = parseInt(isoM[2], 10);
+      d = parseInt(isoM[3], 10);
+    } else if (nlM) {
+      d = parseInt(nlM[1], 10);
+      m = parseInt(nlM[2], 10);
+      y = parseInt(nlM[3], 10);
+    } else {
+      throw new ExcelError(ERROR_CODES.VALUE, 'Ongeldig datumformaat: ' + s);
+    }
+    if (m < 1 || m > 12 || d < 1 || d > 31) {
+      throw new ExcelError(ERROR_CODES.VALUE, 'Ongeldige datum: ' + s);
+    }
+    const check = new Date(y, m - 1, d);
+    if (check.getFullYear() !== y || check.getMonth() !== m - 1 || check.getDate() !== d) {
+      throw new ExcelError(ERROR_CODES.VALUE, 'Ongeldige kalenderdatum: ' + s);
+    }
+    return { year: y, month: m, day: d };
   }
 
   function buildCriteriaMatcher(criteria) {
@@ -699,6 +801,13 @@
     if (opMatch) {
       const op = opMatch[1];
       const rhsRaw = opMatch[2].trim();
+      if ((op === '=' || op === '<>') && (rhsRaw.indexOf('*') !== -1 || rhsRaw.indexOf('?') !== -1)) {
+        const re = compileWildcardRegex(rhsRaw);
+        return function (v) {
+          const matched = re.test(String(v === null || v === undefined ? '' : v));
+          return op === '<>' ? !matched : matched;
+        };
+      }
       const rhsNumStr = rhsRaw.replace(',', '.');
       const isNum = rhsNumStr !== '' && /^[+-]?\d+(?:\.\d+)?$/.test(rhsNumStr);
       const rhsVal = isNum ? Number(rhsNumStr) : rhsRaw.toLowerCase();
@@ -736,11 +845,7 @@
     }
     // Wildcard matching (* and ?)
     if (raw.indexOf('*') !== -1 || raw.indexOf('?') !== -1) {
-      const escaped = raw
-        .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-        .replace(/\*/g, '.*')
-        .replace(/\?/g, '.');
-      const re = new RegExp('^' + escaped + '$', 'i');
+      const re = compileWildcardRegex(raw);
       return function (v) {
         return re.test(String(v === null || v === undefined ? '' : v));
       };
@@ -1300,15 +1405,35 @@
             throw new ExcelError(ERROR_CODES.VALUE);
           }
           const mat = evalRangeAsMatrix(args[0]);
-          const rowNum = Math.trunc(toNumberStrict(evalNode(args[1])));
+          const rowNum = args[1].type !== 'EmptyArg'
+            ? Math.trunc(toNumberStrict(evalNode(args[1])))
+            : 0;
           const colNum = args.length === 3 && args[2].type !== 'EmptyArg'
             ? Math.trunc(toNumberStrict(evalNode(args[2])))
-            : 1;
+            : (args.length === 2 ? 1 : 0);
           if (mat.length === 1 && args.length === 2) {
+            if (rowNum === 0) {
+              return mat[0].slice();
+            }
             if (rowNum < 1 || rowNum > mat[0].length) {
               throw new ExcelError(ERROR_CODES.REF);
             }
             return mat[0][rowNum - 1];
+          }
+          if (rowNum === 0 && colNum === 0) {
+            return mat.map(function (r) { return r.slice(); });
+          }
+          if (rowNum === 0) {
+            if (colNum < 1 || colNum > mat[0].length) {
+              throw new ExcelError(ERROR_CODES.REF);
+            }
+            return mat.map(function (r) { return r[colNum - 1]; });
+          }
+          if (colNum === 0) {
+            if (rowNum < 1 || rowNum > mat.length) {
+              throw new ExcelError(ERROR_CODES.REF);
+            }
+            return mat[rowNum - 1].slice();
           }
           if (rowNum < 1 || rowNum > mat.length || colNum < 1 || colNum > mat[0].length) {
             throw new ExcelError(ERROR_CODES.REF);
@@ -1432,23 +1557,65 @@
         }
 
         case 'SORT': {
-          const vals = evalRangeFlat(args[0]).filter(function (v) { return !isBlank(v); });
+          if (args.length < 1 || args.length > 3) throw new ExcelError(ERROR_CODES.VALUE);
+          const mat = evalRangeAsMatrix(args[0]);
+          const sortIndex = args.length >= 2 && args[1].type !== 'EmptyArg'
+            ? Math.trunc(toNumberStrict(evalNode(args[1])))
+            : 1;
           const order = args.length >= 3 && args[2].type !== 'EmptyArg'
             ? Math.trunc(toNumberStrict(evalNode(args[2])))
             : 1;
           const dir = order < 0 ? -1 : 1;
-          return vals.slice().sort(function (a, b) { return compareScalar(a, b) * dir; });
+          const colCount = mat.length > 0 ? mat[0].length : 0;
+          if (colCount <= 1) {
+            if (sortIndex < 1 || sortIndex > Math.max(1, colCount)) {
+              throw new ExcelError(ERROR_CODES.VALUE);
+            }
+            const vals = [];
+            for (let r = 0; r < mat.length; r += 1) {
+              if (mat[r].length > 0 && !isBlank(mat[r][0])) {
+                vals.push(mat[r][0]);
+              }
+            }
+            return vals.sort(function (a, b) { return compareScalar(a, b) * dir; });
+          }
+          if (sortIndex < 1 || sortIndex > colCount) {
+            throw new ExcelError(ERROR_CODES.VALUE);
+          }
+          const keyIdx = sortIndex - 1;
+          const nonBlankRows = mat.filter(function (row) {
+            return row.some(function (v) { return !isBlank(v); });
+          });
+          return nonBlankRows.slice().sort(function (ra, rb) {
+            return compareScalar(ra[keyIdx], rb[keyIdx]) * dir;
+          });
         }
 
         case 'FILTER': {
           if (args.length < 2 || args.length > 3) throw new ExcelError(ERROR_CODES.VALUE);
-          const arr = evalRangeFlat(args[0]);
+          const mat = evalRangeAsMatrix(args[0]);
           const include = evalRangeFlat(args[1]);
           const out = [];
-          const n = Math.min(arr.length, include.length);
-          for (let i = 0; i < n; i += 1) {
-            if (include[i] === true || (typeof include[i] === 'number' && include[i] !== 0)) {
-              out.push(arr[i]);
+          const colCount = mat.length > 0 ? mat[0].length : 0;
+          if (mat.length === include.length) {
+            for (let r = 0; r < mat.length; r += 1) {
+              if (include[r] === true || (typeof include[r] === 'number' && include[r] !== 0)) {
+                out.push(colCount === 1 ? mat[r][0] : mat[r].slice());
+              }
+            }
+          } else if (mat.length === 1 && colCount === include.length) {
+            for (let c = 0; c < colCount; c += 1) {
+              if (include[c] === true || (typeof include[c] === 'number' && include[c] !== 0)) {
+                out.push(mat[0][c]);
+              }
+            }
+          } else {
+            const arr = evalRangeFlat(args[0]);
+            const n = Math.min(arr.length, include.length);
+            for (let i = 0; i < n; i += 1) {
+              if (include[i] === true || (typeof include[i] === 'number' && include[i] !== 0)) {
+                out.push(arr[i]);
+              }
             }
           }
           if (out.length === 0) {
@@ -1469,18 +1636,18 @@
         }
 
         case 'YEAR': {
-          const d = new Date(evalNode(args[0]));
-          return Number.isNaN(d.getTime()) ? new Date().getFullYear() : d.getFullYear();
+          if (args.length !== 1) throw new ExcelError(ERROR_CODES.VALUE);
+          return parseExcelDate(evalNode(args[0])).year;
         }
 
         case 'MONTH': {
-          const d = new Date(evalNode(args[0]));
-          return Number.isNaN(d.getTime()) ? new Date().getMonth() + 1 : d.getMonth() + 1;
+          if (args.length !== 1) throw new ExcelError(ERROR_CODES.VALUE);
+          return parseExcelDate(evalNode(args[0])).month;
         }
 
         case 'DAY': {
-          const d = new Date(evalNode(args[0]));
-          return Number.isNaN(d.getTime()) ? new Date().getDate() : d.getDate();
+          if (args.length !== 1) throw new ExcelError(ERROR_CODES.VALUE);
+          return parseExcelDate(evalNode(args[0])).day;
         }
 
         case 'ROUND': {
@@ -1694,8 +1861,8 @@
         continue;
       }
 
-      // Match potential identifier / cell reference
-      if (/[A-Za-z$]/.test(ch)) {
+      // Match potential identifier / cell reference (skip scientific notation like 1E2 or 1.E2)
+      if (/[A-Za-z$]/.test(ch) && !(i > 0 && /[\d.]/.test(formulaStr[i - 1]))) {
         const start = i;
         while (i < len && /[A-Za-z0-9_$.]/.test(formulaStr[i])) {
           i += 1;

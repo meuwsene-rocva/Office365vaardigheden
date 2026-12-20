@@ -637,7 +637,7 @@
       const chThreads = allThreads.filter(function (t) {
         if (t.channelId !== ch.id) return false;
         if (!needle) return true;
-        const hay = (t.author + ' ' + t.text + ' ' + (t.replies || []).map(function (r) { return r.author + ' ' + r.text; }).join(' ')).toLowerCase();
+        const hay = (t.author + ' ' + (t.headline || '') + ' ' + t.text + ' ' + (t.replies || []).map(function (r) { return r.author + ' ' + r.text; }).join(' ')).toLowerCase();
         return hay.indexOf(needle) !== -1;
       });
       const threadsHtml = chThreads.map(function (t) {
@@ -814,9 +814,14 @@
           '</div>'
         );
       }).join('');
+      const sharedFileName = (state.files[0] && state.files[0].name) || 'Projectplanning_Q3.docx';
+      const sharedExt = (sharedFileName.split('.').pop() || '').toLowerCase();
+      const sharedAppLabel = sharedExt === 'xlsx' || sharedExt === 'xls'
+        ? 'Excel'
+        : (sharedExt === 'pptx' || sharedExt === 'ppt' ? 'PowerPoint' : (sharedExt === 'pdf' ? 'PDF' : 'Word'));
       const shareTile = m.shareMode === 'window'
         ? '<div class="teams-tile teams-tile--sharing">' +
-            '<div class="teams-sharewin" aria-hidden="true"><span class="teams-sharewin__bar">Projectplanning_Q3.docx — Word</span><span class="teams-sharewin__line"></span><span class="teams-sharewin__line"></span><span class="teams-sharewin__line teams-sharewin__line--short"></span></div>' +
+            '<div class="teams-sharewin" aria-hidden="true"><span class="teams-sharewin__bar">' + escapeHtml(sharedFileName + ' — ' + sharedAppLabel) + '</span><span class="teams-sharewin__line"></span><span class="teams-sharewin__line"></span><span class="teams-sharewin__line teams-sharewin__line--short"></span></div>' +
             '<strong>Je presenteert: gedeeld app-venster</strong>' +
             '<span class="collab-badge collab-badge--ok">AVG-veilig: e-mail &amp; chat verborgen</span>' +
           '</div>'
@@ -1572,6 +1577,14 @@
             );
             return;
           }
+          if (repCheck && txt.length < (Number(repCheck.minLength) || 5)) {
+            const reqRepLen = Number(repCheck.minLength) || 5;
+            sync(
+              'Antwoord geplaatst in de thread, maar het is nog wat kort (' + txt.length + ' tekens). Voor deze opdracht is een duidelijk antwoord van minimaal ' + reqRepLen + ' tekens vereist.',
+              'info'
+            );
+            return;
+          }
           sync('Antwoord netjes geplaatst in de bestaande thread.', 'success');
         }
       } else if (act === 'new-post') {
@@ -1632,6 +1645,12 @@
             'Bericht geplaatst in #' + ch.name + ', maar zonder @vermelding. Gebruik in Microsoft Teams een @vermelding (bijv. @Stagebegeleider) zodat de ontvanger direct een melding ontvangt.',
             'info'
           );
+        } else if (postCheck && txt.length < (Number(postCheck.minLength) || 8)) {
+          const reqPostLen = Number(postCheck.minLength) || 8;
+          sync(
+            'Bericht geplaatst in #' + ch.name + ', maar het bericht is nog wat kort (' + txt.length + ' tekens). Schrijf voor deze opdracht een duidelijk bericht van minimaal ' + reqPostLen + ' tekens.',
+            'info'
+          );
         } else {
           sync('Bericht geplaatst in #' + ch.name + '.', 'success');
         }
@@ -1665,6 +1684,9 @@
       } else if (act === 'toggle-join') {
         state.meeting.joined = !state.meeting.joined;
         if (!state.meeting.joined) {
+          state.meeting.shareMode = 'none';
+          state.meeting.recordingStarted = false;
+          state.meeting.handRaised = false;
           ui.shareTray = false;
           ui.screenLeakPreview = false;
         }

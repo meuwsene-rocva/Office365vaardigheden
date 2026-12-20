@@ -20,9 +20,9 @@
       "2.4 (Niveau B)"
     ],
     "leerdoelen": [
-      "Richt een gestructureerde SharePoint-documentbibliotheek in voor een projectteam met duidelijke werk- en archiefmappen.",
-      "Migreert gedeelde projectdocumenten vanuit persoonlijke OneDrive-opslag naar de centrale teamomgeving.",
-      "Past een eenduidige projectnaamconventie met versienummers en datumnotatie consequent toe op alle teamfiles."
+      "Richt een gestructureerde SharePoint-documentbibliotheek in voor een projectteam met duidelijke werk- en projectmappen.",
+      "Werkt de metadata-status van een SharePoint-beleidsdocument bij naar Definitief en filtert de bibliotheekweergave gericht op status.",
+      "Migreert gedeelde teamroosters vanuit persoonlijke OneDrive-opslag naar SharePoint en past een spatieloze datumconventie toe."
     ],
     "lesopbouw": [
       {
@@ -272,9 +272,9 @@
       "4.2 (Niveau B)"
     ],
     "leerdoelen": [
-      "Stelt doelgerichte deelrechten in per ontvanger (Alleen weergeven, Controleren of Bewerken) passend bij de rol.",
-      "Voegt een vervaldatum en downloadblokkade toe bij tijdelijke externe deellinks met vertrouwelijke inhoud.",
-      "Inspecteert de lijst “Toegang beheren” en trekt verouderde of te ruime bewerkrechten direct in."
+      "Dicht openbare oversharing op een vertrouwelijke klantenlijst door Specifieke personen, alleen leesrechten en een vervaldatum in te stellen.",
+      "Inspecteert externe gasttoegang in SharePoint, trekt verlopen accounts van oud-leveranciers en ex-stagiairs in en legt de databeheerprocedure vast.",
+      "Stelt voor een intern projectvoorstel gecontroleerde bewerkrechten binnen de organisatie met vervaldatum in."
     ],
     "lesopbouw": [
       {
@@ -557,9 +557,9 @@
       "5.1 (Niveau B)"
     ],
     "leerdoelen": [
-      "Opent en vergelijkt eerdere documentversies in de SharePoint-versiegeschiedenis op basis van auteur en tijdstip.",
-      "Herstelt een per ongeluk overschreven offerte veilig naar de juiste voorgaande versie zonder losse kopieën te maken.",
-      "Werkt ordelijk samen in één gedeeld document met duidelijke afspraken over gelijktijdige bewerkingen."
+      "Herstelt een per ongeluk overschreven offerte veilig naar versie 1.0 via SharePoint-versiegeschiedenis en markeert deze als Definitief.",
+      "Bereidt een gezamenlijk draaiboek voor op gelijktijdig co-editing door het naar SharePoint te verplaatsen met interne bewerkrechten.",
+      "Combineert Prullenbak-herstel en Versiegeschiedenis om een zowel gewiste als overschreven bestuursbijlage zonder dataverlies terug te zetten."
     ],
     "lesopbouw": [
       {
@@ -779,9 +779,9 @@
       "4.4 (Niveau B)"
     ],
     "leerdoelen": [
-      "Herkent en lost veelvoorkomende OneDrive-synchronisatiestatussen en conflictbestanden (met computernaam) op.",
-      "Spoort dubbele grote mediabestanden en verouderde kladkopieën op om digitale opslagvervuiling te verminderen.",
-      "Bepaalt welke bestanden gearchiveerd of definitief opgeruimd worden voor lagere datacenterbelasting en overzicht."
+      "Herkent en lost een OneDrive-synchronisatieconflict veilig op en herstelt de goedgekeurde documentversie zonder gegevensverlies.",
+      "Archiveert verouderde jaaroverzichten gestructureerd met status Gearchiveerd in een aparte archiefmap om opslagvervuiling te voorkomen.",
+      "Ruimt overbodige externe gastaccounts op en legt een duurzame cloud-databeheerprocedure vast voor overzicht en lagere opslagbelasting."
     ],
     "lesopbouw": [
       {
@@ -1068,9 +1068,9 @@
       "4.2 (Niveau B)"
     ],
     "leerdoelen": [
-      "Richt zelfstandig een SharePoint-projectbibliotheek in met rolgebonden rechten, vervaldatums en zonder publieke leklinks.",
-      "Herstelt een overschreven document via Versiegeschiedenis en lost een synchronisatieconflict zonder dataverlies op.",
-      "Behaalt minimaal 80% op de Praktijkproef OneDrive & SharePoint Niveau 3 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Richt zelfstandig een SharePoint-projectmap in, plaatst het teamdocument op de juiste plek en herstelt de juiste versie (v1.0).",
+      "Lost een OneDrive-synchronisatieconflict zonder dataverlies op en schermt een klantbestand af met specifieke leesrechten en vervaldatum.",
+      "Trekt alle verlopen externe gastrechten in een teamomgeving in en borgt het centrale deelbeleid (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

@@ -426,6 +426,10 @@
     }
 
     function applyOneNoteUndo() {
+      const cur = onHistory.current();
+      if (cur && JSON.stringify(state.onenote) !== JSON.stringify(cur)) {
+        pushOnHistory();
+      }
       if (!onHistory.canUndo()) return;
       const snap = onHistory.undo();
       if (snap) {
@@ -925,6 +929,10 @@
           '</div>'
         : '';
 
+      const qListHtml = qHtml || (needle
+        ? '<div class="prod-empty prod-empty--search" role="status"><span>Geen resultaten voor “' + escapeHtml(ui.searchQuery.trim()) + '”.</span><button type="button" class="collab-btn" data-pract="clear-search">Wis filter</button></div>'
+        : '');
+
       return (
         '<div class="prod-fcanvas">' +
           '<div class="prod-ftitle">' +
@@ -934,7 +942,7 @@
               '<div class="prod-ftitle__meta">' + f.questions.length + (f.questions.length === 1 ? ' vraag' : ' vragen') + ' · ' + f.sections + (f.sections === 1 ? ' sectie' : ' secties') + ' · ' + (f.shareScope === 'org' ? 'Alleen personen in mijn organisatie' : 'Iedereen kan antwoorden') + '</div>' +
             '</div>' +
           '</div>' +
-          '<div class="collab-list prod-flist">' + qHtml + '</div>' +
+          '<div class="collab-list prod-flist">' + qListHtml + '</div>' +
           extraSections +
           '<div class="prod-fadd-wrap">' +
             '<button type="button" class="prod-fnew" data-pract="fm-new" aria-expanded="' + ui.addOpen + '">+ Nieuwe toevoegen</button>' +
@@ -1098,12 +1106,14 @@
     function renderPlannerBoard(selCard) {
       const pl = state.planner;
       const needle = ui.searchQuery.trim().toLowerCase();
+      let visibleCardCount = 0;
       const bucketsHtml = pl.buckets.map(function (b) {
         const cards = pl.cards.filter(function (c) {
           if (c.bucketId !== b.id) return false;
           if (!needle) return true;
           return (String(c.title || '') + ' ' + String(c.assignee || '') + ' ' + String(c.notes || '')).toLowerCase().indexOf(needle) !== -1;
         });
+        visibleCardCount += cards.length;
         const adding = ui.addCardBucket === b.id;
         return (
           '<div class="planner-bucket prod-pl-bucket" data-pldrop-bucket="' + escapeHtml(b.id) + '">' +
@@ -1131,7 +1141,11 @@
           '<button type="button" class="collab-btn" data-pract="pl-add-bucket">+ Bucket toevoegen</button>' +
         '</div>';
 
-      return '<div class="planner-board prod-pl-board">' + bucketsHtml + newBucket + '</div>';
+      const emptySearchHtml = needle && visibleCardCount === 0
+        ? '<div class="prod-empty prod-empty--search" role="status"><span>Geen resultaten voor “' + escapeHtml(ui.searchQuery.trim()) + '”.</span><button type="button" class="collab-btn" data-pract="clear-search">Wis filter</button></div>'
+        : '';
+
+      return emptySearchHtml + '<div class="planner-board prod-pl-board">' + bucketsHtml + newBucket + '</div>';
     }
 
     function renderPlannerDetail(selCard) {
@@ -2146,26 +2160,29 @@
           } else if (act === 'fm-share-open') {
             ui.sharePanel = !ui.sharePanel;
             render();
-          } else if (act === 'fm-share-anyone') {
-            state.forms.shareScope = 'anyone';
-            const rules = cfg.checks && typeof cfg.checks === 'object' ? Object.values(cfg.checks) : [];
-            const requiresOrg = rules.some(function (r) { return r && r.type === 'formsShare' && r.scope === 'org'; });
-            if (requiresOrg) {
-              render();
-              evaluateLive();
-              recordErr(
-                'Pas op voor overdeling in Microsoft Forms! Een intern ROCvA- of werkplekformulier mag niet op "Iedereen kan antwoorden" staan: buitenstaanders kunnen dan zonder inloggen invullen en je ziet niet wie heeft geantwoord. Kies "Alleen personen in mijn organisatie".'
-              );
-            } else {
-              sync('Iedereen met de koppeling kan nu antwoorden (let op: respondenten hoeven niet in te loggen met een werk- of schoolaccount).');
-            }
-          } else if (act === 'fm-share-org') {
-            if (val === 'set') {
+          } else if (act === 'fm-share-anyone' || act === 'fm-share-org') {
+            if (act === 'fm-share-anyone') {
+              state.forms.shareScope = 'anyone';
+            } else if (val === 'set') {
               state.forms.shareScope = 'org';
             } else {
               state.forms.shareScope = state.forms.shareScope === 'org' ? 'anyone' : 'org';
             }
-            sync(state.forms.shareScope === 'org' ? 'Formulier ingesteld op "Alleen personen binnen organisatie".' : 'Deelinstelling teruggezet.');
+            if (state.forms.shareScope === 'org') {
+              sync('Formulier ingesteld op "Alleen personen binnen organisatie".', 'success');
+            } else {
+              const rules = cfg.checks && typeof cfg.checks === 'object' ? Object.values(cfg.checks) : [];
+              const requiresOrg = rules.some(function (r) { return r && r.type === 'formsShare' && r.scope === 'org'; });
+              if (requiresOrg) {
+                render();
+                evaluateLive();
+                recordErr(
+                  'Pas op voor overdeling in Microsoft Forms! Een intern ROCvA- of werkplekformulier mag niet op "Iedereen kan antwoorden" staan: buitenstaanders kunnen dan zonder inloggen invullen en je ziet niet wie heeft geantwoord. Kies "Alleen personen in mijn organisatie".'
+                );
+              } else {
+                sync('Iedereen met de koppeling kan nu antwoorden (let op: respondenten hoeven niet in te loggen met een werk- of schoolaccount).');
+              }
+            }
           } else if (act === 'fm-copy-link') {
             info('Koppeling naar het formulier gekopieerd.');
           } else if (act === 'fm-preview') {
@@ -2313,7 +2330,12 @@
             const card = state.planner.cards.find(function (c) { return c.id === state.planner.selectedCardId; });
             const inp = containerEl.querySelector('[data-prinput="pl-new-chk"]');
             const txt = inp ? inp.value.trim() : '';
-            if (!card || !txt) return;
+            if (!card) return;
+            if (!txt) {
+              info('Typ eerst een controlelijstitem en klik daarna opnieuw op + Item.', 'info');
+              if (inp && typeof inp.focus === 'function') inp.focus();
+              return;
+            }
             if (!Array.isArray(card.checklist)) card.checklist = [];
             card.checklist.push({ id: 'ck_' + (card.checklist.length + 1) + '_' + Date.now().toString(36).slice(-3), text: txt, done: false });
             sync('Controlelijstitem "' + txt + '" toegevoegd.');
@@ -2327,11 +2349,16 @@
             if (bkEl) card.bucketId = bkEl.value;
             if (asEl) card.assignee = asEl.value.trim();
             if (duEl) card.dueDate = duEl.value;
-            if (card.bucketId !== 'todo' && card.overdue) card.overdue = false;
+            const clearedByFutureDate = Boolean(card.overdue && card.dueDate && !isPast(card.dueDate));
+            if (card.overdue && (card.bucketId !== 'todo' || clearedByFutureDate)) {
+              card.overdue = false;
+            }
             const overdueNote = wasOverdue && !card.overdue
               ? (card.bucketId === 'done'
                   ? ' De status "Verlopen" is automatisch gewist omdat de taak is afgerond.'
-                  : ' De status "Verlopen" is bijgewerkt omdat je de taak hebt opgepakt uit "Nog te doen".')
+                  : (card.bucketId !== 'todo'
+                      ? ' De status "Verlopen" is bijgewerkt omdat je de taak hebt opgepakt uit "Nog te doen".'
+                      : ' De status "Verlopen" is automatisch gewist omdat de nieuwe einddatum in de toekomst ligt.'))
               : '';
             sync('Planner-taak "' + card.title + '" bijgewerkt.' + overdueNote, 'success');
           } else if (act === 'pl-chk') {
@@ -2341,9 +2368,14 @@
               const item = card.checklist.find(function (x) { return x.id === ckid; });
               if (item) {
                 item.done = !item.done;
-                sync('Subtaak op de Planner-kaart afgevinkt.');
+                sync(item.done ? 'Subtaak op de Planner-kaart afgevinkt.' : 'Subtaak op de Planner-kaart heropend.');
               }
             }
+          } else if (act === 'clear-search') {
+            ui.searchQuery = '';
+            render();
+            const searchEl = containerEl.querySelector('[data-prinput="suite-search"]');
+            if (searchEl && typeof searchEl.focus === 'function') searchEl.focus();
           }
         });
       }

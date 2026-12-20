@@ -20,9 +20,9 @@
       "2.4 (Niveau B)"
     ],
     "leerdoelen": [
-      "Maakt logisch benoemde standaardkanalen aan met duidelijke omschrijving voor een nieuw afdelingsproject.",
-      "Formatteert een belangrijke mededeling als opvallende Aankondiging met koptekst en duidelijke actiepunten.",
-      "Zet @persoon-, @kanaal- en @team-vermeldingen gericht en spaarzaam in zonder onnodige meldingsdrukte."
+      "Richt een logisch benoemd projectkanaal in Microsoft Teams in en opent dit met een opvallende Aankondiging en gerichte @vermelding.",
+      "Houdt een lopende projectthread overzichtelijk door concreet te antwoorden en de verantwoordelijke collega gericht te @vermelden.",
+      "Configureert rol- en gastmachtigingen in Teambeheer en legt heldere teamafspraken en nettiquette voor kanaalgebruik vast."
     ],
     "lesopbouw": [
       {
@@ -305,9 +305,9 @@
       "1.3 (Niveau B)"
     ],
     "leerdoelen": [
-      "Pint veelgebruikte documenten (zoals projectplanning of draaiboek) vast als eigen tabblad bovenaan een Teams-kanaal.",
-      "Start een inhoudelijke documentbespreking direct naast het gedeelde bestand in plaats van losse e-mails te sturen.",
-      "Houdt de bestandenlijst in het kanaal schoon met logische submappen en één actuele werkversie."
+      "Bewerkt een centraal projectdraaiboek gezamenlijk in Teams en pint het vast als kanaaltabblad voor snelle toegang.",
+      "Integreert Microsoft Planner en OneNote als vaste kanaal-tabbladen zodat taken en vergadernotulen direct binnen Teams bereikbaar zijn.",
+      "Koppelt Microsoft Forms als kanaaltabblad en informeert het projectteam direct via een duidelijke aankondiging op Berichten."
     ],
     "lesopbouw": [
       {
@@ -596,9 +596,9 @@
       "2.2 (Niveau B)"
     ],
     "leerdoelen": [
-      "Plant een externe Teams-vergadering met een beveiligde digitale lobby zodat gasten niet ongezien binnenkomen.",
-      "Stelt presentator- en deelnemersrechten goed in zodat externe bezoekers geen ongewenste controle over de sessie krijgen.",
-      "Vraagt aantoonbaar vooraf AVG-toestemming aan alle deelnemers voordat een vergaderopname of transcriptie wordt gestart."
+      "Leidt een extern klantoverleg veilig in Microsoft Teams met een actieve Lobby en aantoonbare AVG-toestemming vóór het starten van de opname.",
+      "Plant een externe klantvergadering gestructureerd in met een herkenbare titel en vooraf geconfigureerde Lobby-beveiliging.",
+      "Bereidt een interactieve online groepssessie voor door de Lobby te activeren en Breakout rooms voor deelgroepen in te richten."
     ],
     "lesopbouw": [
       {
@@ -880,9 +880,9 @@
       "2.6 (Niveau B)"
     ],
     "leerdoelen": [
-      "Stelt beschikbaarheidsstatus (Niet storen bij presenteren) en kanaalmeldingen doelgericht in voor geconcentreerd werken.",
-      "Deelt tijdens een online meeting specifiek één toepassingsvenster in plaats van het volledige bureaublad.",
-      "Voorkomt datalekken en gênante pop-ups door meldingen te dempen en gevoelige tabbladen vooraf te sluiten."
+      "Past schermdeel-hygiëne toe tijdens een klantdemo door de microfoon gepast te dempen en AVG-veilig uitsluitend één app-venster te delen.",
+      "Borgt afspraken over beschikbaarheidsstatus, meldingen en schermdeel-hygiëne samen met duidelijke rolrechten in Teambeheer.",
+      "Waarschuwt het hele team via een gerichte Aankondiging met @Team voor privacyrisico’s bij het delen van schermen tijdens klantgesprekken."
     ],
     "lesopbouw": [
       {
@@ -1171,9 +1171,9 @@
       "4.2 (Niveau B)"
     ],
     "leerdoelen": [
-      "Richt zelfstandig een projectkanaal in met duidelijke aankondiging, gerichte @vermelding en vastgepind werktabblad.",
-      "Leidt een veilig klantoverleg met geconfigureerde lobby, AVG-opnametoestemming, status Niet storen en venster-delen.",
-      "Behaalt minimaal 80% op de Praktijkproef Teams Niveau 3 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Richt zelfstandig een projectkanaal in Microsoft Teams in met een duidelijke aankondiging en gerichte @vermelding voor het team.",
+      "Werkt een gedeeld klantdraaiboek live bij, pint het vast als kanaaltabblad en koppelt Microsoft Planner als centrale takenhub.",
+      "Leidt een veilig klantoverleg met actieve lobby, AVG-opnametoestemming en uitsluitend venster-delen (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

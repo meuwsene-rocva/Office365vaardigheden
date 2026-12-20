@@ -1902,3 +1902,430 @@ describe('Round 7 (F32): Shell Didactics, Progressive Hints, Werkopdracht, Prakt
 
 
 
+// =============================================================================
+// 9. Round 8 (F37): Print/PDF, WCAG AA, Progress Continuity, Backup & A11y
+// =============================================================================
+describe('Round 8 (F37): Progress Continuity, Leerdoel Override, Offline Backup & Print/WCAG Contracts', () => {
+  it('S-04: counts 1 attempt per full 3-mission pass, preserves passed results on partial replays, and excludes partial progress from retries & avgScore', () => {
+    const store = createStorage(null);
+    const lessonDef = {
+      id: 'n2-word-w1',
+      missions: [
+        { id: 'm1', engine: 'word', checklist: [{ id: 'c1', label: 'Stap 1' }] },
+        { id: 'm2', engine: 'word', checklist: [{ id: 'c2', label: 'Stap 2' }] },
+        { id: 'm3', engine: 'word', checklist: [{ id: 'c3', label: 'Stap 3' }] },
+      ],
+    };
+
+    // First-try pass across 3 missions must record attempts === 1 (not 3)
+    const session1 = GameCore.createLessonSession(lessonDef, { storage: store });
+    for (const [mid, cid] of [['m1', 'c1'], ['m2', 'c2'], ['m3', 'c3']]) {
+      const api = session1.createMissionApi(mid);
+      api.updateChecklist({ [cid]: true });
+      api.completeMission({ summary: 'Klaar ' + mid });
+    }
+    const afterFirstPass = store.getLessonResult('n2-word-w1');
+    assert.equal(afterFirstPass.passed, true);
+    assert.equal(afterFirstPass.score, 100);
+    assert.equal(afterFirstPass.attempts, 1, 'First-try 3-mission pass must count as 1 attempt');
+
+    // Re-opening and completing only 1/3 missions must NOT overwrite the stored passing result
+    const replaySession = GameCore.createLessonSession(lessonDef, { storage: store });
+    const replayApi1 = replaySession.createMissionApi('m1');
+    replayApi1.updateChecklist({ c1: true });
+    replayApi1.completeMission({ summary: 'Deel 1 opnieuw' });
+    const afterPartialReplay = store.getLessonResult('n2-word-w1');
+    assert.equal(afterPartialReplay.passed, true);
+    assert.equal(afterPartialReplay.score, 100);
+    assert.equal(afterPartialReplay.completedMissions, 3);
+    assert.equal(afterPartialReplay.attempts, 1);
+
+    // Completing all 3 missions in the new run increments attempts from 1 to 2
+    for (const [mid, cid] of [['m2', 'c2'], ['m3', 'c3']]) {
+      const api = replaySession.createMissionApi(mid);
+      api.updateChecklist({ [cid]: true });
+      api.completeMission({ summary: 'Klaar ' + mid });
+    }
+    const afterSecondFullPass = store.getLessonResult('n2-word-w1');
+    assert.equal(afterSecondFullPass.attempts, 2);
+
+    // Explicit resetLesson inside same session allows the next attempt to count
+    replaySession.resetLesson();
+    for (const [mid, cid] of [['m1', 'c1'], ['m2', 'c2'], ['m3', 'c3']]) {
+      const api = replaySession.createMissionApi(mid);
+      api.updateChecklist({ [cid]: true });
+      api.completeMission({ summary: 'Klaar ' + mid });
+    }
+    assert.equal(store.getLessonResult('n2-word-w1').attempts, 3);
+
+    // Partial 1/3 lesson on week 2 must NOT dilute module avgScore and must NOT appear in retryLessons
+    store.saveLessonResult('n2-word-w2', {
+      score: 33,
+      passed: false,
+      errors: 0,
+      completedMissions: 1,
+      totalMissions: 3,
+      countAttempt: false,
+      timestamp: '2026-12-20T10:00:00.000Z',
+    });
+    const partialRes = store.getLessonResult('n2-word-w2');
+    assert.equal(partialRes.attempts, 1);
+    assert.equal(PortalApp.isIncompletePartialResult(partialRes), true);
+    assert.equal(PortalApp.isIncompletePartialResult(afterFirstPass), false);
+
+    // Calling saveLessonResult with countAttempt: false preserves existing attempt count
+    const partialRes2 = store.saveLessonResult('n2-word-w2', {
+      score: 67,
+      passed: false,
+      errors: 0,
+      completedMissions: 2,
+      totalMissions: 3,
+      countAttempt: false,
+    });
+    assert.equal(partialRes2.attempts, 1);
+
+    const modStats = store.getModuleStats(2, 'word');
+    assert.equal(modStats.completed, 1);
+    assert.equal(modStats.avgScore, 100, 'Incomplete 1/3 or 2/3 lesson must not dilute completed module avgScore');
+
+    const rec = PortalApp.getNextRecommendedLesson(store, CURRICULUM);
+    assert.ok(rec);
+    assert.equal(rec.retryLessons.length, 0, 'Incomplete partial lesson must not be flagged as <80% retry');
+  });
+
+  it('S-05: resolveMissionLeerdoel prefers explicit mission.leerdoel or mission.raw.leerdoel across Werkopdracht, Hints & Takeaway', () => {
+    const meta = {
+      level: 3,
+      onderdeel: 'excel',
+      subtitle: 'Formules in Excel',
+      leerdoelen: ['Fallback doel 1', 'Fallback doel 2', 'Fallback doel 3'],
+      missions: [{ id: 'm1' }, { id: 'm2' }, { id: 'm3' }],
+    };
+
+    const mExplicit = {
+      id: 'm2',
+      index: 1,
+      leerdoel: 'Expliciet opdrachtspecifiek leerdoel voor X.ZOEKEN.',
+      briefing: 'Gebruik X.ZOEKEN in cel D2.',
+      hint: 'Typ =X.ZOEKEN(A2;F2:F6;G2:G6).',
+      checklist: [{ id: 'c1', label: 'Formule ingevoerd' }],
+    };
+
+    assert.equal(
+      GameCore.resolveMissionLeerdoel(mExplicit, meta, 1),
+      'Expliciet opdrachtspecifiek leerdoel voor X.ZOEKEN.'
+    );
+    assert.equal(
+      GameCore.parseWerkopdracht(mExplicit, meta, 1).leerdoel,
+      'Expliciet opdrachtspecifiek leerdoel voor X.ZOEKEN.'
+    );
+    assert.ok(
+      GameCore.buildProgressiveHints(mExplicit, meta, 1).tiers[0].text.includes(
+        'Expliciet opdrachtspecifiek leerdoel voor X.ZOEKEN.'
+      )
+    );
+    assert.equal(
+      GameCore.buildMissionTakeaway(mExplicit, meta, 1).leerdoel,
+      'Expliciet opdrachtspecifiek leerdoel voor X.ZOEKEN.'
+    );
+
+    const mRawExplicit = {
+      id: 'm3',
+      index: 2,
+      raw: { id: 'm3', leerdoel: 'Leerdoel uit raw-object.' },
+    };
+    assert.equal(GameCore.resolveMissionLeerdoel(mRawExplicit, meta, 2), 'Leerdoel uit raw-object.');
+
+    const mFallback = { id: 'm1', index: 0, leerdoel: '   ' };
+    assert.equal(GameCore.resolveMissionLeerdoel(mFallback, meta, 0), 'Fallback doel 1');
+  });
+
+  it('S-09: SafeStorage.exportBackup and importBackup round-trip studentName, results, and BPV reflections safely against invalid input and prototype pollution', () => {
+    const store = createStorage(null);
+    store.setStudentName('Samira El Amrani');
+    store.saveLessonResult('n1-basis-w1', {
+      score: 95,
+      passed: true,
+      errors: 1,
+      completedMissions: 3,
+      totalMissions: 3,
+      independentMode: true,
+      hintsUsed: 0,
+      attentionPoints: ['Gebruik F2 om bestanden te hernoemen.'],
+    });
+    store.set('bpv_reflection_n1-basis-w1', {
+      items: { '0': { status: 'mastered', note: 'Direct toegepast op mijn stageplek' } },
+      updatedAt: '2026-12-20T09:00:00.000Z',
+    });
+
+    const exported = store.exportBackup();
+    assert.equal(exported.version, 1);
+    assert.equal(exported.studentName, 'Samira El Amrani');
+    assert.equal(exported.results['n1-basis-w1'].score, 95);
+    assert.equal(exported.reflections['n1-basis-w1'].items['0'].status, 'mastered');
+
+    const jsonStr = JSON.stringify(exported);
+    store.resetAll();
+    assert.equal(store.getStudentName(), '');
+    assert.equal(store.getLessonResult('n1-basis-w1'), null);
+    assert.equal(store.get('bpv_reflection_n1-basis-w1', null), null);
+
+    const restored = store.importBackup(jsonStr);
+    assert.equal(restored.ok, true);
+    assert.equal(restored.importedLessons, 1);
+    assert.equal(restored.importedReflections, 1);
+    assert.equal(store.getStudentName(), 'Samira El Amrani');
+    assert.equal(store.getLessonResult('n1-basis-w1').score, 95);
+    assert.equal(store.getLessonResult('n1-basis-w1').passed, true);
+    assert.equal(store.get('bpv_reflection_n1-basis-w1', null).items['0'].note, 'Direct toegepast op mijn stageplek');
+
+    // Existing passed lesson must not be downgraded by a failed backup entry
+    const downgradeAttempt = store.importBackup({
+      version: 1,
+      studentName: '',
+      results: {
+        'n1-basis-w1': { score: 40, passed: false, errors: 12, completedMissions: 3, totalMissions: 3 },
+        'n2-excel-w1': { score: 999, passed: true, errors: -5, completedMissions: 3, totalMissions: 3 },
+      },
+      reflections: {},
+    });
+    assert.equal(downgradeAttempt.ok, true);
+    assert.equal(store.getLessonResult('n1-basis-w1').passed, true);
+    assert.equal(store.getLessonResult('n1-basis-w1').score, 95);
+    assert.equal(store.getLessonResult('n2-excel-w1').score, 100, 'Out-of-range score must clamp to 100');
+    assert.equal(store.getLessonResult('n2-excel-w1').errors, 0, 'Negative errors must clamp to 0');
+
+    // Reject invalid JSON, wrong version, missing results, and block prototype pollution
+    assert.equal(store.importBackup('{not-valid-json').ok, false);
+    assert.equal(store.importBackup({ version: 2, results: {} }).ok, false);
+    assert.equal(store.importBackup({ version: 1, results: [] }).ok, false);
+    assert.equal(store.importBackup({ version: 1, results: {}, reflections: 'bad' }).ok, false);
+
+    const pollutedPayload =
+      '{"version":1,"results":{"__proto__":{"polluted":true},"constructor":{"polluted":true},"n2-word-w1":{"score":85,"passed":true,"completedMissions":3,"totalMissions":3}},"reflections":{"__proto__":{"items":{"0":{"status":"mastered","note":"x"}}}}}';
+    const pollRes = store.importBackup(pollutedPayload);
+    assert.equal(pollRes.ok, true);
+    assert.equal(pollRes.importedLessons, 1);
+    assert.equal(pollRes.importedReflections, 0);
+    assert.equal(({}).polluted, undefined);
+  });
+
+  it('S-01..S-03, S-06..S-08, S-10..S-12: verifies WCAG AA red fills, print styles, keyboard/search contracts, BPV docent rendering, and aligned meta tags', () => {
+    const portalCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'portal.css'), 'utf8');
+    const gameCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'game-ui.css'), 'utf8');
+    const portalJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'portal.js'), 'utf8');
+    const coreJs = fs.readFileSync(path.join(ROOT_DIR, 'js', 'game-core.js'), 'utf8');
+    const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+    const docentHtml = fs.readFileSync(path.join(ROOT_DIR, 'docent.html'), 'utf8');
+    const embedHtml = fs.readFileSync(path.join(ROOT_DIR, 'embed.html'), 'utf8');
+    const lesHtml = fs.readFileSync(path.join(ROOT_DIR, 'les.html'), 'utf8');
+
+    // S-01 / S-02 / S-08 print CSS contracts
+    assert.ok(portalCss.includes('button.matrix-filter-btn'), 'docent.html print must restore Dekking text');
+    assert.ok(portalCss.includes('grid-template-columns: 1.2fr 0.72fr 1.58fr !important'), 'passport print must stay single-row meta');
+    assert.ok(gameCss.includes('.print-locked-notice'), 'les.html must style print-only locked notice');
+    assert.ok(gameCss.includes('[data-panel="lesplan"]:not([hidden])'), 'open Lesplan must be printable');
+
+    // S-03 WCAG AA: zero white-on-bright-red (--roc-red) rules on primary controls/badges
+    assert.equal(/\.btn--primary\s*\{\s*background-color:\s*var\(--roc-red\);/.test(portalCss), false);
+    assert.equal(/\.shell-btn--primary\s*\{\s*background-color:\s*var\(--roc-red\);/.test(gameCss), false);
+    assert.equal(/#app\[data-practice-mode="independent"\]\s+\.practice-mode-bar__pill\s*\{\s*color:\s*var\(--roc-red\);/.test(gameCss), false);
+
+    // S-06, S-07, S-09, S-10 DOM/JS contracts
+    assert.ok(portalJs.includes('data-jump-level='), 'portal.js must render clickable cross-level search jump buttons');
+    assert.ok(portalJs.includes('data-action="reset-portal-filters"'), 'portal.js must render filter reset action');
+    assert.ok(portalJs.includes('data-role="docent-bpv-reflectie"'), 'portal.js must render BPV-reflectievragen on docent.html when present');
+    assert.ok(coreJs.includes('data-action="close-lesplan"'), 'game-core.js must provide a Lesplan close button');
+    assert.ok(coreJs.includes('data-win11-action="maximize" aria-pressed="false"'), 'Win11 maximize button must declare aria-pressed');
+    assert.ok(coreJs.includes('data-action="toggle-fullscreen" aria-pressed="false" aria-label="Volledig scherm" title="Volledig scherm"'), 'fullscreen button must expose title tooltip');
+
+    // S-08, S-09, S-12 HTML contracts
+    assert.ok(indexHtml.includes('data-action="export-backup"') && indexHtml.includes('data-action="import-backup-trigger"'));
+    assert.ok(embedHtml.includes('class="page-hero__logo-print"'), 'embed.html must render ROCvA print logo');
+    for (const [name, html] of [['index.html', indexHtml], ['docent.html', docentHtml], ['embed.html', embedHtml], ['les.html', lesHtml]]) {
+      assert.ok(
+        html.includes('ROC van Amsterdam | Flevoland · MBO College Westpoort'),
+        `${name} meta/brand copy must include ROC van Amsterdam | Flevoland · MBO College Westpoort`
+      );
+    }
+  });
+});
+
+// =============================================================================
+// 10. Round 8 (F42): Curriculum Index Parity & Standalone HTML Meta Sync
+// =============================================================================
+describe('Round 8 (F42): Curriculum Index Parity (leerdoelen + bpvReflectie) & Standalone HTML Meta Sync', () => {
+  it('mirrors all 375 globally unique leerdoelen and all 125 bpvReflectie arrays 100% from js/data/*.js into js/curriculum-index.js without external URLs or forbidden NVT codes', () => {
+    const dataDir = path.join(ROOT_DIR, 'js', 'data');
+    const dataFiles = fs
+      .readdirSync(dataDir)
+      .filter((f) => f.endsWith('.js'))
+      .sort();
+    assert.equal(dataFiles.length, 25, 'Expected exactly 25 js/data/*.js lesson packs');
+
+    const registered = Object.create(null);
+    for (const file of dataFiles) {
+      const lessons = require(path.join(dataDir, file));
+      assert.ok(Array.isArray(lessons) && lessons.length === 5, `${file} must export 5 weekly lessons`);
+      for (const lesson of lessons) {
+        registered[lesson.id] = lesson;
+      }
+    }
+
+    assert.equal(Object.keys(registered).length, 125, 'Expected 125 registered lessons across all 25 data packs');
+    assert.equal(CURRICULUM.LESSONS.length, 125, 'Expected 125 lessons in CURRICULUM');
+
+    const uniqueLeerdoelen = new Set();
+    const urlPattern = /https?:\/\//i;
+    const nvtPattern = /\b(?:2\.3|2\.5|3\.4|4\.3)\b/;
+
+    for (const meta of CURRICULUM.LESSONS) {
+      const dataLesson = registered[meta.id];
+      assert.ok(dataLesson, `Authoritative data pack missing lesson ${meta.id}`);
+
+      // Exact 3-item leerdoelen parity
+      assert.ok(Array.isArray(meta.leerdoelen), `${meta.id} meta.leerdoelen must be an array`);
+      assert.equal(meta.leerdoelen.length, 3, `${meta.id} meta.leerdoelen must contain 3 items`);
+      assert.deepEqual(
+        meta.leerdoelen,
+        dataLesson.leerdoelen,
+        `${meta.id} CURRICULUM leerdoelen must match js/data/*.js 100%`
+      );
+      for (const ld of meta.leerdoelen) {
+        assert.equal(typeof ld, 'string');
+        assert.ok(ld.trim().length > 0, `${meta.id} leerdoel must be non-empty`);
+        assert.equal(urlPattern.test(ld), false, `${meta.id} leerdoel must not contain external URL`);
+        assert.equal(nvtPattern.test(ld), false, `${meta.id} leerdoel must not reference forbidden NVT DigComp code`);
+        uniqueLeerdoelen.add(ld);
+      }
+
+      // Exact >=2-item bpvReflectie parity
+      assert.ok(Array.isArray(meta.bpvReflectie), `${meta.id} meta.bpvReflectie must be an array`);
+      assert.ok(meta.bpvReflectie.length >= 2, `${meta.id} meta.bpvReflectie must contain >= 2 reflection questions`);
+      assert.deepEqual(
+        meta.bpvReflectie,
+        dataLesson.bpvReflectie,
+        `${meta.id} CURRICULUM bpvReflectie must match js/data/*.js 100%`
+      );
+      for (const q of meta.bpvReflectie) {
+        assert.equal(typeof q, 'string');
+        assert.ok(q.trim().length > 0, `${meta.id} bpvReflectie question must be non-empty`);
+        assert.equal(urlPattern.test(q), false, `${meta.id} bpvReflectie must not contain external URL`);
+        assert.equal(nvtPattern.test(q), false, `${meta.id} bpvReflectie must not reference forbidden NVT DigComp code`);
+      }
+    }
+
+    assert.equal(uniqueLeerdoelen.size, 375, 'All 375 mirrored leerdoelen must be globally unique');
+
+    // Verify js/curriculum-index.js source itself remains 100% free of http(s) URLs
+    const indexSrc = fs.readFileSync(path.join(ROOT_DIR, 'js', 'curriculum-index.js'), 'utf8');
+    assert.equal(urlPattern.test(indexSrc), false, 'js/curriculum-index.js must not contain http(s) URLs');
+  });
+
+  it('aligns <meta name="description"> across all 125 locked standalone lessen/**/*.html files without altering locked chrome', () => {
+    function walkHtml(dirAbs) {
+      const out = [];
+      for (const entry of fs.readdirSync(dirAbs, { withFileTypes: true })) {
+        const full = path.join(dirAbs, entry.name);
+        if (entry.isDirectory()) {
+          out.push(...walkHtml(full));
+        } else if (entry.isFile() && entry.name.endsWith('.html')) {
+          out.push(full);
+        }
+      }
+      return out.sort();
+    }
+
+    const lessenFiles = walkHtml(path.join(ROOT_DIR, 'lessen'));
+    assert.equal(lessenFiles.length, 125, 'Expected exactly 125 standalone HTML files under lessen/');
+
+    const metaDescRe = /<meta\s+name="description"\s+content="([^"]*)">/;
+    for (const fileAbs of lessenFiles) {
+      const rel = path.relative(ROOT_DIR, fileAbs);
+      const html = fs.readFileSync(fileAbs, 'utf8');
+      const match = metaDescRe.exec(html);
+      assert.ok(match, `${rel} must contain a <meta name="description"> tag`);
+      assert.ok(
+        match[1].includes('ROC van Amsterdam | Flevoland · MBO College Westpoort'),
+        `${rel} <meta name="description"> must include "ROC van Amsterdam | Flevoland · MBO College Westpoort"`
+      );
+      assert.equal(
+        match[1].includes('ROC van Amsterdam · MBO College Westpoort'),
+        false,
+        `${rel} <meta name="description"> must not retain legacy "ROC van Amsterdam · MBO College Westpoort"`
+      );
+      assert.ok(html.includes('data-locked="true"'), `${rel} must remain locked (data-locked="true")`);
+      assert.ok(html.includes('id="app"'), `${rel} must preserve #app mount container`);
+      assert.equal(/<(?:header|nav|footer)\b/i.test(html), false, `${rel} must not add chrome outside #app`);
+    }
+  });
+});
+
+describe('Round 8 Iter 2: SafeStorage.importBackup passed-rule consistency', () => {
+  it('blocks forged passed:true entries with low score or incomplete missions and preserves local-passed downgrade shield', () => {
+    const store = createStorage(null);
+    const res = store.importBackup({
+      version: 1,
+      results: {
+        'n2-excel-w4': { score: -50, passed: true, completedMissions: 0, totalMissions: 3 },
+        'n2-excel-w3': { score: 79, passed: true, completedMissions: 3, totalMissions: 3 },
+        'n2-excel-w2': { score: 100, passed: true, completedMissions: 1, totalMissions: 3 },
+        'n2-word-w1': { score: 90, passed: false, completedMissions: 3, totalMissions: 3 },
+      },
+      reflections: {},
+    });
+    assert.equal(res.ok, true);
+    assert.equal(res.importedLessons, 4);
+
+    assert.equal(store.getLessonResult('n2-excel-w4').score, 0);
+    assert.equal(store.getLessonResult('n2-excel-w4').passed, false);
+    assert.equal(store.getLessonResult('n2-excel-w3').score, 79);
+    assert.equal(store.getLessonResult('n2-excel-w3').passed, false);
+    assert.equal(store.getLessonResult('n2-excel-w2').score, 100);
+    assert.equal(store.getLessonResult('n2-excel-w2').passed, false);
+    assert.equal(store.getLessonResult('n2-word-w1').passed, false);
+
+    assert.deepEqual(store.getModuleStats(2, 'excel'), {
+      completed: 1,
+      passed: 0,
+      total: 5,
+      avgScore: 79,
+      certificateReady: false,
+    });
+
+    const soloStore = createStorage(null);
+    soloStore.importBackup({
+      version: 1,
+      results: {
+        'n2-excel-w4': { score: -50, passed: true, completedMissions: 0, totalMissions: 3 },
+      },
+      reflections: {},
+    });
+    assert.deepEqual(soloStore.getModuleStats(2, 'excel'), {
+      completed: 0,
+      passed: 0,
+      total: 5,
+      avgScore: 0,
+      certificateReady: false,
+    });
+
+    const shieldStore = createStorage(null);
+    shieldStore.saveLessonResult('n2-excel-w1', {
+      score: 100,
+      passed: true,
+      errors: 0,
+      completedMissions: 3,
+      totalMissions: 3,
+    });
+    shieldStore.importBackup({
+      version: 1,
+      results: {
+        'n2-excel-w1': { score: 0, passed: true, completedMissions: 0, totalMissions: 3 },
+      },
+      reflections: {},
+    });
+    assert.equal(shieldStore.getLessonResult('n2-excel-w1').score, 100);
+    assert.equal(shieldStore.getLessonResult('n2-excel-w1').passed, true);
+    assert.equal(shieldStore.getLessonResult('n2-excel-w1').completedMissions, 3);
+  });
+});

@@ -20,9 +20,9 @@
       "5.1 (Niveau C)"
     ],
     "leerdoelen": [
-      "Bouwt geneste =ALS- of =ALS.VOORWAARDEN-formules gecombineerd met =EN en =OF voor meerlagige bedrijfsregels.",
+      "Bouwt geneste =ALS-formules gecombineerd met =EN voor meerlagige bonusregels en voert deze foutloos door.",
       "Analyseert verkoopdata op meerdere criteria tegelijk met =SOM.ALS.VOORWAARDEN (SUMIFS) en =AANTAL.ALS.VOORWAARDEN (COUNTIFS).",
-      "Test grenswaarden (exact gelijk aan de drempel) om subtiele logicafouten in rekenmodellen op te sporen."
+      "Combineert geneste =ALS en =OF voor flexibele kortingsregels en controleert grenswaarden over alle klantrijen."
     ],
     "lesopbouw": [
       {
@@ -612,11 +612,11 @@
         "checklist": [
           {
             "id": "c1",
-            "label": "FILTER-formule in D2 selecteert hoge orders (bevat \"ORD-2\")"
+            "label": "FILTER-formule in D2 selecteert hoge orders (ORD-2, ORD-3)"
           },
           {
             "id": "c2",
-            "label": "UNIEK-formule in E2 haalt unieke regio’s op (bevat \"West\")"
+            "label": "UNIEK-formule in E2 haalt unieke regio’s op (Noord, West)"
           }
         ],
         "config": {
@@ -646,10 +646,10 @@
               "header": true
             },
             "A2": {
-              "raw": "ORD-1"
+              "raw": "ORD-2"
             },
             "B2": {
-              "raw": 250
+              "raw": 620
             },
             "C2": {
               "raw": "Noord"
@@ -661,13 +661,13 @@
               "raw": ""
             },
             "A3": {
-              "raw": "ORD-2"
+              "raw": "ORD-1"
             },
             "B3": {
-              "raw": 620
+              "raw": 350
             },
             "C3": {
-              "raw": "West"
+              "raw": "Noord"
             },
             "A4": {
               "raw": "ORD-3"
@@ -676,7 +676,7 @@
               "raw": 480
             },
             "C4": {
-              "raw": "Noord"
+              "raw": "West"
             },
             "A5": {
               "raw": "ORD-4"
@@ -695,7 +695,13 @@
               "requiredFunctions": [
                 "FILTER"
               ],
-              "expectedValue": "ORD-2"
+              "requiredRefs": [
+                "A2",
+                "A5",
+                "B2",
+                "B5"
+              ],
+              "expectedValue": "ORD-2, ORD-3"
             },
             "c2": {
               "type": "cellFormula",
@@ -703,7 +709,11 @@
               "requiredFunctions": [
                 "UNIQUE"
               ],
-              "expectedValue": "West"
+              "requiredRefs": [
+                "C2",
+                "C5"
+              ],
+              "expectedValue": "Noord, West"
             }
           }
         }
@@ -730,9 +740,9 @@
       "5.3 (Niveau C)"
     ],
     "leerdoelen": [
-      "Configureert gegevensvalidatie (keuzelijsten, getalbereiken en duidelijke foutmeldingen) om vervuilde invoer bij de bron te stoppen.",
-      "Past formule-gestuurde voorwaardelijke opmaak toe om complete rijen automatisch te markeren op basis van status of overschrijding.",
-      "Berekent doelscenario’s zoals het break-evenpunt of de benodigde verkoopprijs nauwkeurig met Doelzoeken (Goal Seek)."
+      "Configureert gegevensvalidatie (getalbereiken en duidelijke foutmeldingen) om vervuilde invoer direct bij de bron te stoppen.",
+      "Berekent doelscenario’s zoals het break-evenpunt nauwkeurig met Doelzoeken (Goal Seek) via Wat-als-analyse.",
+      "Berekent periodieke financierings- en maandlasten foutloos met de financiële Excel-functie =BET (PMT)."
     ],
     "lesopbouw": [
       {
@@ -1013,9 +1023,9 @@
       "4.1 (Niveau C)"
     ],
     "leerdoelen": [
-      "Bouwt een overzichtelijke Draaitabel met juiste rijen, kolommen, waardenvelden en gegroepeerde periodes (kwartalen/maanden).",
-      "Koppelt interactieve slicers aan een Draaitabel en Draaigrafiek zodat managers zonder formulekennis kunnen filteren.",
-      "Controleert voorgangers/afhankelijken via Formulecontrole en vergrendelt formulecellen terwijl invoercellen bewerkbaar blijven."
+      "Bouwt een overzichtelijke Draaitabel met SOM-aggregatie en koppelt een interactieve slicer om snel op regio te filteren.",
+      "Spoort formulefouten op via formulecontrole, herstelt de totaalformule en vergrendelt formulecellen met werkbladbeveiliging.",
+      "Combineert meerdere tekstcellen overzichtelijk met een vast scheidingsteken via =TEKST.COMBINEREN (TEXTJOIN)."
     ],
     "lesopbouw": [
       {
@@ -1214,11 +1224,13 @@
           "cells": {
             "A1": {
               "raw": "Post",
-              "header": true
+              "header": true,
+              "locked": true
             },
             "B1": {
               "raw": "Bedrag",
-              "header": true
+              "header": true,
+              "locked": true
             },
             "A2": {
               "raw": "IT"
@@ -1240,7 +1252,8 @@
             },
             "A5": {
               "raw": "Totaal",
-              "header": true
+              "header": true,
+              "locked": true
             },
             "B5": {
               "raw": "=B2/0",
@@ -1347,9 +1360,9 @@
       "5.3 (Niveau C)"
     ],
     "leerdoelen": [
-      "Integreert X.ZOEKEN, geneste ALS/EN/OF-regels en meervoudige voorwaardeformules foutloos in een managementmodel.",
-      "Richt gegevensvalidatie, break-even Doelzoeken, een Draaitabel met interactieve slicer en selectieve bladbeveiliging in.",
-      "Behaalt minimaal 80% op de Praktijkproef Excel Niveau 4 (MO-211 Expert) en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Combineert =X.ZOEKEN met een geneste =ALS/=EN-beslisregel om productmarges automatisch in een managementmodel te beoordelen.",
+      "Waarborgt invoerkwaliteit met gegevensvalidatie en berekent het vereiste break-evenvolume zelfstandig met Doelzoeken.",
+      "Rondt een managementdashboard af met Draaitabel, interactieve Slicer en werkbladbeveiliging tegen overschrijven (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {
@@ -1597,19 +1610,23 @@
           "cells": {
             "A1": {
               "raw": "Regio",
-              "header": true
+              "header": true,
+              "locked": true
             },
             "B1": {
               "raw": "Afdeling",
-              "header": true
+              "header": true,
+              "locked": true
             },
             "C1": {
               "raw": "Winst",
-              "header": true
+              "header": true,
+              "locked": true
             },
             "D1": {
               "raw": "Orders",
-              "header": true
+              "header": true,
+              "locked": true
             },
             "A2": {
               "raw": "Noord"
@@ -1619,7 +1636,8 @@
             },
             "C2": {
               "raw": 5400,
-              "format": "currency"
+              "format": "currency",
+              "locked": true
             },
             "D2": {
               "raw": 32
@@ -1632,7 +1650,8 @@
             },
             "C3": {
               "raw": 6100,
-              "format": "currency"
+              "format": "currency",
+              "locked": true
             },
             "D3": {
               "raw": 28
@@ -1645,7 +1664,8 @@
             },
             "C4": {
               "raw": 2600,
-              "format": "currency"
+              "format": "currency",
+              "locked": true
             },
             "D4": {
               "raw": 19
@@ -1658,7 +1678,8 @@
             },
             "C5": {
               "raw": 3900,
-              "format": "currency"
+              "format": "currency",
+              "locked": true
             },
             "D5": {
               "raw": 24
@@ -1671,7 +1692,8 @@
             },
             "C6": {
               "raw": 4750,
-              "format": "currency"
+              "format": "currency",
+              "locked": true
             },
             "D6": {
               "raw": 26
@@ -1684,7 +1706,8 @@
             },
             "C7": {
               "raw": 4150,
-              "format": "currency"
+              "format": "currency",
+              "locked": true
             },
             "D7": {
               "raw": 21

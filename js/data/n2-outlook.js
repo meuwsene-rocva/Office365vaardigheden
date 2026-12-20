@@ -22,8 +22,8 @@
     ],
     "leerdoelen": [
       "Stelt een vaste zakelijke e-mailhandtekening in met naam, functie en bedrijfsgegevens.",
-      "Formuleert een concrete onderwerpregel waarmee de ontvanger direct weet waar de mail over gaat.",
-      "Verstuurt een verzorgde e-mail met passende aanhef, heldere boodschap en professionele afsluiting."
+      "Formuleert een concrete onderwerpregel en beleefde afspraakbevestiging waarmee de klant direct weet waar de mail over gaat.",
+      "Beantwoordt een inkomende klantvraag enkelvoudig en netjes via Beantwoorden en archiveert het afgehandelde bericht in de map Archief."
     ],
     "lesopbouw": [
       {
@@ -59,7 +59,7 @@
       },
       {
         "titel": "Nieuwe mail & handtekening",
-        "tekst": "Druk op Ctrl+N (of klik op + Nieuwe e-mail) voor een zakelijke e-mail. Stel je vaste afsluiting eenmalig in via Handtekening."
+        "tekst": "Klik op + Nieuwe e-mail (in desktop-Outlook ook Ctrl+N; in een browser opent Ctrl+N een nieuw venster) voor een zakelijke e-mail. Stel je vaste afsluiting eenmalig in via Handtekening."
       },
       {
         "titel": "Verzenden & opmaaktoetsen",
@@ -264,8 +264,8 @@
     ],
     "leerdoelen": [
       "Past Aan, CC en BCC correct toe zodat externe klantadressen niet zichtbaar zijn voor elkaar (AVG).",
-      "Voegt de juiste bestandsbijlage toe en controleert bestandsnaam en bestandsformaat vóór verzending.",
-      "Voorkomt datalekken door adressen en bijlagen systematisch te dubbelchecken vóór het klikken op Verzenden."
+      "Voegt de juiste bestandsbijlage toe en controleert bestandsnaam en zakelijke handtekening vóór verzending.",
+      "Inspecteert e-mailheaders en herkent en meldt gevaarlijke .exe-bijlagen als phishing zonder het bestand te openen."
     ],
     "lesopbouw": [
       {
@@ -369,8 +369,8 @@
         "id": "n2-outlook-w2-m2",
         "title": "Opdracht 2: Offerte-PDF als bijlage meesturen met handtekening",
         "engine": "outlook",
-        "briefing": "Stel een e-mail op aan \"inkoop@bouwhuis.nl\" met onderwerp \"Offerte\", klik op \"Bijlage toevoegen\" en \"Handtekening invoegen\", en verzend het bericht.",
-        "hint": "Controleer dat zowel de bijlage als de handtekening aanstaan vóór je op Verzenden klikt.",
+        "briefing": "Stel een e-mail op aan \"inkoop@bouwhuis.nl\" met onderwerp \"Offerte\", klik op \"Bijlage toevoegen\" (\"Offerte_Bouwhuis_2026.pdf\") en \"Handtekening invoegen\", en verzend het bericht.",
+        "hint": "Controleer dat zowel de bijlage \"Offerte_Bouwhuis_2026.pdf\" als de handtekening aanstaan vóór je op Verzenden klikt.",
         "checklist": [
           {
             "id": "c1",
@@ -507,9 +507,9 @@
       "2.1 (Niveau A)"
     ],
     "leerdoelen": [
-      "Maakt overzichtelijke submappen aan in Outlook en verplaatst afgehandelde e-mails naar de juiste map.",
-      "Kiest bewust tussen Beantwoorden, Allen beantwoorden en Doorsturen afhankelijk van de ontvangers.",
-      "Houdt het Postvak IN overzichtelijk zodat dringende werkberichten niet ondersneeuwen."
+      "Maakt overzichtelijke submappen aan in Outlook en verplaatst afgehandelde e-mails direct naar de juiste map.",
+      "Markeert belangrijke inkomende berichten met een opvolgvlag en kleurcategorie zodat dringende acties nooit ondersneeuwen.",
+      "Kiest bewust voor Allen beantwoorden om een projectteam gelijktijdig te informeren en houdt het overzicht met een categorie."
     ],
     "lesopbouw": [
       {
@@ -702,9 +702,9 @@
       "1.2 (Niveau A)"
     ],
     "leerdoelen": [
-      "Plant een afspraak met juiste datum, begin- en eindtijd, locatie en herinnering zonder dubbele boeking.",
-      "Inspecteert afzenderadres, linkbestemming en urgentiedruk om phishingmails betrouwbaar te onderscheiden van echte mail.",
-      "Rapporteert verdachte berichten via de juiste meldknop in plaats van ze te beantwoorden of bijlagen te openen."
+      "Plant een afspraak op een conflictvrij tijdstip in de Outlook-agenda en voegt direct een Microsoft Teams-vergaderlink toe.",
+      "Reserveert bij het inplannen van een fysiek werkoverleg een geschikte vergaderruimte op een vrij tijdslot.",
+      "Inspecteert e-mailheaders om phishingmails betrouwbaar te ontmaskeren en rapporteert verdachte berichten via de meldknop."
     ],
     "lesopbouw": [
       {
@@ -823,6 +823,7 @@
             "c2": {
               "type": "eventScheduled",
               "titleIncludes": "stagegesprek",
+              "notTime": "09:00",
               "requireTeamsLink": true
             }
           }
@@ -897,6 +898,7 @@
             "c2": {
               "type": "eventScheduled",
               "titleIncludes": "werkoverleg",
+              "notTime": "09:00",
               "requireRoom": true
             }
           }
@@ -986,9 +988,9 @@
       "4.1 (Niveau A)"
     ],
     "leerdoelen": [
-      "Handelt een realistische balie-inbox integraal af met mappenordening, veilige BCC-mail en correcte bijlage.",
-      "Blokkeert en meldt verdachte phishingmails foutloos en plant twee afspraken zonder agendaconflict.",
-      "Behaalt minimaal 80% op de Praktijkproef Outlook Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Schoont een balie-inbox veilig op door phishing direct te rapporteren en stageberichten te vlaggen en in de juiste map te archiveren.",
+      "Verstuurt een AVG-veilige klantennieuwsbrief via BCC compleet met gecontroleerde bijlage en zakelijke handtekening.",
+      "Plant een hybride balieoverleg op een conflictvrij tijdslot met vergaderruimte en Microsoft Teams-link (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {
@@ -1104,8 +1106,8 @@
         "id": "n2-outlook-w5-m2",
         "title": "Praktijkproef 2: AVG-veilige klantenmail met bijlage en handtekening",
         "engine": "outlook",
-        "briefing": "Stuur via \"+ Nieuwe e-mail\" een nieuwsbrief met onderwerp \"Balie-update\" via BCC, voeg de bijlage toe en stuur een zakelijke handtekening mee.",
-        "hint": "Vul BCC, Onderwerp, klik Bijlage toevoegen + Handtekening invoegen en klik Verzenden.",
+        "briefing": "Stuur via \"+ Nieuwe e-mail\" een nieuwsbrief met onderwerp \"Balie-update\" via BCC, voeg de bijlage \"Balie_Update_Juni_2026.pdf\" toe en stuur een zakelijke handtekening mee.",
+        "hint": "Vul BCC en Onderwerp in, klik op Bijlage toevoegen (\"Balie_Update_Juni_2026.pdf\") + Handtekening invoegen en klik op Verzenden.",
         "checklist": [
           {
             "id": "c1",
@@ -1178,6 +1180,8 @@
             "c2": {
               "type": "eventScheduled",
               "titleIncludes": "balieoverleg",
+              "requireRoom": true,
+              "notTime": "09:00",
               "requireTeamsLink": true
             }
           },

@@ -425,14 +425,14 @@
     return openTabs;
   }
 
-  function wildcardToRegex(pattern) {
+  function wildcardToRegex(pattern, flags) {
     // Convert safe Word-style wildcard (* and ?) to RegExp safely without ReDoS
     const safe = String(pattern || '').slice(0, 80);
     const escaped = safe
       .replace(/[.+^${}()|[\]\\]/g, '\\$&')
       .replace(/\*/g, '[^\\n]*?')
       .replace(/\?/g, '.');
-    return new RegExp(escaped, 'gi');
+    return new RegExp(escaped, flags || 'gi');
   }
 
   function mount(containerEl, mission, api) {
@@ -575,7 +575,9 @@
     }
 
     function a11yStatus() {
-      const imgIssue = state.images.some(function (im) { return !String(im.altText || '').trim(); });
+      const imgIssue = state.images.some(function (im) {
+        return String(im.altText || '').trim().length < requiredAltMinLen;
+      });
       const inspIssue = state.inspectorIssues.some(function (it) { return !it.fixed; });
       return imgIssue || inspIssue ? 'Toegankelijkheid: onderzoeken' : 'Toegankelijkheid: alles in orde';
     }
@@ -1325,7 +1327,7 @@
           const saveMenu =
             '<div class="ribbon-menu__section">Opslaan / Exporteren</div>' +
             '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="save-dotx"><span>Opslaan als sjabloon (.dotx)</span>' + (state.protection.savedAsTemplate ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>' +
-            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="export-pdf"><span>Opslaan als PDF</span>' + (state.protection.exportedPdf ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
+            '<button type="button" class="ribbon-menu__item" role="menuitem" data-wact="export-pdf"><span>Exporteren als PDF</span>' + (state.protection.exportedPdf ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
           return (
             '<div class="sim-toolbar" role="toolbar" aria-label="Verzendlijsten-werkbalk">' +
               '<div class="sim-toolbar-group"><div class="sim-toolbar-group__row">' +
@@ -1551,7 +1553,11 @@
 
       const formFieldsHtml = state.formFields.length > 0
         ? '<div class="word-hf-bar" style="flex-wrap:wrap;gap:6px;"><strong>Formuliervelden (' + state.formFields.length + '):</strong>' +
-            state.formFields.map(function (f) { return '<span class="word-form-control">' + ico('field') + ' ' + escapeHtml(f.label) + '</span>'; }).join('') +
+            state.formFields.map(function (f, fIdx) {
+              return '<label class="word-form-control">' + ico('field') + '<span>' + escapeHtml(f.label) + ':</span>' +
+                '<input type="text" class="word-form-control__input" data-wform-idx="' + fIdx + '" value="' + escapeHtml(f.value || '') + '" placeholder="Invullen..." aria-label="' + escapeHtml(f.label) + '">' +
+              '</label>';
+            }).join('') +
           '</div>'
         : '';
 
@@ -2144,11 +2150,16 @@
             ev.stopPropagation();
             const pos = getCaretOffset(this);
             b.text = (this.textContent || '').replace(/\r?\n/g, ' ');
+            const expectedHeading = (k === 'b' && !b.bold) ? getDirectFormattingHeadingTip(b) : '';
             if (k === 'b') b.bold = !b.bold;
             if (k === 'i') b.italic = !b.italic;
             if (k === 'u') b.underline = !b.underline;
+            if (state.trackChangesEnabled) b.trackedEdit = true;
             ui.focusCaret = { blockId: bid, offset: pos };
-            sync('Tekenopmaak bijgewerkt met sneltoets.');
+            const kbdMsg = expectedHeading
+              ? 'Tip (directe opmaak vs. Kopstijlen): losse vetdruk maakt deze alinea nog geen echte "' + formatWordLabel('style', expectedHeading) + '". Kies de kopstijl "' + formatWordLabel('style', expectedHeading) + '" bij Start → Stijlen — nodig voor het Navigatievenster, een automatische Inhoudsopgave en schermlezers.'
+              : 'Tekenopmaak bijgewerkt met sneltoets.';
+            sync(kbdMsg);
             return;
           }
 
@@ -2195,6 +2206,7 @@
             const beforeText = plain.slice(0, pos);
             const afterText = plain.slice(pos);
             b.text = beforeText;
+            if (state.trackChangesEnabled) b.trackedEdit = true;
             const newId = 'b' + (state.blocks.length + 1) + '_' + Date.now().toString(36).slice(-3);
             const newBlock = {
               id: newId,
@@ -2203,6 +2215,9 @@
               bold: false,
               italic: false,
               underline: false,
+              strike: false,
+              highlight: false,
+              trackedEdit: Boolean(state.trackChangesEnabled),
               align: b.align,
               list: b.list !== 'none' ? b.list : 'none',
               level: b.list !== 'none' ? (Number(b.level) || 0) : 0,
@@ -2607,7 +2622,7 @@
               return;
             }
             const re = useWc
-              ? wildcardToRegex(findVal)
+              ? wildcardToRegex(findVal, 'i')
               : new RegExp(findVal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
             const curIdx = state.blocks.findIndex(function (x) { return x.id === state.selectedBlockId; });
             let foundBlock = null;
@@ -2917,7 +2932,7 @@
             sync(state.protection.restrictEditing ? 'Documentbeveiliging (Bewerken beperken) geactiveerd.' : 'Documentbeveiliging opgeheven.');
           } else if (act === 'add-formfield') {
             const idx = state.formFields.length + 1;
-            state.formFields.push({ id: 'ff' + idx, label: 'Invoerveld ' + idx, type: 'text' });
+            state.formFields.push({ id: 'ff' + idx, label: 'Invoerveld ' + idx, type: 'text', value: '' });
             sync('Formulierveld (Inhoudsbesturingselement) ingevoegd.');
           } else if (act === 'merge-field') {
             if (state.mailMerge.fieldsInserted.indexOf(val) === -1) {
@@ -3013,6 +3028,7 @@
             state.protection.savedFileName = val;
             const tEl = containerEl.querySelector('[data-word-title="true"]');
             if (tEl) tEl.textContent = val + ' — ' + DISPLAY_NAME;
+            updateQatInPlace();
             evaluateLive();
           }
         });
@@ -3029,12 +3045,57 @@
         });
       }
 
+      // Ribbon inputs Enter-to-submit & live header/footer state-sync so switching tabs never loses input
+      const ribbonEnterPairs = [
+        { inp: 'header', act: 'set-header', liveProp: 'headerText' },
+        { inp: 'footer', act: 'set-footer', liveProp: 'footerText' },
+        { inp: 'footnote', act: 'add-footnote', liveProp: null },
+        { inp: 'citation', act: 'add-citation', liveProp: null },
+        { inp: 'comment', act: 'add-comment', liveProp: null },
+      ];
+      for (let ri = 0; ri < ribbonEnterPairs.length; ri += 1) {
+        const pair = ribbonEnterPairs[ri];
+        const rInp = containerEl.querySelector('[data-winput="' + pair.inp + '"]');
+        if (rInp) {
+          rInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
+          if (pair.liveProp) {
+            rInp.addEventListener('input', function () {
+              state[pair.liveProp] = this.value;
+              updateQatInPlace();
+              evaluateLive();
+            });
+          }
+          rInp.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              const targetBtn = containerEl.querySelector('[data-wact="' + pair.act + '"]');
+              if (targetBtn) targetBtn.click();
+            }
+          });
+        }
+      }
+
+      // Interactive fillable form controls (Word Content Controls)
+      const formFieldInps = containerEl.querySelectorAll('[data-wform-idx]');
+      for (let ffi = 0; ffi < formFieldInps.length; ffi += 1) {
+        formFieldInps[ffi].addEventListener('click', function (ev) { ev.stopPropagation(); });
+        formFieldInps[ffi].addEventListener('input', function () {
+          const idx = Number(this.getAttribute('data-wform-idx'));
+          if (state.formFields[idx]) {
+            state.formFields[idx].value = this.value;
+            updateQatInPlace();
+            evaluateLive();
+          }
+        });
+      }
+
       // Table edits (live without re-rendering so Tab moves cleanly cell-to-cell)
       const headInputs = containerEl.querySelectorAll('[data-table-head]');
       for (let i = 0; i < headInputs.length; i += 1) {
         headInputs[i].addEventListener('input', function () {
           const parts = this.getAttribute('data-table-head').split(':');
           state.tables[Number(parts[0])].headers[Number(parts[1])] = this.value;
+          updateQatInPlace();
           evaluateLive();
         });
       }
@@ -3043,6 +3104,7 @@
         cellInputs[i].addEventListener('input', function () {
           const parts = this.getAttribute('data-table-cell').split(':');
           state.tables[Number(parts[0])].rows[Number(parts[1])][Number(parts[2])] = this.value;
+          updateQatInPlace();
           evaluateLive();
         });
       }
@@ -3055,6 +3117,7 @@
           const val = this.value.trim();
           if (val.length >= requiredAltMinLen || val.length === 0) {
             state.images[idx].altText = val;
+            updateQatInPlace();
             evaluateLive();
           }
         });
@@ -3066,6 +3129,7 @@
             return;
           }
           state.images[idx].altText = val;
+          updateQatInPlace();
           evaluateLive('Alt-tekst bijgewerkt.');
         });
       }
@@ -3073,6 +3137,7 @@
       for (let i = 0; i < capInputs.length; i += 1) {
         capInputs[i].addEventListener('input', function () {
           state.images[Number(this.getAttribute('data-img-cap'))].caption = this.value.trim();
+          updateQatInPlace();
           evaluateLive();
         });
       }

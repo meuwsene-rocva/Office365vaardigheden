@@ -21,9 +21,9 @@
       "2.1 (Niveau A)"
     ],
     "leerdoelen": [
-      "Kiest passende dia-indelingen (Titeldia, Titel en inhoud, Twee inhoud) voor de opbouw van een presentatie.",
-      "Voegt dia’s toe, wijzigt de diavolgorde en vult de juiste tekstvakken met heldere koppen.",
-      "Bouwt een logische begin-midden-eindstructuur die het publiek in één oogopslag meeneemt."
+      "Kiest passende dia-indelingen (Titeldia, Titel en inhoud, Twee kolommen) voor een heldere presentatie-opbouw.",
+      "Wijzigt de diavolgorde en groepeert dia’s in duidelijke secties voor een logische presentatiestructuur.",
+      "Verbergt een reserve-dia voor het publiek en noteert korte houvastpunten in de sprekersnotities."
     ],
     "lesopbouw": [
       {
@@ -263,9 +263,9 @@
       "3.3 (Niveau A)"
     ],
     "leerdoelen": [
-      "Kort lange lappen tekst in tot maximaal vijf bondige kernpunten met voldoende lettergrootte voor achter in de zaal.",
-      "Herstelt slecht kleurcontrast tussen tekst en achtergrond zodat elke dia toegankelijk leesbaar blijft.",
-      "Voegt een rechtenvrije, passende afbeelding met korte bronvermelding toe zonder vervorming."
+      "Herstelt slecht kleurcontrast met het thema Hoog Contrast (WCAG) en schakelt duidelijke dianummers in voor het publiek.",
+      "Voegt een relevante werkplekfoto toe aan een dia en voorziet deze van toegankelijke alt-tekst voor schermlezers.",
+      "Past via het Diamodel centraal de ROCvA Huisstijl en een consistente organisatievoettekst toe op alle dia’s."
     ],
     "lesopbouw": [
       {
@@ -525,9 +525,9 @@
       "3.2 (Niveau A)"
     ],
     "leerdoelen": [
-      "Bouwt een visueel stappenplan met vormen en pijlen in plaats van alleen platte tekst.",
-      "Lijnt meerdere objecten strak uit met de uitlijnfuncties zodat een dia professioneel oogt.",
-      "Presenteert kerngegevens in een beknopte, rustig opgemaakte PowerPoint-tabel."
+      "Presenteert kerngegevens overzichtelijk in een compacte PowerPoint-tabel met een passende Vergelijkingsindeling.",
+      "Lijnt meerdere dia-objecten strak uit met de uitlijnfuncties en voegt ze met Groeperen samen tot één geheel.",
+      "Visualiseert cijfers met een overzichtelijke PowerPoint-grafiek en groepeert bijbehorende dia-objecten netjes samen."
     ],
     "lesopbouw": [
       {
@@ -749,7 +749,7 @@
     "leerdoelen": [
       "Past één rustige, consistente dia-overgang toe op de presentatie in plaats van drukke kermiseffecten.",
       "Schrijft korte, ondersteunende sprekersnotities onder elke dia zodat de dia zelf overzichtelijk blijft.",
-      "Controleert de weergave en deelt de presentatie op een nette manier met collega’s."
+      "Test de presentatie in Presentatorweergave en exporteert een verzorgde PDF om netjes met collega’s te delen."
     ],
     "lesopbouw": [
       {
@@ -1054,9 +1054,9 @@
       "5.4 (Niveau A)"
     ],
     "leerdoelen": [
-      "Stelt zelfstandig een vijf-diapresentatie samen met passende indelingen, goed contrast, afbeelding en tabel.",
-      "Past consistente uitlijning, rustige overgang en bruikbare sprekersnotities foutloos toe.",
-      "Behaalt minimaal 80% op de Praktijkproef PowerPoint Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Bouwt een gestructureerde stagepresentatie van minimaal drie dia’s op met ROCvA Huisstijl en consistente dianummers.",
+      "Integreert een compacte tabel en werkplekfoto met alt-tekst en lijnt de dia-objecten strak uit.",
+      "Rondt de stagepresentatie af met een rustige overgang op alle dia’s, sprekersnotities en PDF-export (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

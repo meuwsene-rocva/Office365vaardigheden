@@ -1197,7 +1197,13 @@
     return 0;
   }
 
-  function resolveMissionLeerdoel(lessonMeta, idx) {
+  function resolveMissionLeerdoel(mission, lessonMeta, idx) {
+    const src = isPlainObject(mission) ? mission : null;
+    const raw = src && isPlainObject(src.raw) ? src.raw : null;
+    const explicit = safeString((src && src.leerdoel) || (raw && raw.leerdoel)).trim();
+    if (explicit) {
+      return explicit;
+    }
     if (!lessonMeta || !Array.isArray(lessonMeta.leerdoelen) || lessonMeta.leerdoelen.length === 0) {
       return '';
     }
@@ -1298,7 +1304,7 @@
     const raw = isPlainObject(src.raw) ? src.raw : src;
     const meta = isPlainObject(lessonMeta) ? lessonMeta : {};
     const idx = resolveMissionIndex(src, meta, activeIndex);
-    const leerdoel = resolveMissionLeerdoel(meta, idx);
+    const leerdoel = resolveMissionLeerdoel(src, meta, idx);
 
     const normParts = [];
     if (Array.isArray(meta.mosRefs) && meta.mosRefs.length > 0) {
@@ -1440,7 +1446,7 @@
     let tier1Text = safeString(explicitHints[0]).trim();
     if (!tier1Text) {
       const progress = getChecklistProgress(norm);
-      const leerdoel = resolveMissionLeerdoel(meta, idx);
+      const leerdoel = resolveMissionLeerdoel(norm || raw, meta, idx);
       let focusPart = 'Werk stap voor stap de controlelijst af.';
       if (progress.nextId !== null && progress.total > 0) {
         focusPart = 'Focus op stap ' + (progress.nextIndex + 1) + '/' + progress.total + ': ' + progress.nextLabel + '.';
@@ -1543,7 +1549,7 @@
       safeString(cfg.completionSummary).trim() ||
       'Opdracht ' + (idx + 1) + ' volledig uitgevoerd in de Microsoft 365-werkplek.';
 
-    const leerdoel = resolveMissionLeerdoel(meta, idx);
+    const leerdoel = resolveMissionLeerdoel(src, meta, idx);
 
     let practiceTip = safeString(cfg.practiceTip || raw.practiceTip).trim();
     if (!practiceTip && Array.isArray(meta.spiekbriefje) && meta.spiekbriefje.length > 0) {
@@ -1647,9 +1653,17 @@
     const printFn = typeof opts.printFn === 'function' ? opts.printFn : null;
     const state = createShellState(lessonDef, opts);
     let lastFeedback = { message: '', type: 'info' };
+    let sessionAttemptCounted = false;
 
     function persistProgress(metrics) {
       if (storage && typeof storage.saveLessonResult === 'function' && state.lessonId) {
+        const prevResult =
+          typeof storage.getLessonResult === 'function'
+            ? storage.getLessonResult(state.lessonId)
+            : null;
+        if (!metrics.allMissionsCompleted && prevResult && prevResult.passed === true) {
+          return;
+        }
         storage.saveLessonResult(state.lessonId, {
           score: metrics.score,
           passed: metrics.passed,
@@ -1660,7 +1674,9 @@
           independentMode: state.practiceMode === 'independent' && !state.usedGuidedHelp,
           hintsUsed: state.hintsUsed,
           attentionPoints: collectLessonAttentionPoints(state, 3),
+          countAttempt: !sessionAttemptCounted,
         });
+        sessionAttemptCounted = true;
       }
     }
 
@@ -1713,10 +1729,15 @@
 
     function resetMission(missionId) {
       const targetId = missionId || (getActiveMission() ? getActiveMission().id : '');
+      const wasAllDone = calculateScore(state).allMissionsCompleted;
+      if (wasAllDone) {
+        sessionAttemptCounted = false;
+      }
       return applyMissionReset(state, targetId);
     }
 
     function resetLesson() {
+      sessionAttemptCounted = false;
       return applyLessonReset(state);
     }
 
@@ -2169,7 +2190,10 @@
     return (
       '<div class="lesplan-panel__header">' +
       '<h2 class="lesplan-panel__title">Lesopbouw van ' + escapeHtml(plan.totalMinutes || REQUIRED_LESSON_MINUTES) + ' minuten</h2>' +
+      '<div class="lesplan-panel__header-actions">' +
       '<span class="shell-badge shell-badge--red">Totaal: ' + escapeHtml(plan.totalMinutes || REQUIRED_LESSON_MINUTES) + ' minuten</span>' +
+      '<button type="button" class="shell-btn shell-btn--ghost no-print" data-action="close-lesplan" aria-label="Sluit lesplan">Sluiten</button>' +
+      '</div>' +
       '</div>' +
       '<div class="lesplan-timeline" aria-hidden="true">' + timelineHtml + '</div>' +
       '<ol class="lesplan-phases">' + phasesHtml + '</ol>' +
@@ -2320,12 +2344,22 @@
 
     const toggleBtn = appEl.querySelector('[data-action="toggle-lesplan"]');
     const panelEl = appEl.querySelector('[data-panel="lesplan"]');
+    const closeBtn = appEl.querySelector('[data-action="close-lesplan"]');
     if (toggleBtn && panelEl) {
       toggleBtn.addEventListener('click', function () {
         const willShow = panelEl.hidden;
         panelEl.hidden = !willShow;
         toggleBtn.setAttribute('aria-expanded', willShow ? 'true' : 'false');
       });
+      if (closeBtn) {
+        closeBtn.addEventListener('click', function () {
+          panelEl.hidden = true;
+          toggleBtn.setAttribute('aria-expanded', 'false');
+          if (typeof toggleBtn.focus === 'function') {
+            toggleBtn.focus();
+          }
+        });
+      }
     }
   }
 
@@ -2362,6 +2396,7 @@
     let lastSpiekTrigger = null;
     let elapsedSeconds = 0;
     let sessionCompleted = false;
+    let sessionAttemptCounted = false;
     let currentHintTier = 0;
     let worstRetryMissionIndex = 0;
 
@@ -2441,9 +2476,9 @@
       getUiIconHtml('lightbulb', 18) + ' Spiekbriefje</button>' +
       '<button type="button" class="shell-btn" data-action="reset-mission">' +
       getUiIconHtml('reset', 18) + ' Opnieuw</button>' +
-      '<button type="button" class="shell-btn shell-btn--icon" data-action="toggle-audio" aria-pressed="' + (audio.isMuted() ? 'true' : 'false') + '" aria-label="' + (audio.isMuted() ? 'Geluid inschakelen' : 'Geluid dempen') + '" data-muted="' + (audio.isMuted() ? 'true' : 'false') + '">' +
+      '<button type="button" class="shell-btn shell-btn--icon" data-action="toggle-audio" aria-pressed="' + (audio.isMuted() ? 'true' : 'false') + '" aria-label="' + (audio.isMuted() ? 'Geluid inschakelen' : 'Geluid dempen') + '" title="' + (audio.isMuted() ? 'Geluid inschakelen' : 'Geluid dempen') + '" data-muted="' + (audio.isMuted() ? 'true' : 'false') + '">' +
       getUiIconHtml(audio.isMuted() ? 'sound-off' : 'sound-on', 18) + '</button>' +
-      '<button type="button" class="shell-btn shell-btn--icon" data-action="toggle-fullscreen" aria-pressed="false" aria-label="Volledig scherm">' +
+      '<button type="button" class="shell-btn shell-btn--icon" data-action="toggle-fullscreen" aria-pressed="false" aria-label="Volledig scherm" title="Volledig scherm">' +
       getUiIconHtml('fullscreen', 18) + '</button>' +
       '</div></div></section>' +
 
@@ -2581,7 +2616,7 @@
               '</div>' +
               '<div class="win11-titlebar__controls">' +
                 '<button type="button" class="win11-winbtn" data-win11-action="minimize" aria-label="Venster minimaliseren" title="Minimaliseren">─</button>' +
-                '<button type="button" class="win11-winbtn" data-win11-action="maximize" aria-label="Venster maximaliseren" title="Maximaliseren / Herstellen">□</button>' +
+                '<button type="button" class="win11-winbtn" data-win11-action="maximize" aria-pressed="false" aria-label="Venster maximaliseren" title="Maximaliseren">□</button>' +
                 '<button type="button" class="win11-winbtn win11-winbtn--close" data-win11-action="close" aria-label="Venster sluiten" title="Venster minimaliseren naar bureaublad">✕</button>' +
               '</div>' +
             '</div>' +
@@ -2701,6 +2736,14 @@
       '</div></div>' +
       '<p class="certificate-card__footer">ROC van Amsterdam | Flevoland · MBO College Westpoort — Microsoft 365 (Office 365) Studentvaardigheden (90 min praktijkles, slaagnorm ≥ 80%). Oefencertificaat / voortgangsbewijs voor intern onderwijsgebruik (Canvas LMS / BPV) — geen officieel Microsoft Office Specialist (MOS)-certificaat. Onafhankelijk onderwijsproject, niet verbonden aan Microsoft Corporation.</p>' +
       '</div>' +
+      '</section>' +
+
+      '<section class="print-locked-notice" data-role="print-locked-notice" aria-hidden="true">' +
+      '<div class="print-locked-notice__logo">' + getRocvaLogoHtml({ variant: 'light', compact: false }) + '</div>' +
+      '<h2 class="print-locked-notice__title">Oefencertificaat nog vergrendeld</h2>' +
+      '<p class="print-locked-notice__meta">' + escapeHtml('MBO Niveau ' + mergedLesson.level + ' · ' + mergedLesson.onderdeelLabel + ' (Week ' + mergedLesson.week + ') — ' + mergedLesson.title) + '</p>' +
+      '<p class="print-locked-notice__text">Rond alle praktijkopdrachten van deze les af met een eindscore van minimaal ' + PASS_THRESHOLD + '% om het oefencertificaat / voortgangsbewijs vrij te geven en als A4 PDF op te slaan.</p>' +
+      '<p class="print-locked-notice__tip"><strong>Tip voor docenten:</strong> Wil je het 90-minuten lesplan printen? Klik eerst op <em>Lesplan (90 min)</em> in de bovenbalk en druk daarna opnieuw op Printen.</p>' +
       '</section>';
 
     const scoreEl = appEl.querySelector('[data-metric="score"]');
@@ -3714,17 +3757,30 @@
             { cta: compCta }
           );
           if (storage && typeof storage.saveLessonResult === 'function' && mergedLesson.id) {
-            storage.saveLessonResult(mergedLesson.id, {
-              score: compStatus.metrics.score,
-              passed: compStatus.metrics.passed,
-              errors: compStatus.metrics.totalErrors,
-              completedMissions: compStatus.metrics.completedMissions,
-              totalMissions: compStatus.metrics.totalMissions,
-              timestamp: new Date().toISOString(),
-              independentMode: state.practiceMode === 'independent' && !state.usedGuidedHelp,
-              hintsUsed: state.hintsUsed,
-              attentionPoints: collectLessonAttentionPoints(state, 3),
-            });
+            const prevResult =
+              typeof storage.getLessonResult === 'function'
+                ? storage.getLessonResult(mergedLesson.id)
+                : null;
+            const skipPartialOverwrite = Boolean(
+              !compStatus.metrics.allMissionsCompleted &&
+              prevResult &&
+              prevResult.passed === true
+            );
+            if (!skipPartialOverwrite) {
+              storage.saveLessonResult(mergedLesson.id, {
+                score: compStatus.metrics.score,
+                passed: compStatus.metrics.passed,
+                errors: compStatus.metrics.totalErrors,
+                completedMissions: compStatus.metrics.completedMissions,
+                totalMissions: compStatus.metrics.totalMissions,
+                timestamp: new Date().toISOString(),
+                independentMode: state.practiceMode === 'independent' && !state.usedGuidedHelp,
+                hintsUsed: state.hintsUsed,
+                attentionPoints: collectLessonAttentionPoints(state, 3),
+                countAttempt: !sessionAttemptCounted,
+              });
+              sessionAttemptCounted = true;
+            }
           }
           audio.playTone(compStatus.gate.unlocked ? 'complete' : 'success');
         },
@@ -3879,6 +3935,9 @@
         if (!target) {
           return;
         }
+        if (sessionCompleted) {
+          sessionAttemptCounted = false;
+        }
         applyMissionReset(state, target.id);
         mountMission(idx);
         setFeedback(
@@ -3968,12 +4027,30 @@
       });
     }
 
-    // Wire Lesplan toggle
+    // Wire Lesplan toggle & close button
+    function setLesplanOpen(isOpen, restoreFocus) {
+      if (!lesplanPanel) {
+        return;
+      }
+      const open = Boolean(isOpen);
+      lesplanPanel.hidden = !open;
+      if (lesplanBtn) {
+        lesplanBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open && restoreFocus && typeof lesplanBtn.focus === 'function') {
+          lesplanBtn.focus();
+        }
+      }
+    }
+
     if (lesplanBtn && lesplanPanel) {
       lesplanBtn.addEventListener('click', function () {
-        const willOpen = lesplanPanel.hidden;
-        lesplanPanel.hidden = !willOpen;
-        lesplanBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+        setLesplanOpen(lesplanPanel.hidden, false);
+      });
+    }
+    const closeLesplanBtn = appEl.querySelector('[data-action="close-lesplan"]');
+    if (closeLesplanBtn) {
+      closeLesplanBtn.addEventListener('click', function () {
+        setLesplanOpen(false, true);
       });
     }
 
@@ -4060,6 +4137,9 @@
         if (!target) {
           return;
         }
+        if (sessionCompleted) {
+          sessionAttemptCounted = false;
+        }
         applyMissionReset(state, target.id);
         mountMission(worstRetryMissionIndex);
         setFeedback(
@@ -4075,6 +4155,7 @@
         applyLessonReset(state);
         elapsedSeconds = 0;
         sessionCompleted = false;
+        sessionAttemptCounted = false;
         if (sessionTimerEl) {
           sessionTimerEl.textContent = '00:00';
         }
@@ -4087,9 +4168,11 @@
     if (audioBtn) {
       audioBtn.addEventListener('click', function () {
         const isNowMuted = audio.toggle();
+        const label = isNowMuted ? 'Geluid inschakelen' : 'Geluid dempen';
         audioBtn.setAttribute('aria-pressed', isNowMuted ? 'true' : 'false');
         audioBtn.setAttribute('data-muted', isNowMuted ? 'true' : 'false');
-        audioBtn.setAttribute('aria-label', isNowMuted ? 'Geluid inschakelen' : 'Geluid dempen');
+        audioBtn.setAttribute('aria-label', label);
+        audioBtn.setAttribute('title', label);
         audioBtn.innerHTML = getUiIconHtml(isNowMuted ? 'sound-off' : 'sound-on', 18);
       });
     }
@@ -4100,8 +4183,10 @@
         return;
       }
       const isFs = Boolean(document.fullscreenElement);
+      const label = isFs ? 'Volledig scherm verlaten' : 'Volledig scherm';
       fullscreenBtn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
-      fullscreenBtn.setAttribute('aria-label', isFs ? 'Volledig scherm verlaten' : 'Volledig scherm');
+      fullscreenBtn.setAttribute('aria-label', label);
+      fullscreenBtn.setAttribute('title', label);
     }
 
     if (fullscreenBtn) {
@@ -4180,12 +4265,34 @@
 
     // Wire interactive Windows 11 Desktop controls (Minimize, Maximize, Restore, Start Menu, Taskbar)
     const winStartBtn = appEl.querySelector('[data-win11-action="toggle-start"]');
-    function setWinStartOpen(isOpen) {
+    const winMaxBtn = appEl.querySelector('[data-win11-action="maximize"]');
+
+    function syncWinMaximizeState() {
+      const isMax = Boolean(winDesktopEl && winDesktopEl.classList.contains('is-win-maximized'));
+      if (winMaxBtn) {
+        winMaxBtn.setAttribute('aria-pressed', isMax ? 'true' : 'false');
+        winMaxBtn.setAttribute('aria-label', isMax ? 'Venster herstellen' : 'Venster maximaliseren');
+        winMaxBtn.setAttribute('title', isMax ? 'Herstellen' : 'Maximaliseren');
+      }
+    }
+
+    function setWinStartOpen(isOpen, options) {
+      const opts = isPlainObject(options) ? options : {};
+      const open = Boolean(isOpen);
+      const wasOpen = Boolean(winStartMenuEl && !winStartMenuEl.hidden);
       if (winStartMenuEl) {
-        winStartMenuEl.hidden = !isOpen;
+        winStartMenuEl.hidden = !open;
       }
       if (winStartBtn) {
-        winStartBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        winStartBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      if (open && !wasOpen && winStartMenuEl) {
+        const firstApp = winStartMenuEl.querySelector('.win11-start-app');
+        if (firstApp && typeof firstApp.focus === 'function') {
+          firstApp.focus();
+        }
+      } else if (!open && wasOpen && opts.restoreFocus && winStartBtn && typeof winStartBtn.focus === 'function') {
+        winStartBtn.focus();
       }
     }
 
@@ -4203,11 +4310,12 @@
           if (winDesktopEl) {
             winDesktopEl.classList.toggle('is-win-maximized');
           }
+          syncWinMaximizeState();
           restoreWinWindow();
         } else if (act === 'toggle-start') {
           setWinStartOpen(Boolean(winStartMenuEl && winStartMenuEl.hidden));
         } else if (act === 'close-start') {
-          setWinStartOpen(false);
+          setWinStartOpen(false, { restoreFocus: true });
         }
       });
     }
@@ -4251,17 +4359,23 @@
       }
       if (winStartMenuEl && !winStartMenuEl.hidden) {
         event.preventDefault();
-        setWinStartOpen(false);
+        setWinStartOpen(false, { restoreFocus: true });
         return;
       }
       if (winDesktopEl && winDesktopEl.classList.contains('is-win-maximized')) {
         event.preventDefault();
         winDesktopEl.classList.remove('is-win-maximized');
+        syncWinMaximizeState();
         return;
       }
       if (spiekModal && !spiekModal.hidden) {
         event.preventDefault();
         closeSpiekbriefje();
+        return;
+      }
+      if (lesplanPanel && !lesplanPanel.hidden) {
+        event.preventDefault();
+        setLesplanOpen(false, true);
       }
     }
 
@@ -4474,6 +4588,7 @@
     getChecklistProgress,
     buildStartFeedback,
     formatElapsedTimer,
+    resolveMissionLeerdoel,
     parseWerkopdracht,
     buildProgressiveHints,
     buildMissionTakeaway,
@@ -4544,6 +4659,7 @@
       getChecklistProgress,
       buildStartFeedback,
       formatElapsedTimer,
+      resolveMissionLeerdoel,
       parseWerkopdracht,
       buildProgressiveHints,
       buildMissionTakeaway,

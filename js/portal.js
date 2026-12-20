@@ -419,6 +419,21 @@
     return { lesson: bestLesson, result: bestResult };
   }
 
+  function isIncompletePartialResult(res) {
+    if (!res || typeof res !== 'object' || res.passed === true) {
+      return false;
+    }
+    const totalM =
+      typeof res.totalMissions === 'number' && Number.isFinite(res.totalMissions)
+        ? Math.max(0, Math.round(res.totalMissions))
+        : 0;
+    const doneM =
+      typeof res.completedMissions === 'number' && Number.isFinite(res.completedMissions)
+        ? Math.max(0, Math.round(res.completedMissions))
+        : 0;
+    return totalM > 0 && doneM < totalM;
+  }
+
   function getNextRecommendedLesson(storage, curriculum) {
     const curr = curriculum || getCurriculum();
     if (!curr || !storage || typeof storage.getAllResults !== 'function') {
@@ -438,7 +453,13 @@
       if (!lesson || !res || typeof res !== 'object') {
         continue;
       }
-      if (res.passed !== true && typeof res.score === 'number' && Number.isFinite(res.score) && res.score < 80) {
+      if (
+        res.passed !== true &&
+        !isIncompletePartialResult(res) &&
+        typeof res.score === 'number' &&
+        Number.isFinite(res.score) &&
+        res.score < 80
+      ) {
         retryLessons.push({ lesson, result: res });
       }
     }
@@ -681,6 +702,10 @@
     const passportBody = doc.getElementById('passport-table-body');
     const studentInput = doc.getElementById('student-name-input');
     const printPassportBtn = doc.querySelector('[data-action="print-passport"]');
+    const exportBackupBtn = doc.querySelector('[data-action="export-backup"]');
+    const importBackupBtn = doc.querySelector('[data-action="import-backup-trigger"]');
+    const importBackupInput = doc.querySelector('[data-input="import-backup"]');
+    const backupStatusEl = doc.querySelector('[data-role="backup-status"]');
     const storageNotice = doc.querySelector('[data-role="storage-notice"]');
     const portalStatus = doc.querySelector('[data-role="portal-status"]');
     const resetOpenBtn = doc.querySelector('[data-action="reset-progress-open"]');
@@ -774,7 +799,7 @@
               '<div class="module-card__progress" data-module-progress="' + escapeAttr(mod.id) + '">' +
               '<div class="module-card__progress-row">' +
               '<span data-module-progress-text="' + escapeAttr(mod.id) + '">0 / 5 weken voltooid</span>' +
-              '<span data-module-cert-badge="' + escapeAttr(mod.id) + '" class="badge badge--success-solid" hidden>Certificaat ≥ 80%</span>' +
+              '<span data-module-cert-badge="' + escapeAttr(mod.id) + '" class="badge badge--success-solid" hidden>Oefencertificaat ≥ 80%</span>' +
               '</div>' +
               '<div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-label="Voortgang ' + escapeAttr(mod.title) + '" data-module-bar="' + escapeAttr(mod.id) + '">' +
               '<div class="progress-fill" style="width: 0%;"></div>' +
@@ -952,6 +977,14 @@
           if (itemEl) {
             itemEl.setAttribute('data-status', 'passed');
           }
+        } else if (res && isIncompletePartialResult(res)) {
+          const doneM = Math.max(0, Math.round(res.completedMissions || 0));
+          const totalM = Math.max(1, Math.round(res.totalMissions || 0));
+          statusEl.className = 'lesson-link__status lesson-link__status--inprogress';
+          statusEl.textContent = 'Bezig · ' + doneM + '/' + totalM;
+          if (itemEl) {
+            itemEl.setAttribute('data-status', 'open');
+          }
         } else if (res) {
           const attemptSuffix = res.attempts && res.attempts > 1 ? ' (' + res.attempts + '×)' : '';
           statusEl.className = 'lesson-link__status lesson-link__status--progress';
@@ -992,10 +1025,19 @@
               resumeBtnText.textContent = 'Start volgende week';
             }
           } else {
-            const statusWord = rec.previousResult && rec.previousResult.passed ? 'Behaald' : 'Herkansen';
-            const scorePart = rec.previousResult && Number.isFinite(rec.previousResult.score)
-              ? ' · ' + rec.previousResult.score + '%'
-              : '';
+            let statusSummary = 'Herkansen';
+            if (rec.previousResult && rec.previousResult.passed) {
+              const scorePart = Number.isFinite(rec.previousResult.score)
+                ? ' · ' + rec.previousResult.score + '%'
+                : '';
+              statusSummary = 'Behaald' + scorePart;
+            } else if (rec.previousResult && isIncompletePartialResult(rec.previousResult)) {
+              const doneM = Math.max(0, Math.round(rec.previousResult.completedMissions || 0));
+              const totalM = Math.max(1, Math.round(rec.previousResult.totalMissions || 0));
+              statusSummary = 'Bezig · ' + doneM + '/' + totalM;
+            } else if (rec.previousResult && Number.isFinite(rec.previousResult.score)) {
+              statusSummary = 'Herkansen · ' + rec.previousResult.score + '%';
+            }
             if (resumeBadge) {
               resumeBadge.textContent = 'Laatst geoefend';
             }
@@ -1003,7 +1045,7 @@
               resumeLabel.textContent =
                 'Niveau ' + rec.lesson.level + ' · ' + rec.lesson.onderdeelLabel +
                 ' (Week ' + rec.lesson.week + ') — ' + rec.lesson.title +
-                ' (' + statusWord + scorePart + ')';
+                ' (' + statusSummary + ')';
             }
             if (resumeBtnText) {
               resumeBtnText.textContent = 'Ga verder waar je gebleven was';
@@ -1072,13 +1114,14 @@
         fBtn.setAttribute('aria-pressed', fVal === activeFilter ? 'true' : 'false');
       }
 
-      const rawQuery = portalSearchInput ? safeString(portalSearchInput.value).trim().toLowerCase() : '';
+      const displayQuery = portalSearchInput ? safeString(portalSearchInput.value).trim() : '';
+      const rawQuery = displayQuery.toLowerCase();
       const searchTokens = rawQuery ? rawQuery.split(/\s+/) : [];
       const hasActiveFilter = activeFilter !== 'alle' || searchTokens.length > 0;
 
-      let activeVisibleCount = 0;
-      let activeTotalCount = 0;
-      const otherMatchingLevels = [];
+      const panelVisibleCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+      const panelTotalCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
+
       for (let p = 1; p <= 4; p += 1) {
         const panel = doc.getElementById('level-panel-' + p);
         if (!panel) {
@@ -1114,18 +1157,70 @@
           }
           card.hidden = hasActiveFilter && cardVisible === 0;
         }
-        const emptyEl = panel.querySelector('[data-level-empty="' + p + '"]');
-        if (emptyEl) {
-          emptyEl.hidden = !hasActiveFilter || panelVisible > 0;
-        }
-        if (p === currentLevelNum) {
-          activeVisibleCount = panelVisible;
-          activeTotalCount = panelTotal;
-        } else if (panelVisible > 0) {
-          otherMatchingLevels.push('Niveau ' + p);
-        }
+        panelVisibleCounts[p] = panelVisible;
+        panelTotalCounts[p] = panelTotal;
       }
 
+      const otherMatchingLevels = [];
+      for (let p = 1; p <= 4; p += 1) {
+        const panel = doc.getElementById('level-panel-' + p);
+        if (!panel) {
+          continue;
+        }
+        if (p !== currentLevelNum && panelVisibleCounts[p] > 0) {
+          otherMatchingLevels.push('Niveau ' + p);
+        }
+        const emptyEl = panel.querySelector('[data-level-empty="' + p + '"]');
+        if (!emptyEl) {
+          continue;
+        }
+        if (!hasActiveFilter || panelVisibleCounts[p] > 0) {
+          emptyEl.hidden = true;
+          continue;
+        }
+        emptyEl.hidden = false;
+        const jumpButtons = [];
+        for (let q = 1; q <= 4; q += 1) {
+          if (q !== p && panelVisibleCounts[q] > 0) {
+            const cnt = panelVisibleCounts[q];
+            jumpButtons.push(
+              '<button type="button" class="btn btn--secondary portal-empty-jump-btn" data-jump-level="' +
+              q +
+              '">Bekijk Niveau ' +
+              q +
+              ' (' +
+              cnt +
+              (cnt === 1 ? ' les' : ' lessen') +
+              ')</button>'
+            );
+          }
+        }
+        let msgHtml;
+        if (jumpButtons.length > 0) {
+          msgHtml =
+            'Geen lessen gevonden op Niveau ' +
+            p +
+            (displayQuery ? ' voor "' + escapeHtml(displayQuery) + '"' : '') +
+            '. Wel gevonden in een ander MBO-niveau:';
+        } else if (displayQuery) {
+          msgHtml = 'Geen lessen gevonden voor "' + escapeHtml(displayQuery) + '" met het huidige filter.';
+        } else {
+          msgHtml = 'Geen lessen op Niveau ' + p + ' met deze voortgangsstatus.';
+        }
+        const resetActionBtn =
+          '<button type="button" class="btn btn--primary portal-empty-reset-btn" data-action="reset-portal-filters">Filters &amp; zoekopdracht wissen</button>';
+        emptyEl.innerHTML =
+          '<p class="portal-filter-empty__msg">' +
+          msgHtml +
+          '</p>' +
+          '<div class="portal-filter-empty__actions">' +
+          jumpButtons.join('') +
+          resetActionBtn +
+          '</div>';
+      }
+
+      const activeVisibleCount = panelVisibleCounts[currentLevelNum] || 0;
+      const activeTotalCount = panelTotalCounts[currentLevelNum] || 0;
       if (filterSummaryEl) {
         if (!hasActiveFilter) {
           filterSummaryEl.textContent = '';
@@ -1200,6 +1295,137 @@
       });
     }
 
+    // Wire Offline JSON Progress Backup (Export via Blob + Import via FileReader; zero network calls)
+    function announceBackupStatus(message, isError) {
+      if (backupStatusEl) {
+        backupStatusEl.textContent = message;
+        backupStatusEl.classList.toggle('backup-status--error', Boolean(isError));
+        backupStatusEl.hidden = !message;
+      }
+      if (portalStatus && message) {
+        portalStatus.textContent = message;
+      }
+    }
+
+    if (exportBackupBtn) {
+      exportBackupBtn.addEventListener('click', function () {
+        if (!storage || typeof storage.exportBackup !== 'function') {
+          announceBackupStatus('Back-upfunctie is niet beschikbaar in deze sessie.', true);
+          return;
+        }
+        try {
+          const payload = storage.exportBackup();
+          const jsonText = JSON.stringify(payload, null, 2);
+          const dateSlug = new Date().toISOString().slice(0, 10);
+          const fileName = 'o365-voortgang-backup-' + dateSlug + '.json';
+          const lessonCount = payload && payload.results ? Object.keys(payload.results).length : 0;
+
+          const BlobCtor = global && typeof global.Blob === 'function' ? global.Blob : null;
+          if (BlobCtor && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+            const blob = new BlobCtor([jsonText], { type: 'application/json;charset=utf-8' });
+            const objUrl = URL.createObjectURL(blob);
+            const dlLink = doc.createElement('a');
+            dlLink.href = objUrl;
+            dlLink.download = fileName;
+            dlLink.style.display = 'none';
+            doc.body.appendChild(dlLink);
+            dlLink.click();
+            if (dlLink.parentNode) {
+              dlLink.parentNode.removeChild(dlLink);
+            }
+            if (typeof URL.revokeObjectURL === 'function') {
+              if (typeof setTimeout === 'function') {
+                setTimeout(function () {
+                  try {
+                    URL.revokeObjectURL(objUrl);
+                  } catch (_revErr) {}
+                }, 1000);
+              } else {
+                URL.revokeObjectURL(objUrl);
+              }
+            }
+            announceBackupStatus(
+              'Voortgangsback-up gedownload (' +
+              lessonCount +
+              (lessonCount === 1 ? ' les' : ' lessen') +
+              ' opgeslagen als ' +
+              fileName +
+              ').',
+              false
+            );
+          } else {
+            announceBackupStatus('Downloaden wordt niet ondersteund door deze browser.', true);
+          }
+        } catch (_err) {
+          announceBackupStatus('Kon de voortgangsback-up niet aanmaken.', true);
+        }
+      });
+    }
+
+    if (importBackupBtn && importBackupInput) {
+      importBackupBtn.addEventListener('click', function () {
+        importBackupInput.value = '';
+        importBackupInput.click();
+      });
+
+      importBackupInput.addEventListener('change', function () {
+        const file = importBackupInput.files && importBackupInput.files[0];
+        if (!file) {
+          return;
+        }
+        if (file.size > 524288) {
+          announceBackupStatus('Back-up laden mislukt: bestand is groter dan 512 KB.', true);
+          importBackupInput.value = '';
+          return;
+        }
+        const FileReaderCtor = global && typeof global.FileReader === 'function' ? global.FileReader : null;
+        if (!FileReaderCtor) {
+          announceBackupStatus('Bestanden lokaal inlezen wordt niet ondersteund door deze browser.', true);
+          importBackupInput.value = '';
+          return;
+        }
+        const reader = new FileReaderCtor();
+        reader.onload = function () {
+          if (!storage || typeof storage.importBackup !== 'function') {
+            announceBackupStatus('Back-upfunctie is niet beschikbaar in deze sessie.', true);
+            return;
+          }
+          const rawText = typeof reader.result === 'string' ? reader.result : '';
+          const res = storage.importBackup(rawText);
+          if (res && res.ok) {
+            const restoredName = typeof storage.getStudentName === 'function' ? storage.getStudentName() : '';
+            if (studentInput) {
+              studentInput.value = restoredName;
+            }
+            updatePassportStudentName(restoredName);
+            refreshProgress();
+            const reflPart =
+              res.importedReflections > 0
+                ? ' en ' + res.importedReflections + ' BPV-reflectie' + (res.importedReflections === 1 ? '' : 's')
+                : '';
+            announceBackupStatus(
+              'Back-up geladen: ' +
+              res.importedLessons +
+              (res.importedLessons === 1 ? ' les' : ' lessen') +
+              reflPart +
+              ' hersteld.',
+              false
+            );
+          } else {
+            announceBackupStatus(
+              'Back-up laden mislukt: ' + (res && res.error ? res.error : 'ongeldig bestand.'),
+              true
+            );
+          }
+        };
+        reader.onerror = function () {
+          announceBackupStatus('Back-up laden mislukt: kon het bestand niet lezen.', true);
+        };
+        reader.readAsText(file, 'UTF-8');
+        importBackupInput.value = '';
+      });
+    }
+
     // Wire two-step inline reset confirmation (ZERO window.confirm!)
     function closeResetConfirm(restoreFocus) {
       if (resetConfirmPanel) {
@@ -1239,6 +1465,7 @@
         updatePassportStudentName('');
         refreshProgress();
         closeResetConfirm(true);
+        announceBackupStatus('', false);
         if (portalStatus) {
           portalStatus.textContent = 'Alle opgeslagen voortgang is gewist.';
         }
@@ -1303,6 +1530,43 @@
           }, 80);
         } else {
           applyPortalFilter();
+        }
+      });
+    }
+
+    if (panelsHost) {
+      panelsHost.addEventListener('click', function (event) {
+        const target = event && event.target && typeof event.target.closest === 'function'
+          ? event.target
+          : null;
+        if (!target) {
+          return;
+        }
+        const jumpBtn = target.closest('[data-jump-level]');
+        if (jumpBtn) {
+          const targetLevel = normalizeLevelNumber(jumpBtn.getAttribute('data-jump-level'));
+          if (targetLevel !== null) {
+            activateLevel(targetLevel, true);
+            const activeTab = doc.getElementById('tab-level-' + targetLevel);
+            if (activeTab && typeof activeTab.focus === 'function') {
+              activeTab.focus();
+            }
+          }
+          return;
+        }
+        const resetFilterBtn = target.closest('[data-action="reset-portal-filters"]');
+        if (resetFilterBtn) {
+          activeFilter = 'alle';
+          if (portalSearchInput) {
+            portalSearchInput.value = '';
+          }
+          applyPortalFilter();
+          if (portalStatus) {
+            portalStatus.textContent = 'Filters en zoekopdracht zijn gewist.';
+          }
+          if (portalSearchInput && typeof portalSearchInput.focus === 'function') {
+            portalSearchInput.focus();
+          }
         }
       });
     }
@@ -1478,6 +1742,15 @@
             })
             .join('');
 
+          const bpvList = Array.isArray(lesson.bpvReflectie) ? lesson.bpvReflectie : [];
+          const bpvHtml = bpvList.length > 0
+            ? '<div class="docent-bpv-box" data-role="docent-bpv-reflectie">' +
+              '<h4 class="lesson-plan-details__heading">BPV-reflectievragen</h4>' +
+              '<ul class="leerdoelen-list docent-bpv-list">' +
+              bpvList.map(function (q) { return '<li>' + escapeHtml(q) + '</li>'; }).join('') +
+              '</ul></div>'
+            : '';
+
           const examLaunchUrl = lesson.playerUrl + (lesson.playerUrl.indexOf('?') === -1 ? '?mode=independent' : '&mode=independent');
 
           return (
@@ -1504,6 +1777,7 @@
             '<div class="lesson-plan-details__body">' +
             '<div><h4 class="lesson-plan-details__heading">Leerdoelen</h4><ul class="leerdoelen-list">' + leerdoelenHtml + '</ul></div>' +
             '<div><h4 class="lesson-plan-details__heading">Lesopbouw (90 minuten)</h4><ol class="lesopbouw-list">' + phasesHtml + '</ol><p class="lesopbouw-total">Totaal: ' + lesson.durationMinutes + ' minuten</p></div>' +
+            bpvHtml +
             '<div class="docent-tip-box">' + (icons ? icons.uiIcon('lightbulb', { size: 18 }) : '') + '<div><strong>Docenttip:</strong> ' + escapeHtml(lesson.docenttips) + '</div></div>' +
             '<p class="docent-standalone-path">Vergrendeld Canvas-bestand: <code>' + escapeHtml(lesson.standaloneUrl + '?embed=true') + '</code></p>' +
             '</div></details>' +
@@ -1888,7 +2162,7 @@
         ? icons.rocvaLogo({ variant: 'light', compact: true })
         : '';
       const examPill = lesson.isExam
-        ? '<span class="badge badge--red">Week 5 · Praktijkproef (≥ 80% PDF-certificaat)</span>'
+        ? '<span class="badge badge--red">Week 5 · Praktijkproef (≥ 80% PDF-oefencertificaat)</span>'
         : '<span class="badge badge--neutral">Week ' + lesson.week + ' · 90 min</span>';
 
       const phasesHtml = lesson.lesopbouw
@@ -2194,6 +2468,7 @@
     buildEmbedSnippet,
     formatDutchDate,
     computeOverallStats,
+    isIncompletePartialResult,
     getResumeLesson,
     getNextRecommendedLesson,
     collectPortalAttentionPoints,

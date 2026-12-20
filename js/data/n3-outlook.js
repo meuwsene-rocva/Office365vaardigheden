@@ -22,8 +22,8 @@
     ],
     "leerdoelen": [
       "Bouwt automatische Outlook-regels waarmee facturen en systeemmeldingen direct naar de juiste map verplaatst worden.",
-      "Labelt berichten consequent met kleurcategorieën (bijv. Urgent, Project, Facturatie) voor direct overzicht.",
-      "Gebruikt gerichte zoekfilters op afzender, bijlage en trefwoord om in seconden een specifieke mail terug te vinden."
+      "Labelt berichten consequent met kleurcategorieën en een opvolgvlag voor direct actieoverzicht.",
+      "Automatiseert de archivering van terugkerende stage-updates door een postvakregel direct op bestaande inboxberichten uit te voeren."
     ],
     "lesopbouw": [
       {
@@ -237,9 +237,9 @@
       "2.4 (Niveau B)"
     ],
     "leerdoelen": [
-      "Leest de beschikbaarheid van meerdere deelnemers af in de Planningassistent en kiest een conflictvrij tijdslot.",
-      "Boekt een beschikbare vergaderruimte én activeert een Microsoft Teams-vergaderlink voor hybride deelnemers.",
-      "Configureert een terugkerende vergaderreeks met heldere agenda, vereiste versus optionele deelnemers en einddatum."
+      "Plant een terugkerende hybride teamvergadering op een conflictvrij tijdslot met zowel een fysieke vergaderruimte als een Teams-link.",
+      "Stelt agendamachtigingen AVG-bewust in op Alleen bezet/beschikbaar en plant vertrouwelijke klantgesprekken zonder dubbele boeking.",
+      "Verstuurt tijdig een zakelijke bevestigingsmail met de vergaderagenda als PDF-bijlage aan het projectteam."
     ],
     "lesopbouw": [
       {
@@ -359,6 +359,8 @@
             "c2": {
               "type": "eventScheduled",
               "titleIncludes": "projectoverleg",
+              "requireRecurring": true,
+              "notTime": "09:00",
               "requireRoom": true,
               "requireTeamsLink": true
             }
@@ -443,8 +445,8 @@
         "id": "n3-outlook-w2-m3",
         "title": "Opdracht 3: Bevestigingsmail met vergaderagenda versturen",
         "engine": "outlook",
-        "briefing": "Verstuur via \"+ Nieuwe e-mail\" de vergaderagenda naar \"projectteam@westpoort.nl\" met onderwerp \"Agenda projectoverleg\" en bijlage zodat elke deelnemer zich kan voorbereiden.",
-        "hint": "Vergeet de bijlage niet toe te voegen voordat je verzendt.",
+        "briefing": "Verstuur via \"+ Nieuwe e-mail\" de vergaderagenda naar \"projectteam@westpoort.nl\" met onderwerp \"Agenda projectoverleg\" en bijlage \"Agenda_Projectoverleg.pdf\" zodat elke deelnemer zich kan voorbereiden.",
+        "hint": "Vergeet de bijlage \"Agenda_Projectoverleg.pdf\" niet toe te voegen voordat je verzendt.",
         "checklist": [
           {
             "id": "c1",
@@ -517,9 +519,9 @@
       "2.1 (Niveau B)"
     ],
     "leerdoelen": [
-      "Maakt en onderhoudt een contactgroep (distributielijst) zodat het hele projectteam in één keer foutloos gemaild wordt.",
-      "Markeert actie-e-mails met opvolgvlaggen en concrete vervaldatums zodat geen enkele klantbelofte wegzakt.",
-      "Beheert openstaande en voltooide taken overzichtelijk binnen het Taken-overzicht van Outlook."
+      "Maakt een afdelingscontactgroep aan zodat het projectteam in één keer bereikbaar is en legt direct de weekactie als taak vast.",
+      "Zet inkomende klantverzoeken om in opvolgvlaggen en concrete opvolgtaken zodat geen enkele afspraak wegzakt.",
+      "Configureert een volledige zakelijke handtekening en verstuurt een overzichtelijke statusupdate aan de leidinggevende."
     ],
     "lesopbouw": [
       {
@@ -770,9 +772,9 @@
       "2.6 (Niveau B)"
     ],
     "leerdoelen": [
-      "Stelt een rustige, oplossingsgerichte zakelijke reactie op bij een geëscaleerde klantklacht met behoud van professionele toon.",
-      "Beoordeelt gevaarlijke bestandsextensies (zoals .docm, .xlsm, .zip, .exe) en dubbele extensies in inkomende mailbijlagen.",
-      "Inspecteert domeinafwijkingen in afzender en reply-to-adres en blokkeert en rapporteert kwaadaardige berichten correct."
+      "Beoordeelt gevaarlijke macro- en uitvoerbare bijlagen via e-mailheaders, meldt phishing en escaleert het incident bij ICT-beveiliging.",
+      "Schrijft een rustige, feitelijke zakelijke escalatiemail met professionele handtekening naar een leverancier bij leveringsproblemen.",
+      "Plant bij een verstoorde levering direct een conflictvrij spoedoverleg met Microsoft Teams-link in voor teamleider en inkoop."
     ],
     "lesopbouw": [
       {
@@ -823,9 +825,9 @@
     "missions": [
       {
         "id": "n3-outlook-w4-m1",
-        "title": "Opdracht 1: Verdachte bijlage inspecteren, phishing melden en escaleren",
+        "title": "Opdracht 1: Verdachte bijlage inspecteren, escaleren en phishing melden",
         "engine": "outlook",
-        "briefing": "In Postvak IN staat een dreigmail met een verdachte bijlage met dubbele extensie. Open de bijlage NIET, maar inspecteer de headers, meld het bericht als phishing én klik op \"Melden bij ICT-beveiliging\".",
+        "briefing": "In Postvak IN staat een dreigmail met een verdachte bijlage met dubbele extensie. Open de bijlage NIET, maar inspecteer de headers, klik op \"Melden bij ICT-beveiliging\" én meld het bericht als phishing.",
         "hint": "Selecteer de phishingmail → Headers inspecteren → Melden bij ICT-beveiliging → Phishing melden.",
         "checklist": [
           {
@@ -834,11 +836,11 @@
           },
           {
             "id": "c2",
-            "label": "Verdachte e-mail gemeld als phishing"
+            "label": "Incident geëscaleerd bij ICT-beveiliging"
           },
           {
             "id": "c3",
-            "label": "Incident geëscaleerd bij ICT-beveiliging"
+            "label": "Verdachte e-mail gemeld als phishing"
           }
         ],
         "config": {
@@ -881,11 +883,11 @@
               "emailId": "m2"
             },
             "c2": {
-              "type": "phishingReported",
-              "emailId": "m2"
+              "type": "incidentEscalated"
             },
             "c3": {
-              "type": "incidentEscalated"
+              "type": "phishingReported",
+              "emailId": "m2"
             }
           }
         }
@@ -1019,6 +1021,7 @@
             "c2": {
               "type": "eventScheduled",
               "titleIncludes": "spoedoverleg",
+              "notTime": "09:00",
               "requireTeamsLink": true
             }
           }
@@ -1046,9 +1049,9 @@
       "4.1 (Niveau B)"
     ],
     "leerdoelen": [
-      "Configureert automatische inboxregels, kleurcategorieën, contactgroep en taken met opvolgvlag voor een druk kantoorpostvak.",
-      "Plant een conflictvrije terugkerende vergadering met ruimte en Teams-link en weert verdachte macro- en phishingmails.",
-      "Behaalt minimaal 80% op de Praktijkproef Outlook Niveau 3 (MO-400) en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Automatiseert postvakordening met een werkende Outlook-regel en elimineert een verdachte phishingmail zonder deze te beantwoorden.",
+      "Plant een terugkerend hybride afdelingsoverleg met vergaderruimte en richt direct een teamcontactgroep en opvolgtaak in.",
+      "Verstuurt een extern kwartaalbericht AVG-veilig via BCC met gecontroleerde bijlage en zakelijke handtekening (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {
@@ -1252,8 +1255,8 @@
         "id": "n3-outlook-w5-m3",
         "title": "Praktijkproef MO-400 (3): AVG-veilige BCC-mail met bijlage en handtekening",
         "engine": "outlook",
-        "briefing": "De afdeling communicatie vraagt je het kwartaaloverzicht naar 35 externe relaties te mailen. Verstuur een externe mailing met onderwerp \"Kwartaalbericht\" via BCC, inclusief bijlage en zakelijke handtekening.",
-        "hint": "Gebruik \"+ Nieuwe e-mail\", vul BCC, voeg bijlage en handtekening toe en verzend.",
+        "briefing": "De afdeling communicatie vraagt je het kwartaaloverzicht naar 35 externe relaties te mailen. Verstuur een externe mailing met onderwerp \"Kwartaalbericht\" via BCC, inclusief bijlage \"Kwartaalbericht_Q2_2026.pdf\" en zakelijke handtekening.",
+        "hint": "Gebruik \"+ Nieuwe e-mail\", vul BCC in, voeg bijlage \"Kwartaalbericht_Q2_2026.pdf\" en handtekening toe en verzend.",
         "checklist": [
           {
             "id": "c1",

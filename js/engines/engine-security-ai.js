@@ -447,6 +447,7 @@
         cpFeedback: '',
         cpScope: 'work',
         lastInspectedClaim: null,
+        inspectedClaims: {},
       };
     }
     const ui = freshUi();
@@ -716,7 +717,7 @@
 
     function detectPii() {
       return PII_TYPES.map(function (t) {
-        const hits = state.avg.spans.filter(function (sp) { return t.re.test(sp.text); });
+        const hits = state.avg.spans.filter(function (sp) { return sp.isPii && t.re.test(sp.text); });
         return { type: t, hits: hits, allRedacted: hits.length > 0 && hits.every(function (sp) { return sp.redacted; }) };
       }).filter(function (d) { return d.hits.length > 0; });
     }
@@ -855,6 +856,7 @@
       const p = state.phishing;
       const hotByClass = {};
       p.flags.forEach(function (fl) {
+        if (!fl.isRedFlag) return;
         const cls = classifyFlag(fl.label);
         if (cls && !hotByClass[cls]) hotByClass[cls] = fl;
       });
@@ -989,10 +991,14 @@
       const allHallsFound = totalHalls > 0 && flaggedHalls === totalHalls;
 
       const claims = c.aiOutputs.map(function (o, idx) {
-        const citeHtml = o.isHallucination
-          ? ' <span class="sec-cop-unverified">[Bron controleren]</span>'
-          : ' <sup class="sec-cop-cite">' + ((idx % 2) + 1) + '</sup>';
-        const showExplain = (o.flagged || ui.lastInspectedClaim === o.id) && (o.explanation || o.flagged);
+        const isInspected = Boolean(ui.inspectedClaims && ui.inspectedClaims[o.id]) || ui.lastInspectedClaim === o.id;
+        let citeHtml = ' <span class="sec-cop-unverified">[Bron controleren]</span>';
+        if (o.flagged) {
+          citeHtml = ' <span class="sec-cop-unverified">[Geen geverifieerde bron]</span>';
+        } else if (isInspected && !o.isHallucination) {
+          citeHtml = ' <sup class="sec-cop-cite">' + ((idx % 2) + 1) + '</sup>';
+        }
+        const showExplain = (o.flagged || ui.lastInspectedClaim === o.id || (isInspected && !o.isHallucination)) && (o.explanation || o.flagged);
         const explainText = o.explanation
           ? o.explanation
           : (o.flagged ? 'Geen betrouwbare bron gevonden voor deze bewering — controleer AI-output altijd tegen officiële werkdocumenten.' : '');
@@ -1280,9 +1286,7 @@
               ? ('Zwak patroon gedetecteerd: ' + analysis.weakPattern + '. Aanvallers raden dit binnen seconden — kies liever een unieke wachtwoordzin.')
               : '';
           }
-          if (sc >= 80) {
-            evaluateLive();
-          }
+          evaluateLive();
         });
         pwInp.addEventListener('keydown', function (ev) {
           if (ev.key === 'Enter') {
@@ -1295,7 +1299,11 @@
 
       const mfaNum = containerEl.querySelector('[data-sinput="mfa-number"]');
       if (mfaNum) {
-        mfaNum.addEventListener('input', function () { ui.testInput = this.value.replace(/\D/g, '').slice(0, 2); });
+        mfaNum.addEventListener('input', function () {
+          const clean = this.value.replace(/\D/g, '').slice(0, 2);
+          ui.testInput = clean;
+          if (this.value !== clean) this.value = clean;
+        });
         mfaNum.addEventListener('keydown', function (ev) {
           if (ev.key === 'Enter') {
             ev.preventDefault();
@@ -1306,7 +1314,11 @@
       }
       const pushNum = containerEl.querySelector('[data-sinput="push-number"]');
       if (pushNum) {
-        pushNum.addEventListener('input', function () { ui.pushNumber = this.value.replace(/\D/g, '').slice(0, 2); });
+        pushNum.addEventListener('input', function () {
+          const clean = this.value.replace(/\D/g, '').slice(0, 2);
+          ui.pushNumber = clean;
+          if (this.value !== clean) this.value = clean;
+        });
       }
 
       const sensSel = containerEl.querySelector('[data-sinput="sens-label"]');
@@ -1369,7 +1381,24 @@
       if (licSel) {
         licSel.addEventListener('change', function () {
           state.copilot.licenseChoice = this.value;
-          sync('Auteursrecht-/licentiekeuze opgeslagen.');
+          const rules = cfg.checks && typeof cfg.checks === 'object' ? Object.values(cfg.checks) : [];
+          const licRule = rules.find(function (r) { return r && r.type === 'licenseSelected' && r.expected; });
+          if (!this.value) {
+            sync('Geen licentie gekozen. Selecteer een passende auteursrecht- of licentieoptie.', 'info');
+          } else if (licRule && licRule.expected !== this.value) {
+            const hints = {
+              'cc-by': 'Deze casus vraagt om Creative Commons (CC-BY): hergebruik is toegestaan mits je duidelijk de maker en bron vermeldt.',
+              'public-domain': 'Deze casus vraagt om Publiek domein (CC0): vrij bruikbaar materiaal waarop geen auteursrecht meer rust.',
+              'copyrighted-ask': 'Let op het auteursrecht: beschermd werk zonder open licentie mag je niet zomaar overnemen — kies "Auteursrechtelijk beschermd — eerst toestemming vragen".',
+            };
+            sync(
+              'Licentiekeuze opgeslagen, maar past nog niet bij deze casus. ' +
+                (hints[licRule.expected] || 'Controleer in de opdracht welke licentie of toestemming bij deze bron hoort.'),
+              'info'
+            );
+          } else {
+            sync('Auteursrecht-/licentiekeuze opgeslagen.', 'success');
+          }
         });
       }
 
@@ -1561,7 +1590,20 @@
             }
           } else if (act === 'cp-scrub') {
             state.copilot.piiScrubbed = !state.copilot.piiScrubbed;
-            sync('AVG-controle bevestigd: prompt bevat geen persoonsgegevens van klanten of studenten.');
+            if (state.copilot.piiScrubbed) {
+              const combinedScrub = (state.copilot.goal || '') + ' ' + (state.copilot.context || '') + ' ' + (state.copilot.source || '') + ' ' + (state.copilot.expectation || '');
+              const livePii = detectCopilotPiiCategory(combinedScrub);
+              if (livePii) {
+                sync(
+                  'Let op (AVG): er staat nog ' + livePii.label + ' in je prompt! Vervang echte persoonsgegevens eerst door placeholders zoals [Klantnaam] of [BSN] voordat je de prompt uitvoert.',
+                  'info'
+                );
+              } else {
+                sync('AVG-controle bevestigd: prompt bevat geen persoonsgegevens van klanten of studenten.', 'success');
+              }
+            } else {
+              sync('AVG-controle uitgeschakeld. Controleer je prompt opnieuw op persoonsgegevens voordat je deze uitvoert.', 'info');
+            }
           } else if (act === 'cp-run') {
             const combined = state.copilot.goal + ' ' + state.copilot.context + ' ' + state.copilot.source + ' ' + state.copilot.expectation;
             const piiHit = detectCopilotPiiCategory(combined);
@@ -1608,6 +1650,8 @@
             const item = state.copilot.aiOutputs.find(function (x) { return x.id === aoid; });
             if (item) {
               ui.lastInspectedClaim = item.id;
+              if (!ui.inspectedClaims) ui.inspectedClaims = {};
+              ui.inspectedClaims[item.id] = true;
               if (!item.isHallucination && !item.flagged) {
                 render();
                 recordErr(
@@ -1631,10 +1675,20 @@
             }
           } else if (act === 'cp-label') {
             state.copilot.aiLabelAdded = !state.copilot.aiLabelAdded;
-            sync('Transparant AI-herkomstlabel toegevoegd conform MBO Raad 3.3.');
+            sync(
+              state.copilot.aiLabelAdded
+                ? 'Transparant AI-herkomstlabel toegevoegd conform MBO Raad 3.3.'
+                : 'AI-herkomstlabel uitgeschakeld. Voeg bij AI-ondersteunde teksten altijd een transparant herkomstlabel toe.',
+              state.copilot.aiLabelAdded ? 'success' : 'info'
+            );
           } else if (act === 'cp-green') {
             state.copilot.sustainabilityAction = !state.copilot.sustainabilityAction;
-            sync('Duurzaamheidsmaatregel (bewust AI- en datagebruik, MBO Raad 4.4) vastgelegd.');
+            sync(
+              state.copilot.sustainabilityAction
+                ? 'Duurzaamheidsmaatregel (bewust AI- en datagebruik, MBO Raad 4.4) vastgelegd.'
+                : 'Duurzaamheidsmaatregel uitgeschakeld. Leg een bewuste AI- en datakeuze vast om aan MBO Raad 4.4 te voldoen.',
+              state.copilot.sustainabilityAction ? 'success' : 'info'
+            );
           }
         });
       }

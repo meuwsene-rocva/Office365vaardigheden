@@ -23,7 +23,7 @@
     "leerdoelen": [
       "Past lettertype, huisstijlkleuren, voettekst en logo centraal aan in het Diamodel (Slide Master) voor alle dia’s tegelijk.",
       "Verdeelt een grotere presentatie in logische, benoemde secties om overzicht en volgorde strak te beheren.",
-      "Voorkomt handmatig knip- en plakwerk op losse dia’s door lay-outwijzigingen altijd op masterniveau door te voeren."
+      "Kiest de Vergelijkingsindeling voor gestructureerde keuzedia’s en bereidt de toelichting voor met gerichte sprekersnotities."
     ],
     "lesopbouw": [
       {
@@ -312,9 +312,9 @@
       "3.1 (Niveau B)"
     ],
     "leerdoelen": [
-      "Zet droge opsommingstekst om in een helder SmartArt-diagram dat de relatie tussen stappen direct zichtbaar maakt.",
-      "Integreert een compacte tabel en een overzichtelijke kolom- of cirkelgrafiek met duidelijke gegevenslabels.",
-      "Kiest per boodschap het meest effectieve visuele middel (SmartArt, tabel of grafiek) zonder de dia te overladen."
+      "Zet droge opsommingstekst om in een helder SmartArt-diagram met beschrijvende alt-tekst dat processtappen direct zichtbaar maakt.",
+      "Integreert een compacte tabel en een overzichtelijke kolom- of cirkelgrafiek met nette objectuitlijning op één resultatendia.",
+      "Configureert het Hand-outmodel met een herkenbare koptekst en exporteert een verzorgde hand-out voor vergaderdeelnemers."
     ],
     "lesopbouw": [
       {
@@ -549,9 +549,9 @@
       "2.2 (Niveau B)"
     ],
     "leerdoelen": [
-      "Lijnt meerdere vormen en iconen nauwkeurig uit, verdeelt ze gelijkmatig en groepeert ze tot één verplaatsbaar geheel.",
-      "Beheert de laagvolgorde (Naar voorgrond / Naar achtergrond) zodat tekst en afbeeldingen elkaar nooit ongewenst bedekken.",
-      "Voorziet alle visuele objecten en grafieken van duidelijke alt-tekst voor toegankelijk delen."
+      "Lijnt meerdere vormen en tekstblokken nauwkeurig uit en groepeert ze tot één verplaatsbaar en overzichtelijk geheel.",
+      "Voorziet visuele dia-objecten van beschrijvende alt-tekst en doorloopt de Toegankelijkheidscontrole foutloos.",
+      "Stemt een presentatie professioneel af met een donker zakelijk kleurenthema en een gestructureerd SmartArt-procesblok."
     ],
     "lesopbouw": [
       {
@@ -829,9 +829,9 @@
       "5.1 (Niveau B)"
     ],
     "leerdoelen": [
-      "Bouwt functionele, stapsgewijze animaties op in logische volgorde met passende startopties (Bij klikken / Na vorige).",
-      "Verwerkt revisie-opmerkingen van collega’s en verbergt een gedetailleerde back-updia voor eventuele vragen na afloop.",
-      "Voert een eindcontrole uit op toegankelijkheid, spelling en opmerkingen voordat de presentatie gedeeld wordt."
+      "Past een vloeiende Morph-overgang en gerichte verschijningsanimaties functioneel toe zonder de boodschap af te leiden.",
+      "Bereidt een overtuigende presentatie voor met gestructureerde sprekersnotities en test de timing in Presentatorweergave.",
+      "Voert een volledige toegankelijkheidscontrole met alt-tekst uit en levert de eindversie verzorgd op als PDF."
     ],
     "lesopbouw": [
       {
@@ -1149,9 +1149,9 @@
       "2.2 (Niveau B)"
     ],
     "leerdoelen": [
-      "Levert zelfstandig een huisstijlconforme directiepitch op vanuit het Diamodel met secties, SmartArt en datagrafiek.",
-      "Past objectuitlijning, groepering, toegankelijke alt-tekst, logische animatievolgorde en back-updia foutloos toe.",
-      "Behaalt minimaal 80% op de Praktijkproef PowerPoint Niveau 3 (MO-310) en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Richt vanuit het Diamodel zelfstandig een huisstijlconforme directiepitch in met logo, voettekst, dianummers en minimaal drie dia’s.",
+      "Visualiseert projectstappen met SmartArt en past objectuitlijning en groepering foutloos toe op de dia.",
+      "Rondt de directiepitch af met een rustige overgang, alt-tekst, geslaagde Toegankelijkheidscontrole en PDF-export (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

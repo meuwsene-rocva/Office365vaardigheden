@@ -21,9 +21,9 @@
       "5.3 (Niveau C)"
     ],
     "leerdoelen": [
-      "Ontwerpt een beslisboom voor een dynamisch Microsoft Forms-formulier met meerdere doelgroepen of meldingstypen.",
-      "Configureert voorwaardelijke vertakkingslogica (Branching) tussen vragen en secties, inclusief correcte eindpunten (“Einde van formulier”).",
-      "Test alle mogelijke antwoordpaden systematisch om lussen, overgeslagen verplichte velden en dode paden uit te sluiten."
+      "Ontwerpt een dynamisch Microsoft Forms-intakeformulier met meerdere secties, verplichte vragen en voorwaardelijke vertakkingslogica (Branching).",
+      "Valideert numerieke invoer (1–10), beperkt de deling AVG-veilig tot de organisatie en test alle vertakkingspaden via Voorbeeld → Verzenden.",
+      "Koppelt een vertakt Forms-meldingsformulier direct aan Microsoft Planner zodat urgente meldingen automatisch een opvolgtaak aanmaken."
     ],
     "lesopbouw": [
       {
@@ -270,9 +270,9 @@
       "2.4 (Niveau C)"
     ],
     "leerdoelen": [
-      "Analyseert gestructureerde Microsoft Forms-inzendingen op urgentie, categorie en benodigde expertise.",
-      "Vertaalt binnengekomen meldingen naar eenduidige Planner-taken met SLA-vervaldatum, prioriteit, label en verantwoordelijke eigenaar.",
-      "Borgt een sluitende keten zodat geen enkele ingediende melding tussen formulier en uitvoering blijft liggen."
+      "Richt een prioritaire SLA-bucket in Microsoft Planner in en wijst een urgente storingsmelding direct toe met eigenaar en deadline.",
+      "Koppelt een Microsoft Forms SLA-intakeformulier aan Planner en verifieert de geautomatiseerde taakstroom met een proefinzending.",
+      "Werkt een verlopen SLA-melding zonder achterstand weg door eigenaar, einddatum en subtaken volledig af te ronden naar Afgerond."
     ],
     "lesopbouw": [
       {
@@ -576,9 +576,9 @@
       "3.2 (Niveau C)"
     ],
     "leerdoelen": [
-      "Ontwerpt een gestandaardiseerde OneNote-kennisbank met vaste sectiestructuur, inhoudspagina en interne paginakoppelingen.",
-      "Integreert bestaande losse werkinstructies en FAQ’s tot eenduidige, doorzoekbare procedures met datum en eigenaar.",
-      "Richt een helder overdrachtsprotocol in zodat nieuwe collega’s en stagiairs zichzelf snel kunnen inwerken."
+      "Ontwerpt een gestandaardiseerde OneNote-afdelingswiki met gescheiden secties voor Werkinstructies en Overdracht.",
+      "Schrijft een helder, doorzoekbaar overdrachtsprotocol in OneNote en verrijkt dit met Tag: Belangrijk en gekoppelde vergaderdetails.",
+      "Borgt periodiek kennisbankonderhoud door de OneNote-pagina te taggen met Taak en een vaste controletaak in Planner in te plannen."
     ],
     "lesopbouw": [
       {
@@ -837,7 +837,7 @@
     "leerdoelen": [
       "Spoort systeem- en procesfouten op over een volledige keten (kapotte Forms-vertakking, dubbele Planner-taken, verouderde OneNote-procedure).",
       "Analyseert doorlooptijden en werkbelasting om structurele oorzaken van vertraging aan te pakken in plaats van symptomen.",
-      "Herstelt en optimaliseert alle drie tools zodanig dat een aanvraag zonder dubbel werk of vertraging wordt afgehandeld."
+      "Documenteert en borgt het geoptimaliseerde ketenproces overzichtelijk op een gemarkeerde OneNote-pagina (Tag: Belangrijk)."
     ],
     "lesopbouw": [
       {
@@ -1096,9 +1096,9 @@
       "5.3 (Niveau C)"
     ],
     "leerdoelen": [
-      "Levert een sluitende end-to-end projectketen op met foutloze Forms-vertakkingslogica zonder dode paden.",
-      "Vertaalt meldingen naar een gebalanceerd SLA-Planner-bord zonder knelpunten en koppelt een actuele OneNote-kennisbank.",
-      "Behaalt minimaal 80% op de Praktijkproef Productiviteit Niveau 4 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Levert een gevalideerd en vertakt Microsoft Forms-formulier op met organisatiedeling, Planner-koppeling en geslaagde proefinzending.",
+      "Herstelt de balans op het Microsoft Planner-bord door achterstallige taken volledig af te ronden en een Evaluatie-bucket toe te voegen.",
+      "Finaliseert een overdraagbare OneNote-kennisbank met een nieuwe eindsectie, gemarkeerd overdrachtsdocument en gekoppelde vergaderdetails (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

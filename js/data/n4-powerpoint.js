@@ -21,9 +21,9 @@
       "5.2 (Niveau C)"
     ],
     "leerdoelen": [
-      "Ontwerpt een aangepaste dia-indeling binnen het Diamodel met specifieke plekmarkeringen (Afbeelding, Grafiek, Tekst).",
-      "Configureert het Hand-outmodel en Notitiemodel met consistente kop- en voetteksten voor professioneel naslagwerk.",
-      "Bewaart en past een herbruikbare organisatietemplate toe zodat het hele team moeiteloos binnen de huisstijl blijft."
+      "Ontwerpt een maatwerk bedrijfssjabloon in het Diamodel en Hand-outmodel met logo, voettekst, dianummers en klantdossier-koptekst.",
+      "Richt een modulair adviesdeck in met maatwerkindelingen (Vergelijking) en overzichtelijke benoemde secties voor adviseurs.",
+      "Controleert de presentatie-opbouw in Presentatorweergave en exporteert een professionele klant-hand-out als naslagwerk."
     ],
     "lesopbouw": [
       {
@@ -321,9 +321,9 @@
       "5.3 (Niveau C)"
     ],
     "leerdoelen": [
-      "Bouwt een interactief menudashboard met Overzichtszoom of Sectiezoom zodat sprekers flexibel per klantvraag kunnen navigeren.",
-      "Koppelt interne hyperlinks en actieknoppen (zoals “Terug naar overzicht”) met duidelijke beschrijvende labels.",
-      "Test alle navigatiepaden volledig zodat er geen dode links of vastlopende secties in de presentatie voorkomen."
+      "Bouwt een interactief menudashboard met secties en Overzichtszoom zodat sprekers flexibel per klantvraag kunnen navigeren.",
+      "Voegt een verdiepingsdia toe, verbergt deze uit de standaardvolgorde en houdt haar direct bereikbaar via Zoom-navigatie.",
+      "Versterkt interactieve Zoom-navigatie met vloeiende Morph-overgangen en duidelijke navigatie-notities voor de spreker."
     ],
     "lesopbouw": [
       {
@@ -619,9 +619,9 @@
       "5.1 (Niveau C)"
     ],
     "leerdoelen": [
-      "Past nauwkeurige bewegingspaden en overlappende timing (Met vorige / Na vorige + vertraging) toe in het Animatiedeelvenster.",
-      "Configureert ingesloten audio- of videofragmenten met bijgesneden start-/eindtijd, volume en afspeeltrigger.",
-      "Lost haperende animatieketens en conflicterende triggers systematisch op via de animatietijdlijn."
+      "Koppelt een doelgericht Bewegingspad aan een SmartArt-procesblok om complexe werkstromen visueel te timen.",
+      "Combineert tekst en een datagrafiek door objecten uit te lijnen, te groeperen tot één samengesteld blok en gezamenlijk te animeren.",
+      "Controleert de animatievolgorde en spreekregie systematisch in Presentatorweergave aan de hand van concrete regienotities."
     ],
     "lesopbouw": [
       {
@@ -932,9 +932,9 @@
       "4.2 (Niveau C)"
     ],
     "leerdoelen": [
-      "Configureert een aangepaste diavoorstelling (Custom Show) voor verschillende doelgroepen vanuit één brondossier.",
-      "Voert een volledige toegankelijkheids- en AVG-inspectie uit (leesvolgorde, alt-tekst, contrast, verborgen notities en metadata).",
-      "Markeert een presentatie als definitief of exporteert een beveiligde distributieversie (PDF/hand-out) zonder interne sprekersnotities."
+      "Voert een volledige toegankelijkheidsaudit uit met Hoog Contrast (WCAG), beschrijvende alt-tekst en een foutloze Toegankelijkheidscontrole.",
+      "Stelt een aangepaste presentatieversie voor externe doelgroepen samen door vertrouwelijke dia’s te verbergen en gerichte externe inhoud toe te voegen.",
+      "Markeert een directiedossier als definitief via het Diamodel, test de Presentatorweergave en exporteert een beveiligde eind-PDF."
     ],
     "lesopbouw": [
       {
@@ -1235,9 +1235,9 @@
       "2.2 (Niveau C)"
     ],
     "leerdoelen": [
-      "Ontwerpt een interactief directiedossier met maatwerk diamodel-indeling, Zoom-menunavigatie en getimede procesanimatie.",
-      "Maakt een aangepaste klantvoorstelling en levert een AVG- en toegankelijkheidsschoon eindbestand op zonder metadata-lekken.",
-      "Behaalt minimaal 80% op de Praktijkproef PowerPoint Niveau 4 (MO-310 Gevorderd) en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Ontwerpt zelfstandig een directie-Diamodel en Hand-outmodel met logo, voettekst, dianummers en consistente bestuurskoptekst.",
+      "Bouwt een interactieve bestuursnavigatie met Overzichtszoom, vloeiende Morph-overgang op alle dia’s en getimed Bewegingspad.",
+      "Rondt het directiedossier af met volledige alt-tekst, geslaagde WCAG-controle, Presentatorweergave en PDF-export (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

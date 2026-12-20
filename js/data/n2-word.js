@@ -22,7 +22,7 @@
     "leerdoelen": [
       "Past een leesbaar zakelijk lettertype, passende tekengrootte en subtiele accenten consistent toe in een mededeling.",
       "Stelt alinea-uitlijning, regelafstand en witruimte na alinea’s in zonder losse lege Enter-regels te gebruiken.",
-      "Past persoonlijke weergave- en opmaakinstellingen in Word aan om foutloos en overzichtelijk te werken."
+      "Herstelt herhaalde naam- en typfouten snel en foutloos over het hele document met Zoeken en vervangen."
     ],
     "lesopbouw": [
       {
@@ -253,7 +253,7 @@
     "leerdoelen": [
       "Gebruikt ingebouwde Kop 1- en Kop 2-stijlen om een werkinstructie hiërarchisch en snel scanbaar in te delen.",
       "Kiest doelgericht tussen opsommingstekens voor losse punten en nummering voor vaste stapvolgordes.",
-      "Ordent losse werkstappen tot een logisch opgebouwd document dat nieuwe collega’s zonder uitleg kunnen volgen."
+      "Combineert opsommingstekens met smalle paginamarges zodat een controlelijst overzichtelijk op één pagina past."
     ],
     "lesopbouw": [
       {
@@ -472,8 +472,8 @@
     ],
     "leerdoelen": [
       "Voegt een tabel met het juiste aantal rijen en kolommen in en past bestaande roostergegevens overzichtelijk in cellen.",
-      "Voegt rijen toe, verwijdert lege rijen en voorziet de koprij van duidelijke arcering en uitlijning.",
-      "Sorteert tabelgegevens logisch zodat diensten en noodnummers in één oogopslag vindbaar zijn."
+      "Vult rooster- en contactgegevens gestructureerd in tabelcellen in en breidt een bestaande tabel netjes uit met extra rijen.",
+      "Stelt liggende afdrukstand en een herkenbare voettekst in zodat brede dienstroosters overzichtelijk leesbaar blijven."
     ],
     "lesopbouw": [
       {
@@ -733,9 +733,9 @@
       "4.4 (Niveau A)"
     ],
     "leerdoelen": [
-      "Plaatst een relevante werkplekfoto in Word, snijdt overbodige randen weg en stelt passende tekstterugloop in.",
+      "Plaatst een relevante werkplekfoto in Word met beschrijvende alt-tekst en passende tekstterugloop (Vierkant).",
       "Voegt een zakelijke kop- en voettekst met paginanummering toe aan een veiligheidsdocument.",
-      "Exporteert een definitief document als beveiligde, lay-outvaste PDF om dubbel printen te vermijden."
+      "Voegt een handmatig pagina-einde in en exporteert het definitieve document als lay-outvaste PDF om dubbel printen te vermijden."
     ],
     "lesopbouw": [
       {
@@ -962,9 +962,9 @@
       "5.4 (Niveau A)"
     ],
     "leerdoelen": [
-      "Combineert alinea-opmaak, kopstijlen, opsommingen, tabel en afbeelding tot één samenhangend stageverslag.",
-      "Controleert het volledige document zelfstandig op opmaakconsistentie, paginanummers en foutloze PDF-export.",
-      "Behaalt minimaal 80% op de Praktijkproef Word Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Structureert een stageverslag zelfstandig met gecentreerde Titel, Kop 1-stijl en een duidelijke opsomming van werkzaamheden.",
+      "Voegt een overzichtelijke BPV-urentabel in en voorziet de werkplekfoto van toegankelijke alt-tekst.",
+      "Rondt het stageverslag verzendklaar af met zakelijke koptekst, paginanummering en lay-outvaste PDF-export (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

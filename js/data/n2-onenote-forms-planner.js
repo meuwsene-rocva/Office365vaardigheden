@@ -22,7 +22,7 @@
     "leerdoelen": [
       "Structureert een OneNote-notitieblok overzichtelijk met logische secties en gedateerde pagina’s.",
       "Legt werkafspraken, materiaalmaten en stage-ervaringen gestructureerd vast in duidelijke dagnotities.",
-      "Vindt eerdere aantekeningen snel terug zonder losse kwijtgeraakte kladbriefjes."
+      "Richt een aparte veiligheidssectie met een overzichtspagina voor noodnummers in zodat kritieke werkinfo altijd direct vindbaar is."
     ],
     "lesopbouw": [
       {
@@ -237,8 +237,8 @@
     ],
     "leerdoelen": [
       "Markeert openstaande taken, belangrijke afspraken en vragen gericht met OneNote-tags (Taak, Belangrijk, Vraag).",
-      "Vinkt uitgevoerde actiepunten direct af in het notitieblok om de actuele status zichtbaar te houden.",
-      "Zet OneNote creatief in als persoonlijk overzicht voor zowel BPV-opdrachten als werkoverleggen."
+      "Markeert een kritieke deadline met Tag: Belangrijk en koppelt vergaderdetails zodat datum en deelnemers direct vastliggen.",
+      "Bouwt een overzichtelijke evaluatiepagina op in OneNote waarin zowel openstaande taken (Tag: Taak) als prioriteiten (Tag: Belangrijk) zijn gemarkeerd."
     ],
     "lesopbouw": [
       {
@@ -453,9 +453,9 @@
       "2.2 (Niveau A)"
     ],
     "leerdoelen": [
-      "Bouwt een helder Microsoft Forms-formulier met duidelijke titel, korte inleiding en passende vraagtypen (Keuze, Beoordeling, Tekst).",
-      "Stelt essentiële velden in als Vereist en vermijdt het onnodig opvragen van gevoelige persoonsgegevens.",
-      "Test het formulier in de voorbeeldweergave en kiest de juiste deelinstelling voor klanten of collega’s."
+      "Bouwt een helder Microsoft Forms-feedbackformulier op met meerdere vragen en markeert essentiële velden als Verplicht.",
+      "Beperkt een intern Forms-formulier AVG-veilig tot de eigen organisatie en controleert de werking met een proefinzending via Voorbeeld.",
+      "Breidt een aanmeldformulier uit met extra vragen en stelt invoervalidatie (1–10) in zodat alleen geldige beoordelingen worden geaccepteerd."
     ],
     "lesopbouw": [
       {
@@ -680,9 +680,9 @@
       "5.3 (Niveau A)"
     ],
     "leerdoelen": [
-      "Maakt concrete taken aan op een Planner-bord met duidelijke titel, uitvoerder en einddatum.",
-      "Verplaatst taakkaarten (via slepen of 2-tiks verplaatsen) overzichtelijk tussen de kolommen Te doen, Bezig en Voltooid.",
-      "Werkt subtaken op de checklist van een kaart bij zodat het hele team de voortgang live ziet."
+      "Wijst een taakkaart op een Microsoft Planner-bord toe aan een eigenaar met einddatum en verplaatst deze naar de kolom Bezig.",
+      "Vinkt alle checklist-subtaken op een lopende Planner-kaart af en verplaatst de voltooide opdracht naar de kolom Afgerond.",
+      "Breidt een team-Planner-bord uit met een extra fasebucket (Controle) en voegt een nieuwe concrete projecttaak toe."
     ],
     "lesopbouw": [
       {
@@ -1011,9 +1011,9 @@
       "2.4 (Niveau B)"
     ],
     "leerdoelen": [
-      "Verwerkt een klantvraag gestructureerd in OneNote met de juiste actiepunt-tags.",
-      "Bouwt en test een kort terugbelformulier in Microsoft Forms en zet de vervolgtaken met eigenaar en status op het Planner-bord.",
-      "Behaalt minimaal 80% op de Praktijkproef Productiviteit Niveau 2 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Legt in OneNote zelfstandig een nieuwe sectie met een gestructureerde BPV-actienotitie en Tag: Taak vast.",
+      "Bouwt een verplicht evaluatieformulier in Microsoft Forms, schermt het af voor de eigen organisatie en verifieert de werking via Voorbeeld.",
+      "Handelt een taakkaart op het Microsoft Planner-bord volledig af met eigenaar, einddatum, afgevinkte subtaken en status Afgerond (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {
@@ -1067,7 +1067,7 @@
         "title": "Praktijkproef 1 (OneNote): BPV-notitie met tag Taak vastleggen",
         "engine": "productivity",
         "briefing": "Maak in OneNote een sectie \"Praktijkproef\" aan, schrijf een korte actie-notitie (≥30 tekens) en markeer deze met \"Tag: Taak\".",
-        "hint": "OneNote → + Sectie → tekst invullen → Tag: Taak.",
+        "hint": "Open OneNote, maak links met \"+ Sectie\" de sectie \"Praktijkproef\" aan, typ in de notitie minimaal 30 tekens aan concrete vervolgacties en klik op \"Tag: Taak\" (of gebruik Ctrl+1).",
         "checklist": [
           {
             "id": "c1",

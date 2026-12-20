@@ -19,6 +19,22 @@
   font-size: var(--text-sm);
 }
 
+[data-word-root] {
+  --sim-accent-text: #185abd;
+}
+
+[data-excel-root] {
+  --sim-accent-text: #0b5e31;
+}
+
+[data-ppt-root] {
+  --sim-accent-text: #9a2d12;
+}
+
+[data-outlook-root] {
+  --sim-accent-text: #005a9e;
+}
+
 .sim-titlebar {
   display: flex;
   align-items: center;
@@ -38,7 +54,7 @@
   gap: 0.45rem;
   flex-wrap: nowrap;
   min-width: 0;
-  flex: 1 1 auto;
+  flex: 1 1 0;
   overflow: hidden;
 }
 
@@ -48,7 +64,8 @@
   gap: 0.3rem;
   padding: 0.15rem 0.5rem;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.2);
+  color: #ffffff;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -85,10 +102,10 @@
   max-width: 100%;
   min-height: 44px;
   padding: 0 0.68rem;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(15, 23, 42, 0.16);
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.2);
-  color: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.94);
+  color: #1e293b;
   font: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -96,28 +113,29 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  flex-shrink: 1;
+  flex-shrink: 0;
 }
 
 .sim-titlebar__search:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: #ffffff;
+  color: #0f172a;
 }
 
 .sim-titlebar__search:focus-visible {
   outline: 2px solid #ffffff;
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .sim-titlebar__meta {
   font-size: var(--text-xs);
-  opacity: 0.96;
+  opacity: 1;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
   flex-wrap: nowrap;
   min-width: 0;
   max-width: 100%;
-  flex-shrink: 1;
+  flex-shrink: 0;
 }
 
 .sim-profile-badge {
@@ -128,8 +146,9 @@
   height: 28px;
   padding: 0 4px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.24);
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
   font-size: 10px;
   font-weight: 800;
   flex-shrink: 0;
@@ -474,15 +493,16 @@
 .word-hf-edit {
   flex: 1 1 160px;
   min-height: 24px;
-  outline: none;
   border-radius: 3px;
   padding: 2px 4px;
   cursor: text;
 }
 
-.word-hf-edit:focus {
+.word-hf-edit:focus-visible {
   background: #ffffff;
-  box-shadow: 0 0 0 2px rgba(24, 90, 189, 0.25);
+  outline: 2px solid #185abd;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 3px rgba(24, 90, 189, 0.16);
 }
 
 .word-block {
@@ -553,7 +573,6 @@
   flex: 1 1 auto;
   width: 100%;
   min-height: 1.45em;
-  outline: none;
   word-break: break-word;
   white-space: pre-wrap;
   caret-color: var(--app-word);
@@ -562,7 +581,7 @@
 
 .word-block__text:empty::before {
   content: attr(data-placeholder);
-  color: #94a3b8;
+  color: #526071;
   pointer-events: none;
 }
 
@@ -979,7 +998,7 @@
 .outlook-folder-btn.is-active {
   background: var(--app-outlook-soft);
   border-color: var(--app-outlook);
-  color: var(--app-outlook);
+  color: #005a9e;
 }
 
 .outlook-main {
@@ -1160,7 +1179,7 @@
 
 .office-ctx-item:hover:not(:disabled) {
   background: #e8f3ff;
-  color: var(--sim-app-accent, #185ABD);
+  color: var(--sim-accent-text, var(--sim-app-accent, #185ABD));
 }
 
 .office-ctx-item:disabled {
@@ -1179,7 +1198,7 @@
 
 .office-ctx-kbd {
   font-size: 11px;
-  color: #64748b;
+  color: #475569;
   font-weight: 600;
   flex-shrink: 0;
 }
@@ -1354,7 +1373,7 @@
 .ribbon-drop-btn[aria-expanded="true"] {
   background: #eff6ff;
   border-color: var(--sim-app-accent, #185ABD);
-  color: var(--sim-app-accent, #185ABD);
+  color: var(--sim-accent-text, var(--sim-app-accent, #185ABD));
 }
 
 .ribbon-drop-caret {
@@ -1460,12 +1479,12 @@
 
 .ribbon-menu__item:hover:not(:disabled) {
   background: #eff6ff;
-  color: var(--sim-app-accent, #185ABD);
+  color: var(--sim-accent-text, var(--sim-app-accent, #185ABD));
 }
 
 .ribbon-menu__item.is-selected {
   background: #eff6ff;
-  color: var(--sim-app-accent, #185ABD);
+  color: var(--sim-accent-text, var(--sim-app-accent, #185ABD));
 }
 
 .ribbon-menu__item-main {
@@ -1484,12 +1503,12 @@
 .ribbon-menu__sub {
   font-size: 11px;
   font-weight: 500;
-  color: #64748b;
+  color: #475569;
 }
 
 .ribbon-menu__check {
   font-weight: 800;
-  color: var(--sim-app-accent, #185ABD);
+  color: var(--sim-accent-text, var(--sim-app-accent, #185ABD));
   flex-shrink: 0;
 }
 
@@ -1526,7 +1545,7 @@
 .ribbon-table-cell:hover {
   background: #dbeafe;
   border-color: var(--sim-app-accent, #185ABD);
-  color: var(--sim-app-accent, #185ABD);
+  color: var(--sim-accent-text, var(--sim-app-accent, #185ABD));
 }
 
 /* Word Live Layout & View Modes */
@@ -1757,7 +1776,6 @@
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.015em;
-  outline: none;
   transition: border-color 120ms ease, background 120ms ease;
 }
 
@@ -1813,7 +1831,6 @@
   width: 100%;
   min-height: 44px;
   padding: 0.35rem 0.2rem;
-  outline: none;
   font-size: var(--text-sm);
   line-height: 1.45;
   white-space: pre-wrap;
@@ -1823,7 +1840,7 @@
 
 .ppt-obj__editor:empty::before {
   content: attr(data-placeholder);
-  color: #94a3b8;
+  color: #526071;
   pointer-events: none;
 }
 
@@ -1878,7 +1895,6 @@
 .ppt-notes-area:focus {
   background: #ffffff;
   border-color: var(--app-powerpoint);
-  outline: none;
 }
 
 /* Outlook Authentic Email Compose Sheet */
@@ -1923,7 +1939,6 @@
   font: inherit;
   font-size: var(--text-sm);
   padding: 4px 6px;
-  outline: none;
 }
 
 .outlook-compose-inline-input--subject {
@@ -1942,7 +1957,6 @@
   font-size: var(--text-sm);
   line-height: 1.55;
   resize: vertical;
-  outline: none;
 }
 
 .outlook-sig-preview {
@@ -1986,7 +2000,7 @@
   border: 1px dashed transparent;
   border-radius: 4px;
   background: transparent;
-  color: #94a3b8;
+  color: #475569;
   font: inherit;
   font-size: 11px;
   font-weight: 600;
@@ -2005,8 +2019,9 @@
 .word-form-control {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 4px 8px;
   border: 1px solid #93c5fd;
   border-left: 4px solid var(--app-word);
   border-radius: 4px;
@@ -2014,6 +2029,22 @@
   color: #1e3a8a;
   font-size: var(--text-xs);
   font-weight: 600;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.word-form-control__input {
+  min-height: 44px;
+  min-width: 110px;
+  max-width: 100%;
+  padding: 4px 8px;
+  border: 1px solid #93c5fd;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #1e293b;
+  font: inherit;
+  font-size: 12px;
+  box-sizing: border-box;
 }
 
 .word-merge-preview {
@@ -2265,7 +2296,7 @@
 }
 
 .sim-qat__btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.22);
   color: #ffffff;
 }
 
@@ -2474,6 +2505,14 @@
   .sim-titlebar,
   .sim-statusbar {
     flex-wrap: wrap;
+  }
+
+  .sim-titlebar__left {
+    flex: 1 1 auto;
+  }
+
+  .sim-titlebar__meta {
+    flex-shrink: 1;
   }
 
   .sim-statusbar__right {
@@ -2726,7 +2765,10 @@
 }
 
 .excel-app .excel-cell-btn:focus-visible {
-  outline: none;
+  outline: 2px solid #0b5e31;
+  outline-offset: -2px;
+  position: relative;
+  z-index: 2;
 }
 
 .excel-app .excel-cell-btn--in-range {
@@ -2774,7 +2816,7 @@
   padding: 10px 12px;
   margin: 0 0 1px;
   background: #ffffff;
-  color: #8a8886;
+  color: #595755;
   font-size: 12px;
   text-align: center;
   border: 1px dashed #c8c6c4;
@@ -2815,7 +2857,7 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  color: #a19f9d;
+  color: #595755;
   font-size: 10px;
   user-select: none;
 }
@@ -2855,7 +2897,7 @@
 
 .excel-sheet-add:hover {
   background: #e1dfdd;
-  color: #107c41;
+  color: #0b5e31;
 }
 
 .excel-cell-btn--bold {
@@ -3008,22 +3050,23 @@
   width: auto;
   max-width: 160px;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(15, 23, 42, 0.16);
   cursor: pointer;
   font-family: inherit;
 }
 
 .word-search:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: #ffffff;
+  color: #0f172a;
 }
 
 .word-search:focus-visible {
   outline: 2px solid #ffffff;
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
 .word-search .word-ico {
-  color: #ffffff;
+  color: currentColor;
 }
 
 /* Grijs werkcanvas rond de pagina, zoals Afdrukweergave in Word */
@@ -3359,7 +3402,7 @@
 }
 
 .ppt-thumb--mini.is-selected .ppt-thumb__num {
-  color: #C43E1C;
+  color: #9a2d12;
 }
 
 .ppt-thumb__preview {
@@ -3411,7 +3454,7 @@
 .ppt-thumb__mini-bar {
   display: block;
   font-size: 9px;
-  color: #64748b;
+  color: #475569;
   background: #f1f5f9;
   border-radius: 2px;
   padding: 1px 4px;
@@ -3422,7 +3465,7 @@
 
 .ppt-thumb__mini-meta {
   font-size: 9px;
-  color: #64748b;
+  color: #475569;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3430,16 +3473,59 @@
 
 .ppt-comments-bar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-  padding: 0.5rem 0.75rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
   background: #fffbeb;
   border: 1px solid #fcd34d;
   border-radius: 6px;
   font-size: 12px;
   color: #78350f;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.ppt-comments-bar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.ppt-comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.ppt-comment-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.35rem 0.55rem;
+  border-radius: 4px;
+  background: #ffffff;
+  border: 1px solid #fde68a;
+  color: #1e293b;
+}
+
+.ppt-comment-item.is-resolved > span {
+  text-decoration: line-through;
+  color: #475569;
+}
+
+.ppt-comments-empty {
+  color: #78350f;
+}
+
+.ppt-comments-bar__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
 }
 
 @media (max-width: 640px) {
@@ -3492,12 +3578,12 @@
 
 .outlook-rail-btn:hover {
   background: #deecf9;
-  color: #0078D4;
+  color: #005a9e;
 }
 
 .outlook-rail-btn.is-active {
   background: #ffffff;
-  color: #0078D4;
+  color: #005a9e;
   box-shadow: inset 3px 0 0 #0078D4;
 }
 
@@ -3534,7 +3620,7 @@
 }
 
 .outlook-pivot-btn.is-active {
-  color: #0078D4;
+  color: #005a9e;
   border-bottom-color: #0078D4;
   font-weight: 700;
 }
@@ -3781,7 +3867,6 @@
 .ppt-slide-subtitle-input:focus {
   border-color: rgba(196, 62, 28, 0.45);
   background: rgba(255, 255, 255, 0.14);
-  outline: none;
 }
 
 .outlook-title-search {
@@ -3805,14 +3890,13 @@
   min-height: 44px;
   border: 0;
   background: transparent;
-  color: inherit;
+  color: #1e293b;
   font-size: 12px;
-  outline: none;
 }
 
 .outlook-search-input::placeholder {
-  color: inherit;
-  opacity: 0.8;
+  color: #475569;
+  opacity: 1;
 }
 
 .outlook-folder-btn__lbl {
@@ -3825,7 +3909,7 @@
 .outlook-fmt-meta {
   font-size: 12px;
   font-weight: 600;
-  color: #605e5c;
+  color: #475569;
 }
 
 .outlook-fmt-btn {
@@ -3893,7 +3977,7 @@
 .outlook-fmt-hint {
   margin-left: auto;
   font-size: 11px;
-  color: #605e5c;
+  color: #475569;
 }
 
 .outlook-task-list {
@@ -4113,6 +4197,7 @@
   min-height: 44px;
   padding: 4px 8px;
   background-color: #ffffff;
+  color: #1e293b;
   border: 1px solid transparent;
   border-radius: 4px;
 }
@@ -4120,12 +4205,16 @@
 [data-word-root] .wr-style-tile:hover {
   background-color: #eff6fc;
   border-color: #b4d6fa;
+  color: #1e293b;
 }
 
-[data-word-root] .wr-style-tile[aria-pressed="true"] {
+[data-word-root] .wr-style-tile[aria-pressed="true"],
+[data-word-root] .wr-style-tile[aria-pressed="true"]:hover {
   background-color: #e6f0fb;
   border-color: #185abd;
+  color: #1e293b;
   box-shadow: inset 0 -2px 0 #185abd;
+  filter: none;
 }
 
 [data-word-root] .wr-style-tile__pv {
@@ -4142,7 +4231,7 @@
 }
 
 [data-word-root] .wr-style-tile--heading2 .wr-style-tile__pv {
-  color: #2563eb;
+  color: #1d4ed8;
   font-weight: 600;
   font-size: 12.5px;
 }
@@ -4268,13 +4357,24 @@
   min-height: 44px;
   padding: 4px 6px;
   background-color: #ffffff;
+  color: #1e293b;
   border: 1px solid #d6d3d1;
   border-radius: 5px;
 }
 
-[data-ppt-root] .pr-theme-swatch[aria-pressed="true"] {
+[data-ppt-root] .pr-theme-swatch:hover {
+  background-color: #faf9f8;
+  border-color: #9a2d12;
+  color: #1e293b;
+}
+
+[data-ppt-root] .pr-theme-swatch[aria-pressed="true"],
+[data-ppt-root] .pr-theme-swatch[aria-pressed="true"]:hover {
+  background-color: #ffffff;
+  color: #1e293b;
   border-color: #c43e1c;
   box-shadow: 0 0 0 2px rgba(196, 62, 28, 0.22);
+  filter: none;
 }
 
 [data-ppt-root] .pr-theme-swatch__card {
@@ -4291,7 +4391,7 @@
 }
 
 [data-ppt-root] .pr-theme-swatch[data-val="highcontrast"] .pr-theme-swatch__card {
-  color: #facc15;
+  color: #111111;
 }
 
 [data-ppt-root] .pr-theme-swatch__lbl {
@@ -4476,13 +4576,13 @@
 [data-excel-root] .sim-viewbtn[aria-pressed="true"] {
   background: #e1dfdd;
   box-shadow: inset 0 -2px 0 #107c41;
-  color: #107c41;
+  color: #0b5e31;
 }
 
 [data-ppt-root] .sim-viewbtn[aria-pressed="true"] {
   background: #e1dfdd;
   box-shadow: inset 0 -2px 0 #c43e1c;
-  color: #c43e1c;
+  color: #9a2d12;
 }
 
 /* Word: Authentic Track Changes margin bar & revision markup */
@@ -4590,7 +4690,7 @@
 }
 
 [data-excel-root] .excel-cell-btn--fg-blue {
-  color: #0078d4;
+  color: #005a9e;
 }
 
 [data-excel-root] .excel-cell-btn--formula-view {
@@ -4623,12 +4723,16 @@
   gap: 3px;
   justify-content: center;
   background: #ffffff;
+  color: #1e293b;
 }
 
-[data-ppt-root] .pr-var-btn[aria-pressed="true"] {
+[data-ppt-root] .pr-var-btn[aria-pressed="true"],
+[data-ppt-root] .pr-var-btn[aria-pressed="true"]:hover {
   background: #ffffff;
+  color: #1e293b;
   border-color: #c43e1c;
   box-shadow: inset 0 0 0 1px #c43e1c;
+  filter: none;
 }
 
 [data-ppt-root] .pr-var-dot {
@@ -4900,7 +5004,7 @@
 
 [data-outlook-root] .ol-cal-free {
   font-size: 11px;
-  color: #94a3b8;
+  color: #475569;
 }
 
 [data-outlook-root] .ol-cal-ev {
@@ -5551,7 +5655,8 @@
   color: #ffffff;
 }
 
-[data-excel-root] .excel-condfmt-bar {
+[data-excel-root] .excel-condfmt-bar,
+[data-excel-root] .excel-dataval-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -5565,13 +5670,21 @@
   box-sizing: border-box;
 }
 
-[data-excel-root] .excel-condfmt-bar__lbl {
+[data-excel-root] .excel-dataval-bar {
+  background: #eff6ff;
+  border-bottom-color: #bfdbfe;
+  color: #1e3a8a;
+}
+
+[data-excel-root] .excel-condfmt-bar__lbl,
+[data-excel-root] .excel-dataval-bar__lbl {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-[data-excel-root] .excel-condfmt-bar__inp {
+[data-excel-root] .excel-condfmt-bar__inp,
+[data-excel-root] .excel-dataval-bar__inp {
   width: 82px;
   min-height: 44px;
 }
@@ -5651,7 +5764,8 @@
 
 @media (max-width: 640px) {
   [data-excel-root] .excel-pivot-fields,
-  [data-excel-root] .excel-condfmt-bar {
+  [data-excel-root] .excel-condfmt-bar,
+  [data-excel-root] .excel-dataval-bar {
     flex-direction: column;
     align-items: stretch;
   }
@@ -5660,7 +5774,8 @@
     justify-content: space-between;
   }
 
-  [data-excel-root] .excel-condfmt-bar__inp {
+  [data-excel-root] .excel-condfmt-bar__inp,
+  [data-excel-root] .excel-dataval-bar__inp {
     width: 100%;
   }
 
@@ -5669,4 +5784,114 @@
   }
 }
 
+/* ============================================================================
+   Round 8 Iteration 2 — WCAG 2.1 AA Keyboard :focus-visible & :focus-within
+   ============================================================================ */
 
+/* Controls inside overflow:visible containers */
+.sim-btn:focus-visible,
+.ribbon-drop-btn:focus-visible,
+.sim-comments-btn:focus-visible,
+.outlook-fmt-btn:focus-visible,
+.word-toc-row:focus-visible,
+.word-nav-item:focus-visible,
+[data-outlook-root] .ol-cal-slot-btn:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 1px;
+}
+
+.sim-btn--primary:focus-visible,
+.sim-btn[aria-pressed="true"]:focus-visible,
+.sim-btn.is-active:focus-visible,
+.sim-share-btn:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+
+/* Controls inside overflow:hidden/auto containers (inset outline = 0px clip, 0px overflow) */
+.sim-ribbon-tab:focus-visible,
+.ribbon-menu__item:focus-visible,
+.office-ctx-item:focus-visible,
+.ribbon-table-cell:focus-visible,
+.outlook-folder-btn:focus-visible,
+.outlook-msg-item:focus-visible,
+.outlook-pivot-btn:focus-visible,
+.outlook-rail-btn:focus-visible,
+.ppt-thumb:focus-visible,
+.ppt-section-header:focus-visible,
+.ppt-sorter-card:focus-visible,
+.sim-viewbtn:focus-visible,
+.sim-zoom__btn:focus-visible,
+.excel-hdr-btn:focus-visible,
+.excel-sheet-tab:focus-visible,
+.excel-sheet-add:focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: -2px;
+}
+
+.sim-ribbon-tab--file:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -3px;
+}
+
+/* Word direct-editing & header/footer keyboard focus */
+.word-block__text:focus-visible {
+  outline: 2px solid #185abd;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+[data-word-root] .word-hf-zone:focus-visible {
+  outline: 2px solid #185abd;
+  outline-offset: -2px;
+}
+
+/* PowerPoint direct-editing & notes keyboard focus (light + dark canvas parity) */
+.ppt-slide-title-input:focus-visible,
+.ppt-slide-subtitle-input:focus-visible,
+.ppt-obj__editor:focus-visible {
+  outline: 2px solid #9a2d12;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.ppt-canvas--dark .ppt-slide-title-input:focus-visible,
+.ppt-canvas--dark .ppt-slide-subtitle-input:focus-visible,
+.ppt-canvas--dark .ppt-obj__editor:focus-visible {
+  outline-color: #fb923c;
+}
+
+.ppt-notes-area:focus-visible {
+  background: #ffffff;
+  border-color: #9a2d12;
+  outline: 2px solid #9a2d12;
+  outline-offset: 1px;
+}
+
+/* Outlook search pill & compose sheet keyboard focus (inset unclipped inside overflow:hidden) */
+.outlook-title-search:focus-within {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.outlook-search-input:focus-visible {
+  outline: 2px solid #005a9e;
+  outline-offset: -3px;
+  border-radius: 3px;
+}
+
+.outlook-compose-row:focus-within {
+  box-shadow: inset 0 -2px 0 #005a9e;
+  background: #f8fbff;
+}
+
+.outlook-compose-inline-input:focus-visible {
+  outline: 2px solid #005a9e;
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+.outlook-compose-body:focus-visible {
+  outline: 2px solid #005a9e;
+  outline-offset: -2px;
+}

@@ -21,9 +21,9 @@
       "2.6 (Niveau C)"
     ],
     "leerdoelen": [
-      "Herkent geavanceerde aanvalstechnieken zoals MFA-push-moeheid (MFA-bombing), whaling, voice-phishing en nep-helpdeskverzoeken.",
-      "Reageert direct en volgens incidentprotocol door ongevraagde MFA-meldingen te weigeren, wachtwoorden te resetten en ICT te alarmeren.",
-      "Schrijft concrete beveiligingsmaatregelen (number matching, FIDO2/authenticator, identiteitscontrole) voor aan collega’s."
+      "Stopt een MFA-bombing-aanval volgens incidentprotocol door de push-melding te weigeren, ICT te alarmeren en het account met sterke wachtwoordzin en 2FA te hardenen.",
+      "Ontmaskert gerichte Whaling- en CEO-fraude door forensische aanvalssignalen te markeren en de afzender via een apart officieel telefoonnummer te verifiëren.",
+      "Stelt met een veilige, transparant gelabelde 4-delige Copilot-prompt een concrete teamwaarschuwing over MFA-bombing op voor collega’s."
     ],
     "lesopbouw": [
       {
@@ -260,7 +260,7 @@
     "leerdoelen": [
       "Spoort verborgen en gecombineerde persoonsgegevens op over meerdere M365-bestanden heen (verborgen werkbladen, metadata, gedeelde links).",
       "Beoordeelt de ernst van een privacy-incident aan de hand van risico voor betrokkenen en bepaalt de juiste escalatiestap binnen 72 uur.",
-      "Implementeert preventieve AVG-maatregelen (dataminimalisatie, afscherming en verwerkingsafspraken) op afdelingsniveau."
+      "Past dataminimalisatie toe bij AI-verwerking via een geanonimiseerde 4-delige Copilot-prompt en onderschept onjuiste AVG-beweringen."
     ],
     "lesopbouw": [
       {
@@ -530,9 +530,9 @@
       "5.3 (Niveau C)"
     ],
     "leerdoelen": [
-      "Verfijnt een complexe beroepsprompt iteratief (rol, doelgroep, gestructureerd uitvoerformaat, randvoorwaarden en vervolgprompt).",
-      "Koppelt veilige, geanonimiseerde context uit Word-, Excel- en Outlook-workflows zonder datalek of schaduw-AI-gebruik.",
-      "Stelt een herbruikbare promptbibliotheek met duidelijke kwaliteits- en privacykaders op voor het eigen team."
+      "Ontwerpt een geavanceerde 4-delige Copilot-prompt (Doel, Context, Bron, Verwachting) voor een managementrapportage met strikte AVG-dataminimalisatie.",
+      "Borgt het AI-kwaliteitskader door een AVG-veilige prompt uit te voeren, hallucinaties direct te onderscheppen en het resultaat transparant te labelen.",
+      "Past een spaarzaam en duurzaam AI-promptbeleid toe door gerichte prompts te schrijven en het duurzame AI- & databeleid (MBO Raad 4.4 C) te activeren."
     ],
     "lesopbouw": [
       {
@@ -804,7 +804,7 @@
     "leerdoelen": [
       "Voert een grondige hallucinatie- en bias-audit uit op een AI-gegenereerd beleidsrapport door elke bron, statistiek en claim te verifiëren.",
       "Beoordeelt auteursrecht, databankrecht en verplichte transparantie-labeling bij AI-teksten en -beelden volgens actuele richtlijnen.",
-      "Formuleert een praktisch duurzaamheidsadvies over bewust AI- en cloudgebruik (energie- en waterverbruik van onnodige AI-aanroepen beperken)."
+      "Legt een duurzaam AI- en databeleid (MBO Raad 4.4 C) vast en kiest de open CC-BY-licentie voor verantwoorde kennisdeling."
     ],
     "lesopbouw": [
       {
@@ -1057,9 +1057,9 @@
       "5.4 (Niveau C)"
     ],
     "leerdoelen": [
-      "Voert zelfstandig een integrale security- en AVG-audit uit: stopt MFA-push-aanvallen, schermt verborgen persoonsdata af en escaleert volgens protocol.",
-      "Verfijnt een veilige Copilot-prompt, ontmaskert hallucinaties en licentierisico’s en adviseert collega’s over veilig, ethisch en duurzaam AI-gebruik.",
-      "Behaalt minimaal 80% op de Praktijkproef Veilig & Copilot AI Niveau 4 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Voert een integrale security-verdediging uit door een MFA-bombing-aanval te stoppen, het account met sterk wachtwoord en 2FA te hardenen en CEO-fraude te ontmaskeren.",
+      "Dicht een AVG-datalek zelfstandig door alle verborgen persoonsgegevens volledig te anonimiseren en het incident direct bij de FG te melden.",
+      "Rondt een volledige Copilot AI-governance-audit af met een 4-delige AVG-veilige prompt, foutloze hallucinatie-detectie, AI-labeling, CC-BY-licentie en duurzaam beleid (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

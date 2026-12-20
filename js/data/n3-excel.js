@@ -23,9 +23,9 @@
       "3.1 (Niveau B)"
     ],
     "leerdoelen": [
-      "Zet een ruwe verkoopexport om in een officiële Excel-tabel met een zinvolle tabelnaam en gestreepte rijen.",
-      "Activeert de automatische Totaalrij en wijst een benoemd bereik toe aan een vaste parameterscel.",
-      "Blokkeert de bovenste koprij (Titels blokkeren) zodat kolomkoppen tijdens het scrollen zichtbaar blijven."
+      "Zet een ruwe orderlijst om in een officiële Excel-tabel, blokkeert de bovenste koprij en berekent de totaalrij dynamisch met =SOM.",
+      "Controleert de datakwaliteit van een werklijst met =AANTALARG (COUNTA) en =AANTAL.LEEG (COUNTBLANK) om ontbrekende invoer op te sporen.",
+      "Filtert een Excel-tabel gericht op openstaande posten en geeft het werkblad een duidelijke functionele tabbladnaam."
     ],
     "lesopbouw": [
       {
@@ -57,11 +57,11 @@
     "spiekbriefje": [
       {
         "titel": "MO-210 Excel-tabellen",
-        "tekst": "Gebruik \"Opmaken als tabel\" en \"Bovenste rij blokkeren\" voor professionele gegevenslijsten."
+        "tekst": "Gebruik \"Tabel ▾ → Tabelstijl Groen (Medium)\" en \"Bovenste rij blokkeren\" voor professionele gegevenslijsten."
       },
       {
         "titel": "Tabel & blokkeren van koprij",
-        "tekst": "Selecteer je gegevens en druk op Ctrl+T (of Start → Opmaken als tabel). Gebruik Beeld → Titels blokkeren → Bovenste rij blokkeren zodat koppen zichtbaar blijven."
+        "tekst": "Selecteer je gegevens en druk op Ctrl+T (of Start → Tabel ▾ → Tabelstijl Groen (Medium)). Gebruik Beeld → Titels blokkeren → Bovenste rij blokkeren zodat koppen zichtbaar blijven."
       },
       {
         "titel": "Snel bewerken & navigeren",
@@ -78,8 +78,8 @@
         "id": "n3-excel-w1-m1",
         "title": "Opdracht 1: Gegevensbereik omzetten naar Excel-tabel met totaalrij (MO-210)",
         "engine": "excel",
-        "briefing": "Zet de orderlijst op tabblad Start om met \"Tabel ▾ → Opmaken als tabel\", blokkeer de bovenste koprij via \"Beeld → Titels blokkeren\" en bereken in cel B6 het totaal van alle orderbedragen (B2:B5) met de functie SOM.",
-        "hint": "Gebruik Start → Tabel ▾ → Opmaken als tabel, Beeld → Titels blokkeren → Bovenste rij blokkeren, en tel daarna het bedragbereik in B6 op met =SOM(begin:eind).",
+        "briefing": "Zet de orderlijst op tabblad Start om met \"Tabel ▾ → Tabelstijl Groen (Medium)\", blokkeer de bovenste koprij via \"Beeld → Titels blokkeren\" en bereken in cel B6 het totaal van alle orderbedragen (B2:B5) met de functie SOM.",
+        "hint": "Gebruik Start → Tabel ▾ → Tabelstijl Groen (Medium) (of Ctrl+T), Beeld → Titels blokkeren → Bovenste rij blokkeren, en tel daarna het bedragbereik in B6 op met =SOM(begin:eind).",
         "checklist": [
           {
             "id": "c1",
@@ -364,9 +364,9 @@
       "5.1 (Niveau B)"
     ],
     "leerdoelen": [
-      "Past absolute celverwijzingen ($B$2) correct toe zodat BTW- en kortingspercentages bij doorvoeren vast blijven staan.",
+      "Past absolute celverwijzingen ($D$1) correct toe zodat BTW- en kortingspercentages bij doorvoeren vast blijven staan.",
       "Bouwt werkende =ALS- (of =IF-) formules met drempelwaarden en tekstuitkomsten in zowel NL- als EN-notatie.",
-      "Combineert =AANTAL / =AANTALARG om automatisch gevulde rijen en ontbrekende invoer te tellen."
+      "Bepaalt automatisch de voorraadstatus met =ALS en rondt kostprijzen nauwkeurig af op twee decimalen met =AFRONDEN (ROUND)."
     ],
     "lesopbouw": [
       {
@@ -1030,9 +1030,9 @@
       "4.4 (Niveau B)"
     ],
     "leerdoelen": [
-      "Past voorwaardelijke opmaakregels toe zodat voorraadtekorten en uitschieters direct visueel opvallen.",
-      "Voegt sparklines in voor snelle trendherkenning per productregel naast de cijfers.",
-      "Richt een grafiek met duidelijke titel, gegevenslabels en alt-tekst in en stelt een zuinig afdrukbereik (Passend op 1 pagina) in."
+      "Past voorwaardelijke opmaakregels toe op KPI-scores en berekent het afdelingsgemiddelde dynamisch met =GEMIDDELDE.",
+      "Maakt een toegankelijke lijngrafiek met duidelijke kwartaaltitel en beschrijvende alt-tekst zodat trendgegevens voor iedereen begrijpelijk zijn.",
+      "Berekent voorwaardelijke gemiddelden per afdeling met =GEMIDDELDE.ALS (AVERAGEIF) voor gerichte prestatieanalyse."
     ],
     "lesopbouw": [
       {
@@ -1081,8 +1081,8 @@
         "id": "n3-excel-w4-m1",
         "title": "Opdracht 1: Voorwaardelijke opmaak toepassen op KPI-scores",
         "engine": "excel",
-        "briefing": "Activeer op tabblad Start via \"Opmaak ▾ → Voorwaardelijke opmaak\" de voorwaardelijke opmaak op het KPI-overzicht (groen bij ≥7,0) en bereken in cel B6 de gemiddelde score van alle vier afdelingen (B2:B5) met de functie GEMIDDELDE.",
-        "hint": "Klik op Start op \"Opmaak ▾ → Voorwaardelijke opmaak\" en bereken in B6 het gemiddelde met =GEMIDDELDE(begin:eind).",
+        "briefing": "Activeer op tabblad Start via \"Opmaak ▾ → Markeringsregels\" de voorwaardelijke opmaak op het KPI-overzicht (groen bij ≥7,0) en bereken in cel B6 de gemiddelde score van alle vier afdelingen (B2:B5) met de functie GEMIDDELDE.",
+        "hint": "Klik op Start op \"Opmaak ▾ → Markeringsregels\" en bereken in B6 het gemiddelde met =GEMIDDELDE(begin:eind).",
         "checklist": [
           {
             "id": "c1",
@@ -1338,9 +1338,9 @@
       "5.1 (Niveau B)"
     ],
     "leerdoelen": [
-      "Bouwt zelfstandig een kwartaalrapportage met officiële Excel-tabel, absolute $-verwijzingen, ALS, SOM.ALS en VERT.ZOEKEN.",
-      "Past voorwaardelijke opmaak en een toegankelijke grafiek met titel en alt-tekst foutloos toe zonder hardgecodeerde waarden.",
-      "Behaalt minimaal 80% op de Praktijkproef Excel Niveau 3 (MO-210) en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Berekent verkoopcommissies met een absolute $-verwijzing ($E$1) en beoordeelt targets automatisch over alle rijen met =ALS.",
+      "Combineert =SOM.ALS voor regionale omzetanalyse met =VERT.ZOEKEN om klantgegevens foutloos uit een referentietabel op te halen.",
+      "Rondt een kwartaalrapportage af als Excel-tabel met voorwaardelijke opmaak en toegankelijke kolomgrafiek (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {
@@ -1608,7 +1608,7 @@
         "title": "Praktijkproef MO-210 (3): Tabelopmaak, voorwaardelijke opmaak en toegankelijke grafiek",
         "engine": "excel",
         "briefing": "Rond de kwartaalrapportage af: maak het bereik op als Excel-tabel, activeer Voorwaardelijke opmaak en voeg een kolomgrafiek met titel \"Kwartaal\" én alt-tekst (≥10 tekens) toe.",
-        "hint": "Start → Tabel ▾ → Opmaken als tabel + Opmaak ▾ → Voorwaardelijke opmaak; Invoegen → Kolomgrafiek + titel & alt-tekst.",
+        "hint": "Start → Tabel ▾ → Tabelstijl Groen (Medium) + Opmaak ▾ → Markeringsregels; Invoegen → Kolomgrafiek + titel & alt-tekst.",
         "checklist": [
           {
             "id": "c1",
@@ -1625,6 +1625,7 @@
         ],
         "config": {
           "sheetName": "Presentatie_MO210",
+          "defaultCondThreshold": 1400,
           "rows": 5,
           "cols": 2,
           "selectedCell": "A1",

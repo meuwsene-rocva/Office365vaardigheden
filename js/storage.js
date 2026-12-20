@@ -428,6 +428,10 @@
       const results = readRawResultsMap();
       const prev = Object.prototype.hasOwnProperty.call(results, id) ? results[id] : null;
       const prevAttempts = prev ? (toNonNegativeInt(prev.attempts) || 1) : 0;
+      const shouldCountAttempt = payload.countAttempt !== false;
+      const nextAttempts = shouldCountAttempt
+        ? prevAttempts + 1
+        : (prev ? Math.max(1, prevAttempts) : 1);
       const prevBest = prev ? toClampedScore(prev.bestScore !== undefined ? prev.bestScore : prev.score) : 0;
       const independentMode =
         typeof payload.independentMode === 'boolean'
@@ -459,7 +463,7 @@
         completedMissions,
         totalMissions,
         timestamp,
-        attempts: prevAttempts + 1,
+        attempts: nextAttempts,
         bestScore: Math.max(prevBest, score),
         lastScore: score,
         lastTimestamp: timestamp,
@@ -512,27 +516,28 @@
       const results = readRawResultsMap();
       let completed = 0;
       let passed = 0;
-      let attemptedCount = 0;
+      let completedScoreCount = 0;
       let scoreSum = 0;
 
       for (let i = 0; i < ids.length; i += 1) {
         const id = ids[i];
         const res = Object.prototype.hasOwnProperty.call(results, id) ? results[id] : null;
         if (isPlainObject(res)) {
-          if (isResultCompleted(res)) {
+          const done = isResultCompleted(res);
+          if (done) {
             completed += 1;
+            if (typeof res.score === 'number' && Number.isFinite(res.score)) {
+              completedScoreCount += 1;
+              scoreSum += Math.max(0, Math.min(100, Math.round(res.score)));
+            }
           }
           if (res.passed === true) {
             passed += 1;
           }
-          if (typeof res.score === 'number' && Number.isFinite(res.score)) {
-            attemptedCount += 1;
-            scoreSum += Math.max(0, Math.min(100, Math.round(res.score)));
-          }
         }
       }
 
-      const avgScore = attemptedCount > 0 ? Math.round(scoreSum / attemptedCount) : 0;
+      const avgScore = completedScoreCount > 0 ? Math.round(scoreSum / completedScoreCount) : 0;
       const examId = ids[WEEKS_PER_MODULE - 1];
       const examResult = Object.prototype.hasOwnProperty.call(results, examId) ? results[examId] : null;
       const examScore =
@@ -582,6 +587,300 @@
         completed,
         passed,
         total: ids.length,
+      };
+    }
+
+    const BPV_REFLECTION_PREFIX = 'bpv_reflection_';
+    const BACKUP_VERSION = 1;
+    const MAX_BACKUP_JSON_LENGTH = 524288;
+    const VALID_LESSON_ID_RE = /^[a-z0-9][a-z0-9-]{1,48}$/i;
+
+    function listUnprefixedKeys() {
+      const fullKeys = new Set(trackedFullKeys);
+      memoryMap.forEach(function (_val, k) {
+        if (typeof k === 'string' && k.startsWith(STORAGE_PREFIX)) {
+          fullKeys.add(k);
+        }
+      });
+      if (persistent && hasStorageInterface(resolvedBackend)) {
+        try {
+          const len = typeof resolvedBackend.length === 'number' ? resolvedBackend.length : 0;
+          if (len > 0 && typeof resolvedBackend.key === 'function') {
+            for (let i = 0; i < len; i += 1) {
+              const k = resolvedBackend.key(i);
+              if (typeof k === 'string' && k.startsWith(STORAGE_PREFIX)) {
+                fullKeys.add(k);
+              }
+            }
+          }
+        } catch (_err) {}
+      }
+      const unprefixed = [];
+      fullKeys.forEach(function (fullKey) {
+        if (typeof fullKey === 'string' && fullKey.startsWith(STORAGE_PREFIX)) {
+          const shortKey = fullKey.slice(STORAGE_PREFIX.length);
+          if (shortKey.length > 0 && shortKey !== '__probe__') {
+            unprefixed.push(shortKey);
+          }
+        }
+      });
+      return unprefixed;
+    }
+
+    function sanitizeReflectionRecord(rawRecord) {
+      if (!isPlainObject(rawRecord) || !isPlainObject(rawRecord.items)) {
+        return null;
+      }
+      const cleanItems = {};
+      const itemKeys = Object.keys(rawRecord.items);
+      for (let i = 0; i < itemKeys.length; i += 1) {
+        const ik = itemKeys[i];
+        if (!/^\d{1,2}$/.test(ik) || !isSafeKey(ik)) {
+          continue;
+        }
+        const entry = rawRecord.items[ik];
+        if (!isPlainObject(entry)) {
+          continue;
+        }
+        const status =
+          entry.status === 'mastered' || entry.status === 'practice'
+            ? entry.status
+            : '';
+        const note = typeof entry.note === 'string' ? entry.note.trim().slice(0, 200) : '';
+        if (status || note) {
+          Object.defineProperty(cleanItems, ik, {
+            value: { status, note },
+            enumerable: true,
+            writable: true,
+            configurable: true,
+          });
+        }
+      }
+      return {
+        items: cleanItems,
+        updatedAt: normalizeTimestamp(rawRecord.updatedAt),
+      };
+    }
+
+    function exportBackup() {
+      const studentName = getStudentName();
+      const results = readRawResultsMap();
+      const reflections = {};
+      const keys = listUnprefixedKeys();
+      for (let i = 0; i < keys.length; i += 1) {
+        const key = keys[i];
+        if (!key.startsWith(BPV_REFLECTION_PREFIX)) {
+          continue;
+        }
+        const lessonId = key.slice(BPV_REFLECTION_PREFIX.length);
+        if (!isSafeKey(lessonId) || !VALID_LESSON_ID_RE.test(lessonId)) {
+          continue;
+        }
+        const rawVal = get(key, null);
+        const cleanVal = sanitizeReflectionRecord(rawVal);
+        if (cleanVal) {
+          Object.defineProperty(reflections, lessonId, {
+            value: cleanVal,
+            enumerable: true,
+            writable: true,
+            configurable: true,
+          });
+        }
+      }
+      return {
+        version: BACKUP_VERSION,
+        exportedAt: new Date().toISOString(),
+        studentName,
+        results,
+        reflections,
+      };
+    }
+
+    function importBackup(rawJsonOrObj) {
+      let parsed = null;
+      if (typeof rawJsonOrObj === 'string') {
+        if (rawJsonOrObj.length === 0 || rawJsonOrObj.length > MAX_BACKUP_JSON_LENGTH) {
+          return {
+            ok: false,
+            importedLessons: 0,
+            importedReflections: 0,
+            error: 'Ongeldige bestandsgrootte voor back-up.',
+          };
+        }
+        try {
+          parsed = JSON.parse(rawJsonOrObj);
+        } catch (_err) {
+          return {
+            ok: false,
+            importedLessons: 0,
+            importedReflections: 0,
+            error: 'Het gekozen bestand bevat geen geldige JSON.',
+          };
+        }
+      } else if (isPlainObject(rawJsonOrObj)) {
+        parsed = rawJsonOrObj;
+      } else {
+        return {
+          ok: false,
+          importedLessons: 0,
+          importedReflections: 0,
+          error: 'Ongeldig back-upformaat.',
+        };
+      }
+
+      if (!isPlainObject(parsed) || parsed.version !== BACKUP_VERSION) {
+        return {
+          ok: false,
+          importedLessons: 0,
+          importedReflections: 0,
+          error: 'Niet-ondersteunde back-upversie (verwacht versie 1).',
+        };
+      }
+
+      if (
+        !Object.prototype.hasOwnProperty.call(parsed, 'results') ||
+        !isPlainObject(parsed.results)
+      ) {
+        return {
+          ok: false,
+          importedLessons: 0,
+          importedReflections: 0,
+          error: 'Back-up mist het geldige resultatenoverzicht.',
+        };
+      }
+
+      if (
+        Object.prototype.hasOwnProperty.call(parsed, 'reflections') &&
+        parsed.reflections !== undefined &&
+        !isPlainObject(parsed.reflections)
+      ) {
+        return {
+          ok: false,
+          importedLessons: 0,
+          importedReflections: 0,
+          error: 'Back-up bevat een ongeldig reflectie-overzicht.',
+        };
+      }
+
+      if (typeof parsed.studentName === 'string' && parsed.studentName.trim().length > 0) {
+        setStudentName(parsed.studentName);
+      }
+
+      const existingResults = readRawResultsMap();
+      const incomingIds = Object.keys(parsed.results);
+      let importedLessons = 0;
+
+      for (let i = 0; i < incomingIds.length; i += 1) {
+        const lid = incomingIds[i];
+        if (!isSafeKey(lid) || !VALID_LESSON_ID_RE.test(lid)) {
+          continue;
+        }
+        const entry = parsed.results[lid];
+        if (!isPlainObject(entry)) {
+          continue;
+        }
+
+        const score = toClampedScore(entry.score);
+        const errors = toNonNegativeInt(entry.errors);
+        const totalMissions = toNonNegativeInt(entry.totalMissions);
+        const rawCompleted = toNonNegativeInt(entry.completedMissions);
+        const completedMissions = totalMissions > 0 ? Math.min(totalMissions, rawCompleted) : rawCompleted;
+        const meetsPassRule =
+          score >= PASS_THRESHOLD && (totalMissions === 0 || completedMissions >= totalMissions);
+        const passed =
+          typeof entry.passed === 'boolean' ? entry.passed && meetsPassRule : meetsPassRule;
+        const timestamp = normalizeTimestamp(entry.timestamp);
+        const attempts = Math.max(1, toNonNegativeInt(entry.attempts) || 1);
+        const bestScore = Math.max(
+          score,
+          toClampedScore(entry.bestScore !== undefined ? entry.bestScore : score)
+        );
+        const lastScore = toClampedScore(entry.lastScore !== undefined ? entry.lastScore : score);
+        const lastTimestamp = normalizeTimestamp(entry.lastTimestamp || timestamp);
+        const independentMode = Boolean(entry.independentMode === true);
+        const hintsUsed = toNonNegativeInt(entry.hintsUsed);
+        const attentionPoints = [];
+        if (Array.isArray(entry.attentionPoints)) {
+          const seenPts = new Set();
+          for (let p = 0; p < entry.attentionPoints.length && attentionPoints.length < 3; p += 1) {
+            const rawPt = entry.attentionPoints[p];
+            if (typeof rawPt !== 'string') {
+              continue;
+            }
+            const cleanPt = rawPt.trim().slice(0, 120);
+            if (cleanPt.length > 0 && !seenPts.has(cleanPt)) {
+              seenPts.add(cleanPt);
+              attentionPoints.push(cleanPt);
+            }
+          }
+        }
+
+        const prev = Object.prototype.hasOwnProperty.call(existingResults, lid)
+          ? existingResults[lid]
+          : null;
+        const prevBest = prev
+          ? toClampedScore(prev.bestScore !== undefined ? prev.bestScore : prev.score)
+          : 0;
+        const prevAttempts = prev ? (toNonNegativeInt(prev.attempts) || 1) : 0;
+
+        let mergedRecord;
+        if (prev && prev.passed === true && !passed) {
+          mergedRecord = Object.assign(cloneSafePlainObject(prev), {
+            bestScore: Math.max(prevBest, bestScore),
+            attempts: Math.max(prevAttempts, attempts),
+          });
+        } else {
+          mergedRecord = {
+            score,
+            passed,
+            errors,
+            completedMissions,
+            totalMissions,
+            timestamp,
+            attempts: Math.max(prevAttempts, attempts),
+            bestScore: Math.max(prevBest, bestScore),
+            lastScore,
+            lastTimestamp,
+            independentMode: independentMode || Boolean(prev && prev.independentMode === true),
+            hintsUsed,
+            attentionPoints,
+          };
+        }
+
+        Object.defineProperty(existingResults, lid, {
+          value: mergedRecord,
+          enumerable: true,
+          writable: true,
+          configurable: true,
+        });
+        importedLessons += 1;
+      }
+
+      if (importedLessons > 0) {
+        set(KEY_RESULTS, existingResults);
+      }
+
+      let importedReflections = 0;
+      if (isPlainObject(parsed.reflections)) {
+        const refIds = Object.keys(parsed.reflections);
+        for (let r = 0; r < refIds.length; r += 1) {
+          const refId = refIds[r];
+          if (!isSafeKey(refId) || !VALID_LESSON_ID_RE.test(refId)) {
+            continue;
+          }
+          const cleanRef = sanitizeReflectionRecord(parsed.reflections[refId]);
+          if (cleanRef) {
+            set(BPV_REFLECTION_PREFIX + refId, cleanRef);
+            importedReflections += 1;
+          }
+        }
+      }
+
+      return {
+        ok: true,
+        importedLessons,
+        importedReflections,
+        error: '',
       };
     }
 
@@ -636,6 +935,8 @@
       getAllResults,
       getModuleStats,
       getLevelStats,
+      exportBackup,
+      importBackup,
       resetAll,
     });
   }

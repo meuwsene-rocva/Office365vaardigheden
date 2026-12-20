@@ -22,8 +22,8 @@
     ],
     "leerdoelen": [
       "Ontwerpt een heldere SharePoint-informatiearchitectuur met gescheiden bibliotheken per vertrouwelijkheidsniveau.",
-      "Stelt eigenaarschap, toegangsstructuur en documentbeheerregels vast voor een afdelingssite met meerdere projectgroepen.",
-      "Voorkomt wildgroei aan losse schaduwmappen door een logisch en overdraagbaar bibliotheekontwerp neer te zetten."
+      "Classificeert een gevoelig personeelsdossier als Vertrouwelijk en schermt de toegang af met Specifieke personen, leesrechten en vervaldatum.",
+      "Voert een nulmeting op verlopen externe gastaccounts uit en legt een organisatiebreed databeheerprotocol met bewaarregels vast."
     ],
     "lesopbouw": [
       {
@@ -309,8 +309,8 @@
     ],
     "leerdoelen": [
       "Voegt gestructureerde metadatakolommen (Keuze, Datum, Eigenaar) zoals Klant, Status en Bewaartermijn toe aan een SharePoint-bibliotheek.",
-      "Tagt projectdocumenten consequent met metadata zodat bestanden op meerdere invalshoeken tegelijk vindbaar worden.",
-      "Bouwt en bewaart aangepaste gefilterde en gegroepeerde teamweergaven (bijv. “Alleen ter goedkeuring”) voor collega’s."
+      "Tagt een beleidsplan met status Definitief en bouwt daarop een gefilterde SharePoint-teamweergave voor directe vindbaarheid.",
+      "Breidt een bibliotheek uit met de metadatakolom Project en standaardiseert verouderde documentnamen volgens datumconventie zonder spaties."
     ],
     "lesopbouw": [
       {
@@ -560,9 +560,9 @@
       "4.2 (Niveau C)"
     ],
     "leerdoelen": [
-      "Voert een gestructureerde kwartaalaudit uit op alle gedeelde links en externe gastaccounts in een SharePoint-bibliotheek.",
-      "Herkent en herstelt oversharing (zoals anonieme links, te brede bewerkrechten en toegang van vertrokken oud-leveranciers).",
-      "Past het least-privilege-principe met vervaldatums en verplichte verificatie consequent toe op legitieme externe samenwerking."
+      "Voert een gestructureerde kwartaalaudit uit op verlopen externe gastaccounts in SharePoint en legt het auditprotocol vast.",
+      "Herstelt anonieme oversharing op een gevoelig klantcontract volgens het least-privilege-principe (Specifieke personen, Alleen weergeven en vervaldatum).",
+      "Schoont resterende verlopen gastrechten volledig op en borgt een organisatiebreed anti-oversharing beleid tegen anonieme links."
     ],
     "lesopbouw": [
       {
@@ -875,9 +875,9 @@
       "4.4 (Niveau C)"
     ],
     "leerdoelen": [
-      "Stelt een concrete databeheerprocedure op voor levenscyclusbeheer (actief, archief, wettelijke bewaartermijn en vernietiging).",
-      "Past opslag- en versiebeheerregels toe zodat grote overbodige tussentijdse versies en dode archieven gecontroleerd worden opgeschoond.",
-      "Adviseert collega’s hoe bewust databeheer zowel AVG-bewaartermijnen naleeft als de CO2-voetafdruk van cloudopslag verlaagt."
+      "Richt levenscyclusbeheer in SharePoint in met een Bewaartermijn-kolom, status Gearchiveerd en een gefilterde archiefweergave.",
+      "Voert een gecontroleerd calamiteitenherstel uit door een gewist dossier uit de Prullenbak terug te halen en de gevalideerde versie 1.0 te herstellen.",
+      "Lost een synchronisatieconflict op een bewaartermijnenregister op en legt een duurzaam cloud-databeheerbeleid vast voor AVG-naleving en lagere CO2-belasting."
     ],
     "lesopbouw": [
       {
@@ -1144,9 +1144,9 @@
       "4.2 (Niveau C)"
     ],
     "leerdoelen": [
-      "Richt zelfstandig een SharePoint-bibliotheek in met vertrouwelijkheidsscheiding, metadatakolommen en opgeslagen teamweergave.",
-      "Voert een volledige gast- en oversharing-audit uit en past AVG-bewaartermijnen en duurzaam versiebeheer foutloos toe.",
-      "Behaalt minimaal 80% op de Praktijkproef OneDrive & SharePoint Niveau 4 en levert het A4 PDF-certificaat in via Canvas LMS."
+      "Bouwt zelfstandig een SharePoint-auditweergave met een eigen Classificatie-metadatakolom en een actief filter op Vertrouwelijk.",
+      "Dicht een openbaar AVG-datalek op een klantbestand met specifieke leesrechten en vervaldatum en herstelt de gevalideerde versie 1.0.",
+      "Rondt een SharePoint-governance-audit af door alle risicovolle externe gastaccounts in te trekken en het databeheerbeleid definitief te borgen (≥80% Praktijkproef-norm)."
     ],
     "lesopbouw": [
       {

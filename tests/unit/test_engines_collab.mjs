@@ -1995,3 +1995,528 @@ test('OneDriveEngine (R7-5 Wave 3): symmetric case-insensitive fileMetadata look
   assert.strictEqual(res.statusMap.c2, true, 'Capitalized rule.field should match lowercase metadata key status');
   assert.strictEqual(res.statusMap.c3, false, 'Non-matching metadata value must still fail');
 });
+
+test('SecurityAiEngine (R8-3 E-P0-1, E-P0-2, E-P0-3): uniform Copilot [Bron controleren], Purview safe-span filtering, and phishing decoy hotspot exclusion', () => {
+  // E-P0-1: No visual giveaway before click/inspection on Copilot claims
+  const copContainer = createMockContainer();
+  const copErrors = [];
+  const copCtrl = SecurityAiEngine.mount(copContainer, {
+    config: {
+      initialMode: 'copilot',
+      copilot: {
+        aiOutputs: [
+          { id: 'ao1', text: 'OneDrive bewaart versiegeschiedenis automatisch.', isHallucination: false, explanation: 'Bevestigd in M365-documentatie.' },
+          { id: 'ao2', text: 'Microsoft geeft gratis 999 TB onbeperkte opslag.', isHallucination: true, explanation: 'Onjuist: vaste onderwijsquota.' },
+        ],
+      },
+      checks: { c1: { type: 'copilotHallucinationsFlagged' } },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError(msg) { copErrors.push(msg); },
+    completeMission() {},
+  });
+
+  try {
+    const initialUnverified = copContainer.innerHTML.match(/\[Bron controleren\]/g) || [];
+    assert.equal(initialUnverified.length, 2, 'ALL unflagged Copilot claims must display uniform [Bron controleren] before inspection');
+    assert.equal(copContainer.querySelector('.sec-cop-cite'), null, 'Verified citation superscript must NOT appear before claim is inspected');
+
+    // Inspecting true claim reveals citation superscript + Factcheck explanation
+    copContainer.querySelector('[data-sact="toggle-hall"][data-aoid="ao1"]').click();
+    assert.ok(copErrors.length >= 1, 'Clicking valid claim should record an error');
+    assert.ok(copContainer.querySelector('.sec-cop-cite'), 'Verified citation superscript should appear after inspecting true claim');
+    assert.ok(copContainer.querySelector('[data-cp-explain="ao1"]'), 'True claim explanation should render after inspection');
+    assert.equal((copContainer.innerHTML.match(/\[Bron controleren\]/g) || []).length, 1, 'Uninspected hallucination must still show [Bron controleren]');
+
+    // Flagging hallucination reveals explanation and updates badge
+    copContainer.querySelector('[data-sact="toggle-hall"][data-aoid="ao2"]').click();
+    assert.ok(copContainer.innerHTML.includes('[Geen geverifieerde bron]'), 'Flagged hallucination should show [Geen geverifieerde bron]');
+    assert.ok(copContainer.querySelector('[data-cp-explain="ao2"]'), 'Flagged hallucination explanation should render');
+  } finally {
+    copCtrl.destroy();
+  }
+
+  // Load real N2 & N4 Veilig-AI lesson packs for live E-P0-2 and E-P0-3 checks
+  const prevWin = globalThis.window;
+  const prevO365 = globalThis.O365;
+  const loadedLessons = [];
+  globalThis.window = globalThis;
+  globalThis.O365 = { registerLessons(arr) { loadedLessons.push(...arr); } };
+  try {
+    delete require.cache[require.resolve('../../js/data/n2-veilig-ai.js')];
+    delete require.cache[require.resolve('../../js/data/n3-veilig-ai.js')];
+    delete require.cache[require.resolve('../../js/data/n4-veilig-ai.js')];
+    require('../../js/data/n2-veilig-ai.js');
+    require('../../js/data/n3-veilig-ai.js');
+    require('../../js/data/n4-veilig-ai.js');
+  } finally {
+    globalThis.window = prevWin;
+    globalThis.O365 = prevO365;
+  }
+  const allMissions = loadedLessons.flatMap((l) => l.missions || []);
+
+  // E-P0-2: Purview detectPii() must ignore isPii: false spans on n2-veilig-ai-w3-m3 (sp5) and n4-veilig-ai-w2-m1 (sp3)
+  for (const avgId of ['n2-veilig-ai-w3-m3', 'n4-veilig-ai-w2-m1']) {
+    const orig = allMissions.find((m) => m.id === avgId);
+    assert.ok(orig, `AVG mission ${avgId} should exist`);
+    const clone = structuredClone(orig);
+    clone.config.initialMode = 'avg';
+    const avgContainer = createMockContainer();
+    const avgCtrl = SecurityAiEngine.mount(avgContainer, clone, {
+      updateChecklist() {},
+      showFeedback() {},
+      recordError() {},
+      completeMission() {},
+    });
+    try {
+      const piiSpans = avgCtrl.getState().avg.spans.filter((sp) => sp.isPii);
+      assert.ok(piiSpans.length > 0, `${avgId} should have real PII spans`);
+      for (const sp of piiSpans) {
+        avgContainer.querySelector(`[data-sact="toggle-redact"][data-spid="${sp.id}"]`).click();
+      }
+      assert.ok(avgContainer.innerHTML.includes('✓ Geredigeerd'), `${avgId} Purview list must mark detected PII as ✓ Geredigeerd`);
+      assert.ok(!avgContainer.innerHTML.includes('× gevonden'), `${avgId} Purview must NOT show remaining false-positive hits on isPii: false spans`);
+    } finally {
+      avgCtrl.destroy();
+    }
+  }
+
+  // E-P0-3: Phishing hotByClass must exclude isRedFlag: false decoys (QR graphic & euro decoys)
+  for (const phId of ['n2-veilig-ai-w2-m3', 'n2-veilig-ai-w2-m2', 'n3-veilig-ai-w5-m1']) {
+    const orig = allMissions.find((m) => m.id === phId);
+    assert.ok(orig, `Phishing mission ${phId} should exist`);
+    const clone = structuredClone(orig);
+    clone.config.initialMode = 'phishing';
+    const phContainer = createMockContainer();
+    const phCtrl = SecurityAiEngine.mount(phContainer, clone, {
+      updateChecklist() {},
+      showFeedback() {},
+      recordError() {},
+      completeMission() {},
+    });
+    try {
+      const decoyIds = new Set(phCtrl.getState().phishing.flags.filter((f) => !f.isRedFlag).map((f) => f.id));
+      const hotNodes = phContainer.querySelectorAll('[data-shot]');
+      for (const node of hotNodes) {
+        const sid = node.getAttribute('data-shot');
+        assert.equal(decoyIds.has(sid), false, `${phId} must never wire safe decoy flag ${sid} to a clickable hotspot`);
+      }
+      if (phId === 'n2-veilig-ai-w2-m3') {
+        assert.equal(phContainer.querySelector('.sec-hot--qr'), null, 'n2-veilig-ai-w2-m3 safe QR decoy must not become clickable .sec-hot--qr trap');
+      }
+    } finally {
+      phCtrl.destroy();
+    }
+  }
+});
+
+test('SecurityAiEngine (R8-3 E-P1-4): live passphrase downgrade, digit input sync, toggle-ON/OFF copy + live-PII warning, and license WAAROM coaching', () => {
+  // 1. Live passphrase evaluateLive() on delete + digit input sync on mfa-number and push-number
+  let latestStatus = {};
+  const mfaContainer = createMockContainer();
+  const mfaCtrl = SecurityAiEngine.mount(mfaContainer, {
+    config: {
+      initialMode: 'mfa',
+      mfa: { pushPromptVisible: true },
+      checks: { c1: { type: 'strongPassphrase', minScore: 80 } },
+    },
+  }, {
+    updateChecklist(st) { latestStatus = st; },
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    const pwInp = mfaContainer.querySelector('[data-sinput="passphrase"]');
+    pwInp.value = 'Westpoort-Stage-2026!';
+    pwInp.dispatchEvent({ type: 'input' });
+    assert.strictEqual(latestStatus.c1, true, 'Strong passphrase input should mark c1 true');
+
+    pwInp.value = 'kort';
+    pwInp.dispatchEvent({ type: 'input' });
+    assert.strictEqual(latestStatus.c1, false, 'Deleting passphrase below score 80 must immediately update checklist c1 back to false');
+
+    const pushInp = mfaContainer.querySelector('[data-sinput="push-number"]');
+    pushInp.value = 'ab4z9x';
+    pushInp.dispatchEvent({ type: 'input' });
+    assert.equal(pushInp.value, '49', 'push-number input must sync sanitized digits back to this.value');
+
+    mfaContainer.querySelector('[data-sact="toggle-mfa"]').click();
+    const mfaNumInp = mfaContainer.querySelector('[data-sinput="mfa-number"]');
+    mfaNumInp.value = 'x7y8z';
+    mfaNumInp.dispatchEvent({ type: 'input' });
+    assert.equal(mfaNumInp.value, '78', 'mfa-number input must sync sanitized digits back to this.value');
+  } finally {
+    mfaCtrl.destroy();
+  }
+
+  // 2. Copilot cp-scrub live-PII warning & toggle-off copy, cp-label/cp-green toggle-off copy, and cp-license WAAROM coaching
+  const fb = [];
+  const cpContainer = createMockContainer();
+  const cpCtrl = SecurityAiEngine.mount(cpContainer, {
+    config: {
+      initialMode: 'copilot',
+      checks: {
+        c1: { type: 'licenseSelected', expected: 'cc-by' },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { fb.push({ msg, type }); },
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    const goalInp = cpContainer.querySelector('[data-sinput="cp-goal"]');
+    goalInp.value = 'Mail de klant jan.jansen@gmail.com over het project';
+    goalInp.dispatchEvent({ type: 'input' });
+
+    fb.length = 0;
+    cpContainer.querySelector('[data-sact="cp-scrub"]').click();
+    assert.ok(
+      fb.some((f) => f.type === 'info' && /Let op \(AVG\)/i.test(f.msg)),
+      'Clicking cp-scrub ON while live PII is present must emit AVG warning'
+    );
+
+    fb.length = 0;
+    cpContainer.querySelector('[data-sact="cp-scrub"]').click();
+    assert.ok(
+      fb.some((f) => f.type === 'info' && /uitgeschakeld/i.test(f.msg)),
+      'Toggling cp-scrub OFF must emit toggle-off message'
+    );
+
+    cpContainer.querySelector('[data-sact="cp-label"]').click();
+    fb.length = 0;
+    cpContainer.querySelector('[data-sact="cp-label"]').click();
+    assert.ok(fb.some((f) => f.type === 'info' && /uitgeschakeld/i.test(f.msg)), 'Toggling cp-label OFF must emit toggle-off copy');
+
+    cpContainer.querySelector('[data-sact="cp-green"]').click();
+    fb.length = 0;
+    cpContainer.querySelector('[data-sact="cp-green"]').click();
+    assert.ok(fb.some((f) => f.type === 'info' && /uitgeschakeld/i.test(f.msg)), 'Toggling cp-green OFF must emit toggle-off copy');
+
+    fb.length = 0;
+    const licSel = cpContainer.querySelector('[data-sinput="cp-license"]');
+    licSel.value = 'public-domain';
+    licSel.dispatchEvent({ type: 'change' });
+    assert.ok(
+      fb.some((f) => f.type === 'info' && /CC-BY/i.test(f.msg)),
+      'Selecting wrong license must emit WAAROM info coaching pointing to expected license'
+    );
+  } finally {
+    cpCtrl.destroy();
+  }
+});
+
+test('OneDriveEngine (R8-3 E-P1-2, E-P2-1): tab-switch selection sync, SharePoint-scoped viewFilter, Undo activeArea+policySaved, basename rename, dedup col, adaptive diff & 1 item singular', () => {
+  const fb = [];
+  const container = createMockContainer();
+  const ctrl = OneDriveEngine.mount(container, {
+    config: {
+      folders: [
+        { id: 'root', name: 'Mijn bestanden', area: 'onedrive', parentId: null },
+        { id: 'sp-team', name: 'SharePoint Team', area: 'sharepoint', parentId: null },
+      ],
+      files: [
+        {
+          id: 'f_od',
+          name: 'Begroting_Q4.xlsx',
+          folderId: 'root',
+          version: '3.0',
+          versions: ['1.0 (Goedgekeurd)', '2.0 (Concept)', '3.0 (Huidig)'],
+          share: { scope: 'private', role: 'view', expiry: '' },
+          metadata: { status: 'Concept', afdeling: 'Financiën' },
+          deleted: false,
+        },
+        {
+          id: 'f_sp',
+          name: 'Handleiding_SP.docx',
+          folderId: 'sp-team',
+          version: '1.0',
+          versions: ['1.0 (Initieel)'],
+          share: { scope: 'org', role: 'view', expiry: '' },
+          metadata: { status: 'UniekeSPStatus', afdeling: 'ICT' },
+          deleted: false,
+        },
+      ],
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { fb.push({ msg, type }); },
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    // 1. Singular "1 item" in status bar (not "1 items")
+    assert.ok(container.innerHTML.includes('1 item ·') || container.innerHTML.includes('<span>1 item</span>') || /\b1 item\b/.test(container.innerHTML), 'Folder with 1 file should display "1 item"');
+    assert.ok(!container.innerHTML.includes('1 items'), 'Status bar must not say "1 items"');
+
+    // 2. Adaptive Version History diff shows v1.0 <-> v3.0 and Excel-specific copy for .xlsx
+    container.querySelector('[data-odselect="f_od"]').click();
+    container.querySelector('[data-odact="open-dialog-versions"]').click();
+    assert.ok(container.innerHTML.includes('v1.0 ↔ v3.0'), 'Version diff should reflect actual oldest/newest versions v1.0 ↔ v3.0');
+    assert.ok(container.innerHTML.includes('SOM-formules'), 'Version diff for .xlsx should show Excel-adapted copy');
+    container.querySelector('[data-odact="close-dialog"]').click();
+
+    // 3. Basename-only selection on inline file rename
+    let selRangeArgs = null;
+    const origQS = container.querySelector;
+    container.querySelector = function (sel) {
+      const node = origQS.call(container, sel);
+      if (sel === '[data-odinput="inline-rename"]' && node) {
+        node.setSelectionRange = function (a, b) { selRangeArgs = [a, b]; };
+      }
+      return node;
+    };
+    container.querySelector('[data-odact="start-rename"]').click();
+    container.querySelector = origQS;
+    assert.deepEqual(selRangeArgs, [0, 12], 'Inline file rename of Begroting_Q4.xlsx must select basename 0..12 only');
+    container.querySelector('[data-odact="cancel-inline"]').click();
+
+    // 4. Tab switch re-syncs selectedFileId and scopes activeViewFilter to SharePoint only
+    container.querySelector('[data-odtab="sharepoint"]').click();
+    assert.equal(ctrl.getState().selectedFileId, 'f_sp', 'Switching to SharePoint must select first visible SharePoint file, not stale OneDrive file');
+    assert.equal(ctrl.getState().selectedFolderId, null);
+
+    // Block case-insensitive duplicate SharePoint column
+    const colCountBefore = ctrl.getState().metadataColumns.length;
+    container.querySelector('[data-odinput="new-col"]').value = 'Bewaartermijn';
+    container.querySelector('[data-odact="add-col"]').click();
+    assert.equal(ctrl.getState().metadataColumns.length, colCountBefore + 1);
+    fb.length = 0;
+    container.querySelector('[data-odinput="new-col"]').value = 'bewaartermijn';
+    container.querySelector('[data-odact="add-col"]').click();
+    assert.equal(ctrl.getState().metadataColumns.length, colCountBefore + 1, 'Case-insensitive duplicate SharePoint column must be blocked');
+    assert.ok(fb.some((f) => f.type === 'info' && /bestaat al/i.test(f.msg)));
+
+    // Apply SharePoint view filter, then switch back to OneDrive -> f_od must NOT be hidden!
+    container.querySelector('[data-odinput="view-filter"]').value = 'UniekeSPStatus';
+    container.querySelector('[data-odact="apply-view-filter"]').click();
+    container.querySelector('[data-odtab="onedrive"]').click();
+    assert.equal(ctrl.getState().selectedFileId, 'f_od', 'OneDrive file must remain visible and selected despite SharePoint activeViewFilter');
+    assert.ok(container.innerHTML.includes('Begroting_Q4.xlsx'), 'SharePoint activeViewFilter must not hide OneDrive files');
+
+    // Switching to recycle/guests clears selectedFileId
+    container.querySelector('[data-odtab="recycle"]').click();
+    assert.equal(ctrl.getState().selectedFileId, null, 'Switching to recycle must clear selectedFileId');
+    container.querySelector('[data-odtab="guests"]').click();
+    assert.equal(ctrl.getState().selectedFileId, null, 'Switching to guests must clear selectedFileId');
+
+    // save-policy pushes Undo history and Ctrl+Z restores policySaved & activeArea
+    container.querySelector('[data-odact="save-policy"]').click();
+    assert.strictEqual(ctrl.getState().policySaved, true);
+    container.querySelector('[data-od-root="true"]').dispatchEvent({ type: 'keydown', key: 'z', ctrlKey: true });
+    assert.strictEqual(ctrl.getState().policySaved, false, 'Ctrl+Z should undo save-policy');
+    assert.equal(ctrl.getState().activeArea, 'sharepoint', 'Ctrl+Z should also restore activeArea from previous snapshot');
+  } finally {
+    ctrl.destroy();
+  }
+});
+
+test('TeamsEngine (R8-3 E-P1-3, E-P2-1): meeting leave resets active states, minLength coaching on post/reply, dynamic share preview & headline search', () => {
+  const fb = [];
+  const container = createMockContainer();
+  const ctrl = TeamsEngine.mount(container, {
+    config: {
+      initialSection: 'posts',
+      files: [{ id: 'f1', name: 'Rooster_Westpoort.xlsx', edited: false, pinnedAsTab: false }],
+      checks: {
+        c1: { type: 'postCreated', minLength: 15 },
+        c2: { type: 'threadReply', threadId: 'th1', minLength: 12 },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { fb.push({ msg, type }); },
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    // 1. Short new-post and reply emit 'info' minLength coaching instead of false green success
+    fb.length = 0;
+    container.querySelector('[data-tminput="post-text"]').value = 'Kort ok';
+    container.querySelector('[data-tmact="new-post"]').click();
+    assert.ok(
+      fb.some((f) => f.type === 'info' && /minimaal 15 tekens/i.test(f.msg)),
+      'new-post below mission minLength must emit info coaching'
+    );
+
+    fb.length = 0;
+    container.querySelector('[data-tminput="reply-th1"]').value = 'Top!';
+    container.querySelector('[data-tmact="reply"][data-tid="th1"]').click();
+    assert.ok(
+      fb.some((f) => f.type === 'info' && /minimaal 12 tekens/i.test(f.msg)),
+      'reply below mission minLength must emit info coaching'
+    );
+
+    // 2. Announcement headline is searchable via Ctrl+E / search box
+    const typeSel = container.querySelector('[data-tminput="post-type"]');
+    typeSel.value = 'announcement';
+    typeSel.dispatchEvent({ type: 'change' });
+    container.querySelector('[data-tminput="post-headline"]').value = 'Brandveiligheid';
+    container.querySelector('[data-tminput="post-text"]').value = 'Controle vindt vrijdag om 10:00 plaats.';
+    container.querySelector('[data-tmact="new-post"]').click();
+
+    const searchInp = container.querySelector('[data-tminput="search"]');
+    searchInp.value = 'Brandveiligheid';
+    searchInp.dispatchEvent({ type: 'change' });
+    assert.ok(container.innerHTML.includes('Brandveiligheid'), 'Teams search must match announcement headline');
+
+    // 3. Dynamic shared-window filename + meeting leave resets shareMode, recordingStarted & handRaised
+    container.querySelector('[data-tmsec="meeting"]').click();
+    container.querySelector('[data-tmact="toggle-join"]').click();
+    container.querySelector('[data-tmact="toggle-hand"]').click();
+    container.querySelector('[data-tmmshare="toggle"]').click();
+    container.querySelector('[data-tmact="share-window"]').click();
+    assert.ok(container.innerHTML.includes('Rooster_Westpoort.xlsx — Excel'), 'Shared window preview should show state.files[0].name and Excel label');
+    container.querySelector('[data-tmact="ask-consent"]').click();
+    container.querySelector('[data-tmact="start-rec"]').click();
+    assert.strictEqual(ctrl.getState().meeting.recordingStarted, true);
+    assert.strictEqual(ctrl.getState().meeting.handRaised, true);
+    assert.equal(ctrl.getState().meeting.shareMode, 'window');
+
+    // Leave meeting -> resets shareMode, recordingStarted, handRaised
+    container.querySelector('[data-tmact="toggle-join"]').click();
+    const afterLeave = ctrl.getState().meeting;
+    assert.strictEqual(afterLeave.joined, false);
+    assert.equal(afterLeave.shareMode, 'none', 'Leaving meeting must reset shareMode to none');
+    assert.strictEqual(afterLeave.recordingStarted, false, 'Leaving meeting must stop recording');
+    assert.strictEqual(afterLeave.handRaised, false, 'Leaving meeting must lower raised hand');
+    assert.ok(!container.innerHTML.includes('OPNAME ACTIEF'), 'OPNAME ACTIEF badge must disappear after leaving meeting');
+  } finally {
+    ctrl.destroy();
+  }
+});
+
+test('ProductivityEngine (R8-3 E-P1-5): OneNote unsaved Ctrl+Z/Y guard, Planner overdue/chk/empty-item fixes, Forms Meer AVG guard & empty-search notices', () => {
+  // 1. OneNote unsaved textarea typing before blur is preserved for Ctrl+Z -> Ctrl+Y
+  const onContainer = createMockContainer();
+  const onCtrl = ProductivityEngine.mount(onContainer, { config: { initialTool: 'onenote' } }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+  try {
+    const initialContent = onCtrl.getState().onenote.sections[0].pages[0].content;
+    const area = onContainer.querySelector('[data-prinput="on-content"]');
+    area.value = initialContent + '\nOnopgeslagen typwerk';
+    area.dispatchEvent({ type: 'input' });
+    assert.ok(onCtrl.getState().onenote.sections[0].pages[0].content.includes('Onopgeslagen typwerk'));
+
+    onContainer.querySelector('[data-prod-root="true"]').dispatchEvent({ type: 'keydown', key: 'z', ctrlKey: true, shiftKey: false });
+    assert.equal(onCtrl.getState().onenote.sections[0].pages[0].content, initialContent, 'Ctrl+Z should revert unsaved typing to initial content');
+
+    onContainer.querySelector('[data-prod-root="true"]').dispatchEvent({ type: 'keydown', key: 'y', ctrlKey: true, shiftKey: false });
+    assert.ok(onCtrl.getState().onenote.sections[0].pages[0].content.includes('Onopgeslagen typwerk'), 'Ctrl+Y should restore unsaved typing');
+  } finally {
+    onCtrl.destroy();
+  }
+
+  // 2. Planner pl-save-card clears overdue on future dueDate, pl-chk toggle-off copy, empty pl-add-chk nudge+focus, empty search notice
+  const plFb = [];
+  const plContainer = createMockContainer();
+  const plCtrl = ProductivityEngine.mount(plContainer, {
+    config: {
+      initialTool: 'planner',
+      planner: {
+        cards: [
+          {
+            id: 'k1',
+            bucketId: 'todo',
+            title: 'Stageverslag afronden',
+            assignee: 'Sam',
+            dueDate: '2020-01-01',
+            overdue: true,
+            checklist: [{ id: 'ck1', text: 'Inleiding nakijken', done: false }],
+          },
+        ],
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { plFb.push({ msg, type }); },
+    recordError() {},
+    completeMission() {},
+  });
+  try {
+    // Set future dueDate without change event, then click pl-save-card while staying in todo
+    plContainer.querySelector('[data-prinput="pl-due"]').value = '2099-12-31';
+    plContainer.querySelector('[data-pract="pl-save-card"]').click();
+    assert.strictEqual(plCtrl.getState().planner.cards[0].overdue, false, 'pl-save-card must clear overdue when dueDate is in the future');
+
+    // Toggle subtask ON -> afgevinkt; OFF -> heropend
+    plFb.length = 0;
+    plContainer.querySelector('[data-pract="pl-chk"][data-ckid="ck1"]').click();
+    assert.ok(plFb.some((f) => /afgevinkt/i.test(f.msg)));
+    plFb.length = 0;
+    plContainer.querySelector('[data-pract="pl-chk"][data-ckid="ck1"]').click();
+    assert.ok(plFb.some((f) => /heropend/i.test(f.msg)), 'Unchecking Planner subtask must say heropend');
+
+    // Empty pl-add-chk emits info nudge and focuses pl-new-chk
+    plFb.length = 0;
+    plContainer.querySelector('[data-prinput="pl-new-chk"]').value = '   ';
+    plContainer.querySelector('[data-pract="pl-add-chk"]').click();
+    assert.ok(plFb.some((f) => f.type === 'info' && /controlelijstitem/i.test(f.msg)));
+    assert.equal(plContainer.lastFocused && plContainer.lastFocused.getAttribute('data-prinput'), 'pl-new-chk');
+
+    // Empty Planner search renders Geen resultaten + Wis filter button
+    const plSearch = plContainer.querySelector('[data-prinput="suite-search"]');
+    plSearch.value = 'zzzz_onvindbaar';
+    plSearch.dispatchEvent({ type: 'change' });
+    assert.ok(plContainer.innerHTML.includes('Geen resultaten voor'), 'Planner empty search should show Geen resultaten notice');
+    const clearPl = plContainer.querySelector('[data-pract="clear-search"]');
+    assert.ok(clearPl, 'Planner empty search should offer Wis filter button');
+    clearPl.click();
+    assert.ok(plContainer.innerHTML.includes('Stageverslag afronden'), 'Clicking Wis filter should restore Planner cards');
+  } finally {
+    plCtrl.destroy();
+  }
+
+  // 3. Forms Meer menu fm-share-org toggling back to 'anyone' triggers AVG warning + Forms empty search notice
+  const fmErrors = [];
+  const fmContainer = createMockContainer();
+  const fmCtrl = ProductivityEngine.mount(fmContainer, {
+    config: {
+      initialTool: 'forms',
+      checks: { c1: { type: 'formsShare', scope: 'org' } },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError(msg) { fmErrors.push(msg); },
+    completeMission() {},
+  });
+  try {
+    // Open Meer menu -> toggle fm-share-org ON -> open Meer menu -> toggle fm-share-org OFF (back to anyone)
+    fmContainer.querySelector('[data-prdrop="actions"]').click();
+    fmContainer.querySelector('[data-pract="fm-share-org"]').click();
+    assert.equal(fmCtrl.getState().forms.shareScope, 'org');
+
+    fmContainer.querySelector('[data-prdrop="actions"]').click();
+    fmContainer.querySelector('[data-pract="fm-share-org"]').click();
+    assert.equal(fmCtrl.getState().forms.shareScope, 'anyone');
+    assert.ok(
+      fmErrors.some((e) => /overdeling/i.test(e)),
+      'Toggling fm-share-org back to anyone via Meer menu must trigger AVG oversharing warning'
+    );
+
+    // Forms empty search shows Geen resultaten + Wis filter
+    const fmSearch = fmContainer.querySelector('[data-prinput="suite-search"]');
+    fmSearch.value = 'zzzz_onvindbaar';
+    fmSearch.dispatchEvent({ type: 'change' });
+    assert.ok(fmContainer.innerHTML.includes('Geen resultaten voor'), 'Forms empty search should show Geen resultaten notice');
+    const clearFm = fmContainer.querySelector('[data-pract="clear-search"]');
+    assert.ok(clearFm, 'Forms empty search should render Wis filter button');
+    clearFm.click();
+    assert.ok(!fmContainer.innerHTML.includes('Geen resultaten voor'), 'Clicking Wis filter should restore Forms questions');
+  } finally {
+    fmCtrl.destroy();
+  }
+});
