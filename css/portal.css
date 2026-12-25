@@ -58,10 +58,6 @@
   padding-bottom: var(--space-8);
 }
 
-.site-main:focus {
-  outline: none;
-}
-
 .section-heading {
   font-size: clamp(1.25rem, 2.2vw, 1.55rem);
   margin-bottom: var(--space-3);
@@ -3606,6 +3602,191 @@ body.is-digibord-open {
   }
 }
 
+/* Vrije Oefenwerkplaats (Sandbox & Digibord-demo) Launcher */
+.sandbox-section {
+  margin-bottom: var(--space-8);
+}
+
+.sandbox-panel {
+  background-color: var(--roc-surface);
+  border: 1px solid var(--roc-border);
+  border-top: 4px solid var(--roc-anthracite);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.sandbox-panel--docent {
+  margin-block: var(--space-5);
+}
+
+.sandbox-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sandbox-panel__title {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: clamp(1.15rem, 1.9vw, 1.38rem);
+  color: var(--roc-anthracite);
+}
+
+.sandbox-panel__intro {
+  margin: 0;
+  color: var(--roc-slate);
+  font-size: var(--text-sm);
+  max-width: 82ch;
+  line-height: 1.5;
+}
+
+.sandbox-panel__intro kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background-color: var(--roc-surface-subtle);
+  border: 1px solid var(--roc-border-strong);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--roc-anthracite);
+}
+
+.sandbox-app-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+@media (max-width: 1120px) {
+  .sandbox-app-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .sandbox-panel {
+    padding: var(--space-4);
+  }
+
+  .sandbox-app-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sandbox-app-card {
+  --sbx-accent: var(--roc-anthracite);
+  --sbx-soft: var(--roc-surface-subtle);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 68px;
+  min-width: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--roc-border);
+  border-left: 4px solid var(--sbx-accent);
+  background-color: var(--roc-surface);
+  color: var(--roc-anthracite);
+  text-decoration: none;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.sandbox-app-card[data-sandbox-app="word"] {
+  --sbx-accent: var(--app-word);
+  --sbx-soft: var(--app-word-soft);
+}
+.sandbox-app-card[data-sandbox-app="excel"] {
+  --sbx-accent: var(--app-excel);
+  --sbx-soft: var(--app-excel-soft);
+}
+.sandbox-app-card[data-sandbox-app="powerpoint"] {
+  --sbx-accent: var(--app-powerpoint);
+  --sbx-soft: var(--app-powerpoint-soft);
+}
+.sandbox-app-card[data-sandbox-app="outlook"] {
+  --sbx-accent: var(--app-outlook);
+  --sbx-soft: var(--app-outlook-soft);
+}
+.sandbox-app-card[data-sandbox-app="onedrive"] {
+  --sbx-accent: var(--app-onedrive);
+  --sbx-soft: var(--app-onedrive-soft);
+}
+.sandbox-app-card[data-sandbox-app="teams"] {
+  --sbx-accent: var(--app-teams);
+  --sbx-soft: var(--app-teams-soft);
+}
+.sandbox-app-card[data-sandbox-app="productivity"] {
+  --sbx-accent: var(--app-productivity);
+  --sbx-soft: var(--app-productivity-soft);
+}
+.sandbox-app-card[data-sandbox-app="security-ai"] {
+  --sbx-accent: var(--app-security);
+  --sbx-soft: var(--app-security-soft);
+}
+
+.sandbox-app-card:hover {
+  background-color: var(--sbx-soft);
+  border-color: var(--sbx-accent);
+  box-shadow: var(--shadow-xs);
+}
+
+.sandbox-app-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+}
+
+.sandbox-app-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.sandbox-app-card__title {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--roc-anthracite);
+  line-height: 1.25;
+  overflow-wrap: break-word;
+}
+
+.sandbox-app-card__desc {
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.sandbox-app-card__cta {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  color: var(--roc-anthracite);
+  padding: 4px 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--roc-bg-alt);
+  border: 1px solid var(--roc-border-strong);
+  white-space: nowrap;
+}
+
+.sandbox-app-card:hover .sandbox-app-card__cta {
+  background-color: var(--roc-surface);
+  border-color: var(--sbx-accent);
+}
+
 /* Unified Leescomfort Rules — STRICTLY @media screen ONLY (0 print PDF drift!) */
 @media screen {
   html[data-reading-large="true"] body[data-page] .site-main {
@@ -3636,7 +3817,9 @@ body.is-digibord-open {
   html[data-reading-large="true"] body[data-page] .site-main .docent-lesson-card,
   html[data-reading-large="true"] body[data-page] .site-main .embed-card,
   html[data-reading-large="true"] body[data-page] .site-main .quickstart-card,
-  html[data-reading-large="true"] body[data-page] .site-main .class-overview-card {
+  html[data-reading-large="true"] body[data-page] .site-main .class-overview-card,
+  html[data-reading-large="true"] body[data-page] .site-main .sandbox-panel,
+  html[data-reading-large="true"] body[data-page] .site-main .sandbox-app-card {
     min-width: 0;
     overflow-wrap: break-word;
   }
@@ -3676,7 +3859,9 @@ body.is-digibord-open {
   html[data-reading-dyslexia="true"] body[data-page] .phase-model-card,
   html[data-reading-dyslexia="true"] body[data-page] .embed-card,
   html[data-reading-dyslexia="true"] body[data-page] .embed-guide,
-  html[data-reading-dyslexia="true"] body[data-page] .class-overview-card {
+  html[data-reading-dyslexia="true"] body[data-page] .class-overview-card,
+  html[data-reading-dyslexia="true"] body[data-page] .sandbox-panel,
+  html[data-reading-dyslexia="true"] body[data-page] .sandbox-app-card {
     background-color: #FAF8F4;
   }
 }
@@ -3698,6 +3883,8 @@ body.is-digibord-open {
 
   .skip-link,
   .no-print,
+  .sandbox-section,
+  .sandbox-panel,
   .site-header,
   .site-nav,
   .site-footer,

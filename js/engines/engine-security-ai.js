@@ -187,12 +187,23 @@
 
   function createInitialState(config) {
     const cfg = config && typeof config === 'object' ? config : {};
+    const hasPushCfg = Boolean(
+      cfg.pushFatigue ||
+      (cfg.mfa && (cfg.mfa.pushFatigue || cfg.mfa.suspiciousLogin)) ||
+      (cfg.checks && typeof cfg.checks === 'object' && Object.values(cfg.checks).some(function (r) {
+        return r && (r.type === 'pushFatigueBlocked' || r.type === 'pushAction' || r.type === 'suspiciousLogin' || r.pushAction !== undefined || r.suspiciousLogin !== undefined);
+      }))
+    );
+    const hasChecksObj = Boolean(cfg.checks && typeof cfg.checks === 'object' && Object.keys(cfg.checks).length > 0);
+    const pushVisible = (cfg.mfa && cfg.mfa.pushPromptVisible !== undefined)
+      ? Boolean(cfg.mfa.pushPromptVisible)
+      : (hasChecksObj ? hasPushCfg : true);
     return {
       activeMode: String(cfg.initialMode || 'mfa'), // 'mfa' | 'avg' | 'phishing' | 'copilot'
       mfa: {
         passphrase: '',
         authenticatorEnabled: Boolean(cfg.mfa && cfg.mfa.authenticatorEnabled),
-        pushPromptVisible: Boolean(cfg.mfa && cfg.mfa.pushPromptVisible !== undefined ? cfg.mfa.pushPromptVisible : true),
+        pushPromptVisible: pushVisible,
         pushDecision: '', // 'denied' | 'approved'
         reportedIt: false,
       },
@@ -254,6 +265,8 @@
       case 'mfaEnabled':
         return state.mfa.authenticatorEnabled === true;
       case 'pushFatigueBlocked':
+      case 'pushAction':
+      case 'suspiciousLogin':
         return state.mfa.pushDecision === 'denied' && (!rule.requireReport || state.mfa.reportedIt === true);
       case 'avgAllRedacted': {
         const pii = state.avg.spans.filter(function (s) { return s.isPii; });
@@ -427,10 +440,6 @@
     let destroyed = false;
     let isRendering = false;
 
-    function randomTwoDigit() {
-      return String(10 + Math.floor(Math.random() * 90));
-    }
-
     function freshUi() {
       return {
         openMenu: null,
@@ -438,8 +447,10 @@
         showPw: false,
         showHeaders: false,
         showWhyExternal: false,
+        showPhoneQr: false,
+        showCopilotSource: false,
         testPending: false,
-        testNumber: randomTwoDigit(),
+        testNumber: '47',
         testInput: '',
         testDone: false,
         pushNumber: '',
@@ -609,7 +620,7 @@
       return (
         '<div class="sec-phone' + (extraClass ? ' ' + extraClass : '') + '" aria-label="Smartphone">' +
           '<div class="sec-phone__notch" aria-hidden="true"></div>' +
-          '<div class="sec-phone__status" aria-hidden="true"><span>' + clockNow() + '</span><span>▂▄▆ 4G ▮</span></div>' +
+          '<div class="sec-phone__status" aria-hidden="true"><span>09:41 · 5G</span><span>▂▄▆ 100% ▮</span></div>' +
           (appTitle ? '<div class="sec-phone__apphead">' + appTitle + '</div>' : '') +
           '<div class="sec-phone__screen">' + inner + '</div>' +
         '</div>'
@@ -619,13 +630,17 @@
     function renderAuthenticatorScreen() {
       const m = state.mfa;
       const head = '<span class="sec-auth-logo" aria-hidden="true">' + secIco('lock', 14) + '</span><span>Microsoft Authenticator</span>';
-      if (ui.testPending) {
+      if (ui.testPending || (!m.pushPromptVisible && !m.authenticatorEnabled && !ui.testDone)) {
         return phoneShell(head,
           '<div class="sec-auth-card">' +
-            '<strong class="sec-auth-title">Aanmeldingsaanvraag goedkeuren?</strong>' +
+            '<strong class="sec-auth-title">Aanmeldingsverzoek goedkeuren?</strong>' +
             '<span class="sec-auth-acct">ROC van Amsterdam<br>student@rocva.nl</span>' +
+            '<div class="sec-auth-matchbox" role="status">' +
+              '<span>Voer het getal van je pc-scherm in: <strong>' + escapeHtml(ui.testNumber) + '</strong></span>' +
+            '</div>' +
             '<label class="sec-auth-label" for="sec-mfa-num">Voer het nummer in dat wordt weergegeven om u aan te melden.</label>' +
-            '<input id="sec-mfa-num" type="text" inputmode="numeric" maxlength="2" class="collab-input sec-auth-num" data-sinput="mfa-number" value="' + escapeHtml(ui.testInput) + '" placeholder="Nummer" aria-label="Voer het nummer in dat wordt weergegeven">' +
+            '<input id="sec-mfa-num" type="text" inputmode="numeric" maxlength="2" class="collab-input sec-auth-num" data-sinput="mfa-number" value="' + escapeHtml(ui.testInput) + '" placeholder="' + escapeHtml(ui.testNumber) + '" aria-label="Voer het nummer in dat wordt weergegeven">' +
+            '<button type="button" class="collab-btn sec-auth-match-btn" data-sact="phone-auth-match">Bevestig code ' + escapeHtml(ui.testNumber) + ' in Authenticator</button>' +
             '<div class="sec-auth-actions">' +
               '<button type="button" class="collab-btn sec-auth-btn" data-sact="mfa-test-deny">Nee, ik ben het niet</button>' +
               '<button type="button" class="collab-btn sec-auth-btn sec-auth-btn--yes" data-sact="mfa-test-approve">Ja</button>' +
@@ -636,18 +651,18 @@
         return phoneShell(head,
           '<div class="sec-auth-card sec-phone-card">' +
             '<span class="sec-auth-alert">5 aanvragen in 2 minuten · 03:14</span>' +
-            '<strong class="sec-auth-title">Aanmeldingsaanvraag goedkeuren?</strong>' +
+            '<strong class="sec-auth-title">Aanmeldingsverzoek goedkeuren?</strong>' +
             '<span class="sec-auth-acct">ROC van Amsterdam<br>student@rocva.nl</span>' +
             '<div class="sec-auth-telemetry" role="note" aria-label="Verdachte aanmeldgegevens">' +
-              '<span class="sec-auth-loc sec-inline-lbl">' + secIco('pin', 14) + '<span>Locatie: Boekarest (RO) · IP 185.220.101.42</span></span>' +
+              '<span class="sec-auth-loc sec-inline-lbl">' + secIco('pin', 14) + '<span>Locatie: Onbekend extern IP · Boekarest (RO) · IP 185.220.101.42</span></span>' +
               '<span class="sec-auth-telemetry__row">App: Microsoft 365 Mail · Chrome op Linux · 03:14</span>' +
             '</div>' +
             '<span class="sec-auth-note">Je bent op dit moment zelf níét aan het aanmelden. Nummervergelijking beschermt je tegen push-moeheid: er staat geen getal op jouw scherm — keur dus nooit goed.</span>' +
             '<label class="sec-auth-label" for="sec-push-num">Voer het nummer in dat wordt weergegeven om u aan te melden.</label>' +
             '<input id="sec-push-num" type="text" inputmode="numeric" maxlength="2" class="collab-input sec-auth-num" data-sinput="push-number" value="' + escapeHtml(ui.pushNumber) + '" placeholder="Nummer" aria-label="Nummer uit aanmeldscherm">' +
             '<div class="sec-auth-actions">' +
-              '<button type="button" class="collab-btn sec-auth-btn" data-sact="push-deny" aria-pressed="' + (m.pushDecision === 'denied') + '"><span>Nee, ik ben het niet</span><small>Weigeren — Ik was dit niet!</small></button>' +
-              '<button type="button" class="collab-btn sec-auth-btn sec-auth-btn--yes" data-sact="push-approve">Ja</button>' +
+              '<button type="button" class="collab-btn sec-auth-btn" data-sact="push-deny" aria-pressed="' + (m.pushDecision === 'denied') + '"><span>Weigeren — Dit was ik niet (Meld bij IT)</span><small>Nee, ik ben het niet</small></button>' +
+              '<button type="button" class="collab-btn sec-auth-btn sec-auth-btn--yes" data-sact="push-approve"><span>Goedkeuren</span></button>' +
             '</div>' +
             '<button type="button" class="collab-btn sec-auth-report" data-sact="push-report" aria-pressed="' + m.reportedIt + '">' + (m.reportedIt ? '✓ Gemeld bij ICT (weiger ook de aanvraag)' : 'Melden bij ICT &amp; wachtwoord wijzigen') + '</button>' +
           '</div>');
@@ -658,7 +673,11 @@
             '<strong class="sec-auth-title">Aanvraag geweigerd</strong>' +
             '<span class="sec-auth-acct">Hebt u niet geprobeerd zich aan te melden? Meld de aanvraag dan als verdacht en wijzig uw wachtwoord.</span>' +
             '<button type="button" class="collab-btn sec-auth-report" data-sact="push-report" aria-pressed="' + m.reportedIt + '">' + (m.reportedIt ? '✓ Gemeld bij ICT' : 'Melden bij ICT &amp; wachtwoord wijzigen') + '</button>' +
-            '<button type="button" class="collab-btn sec-auth-btn" data-sact="push-deny" aria-pressed="true"><span>Nee, ik ben het niet</span><small>Weigeren — Ik was dit niet!</small></button>' +
+            '<button type="button" class="collab-btn sec-auth-btn" data-sact="push-deny" aria-pressed="true"><span>Weigeren — Dit was ik niet (Meld bij IT)</span><small>Nee, ik ben het niet</small></button>' +
+            (!m.authenticatorEnabled
+              ? '<div class="sec-auth-matchbox" role="status"><span>Voer het getal van je pc-scherm in: <strong>' + escapeHtml(ui.testNumber) + '</strong></span></div>' +
+                '<button type="button" class="collab-btn sec-auth-match-btn" data-sact="phone-auth-match">Bevestig code ' + escapeHtml(ui.testNumber) + ' in Authenticator</button>'
+              : '<span class="collab-badge collab-badge--ok">✓ 2FA Authenticator actief</span>') +
           '</div>');
       }
       return phoneShell(head,
@@ -667,7 +686,10 @@
           (m.authenticatorEnabled
             ? '<div class="sec-auth-code"><span>Eenmalige wachtwoordcode</span><strong>' + escapeHtml(ui.testNumber + '4 ' + ui.testNumber.split('').reverse().join('') + '1') + '</strong></div>'
             : '<span class="sec-auth-acct">Nog geen account toegevoegd. Schakel tweestapsverificatie in op het aanmeldscherm.</span>') +
-          (ui.testDone ? '<span class="collab-badge collab-badge--ok">✓ Testaanmelding goedgekeurd</span>' : '') +
+          (!ui.testDone
+            ? '<div class="sec-auth-matchbox" role="status"><span>Voer het getal van je pc-scherm in: <strong>' + escapeHtml(ui.testNumber) + '</strong></span></div>' +
+              '<button type="button" class="collab-btn sec-auth-match-btn" data-sact="phone-auth-match">Bevestig code ' + escapeHtml(ui.testNumber) + ' in Authenticator</button>'
+            : '<span class="collab-badge collab-badge--ok">✓ Code ' + escapeHtml(ui.testNumber) + ' bevestigd · Testaanmelding goedgekeurd</span>') +
         '</div>');
     }
 
@@ -677,6 +699,7 @@
       const score = analysis.score;
       const barColor = score >= 80 ? '#16a34a' : score >= 50 ? '#d97706' : '#dc2626';
       const m = state.mfa;
+      const showPcNumber = (m.authenticatorEnabled && ui.testPending) || (!m.pushPromptVisible && !ui.testDone) || (m.pushDecision === 'denied' && !m.authenticatorEnabled);
       return (
         '<div class="collab-body sec-mfa">' +
           '<div class="sec-signin">' +
@@ -704,8 +727,8 @@
             '<div class="sec-signin__mfa">' +
               '<strong>Uw account veilig houden</strong>' +
               '<span>Microsoft Authenticator — keur aanmeldingen goed met nummervergelijking.</span>' +
-              (m.authenticatorEnabled && ui.testPending
-                ? '<div class="sec-signin__number" role="status"><span>Aanmeldingsaanvraag goedkeuren</span><strong data-mfa-number="true">' + escapeHtml(ui.testNumber) + '</strong><small>Open de Authenticator-app en voer het nummer in dat wordt weergegeven.</small></div>'
+              (showPcNumber
+                ? '<div class="sec-signin__number" role="status"><span>Aanmeldingsverzoek goedkeuren (Number Matching)</span><strong data-mfa-number="true">' + escapeHtml(ui.testNumber) + '</strong><small>Voer het getal ' + escapeHtml(ui.testNumber) + ' in of bevestig code ' + escapeHtml(ui.testNumber) + ' in Microsoft Authenticator.</small></div>'
                 : '') +
               '<button type="button" class="collab-btn' + (m.authenticatorEnabled ? '' : ' sec-ms-btn') + '" data-sact="toggle-mfa" aria-pressed="' + m.authenticatorEnabled + '">' + (m.authenticatorEnabled ? '✓ 2FA Authenticator ACTIEF' : '2FA Authenticator inschakelen') + '</button>' +
             '</div>' +
@@ -947,6 +970,39 @@
       const markedRedFlags = p.flags.filter(function (fl) { return fl.isRedFlag && fl.marked; }).length;
       const allRedFlagsFound = totalRedFlags > 0 && markedRedFlags === totalRedFlags;
 
+      const qrUrlInfo = extractPhishingUrlPreview(p.message);
+      const combinedPhishText = (String(p.channel || '') + ' ' + String(p.message || '') + ' ' + p.flags.map(function (fl) { return fl.label; }).join(' ')).toLowerCase();
+      const showQrToggle = Boolean(qrUrlInfo) || /\bqr\b|quishing|\bsms\b|smishing|link|url|http|koppeling|scan/i.test(combinedPhishText);
+      const rawDestUrl = qrUrlInfo ? qrUrlInfo.url : 'inlog-controle.invalid/verificatie';
+      const rawDestHost = qrUrlInfo ? qrUrlInfo.host : 'inlog-controle.invalid';
+      const isExtHost = qrUrlInfo ? qrUrlInfo.isExternal : true;
+      const isHttpHost = Boolean(qrUrlInfo && qrUrlInfo.isInsecureHttp);
+      const phoneQrToggleHtml = showQrToggle
+        ? '<div class="sec-ph-qrbar">' +
+            '<button type="button" class="collab-btn sec-ph-qrpill" data-sact="toggle-phone-qr" aria-expanded="' + Boolean(ui.showPhoneQr) + '" aria-pressed="' + Boolean(ui.showPhoneQr) + '">' +
+              '<span>📱 Telefoon / QR-scanner voorbeeld</span>' +
+            '</button>' +
+            (ui.showPhoneQr
+              ? '<div class="sec-ph-qrpreview" role="region" aria-label="Smartphone QR- en domeinvoorbeeld">' +
+                  '<div class="sec-ph-qrpreview__top"><span>09:41 · 5G</span><span>' + secIco('camera', 14) + ' Smartphone Camera- &amp; Linkpreview</span></div>' +
+                  '<div class="sec-ph-qrpreview__body">' +
+                    renderQrGraphic(null) +
+                    '<div class="sec-ph-qrpreview__info">' +
+                      '<span class="sec-ph-qrpreview__lbl">Ruw bestemmingsdomein vóór openen:</span>' +
+                      '<code class="sec-ph-qrpreview__host">' + escapeHtml(rawDestHost) + '</code>' +
+                      '<span class="sec-ph-qrpreview__url">Volledige URL: <code>' + escapeHtml(rawDestUrl) + '</code></span>' +
+                      '<span class="collab-badge ' + (isExtHost || isHttpHost ? 'collab-badge--danger' : 'collab-badge--ok') + '">' +
+                        (isExtHost ? '⚠ Extern / onbekend domein (geen rocva.nl)' : '✓ Intern domein (rocva.nl)') +
+                        (isHttpHost ? ' · Onbeveiligd HTTP' : '') +
+                      '</span>' +
+                      '<span class="sec-ph-qrpreview__tip">Een moderne smartphonecamera toont altijd eerst het echte domein voordat de browser opent — tik nooit door bij een afwijkend domein.</span>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>'
+              : '') +
+          '</div>'
+        : '';
+
       const flagsHtml = p.flags.map(function (fl) {
         return (
           '<button type="button" class="sec-span-btn sec-flag-btn' + (fl.marked ? ' is-flagged' : '') + '" data-sact="toggle-flag" data-flid="' + escapeHtml(fl.id) + '" aria-pressed="' + fl.marked + '">' +
@@ -959,6 +1015,7 @@
         '<div class="collab-body sec-ph sec-ph--' + kind + '">' +
           '<div class="sec-ph__viewer">' +
             '<div class="sec-ph__hint">' + escapeHtml(p.channel) + ' — klik in het bericht op verdachte onderdelen (afzender, koppeling, tijdsdruk) om ze te markeren.</div>' +
+            phoneQrToggleHtml +
             viewer +
           '</div>' +
           '<aside class="collab-card sec-ph__panel" aria-label="Rode vlaggen en vervolgactie">' +
@@ -1029,6 +1086,42 @@
         ? '<div class="sec-cop-sources" data-cp-sources="work"><span>Bronnen (Werk · SharePoint)</span><span class="sec-cop-src"><sup>1</sup> ' + escapeHtml(srcName) + '</span><span class="sec-cop-src"><sup>2</sup> SharePoint Intranet ROCvA (Microsoft 365-documentatie)</span></div>'
         : '<div class="sec-cop-sources" data-cp-sources="web"><span>Bronnen (Publiek Web)</span><span class="sec-cop-src"><sup>1</sup> support.microsoft.com</span><span class="sec-cop-src"><sup>2</sup> autoriteitpersoonsgegevens.nl</span><span class="sec-cop-src sec-cop-src--note">Web-modus heeft geen toegang tot interne SharePoint-documenten</span></div>';
 
+      const scenarioSummary = String((mission && (mission.scenario || mission.briefing || mission.title)) || 'Controleer het Copilot-concept tegen het officiële werkplekbeleid van ROC van Amsterdam (AVG-dataminimalisatie, 2FA, versiebeheer in OneDrive/SharePoint en Auteurswet/Creative Commons).');
+      const sourceClaimsAuditHtml = c.aiOutputs.map(function (o, idx) {
+        const isChecked = Boolean((ui.inspectedClaims && ui.inspectedClaims[o.id]) || ui.lastInspectedClaim === o.id || o.flagged);
+        return (
+          '<li class="sec-cop-sourcecard__item">' +
+            '<strong>Uitspraak ' + (idx + 1) + ':</strong> ' +
+            (isChecked && o.explanation
+              ? escapeHtml(o.explanation)
+              : 'Nog niet geverifieerd — vergelijk deze uitspraak in het antwoord zelf met ' + escapeHtml(srcName) + '.') +
+          '</li>'
+        );
+      }).join('');
+
+      const copilotContextBarHtml =
+        '<div class="sec-cop-contextbar">' +
+          '<button type="button" class="collab-btn sec-cop-source-btn" data-sact="toggle-copilot-source" aria-expanded="' + Boolean(ui.showCopilotSource) + '" aria-pressed="' + Boolean(ui.showCopilotSource) + '">' +
+            '<span>📄 Brondocument &amp; Werkplekcontext</span>' +
+            '<span aria-hidden="true">' + (ui.showCopilotSource ? '▴' : '▾') + '</span>' +
+          '</button>' +
+          '<span class="sec-cop-tonepill">Stijl: Zakelijk concept · Controleer feiten altijd handmatig</span>' +
+        '</div>' +
+        (ui.showCopilotSource
+          ? '<div class="sec-cop-sourcecard" role="region" aria-label="Brondocument en werkplekcontext">' +
+              '<div class="sec-cop-sourcecard__head">' +
+                '<strong>Referentiedocument: ' + escapeHtml(srcName) + ' (ROCvA / Stagewerkplek)</strong>' +
+              '</div>' +
+              '<p class="sec-cop-sourcecard__ctx">' + escapeHtml(scenarioSummary) + '</p>' +
+              '<div class="sec-cop-sourcecard__rules">' +
+                '<span>• <strong>AVG &amp; AI:</strong> Deel nooit echte persoonsgegevens (BSN, IBAN, 06, klantnamen) in prompts; gebruik placeholders zoals [Klantnaam].</span>' +
+                '<span>• <strong>M365 &amp; Beveiliging:</strong> Bewaar werkbestanden in OneDrive/SharePoint (versiegeschiedenis + 2FA ≥12 tekens); phishing kan op elk moment en in foutloos Nederlands binnenkomen.</span>' +
+                '<span>• <strong>Auteursrecht &amp; Licenties:</strong> Op internetbeelden rust standaard auteursrecht; CC-BY vereist bron- en naamsvermelding, CC0 is publiek domein.</span>' +
+              '</div>' +
+              '<ul class="sec-cop-sourcecard__list">' + sourceClaimsAuditHtml + '</ul>' +
+            '</div>'
+          : '');
+
       const qBarColor = pq.score >= 75 ? '#16a34a' : pq.score >= 50 ? '#d97706' : '#6366f1';
 
       return (
@@ -1040,6 +1133,7 @@
             '</div>' +
             '<span class="sec-cop-edp' + (isWorkScope ? ' is-protected' : ' is-public') + '">' + secIco(isWorkScope ? 'shield' : 'warn', 14) + '<span>' + (isWorkScope ? 'Beschermd · ROCvA-bedrijfsgegevens blijven intern' : 'Publiek web · Geen interne documenten of persoonsgegevens delen') + '</span></span>' +
           '</div>' +
+          copilotContextBarHtml +
           '<div class="sec-cop-chat">' +
             (!c.promptExecuted
               ? '<div class="sec-cop-hello"><span class="sec-cop-glyph sec-cop-glyph--svg" aria-hidden="true">' + copilotMarkSvg(32) + '</span><strong>Hallo, waarmee kan ik je vandaag helpen?</strong>' +
@@ -1449,13 +1543,19 @@
               return;
             }
             sync('Sterke wachtwoordzin ingesteld (' + analysis.crackLabel + ')!', 'success');
-          } else if (act === 'toggle-mfa') {
+          } else if (act === 'toggle-mfa' || act === 'mfa') {
             state.mfa.authenticatorEnabled = !state.mfa.authenticatorEnabled;
             ui.testPending = state.mfa.authenticatorEnabled;
             ui.testDone = false;
             ui.testInput = '';
-            ui.testNumber = randomTwoDigit();
-            sync(state.mfa.authenticatorEnabled ? 'Tweestapsverificatie (2FA Authenticator) ingeschakeld. Test de aanmelding: voer het getal van het aanmeldscherm in op je telefoon.' : '2FA uitgeschakeld.');
+            ui.testNumber = '47';
+            sync(state.mfa.authenticatorEnabled ? 'Tweestapsverificatie (2FA Authenticator) ingeschakeld. Test de aanmelding: voer het getal van het aanmeldscherm in op je telefoon of bevestig code 47.' : '2FA uitgeschakeld.');
+          } else if (act === 'phone-auth-match') {
+            state.mfa.authenticatorEnabled = true;
+            ui.testInput = ui.testNumber;
+            ui.testPending = false;
+            ui.testDone = true;
+            sync('Code ' + ui.testNumber + ' bevestigd in Microsoft Authenticator (Number Matching)! Tweestapsverificatie (2FA) is nu actief.', 'success');
           } else if (act === 'mfa-test-approve') {
             const entered = (ui.testInput || '').trim();
             if (entered !== ui.testNumber) {
@@ -1522,6 +1622,18 @@
             sync('Mogelijk datalek direct gemeld bij de Functionaris Gegevensbescherming (binnen 72 uur-protocol).', 'success');
           } else if (act === 'toggle-flag') {
             toggleFlag(this.getAttribute('data-flid'));
+          } else if (act === 'toggle-phone-qr') {
+            ui.showPhoneQr = !ui.showPhoneQr;
+            render();
+            if (ui.showPhoneQr) {
+              info('Telefoon / QR-scanner voorbeeld geopend: controleer altijd het ruwe bestemmingsdomein voordat je een link of QR-code opent.', 'info');
+            }
+          } else if (act === 'toggle-copilot-source') {
+            ui.showCopilotSource = !ui.showCopilotSource;
+            render();
+            if (ui.showCopilotSource) {
+              info('Brondocument & werkplekcontext geopend. Vergelijk elke Copilot-bewering kritisch met het officiële beleid.', 'info');
+            }
           } else if (act === 'ph-why') {
             ui.showWhyExternal = !ui.showWhyExternal;
             render();

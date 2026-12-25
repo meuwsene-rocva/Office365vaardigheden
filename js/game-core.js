@@ -504,6 +504,7 @@
             ? base.week
             : 1,
       isExam: typeof full.isExam === 'boolean' ? full.isExam : Boolean(base.isExam || (full.week === 5) || (base.week === 5)),
+      isSandbox: Boolean(full.isSandbox || base.isSandbox),
       title: safeString(full.title || base.title || 'Praktijkles Microsoft 365 (Office 365)'),
       subtitle: safeString(full.subtitle || base.subtitle || ''),
       durationMinutes: resolvedDuration,
@@ -1643,6 +1644,1089 @@
       usedSpiekbriefje: Boolean(st.usedSpiekbriefje),
       usedGuidedHelp: Boolean(st.usedGuidedHelp),
       rows,
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Shared Workplace Clipboard (purely in-memory, max 8 items, max 600 chars)
+  // ---------------------------------------------------------------------------
+  const WORKPLACE_CLIPBOARD_MAX_ITEMS = 8;
+  const WORKPLACE_CLIPBOARD_MAX_CHARS = 600;
+  const DEFAULT_CLIPBOARD_SAMPLE = Object.freeze({
+    id: 'clip-sample',
+    text: 'ROC van Amsterdam | MBO College Westpoort — Projectgroep Duurzame Campus (referentie: BPV-2026)',
+    sourceLabel: 'Voorbeeldtekst MBO-werkplek',
+    isSample: true,
+  });
+
+  function isClipboardPasteTarget(el) {
+    if (!el || typeof el !== 'object') {
+      return false;
+    }
+    if (el.disabled || el.readOnly) {
+      return false;
+    }
+    const tag = typeof el.tagName === 'string' ? el.tagName.toUpperCase() : '';
+    if (tag === 'TEXTAREA') {
+      return true;
+    }
+    if (tag === 'INPUT') {
+      const type = safeString(el.type || 'text').toLowerCase();
+      const nonTextTypes = new Set([
+        'button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit',
+      ]);
+      return !nonTextTypes.has(type);
+    }
+    if (
+      el.isContentEditable === true ||
+      (typeof el.getAttribute === 'function' &&
+        safeString(el.getAttribute('contenteditable')).toLowerCase() === 'true')
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  function createWorkplaceClipboard() {
+    let items = [];
+    let seq = 0;
+    const subscribers = new Set();
+
+    function notify(action, entry) {
+      subscribers.forEach(function (fn) {
+        try {
+          fn(action, entry);
+        } catch (_err) {}
+      });
+    }
+
+    function copy(text, sourceLabel) {
+      const trimmed = safeString(text).trim().slice(0, WORKPLACE_CLIPBOARD_MAX_CHARS);
+      if (!trimmed) {
+        return null;
+      }
+      const label = safeString(sourceLabel).trim().slice(0, 80) || 'Microsoft 365-werkplek';
+      seq += 1;
+      const entry = Object.freeze({
+        id: 'clip-' + seq,
+        text: trimmed,
+        sourceLabel: label,
+      });
+      const rest = items.filter(function (existing) {
+        return existing.text !== trimmed;
+      });
+      items = [entry].concat(rest).slice(0, WORKPLACE_CLIPBOARD_MAX_ITEMS);
+      notify('copy', entry);
+      return entry;
+    }
+
+    function getItems() {
+      return items.slice();
+    }
+
+    function clear() {
+      items = [];
+      notify('clear', null);
+    }
+
+    function dispatchEditableEvents(targetEl) {
+      const ownerWin =
+        (targetEl && targetEl.ownerDocument && targetEl.ownerDocument.defaultView) ||
+        (typeof window !== 'undefined' ? window : null);
+      const EventCtor = (ownerWin && ownerWin.Event) || (typeof Event === 'function' ? Event : null);
+      if (EventCtor && typeof targetEl.dispatchEvent === 'function') {
+        try {
+          targetEl.dispatchEvent(new EventCtor('input', { bubbles: true }));
+          targetEl.dispatchEvent(new EventCtor('change', { bubbles: true }));
+        } catch (_err) {}
+      }
+    }
+
+    function pasteText(targetEl, explicitText) {
+      if (!isClipboardPasteTarget(targetEl)) {
+        return false;
+      }
+      const snippet =
+        explicitText !== undefined
+          ? safeString(explicitText).trim().slice(0, WORKPLACE_CLIPBOARD_MAX_CHARS)
+          : (items[0] ? items[0].text : '');
+      if (!snippet) {
+        return false;
+      }
+      const tag = typeof targetEl.tagName === 'string' ? targetEl.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') {
+        const currentVal = safeString(targetEl.value);
+        let nextVal = currentVal ? currentVal + snippet : snippet;
+        let nextCursor = nextVal.length;
+        try {
+          if (
+            typeof targetEl.selectionStart === 'number' &&
+            typeof targetEl.selectionEnd === 'number'
+          ) {
+            const start = Math.max(0, Math.min(currentVal.length, targetEl.selectionStart));
+            const end = Math.max(start, Math.min(currentVal.length, targetEl.selectionEnd));
+            nextVal = currentVal.slice(0, start) + snippet + currentVal.slice(end);
+            nextCursor = start + snippet.length;
+          }
+        } catch (_err) {}
+        targetEl.value = nextVal;
+        try {
+          if (typeof targetEl.focus === 'function') {
+            targetEl.focus();
+          }
+          if (typeof targetEl.setSelectionRange === 'function') {
+            targetEl.setSelectionRange(nextCursor, nextCursor);
+          }
+        } catch (_err) {}
+        dispatchEditableEvents(targetEl);
+        return true;
+      }
+
+      const existingText = safeString(targetEl.textContent);
+      const separator = existingText && !/\s$/.test(existingText) ? ' ' : '';
+      targetEl.textContent = existingText + separator + snippet;
+      try {
+        if (typeof targetEl.focus === 'function') {
+          targetEl.focus();
+        }
+      } catch (_err) {}
+      dispatchEditableEvents(targetEl);
+      return true;
+    }
+
+    function subscribe(fn) {
+      if (typeof fn !== 'function') {
+        return function () {};
+      }
+      subscribers.add(fn);
+      return function unsubscribe() {
+        subscribers.delete(fn);
+      };
+    }
+
+    return Object.freeze({
+      copy,
+      getItems,
+      pasteText,
+      clear,
+      subscribe,
+    });
+  }
+
+  const WorkplaceClipboard = createWorkplaceClipboard();
+
+  // ---------------------------------------------------------------------------
+  // Vrije Oefenwerkplaats (Sandbox Mode) & Multi-App Engine Definitions
+  // ---------------------------------------------------------------------------
+  const SANDBOX_APPS = Object.freeze([
+    Object.freeze({
+      engine: 'word',
+      slug: 'word',
+      label: 'Microsoft Word',
+      shortLabel: 'Word',
+      accentColor: '#185ABD',
+      subtitle: 'Vrije oefenwerkplaats: zakelijke documenten, kopstijlen, tabellen, afbeeldingen en kop-/voettekst.',
+      mosRefs: Object.freeze(['MO-100']),
+      digCompRefs: Object.freeze(['3.1', '2.2']),
+    }),
+    Object.freeze({
+      engine: 'excel',
+      slug: 'excel',
+      label: 'Microsoft Excel',
+      shortLabel: 'Excel',
+      accentColor: '#107C41',
+      subtitle: 'Vrije oefenwerkplaats: formules (SOM, GEMIDDELDE, ALS), celvergrendeling ($), valuta en grafieken.',
+      mosRefs: Object.freeze(['MO-200']),
+      digCompRefs: Object.freeze(['3.1', '1.3']),
+    }),
+    Object.freeze({
+      engine: 'powerpoint',
+      slug: 'powerpoint',
+      label: 'Microsoft PowerPoint',
+      shortLabel: 'PowerPoint',
+      accentColor: '#C43E1C',
+      subtitle: 'Vrije oefenwerkplaats: pitchdecks, dia-indelingen, diamodel, sprekersnotities en overgangen.',
+      mosRefs: Object.freeze(['MO-300']),
+      digCompRefs: Object.freeze(['3.1', '2.1']),
+    }),
+    Object.freeze({
+      engine: 'outlook',
+      slug: 'outlook',
+      label: 'Microsoft Outlook',
+      shortLabel: 'Outlook',
+      accentColor: '#0078D4',
+      subtitle: 'Vrije oefenwerkplaats: zakelijk e-mailen (CC/BCC), bijlagen, phishingcontrole en agendabeheer.',
+      mosRefs: Object.freeze(['MO-400']),
+      digCompRefs: Object.freeze(['2.1', '2.4', '4.2']),
+    }),
+    Object.freeze({
+      engine: 'onedrive',
+      slug: 'onedrive-sharepoint',
+      label: 'OneDrive & SharePoint',
+      shortLabel: 'Verkenner',
+      accentColor: '#0364B8',
+      subtitle: 'Vrije oefenwerkplaats: Windows 11 Verkenner, mappenstructuur, veilig delen en versieherstel.',
+      mosRefs: Object.freeze(['MS-900']),
+      digCompRefs: Object.freeze(['1.3', '2.2', '4.2']),
+    }),
+    Object.freeze({
+      engine: 'teams',
+      slug: 'teams',
+      label: 'Microsoft Teams',
+      shortLabel: 'Teams',
+      accentColor: '#464EB8',
+      subtitle: 'Vrije oefenwerkplaats: projectkanalen, @vermeldingen, gedeelde kanaalbestanden en vergaderen.',
+      mosRefs: Object.freeze(['MS-700', 'MS-900']),
+      digCompRefs: Object.freeze(['2.1', '2.2', '2.4']),
+    }),
+    Object.freeze({
+      engine: 'productivity',
+      slug: 'onenote-forms-planner',
+      label: 'OneNote, Forms & Planner',
+      shortLabel: 'OneNote / Forms',
+      accentColor: '#7719AA',
+      subtitle: 'Vrije oefenwerkplaats: digitaal notitieblok, evaluatieformulier en teambord met taken.',
+      mosRefs: Object.freeze(['MS-900']),
+      digCompRefs: Object.freeze(['1.3', '2.2', '3.1']),
+    }),
+    Object.freeze({
+      engine: 'security-ai',
+      slug: 'veilig-ai',
+      label: 'Veilig Werken & Copilot AI',
+      shortLabel: 'Beveiliging & AI',
+      accentColor: '#0F766E',
+      subtitle: 'Vrije oefenwerkplaats: sterke wachtwoordzin & MFA, AVG-dataminimalisatie, phishing en Copilot-factcheck.',
+      mosRefs: Object.freeze(['SC-900', 'MS-900']),
+      digCompRefs: Object.freeze(['1.2', '4.1', '4.2']),
+    }),
+  ]);
+
+  const VALID_SANDBOX_ENGINES = new Set(
+    SANDBOX_APPS.map(function (app) {
+      return app.engine;
+    })
+  );
+
+  function normalizeSandboxEngine(rawKey) {
+    if (typeof rawKey !== 'string') {
+      return '';
+    }
+    const cleaned = rawKey.trim().toLowerCase();
+    return VALID_SANDBOX_ENGINES.has(cleaned) ? cleaned : '';
+  }
+
+  function resolveSandboxQueryEngine(searchInput) {
+    let search = '';
+    if (typeof searchInput === 'string') {
+      search = searchInput;
+    } else if (
+      typeof global.location !== 'undefined' &&
+      global.location &&
+      typeof global.location.search === 'string'
+    ) {
+      search = global.location.search;
+    }
+    if (!search) {
+      return '';
+    }
+    try {
+      const params = new URLSearchParams(search);
+      if (params.has('id')) {
+        return '';
+      }
+      return normalizeSandboxEngine(safeString(params.get('sandbox')));
+    } catch (_err) {
+      return '';
+    }
+  }
+
+  function resolveTargetEngineFromOpenAppDetail(detail) {
+    if (!isPlainObject(detail)) {
+      return '';
+    }
+    const rawCandidate = safeString(detail.engine || detail.app || detail.targetEngine).trim().toLowerCase();
+    if (VALID_SANDBOX_ENGINES.has(rawCandidate)) {
+      return rawCandidate;
+    }
+    if (rawCandidate === 'onedrive-sharepoint' || rawCandidate === 'explorer' || rawCandidate === 'verkenner') {
+      return 'onedrive';
+    }
+    if (
+      rawCandidate === 'onenote' ||
+      rawCandidate === 'forms' ||
+      rawCandidate === 'planner' ||
+      rawCandidate === 'onenote-forms-planner'
+    ) {
+      return 'productivity';
+    }
+    if (rawCandidate === 'veilig-ai' || rawCandidate === 'copilot' || rawCandidate === 'security') {
+      return 'security-ai';
+    }
+    const fileName = safeString(detail.fileName || detail.name || detail.file || detail.title).trim().toLowerCase();
+    if (/\.(?:docx?|dotx?|rtf|txt)$/.test(fileName)) {
+      return 'word';
+    }
+    if (/\.(?:xlsx?|csv)$/.test(fileName)) {
+      return 'excel';
+    }
+    if (/\.(?:pptx?|ppsx?)$/.test(fileName)) {
+      return 'powerpoint';
+    }
+    if (/\.(?:eml|msg|ics)$/.test(fileName)) {
+      return 'outlook';
+    }
+    if (/\.one$/.test(fileName)) {
+      return 'productivity';
+    }
+    return '';
+  }
+
+  function buildSandboxLesson(engineKey, contextDetail) {
+    const key = normalizeSandboxEngine(engineKey);
+    if (!key) {
+      return null;
+    }
+    let appMeta = SANDBOX_APPS[0];
+    for (let i = 0; i < SANDBOX_APPS.length; i += 1) {
+      if (SANDBOX_APPS[i].engine === key) {
+        appMeta = SANDBOX_APPS[i];
+        break;
+      }
+    }
+    const ctx = isPlainObject(contextDetail) ? contextDetail : {};
+    const customFile = safeString(ctx.fileName || ctx.name || '').trim().slice(0, 80);
+
+    const lesopbouw = [
+      {
+        fase: 'Digibord-start & orientatie',
+        minuten: 10,
+        beschrijving: 'Open de Vrije Oefenwerkplaats op het digibord en verken het lint, het Windows 11-klembord en de werkplek.',
+      },
+      {
+        fase: 'Live demonstratie door docent',
+        minuten: 15,
+        beschrijving: 'Demonstreer kernhandelingen en sneltoetsen live zonder foutaftrek of toetsdruk.',
+      },
+      {
+        fase: 'Vrij oefenen & experimenteren',
+        minuten: 35,
+        beschrijving: 'Studenten proberen functies uit, kopieren teksten via het Windows-klembord en wisselen tussen apps.',
+      },
+      {
+        fase: 'Koppeling naar beroepspraktijk (BPV)',
+        minuten: 20,
+        beschrijving: 'Bespreek hoe deze Microsoft 365-vaardigheid op stage en op kantoor volgens de werkpleknorm wordt ingezet.',
+      },
+      {
+        fase: 'Terugblik & vervolgkeuze',
+        minuten: 10,
+        beschrijving: 'Vat de belangrijkste inzichten samen en kies indien gewenst een bijpassende 90-minuten praktijkles.',
+      },
+    ];
+
+    let mission = null;
+    let spiekbriefje = [];
+
+    if (key === 'word') {
+      spiekbriefje = [
+        { titel: 'Kopstijlen gebruiken', tekst: 'Selecteer een titel of alinea en kies onder Start → Stijlen voor Kop 1 of Kop 2.' },
+        { titel: 'Snel opmaken & kopieren', tekst: 'Gebruik Ctrl+B voor vet, Ctrl+F voor zoeken en Ctrl+C om tekst op het gedeelde Windows-klembord te zetten.' },
+        { titel: 'Tabel & kop-/voettekst', tekst: 'Via tabblad Invoegen voeg je een overzichtstabel, afbeelding met alt-tekst of paginanummers in.' },
+      ];
+      mission = {
+        id: 'sandbox-word-m1',
+        title: 'Vrij werkdocument — Microsoft Word',
+        engine: 'word',
+        briefing:
+          'Je werkt in de Vrije Oefenwerkplaats van Microsoft Word (zonder beoordeling of foutaftrek). Bewerk het projectvoorstel van MBO College Westpoort vrij, probeer het lint uit of gebruik deze omgeving voor een live demonstratie op het digibord.',
+        hint: 'Probeer eens onder Start → Stijlen een extra Kop 2 toe te passen, onder Invoegen een tabel te plaatsen of paginanummers in de voettekst aan te zetten.',
+        checklist: [
+          { id: 'sb-w1', label: 'Suggestie 1: Pas een extra tussenkop (Kop 2) toe via Start → Stijlen' },
+          { id: 'sb-w2', label: 'Suggestie 2: Voeg via Invoegen → Tabel een overzichtstabel in' },
+          { id: 'sb-w3', label: 'Suggestie 3: Zet paginanummers aan via Invoegen → Kop- en voettekst' },
+        ],
+        config: {
+          docTitle: customFile || 'Projectvoorstel_Duurzame_Campus.docx',
+          headerText: 'ROC van Amsterdam | MBO College Westpoort',
+          footerText: 'Conceptvoorstel BPV-projectgroep',
+          pageNumbers: false,
+          blocks: [
+            { id: 'b1', text: 'Projectvoorstel Duurzame Campus Westpoort', style: 'heading1' },
+            { id: 'b2', text: '1. Aanleiding en doelstelling', style: 'heading2' },
+            {
+              id: 'b3',
+              text: 'Studenten van MBO College Westpoort onderzoeken hoe afvalscheiding, energiebesparing en digitale werkafspraken op de afdeling verbeterd kunnen worden.',
+              style: 'normal',
+            },
+            { id: 'b4', text: '2. Voorgestelde maatregelen op de werkplek', style: 'heading2' },
+            { id: 'b5', text: 'Plaats centrale inzamelpunten bij de praktijklokalen en kantine.', style: 'normal', list: 'bullet' },
+            { id: 'b6', text: 'Deel projectdocumenten via SharePoint in plaats van losse e-mailbijlagen.', style: 'normal', list: 'bullet' },
+            { id: 'b7', text: '3. Begroting en kwaliteitsborging', style: 'normal' },
+          ],
+          comments: [
+            {
+              id: 'c1',
+              author: 'Stagebegeleider Fatima',
+              text: 'Tip voor demo: zet alinea 3 ("3. Begroting...") op Kop 2 en voeg een overzichtstabel of paginanummers toe.',
+              resolved: false,
+            },
+          ],
+          checks: {
+            'sb-w1': { type: 'minHeadings', style: 'heading2', count: 3 },
+            'sb-w2': { type: 'tableExists', minRows: 2, minCols: 2 },
+            'sb-w3': { type: 'headerFooter', pageNumbers: true },
+          },
+        },
+      };
+    } else if (key === 'excel') {
+      spiekbriefje = [
+        { titel: 'Formules starten met =', tekst: 'Typ altijd eerst = in de cel of formulebalk, bijvoorbeeld =SOM(D2:D4) of =GEMIDDELDE(D2:D4).' },
+        { titel: 'Celvergrendeling met F4 ($)', tekst: 'Verwijs naar vaste tarieven (zoals btw in $F$2) met dollartekens zodat formules veilig doorgetrokken kunnen worden.' },
+        { titel: 'Getalnotatie & Grafieken', tekst: 'Zet bedragen via Start → Getalnotatie op Valuta (€) en visualiseer cijfers via Invoegen → Grafieken.' },
+      ];
+      mission = {
+        id: 'sandbox-excel-m1',
+        title: 'Vrije werkmap — Microsoft Excel',
+        engine: 'excel',
+        briefing:
+          'Je werkt in de Vrije Oefenwerkplaats van Microsoft Excel (zonder foutaftrek). Experimenteer vrij met formules, getalnotaties, sorteren/filteren en grafieken op de projectbegroting van MBO College Westpoort.',
+        hint: 'Klik op cel D5 en typ =SOM(D2:D4) in de formulebalk, kies onder Start voor Valuta en voeg via Invoegen een kolomgrafiek toe.',
+        checklist: [
+          { id: 'sb-x1', label: 'Suggestie 1: Bereken in cel D5 het totaal met =SOM(D2:D4)' },
+          { id: 'sb-x2', label: 'Suggestie 2: Zet cel D5 op getalnotatie Valuta (€) via tabblad Start' },
+          { id: 'sb-x3', label: 'Suggestie 3: Voeg via Invoegen → Grafieken een grafiek toe' },
+        ],
+        config: {
+          sheetName: customFile ? customFile.replace(/\.[^.]+$/, '') : 'Projectbegroting_Westpoort',
+          rows: 10,
+          cols: 6,
+          selectedCell: 'D5',
+          cells: {
+            A1: { raw: 'Onderdeel', header: true },
+            B1: { raw: 'Aantal', header: true },
+            C1: { raw: 'Stukprijs', header: true },
+            D1: { raw: 'Subtotaal excl. btw', header: true },
+            F1: { raw: 'Btw-tarief', header: true },
+            F2: { raw: '0.21', format: 'percent' },
+            A2: { raw: 'Recyclingstations' },
+            B2: { raw: '4' },
+            C2: { raw: '185', format: 'currency' },
+            D2: { raw: '=B2*C2', format: 'currency' },
+            A3: { raw: 'Informatiemateriaal' },
+            B3: { raw: '25' },
+            C3: { raw: '12.5', format: 'currency' },
+            D3: { raw: '=B3*C3', format: 'currency' },
+            A4: { raw: 'Sensoren praktijklokaal' },
+            B4: { raw: '6' },
+            C4: { raw: '65', format: 'currency' },
+            D4: { raw: '=B4*C4', format: 'currency' },
+            A5: { raw: 'Totaal excl. btw', header: true },
+            D5: { raw: '' },
+          },
+          checks: {
+            'sb-x1': { type: 'cellFormula', cell: 'D5', fn: 'SOM' },
+            'sb-x2': { type: 'cellFormat', cell: 'D5', format: 'currency' },
+            'sb-x3': { type: 'chart' },
+          },
+        },
+      };
+    } else if (key === 'powerpoint') {
+      spiekbriefje = [
+        { titel: 'Nieuwe dia & indeling', tekst: 'Gebruik Ctrl+M of Start → Nieuwe dia en kies een passende dia-indeling.' },
+        { titel: 'Diamodel & huisstijl', tekst: 'Pas terugkerende thema-kleuren, voettekst en dianummers centraal aan onder het Diamodel.' },
+        { titel: 'Toegankelijkheid & notities', tekst: 'Houd dia-teksten kort, zet je verhaal in de sprekersnotities en geef afbeeldingen een alt-tekst.' },
+      ];
+      mission = {
+        id: 'sandbox-powerpoint-m1',
+        title: 'Vrije presentatie — Microsoft PowerPoint',
+        engine: 'powerpoint',
+        briefing:
+          'Je werkt in de Vrije Oefenwerkplaats van Microsoft PowerPoint (zonder foutaftrek). Stel vrij dia’s samen, oefen met het Diamodel, voeg visuele objecten met alt-tekst toe en test overgangen.',
+        hint: 'Voeg via Start → Nieuwe dia een vierde dia toe, selecteer een object op dia 3 om alt-tekst in te vullen en kies een overgang onder tabblad Overgangen.',
+        checklist: [
+          { id: 'sb-p1', label: 'Suggestie 1: Voeg een extra dia toe (minimaal 4 dia’s in het deck)' },
+          { id: 'sb-p2', label: 'Suggestie 2: Geef een object op een dia een beschrijvende alt-tekst' },
+          { id: 'sb-p3', label: 'Suggestie 3: Stel via tabblad Overgangen een dia-overgang in' },
+        ],
+        config: {
+          deckTitle: customFile || 'Pitch_Duurzame_Campus.pptx',
+          slides: [
+            {
+              id: 's1',
+              title: 'Duurzame Campus Westpoort',
+              subtitle: 'Projectpitch MBO Studententeam · ROC van Amsterdam',
+              layout: 'title',
+              section: 'Introductie',
+              notes: 'Welkom heten en aanleiding van het campusproject kort toelichten.',
+              objects: [],
+            },
+            {
+              id: 's2',
+              title: 'Kerncijfers & Besparing',
+              subtitle: '',
+              layout: 'title-content',
+              section: 'Analyse',
+              notes: 'Licht de drie belangrijkste besparingspunten toe met praktijkvoorbeelden.',
+              objects: [
+                {
+                  id: 'o1',
+                  type: 'text',
+                  label: 'Kernpunten',
+                  content: '• 35% minder restafval in praktijklokalen\n• Centrale documentdeling via SharePoint\n• Lagere energiekosten buiten lesuren',
+                  altText: '',
+                },
+              ],
+            },
+            {
+              id: 's3',
+              title: 'Planning & Vervolgstappen',
+              subtitle: '',
+              layout: 'two-content',
+              section: 'Uitvoering',
+              notes: 'Vraag goedkeuring voor de pilotstart volgende maand.',
+              objects: [
+                {
+                  id: 'o2',
+                  type: 'image',
+                  label: 'Campusplattegrond',
+                  content: 'Plattegrond inzamelpunten bouwdeel B',
+                  altText: '',
+                },
+              ],
+            },
+          ],
+          checks: {
+            'sb-p1': { type: 'minSlides', count: 4 },
+            'sb-p2': { type: 'objectAltText' },
+            'sb-p3': { type: 'transitionApplied' },
+          },
+        },
+      };
+    } else if (key === 'outlook') {
+      spiekbriefje = [
+        { titel: 'Zakelijk e-mailen & BCC', tekst: 'Gebruik een heldere onderwerpregel, zakelijke aanhef en zet grote externe groepen in BCC i.v.m. AVG.' },
+        { titel: 'Phishing controleren', tekst: 'Controleer altijd het echte afzenderadres (headers) en meld verdachte berichten via Phishing melden.' },
+        { titel: 'Agenda & regels', tekst: 'Schakel links tussen E-mail, Agenda, Personen en Regels om je werkweek overzichtelijk te plannen.' },
+      ];
+      mission = {
+        id: 'sandbox-outlook-m1',
+        title: 'Vrije werkplek — Microsoft Outlook',
+        engine: 'outlook',
+        briefing:
+          'Je werkt in de Vrije Oefenwerkplaats van Microsoft Outlook (zonder foutaftrek). Beheer Postvak IN, stel zakelijke e-mails op met CC/BCC en bijlagen, inspecteer een verdachte phishingmail en plan afspraken in de agenda.',
+        hint: 'Klik op Nieuwe e-mail om een bericht te versturen, selecteer de verdachte mail van m365-account-verify-alert.net om phishing te rapporteren of open links de Agenda.',
+        checklist: [
+          { id: 'sb-o1', label: 'Suggestie 1: Stel een zakelijke e-mail op en verzend deze' },
+          { id: 'sb-o2', label: 'Suggestie 2: Herken en rapporteer het verdachte phishingbericht' },
+          { id: 'sb-o3', label: 'Suggestie 3: Plan een afspraak in via de Outlook-agenda' },
+        ],
+        config: {
+          initialView: 'mail',
+          signature: 'Met vriendelijke groet,\nProjectteam MBO College Westpoort\nROC van Amsterdam',
+          emails: [
+            {
+              id: 'm1',
+              folder: 'inbox',
+              from: 'f.elidrissi@rocva-stage.nl',
+              returnPath: 'f.elidrissi@rocva-stage.nl',
+              subject: 'Uitnodiging voortgangsgesprek BPV-project',
+              body: 'Beste student,\n\nKun je vandaag een korte bevestiging sturen en voor volgende week een overleg van 30 minuten inplannen in de agenda?\n\nHartelijke groet,\nFatima El Idrissi\nStagebegeleider',
+              read: false,
+              flagged: false,
+            },
+            {
+              id: 'm2',
+              folder: 'inbox',
+              from: 'servicedesk@m365-account-verify-alert.net',
+              returnPath: 'bounce@m365-account-verify-alert.net',
+              subject: 'URGENT: Uw schoolmailbox wordt over 2 uur geblokkeerd',
+              body: 'Klik direct op de onderstaande verificatielink en vul uw wachtwoord in om blokkering te voorkomen.',
+              phishingLink: 'http://m365-account-verify-alert.net/login',
+              isPhishing: true,
+              read: false,
+              flagged: false,
+            },
+            {
+              id: 'm3',
+              folder: 'inbox',
+              from: 'j.devries@westpoort-logistiek.nl',
+              returnPath: 'j.devries@westpoort-logistiek.nl',
+              subject: 'Levering informatiemateriaal praktijklokalen',
+              body: 'Goedemiddag,\n\nLaat gerust weten op welke dag de materialen bij de receptie geleverd mogen worden.\n\nGroet,\nJeroen de Vries',
+              read: true,
+              flagged: false,
+            },
+          ],
+          events: [
+            {
+              id: 'ev1',
+              title: 'Kick-off Projectgroep',
+              day: 'Dinsdag',
+              start: '10:00',
+              end: '10:45',
+              location: 'Teams / Lokaal B2.14',
+              attendees: 'f.elidrissi@rocva-stage.nl',
+              onlineMeeting: true,
+            },
+          ],
+          checks: {
+            'sb-o1': { type: 'sentMail' },
+            'sb-o2': { type: 'phishingReported', emailId: 'm2' },
+            'sb-o3': { type: 'eventScheduled' },
+          },
+        },
+      };
+    } else if (key === 'onedrive') {
+      spiekbriefje = [
+        { titel: 'Mappen & naamgeving (F2)', tekst: 'Maak overzichtelijke mappen via + Nieuw en hernoem bestanden direct met F2 zonder losse "def_def2"-namen.' },
+        { titel: 'Veilig delen in de cloud', tekst: 'Kies bij Delen bij voorkeur voor collega’s binnen de organisatie en Alleen weergeven als bewerken niet nodig is.' },
+        { titel: 'Cross-app werken op het bureaublad', tekst: 'Wissel via de Windows 11-taakbalk of open bestanden om direct door te werken in Word, Excel of PowerPoint.' },
+      ];
+      mission = {
+        id: 'sandbox-onedrive-m1',
+        title: 'Vrije Verkenner — OneDrive & SharePoint',
+        engine: 'onedrive',
+        briefing:
+          'Je werkt in de Vrije Oefenwerkplaats van Windows 11 Verkenner, OneDrive en SharePoint (zonder foutaftrek). Oefen vrij met mappen aanmaken, hernoemen, veilig delen, versiegeschiedenis en herstel uit de Prullenbak.',
+        hint: 'Maak via + Nieuw een extra map aan, selecteer een bestand om de deelrechten in te stellen of kijk in de Prullenbak om een verwijderd verslag terug te zetten.',
+        checklist: [
+          { id: 'sb-od1', label: 'Suggestie 1: Maak via + Nieuw een map met "Archief" in de naam' },
+          { id: 'sb-od2', label: 'Suggestie 2: Deel een bestand veilig met organisatie-rechten (geen "Iedereen")' },
+          { id: 'sb-od3', label: 'Suggestie 3: Herstel het verwijderde bestand vanuit het tabblad Prullenbak' },
+        ],
+        config: {
+          initialArea: 'onedrive',
+          folders: [
+            { id: 'root', name: 'Mijn bestanden', area: 'onedrive', parentId: null },
+            { id: 'od-stage', name: '01_Stage_BPV', area: 'onedrive', parentId: 'root' },
+            { id: 'sp-team', name: 'SharePoint — Project Duurzame Campus', area: 'sharepoint', parentId: null },
+          ],
+          files: [
+            {
+              id: 'f1',
+              name: 'Projectvoorstel_Duurzame_Campus.docx',
+              folderId: 'root',
+              deleted: false,
+              containsPii: false,
+              share: { scope: 'private', role: 'view', expiry: '' },
+              version: '2.0',
+              versions: [
+                { version: '2.0', note: 'Maatregelen aangevuld' },
+                { version: '1.0', note: 'Eerste concept' },
+              ],
+              metadata: { Afdeling: 'Westpoort', Status: 'Concept' },
+            },
+            {
+              id: 'f2',
+              name: 'Projectbegroting_Westpoort.xlsx',
+              folderId: 'root',
+              deleted: false,
+              containsPii: false,
+              share: { scope: 'private', role: 'view', expiry: '' },
+              version: '1.0',
+              versions: [{ version: '1.0', note: 'Startbegroting' }],
+              metadata: { Afdeling: 'Financien', Status: 'Concept' },
+            },
+            {
+              id: 'f3',
+              name: 'Pitch_Duurzame_Campus.pptx',
+              folderId: 'sp-team',
+              deleted: false,
+              containsPii: false,
+              share: { scope: 'org', role: 'edit', expiry: '' },
+              version: '1.0',
+              versions: [{ version: '1.0', note: 'Teamversie' }],
+              metadata: { Afdeling: 'Projectgroep', Status: 'Gedeeld' },
+            },
+            {
+              id: 'f4',
+              name: 'Stageverslag_concept_herstel.docx',
+              folderId: 'od-stage',
+              deleted: true,
+              containsPii: false,
+              share: { scope: 'private', role: 'view', expiry: '' },
+              version: '1.0',
+              versions: [{ version: '1.0', note: 'Per ongeluk verwijderd' }],
+              metadata: { Afdeling: 'BPV', Status: 'Archief' },
+            },
+          ],
+          checks: {
+            'sb-od1': { type: 'folderExists', nameIncludes: 'archief' },
+            'sb-od2': { type: 'fileShared', fileId: 'f1', forbidAnyone: true, scope: 'org' },
+            'sb-od3': { type: 'fileRestored', fileId: 'f4' },
+          },
+        },
+      };
+    } else if (key === 'teams') {
+      spiekbriefje = [
+        { titel: 'Reageren in threads (@)', tekst: 'Klik op Beantwoorden onder een bestaand gesprek in plaats van losse berichten en gebruik een @vermelding.' },
+        { titel: 'Kanalen & gedeelde bestanden', tekst: 'Maak per deelproject een kanaal aan en werk samen in tabblad Bestanden.' },
+        { titel: 'Professioneel online vergaderen', tekst: 'Demp je microfoon bij binnenkomst, gebruik Hand opsteken en vraag altijd toestemming voor opname.' },
+      ];
+      mission = {
+        id: 'sandbox-teams-m1',
+        title: 'Vrije teamwerkplek — Microsoft Teams',
+        engine: 'teams',
+        briefing:
+          'Je werkt in de Vrije Oefenwerkplaats van Microsoft Teams (zonder foutaftrek). Oefen vrij met kanalen, berichten en @vermeldingen, samenwerken in gedeelde bestanden en de online vergaderomgeving.',
+        hint: 'Reageer met een @vermelding op het bericht in Algemeen, open en bewerk een gedeeld bestand onder Bestanden of neem deel aan de Teams-vergadering.',
+        checklist: [
+          { id: 'sb-t1', label: 'Suggestie 1: Reageer in het kanaalgesprek met een @vermelding' },
+          { id: 'sb-t2', label: 'Suggestie 2: Open en bewerk een gedeeld bestand onder tabblad Bestanden' },
+          { id: 'sb-t3', label: 'Suggestie 3: Neem deel aan de online vergadering via tabblad Vergadering' },
+        ],
+        config: {
+          teamName: 'Projectteam Duurzame Campus — ROCvA',
+          channels: [
+            { id: 'ch-gen', name: 'Algemeen', isPrivate: false, tabs: ['Berichten', 'Bestanden'] },
+            { id: 'ch-comm', name: 'Communicatie & Pitch', isPrivate: false, tabs: ['Berichten', 'Bestanden'] },
+          ],
+          threads: [
+            {
+              id: 'th1',
+              channelId: 'ch-gen',
+              author: 'Fatima El Idrissi (Stagebegeleider)',
+              type: 'announcement',
+              title: 'Welkom in onze projectomgeving',
+              text: 'Welkom allemaal! Deel hier jullie voortgang voor de Duurzame Campus en tag collega’s met @ als je input nodig hebt.',
+              replies: [],
+            },
+          ],
+          files: [
+            { id: 'tf1', channelId: 'ch-gen', name: 'Projectvoorstel_Duurzame_Campus.docx', edited: false, pinnedAsTab: false },
+            { id: 'tf2', channelId: 'ch-comm', name: 'Pitch_Duurzame_Campus.pptx', edited: false, pinnedAsTab: false },
+          ],
+          checks: {
+            'sb-t1': { type: 'threadReply', threadId: 'th1', requireMention: true },
+            'sb-t2': { type: 'fileAction', fileId: 'tf1', edited: true },
+            'sb-t3': { type: 'meetingState', joined: true },
+          },
+        },
+      };
+    } else if (key === 'productivity') {
+      spiekbriefje = [
+        { titel: 'OneNote-notities & tags', tekst: 'Structureer aantekeningen in secties en pagina’s en markeer actiepunten met een Taak- of Belangrijk-tag.' },
+        { titel: 'Microsoft Forms', tekst: 'Maak enquêtes met verplichte vragen, controleer de Voorbeeldweergave en deel veilig binnen de organisatie.' },
+        { titel: 'Microsoft Planner', tekst: 'Verdeel teamtaken over buckets, wijs een eigenaar toe en houd einddatums bij op het kanbanbord.' },
+      ];
+      mission = {
+        id: 'sandbox-productivity-m1',
+        title: 'Vrije werkplek — OneNote, Forms & Planner',
+        engine: 'productivity',
+        briefing:
+          'Je werkt in de Vrije Oefenwerkplaats voor OneNote, Microsoft Forms en Microsoft Planner (zonder foutaftrek). Schakel bovenaan vrij tussen alle drie de productiviteitsapps om notities, formulieren en taakborden te demonstreren of te oefenen.',
+        hint: 'Voeg in OneNote een actie-tag toe aan de pagina, schakel bovenaan naar Forms om een vraag toe te voegen en open Planner om een taakkaart aan te maken.',
+        checklist: [
+          { id: 'sb-pr1', label: 'Suggestie 1: Voeg in OneNote een tag toe aan een notitiepagina' },
+          { id: 'sb-pr2', label: 'Suggestie 2: Zet in Microsoft Forms minimaal één vraag op Verplicht' },
+          { id: 'sb-pr3', label: 'Suggestie 3: Voeg in Microsoft Planner een nieuwe taakkaart toe' },
+        ],
+        config: {
+          initialTool: 'onenote',
+          onenote: {
+            notebookName: 'BPV & Projectnotitieblok Westpoort',
+          },
+          checks: {
+            'sb-pr1': { type: 'onenoteTag' },
+            'sb-pr2': { type: 'formsQuestions', requireAnyRequired: true },
+            'sb-pr3': { type: 'plannerCard', minCards: 4 },
+          },
+        },
+      };
+    } else {
+      // security-ai
+      spiekbriefje = [
+        { titel: 'Wachtwoordzin & MFA', tekst: 'Kies een sterke wachtwoordzin van minimaal 12 tekens, zet MFA aan en weiger onverwachte push-meldingen.' },
+        { titel: 'AVG & dataminimalisatie', tekst: 'Anonimiseer BSN, adresgegevens en medische informatie voordat je documenten deelt of in AI gebruikt.' },
+        { titel: 'Microsoft 365 Copilot & factcheck', tekst: 'Stuur nooit persoonsgegevens naar AI en controleer gegenereerde feiten altijd op hallucinaties.' },
+      ];
+      mission = {
+        id: 'sandbox-security-ai-m1',
+        title: 'Vrij oefenlab — Veilig Werken, AVG & Copilot AI',
+        engine: 'security-ai',
+        briefing:
+          'Je werkt in de Vrije Oefenwerkplaats voor Veilig Werken, AVG en Microsoft 365 Copilot (zonder foutaftrek). Wissel bovenaan vrij tussen Wachtwoord & MFA, AVG-controle, Phishing-analyse en het Copilot AI-promptlab.',
+        hint: 'Test een sterke wachtwoordzin en schakel MFA in, weiger het verdachte push-verzoek of schakel bovenaan naar het Copilot AI-tabblad om een veilige prompt op te bouwen.',
+        checklist: [
+          { id: 'sb-sa1', label: 'Suggestie 1: Stel een sterke wachtwoordzin in en activeer MFA' },
+          { id: 'sb-sa2', label: 'Suggestie 2: Weiger en meld het onbekende MFA-pushverzoek' },
+          { id: 'sb-sa3', label: 'Suggestie 3: Bouw in het Copilot-tabblad een veilige zakelijke AI-prompt' },
+        ],
+        config: {
+          initialMode: 'mfa',
+          pushFatigue: true,
+          checks: {
+            'sb-sa1': { type: 'mfaEnabled' },
+            'sb-sa2': { type: 'pushFatigueBlocked' },
+            'sb-sa3': { type: 'copilotPromptBuilt' },
+          },
+        },
+      };
+    }
+
+    return {
+      id: 'sandbox-' + key,
+      isSandbox: true,
+      isExam: false,
+      level: 2,
+      week: 1,
+      onderdeel: appMeta.slug,
+      onderdeelLabel: appMeta.label,
+      primaryEngine: key,
+      engines: [key],
+      accentColor: appMeta.accentColor,
+      durationMinutes: REQUIRED_LESSON_MINUTES,
+      title: 'Vrije Oefenwerkplaats — ' + appMeta.label,
+      subtitle: appMeta.subtitle,
+      mosRefs: appMeta.mosRefs.slice(),
+      digCompRefs: appMeta.digCompRefs.slice(),
+      leerdoelen: [
+        'Vrij verkennen en demonstreren van ' + appMeta.label + ' zonder foutaftrek of toetsdruk.',
+        'Gegevens kopieren en plakken tussen apps via het gedeelde Windows 11-klembord.',
+        'Direct wisselen tussen alle 8 Microsoft 365-apps via de Windows 11-taakbalk en het Startmenu.',
+      ],
+      lesopbouw,
+      spiekbriefje,
+      docenttips:
+        'Gebruik deze Vrije Oefenwerkplaats op het digibord om functies live voor te doen en laat studenten via de Windows 11-taakbalk tussen Word, Excel, PowerPoint, Outlook, OneDrive, Teams, OneNote/Forms/Planner en Copilot AI schakelen.',
+      bpvReflectie: [
+        'Welke functie uit ' + appMeta.label + ' gebruik je het vaakst op school of tijdens je stage (BPV)?',
+        'Hoe helpt het gedeelde Windows-klembord je om sneller en foutloos tussen twee apps te werken?',
+      ],
+      missions: [mission],
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Debrief Visual Comparison: Jouw resultaat <-> Werkpleknorm
+  // ---------------------------------------------------------------------------
+  const WORKPLACE_NORMS_BY_ENGINE = Object.freeze({
+    word: Object.freeze({
+      appLabel: 'Microsoft Word',
+      headline: 'Zakelijke documentkwaliteit & toegankelijkheid',
+      criteria: Object.freeze([
+        'Consistente Kopstijlen (Kop 1 en Kop 2) voor structuur, inhoudsopgave en schermlezers.',
+        'Afbeeldingen en tabellen voorzien van alt-tekst, bijschrift en verzorgde uitlijning.',
+        'Kop- en voettekst met paginanummers en eindcontrole voor export naar PDF.',
+      ]),
+    }),
+    excel: Object.freeze({
+      appLabel: 'Microsoft Excel',
+      headline: 'Betrouwbare berekeningen & datakwaliteit',
+      criteria: Object.freeze([
+        'Dynamische celverwijzingen en functies (SOM, GEMIDDELDE, ALS, X.ZOEKEN) i.p.v. handmatig overtypen.',
+        'Vaste tarieven en percentages vergrendeld met $-tekens ($A$1) bij doorvoeren van formules.',
+        'Consistente getalnotatie (Valuta/Percentage) en duidelijke kolom- en grafiektitels.',
+      ]),
+    }),
+    powerpoint: Object.freeze({
+      appLabel: 'Microsoft PowerPoint',
+      headline: 'Professionele bedrijfspresentatie & huisstijl',
+      criteria: Object.freeze([
+        'Vaste dia-indelingen en huisstijlborging via het Diamodel i.p.v. losse opmaak per dia.',
+        'Kernachtige steekwoorden op de dia met spreektekst in de sprekersnotities.',
+        'Rustige overgangen en alternatieve tekst (alt-tekst) bij visuele objecten.',
+      ]),
+    }),
+    outlook: Object.freeze({
+      appLabel: 'Microsoft Outlook',
+      headline: 'Zakelijke correspondentie, AVG & agendabeheer',
+      criteria: Object.freeze([
+        'Heldere onderwerpregel, zakelijke aanhef en volledige professionele e-mailhandtekening.',
+        'AVG-veilig gebruik van BCC bij externe groepsmail en zorgvuldige bijlagecontrole.',
+        'Afzenderheaders en links verifieren en phishing direct rapporteren zonder te klikken.',
+      ]),
+    }),
+    onedrive: Object.freeze({
+      appLabel: 'OneDrive & SharePoint',
+      headline: 'Gestructureerd cloudbeheer & veilig delen',
+      criteria: Object.freeze([
+        'Logische mappenstructuur en eenduidige bestandsnamen met versie of datum (geen "def_def2").',
+        'Veilig delen volgens least-privilege (organisatielink of kijkrechten i.p.v. "Iedereen").',
+        'Versiegeschiedenis en SharePoint-metadata gebruiken in plaats van losse e-mailkopieen.',
+      ]),
+    }),
+    teams: Object.freeze({
+      appLabel: 'Microsoft Teams',
+      headline: 'Effectieve teamsamenwerking & online vergaderen',
+      criteria: Object.freeze([
+        'Berichten in het juiste kanaal plaatsen met gerichte @vermelding en duidelijke context.',
+        'Samenwerken in een gedeeld kanaalbestand in plaats van dubbele lokale kopieen.',
+        'Professionele vergaderetiquette: microfoon dempen, lobbybeheer en toestemming voor opname.',
+      ]),
+    }),
+    productivity: Object.freeze({
+      appLabel: 'OneNote, Forms & Planner',
+      headline: 'Digitaal organiseren, uitvragen & taakopvolging',
+      criteria: Object.freeze([
+        'Overzichtelijke OneNote-secties met actie-tags voor overleg- en stagenotities.',
+        'Microsoft Forms met verplichte kernvragen, logische opbouw en passende deelrechten.',
+        'Planner-taken met duidelijke eigenaar, realistische einddatum en actuele status.',
+      ]),
+    }),
+    'security-ai': Object.freeze({
+      appLabel: 'Veilig Werken, AVG & Copilot AI',
+      headline: 'Informatieveiligheid, privacy & verantwoorde AI',
+      criteria: Object.freeze([
+        'Sterke wachtwoordzin (>= 12 tekens) met MFA en weigeren van onbekende push-verzoeken.',
+        'AVG-dataminimalisatie: geen BSN, wachtwoorden of klant-PII delen of in AI-prompts plakken.',
+        'Kritische factcheck en broncontrole op Copilot AI-output voor zakelijk gebruik.',
+      ]),
+    }),
+    integrated: Object.freeze({
+      appLabel: 'Geintegreerde Microsoft 365-werkplek',
+      headline: 'Samenhangend werken tussen Microsoft 365-apps',
+      criteria: Object.freeze([
+        'Bestanden centraal beheren in OneDrive/SharePoint en foutloos verwerken in Word, Excel of PowerPoint.',
+        'Zakelijk en AVG-veilig communiceren via Outlook en Microsoft Teams met passende deelrechten.',
+        'Zelfstandige eindcontrole op opmaak, formules en informatieveiligheid (werkpleknorm >= 80%).',
+      ]),
+    }),
+  });
+
+  function resolveNormEngineKey(state, lessonMeta) {
+    const st = isPlainObject(state) ? state : {};
+    const meta = isPlainObject(lessonMeta) ? lessonMeta : {};
+    const distinctEngines = [];
+    const seen = new Set();
+
+    if (Array.isArray(st.missions)) {
+      for (let i = 0; i < st.missions.length; i += 1) {
+        const ek = normalizeSandboxEngine(safeString(st.missions[i] && st.missions[i].engine));
+        if (ek && !seen.has(ek)) {
+          seen.add(ek);
+          distinctEngines.push(ek);
+        }
+      }
+    }
+    if (distinctEngines.length === 0 && Array.isArray(meta.engines)) {
+      for (let j = 0; j < meta.engines.length; j += 1) {
+        const mk = normalizeSandboxEngine(safeString(meta.engines[j]));
+        if (mk && !seen.has(mk)) {
+          seen.add(mk);
+          distinctEngines.push(mk);
+        }
+      }
+    }
+    if (distinctEngines.length > 1) {
+      return 'integrated';
+    }
+    if (distinctEngines.length === 1) {
+      return distinctEngines[0];
+    }
+    const primary = normalizeSandboxEngine(safeString(meta.primaryEngine));
+    if (primary) {
+      return primary;
+    }
+    const slug = safeString(meta.onderdeel).trim().toLowerCase();
+    if (VALID_SANDBOX_ENGINES.has(slug)) {
+      return slug;
+    }
+    if (slug === 'onedrive-sharepoint') return 'onedrive';
+    if (slug === 'onenote-forms-planner') return 'productivity';
+    if (slug === 'veilig-ai') return 'security-ai';
+    if (slug === 'basis' || slug === 'capstone') return 'integrated';
+    return 'word';
+  }
+
+  function buildWorkplaceNormComparison(state, lessonMeta) {
+    const st = isPlainObject(state) ? state : {};
+    const meta = isPlainObject(lessonMeta) ? lessonMeta : {};
+    const metrics = calculateScore(st);
+    const modeInfo = getCertificateModeInfo(st);
+    const normKey = resolveNormEngineKey(st, meta);
+    const normSpec = WORKPLACE_NORMS_BY_ENGINE[normKey] || WORKPLACE_NORMS_BY_ENGINE.integrated;
+
+    const masteredItems = [];
+    const missions = Array.isArray(st.missions) ? st.missions : [];
+    for (let i = 0; i < missions.length; i += 1) {
+      const m = missions[i];
+      if (!m) continue;
+      if (m.completed) {
+        const cleanTitle = safeString(m.title).trim();
+        if (cleanTitle && masteredItems.length < 4) {
+          masteredItems.push(cleanTitle + (m.errors === 0 ? ' (foutloos)' : ' (voltooid)'));
+        }
+      } else if (Array.isArray(m.checklistOrder) && m.checklist) {
+        for (let c = 0; c < m.checklistOrder.length; c += 1) {
+          const cid = m.checklistOrder[c];
+          if (m.checklist[cid] === true && masteredItems.length < 4) {
+            const lbl = safeString((m.checklistLabels && m.checklistLabels[cid]) || cid).trim();
+            if (lbl) masteredItems.push(lbl);
+          }
+        }
+      }
+    }
+    if (masteredItems.length === 0 && Array.isArray(meta.leerdoelen)) {
+      for (let d = 0; d < meta.leerdoelen.length && masteredItems.length < 3; d += 1) {
+        const goal = safeString(meta.leerdoelen[d]).trim();
+        if (goal) masteredItems.push(goal);
+      }
+    }
+    if (masteredItems.length === 0) {
+      masteredItems.push('Praktijkopdrachten in de Microsoft 365-simulator doorlopen.');
+    }
+
+    const standards = [];
+    const seenStd = new Set();
+    if (Array.isArray(meta.mosRefs)) {
+      for (let mr = 0; mr < meta.mosRefs.length; mr += 1) {
+        const code = safeString(meta.mosRefs[mr]).trim();
+        if (code && !seenStd.has(code)) {
+          seenStd.add(code);
+          standards.push(code);
+        }
+      }
+    }
+    if (Array.isArray(meta.digCompRefs)) {
+      for (let dr = 0; dr < meta.digCompRefs.length; dr += 1) {
+        const rawCode = safeString(meta.digCompRefs[dr]).trim();
+        if (rawCode && !FORBIDDEN_DIGCOMP_RE.test(rawCode)) {
+          const formatted = rawCode.toLowerCase().startsWith('mbo') ? rawCode : 'MBO Raad ' + rawCode;
+          if (!seenStd.has(formatted)) {
+            seenStd.add(formatted);
+            standards.push(formatted);
+          }
+        }
+      }
+    }
+    if (standards.length === 0) {
+      standards.push('Microsoft 365 Werkplekstandaard', 'MBO Raad DigComp 3.1');
+    }
+
+    const meetsNorm = Boolean(metrics.allMissionsCompleted && metrics.score >= PASS_THRESHOLD);
+    const accuracyLabel =
+      metrics.totalErrors === 0
+        ? metrics.score + '% (0 fouten)'
+        : metrics.score + '% (' + metrics.totalErrors + (metrics.totalErrors === 1 ? ' aandachtspunt)' : ' aandachtspunten)');
+
+    return {
+      engine: normKey,
+      appLabel: normSpec.appLabel,
+      meetsNorm,
+      verdictLabel: meetsNorm
+        ? 'Voldoet aan werkpleknorm (≥ ' + PASS_THRESHOLD + '%)'
+        : 'Nog onder werkpleknorm (< ' + PASS_THRESHOLD + '%)',
+      student: {
+        stepsCompleted: metrics.completedUnits,
+        stepsTotal: metrics.totalUnits,
+        stepsLabel: metrics.completedUnits + '/' + metrics.totalUnits,
+        missionsCompleted: metrics.completedMissions,
+        missionsTotal: metrics.totalMissions,
+        score: metrics.score,
+        errors: metrics.totalErrors,
+        accuracyLabel,
+        independenceLabel: modeInfo.label,
+        modeVariant: modeInfo.variant,
+        masteredItems,
+      },
+      workplace: {
+        headline: normSpec.headline,
+        passThreshold: PASS_THRESHOLD,
+        thresholdLabel: 'BPV-kwaliteitsnorm ≥ ' + PASS_THRESHOLD + '%',
+        criteria: normSpec.criteria.slice(),
+        standards,
+      },
     };
   }
 
@@ -3580,11 +4664,15 @@
     const opts = isPlainObject(options) ? options : {};
     const storage = opts.storage || (global.O365 && global.O365.SafeStorage) || null;
     const printFn = typeof opts.printFn === 'function' ? opts.printFn : null;
+    const isSandbox = Boolean(opts.isSandbox || (isPlainObject(lessonDef) && lessonDef.isSandbox === true));
     const state = createShellState(lessonDef, opts);
     let lastFeedback = { message: '', type: 'info' };
     let sessionAttemptCounted = false;
 
     function persistProgress(metrics) {
+      if (isSandbox) {
+        return;
+      }
       if (storage && typeof storage.saveLessonResult === 'function' && state.lessonId) {
         const prevResult =
           typeof storage.getLessonResult === 'function'
@@ -3633,6 +4721,13 @@
         },
         recordError: function (vakFeedbackMessage) {
           const msg = safeString(vakFeedbackMessage) || 'Onjuiste actie. Probeer het opnieuw.';
+          if (isSandbox) {
+            lastFeedback = {
+              message: 'Oefentip (zonder foutaftrek): ' + msg,
+              type: 'info',
+            };
+            return { recorded: false, sandbox: true, metrics: calculateScore(state) };
+          }
           const res = applyMissionError(state, missionId, msg);
           if (res.recorded) {
             lastFeedback = {
@@ -4190,6 +5285,70 @@
     return chain;
   }
 
+  const FALLBACK_ENGINE_ASSETS = Object.freeze({
+    word: Object.freeze({ scripts: ['js/engines/engine-word.js'], styles: ['css/engines/word.css'] }),
+    excel: Object.freeze({
+      scripts: ['js/engines/excel-formula.js', 'js/engines/engine-excel.js'],
+      styles: ['css/engines/excel.css'],
+    }),
+    powerpoint: Object.freeze({
+      scripts: ['js/engines/engine-powerpoint.js'],
+      styles: ['css/engines/powerpoint.css'],
+    }),
+    outlook: Object.freeze({ scripts: ['js/engines/engine-outlook.js'], styles: ['css/engines/outlook.css'] }),
+    onedrive: Object.freeze({ scripts: ['js/engines/engine-onedrive.js'], styles: ['css/engines/onedrive.css'] }),
+    teams: Object.freeze({ scripts: ['js/engines/engine-teams.js'], styles: ['css/engines/teams.css'] }),
+    productivity: Object.freeze({
+      scripts: ['js/engines/engine-productivity.js'],
+      styles: ['css/engines/productivity.css'],
+    }),
+    'security-ai': Object.freeze({
+      scripts: ['js/engines/engine-security-ai.js'],
+      styles: ['css/engines/security-ai.css'],
+    }),
+  });
+
+  function ensureEngineLoaded(engineKey, rawRoot, curriculum) {
+    const key = normalizeEngineKey(engineKey);
+    if (!key) {
+      return Promise.resolve(false);
+    }
+    if (getEngine(key)) {
+      return Promise.resolve(true);
+    }
+    if (typeof document === 'undefined' || !document.head) {
+      return Promise.resolve(Boolean(getEngine(key)));
+    }
+    const root = sanitizeRoot(rawRoot);
+    const curr = curriculum || (global.O365 && global.O365.CURRICULUM) || null;
+    const assets =
+      (curr && typeof curr.getEngineAssets === 'function' ? curr.getEngineAssets(key) : null) ||
+      (Object.prototype.hasOwnProperty.call(FALLBACK_ENGINE_ASSETS, key) ? FALLBACK_ENGINE_ASSETS[key] : null);
+    if (!assets) {
+      return Promise.resolve(false);
+    }
+    const scriptUrls = (Array.isArray(assets.scripts) ? assets.scripts : [])
+      .filter(isSafeRelativeAssetPath)
+      .map(function (rel) {
+        return root + rel;
+      });
+    const styleUrls = (Array.isArray(assets.styles) ? assets.styles : [])
+      .filter(isSafeRelativeAssetPath)
+      .map(function (rel) {
+        return root + rel;
+      });
+    return loadScriptsSequentially(scriptUrls)
+      .then(function () {
+        return Promise.all(styleUrls.map(loadStylesheet));
+      })
+      .then(function () {
+        return Boolean(getEngine(key));
+      })
+      .catch(function () {
+        return Boolean(getEngine(key));
+      });
+  }
+
   function renderNotFoundFallback(appEl, idInfo, modes, root) {
     appEl.setAttribute('data-lesson-id', '');
     appEl.setAttribute('data-level', '');
@@ -4315,7 +5474,14 @@
         overlayLessons[inputKey] = existing ? Object.assign({}, existing, lessonInput) : lessonInput;
       }
     }
-    const mergedLesson = resolveLessonMeta(lessonInput && lessonInput.id, curriculum, overlayLessons) || lessonInput;
+    let mergedLesson = resolveLessonMeta(lessonInput && lessonInput.id, curriculum, overlayLessons) || lessonInput;
+    const isSandbox = Boolean(
+      !modes.isEmbed &&
+      !modes.isLocked &&
+      (opts.isSandbox ||
+        (isPlainObject(lessonInput) && lessonInput.isSandbox === true) ||
+        (mergedLesson && mergedLesson.isSandbox === true))
+    );
     const state = createShellState(mergedLesson, { modes });
     const audio = createAudioHelper(storage);
     const speech = createSpeechHelper(typeof window !== 'undefined' ? window : null);
@@ -4340,12 +5506,17 @@
     let spotlightEl = null;
     let spotlightTimer = null;
     let currentFeedbackText = '';
+    let lastFocusedSimEditable = null;
+    let winToastTimer = null;
+    let sandboxSwitching = false;
 
     appEl.setAttribute('data-lesson-id', safeString(mergedLesson && mergedLesson.id));
     appEl.setAttribute('data-level', safeString(mergedLesson && mergedLesson.level, '1'));
     appEl.setAttribute('data-onderdeel', safeString(mergedLesson && mergedLesson.onderdeel, 'basis'));
     appEl.setAttribute('data-week', safeString(mergedLesson && mergedLesson.week, '1'));
     appEl.setAttribute('data-practice-mode', state.practiceMode);
+    appEl.setAttribute('data-sidebar-collapsed', 'false');
+    appEl.setAttribute('data-sandbox', isSandbox ? 'true' : 'false');
     appEl.setAttribute('data-shell-status', 'ready');
     appEl.style.setProperty('--sim-accent', (mergedLesson && mergedLesson.accentColor) || getAppColorSafe(mergedLesson && mergedLesson.onderdeel));
     applyModesToDom(appEl, modes);
@@ -4361,7 +5532,7 @@
         : '';
 
     const nextWeekMeta =
-      !modes.isLocked && !modes.isEmbed
+      !isSandbox && !modes.isLocked && !modes.isEmbed
         ? resolveNextWeekLesson(mergedLesson, curriculum)
         : null;
     const nextWeekLinkHtml = nextWeekMeta
@@ -4373,9 +5544,15 @@
       ? '<div class="debrief-card__actions no-print" data-portal-only="true">' + nextWeekLinkHtml + '</div>'
       : '';
 
-    const examBadge = mergedLesson.isExam
-      ? '<span class="shell-badge shell-badge--red">Week 5 · Praktijkproef</span>'
-      : '<span class="shell-badge">Week ' + escapeHtml(mergedLesson.week) + '</span>';
+    const trackBadgeText = isSandbox
+      ? 'Vrije Oefenwerkplaats · ' + safeString(mergedLesson.onderdeelLabel)
+      : 'Niveau ' + safeString(mergedLesson.level) + ' · ' + safeString(mergedLesson.onderdeelLabel);
+
+    const examBadge = isSandbox
+      ? '<span class="shell-badge" data-role="topbar-week-badge">Digibord &amp; Vrij oefenen</span>'
+      : mergedLesson.isExam
+        ? '<span class="shell-badge shell-badge--red" data-role="topbar-week-badge">Week 5 · Praktijkproef</span>'
+        : '<span class="shell-badge" data-role="topbar-week-badge">Week ' + escapeHtml(mergedLesson.week) + '</span>';
 
     const tabsHtml = state.missions
       .map(function (m, idx) {
@@ -4386,17 +5563,47 @@
           ' title="' + escapeHtml(m.title) + '"' +
           ' data-mission-tab="' + escapeHtml(m.id) + '" data-mission-index="' + idx + '" data-completed="false">' +
           '<span class="mission-tab__badge" data-role="tab-badge">' + (idx + 1) + '</span>' +
-          '<span class="mission-tab__label">' + escapeHtml(m.title) + '</span>' +
+          '<span class="mission-tab__label" data-role="tab-label">' + escapeHtml(m.title) + '</span>' +
           '</button>'
         );
       })
       .join('');
+
+    const sandboxSwitcherHtml = isSandbox
+      ? '<div class="sandbox-sidebar-switcher no-print" data-role="sandbox-switcher" aria-label="Wissel van Microsoft 365-app">' +
+        '<p class="sandbox-sidebar-switcher__title">Snel wisselen van Microsoft 365-app</p>' +
+        '<div class="sandbox-switch-grid">' +
+        SANDBOX_APPS.map(function (app) {
+          const isCur = app.engine === (mergedLesson.primaryEngine || mergedLesson.onderdeel);
+          return (
+            '<button type="button" class="sandbox-switch-pill" data-sandbox-switch="' +
+            escapeHtml(app.engine) +
+            '" aria-pressed="' +
+            (isCur ? 'true' : 'false') +
+            '" title="' +
+            escapeHtml(app.label + ' openen') +
+            '">' +
+            getAppIconHtml(app.slug, 18) +
+            '<span class="sandbox-switch-pill__label">' +
+            escapeHtml(app.shortLabel) +
+            '</span></button>'
+          );
+        }).join('') +
+        '</div></div>'
+      : '';
 
     const certHeading = mergedLesson.isExam
       ? 'Oefencertificaat Praktijkproef — Microsoft 365 (Office 365)'
       : 'Voortgangsbewijs — Microsoft 365 (Office 365)';
 
     const speechHiddenAttr = speechSupported ? '' : ' hidden';
+    const gradedMetricHiddenAttr = isSandbox ? ' hidden' : '';
+    const sandboxPillHiddenAttr = isSandbox ? '' : ' hidden';
+    const eyebrowText = isSandbox
+      ? 'Vrije Oefenwerkplaats · ' + safeString(mergedLesson.onderdeelLabel)
+      : 'Werkopdracht · ' + safeString(mergedLesson.onderdeelLabel) + ' · Niveau ' + safeString(mergedLesson.level);
+    const checklistHeadingText = isSandbox ? 'Vrije oefensuggesties' : 'Live controlelijst';
+    const initialClipCount = WorkplaceClipboard.getItems().length;
 
     appEl.innerHTML =
       '<section class="shell-topbar" aria-label="Lesinformatie en voortgang">' +
@@ -4405,22 +5612,23 @@
       '<div class="shell-topbar__badges">' +
       '<span class="shell-topbar__brand" data-role="topbar-rocva-logo">' + getRocvaLogoHtml({ variant: 'light', compact: true }) + '</span>' +
       '<span data-role="topbar-app-icon">' + getAppIconHtml(mergedLesson.primaryEngine || mergedLesson.onderdeel, 24) + '</span>' +
-      '<span class="shell-badge shell-badge--accent">Niveau ' + escapeHtml(mergedLesson.level) + ' · ' + escapeHtml(mergedLesson.onderdeelLabel) + '</span>' +
+      '<span class="shell-badge shell-badge--accent" data-role="topbar-track-badge">' + escapeHtml(trackBadgeText) + '</span>' +
       examBadge +
       '<span class="shell-badge">' + getUiIconHtml('clock', 14) + ' ' + escapeHtml(mergedLesson.durationMinutes || 90) + ' min</span>' +
       '</div>' +
       '<div class="shell-topbar__heading-row">' +
-      '<h1 class="shell-topbar__title">' + escapeHtml(mergedLesson.title) + '</h1>' +
-      '<p class="shell-topbar__subtitle">' + escapeHtml(mergedLesson.subtitle) + '</p>' +
+      '<h1 class="shell-topbar__title" data-role="topbar-title">' + escapeHtml(mergedLesson.title) + '</h1>' +
+      '<p class="shell-topbar__subtitle" data-role="topbar-subtitle">' + escapeHtml(mergedLesson.subtitle) + '</p>' +
       '</div>' +
       '</div>' +
       '<div class="shell-hud" role="group" aria-label="Score en bediening">' +
       '<div class="shell-hud__metrics">' +
-      '<div class="shell-metric" data-role="score-wrap">' +
+      '<div class="sandbox-hud-pill" data-role="sandbox-hud-pill"' + sandboxPillHiddenAttr + '>Vrije Oefenwerkplaats · Zonder beoordeling</div>' +
+      '<div class="shell-metric" data-role="score-wrap"' + gradedMetricHiddenAttr + '>' +
       '<span class="shell-metric__label">Score</span>' +
       '<span class="shell-metric__value" data-metric="score" data-score="0" aria-live="polite">0%</span>' +
       '</div>' +
-      '<div class="shell-metric" data-role="errors-wrap">' +
+      '<div class="shell-metric" data-role="errors-wrap"' + gradedMetricHiddenAttr + '>' +
       '<span class="shell-metric__label">Fouten</span>' +
       '<span class="shell-metric__value" data-metric="errors" aria-live="polite">0</span>' +
       '</div>' +
@@ -4508,7 +5716,8 @@
       '<button type="button" class="shell-btn shell-btn--ghost shell-tour-card__dismiss" data-action="tour-dismiss">Overslaan</button>' +
       '</div>' +
       '</section>' +
-      '<div class="practice-mode-bar" data-role="practice-mode-bar">' +
+      sandboxSwitcherHtml +
+      '<div class="practice-mode-bar" data-role="practice-mode-bar"' + gradedMetricHiddenAttr + '>' +
       '<div class="practice-mode-bar__info">' +
       '<span class="practice-mode-bar__pill" data-role="practice-mode-label">Oefenmodus</span>' +
       '<span class="practice-mode-bar__sub" data-role="practice-mode-sub">Met stapsgewijze begeleiding</span>' +
@@ -4522,7 +5731,7 @@
       '</div>' +
       '<div class="mission-briefing">' +
       '<div class="mission-briefing__eyebrow-row">' +
-      '<span class="mission-briefing__eyebrow">Werkopdracht · ' + escapeHtml(mergedLesson.onderdeelLabel) + ' · Niveau ' + escapeHtml(mergedLesson.level) + '</span>' +
+      '<span class="mission-briefing__eyebrow" data-role="mission-eyebrow">' + escapeHtml(eyebrowText) + '</span>' +
       '<span class="session-timer" data-role="session-timer" title="Verstreken oefentijd in deze les" aria-label="Verstreken oefentijd">00:00</span>' +
       '</div>' +
       '<h2 class="mission-briefing__title" data-role="mission-title"></h2>' +
@@ -4548,7 +5757,7 @@
       '<div class="mission-checklist" data-role="checklist-card">' +
       '<div class="mission-checklist__header">' +
       '<h3 class="mission-checklist__heading">' +
-      '<span>Live controlelijst</span>' +
+      '<span>' + escapeHtml(checklistHeadingText) + '</span>' +
       '<span class="mission-checklist__counter" data-role="checklist-counter" aria-live="polite">0 van 0 stappen klaar</span>' +
       '</h3>' +
       '<button type="button" class="shell-btn shell-btn--sm mission-checklist__speech-btn no-print" data-action="toggle-speech" data-speech-scope="checklist" aria-pressed="false" aria-label="Lees controlelijst voor" title="Lees controlelijst voor"' + speechHiddenAttr + '>' +
@@ -4656,10 +5865,30 @@
               '<div class="win11-titlebar__controls">' +
                 '<button type="button" class="win11-winbtn" data-win11-action="minimize" aria-label="Venster minimaliseren" title="Minimaliseren">─</button>' +
                 '<button type="button" class="win11-winbtn" data-win11-action="maximize" aria-pressed="false" aria-label="Venster maximaliseren" title="Maximaliseren">□</button>' +
+                '<button type="button" class="win11-winbtn win11-winbtn--snap" data-win11-action="toggle-snap" aria-label="Windows 11 Snap-indelingen" aria-expanded="false" aria-controls="o365-win11-snap-popover" title="Windows 11 Snap-indelingen">⊞</button>' +
                 '<button type="button" class="win11-winbtn win11-winbtn--close" data-win11-action="close" aria-label="Venster sluiten" title="Venster minimaliseren naar bureaublad">✕</button>' +
               '</div>' +
             '</div>' +
             '<div class="simulator-host" data-simulator-engine="' + escapeHtml(mergedLesson.primaryEngine || mergedLesson.onderdeel) + '" data-mission-id=""></div>' +
+          '</div>' +
+          '<div id="o365-win11-snap-popover" class="win11-snap-popover" data-win11-role="snap-popover" role="region" aria-label="Windows 11 Snap-indelingen" hidden>' +
+            '<div class="win11-snap-popover__head">' +
+              '<span class="win11-snap-popover__title">Snap-indelingen (Windows 11)</span>' +
+            '</div>' +
+            '<div class="win11-snap-grid">' +
+              '<button type="button" class="win11-snap-option" data-win11-snap="standard" aria-pressed="true">' +
+                '<span class="win11-snap-option__diagram win11-snap-option__diagram--standard" aria-hidden="true"><span class="win11-snap-option__pane"></span><span class="win11-snap-option__pane win11-snap-option__pane--primary"></span></span>' +
+                '<span class="win11-snap-option__copy"><span class="win11-snap-option__label">Standaard venster</span><span class="win11-snap-option__sub">Opdrachtzijbalk en werkvenster naast elkaar</span></span>' +
+              '</button>' +
+              '<button type="button" class="win11-snap-option" data-win11-snap="wide" aria-pressed="false">' +
+                '<span class="win11-snap-option__diagram win11-snap-option__diagram--wide" aria-hidden="true"><span class="win11-snap-option__pane win11-snap-option__pane--primary"></span></span>' +
+                '<span class="win11-snap-option__copy"><span class="win11-snap-option__label">Breed werkvenster (Focus)</span><span class="win11-snap-option__sub">Zijbalk ingeklapt voor extra breed werkblad</span></span>' +
+              '</button>' +
+              '<button type="button" class="win11-snap-option" data-win11-snap="maximized" aria-pressed="false">' +
+                '<span class="win11-snap-option__diagram win11-snap-option__diagram--maximized" aria-hidden="true"><span class="win11-snap-option__pane win11-snap-option__pane--primary"></span></span>' +
+                '<span class="win11-snap-option__copy"><span class="win11-snap-option__label">Volledig bureaubladvenster</span><span class="win11-snap-option__sub">Maximaliseer het actieve Microsoft 365-venster</span></span>' +
+              '</button>' +
+            '</div>' +
           '</div>' +
           '<div id="o365-win11-startmenu" class="win11-startmenu" data-win11-role="startmenu" hidden>' +
             '<div class="win11-startmenu__head">' +
@@ -4676,6 +5905,37 @@
               '<button type="button" class="win11-start-app" data-win11-startapp="productivity">' + getAppIconHtml('onenote-forms-planner', 24) + '<span>OneNote</span></button>' +
               '<button type="button" class="win11-start-app" data-win11-startapp="security-ai">' + getAppIconHtml('veilig-ai', 24) + '<span>Beveiliging</span></button>' +
             '</div>' +
+          '</div>' +
+          '<div id="o365-win11-clipboard-flyout" class="win11-flyout win11-flyout--clipboard" data-win11-role="clipboard-flyout" role="region" aria-label="Windows-klembordgeschiedenis" hidden>' +
+            '<div class="win11-flyout__head">' +
+              '<span class="win11-flyout__title">📋 Windows-klembord (Win+V)</span>' +
+              '<div class="win11-flyout__head-actions">' +
+                '<button type="button" class="win11-flyout__btn" data-win11-action="clear-clipboard">Wissen</button>' +
+                '<button type="button" class="win11-flyout__btn" data-win11-action="close-clipboard">Sluiten</button>' +
+              '</div>' +
+            '</div>' +
+            '<p class="win11-flyout__hint">Kopieer tekst in een simulator met <kbd>Ctrl+C</kbd> en plak met één klik in het laatst geselecteerde invoerveld.</p>' +
+            '<ul class="win11-clip-list" data-win11-role="clipboard-list"></ul>' +
+          '</div>' +
+          '<div id="o365-win11-tray-flyout" class="win11-flyout win11-flyout--tray" data-win11-role="tray-flyout" role="region" aria-label="Windows 11 snelle instellingen" hidden>' +
+            '<div class="win11-flyout__head">' +
+              '<span class="win11-flyout__title">Windows 11 Systeemvak</span>' +
+              '<div class="win11-flyout__head-actions">' +
+                '<button type="button" class="win11-flyout__btn" data-win11-action="close-tray">Sluiten</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="win11-tray-tiles">' +
+              '<div class="win11-tray-tile"><span class="win11-tray-tile__label">Wi-Fi</span><span class="win11-tray-tile__val">ROCvA-Eduroam verbonden</span></div>' +
+              '<div class="win11-tray-tile"><span class="win11-tray-tile__label">OneDrive Cloud</span><span class="win11-tray-tile__val">Gesynchroniseerd</span></div>' +
+              '<div class="win11-tray-tile"><span class="win11-tray-tile__label">Klemborditems</span><span class="win11-tray-tile__val" data-win11-role="tray-clip-count">' + initialClipCount + '</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="win11-toast" data-win11-role="toast" role="status" aria-live="polite" hidden>' +
+            '<div class="win11-toast__body">' +
+              '<strong class="win11-toast__title" data-win11-role="toast-title"></strong>' +
+              '<span class="win11-toast__text" data-win11-role="toast-text"></span>' +
+            '</div>' +
+            '<button type="button" class="win11-toast__close" data-win11-action="dismiss-toast" aria-label="Melding sluiten" title="Melding sluiten">✕</button>' +
           '</div>' +
         '</div>' +
         '<div class="win11-taskbar" role="toolbar" aria-label="Windows 11 Taakbalk">' +
@@ -4694,13 +5954,18 @@
             '<button type="button" class="win11-tb-btn win11-tb-btn--secondary" data-win11-tbapp="teams" aria-label="Microsoft Teams" title="Microsoft Teams">' + getAppIconHtml('teams', 22) + '</button>' +
             '<button type="button" class="win11-tb-btn win11-tb-btn--secondary" data-win11-tbapp="productivity" aria-label="OneNote, Forms & Planner" title="OneNote, Forms & Planner">' + getAppIconHtml('onenote-forms-planner', 22) + '</button>' +
             '<button type="button" class="win11-tb-btn win11-tb-btn--secondary" data-win11-tbapp="security-ai" aria-label="Beveiliging & Copilot AI" title="Beveiliging & Copilot AI">' + getAppIconHtml('veilig-ai', 22) + '</button>' +
+            '<button type="button" class="win11-tb-btn win11-tb-btn--clipboard" data-win11-action="toggle-clipboard" aria-label="Windows-klembordgeschiedenis openen" aria-expanded="false" aria-controls="o365-win11-clipboard-flyout" title="Windows-klembord (Win+V)">' +
+              '<span aria-hidden="true">📋</span><span class="win11-tb-clip-label">Klembord</span><span class="win11-tb-clip-count" data-win11-role="tb-clip-count">' + initialClipCount + '</span>' +
+            '</button>' +
           '</div>' +
           '<div class="win11-taskbar__tray">' +
-            '<span class="win11-tray-icons" aria-hidden="true">' +
-              '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M6.5 18h11a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.8 7.5 4 4 0 0 0 6.5 18z" fill="#0078D4"/></svg>' +
-              '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/></svg>' +
-            '</span>' +
-            '<div class="win11-clock"><span data-win11-role="clock-time">10:15</span><span data-win11-role="clock-date">02-12-2026</span></div>' +
+            '<button type="button" class="win11-tray-btn" data-win11-action="toggle-tray" aria-label="Windows 11 systeemvak en synchronisatiestatus" aria-expanded="false" aria-controls="o365-win11-tray-flyout" title="Windows 11 systeemvak">' +
+              '<span class="win11-tray-icons" aria-hidden="true">' +
+                '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M6.5 18h11a4.5 4.5 0 0 0 .9-8.9A6 6 0 0 0 6.8 7.5 4 4 0 0 0 6.5 18z" fill="#0078D4"/></svg>' +
+                '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/></svg>' +
+              '</span>' +
+              '<span class="win11-clock"><span data-win11-role="clock-time">10:15</span><span data-win11-role="clock-date">02-12-2026</span></span>' +
+            '</button>' +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -4726,6 +5991,7 @@
       '<span class="debrief-card__saved" data-role="bpv-saved-status" aria-live="polite"></span>' +
       '</div>' +
       '<div class="debrief-scorecard" data-role="debrief-scorecard"></div>' +
+      '<div class="debrief-norm-compare" data-role="debrief-norm-compare"></div>' +
       '<div class="debrief-grid">' +
       '<div class="debrief-block">' +
       '<h3>Wat je hebt geoefend</h3>' +
@@ -4850,6 +6116,7 @@
     const nextMissionBtn = appEl.querySelector('[data-action="next-mission"]');
     const nextMissionLabelEl = appEl.querySelector('[data-role="next-mission-label"]');
     const missionTakeawayEl = appEl.querySelector('[data-role="mission-takeaway"]');
+    const missionEyebrowEl = appEl.querySelector('[data-role="mission-eyebrow"]');
     const missionTitleEl = appEl.querySelector('[data-role="mission-title"]');
     const missionSituatieWrapEl = appEl.querySelector('[data-role="mission-situatie-wrap"]');
     const missionSituatieEl = appEl.querySelector('[data-role="mission-situatie"]');
@@ -4893,6 +6160,15 @@
     const winWindowEl = appEl.querySelector('[data-win11-role="window"]');
     const winShortcutsEl = appEl.querySelector('[data-win11-role="desktop-shortcuts"]');
     const winStartMenuEl = appEl.querySelector('[data-win11-role="startmenu"]');
+    const winSnapPopoverEl = appEl.querySelector('[data-win11-role="snap-popover"]');
+    const winClipFlyoutEl = appEl.querySelector('[data-win11-role="clipboard-flyout"]');
+    const winClipListEl = appEl.querySelector('[data-win11-role="clipboard-list"]');
+    const winTbClipCountEl = appEl.querySelector('[data-win11-role="tb-clip-count"]');
+    const winTrayFlyoutEl = appEl.querySelector('[data-win11-role="tray-flyout"]');
+    const winTrayClipCountEl = appEl.querySelector('[data-win11-role="tray-clip-count"]');
+    const winToastEl = appEl.querySelector('[data-win11-role="toast"]');
+    const winToastTitleEl = appEl.querySelector('[data-win11-role="toast-title"]');
+    const winToastTextEl = appEl.querySelector('[data-win11-role="toast-text"]');
     const winIconEl = appEl.querySelector('[data-win11-role="win-icon"]');
     const winTitleEl = appEl.querySelector('[data-win11-role="win-title"]');
     const winShortcutIconEl = appEl.querySelector('[data-win11-role="shortcut-icon"]');
@@ -4900,10 +6176,15 @@
     const winClockTimeEl = appEl.querySelector('[data-win11-role="clock-time"]');
     const winClockDateEl = appEl.querySelector('[data-win11-role="clock-date"]');
     const topbarAppIcon = appEl.querySelector('[data-role="topbar-app-icon"]');
+    const topbarTrackBadgeEl = appEl.querySelector('[data-role="topbar-track-badge"]');
+    const topbarTitleEl = appEl.querySelector('[data-role="topbar-title"]');
+    const topbarSubtitleEl = appEl.querySelector('[data-role="topbar-subtitle"]');
+    const sandboxSwitcherEl = appEl.querySelector('[data-role="sandbox-switcher"]');
     const retryBanner = appEl.querySelector('[data-panel="retry-banner"]');
     const retryTextEl = appEl.querySelector('[data-role="retry-text"]');
     const debriefPanel = appEl.querySelector('[data-panel="debrief"]');
     const debriefScorecardEl = appEl.querySelector('[data-role="debrief-scorecard"]');
+    const debriefNormCompareEl = appEl.querySelector('[data-role="debrief-norm-compare"]');
     const debriefLeerdoelenEl = appEl.querySelector('[data-role="debrief-leerdoelen"]');
     const debriefMosRefsEl = appEl.querySelector('[data-role="debrief-mos-refs"]');
     const debriefErrorsEl = appEl.querySelector('[data-role="debrief-errors"]');
@@ -5102,9 +6383,11 @@
 
     function setSidebarCollapsed(collapsed, restoreFocus) {
       sidebarCollapsed = Boolean(collapsed);
+      appEl.setAttribute('data-sidebar-collapsed', sidebarCollapsed ? 'true' : 'false');
       if (workspaceEl) {
         workspaceEl.setAttribute('data-sidebar-collapsed', sidebarCollapsed ? 'true' : 'false');
       }
+      syncFocusProgressBar();
       if (sidebarToggleBtn) {
         sidebarToggleBtn.setAttribute('aria-expanded', sidebarCollapsed ? 'false' : 'true');
         sidebarToggleBtn.setAttribute('aria-pressed', sidebarCollapsed ? 'true' : 'false');
@@ -5113,7 +6396,9 @@
           sidebarToggleBtn.focus();
         }
       }
-      syncFocusProgressBar();
+      if (sidebarCollapsed && restoreFocus && expandSidebarBtn && typeof expandSidebarBtn.focus === 'function') {
+        expandSidebarBtn.focus();
+      }
     }
 
     function clearTourFocus() {
@@ -5335,7 +6620,7 @@
     }
 
     function syncDraftInStorage() {
-      if (!storage || !mergedLesson || !mergedLesson.id) {
+      if (isSandbox || !storage || !mergedLesson || !mergedLesson.id) {
         return;
       }
       const metrics = calculateScore(state);
@@ -5588,7 +6873,7 @@
       if (!debriefPanel) {
         return;
       }
-      const showDebrief = Boolean(metrics && metrics.allMissionsCompleted);
+      const showDebrief = Boolean(!isSandbox && metrics && metrics.allMissionsCompleted);
       debriefPanel.hidden = !showDebrief;
       if (!showDebrief) {
         return;
@@ -5628,6 +6913,52 @@
           '</div>' +
           '<h3 class="debrief-scorecard__heading">Resultaatoverzicht per opdracht</h3>' +
           '<ul class="debrief-scorecard__list">' + rowsHtml + '</ul>';
+      }
+
+      if (debriefNormCompareEl) {
+        const cmp = buildWorkplaceNormComparison(state, mergedLesson);
+        const verdictClass = cmp.meetsNorm
+          ? 'debrief-norm-compare__verdict debrief-norm-compare__verdict--ok'
+          : 'debrief-norm-compare__verdict';
+        const masteredHtml = cmp.student.masteredItems
+          .map(function (item) {
+            return '<li>' + escapeHtml(item) + '</li>';
+          })
+          .join('');
+        const criteriaHtml = cmp.workplace.criteria
+          .map(function (crit) {
+            return '<li>' + escapeHtml(crit) + '</li>';
+          })
+          .join('');
+        const standardsHtml = cmp.workplace.standards
+          .map(function (std) {
+            return '<span class="shell-badge">' + escapeHtml(std) + '</span>';
+          })
+          .join('');
+
+        debriefNormCompareEl.innerHTML =
+          '<div class="debrief-norm-compare__head">' +
+          '<h3 class="debrief-norm-compare__title">Jouw resultaat ↔ Werkpleknorm (' + escapeHtml(cmp.appLabel) + ')</h3>' +
+          '<span class="' + verdictClass + '">' + escapeHtml(cmp.verdictLabel) + '</span>' +
+          '</div>' +
+          '<div class="debrief-norm-compare__cols">' +
+          '<div class="debrief-norm-col debrief-norm-col--student">' +
+          '<h4 class="debrief-norm-col__heading">Jouw uitvoering</h4>' +
+          '<dl class="debrief-norm-kpis">' +
+          '<div class="debrief-norm-kpis__row"><dt>Praktijkstappen</dt><dd>' + escapeHtml(cmp.student.stepsLabel) + '</dd></div>' +
+          '<div class="debrief-norm-kpis__row"><dt>Nauwkeurigheid</dt><dd>' + escapeHtml(cmp.student.accuracyLabel) + '</dd></div>' +
+          '<div class="debrief-norm-kpis__row"><dt>Zelfstandigheid</dt><dd>' + escapeHtml(cmp.student.independenceLabel) + '</dd></div>' +
+          '</dl>' +
+          '<p class="debrief-norm-col__sub">Beheerste onderdelen</p>' +
+          '<ul class="debrief-norm-list">' + masteredHtml + '</ul>' +
+          '</div>' +
+          '<div class="debrief-norm-col debrief-norm-col--workplace">' +
+          '<h4 class="debrief-norm-col__heading">Werkpleknorm (BPV &amp; Microsoft 365-standaard)</h4>' +
+          '<p class="debrief-norm-col__sub">' + escapeHtml(cmp.workplace.headline + ' · ' + cmp.workplace.thresholdLabel) + '</p>' +
+          '<ul class="debrief-norm-list">' + criteriaHtml + '</ul>' +
+          '<div class="debrief-norm-standards">' + standardsHtml + '</div>' +
+          '</div>' +
+          '</div>';
       }
 
       if (debriefLeerdoelenEl) {
@@ -5917,25 +7248,28 @@
     function updateHudAndCertificate() {
       const metrics = calculateScore(state);
       const gate = canUnlockCertificate(state);
+      const certUnlocked = Boolean(!isSandbox && gate.unlocked);
       const currentMission = state.missions[state.activeIndex];
-      sessionCompleted = Boolean(metrics && metrics.allMissionsCompleted);
+      sessionCompleted = Boolean(!isSandbox && metrics && metrics.allMissionsCompleted);
 
       if (scoreEl) {
         scoreEl.textContent = metrics.score + '%';
         scoreEl.setAttribute('data-score', String(metrics.score));
       }
       if (scoreWrapEl) {
-        scoreWrapEl.classList.toggle('shell-metric--passing', metrics.score >= PASS_THRESHOLD && metrics.completedUnits > 0);
+        scoreWrapEl.hidden = isSandbox;
+        scoreWrapEl.classList.toggle('shell-metric--passing', !isSandbox && metrics.score >= PASS_THRESHOLD && metrics.completedUnits > 0);
       }
       if (errorsEl) {
         errorsEl.textContent = String(metrics.totalErrors);
       }
       if (errorsWrapEl) {
-        errorsWrapEl.classList.toggle('shell-metric--errors', metrics.totalErrors > 0);
+        errorsWrapEl.hidden = isSandbox;
+        errorsWrapEl.classList.toggle('shell-metric--errors', !isSandbox && metrics.totalErrors > 0);
       }
 
       if (nextMissionWrap) {
-        const showTakeaway = Boolean(currentMission && currentMission.completed);
+        const showTakeaway = Boolean(!isSandbox && currentMission && currentMission.completed);
         nextMissionWrap.hidden = !showTakeaway;
         if (showTakeaway) {
           renderMissionTakeawayDom(currentMission, state.activeIndex);
@@ -5949,7 +7283,7 @@
       }
 
       if (retryBanner && retryTextEl) {
-        const showRetry = Boolean(metrics.allMissionsCompleted && metrics.score < PASS_THRESHOLD);
+        const showRetry = Boolean(!isSandbox && metrics.allMissionsCompleted && metrics.score < PASS_THRESHOLD);
         retryBanner.hidden = !showRetry;
         if (showRetry) {
           retryTextEl.textContent =
@@ -5997,12 +7331,12 @@
       renderDebriefPanel(metrics);
 
       if (certPanel) {
-        certPanel.setAttribute('data-unlocked', gate.unlocked ? 'true' : 'false');
-        certPanel.setAttribute('data-cert-state', gate.unlocked ? 'unlocked' : 'locked');
-        certPanel.hidden = !gate.unlocked;
+        certPanel.setAttribute('data-unlocked', certUnlocked ? 'true' : 'false');
+        certPanel.setAttribute('data-cert-state', certUnlocked ? 'unlocked' : 'locked');
+        certPanel.hidden = !certUnlocked;
       }
       if (printCertBtn) {
-        printCertBtn.disabled = !gate.unlocked;
+        printCertBtn.disabled = !certUnlocked;
       }
       if (certScoreEl) {
         certScoreEl.textContent = metrics.score + '% (' + metrics.totalErrors + ' fouten)';
@@ -6012,7 +7346,7 @@
       }
       updateCertModeBadge();
       updateCertBpvSummary();
-      if (!gate.unlocked && certErrorEl) {
+      if (!certUnlocked && certErrorEl) {
         certErrorEl.hidden = true;
         certErrorEl.textContent = '';
       }
@@ -6028,6 +7362,7 @@
         } catch (_err) {}
       }
       activeController = null;
+      lastFocusedSimEditable = null;
       if (simulatorHost) {
         simulatorHost.innerHTML = '';
       }
@@ -6081,19 +7416,34 @@
 
       const tbBtns = appEl.querySelectorAll('[data-win11-tbapp]');
       for (let i = 0; i < tbBtns.length; i += 1) {
-        const isCurrent = tbBtns[i].getAttribute('data-win11-tbapp') === engineKey;
+        const btnEngine = tbBtns[i].getAttribute('data-win11-tbapp');
+        const isCurrent = btnEngine === engineKey;
+        const btnMeta = WIN11_APP_META[btnEngine] || meta;
         tbBtns[i].classList.toggle('is-active', isCurrent);
-        tbBtns[i].classList.toggle('is-inactive', !isCurrent);
+        tbBtns[i].classList.toggle('is-inactive', !isSandbox && !isCurrent);
         tbBtns[i].classList.toggle('win11-tb-btn--secondary', !isCurrent);
         tbBtns[i].setAttribute('aria-current', isCurrent ? 'true' : 'false');
         tbBtns[i].setAttribute(
           'title',
-          isCurrent ? meta.short + ' (actieve app)' : 'In deze opdracht werk je in ' + meta.short
+          isCurrent
+            ? meta.short + ' (actieve app)'
+            : isSandbox
+              ? btnMeta.short + ' openen in Vrije Oefenwerkplaats'
+              : 'In deze opdracht werk je in ' + meta.short
         );
       }
       const startBtns = appEl.querySelectorAll('[data-win11-startapp]');
       for (let j = 0; j < startBtns.length; j += 1) {
         startBtns[j].classList.toggle('is-current', startBtns[j].getAttribute('data-win11-startapp') === engineKey);
+      }
+      if (sandboxSwitcherEl) {
+        const switchPills = sandboxSwitcherEl.querySelectorAll('[data-sandbox-switch]');
+        for (let s = 0; s < switchPills.length; s += 1) {
+          switchPills[s].setAttribute(
+            'aria-pressed',
+            switchPills[s].getAttribute('data-sandbox-switch') === engineKey ? 'true' : 'false'
+          );
+        }
       }
       restoreWinWindow();
       updateWinClock();
@@ -6135,7 +7485,22 @@
       syncFocusProgressBar(m);
       const status = updateHudAndCertificate();
 
-      if (m.completed) {
+      if (isSandbox) {
+        if (m.completed) {
+          setFeedback(
+            'Mooi! Alle 3 de oefensuggesties zijn afgevinkt. Je kunt vrij verder experimenteren of via de Windows 11-taakbalk naar een andere Microsoft 365-app wisselen.',
+            'success'
+          );
+        } else {
+          const sbMeta = WIN11_APP_META[engineKey];
+          setFeedback(
+            'Vrije Oefenwerkplaats (' +
+              (sbMeta ? sbMeta.short : engineKey) +
+              '): oefen of demonstreer vrij zonder foutaftrek. Wissel van app via de Windows 11-taakbalk en deel tekst via 📋 Klembord.',
+            'info'
+          );
+        }
+      } else if (m.completed) {
         const doneCta = status.gate.unlocked
           ? 'certificate'
           : (state.activeIndex < state.missions.length - 1 ? 'next-mission' : '');
@@ -6180,7 +7545,12 @@
             if (!m.completed) {
               const progress = getChecklistProgress(m);
               if (progress.nextId !== null && progress.total > 0) {
-                if (state.practiceMode === 'independent') {
+                if (isSandbox) {
+                  setFeedback(
+                    'Oefensuggestie afgevinkt (' + progress.completed + '/' + progress.total + ') — experimenteer gerust verder!',
+                    'info'
+                  );
+                } else if (state.practiceMode === 'independent') {
                   setFeedback(
                     'Voortgang: ' + progress.completed + '/' + progress.total + ' onderdelen afgerond.',
                     'info'
@@ -6208,13 +7578,17 @@
           if (shellDestroyed || token !== mountToken) {
             return;
           }
-          setFeedback(message, type);
+          setFeedback(message, isSandbox && type === 'error' ? 'info' : type);
         },
         recordError: function (vakFeedbackMessage) {
           if (shellDestroyed || token !== mountToken) {
             return;
           }
           const baseMsg = vakFeedbackMessage || 'Let op: deze actie klopt nog niet helemaal. Probeer het opnieuw.';
+          if (isSandbox) {
+            setFeedback('Oefentip (zonder foutaftrek): ' + baseMsg, 'info');
+            return;
+          }
           const res = applyMissionError(state, m.id, baseMsg);
           if (res.recorded) {
             renderErrorLogDom(m, { autoExpand: true });
@@ -6241,6 +7615,14 @@
           renderProgressiveHintDom(m);
           renderErrorLogDom(m);
           const compStatus = updateHudAndCertificate();
+          if (isSandbox) {
+            setFeedback(
+              'Mooi! Alle 3 de oefensuggesties zijn afgevinkt. Je kunt vrij verder experimenteren of via de Windows 11-taakbalk naar een andere Microsoft 365-app wisselen.',
+              'success'
+            );
+            audio.playTone('success');
+            return;
+          }
           const compCta = compStatus.gate.unlocked
             ? 'certificate'
             : (state.activeIndex < state.missions.length - 1 ? 'next-mission' : '');
@@ -6293,6 +7675,7 @@
             onderdeel: mergedLesson.onderdeel,
             week: mergedLesson.week,
             isExam: mergedLesson.isExam,
+            isSandbox,
             title: mergedLesson.title,
           };
         },
@@ -6449,9 +7832,75 @@
       clearSpotlight();
     }
 
+    function resolveSimEditableTarget(target) {
+      if (!target || typeof target !== 'object') {
+        return null;
+      }
+      if (isClipboardPasteTarget(target)) {
+        return target;
+      }
+      if (typeof target.closest === 'function') {
+        const candidate = target.closest('textarea, input, [contenteditable="true"]');
+        if (candidate && (!simulatorHost || simulatorHost.contains(candidate)) && isClipboardPasteTarget(candidate)) {
+          return candidate;
+        }
+      }
+      return null;
+    }
+
+    function onSimulatorFocusIn(event) {
+      const editable = resolveSimEditableTarget(event && event.target);
+      if (editable) {
+        lastFocusedSimEditable = editable;
+      }
+    }
+
+    function onSimulatorCopy(event) {
+      if (shellDestroyed) {
+        return;
+      }
+      let copiedText = '';
+      const target = event && event.target ? event.target : null;
+      const editable = resolveSimEditableTarget(target);
+      if (
+        editable &&
+        (editable.tagName === 'INPUT' || editable.tagName === 'TEXTAREA') &&
+        typeof editable.selectionStart === 'number' &&
+        typeof editable.selectionEnd === 'number' &&
+        editable.selectionEnd > editable.selectionStart
+      ) {
+        copiedText = safeString(editable.value).slice(editable.selectionStart, editable.selectionEnd);
+      }
+      if (!copiedText && typeof window !== 'undefined' && typeof window.getSelection === 'function') {
+        try {
+          const sel = window.getSelection();
+          if (sel) {
+            copiedText = safeString(sel.toString());
+          }
+        } catch (_err) {}
+      }
+      if (
+        !copiedText &&
+        event &&
+        event.clipboardData &&
+        typeof event.clipboardData.getData === 'function'
+      ) {
+        try {
+          copiedText = safeString(event.clipboardData.getData('text/plain'));
+        } catch (_err) {}
+      }
+      const trimmed = copiedText.trim();
+      if (trimmed) {
+        const appMeta = WIN11_APP_META[currentWinEngineKey];
+        WorkplaceClipboard.copy(trimmed, appMeta ? appMeta.short : 'Microsoft 365');
+      }
+    }
+
     if (simulatorHost) {
       simulatorHost.addEventListener('pointerdown', onSimulatorInteractClearSpotlight, true);
       simulatorHost.addEventListener('click', onSimulatorInteractClearSpotlight, true);
+      simulatorHost.addEventListener('focusin', onSimulatorFocusIn);
+      simulatorHost.addEventListener('copy', onSimulatorCopy);
     }
 
     // Wire Voorlezen (Web Speech API) buttons for Werkopdracht & Controlelijst
@@ -6503,12 +7952,14 @@
     // Wire Collapsible Sidebar ("Focus / Meer schermruimte")
     if (sidebarToggleBtn) {
       sidebarToggleBtn.addEventListener('click', function () {
-        setSidebarCollapsed(!sidebarCollapsed, false);
+        setSidebarCollapsed(!sidebarCollapsed, true);
+        syncSnapPopoverState();
       });
     }
     if (expandSidebarBtn) {
       expandSidebarBtn.addEventListener('click', function () {
         setSidebarCollapsed(false, true);
+        syncSnapPopoverState();
       });
     }
 
@@ -6725,11 +8176,14 @@
       lesplanBtn.addEventListener('click', function () {
         setLesplanOpen(lesplanPanel.hidden, false);
       });
-    }
-    const closeLesplanBtn = appEl.querySelector('[data-action="close-lesplan"]');
-    if (closeLesplanBtn) {
-      closeLesplanBtn.addEventListener('click', function () {
-        setLesplanOpen(false, true);
+      lesplanPanel.addEventListener('click', function (event) {
+        const closeBtn =
+          event && event.target && typeof event.target.closest === 'function'
+            ? event.target.closest('[data-action="close-lesplan"]')
+            : null;
+        if (closeBtn) {
+          setLesplanOpen(false, true);
+        }
       });
     }
 
@@ -6807,7 +8261,12 @@
       applyMissionReset(state, current.id);
       syncDraftInStorage();
       mountMission(state.activeIndex);
-      setFeedback('Opdracht gereset. Je kunt nu opnieuw beginnen met 0 fouten.', 'info');
+      setFeedback(
+        isSandbox
+          ? 'Vrije oefenwerkplaats ververst. Je kunt weer fris experimenteren zonder foutaftrek.'
+          : 'Opdracht gereset. Je kunt nu opnieuw beginnen met 0 fouten.',
+        'info'
+      );
     }
 
     function executeFullLessonReset() {
@@ -6818,7 +8277,7 @@
         draftRestoredBar.hidden = true;
       }
       applyLessonReset(state);
-      if (storage && typeof storage.clearLessonDraft === 'function' && mergedLesson.id) {
+      if (!isSandbox && storage && typeof storage.clearLessonDraft === 'function' && mergedLesson.id) {
         storage.clearLessonDraft(mergedLesson.id);
       }
       elapsedSeconds = 0;
@@ -6828,7 +8287,12 @@
         sessionTimerEl.textContent = '00:00';
       }
       mountMission(0);
-      setFeedback('Alle opdrachten zijn gereset. Start opnieuw vanaf Opdracht 1 voor een score van minimaal 80%.', 'info');
+      setFeedback(
+        isSandbox
+          ? 'Vrije oefenwerkplaats ververst. Je kunt weer fris experimenteren zonder foutaftrek.'
+          : 'Alle opdrachten zijn gereset. Start opnieuw vanaf Opdracht 1 voor een score van minimaal 80%.',
+        'info'
+      );
     }
 
     // Wire Safe Reset Mission button (immediate 1-click on partial progress; inline confirm on completed mission)
@@ -7022,9 +8486,62 @@
       });
     }
 
-    // Wire interactive Windows 11 Desktop controls (Minimize, Maximize, Restore, Start Menu, Taskbar)
+    // Wire interactive Windows 11 Desktop controls (Minimize, Maximize, Snap Layouts, Start Menu, Clipboard Win+V, System Tray & Toast)
     const winStartBtn = appEl.querySelector('[data-win11-action="toggle-start"]');
     const winMaxBtn = appEl.querySelector('[data-win11-action="maximize"]');
+    const winSnapBtn = appEl.querySelector('[data-win11-action="toggle-snap"]');
+    const winClipBtn = appEl.querySelector('[data-win11-action="toggle-clipboard"]');
+    const winTrayBtn = appEl.querySelector('[data-win11-action="toggle-tray"]');
+
+    function hideWinToast() {
+      if (winToastTimer !== null && typeof clearTimeout === 'function') {
+        clearTimeout(winToastTimer);
+      }
+      winToastTimer = null;
+      if (winToastEl) {
+        winToastEl.hidden = true;
+      }
+    }
+
+    function showWinToast(title, message) {
+      if (shellDestroyed || !winToastEl) {
+        return;
+      }
+      if (winToastTimer !== null && typeof clearTimeout === 'function') {
+        clearTimeout(winToastTimer);
+        winToastTimer = null;
+      }
+      if (winToastTitleEl) {
+        winToastTitleEl.textContent = safeString(title) || 'Windows 11 Melding';
+      }
+      if (winToastTextEl) {
+        winToastTextEl.textContent = safeString(message);
+      }
+      winToastEl.hidden = false;
+      if (typeof setTimeout === 'function') {
+        winToastTimer = setTimeout(function () {
+          winToastTimer = null;
+          if (!shellDestroyed && winToastEl) {
+            winToastEl.hidden = true;
+          }
+        }, 4000);
+      }
+    }
+
+    function syncSnapPopoverState() {
+      if (!winSnapPopoverEl) {
+        return;
+      }
+      const isMax = Boolean(winDesktopEl && winDesktopEl.classList.contains('is-win-maximized'));
+      const activeSnap = isMax ? 'maximized' : (sidebarCollapsed ? 'wide' : 'standard');
+      const snapOpts = winSnapPopoverEl.querySelectorAll('[data-win11-snap]');
+      for (let i = 0; i < snapOpts.length; i += 1) {
+        snapOpts[i].setAttribute(
+          'aria-pressed',
+          snapOpts[i].getAttribute('data-win11-snap') === activeSnap ? 'true' : 'false'
+        );
+      }
+    }
 
     function syncWinMaximizeState() {
       const isMax = Boolean(winDesktopEl && winDesktopEl.classList.contains('is-win-maximized'));
@@ -7033,12 +8550,18 @@
         winMaxBtn.setAttribute('aria-label', isMax ? 'Venster herstellen' : 'Venster maximaliseren');
         winMaxBtn.setAttribute('title', isMax ? 'Herstellen' : 'Maximaliseren');
       }
+      syncSnapPopoverState();
     }
 
     function setWinStartOpen(isOpen, options) {
       const opts = isPlainObject(options) ? options : {};
       const open = Boolean(isOpen);
       const wasOpen = Boolean(winStartMenuEl && !winStartMenuEl.hidden);
+      if (open) {
+        setWinSnapOpen(false);
+        setWinClipboardOpen(false);
+        setWinTrayOpen(false);
+      }
       if (winStartMenuEl) {
         winStartMenuEl.hidden = !open;
       }
@@ -7055,6 +8578,224 @@
       }
     }
 
+    function setWinSnapOpen(isOpen, options) {
+      const opts = isPlainObject(options) ? options : {};
+      const open = Boolean(isOpen);
+      const wasOpen = Boolean(winSnapPopoverEl && !winSnapPopoverEl.hidden);
+      if (open) {
+        setWinStartOpen(false);
+        setWinClipboardOpen(false);
+        setWinTrayOpen(false);
+        syncSnapPopoverState();
+      }
+      if (winSnapPopoverEl) {
+        winSnapPopoverEl.hidden = !open;
+      }
+      if (winSnapBtn) {
+        winSnapBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      if (open && !wasOpen && winSnapPopoverEl) {
+        const firstOpt = winSnapPopoverEl.querySelector('[data-win11-snap]');
+        if (firstOpt && typeof firstOpt.focus === 'function') {
+          firstOpt.focus();
+        }
+      } else if (!open && wasOpen && opts.restoreFocus && winSnapBtn && typeof winSnapBtn.focus === 'function') {
+        winSnapBtn.focus();
+      }
+    }
+
+    function syncClipboardCounts() {
+      const count = WorkplaceClipboard.getItems().length;
+      if (winTbClipCountEl) {
+        winTbClipCountEl.textContent = String(count);
+      }
+      if (winTrayClipCountEl) {
+        winTrayClipCountEl.textContent = String(count);
+      }
+    }
+
+    function getClipboardDisplayItems() {
+      const items = WorkplaceClipboard.getItems();
+      return items.length > 0 ? items : [DEFAULT_CLIPBOARD_SAMPLE];
+    }
+
+    function renderWinClipboardFlyout() {
+      if (!winClipListEl) {
+        return;
+      }
+      const displayItems = getClipboardDisplayItems();
+      winClipListEl.innerHTML = displayItems
+        .map(function (item, idx) {
+          const badgeSuffix = item.isSample ? ' (voorbeeld)' : '';
+          return (
+            '<li class="win11-clip-item">' +
+            '<span class="win11-clip-item__source">' + escapeHtml(item.sourceLabel + badgeSuffix) + '</span>' +
+            '<p class="win11-clip-item__text">' + escapeHtml(item.text) + '</p>' +
+            '<button type="button" class="win11-clip-paste-btn" data-win11-paste-idx="' + idx + '">Plak in actief veld</button>' +
+            '</li>'
+          );
+        })
+        .join('');
+    }
+
+    function setWinClipboardOpen(isOpen, options) {
+      const opts = isPlainObject(options) ? options : {};
+      const open = Boolean(isOpen);
+      const wasOpen = Boolean(winClipFlyoutEl && !winClipFlyoutEl.hidden);
+      if (open) {
+        setWinStartOpen(false);
+        setWinSnapOpen(false);
+        setWinTrayOpen(false);
+        renderWinClipboardFlyout();
+      }
+      if (winClipFlyoutEl) {
+        winClipFlyoutEl.hidden = !open;
+      }
+      if (winClipBtn) {
+        winClipBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      if (open && !wasOpen && winClipFlyoutEl) {
+        const firstPasteBtn = winClipFlyoutEl.querySelector('.win11-clip-paste-btn');
+        if (firstPasteBtn && typeof firstPasteBtn.focus === 'function') {
+          firstPasteBtn.focus();
+        }
+      } else if (!open && wasOpen && opts.restoreFocus && winClipBtn && typeof winClipBtn.focus === 'function') {
+        winClipBtn.focus();
+      }
+    }
+
+    function setWinTrayOpen(isOpen, options) {
+      const opts = isPlainObject(options) ? options : {};
+      const open = Boolean(isOpen);
+      const wasOpen = Boolean(winTrayFlyoutEl && !winTrayFlyoutEl.hidden);
+      if (open) {
+        setWinStartOpen(false);
+        setWinSnapOpen(false);
+        setWinClipboardOpen(false);
+        syncClipboardCounts();
+      }
+      if (winTrayFlyoutEl) {
+        winTrayFlyoutEl.hidden = !open;
+      }
+      if (winTrayBtn) {
+        winTrayBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      if (open && !wasOpen && winTrayFlyoutEl) {
+        const closeBtn = winTrayFlyoutEl.querySelector('[data-win11-action="close-tray"]');
+        if (closeBtn && typeof closeBtn.focus === 'function') {
+          closeBtn.focus();
+        }
+      } else if (!open && wasOpen && opts.restoreFocus && winTrayBtn && typeof winTrayBtn.focus === 'function') {
+        winTrayBtn.focus();
+      }
+    }
+
+    function closeAllWin11Popovers() {
+      setWinStartOpen(false);
+      setWinSnapOpen(false);
+      setWinClipboardOpen(false);
+      setWinTrayOpen(false);
+    }
+
+    renderWinClipboardFlyout();
+    syncClipboardCounts();
+
+    const unsubscribeClipboard = WorkplaceClipboard.subscribe(function (action, entry) {
+      if (shellDestroyed) {
+        return;
+      }
+      syncClipboardCounts();
+      renderWinClipboardFlyout();
+      if (action === 'copy' && entry) {
+        const preview = entry.text.length > 56 ? entry.text.slice(0, 56) + '…' : entry.text;
+        showWinToast('Gekopieerd naar Windows-klembord', '"' + preview + '" (' + entry.sourceLabel + ')');
+      }
+    });
+
+    if (winClipListEl) {
+      winClipListEl.addEventListener('click', function (event) {
+        const btn =
+          event && event.target && typeof event.target.closest === 'function'
+            ? event.target.closest('[data-win11-paste-idx]')
+            : null;
+        if (!btn) {
+          return;
+        }
+        const idx = Number(btn.getAttribute('data-win11-paste-idx'));
+        const displayItems = getClipboardDisplayItems();
+        const chosen = Number.isInteger(idx) && displayItems[idx] ? displayItems[idx] : null;
+        if (!chosen) {
+          return;
+        }
+        let targetField =
+          lastFocusedSimEditable &&
+          lastFocusedSimEditable.isConnected !== false &&
+          (!simulatorHost || simulatorHost.contains(lastFocusedSimEditable)) &&
+          isClipboardPasteTarget(lastFocusedSimEditable)
+            ? lastFocusedSimEditable
+            : null;
+        if (!targetField && simulatorHost) {
+          const candidates = simulatorHost.querySelectorAll(
+            'textarea, input, [contenteditable="true"]'
+          );
+          for (let i = 0; i < candidates.length; i += 1) {
+            if (isClipboardPasteTarget(candidates[i])) {
+              targetField = candidates[i];
+              break;
+            }
+          }
+        }
+        const pasted = WorkplaceClipboard.pasteText(targetField, chosen.text);
+        if (pasted) {
+          lastFocusedSimEditable = targetField;
+          setWinClipboardOpen(false);
+          showWinToast('Geplakt vanuit Windows-klembord', 'Tekst ingevoegd in het actieve invoerveld.');
+        } else {
+          showWinToast(
+            'Geen actief invoerveld',
+            'Klik eerst in een tekstveld, cel of document in de simulator om te plakken.'
+          );
+        }
+      });
+    }
+
+    if (winSnapPopoverEl) {
+      winSnapPopoverEl.addEventListener('click', function (event) {
+        const optBtn =
+          event && event.target && typeof event.target.closest === 'function'
+            ? event.target.closest('[data-win11-snap]')
+            : null;
+        if (!optBtn) {
+          return;
+        }
+        const layout = optBtn.getAttribute('data-win11-snap');
+        if (layout === 'standard') {
+          if (winDesktopEl) {
+            winDesktopEl.classList.remove('is-win-maximized');
+          }
+          setSidebarCollapsed(false, false);
+          syncWinMaximizeState();
+          restoreWinWindow();
+          setWinSnapOpen(false);
+        } else if (layout === 'wide') {
+          if (winDesktopEl) {
+            winDesktopEl.classList.remove('is-win-maximized');
+          }
+          setSidebarCollapsed(true, false);
+          syncWinMaximizeState();
+          restoreWinWindow();
+          setWinSnapOpen(false);
+        } else if (layout === 'maximized') {
+          if (winDesktopEl) {
+            winDesktopEl.classList.toggle('is-win-maximized');
+          }
+          syncWinMaximizeState();
+          restoreWinWindow();
+          setWinSnapOpen(false);
+        }
+      });
+    }
+
     const winActionEls = appEl.querySelectorAll('[data-win11-action]');
     for (let w = 0; w < winActionEls.length; w += 1) {
       winActionEls[w].addEventListener('click', function () {
@@ -7062,42 +8803,223 @@
         if (act === 'minimize' || act === 'close') {
           if (winWindowEl) winWindowEl.hidden = true;
           if (winShortcutsEl) winShortcutsEl.hidden = false;
-          setWinStartOpen(false);
+          closeAllWin11Popovers();
         } else if (act === 'restore') {
+          closeAllWin11Popovers();
           restoreWinWindow();
         } else if (act === 'maximize') {
+          closeAllWin11Popovers();
           if (winDesktopEl) {
             winDesktopEl.classList.toggle('is-win-maximized');
           }
           syncWinMaximizeState();
           restoreWinWindow();
+        } else if (act === 'toggle-snap') {
+          setWinSnapOpen(Boolean(winSnapPopoverEl && winSnapPopoverEl.hidden));
         } else if (act === 'toggle-start') {
           setWinStartOpen(Boolean(winStartMenuEl && winStartMenuEl.hidden));
         } else if (act === 'close-start') {
           setWinStartOpen(false, { restoreFocus: true });
+        } else if (act === 'toggle-clipboard') {
+          setWinClipboardOpen(Boolean(winClipFlyoutEl && winClipFlyoutEl.hidden));
+        } else if (act === 'close-clipboard') {
+          setWinClipboardOpen(false, { restoreFocus: true });
+        } else if (act === 'clear-clipboard') {
+          WorkplaceClipboard.clear();
+          showWinToast('Windows-klembord gewist', 'Alle gekopieerde fragmenten zijn verwijderd.');
+        } else if (act === 'toggle-tray') {
+          setWinTrayOpen(Boolean(winTrayFlyoutEl && winTrayFlyoutEl.hidden));
+        } else if (act === 'close-tray') {
+          setWinTrayOpen(false, { restoreFocus: true });
+        } else if (act === 'dismiss-toast') {
+          hideWinToast();
         }
       });
     }
 
-    function onDocWinStartClick(event) {
-      if (!winStartMenuEl || winStartMenuEl.hidden) {
+    function switchSandboxApp(rawEngineKey, contextDetail) {
+      const targetEngine = normalizeSandboxEngine(rawEngineKey);
+      if (!isSandbox || !targetEngine || shellDestroyed || sandboxSwitching) {
+        return Promise.resolve(false);
+      }
+      closeAllWin11Popovers();
+      restoreWinWindow();
+      const ctx = isPlainObject(contextDetail) ? contextDetail : {};
+      const customFileName = safeString(ctx.fileName || ctx.name || '').trim();
+      if (targetEngine === currentWinEngineKey && !customFileName) {
+        return Promise.resolve(true);
+      }
+      sandboxSwitching = true;
+      return ensureEngineLoaded(targetEngine, root, curriculum).then(function (loaded) {
+        sandboxSwitching = false;
+        if (shellDestroyed) {
+          return false;
+        }
+        if (!loaded) {
+          showWinToast('Simulator kon niet worden geladen', 'Controleer de lokale bestanden voor "' + targetEngine + '".');
+          return false;
+        }
+        const nextLesson = buildSandboxLesson(targetEngine, ctx);
+        if (!nextLesson) {
+          return false;
+        }
+        mergedLesson = nextLesson;
+        const nextState = createShellState(mergedLesson, { modes });
+        state.lessonId = nextState.lessonId;
+        state.activeIndex = 0;
+        state.missions = nextState.missions;
+
+        appEl.setAttribute('data-lesson-id', mergedLesson.id);
+        appEl.setAttribute('data-onderdeel', mergedLesson.onderdeel);
+        if (typeof document !== 'undefined' && mergedLesson.title) {
+          document.title = mergedLesson.title + ' — Microsoft 365 (Office 365) | ROC van Amsterdam';
+        }
+        if (topbarTrackBadgeEl) {
+          topbarTrackBadgeEl.textContent = 'Vrije Oefenwerkplaats · ' + mergedLesson.onderdeelLabel;
+        }
+        if (topbarTitleEl) {
+          topbarTitleEl.textContent = mergedLesson.title;
+        }
+        if (topbarSubtitleEl) {
+          topbarSubtitleEl.textContent = mergedLesson.subtitle;
+        }
+        if (missionEyebrowEl) {
+          missionEyebrowEl.textContent = 'Vrije Oefenwerkplaats · ' + mergedLesson.onderdeelLabel;
+        }
+        if (lesplanPanel) {
+          lesplanPanel.innerHTML = renderLesplanHtml(mergedLesson);
+        }
+        const firstTab = appEl.querySelector('[data-mission-tab]');
+        if (firstTab && state.missions[0]) {
+          firstTab.setAttribute('data-mission-tab', state.missions[0].id);
+          firstTab.setAttribute('title', state.missions[0].title);
+          const tabLbl = firstTab.querySelector('[data-role="tab-label"]');
+          if (tabLbl) {
+            tabLbl.textContent = state.missions[0].title;
+          }
+        }
+        mountMission(0);
+        showWinToast(
+          mergedLesson.onderdeelLabel + ' geopend',
+          customFileName
+            ? 'Bestand "' + customFileName + '" geopend in de vrije oefenwerkplaats.'
+            : 'Vrije oefenwerkplaats gewisseld — Windows-klembord blijft beschikbaar.'
+        );
+        return true;
+      });
+    }
+
+    if (sandboxSwitcherEl) {
+      sandboxSwitcherEl.addEventListener('click', function (event) {
+        const pill =
+          event && event.target && typeof event.target.closest === 'function'
+            ? event.target.closest('[data-sandbox-switch]')
+            : null;
+        if (!pill) {
+          return;
+        }
+        const targetEngine = pill.getAttribute('data-sandbox-switch');
+        if (targetEngine) {
+          switchSandboxApp(targetEngine);
+        }
+      });
+    }
+
+    function onOpenAppEvent(event) {
+      if (shellDestroyed || !event || event.__o365OpenAppHandled) {
         return;
       }
+      event.__o365OpenAppHandled = true;
+      const detail = isPlainObject(event.detail) ? event.detail : {};
+      const targetEngine = resolveTargetEngineFromOpenAppDetail(detail);
+      const fileName = safeString(detail.fileName || detail.name || detail.file || detail.title).trim();
+      if (!targetEngine) {
+        if (fileName) {
+          showWinToast('Bestand geselecteerd', '"' + fileName + '" is geopend in Verkenner.');
+        }
+        return;
+      }
+      if (isSandbox) {
+        switchSandboxApp(targetEngine, { fileName });
+        return;
+      }
+      let matchIdx = -1;
+      for (let i = 0; i < state.missions.length; i += 1) {
+        if (state.missions[i] && state.missions[i].engine === targetEngine) {
+          matchIdx = i;
+          break;
+        }
+      }
+      const targetMeta = WIN11_APP_META[targetEngine];
+      const targetLabel = targetMeta ? targetMeta.short : targetEngine;
+      if (matchIdx !== -1) {
+        ensureEngineLoaded(targetEngine, root, curriculum).then(function () {
+          if (shellDestroyed) {
+            return;
+          }
+          if (matchIdx !== state.activeIndex) {
+            mountMission(matchIdx);
+          } else {
+            restoreWinWindow();
+          }
+          showWinToast(
+            targetLabel + ' geopend',
+            (fileName ? '"' + fileName + '" → ' : '') +
+              'Opdracht ' +
+              (matchIdx + 1) +
+              ': ' +
+              state.missions[matchIdx].title
+          );
+        });
+      } else {
+        const activeMeta = WIN11_APP_META[currentWinEngineKey];
+        const activeLabel = activeMeta ? activeMeta.short : currentWinEngineKey;
+        showWinToast(
+          targetLabel,
+          (fileName ? '"' + fileName + '": ' : '') +
+            'In deze praktijkles werk je in ' +
+            activeLabel +
+            '.'
+        );
+      }
+    }
+
+    function onDocWinOverlayClick(event) {
       const target = event && event.target ? event.target : null;
       if (target && target.isConnected === false) {
         return;
       }
-      if (target && (winStartMenuEl.contains(target) || (winStartBtn && winStartBtn.contains(target)))) {
-        return;
+      if (winStartMenuEl && !winStartMenuEl.hidden) {
+        if (!target || (!winStartMenuEl.contains(target) && !(winStartBtn && winStartBtn.contains(target)))) {
+          setWinStartOpen(false);
+        }
       }
-      setWinStartOpen(false);
+      if (winSnapPopoverEl && !winSnapPopoverEl.hidden) {
+        if (!target || (!winSnapPopoverEl.contains(target) && !(winSnapBtn && winSnapBtn.contains(target)))) {
+          setWinSnapOpen(false);
+        }
+      }
+      if (winClipFlyoutEl && !winClipFlyoutEl.hidden) {
+        if (!target || (!winClipFlyoutEl.contains(target) && !(winClipBtn && winClipBtn.contains(target)))) {
+          setWinClipboardOpen(false);
+        }
+      }
+      if (winTrayFlyoutEl && !winTrayFlyoutEl.hidden) {
+        if (!target || (!winTrayFlyoutEl.contains(target) && !(winTrayBtn && winTrayBtn.contains(target)))) {
+          setWinTrayOpen(false);
+        }
+      }
     }
 
     const winTaskbarApps = appEl.querySelectorAll('[data-win11-tbapp], [data-win11-startapp]');
     for (let tb = 0; tb < winTaskbarApps.length; tb += 1) {
       winTaskbarApps[tb].addEventListener('click', function () {
         const clickedApp = this.getAttribute('data-win11-tbapp') || this.getAttribute('data-win11-startapp');
-        setWinStartOpen(false);
+        closeAllWin11Popovers();
+        if (isSandbox && clickedApp && clickedApp !== currentWinEngineKey) {
+          switchSandboxApp(clickedApp);
+          return;
+        }
         if (clickedApp === currentWinEngineKey) {
           restoreWinWindow();
         } else {
@@ -7111,7 +9033,7 @@
       });
     }
 
-    // Document-level ?, Escape cascade, Start-menu outside-click, fullscreen & window listeners (cleaned up on destroy)
+    // Document-level ?, Escape cascade, Win11 overlay outside-click, fullscreen & window listeners (cleaned up on destroy)
     function onDocKeydown(event) {
       if (
         !event.defaultPrevented &&
@@ -7145,6 +9067,21 @@
       if (resetConfirmBar && !resetConfirmBar.hidden) {
         event.preventDefault();
         closeResetConfirm(true);
+        return;
+      }
+      if (winSnapPopoverEl && !winSnapPopoverEl.hidden) {
+        event.preventDefault();
+        setWinSnapOpen(false, { restoreFocus: true });
+        return;
+      }
+      if (winClipFlyoutEl && !winClipFlyoutEl.hidden) {
+        event.preventDefault();
+        setWinClipboardOpen(false, { restoreFocus: true });
+        return;
+      }
+      if (winTrayFlyoutEl && !winTrayFlyoutEl.hidden) {
+        event.preventDefault();
+        setWinTrayOpen(false, { restoreFocus: true });
         return;
       }
       if (winStartMenuEl && !winStartMenuEl.hidden) {
@@ -7185,14 +9122,16 @@
       }
     }
 
+    appEl.addEventListener('o365:open-app', onOpenAppEvent);
     if (typeof document !== 'undefined') {
-      document.addEventListener('click', onDocWinStartClick);
+      document.addEventListener('click', onDocWinOverlayClick);
       document.addEventListener('keydown', onDocKeydown);
       document.addEventListener('fullscreenchange', syncFullscreenState);
     }
     if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
       window.addEventListener('pagehide', onWindowPagehide);
       window.addEventListener('storage', onWindowStorage);
+      window.addEventListener('o365:open-app', onOpenAppEvent);
     }
 
     const clockInterval = typeof setInterval === 'function' ? setInterval(updateWinClock, 30000) : null;
@@ -7218,9 +9157,15 @@
       applyCurrentReadingPrefs(readingPrefs);
     }
 
-    // Restore mid-lesson completed missions from SafeStorage draft (if any)
+    // Restore mid-lesson completed missions from SafeStorage draft (if any; skipped in Sandbox mode)
     let initialMissionIndex = 0;
-    if (state.missions.length > 0 && storage && typeof storage.getLessonDraft === 'function' && mergedLesson.id) {
+    if (
+      !isSandbox &&
+      state.missions.length > 0 &&
+      storage &&
+      typeof storage.getLessonDraft === 'function' &&
+      mergedLesson.id
+    ) {
       const savedDraft = storage.getLessonDraft(mergedLesson.id);
       const draftResult = applyLessonDraft(state, savedDraft);
       if (draftResult.restoredCount > 0) {
@@ -7251,15 +9196,18 @@
       updateHudAndCertificate();
     }
 
-    // Show non-blocking 3-step onboarding tour ONLY in guided non-exam lessons when tour_seen is false (ZERO passive writes!)
+    // Show non-blocking 3-step onboarding tour ONLY in guided non-exam structured lessons when tour_seen is false
     const tourSeen = Boolean(storage && typeof storage.get === 'function' && storage.get('tour_seen', false));
-    if (shouldShowOnboardingTour(mergedLesson, state.practiceMode, tourSeen)) {
+    if (!isSandbox && shouldShowOnboardingTour(mergedLesson, state.practiceMode, tourSeen)) {
       openTour(0);
     }
 
     const shellHandle = {
       state,
+      isSandbox,
       mountMission,
+      switchSandboxApp,
+      showWinToast,
       getMetrics: function () {
         return calculateScore(state);
       },
@@ -7269,6 +9217,8 @@
         speech.destroy();
         clearSpotlight();
         clearTourFocus();
+        hideWinToast();
+        unsubscribeClipboard();
         if (clockInterval !== null && typeof clearInterval === 'function') {
           clearInterval(clockInterval);
         }
@@ -7278,16 +9228,20 @@
         if (simulatorHost) {
           simulatorHost.removeEventListener('pointerdown', onSimulatorInteractClearSpotlight, true);
           simulatorHost.removeEventListener('click', onSimulatorInteractClearSpotlight, true);
+          simulatorHost.removeEventListener('focusin', onSimulatorFocusIn);
+          simulatorHost.removeEventListener('copy', onSimulatorCopy);
         }
+        appEl.removeEventListener('o365:open-app', onOpenAppEvent);
         teardownActiveController();
         if (typeof document !== 'undefined') {
-          document.removeEventListener('click', onDocWinStartClick);
+          document.removeEventListener('click', onDocWinOverlayClick);
           document.removeEventListener('keydown', onDocKeydown);
           document.removeEventListener('fullscreenchange', syncFullscreenState);
         }
         if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
           window.removeEventListener('pagehide', onWindowPagehide);
           window.removeEventListener('storage', onWindowStorage);
+          window.removeEventListener('o365:open-app', onOpenAppEvent);
         }
       },
     };
@@ -7320,6 +9274,36 @@
     const root = sanitizeRoot(document.body.dataset.root);
     const idInfo = resolveLessonId();
     const curriculum = global.O365 && global.O365.CURRICULUM;
+
+    // Vrije Oefenwerkplaats (Sandbox Mode) — strictly portal-only (!isEmbed && !isLocked) and only when no ?id= is given
+    if (!modes.isEmbed && !modes.isLocked && idInfo.source === 'none') {
+      const sandboxEngine = resolveSandboxQueryEngine();
+      if (sandboxEngine) {
+        const sandboxLesson = buildSandboxLesson(sandboxEngine);
+        if (sandboxLesson) {
+          if (getEngine(sandboxEngine)) {
+            return Promise.resolve(mount(appEl, sandboxLesson, { modes, root, isSandbox: true }));
+          }
+          appEl.setAttribute('data-lesson-id', sandboxLesson.id);
+          appEl.setAttribute('data-level', String(sandboxLesson.level));
+          appEl.setAttribute('data-onderdeel', sandboxLesson.onderdeel);
+          appEl.setAttribute('data-week', String(sandboxLesson.week));
+          appEl.setAttribute('data-shell-status', 'loading');
+          appEl.innerHTML =
+            '<section class="shell-loading" role="status" aria-live="polite">' +
+            '<h1>Vrije Oefenwerkplaats wordt geladen…</h1>' +
+            '<p>' + escapeHtml(sandboxLesson.title) + '</p>' +
+            '</section>';
+          return ensureEngineLoaded(sandboxEngine, root, curriculum).then(function (loaded) {
+            if (!loaded) {
+              renderPackUnavailableFallback(appEl, sandboxLesson, modes, root);
+              return null;
+            }
+            return mount(appEl, sandboxLesson, { modes, root, isSandbox: true });
+          });
+        }
+      }
+    }
 
     // Case (a): Missing or completely unknown lesson ID -> zero script/link injection (0 404s)
     const assetPlan = idInfo.isValidKey
@@ -7428,6 +9412,8 @@
     ENGINES,
     LESSONS,
     SimUI,
+    WorkplaceClipboard,
+    SANDBOX_APPS,
     registerEngine,
     getEngine,
     registerLessons,
@@ -7442,6 +9428,7 @@
     resolveLessonMeta,
     validateLesopbouw,
     getRequiredAssetsForLesson,
+    ensureEngineLoaded,
     createShellState,
     applyChecklistUpdate,
     applyMissionError,
@@ -7461,6 +9448,8 @@
     buildMissionTakeaway,
     getCertificateModeInfo,
     buildDebriefScorecard,
+    buildWorkplaceNormComparison,
+    buildSandboxLesson,
     isSpeechSupported,
     buildSpeechText,
     createSpeechHelper,
@@ -7485,6 +9474,10 @@
   ns.ENGINES = ENGINES;
   ns.LESSONS = LESSONS;
   ns.SimUI = SimUI;
+  ns.WorkplaceClipboard = WorkplaceClipboard;
+  ns.SANDBOX_APPS = SANDBOX_APPS;
+  ns.buildSandboxLesson = buildSandboxLesson;
+  ns.buildWorkplaceNormComparison = buildWorkplaceNormComparison;
   ns.registerEngine = registerEngine;
   ns.registerLessons = registerLessons;
   ns.GameShell = GameShell;
@@ -7509,6 +9502,8 @@
       GameShell,
       GameCore: GameShell,
       SimUI,
+      WorkplaceClipboard,
+      SANDBOX_APPS,
       ENGINES,
       LESSONS,
       registerEngine,
@@ -7528,6 +9523,7 @@
       resolveLessonMeta,
       validateLesopbouw,
       getRequiredAssetsForLesson,
+      ensureEngineLoaded,
       createShellState,
       applyChecklistUpdate,
       applyMissionError,
@@ -7547,6 +9543,8 @@
       buildMissionTakeaway,
       getCertificateModeInfo,
       buildDebriefScorecard,
+      buildWorkplaceNormComparison,
+      buildSandboxLesson,
       isSpeechSupported,
       buildSpeechText,
       createSpeechHelper,

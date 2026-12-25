@@ -123,12 +123,24 @@
     return '<svg class="' + (cls || 'word-ico') + '" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICON_PATHS[name] || '') + '</svg>';
   }
 
+  const WORD_TYPO_SUGGESTIONS = {
+    micosoft: 'Microsoft',
+    microsft: 'Microsoft',
+    offcie: 'Office',
+    stageversalg: 'stageverslag',
+    begeleidng: 'begeleiding',
+    documnet: 'document',
+    informatieie: 'informatie',
+    afpsraak: 'afspraak',
+    bijlagee: 'bijlage',
+  };
+
   function createInitialState(config) {
     const cfg = config && typeof config === 'object' ? config : {};
     const defaultBlocks = [
-      { id: 'b1', text: 'Stageverslag MBO College Westpoort', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, trackedEdit: false },
-      { id: 'b2', text: '1. Inleiding en bedrijfscontext', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, trackedEdit: false },
-      { id: 'b3', text: 'Tijdens mijn BPV-periode werk ik op de administratie met Microsoft 365 (Office 365).', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, trackedEdit: false },
+      { id: 'b1', text: 'Stageverslag MBO College Westpoort', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, indent: 0, trackedEdit: false },
+      { id: 'b2', text: '1. Inleiding en bedrijfscontext', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, indent: 0, trackedEdit: false },
+      { id: 'b3', text: 'Tijdens mijn BPV-periode werk ik op de administratie met Microsoft 365 (Office 365).', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, indent: 0, trackedEdit: false },
     ];
     const blocks = Array.isArray(cfg.blocks) && cfg.blocks.length > 0
       ? cfg.blocks.map(function (b, idx) {
@@ -144,10 +156,25 @@
             align: String(b.align || 'left'),
             list: String(b.list || 'none'),
             level: Math.max(0, Math.min(2, Number(b.level) || 0)),
+            indent: Math.max(0, Math.min(2, Number(b.indent) || 0)),
             trackedEdit: Boolean(b.trackedEdit),
           };
         })
       : defaultBlocks;
+
+    const initHasPageBreak = Boolean(cfg.hasPageBreak || (cfg.layout && cfg.layout.hasPageBreak));
+    const initSpelling = Array.isArray(cfg.spellingErrors)
+      ? cfg.spellingErrors.map(function (se, idx) {
+          return {
+            id: String(se.id || 'sp' + (idx + 1)),
+            blockId: se.blockId ? String(se.blockId) : null,
+            wrong: String(se.wrong || se.word || se.typo || ''),
+            correct: String(se.correct || se.suggestion || se.replacement || ''),
+            resolved: Boolean(se.resolved || se.fixed),
+            ignored: Boolean(se.ignored),
+          };
+        })
+      : [];
 
     return {
       docTitle: String(cfg.docTitle || 'Document1.docx'),
@@ -166,7 +193,12 @@
       orientation: cfg.orientation === 'landscape' ? 'landscape' : 'portrait',
       margins: String(cfg.margins || 'normal'),
       hasSectionBreak: Boolean(cfg.hasSectionBreak),
-      hasPageBreak: Boolean(cfg.hasPageBreak),
+      hasPageBreak: initHasPageBreak,
+      layout: Object.assign({}, cfg.layout && typeof cfg.layout === 'object' ? cloneDeep(cfg.layout) : {}, {
+        hasPageBreak: initHasPageBreak,
+      }),
+      pageBreakAfterBlockId: null,
+      spellingErrors: initSpelling,
       hasToc: Boolean(cfg.hasToc),
       footnotes: Array.isArray(cfg.footnotes) ? cloneDeep(cfg.footnotes) : [],
       citations: Array.isArray(cfg.citations) ? cloneDeep(cfg.citations) : [],
@@ -290,7 +322,7 @@
         const oOk = !rule.orientation || state.orientation === rule.orientation;
         const mOk = !rule.margins || state.margins === rule.margins;
         const sOk = !rule.hasSectionBreak || state.hasSectionBreak === true;
-        const pOk = !rule.hasPageBreak || state.hasPageBreak === true;
+        const pOk = !rule.hasPageBreak || state.hasPageBreak === true || Boolean(state.layout && state.layout.hasPageBreak);
         const stOk = !rule.styleSet || state.styleSet === rule.styleSet;
         return cOk && oOk && mOk && sOk && pOk && stOk;
       }
@@ -478,6 +510,9 @@
       findQuery: '',
       replaceQuery: '',
       findWildcard: false,
+      miniToolbarOpen: false,
+      activeSpellKey: null,
+      ignoredTypos: {},
     };
 
     // ---- Ongedaan maken / Opnieuw (Ctrl+Z / Ctrl+Y) ----
@@ -550,6 +585,7 @@
       restoreSnap(from.pop());
       ui.contextMenu = null;
       ui.openMenu = null;
+      ui.activeSpellKey = null;
       if (refocusEditor && state.selectedBlockId) {
         const b = findBlock(state, state.selectedBlockId);
         ui.focusCaret = { blockId: state.selectedBlockId, offset: b ? b.text.length : 0 };
@@ -571,8 +607,186 @@
       }
     }
 
+    function hasDocPageBreak() {
+      if (state.hasPageBreak || (state.layout && state.layout.hasPageBreak)) return true;
+      return state.blocks.some(function (b) {
+        return /\[Pagina-einde\]/i.test(String(b.text || ''));
+      });
+    }
+
     function estimatePages() {
-      return 1 + (state.hasPageBreak ? 1 : 0) + (state.hasSectionBreak ? 1 : 0) + Math.floor(countWords() / 450);
+      return 1 + (hasDocPageBreak() ? 1 : 0) + (state.hasSectionBreak ? 1 : 0) + Math.floor(countWords() / 450);
+    }
+
+    function getActiveSpellingItems() {
+      const items = [];
+      const covered = {};
+      const explicitList = Array.isArray(state.spellingErrors) ? state.spellingErrors : [];
+      for (let i = 0; i < explicitList.length; i += 1) {
+        const se = explicitList[i];
+        if (!se || se.resolved || se.ignored || !se.wrong) continue;
+        const lowW = String(se.wrong).toLowerCase();
+        let targetBlk = se.blockId ? findBlock(state, se.blockId) : null;
+        if (targetBlk && String(targetBlk.text || '').toLowerCase().indexOf(lowW) === -1) {
+          targetBlk = null;
+        }
+        if (!targetBlk) {
+          targetBlk = state.blocks.find(function (b) {
+            return String(b.text || '').toLowerCase().indexOf(lowW) !== -1;
+          }) || null;
+        }
+        if (!targetBlk) continue;
+        const idxInTxt = String(targetBlk.text || '').toLowerCase().indexOf(lowW);
+        const exactFound = idxInTxt !== -1
+          ? String(targetBlk.text).slice(idxInTxt, idxInTxt + String(se.wrong).length)
+          : String(se.wrong);
+        const covKey = targetBlk.id + ':' + lowW;
+        covered[covKey] = true;
+        items.push({
+          key: String(se.id || ('sp' + (i + 1))),
+          sourceId: se.id || null,
+          blockId: targetBlk.id,
+          wrong: exactFound,
+          correct: String(se.correct || WORD_TYPO_SUGGESTIONS[lowW] || se.wrong),
+        });
+      }
+      const typoRe = /\b(micosoft|microsft|offcie|stageversalg|begeleidng|documnet|informatieie|afpsraak|bijlagee)\b/gi;
+      for (let bi = 0; bi < state.blocks.length; bi += 1) {
+        const blk = state.blocks[bi];
+        const txt = String(blk.text || '');
+        typoRe.lastIndex = 0;
+        let m = typoRe.exec(txt);
+        while (m) {
+          const foundWord = m[1];
+          const low = foundWord.toLowerCase();
+          const covKey = blk.id + ':' + low;
+          if (!covered[covKey] && !ui.ignoredTypos[covKey]) {
+            covered[covKey] = true;
+            items.push({
+              key: 'auto_' + blk.id + '_' + low,
+              sourceId: null,
+              blockId: blk.id,
+              wrong: foundWord,
+              correct: WORD_TYPO_SUGGESTIONS[low] || foundWord,
+            });
+          }
+          m = typoRe.exec(txt);
+        }
+      }
+      return items;
+    }
+
+    function applySpellingFix(itemKey) {
+      const items = getActiveSpellingItems();
+      const target = items.find(function (it) { return it.key === itemKey; }) || items[0];
+      if (!target) return;
+      const blk = findBlock(state, target.blockId);
+      if (!blk) return;
+      commitHistory();
+      const escapedWrong = String(target.wrong).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const wordRe = new RegExp('\\b' + escapedWrong + '\\b', 'i');
+      if (wordRe.test(blk.text)) {
+        blk.text = blk.text.replace(wordRe, target.correct);
+      } else {
+        const plainRe = new RegExp(escapedWrong, 'i');
+        blk.text = blk.text.replace(plainRe, target.correct);
+      }
+      if (state.trackChangesEnabled) blk.trackedEdit = true;
+      if (target.sourceId && Array.isArray(state.spellingErrors)) {
+        const se = state.spellingErrors.find(function (x) { return x && x.id === target.sourceId; });
+        if (se) se.resolved = true;
+      }
+      ui.activeSpellKey = null;
+      state.selectedBlockId = blk.id;
+      sync('Spelfout "' + target.wrong + '" gewijzigd in "' + target.correct + '".', 'success');
+    }
+
+    function ignoreSpellingItem(itemKey) {
+      const items = getActiveSpellingItems();
+      const target = items.find(function (it) { return it.key === itemKey; }) || items[0];
+      if (!target) return;
+      commitHistory();
+      if (target.sourceId && Array.isArray(state.spellingErrors)) {
+        const se = state.spellingErrors.find(function (x) { return x && x.id === target.sourceId; });
+        if (se) se.ignored = true;
+      } else {
+        ui.ignoredTypos[target.blockId + ':' + String(target.wrong).toLowerCase()] = true;
+      }
+      ui.activeSpellKey = null;
+      sync('Spellingmelding "' + target.wrong + '" genegeerd in dit document.', 'info');
+    }
+
+    function hideMiniToolbarInPlace() {
+      ui.miniToolbarOpen = false;
+      const miniEl = containerEl.querySelector('[data-role="word-mini-toolbar"]');
+      if (miniEl && miniEl.style) {
+        miniEl.style.display = 'none';
+      }
+    }
+
+    function updateMiniToolbarInPlace() {
+      if (destroyed) return;
+      const miniEl = containerEl.querySelector('[data-role="word-mini-toolbar"]');
+      if (!miniEl || typeof window === 'undefined' || typeof window.getSelection !== 'function') return;
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || sel.rangeCount === 0 || !String(sel.toString() || '').trim()) {
+        hideMiniToolbarInPlace();
+        return;
+      }
+      let anchorEl = sel.anchorNode;
+      if (anchorEl && anchorEl.nodeType === 3) anchorEl = anchorEl.parentNode;
+      const editEl = (anchorEl && typeof anchorEl.closest === 'function') ? anchorEl.closest('[data-wedit]') : null;
+      if (!editEl || (typeof containerEl.contains === 'function' && !containerEl.contains(editEl))) {
+        hideMiniToolbarInPlace();
+        return;
+      }
+      const bid = editEl.getAttribute('data-wedit');
+      if (bid) updateActiveBlockChrome(bid);
+      const canvasEl = containerEl.querySelector('[data-word-canvas="true"]');
+      const cRect = (canvasEl && typeof canvasEl.getBoundingClientRect === 'function')
+        ? canvasEl.getBoundingClientRect()
+        : { left: 0, top: 0, width: 620, height: 420 };
+      const range = sel.getRangeAt(0);
+      let rRect = (range && typeof range.getBoundingClientRect === 'function')
+        ? range.getBoundingClientRect()
+        : null;
+      if (!rRect || (rRect.width === 0 && rRect.height === 0)) {
+        rRect = typeof editEl.getBoundingClientRect === 'function'
+          ? editEl.getBoundingClientRect()
+          : { left: cRect.left + 40, top: cRect.top + 60, bottom: cRect.top + 84, width: 120, height: 24 };
+      }
+      miniEl.style.display = 'inline-flex';
+      const mRect = typeof miniEl.getBoundingClientRect === 'function'
+        ? miniEl.getBoundingClientRect()
+        : { width: 290, height: 38 };
+      const mw = mRect.width || 290;
+      const mh = mRect.height || 38;
+      const maxLeft = Math.max(8, Math.round((cRect.width || 620) - mw - 8));
+      let left = Math.round((rRect.left - cRect.left) + ((rRect.width || 60) / 2) - (mw / 2));
+      left = Math.max(8, Math.min(left, maxLeft));
+      let top = Math.round((rRect.top - cRect.top) - mh - 8);
+      if (top < 8) {
+        const maxTop = Math.max(8, Math.round((cRect.height || 420) - mh - 8));
+        top = Math.max(8, Math.min(Math.round((rRect.bottom - cRect.top) + 8), maxTop));
+      }
+      miniEl.style.left = left + 'px';
+      miniEl.style.top = top + 'px';
+      ui.miniToolbarOpen = true;
+    }
+
+    function handleDocSelectionMouseUp(ev) {
+      if (destroyed) return;
+      const tgt = ev && ev.target;
+      if (tgt && typeof tgt.closest === 'function' && tgt.closest('[data-role="word-mini-toolbar"]')) {
+        return;
+      }
+      setTimeout(function () {
+        if (!destroyed) updateMiniToolbarInPlace();
+      }, 0);
+    }
+
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      document.addEventListener('mouseup', handleDocSelectionMouseUp);
     }
 
     function a11yStatus() {
@@ -707,6 +921,16 @@
         else if (pAct === 'list') pressed = b.list === pVal;
         if (pressed !== null) pressBtns[pi].setAttribute('aria-pressed', String(pressed));
       }
+      const rulerIndentBtn = containerEl.querySelector('[data-wact="ruler-indent"]');
+      if (rulerIndentBtn && rulerIndentBtn.style) {
+        const pageCm = state.orientation === 'landscape' ? 29.7 : 21;
+        const marginCm = state.margins === 'narrow' ? 1.27 : 2.54;
+        const textCm = Math.round((pageCm - 2 * marginCm) * 100) / 100;
+        const ind = Math.max(0, Math.min(2, Number(b.indent) || 0));
+        const pct = Math.round(((ind * 1.25) / textCm) * 10000) / 100;
+        rulerIndentBtn.setAttribute('data-indent-level', String(ind));
+        rulerIndentBtn.style.left = 'calc(' + pct + '% - 22px)';
+      }
       const styleBtnSpan = containerEl.querySelector('[data-wdrop="styles"] [data-wstyle-current]');
       if (styleBtnSpan) {
         styleBtnSpan.textContent = 'Stijl: ' + formatWordLabel('style', b.style);
@@ -763,6 +987,7 @@
         align: cur.align,
         list: cur.list || 'none',
         level: Math.max(0, Math.min(2, Number(cur.level) || 0)),
+        indent: Math.max(0, Math.min(2, Number(cur.indent) || 0)),
         color: ui.blockColors[cur.id] || 'default',
       };
     }
@@ -778,6 +1003,7 @@
       target.align = painter.align;
       target.list = painter.list || 'none';
       target.level = Math.max(0, Math.min(2, Number(painter.level) || 0));
+      target.indent = Math.max(0, Math.min(2, Number(painter.indent) || 0));
       if (painter.color && painter.color !== 'default') {
         ui.blockColors[target.id] = painter.color;
       } else {
@@ -841,16 +1067,26 @@
           if (!firstIssueBlock) firstIssueBlock = blk;
           findings.push('Alinea ' + bNum + ': tijdelijke code "' + tmpMatch[1] + '" nog aanwezig');
         }
-        const typoMatch = /\b(micosoft|microsft|offcie|stageversalg|begeleidng|documnet|informatieie)\b/i.exec(txt);
+        const typoMatch = /\b(micosoft|microsft|offcie|stageversalg|begeleidng|documnet|informatieie|afpsraak|bijlagee)\b/i.exec(txt);
         if (typoMatch) {
           if (!firstIssueBlock) firstIssueBlock = blk;
           findings.push('Alinea ' + bNum + ': mogelijke spelfout "' + typoMatch[1] + '"');
         }
       }
+      const spItems = getActiveSpellingItems();
+      if (spItems.length > 0 && findings.length === 0) {
+        firstIssueBlock = findBlock(state, spItems[0].blockId);
+        findings.push('Mogelijke spelfout "' + spItems[0].wrong + '"');
+      }
       if (findings.length > 0) {
+        if (spItems.length > 0) {
+          ui.activeSpellKey = spItems[0].key;
+        }
         if (firstIssueBlock) {
           state.selectedBlockId = firstIssueBlock.id;
           ui.focusCaret = { blockId: firstIssueBlock.id, offset: 0 };
+          render();
+        } else if (spItems.length > 0) {
           render();
         }
         if (api && typeof api.showFeedback === 'function') {
@@ -1371,12 +1607,30 @@
       }
     }
 
+    function buildA4BreakHtml() {
+      return (
+        '<div class="word-a4-break" role="separator" aria-label="Pagina-einde tussen Pagina 1 en Pagina 2">' +
+          '<div class="word-a4-break__sheet-end"><span class="word-a4-break__rule">--- Pagina-einde ---</span><span class="word-a4-break__corner">Pagina 1</span></div>' +
+          '<div class="word-a4-break__desk" aria-hidden="true"></div>' +
+          '<div class="word-a4-break__sheet-start"><span class="word-a4-break__corner">Pagina 2</span></div>' +
+        '</div>'
+      );
+    }
+
     function renderContextMenu() {
       if (!ui.contextMenu) return '';
       const target = findBlock(state, ui.contextMenu.blockId) || findBlock(state, state.selectedBlockId) || state.blocks[0];
       if (!target) return '';
+      const blkSpell = getActiveSpellingItems().find(function (s) { return s.blockId === target.id; });
+      const spellSection = blkSpell
+        ? '<div class="office-ctx-header">Spelling — <span class="word-spell-chip__wavy">' + escapeHtml(blkSpell.wrong) + '</span></div>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="spell-fix" data-val="' + escapeHtml(blkSpell.key) + '"><span><strong>Wijzigen in "' + escapeHtml(blkSpell.correct) + '"</strong></span></button>' +
+          '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="spell-ignore" data-val="' + escapeHtml(blkSpell.key) + '"><span>Negeren</span></button>' +
+          '<div class="office-ctx-divider"></div>'
+        : '';
       return (
         '<div class="office-ctx-menu" role="menu" aria-label="Word contextmenu" style="left:' + ui.contextMenu.x + 'px;top:' + ui.contextMenu.y + 'px;">' +
+          spellSection +
           '<div class="office-ctx-header">Alinea-opmaak</div>' +
           '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="toggle" data-prop="bold"><span>' + (target.bold ? '✓ ' : '') + 'Vet</span><span class="office-ctx-kbd">Ctrl+B</span></button>' +
           '<button type="button" class="office-ctx-item" role="menuitem" data-wctx="toggle" data-prop="italic"><span>' + (target.italic ? '✓ ' : '') + 'Cursief</span><span class="office-ctx-kbd">Ctrl+I</span></button>' +
@@ -1408,6 +1662,13 @@
 
     function renderInternal() {
       const sel = findBlock(state, state.selectedBlockId) || state.blocks[0];
+      const activeSpellItems = getActiveSpellingItems();
+      const spellByBlock = {};
+      for (let spi = 0; spi < activeSpellItems.length; spi += 1) {
+        if (!spellByBlock[activeSpellItems[spi].blockId]) {
+          spellByBlock[activeSpellItems[spi].blockId] = activeSpellItems[spi];
+        }
+      }
       const tabs = [
         { id: 'start', label: 'Start' },
         { id: 'invoegen', label: 'Invoegen' },
@@ -1472,11 +1733,25 @@
           '</div>'
         : '';
 
+      const hasExplicitBreakFlag = Boolean(state.hasPageBreak || (state.layout && state.layout.hasPageBreak));
+      const hasInlineTokenBreak = state.blocks.some(function (b) { return /\[Pagina-einde\]/i.test(String(b.text || '')); });
+      let autoSplitBlockIdx = -1;
+      if (!hasInlineTokenBreak && hasExplicitBreakFlag) {
+        if (state.pageBreakAfterBlockId) {
+          autoSplitBlockIdx = state.blocks.findIndex(function (x) { return x.id === state.pageBreakAfterBlockId; });
+        }
+        if (autoSplitBlockIdx === -1 && state.blocks.length >= 2) {
+          autoSplitBlockIdx = Math.max(0, state.blocks.length - 2);
+        }
+      }
+      let inlineA4BreakRendered = false;
+
       const listCounters = [0, 0, 0];
       const romans = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix', 'x'];
       const blocksHtml = state.blocks.map(function (b, idx) {
         const bColor = ui.blockColors[b.id] || 'default';
         const lvl = Math.max(0, Math.min(2, Number(b.level) || 0));
+        const ind = Math.max(0, Math.min(2, Number(b.indent) || 0));
         let numLabel = '';
         if (b.list === 'numbered') {
           listCounters[lvl] += 1;
@@ -1506,17 +1781,26 @@
           b.align !== 'left' ? 'word-block--align-' + b.align : '',
           b.list !== 'none' ? 'word-block--' + b.list : '',
           lvl > 0 ? 'word-block--level-' + lvl : '',
+          ind > 0 ? 'word-block--indent-' + ind : '',
           bColor !== 'default' ? 'word-block--color-' + bColor : '',
           b.id === state.selectedBlockId ? 'is-selected' : '',
           state.formatPainter ? 'word-block--painter-ready' : '',
         ].filter(Boolean).join(' ');
         const tagLabel = formatWordLabel('style', b.style);
+        const bSpell = spellByBlock[b.id];
+        const spellPillHtml = bSpell
+          ? '<button type="button" class="word-block__spell-pill" contenteditable="false" data-wspell-open="' + escapeHtml(bSpell.key) + '" aria-label="Spelfout ' + escapeHtml(bSpell.wrong) + ': klik voor suggestie" title="Spelfout: ' + escapeHtml(bSpell.wrong) + ' — klik of rechtermuisknop voor suggestie"><span class="word-spell-chip__wavy">' + escapeHtml(bSpell.wrong) + '</span></button>'
+          : '';
+        const shouldBreakHere = /\[Pagina-einde\]/i.test(String(b.text || '')) || (idx === autoSplitBlockIdx && (idx < state.blocks.length - 1 || state.tables.length > 0 || state.images.length > 0 || state.formFields.length > 0));
+        if (shouldBreakHere) inlineA4BreakRendered = true;
         return (
           '<div class="' + cls + '" data-block-id="' + escapeHtml(b.id) + '">' +
             markerHtml +
             '<div class="word-block__text" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" data-wedit="' + escapeHtml(b.id) + '" data-placeholder="Typ hier je tekst..." aria-label="Alinea ' + (idx + 1) + ' (' + tagLabel + ') op documentblad">' + escapeHtml(b.text) + '</div>' +
+            spellPillHtml +
             '<span class="word-block__tag" aria-hidden="true">' + tagLabel + '</span>' +
-          '</div>'
+          '</div>' +
+          (shouldBreakHere ? buildA4BreakHtml() : '')
         );
       }).join('');
 
@@ -1751,15 +2035,65 @@
       const marginPct = Math.round((marginCm / pageCm) * 10000) / 100;
       let rulerNums = '';
       for (let cm = 1; cm < textCm; cm += 1) {
-        rulerNums += '<span class="word-ruler__num" style="left:' + (Math.round((cm / textCm) * 10000) / 100) + '%;">' + cm + '</span>';
+        rulerNums += '<span class="word-ruler__num" aria-hidden="true" style="left:' + (Math.round((cm / textCm) * 10000) / 100) + '%;">' + cm + '</span>';
       }
+      const activeIndent = Math.max(0, Math.min(2, Number(sel && sel.indent) || 0));
+      const indentPct = Math.round(((activeIndent * 1.25) / textCm) * 10000) / 100;
       const rulerHtml = ui.showRuler && ui.viewMode === 'print'
-        ? '<div class="word-ruler' + (isLandscape ? ' word-ruler--landscape' : '') + '" aria-hidden="true">' +
+        ? '<div class="word-ruler' + (isLandscape ? ' word-ruler--landscape' : '') + '" role="region" aria-label="Horizontale liniaal">' +
             '<div class="word-ruler__track" style="--word-ruler-margin:' + marginPct + '%;--word-ruler-cm:' + (Math.round((100 / textCm) * 1000) / 1000) + '%;">' +
-              '<div class="word-ruler__text">' + rulerNums + '<span class="word-ruler__indent word-ruler__indent--left"></span><span class="word-ruler__indent word-ruler__indent--right"></span></div>' +
+              '<div class="word-ruler__text">' +
+                rulerNums +
+                '<button type="button" class="word-ruler__indent word-ruler__indent--left word-ruler__indent-btn" data-wact="ruler-indent" data-indent-level="' + activeIndent + '" style="left:calc(' + indentPct + '% - 22px);" aria-label="Inspringing aanpassen op liniaal" title="Inspringing aanpassen op liniaal (' + (activeIndent * 1.25).toFixed(2).replace('.', ',') + ' cm)"></button>' +
+                '<span class="word-ruler__indent word-ruler__indent--right" aria-hidden="true"></span>' +
+              '</div>' +
             '</div>' +
           '</div>'
         : '';
+
+      const openSpellItem = ui.activeSpellKey
+        ? activeSpellItems.find(function (it) { return it.key === ui.activeSpellKey; }) || null
+        : null;
+      const spellingBarHtml = activeSpellItems.length > 0
+        ? '<div class="word-spelling-bar" role="region" aria-label="Spellingcontrole opmerkingen">' +
+            '<div class="word-spelling-bar__row">' +
+              '<span class="word-spelling-bar__lbl">' + ico('spelling') + ' <strong>Spelling (' + activeSpellItems.length + '):</strong></span>' +
+              activeSpellItems.map(function (sp) {
+                const isExp = Boolean(openSpellItem && openSpellItem.key === sp.key);
+                return (
+                  '<button type="button" class="word-spell-chip' + (isExp ? ' is-open' : '') + '" data-wspell-open="' + escapeHtml(sp.key) + '" aria-expanded="' + isExp + '" title="Klik of rechtermuisknop voor spellingssuggestie">' +
+                    '<span class="word-spell-chip__wavy">' + escapeHtml(sp.wrong) + '</span>' +
+                  '</button>'
+                );
+              }).join('') +
+            '</div>' +
+            (openSpellItem
+              ? '<div class="word-spell-card" role="dialog" aria-label="Spellingssuggestie">' +
+                  '<div class="word-spell-card__head">' +
+                    '<span>Spelfout gedetecteerd: <strong class="word-spell-chip__wavy">' + escapeHtml(openSpellItem.wrong) + '</strong></span>' +
+                    '<button type="button" class="sim-btn" data-wact="spell-close" aria-label="Spellingssuggestie sluiten">✕</button>' +
+                  '</div>' +
+                  '<div class="word-spell-card__actions">' +
+                    '<button type="button" class="sim-btn sim-btn--primary" data-wact="spell-fix" data-val="' + escapeHtml(openSpellItem.key) + '">Wijzigen in "' + escapeHtml(openSpellItem.correct) + '"</button>' +
+                    '<button type="button" class="sim-btn" data-wact="spell-ignore" data-val="' + escapeHtml(openSpellItem.key) + '">Negeren</button>' +
+                  '</div>' +
+                '</div>'
+              : '') +
+          '</div>'
+        : '';
+
+      const miniToolbarHtml =
+        '<div class="word-mini-toolbar" data-role="word-mini-toolbar" role="toolbar" aria-label="Snelle opmaak (Mini-werkbalk)" style="display:none;">' +
+          '<button type="button" class="sim-btn word-mini-btn" data-wact="toggle" data-prop="bold" aria-pressed="' + Boolean(sel && sel.bold) + '" aria-label="Vet" title="Vet (Ctrl+B)"><strong>V</strong></button>' +
+          '<button type="button" class="sim-btn word-mini-btn" data-wact="toggle" data-prop="italic" aria-pressed="' + Boolean(sel && sel.italic) + '" aria-label="Cursief" title="Cursief (Ctrl+I)"><em>C</em></button>' +
+          '<button type="button" class="sim-btn word-mini-btn" data-wact="toggle" data-prop="underline" aria-pressed="' + Boolean(sel && sel.underline) + '" aria-label="Onderstrepen" title="Onderstrepen (Ctrl+U)"><u>O</u></button>' +
+          '<button type="button" class="sim-btn word-mini-btn" data-wact="toggle" data-prop="highlight" aria-pressed="' + Boolean(sel && sel.highlight) + '" aria-label="Markeren" title="Markeren">' + ico('marker') + '</button>' +
+          '<span class="word-mini-sep" aria-hidden="true"></span>' +
+          '<button type="button" class="sim-btn word-mini-btn" data-wact="style" data-val="heading1" aria-pressed="' + Boolean(sel && sel.style === 'heading1') + '" aria-label="Kop 1" title="Kop 1">Kop 1</button>' +
+          '<button type="button" class="sim-btn word-mini-btn" data-wact="style" data-val="heading2" aria-pressed="' + Boolean(sel && sel.style === 'heading2') + '" aria-label="Kop 2" title="Kop 2">Kop 2</button>' +
+          '<span class="word-mini-sep" aria-hidden="true"></span>' +
+          '<button type="button" class="sim-btn word-mini-btn" data-wact="add-comment" data-wmini="true" aria-label="Opmerking" title="Opmerking toevoegen">' + ico('comment') + '<span>Opmerking</span></button>' +
+        '</div>';
 
       const shareDialogHtml = ui.shareOpen
         ? '<div class="office-inline-dialog word-share" role="dialog" aria-modal="true" aria-label="Document delen">' +
@@ -1828,6 +2162,8 @@
               navPaneHtml +
               '<div class="word-canvas' + (zoomPct > 100 ? ' word-canvas--zoomed-in' : '') + '" data-word-canvas="true" style="--word-zoom:' + (zoomPct / 100) + ';">' +
               rulerHtml +
+              spellingBarHtml +
+              miniToolbarHtml +
               '<div class="' + pageClassesV4 + '" data-word-page="true"' + pageFontStyle + '>' +
                 ((state.headerText || ui.editingHeader)
                   ? '<div class="word-hf-bar"><span><strong>Koptekst:</strong></span><span class="word-hf-edit" contenteditable="true" role="textbox" aria-label="Koptekst direct op pagina bewerken" data-wedit-hf="header">' + escapeHtml(state.headerText) + '</span></div>'
@@ -1839,7 +2175,7 @@
                 imagesHtml +
                 formFieldsHtml +
                 (state.hasSectionBreak ? '<div class="word-hf-bar"><span>--- Sectie-einde (Volgende pagina) ---</span></div>' : '') +
-                (state.hasPageBreak ? '<div class="word-hf-bar"><span>--- Pagina-einde ---</span></div>' : '') +
+                (hasDocPageBreak() && !inlineA4BreakRendered ? buildA4BreakHtml() : '') +
                 ((state.footerText || state.pageNumbers || ui.editingFooter)
                   ? '<div class="word-hf-bar"><span><strong>Voettekst:</strong></span><span class="word-hf-edit" contenteditable="true" role="textbox" aria-label="Voettekst direct op pagina bewerken" data-wedit-hf="footer">' + escapeHtml(state.footerText || '') + '</span><span>' + (state.pageNumbers ? 'Pagina 1 van ' + estimatePages() : '') + '</span></div>'
                   : '<button type="button" class="word-hf-zone" data-wact="activate-footer" aria-label="Voettekst direct onderaan pagina toevoegen">Voettekst toevoegen (klik om onderaan de pagina te typen)…</button>') +
@@ -2182,6 +2518,8 @@
             ev.preventDefault();
             b.text = (this.textContent || '').replace(/\r?\n/g, ' ');
             state.hasPageBreak = true;
+            if (state.layout) state.layout.hasPageBreak = true;
+            state.pageBreakAfterBlockId = bid;
             ui.focusCaret = { blockId: bid, offset: getCaretOffset(this) };
             sync('Pagina-einde ingevoegd (Ctrl+Enter).');
             return;
@@ -2222,6 +2560,7 @@
               align: b.align,
               list: b.list !== 'none' ? b.list : 'none',
               level: b.list !== 'none' ? (Number(b.level) || 0) : 0,
+              indent: Math.max(0, Math.min(2, Number(b.indent) || 0)),
             };
             state.blocks.splice(bIdx + 1, 0, newBlock);
             state.selectedBlockId = newId;
@@ -2284,6 +2623,63 @@
             }
           }
         });
+        editEls[i].addEventListener('keyup', function (ev) {
+          if (ev.key === 'Escape') {
+            hideMiniToolbarInPlace();
+            return;
+          }
+          updateMiniToolbarInPlace();
+        });
+        editEls[i].addEventListener('mouseup', function () {
+          setTimeout(function () {
+            if (!destroyed) updateMiniToolbarInPlace();
+          }, 0);
+        });
+      }
+
+      const wordPageEl = containerEl.querySelector('[data-word-page="true"]');
+      if (wordPageEl) {
+        wordPageEl.addEventListener('mouseup', function () {
+          setTimeout(function () {
+            if (!destroyed) updateMiniToolbarInPlace();
+          }, 0);
+        });
+        wordPageEl.addEventListener('keyup', function (ev) {
+          if (ev.key === 'Escape') {
+            hideMiniToolbarInPlace();
+            return;
+          }
+          updateMiniToolbarInPlace();
+        });
+      }
+
+      const miniBarEl = containerEl.querySelector('[data-role="word-mini-toolbar"]');
+      if (miniBarEl) {
+        miniBarEl.addEventListener('mousedown', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        });
+      }
+
+      const spellChipBtns = containerEl.querySelectorAll('[data-wspell-open]');
+      for (let i = 0; i < spellChipBtns.length; i += 1) {
+        const handleOpenSpell = function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const key = this.getAttribute('data-wspell-open');
+          if (!key) return;
+          const items = getActiveSpellingItems();
+          const item = items.find(function (it) { return it.key === key; });
+          if (item && item.blockId) {
+            state.selectedBlockId = item.blockId;
+          }
+          ui.contextMenu = null;
+          ui.openMenu = null;
+          ui.activeSpellKey = (ev.type === 'click' && ui.activeSpellKey === key) ? null : key;
+          render();
+        };
+        spellChipBtns[i].addEventListener('click', handleOpenSpell);
+        spellChipBtns[i].addEventListener('contextmenu', handleOpenSpell);
       }
 
       // Clicking outer padding of .word-block focuses its editable text cleanly
@@ -2324,7 +2720,11 @@
             state.selectedBlockId = ui.contextMenu.blockId;
           }
           ui.contextMenu = null;
-          if (act === 'style') {
+          if (act === 'spell-fix') {
+            applySpellingFix(val);
+          } else if (act === 'spell-ignore') {
+            ignoreSpellingItem(val);
+          } else if (act === 'style') {
             applyBlockChange(function (b) { b.style = val; }, 'Stijl aangepast naar ' + formatWordLabel('style', val) + ' via contextmenu.');
           } else if (act === 'toggle') {
             applyBlockChange(function (b) { b[prop] = !b[prop]; }, 'Tekenopmaak bijgewerkt via contextmenu.');
@@ -2338,7 +2738,7 @@
             const idx = state.blocks.findIndex(function (x) { return x.id === state.selectedBlockId; });
             const newId = 'b' + (state.blocks.length + 1) + '_' + Date.now().toString(36).slice(-3);
             const insAt = idx !== -1 ? idx + 1 : state.blocks.length;
-            state.blocks.splice(insAt, 0, { id: newId, text: '', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, trackedEdit: state.trackChangesEnabled });
+            state.blocks.splice(insAt, 0, { id: newId, text: '', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, indent: 0, trackedEdit: state.trackChangesEnabled });
             state.selectedBlockId = newId;
             ui.focusCaret = { blockId: newId, offset: 0 };
             sync('Nieuwe alinea ingevoegd.');
@@ -2349,9 +2749,11 @@
       // Close context menu / dropdown on background click & handle Word keyboard shortcuts
       if (rootApp) {
         rootApp.addEventListener('click', function () {
-          if (ui.contextMenu || ui.openMenu) {
+          hideMiniToolbarInPlace();
+          if (ui.contextMenu || ui.openMenu || ui.activeSpellKey) {
             ui.contextMenu = null;
             ui.openMenu = null;
+            ui.activeSpellKey = null;
             render();
           }
         });
@@ -2361,13 +2763,17 @@
         });
         rootApp.addEventListener('keydown', function (ev) {
           if (ev.key === 'Escape') {
-            if (ui.contextMenu || ui.openMenu || ui.saveDialogOpen || ui.shareOpen || ui.findBarOpen) {
+            if (ui.miniToolbarOpen) {
+              hideMiniToolbarInPlace();
+            }
+            if (ui.contextMenu || ui.openMenu || ui.saveDialogOpen || ui.shareOpen || ui.findBarOpen || ui.activeSpellKey) {
               ev.preventDefault();
               ui.contextMenu = null;
               ui.openMenu = null;
               ui.saveDialogOpen = false;
               ui.shareOpen = false;
               ui.findBarOpen = false;
+              ui.activeSpellKey = null;
               render();
             }
             return;
@@ -2596,11 +3002,24 @@
           const act = this.getAttribute('data-wact');
           const val = this.getAttribute('data-val');
           const prop = this.getAttribute('data-prop');
+          const isMiniBtn = this.getAttribute('data-wmini') === 'true';
           ev.stopPropagation();
           ui.contextMenu = null;
           ui.openMenu = null;
+          ui.miniToolbarOpen = false;
           if (act === 'style') {
             applyBlockChange(function (b) { b.style = val; }, 'Stijl aangepast naar ' + formatWordLabel('style', val) + '.');
+          } else if (act === 'ruler-indent') {
+            applyBlockChange(function (b) {
+              b.indent = ((Number(b.indent) || 0) + 1) % 3;
+            }, 'Inspringing op de horizontale liniaal aangepast.');
+          } else if (act === 'spell-fix') {
+            applySpellingFix(val);
+          } else if (act === 'spell-ignore') {
+            ignoreSpellingItem(val);
+          } else if (act === 'spell-close') {
+            ui.activeSpellKey = null;
+            render();
           } else if (act === 'styleset') {
             state.styleSet = val || 'standaard';
             sync('Documentstijlset ingesteld op ' + formatWordLabel('styleSet', state.styleSet) + '.');
@@ -2716,6 +3135,7 @@
               b.align = 'left';
               b.list = 'none';
               b.level = 0;
+              b.indent = 0;
               delete ui.blockColors[b.id];
             }, 'Alle directe opmaak van geselecteerde alinea gewist.');
           } else if (act === 'copy' || act === 'cut') {
@@ -2753,7 +3173,7 @@
             sync(state.formatPainter ? 'Opmaak gekopieerd: klik nu op een doelalinea om toe te passen.' : 'Opmaak kopiëren geannuleerd.');
           } else if (act === 'add-block') {
             const nextId = 'b' + (state.blocks.length + 1) + '_' + Date.now().toString(36).slice(-3);
-            state.blocks.push({ id: nextId, text: '', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, trackedEdit: state.trackChangesEnabled });
+            state.blocks.push({ id: nextId, text: '', style: 'normal', bold: false, italic: false, underline: false, strike: false, highlight: false, align: 'left', list: 'none', level: 0, indent: 0, trackedEdit: state.trackChangesEnabled });
             state.selectedBlockId = nextId;
             ui.focusCaret = { blockId: nextId, offset: 0 };
             sync('Nieuwe alinea toegevoegd.');
@@ -2834,6 +3254,8 @@
             sync(state.pageNumbers ? 'Paginanummering ingeschakeld.' : 'Paginanummering uitgeschakeld.');
           } else if (act === 'page-break') {
             state.hasPageBreak = true;
+            if (state.layout) state.layout.hasPageBreak = true;
+            state.pageBreakAfterBlockId = state.selectedBlockId;
             sync('Handmatig pagina-einde ingevoegd.');
           } else if (act === 'section-break') {
             state.hasSectionBreak = true;
@@ -2923,6 +3345,16 @@
             const cEl = containerEl.querySelector('[data-winput="comment"]');
             const txt = cEl ? cEl.value.trim() : '';
             if (!txt) {
+              if (isMiniBtn) {
+                state.activeTab = 'controleren';
+                ui.commentsPane = true;
+                ui.focusComment = true;
+                render();
+                if (api && typeof api.showFeedback === 'function') {
+                  api.showFeedback('Typ je opmerking bij de geselecteerde alinea en druk op Enter of "Nieuwe opmerking".', 'info');
+                }
+                return;
+              }
               recordErr('Typ eerst een opmerking voordat je deze toevoegt.');
               return;
             }
@@ -3116,7 +3548,7 @@
         altInputs[i].addEventListener('input', function () {
           const idx = Number(this.getAttribute('data-img-alt'));
           const val = this.value.trim();
-          if (val.length >= requiredAltMinLen || val.length === 0) {
+          if (state.images[idx]) {
             state.images[idx].altText = val;
             updateQatInPlace();
             evaluateLive();
@@ -3211,18 +3643,23 @@
       cleanupOutside = global.O365.SimUI.bindOutsideAndEscape(containerEl, function (ev) {
         if (destroyed) return;
         const isEsc = ev && ev.type === 'keydown' && ev.key === 'Escape';
+        if (ui.miniToolbarOpen) {
+          hideMiniToolbarInPlace();
+        }
         if (isEsc) {
-          if (ui.contextMenu || ui.openMenu || ui.saveDialogOpen || ui.shareOpen || ui.findBarOpen) {
+          if (ui.contextMenu || ui.openMenu || ui.saveDialogOpen || ui.shareOpen || ui.findBarOpen || ui.activeSpellKey) {
             ui.contextMenu = null;
             ui.openMenu = null;
             ui.saveDialogOpen = false;
             ui.shareOpen = false;
             ui.findBarOpen = false;
+            ui.activeSpellKey = null;
             render();
           }
-        } else if (ui.contextMenu || ui.openMenu) {
+        } else if (ui.contextMenu || ui.openMenu || ui.activeSpellKey) {
           ui.contextMenu = null;
           ui.openMenu = null;
+          ui.activeSpellKey = null;
           render();
         }
       });
@@ -3266,12 +3703,18 @@
         ui.findQuery = '';
         ui.replaceQuery = '';
         ui.findWildcard = false;
+        ui.miniToolbarOpen = false;
+        ui.activeSpellKey = null;
+        ui.ignoredTypos = {};
         resetHistory();
         render();
       },
       destroy: function () {
         destroyed = true;
         cleanupOutside();
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+          document.removeEventListener('mouseup', handleDocSelectionMouseUp);
+        }
         containerEl.innerHTML = '';
       },
       getState: function () {

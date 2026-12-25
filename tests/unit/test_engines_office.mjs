@@ -2456,3 +2456,255 @@ test('WordEngine (R9-1C): getOpenTabsForMission maps formsProtection minFormFiel
 
   ctrl.destroy();
 });
+
+test('ExcelEngine (R10): Formula IntelliSense, fx Function Arguments panel, multi-sheet tabs, and sheetProtected Goal Seek guard', () => {
+  const container = createOfficeMockContainerR8();
+  const warnings = [];
+  const ctrl = ExcelEngine.mount(container, {
+    config: {
+      cols: ['A', 'B'],
+      rowCount: 5,
+      cells: {
+        A1: { raw: 'Post', header: true },
+        B1: { raw: 'Bedrag', header: true },
+        A2: { raw: 'Huur' },
+        B2: { raw: 100 },
+        A3: { raw: 'Stroom' },
+        B3: { raw: 50 },
+        A5: { raw: 'Totaal' },
+        B5: { raw: '=B2+B3' },
+      },
+      goalSeekConfig: { targetCell: 'B5', targetValue: 250, changingCell: 'B2' },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg) { warnings.push(String(msg || '')); },
+    recordError(msg) { warnings.push(String(msg || '')); },
+    completeMission() {},
+  });
+
+  try {
+    // 1. Formula IntelliSense listbox renders and opens when typing '=SO'
+    const fbInput = container.querySelector('[data-xinput="formula"]');
+    assert.ok(fbInput, 'Excel formula bar input must exist');
+    fbInput.value = '=SO';
+    fbInput.dispatchEvent({ type: 'input', target: fbInput, bubbles: true });
+    const intelli = container.querySelector('[data-role="excel-intellisense"]');
+    assert.ok(intelli, 'Excel must render Formula IntelliSense listbox');
+    assert.ok(intelli.innerHTML.includes('SOM'), 'Formula IntelliSense must suggest SOM for =SO');
+
+    // 2. fx Function Arguments panel opens and commits formula into active cell
+    container.querySelector('[data-cell-ref="B4"]').click();
+    const openFxBtn = container.querySelector('[data-xact="open-fx"]');
+    assert.ok(openFxBtn, 'Excel formula bar must render clickable fx button');
+    openFxBtn.click();
+    assert.ok(container.querySelector('[data-xact="insert-fx-commit"]'), 'Opening fx panel must render Invoegen commit button');
+    container.querySelector('[data-xact="close-fx"]').click();
+
+    // 3. Multi-sheet '+' button creates a new worksheet tab and allows switching back
+    const addSheetBtn = container.querySelector('[data-xact="add-sheet"]');
+    assert.ok(addSheetBtn, 'Excel sheet bar must render + add-sheet button');
+    addSheetBtn.click();
+    const switchBtns = container.querySelectorAll('[data-xact="switch-sheet"]');
+    assert.ok(switchBtns.length >= 1, 'Adding a worksheet must render inactive sheet switch tab');
+    switchBtns[0].click();
+
+    // 4. Audit Polish Fix #3a: sheetProtected blocks run-goal-seek on locked cells
+    container.querySelector('[data-xtab="controleren"]').click();
+    container.querySelector('[data-xact="protect-sheet"]').click();
+    const origB2 = ctrl.getState().cells.B2.raw;
+    container.querySelector('[data-xtab="gegevens"]').click();
+    container.querySelector('[data-xdrop="whatif"]').click();
+    container.querySelector('[data-xact="goal-seek"]').click();
+    const gsVal = container.querySelector('[data-xinput="gs-target-val"]');
+    assert.ok(gsVal, 'Goal Seek dialog target value input must render');
+    gsVal.value = '250';
+    gsVal.dispatchEvent({ type: 'input', target: gsVal, bubbles: true });
+    container.querySelector('[data-xact="run-goal-seek"]').click();
+    assert.equal(ctrl.getState().cells.B2.raw, origB2, 'Protected worksheet must block Goal Seek from mutating locked cell B2');
+    assert.ok(warnings.some((m) => m.toLowerCase().includes('beveiligd')), 'Blocked Goal Seek must show worksheet protection warning');
+  } finally {
+    ctrl.destroy();
+  }
+});
+
+test('WordEngine (R10): Floating Mini-Toolbar, interactive Ruler indent, inline wavy spelling fix, A4 page break, and live alt-text uncheck', () => {
+  const container = createOfficeMockContainerR8();
+  let lastChecklist = {};
+  const ctrl = WordEngine.mount(container, {
+    config: {
+      blocks: [
+        { id: 'b1', text: 'Stageverslag MBO College Westpoort', style: 'heading1' },
+        { id: 'b2', text: 'Dit is een afpsraak met de begeleidng op de stage.', style: 'normal' },
+        { id: 'b3', text: '[Pagina-einde] Bijlage en evaluatie op pagina twee.', style: 'normal' },
+      ],
+      images: [
+        { id: 'img1', label: 'Foto werkplek', altText: '', wrap: 'inline', caption: '' },
+      ],
+      checks: {
+        cAlt: { type: 'imageAltText', minLength: 10 },
+      },
+    },
+  }, {
+    updateChecklist(map) { lastChecklist = Object.assign({}, map); },
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    // 1. Floating Mini-Toolbar & visible 2-sheet A4 page break
+    assert.ok(container.querySelector('[data-role="word-mini-toolbar"]'), 'Word must render floating Mini-Toolbar');
+    assert.ok(container.innerHTML.includes('word-a4-break'), 'Multi-page Word document must render visible 2-sheet A4 page break');
+
+    // 2. Interactive horizontal Ruler indent button increments paragraph indent
+    const rulerBtn = container.querySelector('[data-wact="ruler-indent"]');
+    assert.ok(rulerBtn, 'Word horizontal ruler must render interactive indent button');
+    const beforeIndent = Number(ctrl.getState().blocks[0].indent || 0);
+    rulerBtn.click();
+    assert.notEqual(Number(ctrl.getState().blocks[0].indent || 0), beforeIndent, 'Clicking ruler indent marker must update active block indent');
+
+    // 3. Inline wavy spelling pill opens suggestion card and fixes Dutch typo
+    const spellPill = container.querySelector('[data-wspell-open]');
+    assert.ok(spellPill, 'Word must detect Dutch spelling error and render inline wavy pill');
+    spellPill.click();
+    const fixBtn = container.querySelector('[data-wact="spell-fix"]');
+    assert.ok(fixBtn, 'Clicking wavy spelling pill must render spell-fix button');
+    fixBtn.click();
+    assert.ok(
+      ctrl.getState().blocks[1].text.includes('afspraak'),
+      'Clicking spell-fix must replace misspelled word with correct Dutch spelling'
+    );
+
+    // 4. Audit Polish Fix #3b: shortening [data-img-alt] below minLength live-updates checklist back to false
+    const altInput = container.querySelector('[data-img-alt="0"]');
+    assert.ok(altInput, 'Image alt-text input must render');
+    altInput.value = 'Student achter balie bij Westpoort';
+    altInput.dispatchEvent({ type: 'input', target: altInput, bubbles: true });
+    assert.equal(lastChecklist.cAlt, true, 'Descriptive alt-text (>= 10 chars) must mark cAlt true');
+
+    altInput.value = 'Kort';
+    altInput.dispatchEvent({ type: 'input', target: altInput, bubbles: true });
+    assert.equal(lastChecklist.cAlt, false, 'Shortening alt-text below minLength must immediately revert cAlt to false');
+  } finally {
+    ctrl.destroy();
+  }
+});
+
+test('PowerPointEngine (R10): Smart Guides, draggable slide thumbnails, and F5 Slideshow animation steps + Laser Pointer', () => {
+  const container = createOfficeMockContainerR8();
+  const ctrl = PowerPointEngine.mount(container, {
+    config: {
+      slides: [
+        {
+          id: 's1',
+          title: 'Pitch Duurzame Campus',
+          layout: 'title-content',
+          section: 'Intro',
+          transition: 'fade',
+          notes: 'Welkom heten',
+          objects: [
+            { id: 'o1', type: 'text', content: 'Kernpunt 1', animation: 'fade' },
+          ],
+        },
+        {
+          id: 's2',
+          title: 'Begroting & Planning',
+          layout: 'title-content',
+          section: 'Kern',
+          transition: 'none',
+          notes: '',
+          objects: [],
+        },
+      ],
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    assert.ok(container.querySelector('[data-role="ppt-guide-v"]'), 'Canvas must render vertical Smart Guide');
+    assert.ok(container.querySelector('[data-role="ppt-guide-h"]'), 'Canvas must render horizontal Smart Guide');
+    const thumb = container.querySelector('[data-slide-idx="0"]');
+    assert.ok(thumb && thumb.getAttribute('draggable') === 'true', 'Slide thumbnails must be draggable to reorder');
+
+    // Enter F5 Slideshow view -> step animation, toggle Laser Pointer, jump via Overzichtszoom
+    container.querySelector('[data-ptab="presenteren"]').click();
+    container.querySelector('[data-pact="presenter-view"]').click();
+    const stepBtn = container.querySelector('[data-pact="slideshow-step"]');
+    assert.ok(stepBtn, 'Slideshow presenter view must render Volgende animatiestap button');
+    stepBtn.click();
+
+    const laserBtn = container.querySelector('[data-pact="toggle-laser"]');
+    assert.ok(laserBtn, 'Slideshow presenter view must render Laserpointer toggle');
+    laserBtn.click();
+    assert.equal(container.querySelector('[data-pact="toggle-laser"]').getAttribute('aria-pressed'), 'true');
+    assert.ok(container.querySelector('[data-role="ppt-laser-dot"]'), 'Slideshow slide must render laser pointer dot element');
+
+    const zoomJump = container.querySelector('[data-pact="slideshow-zoom-jump"][data-val="1"]');
+    if (zoomJump) {
+      zoomJump.click();
+    }
+  } finally {
+    ctrl.destroy();
+  }
+});
+
+test('OutlookEngine (R10): [Extern] badge + MailTip, address autocomplete, Planningsassistent matrix, and SmartScreen attachment preview', () => {
+  const container = createOfficeMockContainerR8();
+  const ctrl = OutlookEngine.mount(container, {
+    config: {
+      emails: [
+        {
+          id: 'e1',
+          from: 'facturen@externe-leverancier.biz',
+          subject: 'Spoedfactuur met macro',
+          body: 'Open direct het bijgevoegde bestand.',
+          attachment: 'Factuur_Macro.xlsm',
+          folder: 'inbox',
+          unread: true,
+        },
+      ],
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    // 1. External sender displays [Extern] badge & dangerous .xlsm attachment triggers SmartScreen preview warning
+    assert.ok(container.innerHTML.includes('ol-extern-badge'), 'External sender must display [Extern] badge');
+    const attChip = container.querySelector('[data-oact="preview-att"]');
+    assert.ok(attChip, 'Email with attachment must render clickable attachment preview chip');
+    attChip.click();
+    assert.ok(
+      container.innerHTML.includes('SmartScreen'),
+      'Dangerous .xlsm macro attachment preview must display Microsoft Defender SmartScreen warning'
+    );
+
+    // 2. Compose renders address book autocomplete and external recipient MailTip
+    container.querySelector('[data-oview="compose"]').click();
+    assert.ok(container.querySelector('[data-role="ol-autocomplete-to"]'), 'Compose must render Aan autocomplete listbox');
+    const toInp = container.querySelector('[data-oinput="to"]');
+    toInp.value = 'klant@externbedrijf.nl';
+    toInp.dispatchEvent({ type: 'input', target: toInp, bubbles: true });
+    const mailTip = container.querySelector('[data-role="ol-compose-mailtip"]');
+    assert.ok(mailTip, 'Compose must render external MailTip banner');
+
+    // 3. Calendar Planningsassistent toggles visual availability matrix and picks a free slot
+    container.querySelector('[data-oview="calendar"]').click();
+    const schedBtn = container.querySelector('[data-oact="toggle-sched-assist"]');
+    assert.ok(schedBtn, 'Calendar view must render Planningsassistent toggle button');
+    schedBtn.click();
+    const freeSlot = container.querySelector('[data-oact="pick-slot"]');
+    assert.ok(freeSlot, 'Opening Planningsassistent must render clickable availability slots');
+    freeSlot.click();
+  } finally {
+    ctrl.destroy();
+  }
+});

@@ -1,6 +1,6 @@
 # Microsoft 365 (Office 365) Studentvaardigheden — MBO Niveaus 1–4
 
-**ROC van Amsterdam · MBO College Westpoort**
+**ROC van Amsterdam | Flevoland · MBO College Westpoort**
 
 Een volledige, praktijkgerichte digitale lessenserie voor alle vier de MBO-niveaus (**Niveau 1 t/m 4**) waarin studenten **Microsoft 365** (in Nederland en oudere schoolteksten ook bekend als **Office 365**) leren beheersen door **echt te handelen** in realistische, interactieve HTML-oefengames.
 
@@ -18,7 +18,7 @@ Microsoft gebruikt tegenwoordig officieel de naam **Microsoft 365**, terwijl de 
 
 ## Opbouw van de Lessenserie (MBO Niveaus 1–4)
 
-De lessenserie bestaat uit **4 MBO-niveaus, 25 modules en 125 wekelijkse lessen van elk 90 minuten** (187,5 contacturen), met circa **375 unieke praktische HTML-game opdrachten** en **25 Week-5 Praktijkproeven** met printbaar PDF-certificaat.
+De lessenserie bestaat uit **4 MBO-niveaus, 25 modules en 125 wekelijkse lessen van elk 90 minuten** (187,5 contacturen), met **375 unieke praktische HTML-game opdrachten**, **25 Week-5 Praktijkproeven** met printbaar A4 PDF-oefencertificaat én een **Vrije Oefenwerkplaats (Sandbox)** voor alle 8 simulatoren.
 
 | MBO-niveau | Opleidingstype | Structuur | Aantal lessen | MBO Raad / DigComp 3.0 | Richtlijn |
 |---|---|---|---:|---|---|
@@ -74,10 +74,11 @@ Elke wekelijkse les volgt een heldere, tijdgebonden MBO-didactiek van exact **90
 
 Alle opdrachten in deze lessenserie zijn **echte handelingsgerichte HTML-games** — **geen** passieve meerkeuzequizzen of losse theoriepagina's:
 
-- **8 authentieke Microsoft 365-simulatoren:** Studenten voeren daadwerkelijk acties uit op een nagebouwde lint-interface (*Ribbon*), formulebalk, diacanvas, mailbox/agenda, cloudverkenner, Teams-kanalen, OneNote/Forms/Planner-werkbank en AVG/Copilot-auditomgeving.
-- **Nederlandse én Engelse Excel-formules:** De Excel-simulator accepteert zowel Nederlandse (`=SOM(...)`, `=ALS(C2>=5,5;"Voldoende";"Onvoldoende")`, `=VERT.ZOEKEN(...)`, `=X.ZOEKEN(...)`) als Engelse functies (`=SUM(...)`, `=IF(...)`, `=VLOOKUP(...)`, `=XLOOKUP(...)`) en controleert op formule-AST-niveau zodat hardgecodeerde eindgetallen worden herkend en afgekeurd.
-- **Directe onderwijskundige vakfeedback:** Elke foutieve of onveilige actie verhoogt de foutenteller en legt direct in helder MBO-Nederlands uit *waarom* een handeling onjuist of onveilig is (bijvoorbeeld een AVG-datalek via *Allen beantwoorden* of te ruime deelrechten).
-- **Ondersteuning & toegankelijkheid:** Live controlelijst (*checklist*), *Spiekbriefje* met sneltoetsen, knop *Opnieuw*, uitschakelbare Web Audio-feedback, toetsenbord- én iPad/touch-ondersteuning (klikdoelen ≥ 44×44 px, 2-tiks-alternatief voor elke sleepactie, geen essentiële informatie uitsluitend achter hover).
+- **8 authentieke Microsoft 365-simulatoren & Windows 11-bureaublad:** Studenten voeren daadwerkelijk acties uit op een nagebouwde lint-interface (*Ribbon*), rechtermuisknopmenu's, formulebalk met **Formule-IntelliSense & `fx`-assistent**, meervoudige werkbladen en bereik-slepen, Word **zwevende Mini-werkbalk**, spellingskronkels, liniaal en zichtbare A4-paginaverdeling, PowerPoint **Smart Guides**, dia-slepen en live `F5`-diavoorstelling met laserpointer, Outlook **adresboek-autocomplete**, `[Extern]`-mailtips, Planningsassistent en bijlage-voorvertoning, OneDrive/Verkenner bestandsvoorvertoning en cloudsync-status, Teams-kanalen, OneNote/Forms (met live vertakkingsvoorbeeld)/Planner-werkbank, en een **gesimuleerde Smartphone (Microsoft Authenticator)** + Copilot-brondocumentcontrole.
+- **Levendige Windows 11-werkplek & Vrije Oefenwerkplaats (Sandbox):** Inclusief **Windows 11 Snap-indelingen**, systeemvak, niet-blokkerende toast-meldingen, een **gedeeld Windows-klembord** tussen apps, en een **Vrije Oefenwerkplaats (`les.html?sandbox=<app>`)** waarin docenten (op het digibord) en studenten vrij kunnen oefenen en rechtstreeks via de Windows 11-taakbalk of Verkenner tussen alle 8 Microsoft 365-apps kunnen schakelen.
+- **Nederlandse én Engelse Excel-formules:** De Excel-simulator accepteert zowel Nederlandse (`=SOM(...)`, `=ALS(C2>=5,5;"Voldoende";"Onvoldoende")`, `=VERT.ZOEKEN(...)`, `=X.ZOEKEN(...)`, `=FILTER(...)`) als Engelse functies (`=SUM(...)`, `=IF(...)`, `=VLOOKUP(...)`, `=XLOOKUP(...)`) en controleert op formule-AST-niveau zodat hardgecodeerde eindgetallen worden herkend en afgekeurd.
+- **Directe onderwijskundige vakfeedback & Werkpleknorm-vergelijking:** Elke foutieve of onveilige actie verhoogt de foutenteller en legt direct in helder MBO-Nederlands uit *waarom* een handeling onjuist of onveilig is (bijvoorbeeld een AVG-datalek via *Allen beantwoorden* of te ruime deelrechten). Na afronding vergelijkt het terugblikpaneel de eigen uitvoering met de **zakelijke werkpleknorm (BPV)**.
+- **Inclusiviteit, leesondersteuning & toegankelijkheid (WCAG 2.1 AA):** Lokale `nl-NL` **Voorleesknop** (*Web Speech API*, 0 externe diensten), **Leescomfort-menu** (*Grotere tekst* & *Dyslexievriendelijk lezen* zonder de Office-simulatoren of A4-PDF's te verstoren), inklapbare zijbalk (*Meer schermruimte*), **Visuele Spotlight** (*Wijs aan in het lint* in Oefenmodus), interactieve **Sneltoetsenkaart (`?`)**, tussentijds opslaan binnen een les + offline JSON-voortgangsback-up, uitschakelbare Web Audio-feedback en volledige toetsenbord- én iPad/touch-ondersteuning (klikdoelen ≥ 44×44 px).
 
 ---
 
@@ -108,13 +109,13 @@ Open het centrale keuzeportaal op:
 
 | Pagina | Functie |
 |---|---|
-| `index.html` | Centraal keuzeportaal voor MBO Niveau 1–4, 25 modules en printbaar 1-pagina A4 **Voortgangspaspoort** |
-| `docent.html` | **Docentenhandleiding** met alle 125 lesplannen van 90 min, BPV-reflectievragen en MOS/MBO Raad DigComp 3.0-matrix |
-| `embed.html` | **Canvas LMS Embed-generator**: kies niveau, onderdeel en week voor een 1-klik kopieerbare `<iframe>`-code + live voorbeeld |
-| `les.html?id=<lessonId>` | Universele les- en gamespeler (ondersteunt `&embed=true`, `&embed=1` en `&lock=1`) |
+| `index.html` | Centraal keuzeportaal voor MBO Niveau 1–4, applicatie- & statusfilters, Vrije Oefenwerkplaats, JSON-back-up en printbaar 1-pagina A4 **Voortgangspaspoort** |
+| `docent.html` | **Docentenhandleiding** met alle 125 lesplannen van 90 min, **90-min Digibord-lesklok**, Vrije Oefenwerkplaats, MOS/DigComp 3.0-matrix en **Offline Klasoverzicht + Excel-CSV-export** |
+| `embed.html` | **Canvas LMS Embed-generator**: 1-klik kopieerbare `<iframe>`-code + live voorbeeld én **directe deellink + 100% lokaal gegenereerde inline SVG QR-code** |
+| `les.html?id=<lessonId>` | Universele les- en gamespeler (ondersteunt `&embed=true`, `&embed=1`, `&lock=1`, `&mode=independent` én `les.html?sandbox=<app>`) |
 | `lessen/niveau-1/week-{1..5}.html` & `lessen/niveau-{2,3,4}/<onderdeel>/week-{1..5}.html` | **125 vergrendelde zelfstandige lesbestanden** zonder navigatielinks naar andere opdrachten |
 
-### 2. Insluiten in Canvas LMS (`<iframe>`) & PDF-certificaat (≥ 80%)
+### 2. Insluiten in Canvas LMS (`<iframe>`) & PDF-oefencertificaat (≥ 80%)
 1. Open `embed.html`, selecteer het gewenste niveau, onderdeel en de week, en kopieer de gegenereerde `<iframe>`-code (verwijst naar `lessen/.../week-N.html?embed=true`).
 2. Plak de code in de HTML-weergave van een Canvas-pagina of -opdracht.
 3. De lespagina herkent automatisch zowel `?embed=true` / `?embed=1` als `window.self !== window.top`, verbergt de portaalnavigatie en vergrendelt de student binnen die ene weekopdracht.
@@ -130,24 +131,25 @@ Open het centrale keuzeportaal op:
 
 ## Projectstructuur & Huisstijl
 
-- **Huisstijl ROC van Amsterdam · MBO College Westpoort:** Primair rood `#ED1A3B`, antraciet `#1B1918`, achtergrond `#F4F5F7`, gecombineerd met herkenbare Microsoft 365 Fluent-accentkleuren per app (inline SVG, geen externe afbeeldingen).
+- **Huisstijl ROC van Amsterdam | Flevoland · MBO College Westpoort:** Primair rood `#ED1A3B`, antraciet `#1B1918`, achtergrond `#F4F5F7`, gecombineerd met herkenbare Microsoft 365 Fluent-accentkleuren per app (inline SVG, geen externe afbeeldingen).
 
 ```text
 Office365vaardigheden/
 ├── LICENSE                       # Gecombineerde open-sourcelicentie (MIT + CC BY 4.0 + uitsluitingen)
-├── index.html                    # Centraal Keuzeportaal (Niveau 1–4 + A4 Voortgangspaspoort)
-├── les.html                      # Universele 90-min les- en gamespeler
-├── docent.html                   # Docentenhandleiding (125 lesplannen + MOS/DigComp 3.0-matrix)
-├── embed.html                    # 1-klik Canvas LMS <iframe>-embedcodegenerator
+├── index.html                    # Centraal Keuzeportaal (Niveau 1–4, Sandbox, Back-up + A4 Voortgangspaspoort)
+├── les.html                      # Universele 90-min les- en gamespeler + Vrije Oefenwerkplaats (?sandbox=...)
+├── docent.html                   # Docentenhandleiding (125 lesplannen, Digibord-klok, Matrix & Klasoverzicht)
+├── embed.html                    # 1-klik Canvas LMS <iframe>-generator + directe link & lokale SVG QR-code
 ├── css/                          # ROCvA design tokens, portaal, gameschil en simulatorstijlen
 ├── assets/                       # Inline SVG ROCvA-logo en Microsoft 365 app-iconen
 ├── js/
-│   ├── storage.js                # SafeStorage (localStorage + iframe-veilige fallback)
+│   ├── storage.js                # SafeStorage (localStorage, leescomfort, conceptopslag, back-up + fallback)
+│   ├── qr-svg.js                 # Pure vanilla JS ISO/IEC 18004 inline SVG QR-codegenerator (100% offline)
 │   ├── curriculum-index.js       # Metadata voor alle 4 niveaus, 25 modules en 125 lessen
-│   ├── game-core.js              # Gedeelde 90-min lesschil, score, feedback en PDF-bewijs
+│   ├── game-core.js              # Gedeelde 90-min lesschil, Windows 11-werkplek, Sandbox, spraak & PDF-bewijs
 │   ├── portal.js                 # Controllers voor index.html, docent.html en embed.html
-│   ├── engines/                  # 8 interactieve Microsoft 365-simulatoren + NL/EN Excel-parser
-│   └── data/                     # 25 lesdatapakketten (125 lessen, ~375 praktijkopdrachten)
+│   ├── engines/                  # 8 interactieve Microsoft 365-simulatoren + NL/EN Excel-formule-engine
+│   └── data/                     # 25 lesdatapakketten (125 lessen, 375 praktijkopdrachten)
 ├── lessen/                       # 125 vergrendelde standalone HTML-lesbestanden (Canvas & file://)
 └── tests/
     ├── unit/                     # Node unit- en inhoudsintegriteitstests (node --test)

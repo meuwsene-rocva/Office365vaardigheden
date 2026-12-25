@@ -2319,6 +2319,16 @@
         el.innerHTML = icons.uiIcon(name, { size });
       }
     }
+    if (typeof icons.appIcon === 'function') {
+      const sandboxIconNodes = doc.querySelectorAll('[data-sandbox-icon]');
+      for (let k = 0; k < sandboxIconNodes.length; k += 1) {
+        const el = sandboxIconNodes[k];
+        const appKey = el.getAttribute('data-sandbox-icon');
+        if (appKey) {
+          el.innerHTML = icons.appIcon(appKey, { size: 30 });
+        }
+      }
+    }
   }
 
   // ===========================================================================

@@ -209,6 +209,7 @@
     chevronRight: '<path d="M9 5l7 7-7 7"/>',
     filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
     reaction: '<circle cx="11" cy="12" r="7.5"/><path d="M8 13.8a3.6 3.6 0 0 0 6 0"/><circle cx="8.8" cy="10" r=".9" fill="currentColor"/><circle cx="13.2" cy="10" r=".9" fill="currentColor"/><path d="M19.5 3v5M17 5.5h5"/>',
+    copy: '<rect x="8" y="8" width="11" height="12" rx="1.8"/><path d="M5 15V5.8C5 4.8 5.8 4 6.8 4H15"/>',
   };
 
   function icon(name, extraClass) {
@@ -327,6 +328,7 @@
         screenLeakPreview: false,
         lobbyGuestStatus: 'waiting', // 'waiting' | 'admitted' | 'denied'
         govTab: 'members', // 'members' | 'channels' | 'settings' | 'analytics'
+        copiedThreadId: null,
       };
     }
 
@@ -589,6 +591,7 @@
           '<div class="teams-chanhead__top">' +
             '<span class="teams-teamtile teams-teamtile--sm" aria-hidden="true">' + escapeHtml(teamInitials) + '</span>' +
             '<span class="teams-chanhead__name">' + escapeHtml(ch.name) + (ch.isPrivate ? ' <span class="teams-chan__lock" title="Privékanaal">' + icon('shield', 'teams-ico--xs') + '</span>' : '') + '</span>' +
+            '<span class="teams-chanhead__presence"><span class="teams-chanhead__presence-dot" aria-hidden="true"></span><span>3 teamleden online</span></span>' +
             '<span class="teams-chanhead__spacer"></span>' +
             '<div class="collab-drop teams-meetnow">' +
               '<button type="button" class="teams-meetnow__main" data-tmact="meet-now" title="Nu vergaderen in #' + escapeHtml(ch.name) + '">' + icon('video') + '<span>Nu vergaderen</span></button>' +
@@ -667,6 +670,14 @@
                 '<div class="teams-post__meta"><strong>' + escapeHtml(t.author) + '</strong><span class="teams-post__time">' + escapeHtml(threadTime(t, idx)) + '</span></div>' +
                 '<div class="teams-post__body">' + formatTeamsMentions(t.text) + '</div>' +
                 renderReactions(t) +
+                '<div class="teams-post__foot">' +
+                  '<button type="button" class="teams-copy-btn" data-tmact="copy-msg" data-tid="' + escapeHtml(t.id) + '" aria-label="Kopieer bericht naar werkplek-klembord">' +
+                    icon('copy', 'teams-ico--sm') + '<span>Kopieer bericht naar klembord</span>' +
+                  '</button>' +
+                  (ui.copiedThreadId === t.id
+                    ? '<span class="teams-copy-confirm" role="status">Bericht gekopieerd naar het Windows-klembord.</span>'
+                    : '') +
+                '</div>' +
               '</div>' +
               renderHoverBar(t) +
             '</div>' +
@@ -1464,6 +1475,18 @@
       } else if (act === 'focus-reply') {
         const inp = containerEl.querySelector('[data-tminput="reply-' + tidAttr + '"]');
         if (inp) inp.focus();
+      } else if (act === 'copy-msg') {
+        const th = state.threads.find(function (t) { return t.id === tidAttr; });
+        if (th) {
+          const wpClip = (typeof window !== 'undefined' && window.O365 && window.O365.WorkplaceClipboard) ||
+            (global.O365 && global.O365.WorkplaceClipboard);
+          if (wpClip && typeof wpClip.copy === 'function') {
+            wpClip.copy(String(th.text || ''), 'Teams');
+          }
+          ui.copiedThreadId = th.id;
+          render();
+          feedback('Bericht gekopieerd naar het Windows-klembord.');
+        }
       } else if (act === 'reply-mention') {
         const tid = tidAttr;
         if (!tid) return;

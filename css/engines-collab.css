@@ -1162,11 +1162,15 @@
   font-size: 1.3rem;
   font-weight: 800;
   padding: 4px 2px 6px;
-  outline: none;
 }
 
 .onenote-title-input:focus {
   border-bottom-color: var(--app-onenote, #7719AA);
+}
+
+.onenote-title-input:focus-visible {
+  outline: 2px solid var(--app-onenote, #7719AA);
+  outline-offset: 2px;
 }
 
 .onenote-datestamp {
@@ -1185,10 +1189,14 @@
   font-size: var(--text-sm);
   line-height: 1.75;
   padding: 6px 2px;
-  outline: none;
   resize: vertical;
   background-image: linear-gradient(to bottom, transparent 27px, #f1f5f9 28px);
   background-size: 100% 28px;
+}
+
+.onenote-body-area:focus-visible {
+  outline: 2px solid var(--app-onenote, #7719AA);
+  outline-offset: 2px;
 }
 
 /* Microsoft Forms Inline Editable Question Title */
@@ -1202,7 +1210,6 @@
   font: inherit;
   font-weight: 700;
   padding: 4px 8px;
-  outline: none;
 }
 
 .forms-inline-q:hover {
@@ -1214,6 +1221,11 @@
   border-style: solid;
   border-color: var(--collab-accent, #7719AA);
   background: #ffffff;
+}
+
+.forms-inline-q:focus-visible {
+  outline: 2px solid var(--collab-accent, #008272);
+  outline-offset: 2px;
 }
 
 /* Teams Live Co-Authoring Inline Document Sheet */
@@ -1402,7 +1414,11 @@
   color: #242424;
   font-family: "Segoe UI", "Segoe UI Web (West European)", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
   font-size: 14px;
-  outline: none;
+}
+
+[data-teams-root].teams-app:focus-visible {
+  outline: 2px solid #5b5fc7;
+  outline-offset: 2px;
 }
 
 .teams-ico {
@@ -1489,9 +1505,13 @@
 }
 
 .teams-search__input:focus {
-  outline: none;
   border-color: #c7c7c7;
   border-bottom: 2px solid #5b5fc7;
+}
+
+.teams-search__input:focus-visible {
+  outline: 2px solid #5b5fc7;
+  outline-offset: 2px;
 }
 
 .teams-tb-btn,
@@ -1858,8 +1878,12 @@
 }
 
 .teams-field:focus {
-  outline: none;
   border-bottom: 2px solid #5b5fc7;
+}
+
+.teams-field:focus-visible {
+  outline: 2px solid #5b5fc7;
+  outline-offset: 2px;
 }
 
 .teams-check {
@@ -2275,10 +2299,14 @@
 }
 
 .teams-replybar__input:focus {
-  outline: none;
   background: #ffffff;
   border-color: #e0e0e0;
   border-bottom: 2px solid #5b5fc7;
+}
+
+.teams-replybar__input:focus-visible {
+  outline: 2px solid #5b5fc7;
+  outline-offset: 2px;
 }
 
 .teams-searchbanner {
@@ -2381,8 +2409,9 @@
   resize: none;
 }
 
-.teams-composer__input:focus {
-  outline: none;
+.teams-composer__input:focus-visible {
+  outline: 2px solid #5b5fc7;
+  outline-offset: 2px;
 }
 
 .teams-composer.is-expanded .teams-composer__input {
@@ -4938,9 +4967,13 @@ input.prod-suitebar__search {
 
 .forms-inline-title:hover,
 .forms-inline-title:focus {
-  outline: none;
   border-color: #008272;
   background: #ffffff;
+}
+
+.forms-inline-title:focus-visible {
+  outline: 2px solid #008272;
+  outline-offset: 2px;
 }
 
 .forms-inline-opt {
@@ -4986,9 +5019,13 @@ input.prod-suitebar__search {
 
 .prod-pl-bucket__title:hover,
 .prod-pl-bucket__title:focus {
-  outline: none;
   border-color: #31752f;
   background: #ffffff;
+}
+
+.prod-pl-bucket__title:focus-visible {
+  outline: 2px solid #31752f;
+  outline-offset: 2px;
 }
 
 .prod-pl-addchk {
@@ -8417,3 +8454,506 @@ input.prod-suitebar__search {
   justify-content: center;
   gap: 10px;
 }
+
+/* ==========================================================================
+   R9 — Smartphone Companion, Copilot Reference Card, OneDrive File Preview &
+        Sync Status Pill, Teams Clipboard & Presence, Forms Live Branching
+   ========================================================================== */
+
+/* 1. Security & AI: Smartphone Companion, QR/Smishing Preview & Copilot Source Card */
+[data-sec-root] .sec-phone {
+  width: 100%;
+  max-width: 340px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+[data-sec-root] .sec-phone__status {
+  color: #e2e8f0;
+  padding: 0 8px 6px;
+}
+
+[data-sec-root] .sec-phone__screen {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+[data-sec-root] .sec-auth-matchbox {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.5px solid #2563eb;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+[data-sec-root] .sec-auth-matchbox strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+[data-sec-root] .sec-auth-match-btn {
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  padding: 8px 12px;
+  border: 1px solid #005a9e;
+  border-radius: 6px;
+  background: #005a9e;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: normal;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+[data-sec-root] .sec-auth-match-btn:hover {
+  background: #004578;
+  border-color: #004578;
+}
+
+[data-sec-root] .sec-auth-match-btn:focus-visible,
+[data-sec-root] .sec-ph-qrpill:focus-visible,
+[data-sec-root] .sec-cop-source-btn:focus-visible {
+  outline: 2px solid #005a9e;
+  outline-offset: 2px;
+}
+
+[data-sec-root] .sec-auth-actions .sec-auth-btn {
+  flex: 1 1 130px;
+  min-height: 44px;
+  height: auto;
+  white-space: normal;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+[data-sec-root] .sec-ph-qrbar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+  min-width: 0;
+}
+
+[data-sec-root] .sec-ph-qrpill {
+  align-self: flex-start;
+  min-height: 44px;
+  height: auto;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: normal;
+  box-sizing: border-box;
+}
+
+[data-sec-root] .sec-ph-qrpill[aria-pressed="true"] {
+  background: #eff6ff;
+  border-color: #2563eb;
+  color: #1e3a8a;
+}
+
+[data-sec-root] .sec-ph-qrpreview {
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  overflow: hidden;
+  min-width: 0;
+}
+
+[data-sec-root] .sec-ph-qrpreview__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 12px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+[data-sec-root] .sec-ph-qrpreview__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  min-width: 0;
+}
+
+[data-sec-root] .sec-ph-qrpreview__info {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: flex-start;
+}
+
+[data-sec-root] .sec-ph-qrpreview__lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: #334155;
+}
+
+[data-sec-root] .sec-ph-qrpreview__host {
+  display: inline-block;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid #fca5a5;
+  background: #fef2f2;
+  color: #991b1b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+[data-sec-root] .sec-ph-qrpreview__url {
+  font-size: 12px;
+  color: #334155;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+[data-sec-root] .sec-ph-qrpreview__tip {
+  font-size: 12px;
+  color: #334155;
+  line-height: 1.45;
+}
+
+[data-sec-root] .sec-cop-contextbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+[data-sec-root] .sec-cop-source-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  height: auto;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid #a5b4fc;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e1b4b;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: normal;
+  box-sizing: border-box;
+}
+
+[data-sec-root] .sec-cop-source-btn[aria-pressed="true"] {
+  background: #eef2ff;
+  border-color: #4f46e5;
+}
+
+[data-sec-root] .sec-cop-tonepill {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+  color: #312e81;
+  font-size: 12px;
+  font-weight: 700;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+[data-sec-root] .sec-cop-sourcecard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #4f46e5;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 12.5px;
+  line-height: 1.5;
+  min-width: 0;
+}
+
+[data-sec-root] .sec-cop-sourcecard__ctx {
+  margin: 0;
+  color: #1e293b;
+  overflow-wrap: anywhere;
+}
+
+[data-sec-root] .sec-cop-sourcecard__rules {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #1e293b;
+}
+
+[data-sec-root] .sec-cop-sourcecard__list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #334155;
+}
+
+/* 2. OneDrive & Windows 11 Verkenner: File Preview Card & Cloud Sync Status Pill */
+[data-od-root] .wex-file-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+[data-od-root] .wex-file-preview__hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+[data-od-root] .wex-file-preview__meta {
+  flex: 1 1 200px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+[data-od-root] .wex-file-preview__name {
+  font-size: 15px;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+
+[data-od-root] .wex-file-preview__path,
+[data-od-root] .wex-file-preview__stats {
+  font-size: 12px;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+[data-od-root] .wex-file-preview__doc {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  border-left: 4px solid #038387;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+[data-od-root] .wex-file-preview__doc p {
+  margin: 4px 0 0;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+[data-od-root] .wex-file-preview .wex-dialog__row .wex-icon-btn {
+  white-space: normal;
+  height: auto;
+  min-height: 44px;
+  max-width: 100%;
+}
+
+[data-od-root] .wex-sync-pill--bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+[data-od-root] .wex-sync-pill--bar.is-ok {
+  background: #ecfdf5;
+  border: 1px solid #6ee7b7;
+  color: #065f46;
+}
+
+[data-od-root] .wex-sync-pill--bar.is-conflict {
+  background: #fffbeb;
+  border: 1px solid #f59e0b;
+  color: #92400e;
+}
+
+/* 3. Microsoft Teams: Channel Presence Pill & Copy Message to WorkplaceClipboard */
+[data-teams-root] .teams-chanhead__presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #a7f3d0;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 12px;
+  font-weight: 600;
+  max-width: 100%;
+}
+
+[data-teams-root] .teams-chanhead__presence-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #15803d;
+  flex-shrink: 0;
+}
+
+[data-teams-root] .teams-post__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  min-width: 0;
+}
+
+[data-teams-root] .teams-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #1e293b;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: normal;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+[data-teams-root] .teams-copy-btn:hover {
+  background: #e8ebfa;
+  border-color: #5b5fc7;
+  color: #312e81;
+}
+
+[data-teams-root] .teams-copy-btn:focus-visible {
+  outline: 2px solid #5b5fc7;
+  outline-offset: 2px;
+}
+
+[data-teams-root] .teams-ico--sm {
+  width: 16px;
+  height: 16px;
+}
+
+[data-teams-root] .teams-copy-confirm {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #6ee7b7;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 12px;
+  font-weight: 600;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* 4. Microsoft Forms Voorbeeld: Live Branching Path & Target Question Emphasis */
+[data-prod-root] .prod-fprev__qtitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+[data-prod-root] .prod-fprev__path {
+  margin-top: 6px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid #34d399;
+  border-left: 4px solid #008272;
+  background: #ecfdf5;
+  color: #065f46;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+[data-prod-root] .prod-fprev__q.is-branch-target,
+[data-prod-root] .prod-fprev__branch.is-branch-target {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 2px solid #008272;
+  background: #f0fdfa;
+  box-shadow: 0 0 0 3px rgba(0, 130, 114, 0.14);
+}
+
+[data-prod-root] .prod-fprev__actions.is-branch-target {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.5px dashed #008272;
+  background: #f0fdfa;
+}
+
+[data-prod-root] .prod-fprev__target-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #006357;
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  [data-sec-root] .sec-mfa {
+    padding: 8px;
+    gap: 10px;
+  }
+
+  [data-sec-root] .sec-phone {
+    max-width: 100%;
+    padding: 8px;
+  }
+
+  [data-sec-root] .sec-signin {
+    padding: 12px;
+  }
+}
+

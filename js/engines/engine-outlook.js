@@ -404,7 +404,254 @@
       evRec: false,
       taskDone: {},
       composeFmt: { bold: false, italic: false, underline: false },
+      schedAssistOpen: false,
+      previewAttKey: '',
+      savedAttachments: {},
     };
+
+    function extractEmailAddress(raw) {
+      const s = String(raw || '').trim();
+      const angle = s.match(/<([^>]+@[^>]+)>/);
+      if (angle && angle[1]) return angle[1].trim();
+      const plain = s.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+      return plain ? plain[0].trim() : '';
+    }
+
+    function isExternalAddress(rawAddr) {
+      const email = extractEmailAddress(rawAddr).toLowerCase();
+      if (!email || email.indexOf('@') === -1) return false;
+      const domain = email.split('@').pop() || '';
+      const customInternal = cfg.internalDomain ? String(cfg.internalDomain).trim().toLowerCase() : '';
+      if (customInternal && (domain === customInternal || domain.endsWith('.' + customInternal))) {
+        return false;
+      }
+      if (
+        domain === 'rocva.nl' ||
+        domain.endsWith('.rocva.nl') ||
+        domain === 'rocva.example' ||
+        domain.endsWith('.rocva.example')
+      ) {
+        return false;
+      }
+      return true;
+    }
+
+    function isExternalEmailObj(em) {
+      if (!em) return false;
+      if (em.isExternal === true || em.isPhishing === true) return true;
+      return isExternalAddress(em.from);
+    }
+
+    function hasExternalRecipient(toVal, ccVal, bccVal) {
+      const parts = [String(toVal || ''), String(ccVal || ''), String(bccVal || '')]
+        .join(';')
+        .split(/[;,]/);
+      for (let i = 0; i < parts.length; i += 1) {
+        if (isExternalAddress(parts[i])) return true;
+      }
+      return false;
+    }
+
+    function friendlyContactName(fromStr, email) {
+      const raw = String(fromStr || '').replace(/<[^>]*>/g, '').trim();
+      if (raw && raw.indexOf('@') === -1) return raw;
+      const local = (email.split('@')[0] || 'Contact')
+        .replace(/[._-]+/g, ' ')
+        .replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+      const dom = (email.split('@')[1] || '').split('.')[0] || '';
+      const domCap = dom ? dom.charAt(0).toUpperCase() + dom.slice(1) : '';
+      return domCap ? (local + ' (' + domCap + ')') : local;
+    }
+
+    function getDirectoryContacts() {
+      const seen = {};
+      const list = [];
+      const addContact = function (name, emailRaw) {
+        const email = extractEmailAddress(emailRaw) || String(emailRaw || '').trim();
+        const key = email.toLowerCase();
+        if (!key || key.indexOf('@') === -1 || key === 'jij@student.rocva.nl' || seen[key]) return;
+        seen[key] = true;
+        list.push({
+          name: name || friendlyContactName('', email),
+          email,
+          external: isExternalAddress(email),
+        });
+      };
+
+      for (let i = 0; i < state.emails.length; i += 1) {
+        const em = state.emails[i];
+        if (!em || em.isPhishing) continue;
+        const addr = extractEmailAddress(em.from);
+        if (addr) addContact(friendlyContactName(em.from, addr), addr);
+      }
+
+      if (Array.isArray(cfg.contacts)) {
+        for (let c = 0; c < cfg.contacts.length; c += 1) {
+          const item = cfg.contacts[c];
+          if (item && typeof item === 'object') addContact(item.name, item.email);
+          else if (typeof item === 'string') addContact('', item);
+        }
+      }
+
+      addContact('Stagebureau ROCvA', 'stage@rocva.example');
+      addContact('Stagebegeleider Leerbedrijf', 'begeleider@leerbedrijf.example');
+      addContact('ICT Servicedesk ROCvA', 'ict-servicedesk@rocva.example');
+      addContact('Administratie AmstelLogistiek', 'administratie@amstellogistiek.example');
+
+      return list;
+    }
+
+    function parseTrailingRecipientToken(rawVal) {
+      const s = String(rawVal || '');
+      let sepIdx = -1;
+      for (let i = s.length - 1; i >= 0; i -= 1) {
+        const ch = s.charAt(i);
+        if (ch === ';' || ch === ',') {
+          sepIdx = i;
+          break;
+        }
+      }
+      if (sepIdx === -1) {
+        return { prefix: '', token: s.trim() };
+      }
+      return {
+        prefix: s.slice(0, sepIdx + 1) + ' ',
+        token: s.slice(sepIdx + 1).trim(),
+      };
+    }
+
+    function isDangerousAttachmentName(attName) {
+      return /\.(docm|xlsm|pptm|exe|vbs|zip|js|bat|scr|msi)$/i.test(String(attName || '').trim());
+    }
+
+    function renderAttachmentPreviewCard(sel) {
+      if (!sel || !sel.attachment) return '';
+      const attKey = sel.id + '::' + sel.attachment;
+      if (ui.previewAttKey !== attKey) return '';
+      const attName = sel.attachment;
+      const isMacro = /\.(docm|xlsm|pptm)$/i.test(attName);
+      const isArchive = /\.zip$/i.test(attName);
+      const isDangerous = Boolean(sel.isPhishing) || isDangerousAttachmentName(attName);
+      const isSaved = Boolean(ui.savedAttachments[attKey]);
+
+      if (isDangerous) {
+        const reasonTxt = isMacro
+          ? 'Dit Office-bestand bevat ingesloten macro’s (' + escapeHtml(attName) + ') die schadelijke code kunnen uitvoeren zodra macro-inhoud wordt ingeschakeld.'
+          : isArchive
+            ? 'Dit gecomprimeerde archief (' + escapeHtml(attName) + ') van een niet-geverifieerde bron kan versleutelde malware of uitvoerbare scripts bevatten.'
+            : 'Dit bestandstype (' + escapeHtml(attName) + ') is een uitvoerbaar bestand of script en vormt een direct beveiligingsrisico voor het bedrijfsnetwerk.';
+        return (
+          '<div class="ol-att-preview ol-att-preview--danger" role="region" aria-label="Bijlage-voorvertoning beveiligingswaarschuwing">' +
+            '<div class="ol-att-preview__head">' +
+              '<strong>' + ico('shield') + ' Microsoft Defender SmartScreen — Voorvertoning geblokkeerd</strong>' +
+              '<button type="button" class="sim-btn" data-oact="preview-att" aria-label="Bijlage-voorvertoning sluiten">Sluiten</button>' +
+            '</div>' +
+            '<p class="ol-att-preview__warn">' + reasonTxt + ' Open dit bestand niet en gebruik <strong>Phishing melden</strong> als je het bericht niet vertrouwt.</p>' +
+            '<div class="ol-att-preview__actions">' +
+              '<button type="button" class="sim-btn" data-oact="save-att-onedrive" data-val="' + escapeHtml(attName) + '">Opslaan in OneDrive</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      const lowName = attName.toLowerCase();
+      let snippetHtml = '';
+      if (lowName.endsWith('.xlsx') || lowName.endsWith('.csv')) {
+        snippetHtml =
+          '<div class="ol-att-preview__sheet">' +
+            '<div><strong>Blad1</strong> · Voorvertoning van ' + escapeHtml(attName) + '</div>' +
+            '<table class="ol-att-preview__table"><thead><tr><th>Onderdeel</th><th>Status</th><th>Periode</th></tr></thead>' +
+            '<tbody><tr><td>' + escapeHtml(sel.subject.slice(0, 32) || 'Overzicht') + '</td><td>Gecontroleerd</td><td>Huidige week</td></tr></tbody></table>' +
+          '</div>';
+      } else {
+        snippetHtml =
+          '<div class="ol-att-preview__doc">' +
+            '<strong>' + escapeHtml(attName) + '</strong>' +
+            '<p>Zakelijk document afkomstig van ' + escapeHtml(sel.from) + ' behorend bij “' + escapeHtml(sel.subject) + '”. Gescand door Microsoft Defender voor Office 365 (geen macro’s of schadelijke code gedetecteerd).</p>' +
+          '</div>';
+      }
+
+      return (
+        '<div class="ol-att-preview" role="region" aria-label="Bijlage-voorvertoning">' +
+          '<div class="ol-att-preview__head">' +
+            '<span><strong>Bijlage-voorvertoning:</strong> ' + escapeHtml(attName) + ' <span class="sim-badge sim-badge--ok">Veilig bestand</span></span>' +
+            '<button type="button" class="sim-btn" data-oact="preview-att" aria-label="Bijlage-voorvertoning sluiten">Sluiten</button>' +
+          '</div>' +
+          snippetHtml +
+          '<div class="ol-att-preview__actions">' +
+            '<button type="button" class="sim-btn sim-btn--primary" data-oact="save-att-onedrive" data-val="' + escapeHtml(attName) + '">' + (isSaved ? '✓ Opgeslagen in OneDrive' : 'Opslaan in OneDrive') + '</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderSchedulingAssistant(activeDate) {
+      if (!ui.schedAssistOpen) return '';
+      const hours = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'];
+      const youBusy = {};
+      const colBusy = {};
+      const roomBusy = {};
+      for (let i = 0; i < state.events.length; i += 1) {
+        const ev = state.events[i];
+        const dateOk = !ev.date || ev.date === activeDate;
+        if (!dateOk) continue;
+        const hr = String(ev.time || '').slice(0, 2) + ':00';
+        youBusy[hr] = ev.title || 'Bezet';
+        if (ev.attendees || ev.isExisting) colBusy[hr] = ev.title || 'Overleg';
+        if (ev.room) roomBusy[hr] = ev.room;
+      }
+      const baseFreeCount = hours.filter(function (h) { return !youBusy[h]; }).length;
+      if (baseFreeCount >= 4) {
+        if (!colBusy['12:00'] && ui.evTime !== '12:00') colBusy['12:00'] = 'Lunchpauze';
+        if (!roomBusy['16:00'] && ui.evTime !== '16:00') roomBusy['16:00'] = 'Gereserveerd';
+      }
+
+      const rows = [
+        { label: 'Jij', busyMap: youBusy },
+        { label: 'Collega / Stagebegeleider', busyMap: colBusy },
+        { label: 'Vergaderruimte', busyMap: roomBusy },
+      ];
+
+      const headCells = '<th scope="col" class="ol-sched-grid__who">Deelnemer / Ruimte</th>' + hours.map(function (hr) {
+        return '<th scope="col">' + hr + '</th>';
+      }).join('');
+
+      const bodyRows = rows.map(function (row) {
+        const cells = hours.map(function (hr) {
+          const anySelfBusy = Boolean(youBusy[hr]);
+          const rowIsBusy = Boolean(row.busyMap[hr]);
+          const isPicked = ui.evTime === hr && !rowIsBusy && !anySelfBusy;
+          if (rowIsBusy) {
+            return (
+              '<td>' +
+                '<button type="button" class="ol-sched-slot ol-sched-slot--busy" data-oact="pick-slot" data-val="' + hr + '" data-busy="true" title="' + escapeHtml(row.label + ' bezet om ' + hr + ' (' + row.busyMap[hr] + ')') + '" aria-label="' + escapeHtml(row.label + ' bezet om ' + hr) + '">Bezet</button>' +
+              '</td>'
+            );
+          }
+          return (
+            '<td>' +
+              '<button type="button" class="ol-sched-slot ol-sched-slot--free' + (isPicked ? ' is-selected' : '') + '" data-oact="pick-slot" data-val="' + hr + '"' + (anySelfBusy ? ' data-busy="true"' : '') + ' aria-pressed="' + isPicked + '" title="Vrij om ' + hr + ' — klik om dit tijdslot te kiezen" aria-label="' + escapeHtml(row.label + ' vrij om ' + hr + ' kiezen') + '">' + (isPicked ? '✓ ' + hr : 'Vrij') + '</button>' +
+            '</td>'
+          );
+        }).join('');
+        return '<tr><th scope="row" class="ol-sched-grid__who">' + escapeHtml(row.label) + '</th>' + cells + '</tr>';
+      }).join('');
+
+      return (
+        '<div class="ol-sched-assist" role="region" aria-label="Planningsassistent beschikbaarheid">' +
+          '<div class="ol-sched-assist__head">' +
+            '<strong>Planningsassistent (08:00–16:00) — klik op een groen tijdslot om direct te plannen</strong>' +
+            '<span class="ol-sched-assist__legend"><span class="ol-sched-dot ol-sched-dot--free" aria-hidden="true"></span>Vrij <span class="ol-sched-dot ol-sched-dot--busy" aria-hidden="true"></span>Bezet</span>' +
+          '</div>' +
+          '<div class="ol-sched-assist__scroll">' +
+            '<table class="ol-sched-grid">' +
+              '<thead><tr>' + headCells + '</tr></thead>' +
+              '<tbody>' + bodyRows + '</tbody>' +
+            '</table>' +
+          '</div>' +
+        '</div>'
+      );
+    }
 
     function getVisibleFolderEmails() {
       const q = String(ui.searchQuery || '').trim().toLowerCase();
@@ -531,6 +778,7 @@
           return '<button type="button" class="ribbon-menu__item' + (state.compose.attachment === fn ? ' is-selected' : '') + '" role="menuitem" data-oact="attach-pick" data-val="' + escapeHtml(fn) + '"><span>' + escapeHtml(fn) + '</span>' + (state.compose.attachment === fn ? '<span class="ribbon-menu__check">✓</span>' : '') + '</button>';
         }).join('') + (state.compose.attachment ? '<div class="ribbon-menu__divider"></div><button type="button" class="ribbon-menu__item" role="menuitem" data-oact="attach-pick" data-val=""><span>Bijlage verwijderen</span></button>' : '');
         const canRestoreDraft = Boolean(ui.lastDraft) && !state.compose.body && !state.compose.subject;
+        const composeHasExtern = hasExternalRecipient(state.compose.to, state.compose.cc, state.compose.bcc);
         return (
           '<div class="outlook-pane">' +
             '<div class="outlook-compose-topbar">' +
@@ -543,10 +791,14 @@
                 '<button type="button" class="sim-btn" data-oact="discard-draft" title="Concept verwijderen">' + ico('trash') + '<span>Concept verwijderen</span></button>' +
               '</div>' +
             '</div>' +
+            '<div class="ol-mailtip" data-role="ol-compose-mailtip" role="status" style="display:' + (composeHasExtern ? 'flex' : 'none') + ';">' +
+              '<span class="ol-extern-badge">[Extern]</span>' +
+              '<span>Externe ontvanger — controleer bijlagen en gebruik BCC bij meerdere externe geadresseerden (AVG).</span>' +
+            '</div>' +
             '<div class="outlook-compose-sheet">' +
-              '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-to">Aan</label><input id="ol-to" type="text" class="outlook-compose-inline-input" data-oinput="to" value="' + escapeHtml(state.compose.to) + '" placeholder="ontvanger@bedrijf.nl"></div>' +
-              '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-cc">CC</label><input id="ol-cc" type="text" class="outlook-compose-inline-input" data-oinput="cc" value="' + escapeHtml(state.compose.cc) + '" placeholder="collega@bedrijf.nl"></div>' +
-              '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-bcc">BCC</label><input id="ol-bcc" type="text" class="outlook-compose-inline-input" data-oinput="bcc" value="' + escapeHtml(state.compose.bcc) + '" placeholder="AVG-veilig voor meerdere externe ontvangers"></div>' +
+              '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-to">Aan</label><div class="ol-field-wrap"><input id="ol-to" type="text" class="outlook-compose-inline-input" data-oinput="to" autocomplete="off" value="' + escapeHtml(state.compose.to) + '" placeholder="ontvanger@bedrijf.nl"><div class="ol-autocomplete" data-role="ol-autocomplete-to" role="listbox" aria-label="Adresboeksuggesties Aan" style="display:none;"></div></div></div>' +
+              '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-cc">CC</label><div class="ol-field-wrap"><input id="ol-cc" type="text" class="outlook-compose-inline-input" data-oinput="cc" autocomplete="off" value="' + escapeHtml(state.compose.cc) + '" placeholder="collega@bedrijf.nl"><div class="ol-autocomplete" data-role="ol-autocomplete-cc" role="listbox" aria-label="Adresboeksuggesties CC" style="display:none;"></div></div></div>' +
+              '<div class="outlook-compose-row"><label class="outlook-compose-pill" for="ol-bcc">BCC</label><div class="ol-field-wrap"><input id="ol-bcc" type="text" class="outlook-compose-inline-input" data-oinput="bcc" autocomplete="off" value="' + escapeHtml(state.compose.bcc) + '" placeholder="AVG-veilig voor meerdere externe ontvangers"><div class="ol-autocomplete" data-role="ol-autocomplete-bcc" role="listbox" aria-label="Adresboeksuggesties BCC" style="display:none;"></div></div></div>' +
               '<div class="outlook-compose-row"><input id="ol-subj" type="text" class="outlook-compose-inline-input outlook-compose-inline-input--subject" data-oinput="subject" value="' + escapeHtml(state.compose.subject) + '" placeholder="Onderwerp toevoegen" aria-label="Onderwerp"></div>' +
               '<div class="outlook-compose-fmtbar" role="toolbar" aria-label="Berichtopmaak">' +
                 '<span class="outlook-fmt-meta">Aptos · 11</span><span class="outlook-fmt-sep" aria-hidden="true"></span>' +
@@ -605,8 +857,12 @@
           '<div class="outlook-pane">' +
             '<div class="ol-cal-head">' +
               '<h3 style="margin:0;">Agenda &amp; Vergadering plannen</h3>' +
-              '<span class="ol-cal-datepill">' + escapeHtml(formatDutchDate(activeDate)) + ' · Werkweek</span>' +
+              '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">' +
+                '<button type="button" class="sim-btn" data-oact="toggle-sched-assist" aria-pressed="' + Boolean(ui.schedAssistOpen) + '" aria-expanded="' + Boolean(ui.schedAssistOpen) + '">' + ico('calendar') + '<span>Planningsassistent</span></button>' +
+                '<span class="ol-cal-datepill">' + escapeHtml(formatDutchDate(activeDate)) + ' · Werkweek</span>' +
+              '</div>' +
             '</div>' +
+            renderSchedulingAssistant(activeDate) +
             '<div class="ol-cal-timeline" role="region" aria-label="Outlook dagplanning">' + timelineHtml + '</div>' +
             '<div class="outlook-calendar-grid">' + eventsHtml + '</div>' +
             '<div class="outlook-slot-row" aria-label="Bezette tijdsloten">' +
@@ -716,13 +972,14 @@
             const isUnread = !ui.readIds[e.id] && !isSel;
             const snippet = String(e.body || '').replace(/\s+/g, ' ').trim().slice(0, 68);
             const avTone = e.isPhishing ? 'outlook-msg-avatar--warn' : 'outlook-msg-avatar--' + (idx % 4);
+            const isExtMsg = isExternalEmailObj(e);
             return (
               '<button type="button" class="outlook-msg-item' + (isSel ? ' is-selected' : '') + (isUnread ? ' is-unread' : '') + '" draggable="true" data-drag-email="' + escapeHtml(e.id) + '" data-email-id="' + escapeHtml(e.id) + '" title="Sleep naar een map links of klik om te openen">' +
                 '<span class="outlook-msg-avatar ' + avTone + '" aria-hidden="true">' + escapeHtml(senderInitials(e.from)) + '</span>' +
                 '<span class="outlook-msg-item__body">' +
                   '<span class="outlook-msg-item__top">' +
                     '<span class="outlook-msg-item__sender">' + escapeHtml(e.from) + '</span>' +
-                    '<span class="outlook-msg-item__time">' + (e.attachment ? ico('attach') + ' ' : '') + (e.flagged ? ico('flag') + ' ' : '') + fakeMailTime(idx) + '</span>' +
+                    '<span class="outlook-msg-item__time">' + (isExtMsg ? '<span class="ol-extern-badge">[Extern]</span> ' : '') + (e.attachment ? ico('attach') + ' ' : '') + (e.flagged ? ico('flag') + ' ' : '') + fakeMailTime(idx) + '</span>' +
                   '</span>' +
                   '<strong class="outlook-msg-item__subj">' + escapeHtml(e.subject) + '</strong>' +
                   '<span class="outlook-msg-item__snippet">' + escapeHtml(snippet) + (snippet.length >= 68 ? '…' : '') + '</span>' +
@@ -780,14 +1037,19 @@
           }).join('')
         : '';
 
+      const selIsExternal = isExternalEmailObj(sel);
+      const isAttPreviewOpen = Boolean(sel && sel.attachment && ui.previewAttKey === (sel.id + '::' + sel.attachment));
       const detailHtml = sel
         ? '<div class="outlook-pane outlook-reading-pane">' +
             '<h3 class="outlook-reading-subj">' + escapeHtml(sel.subject) + '</h3>' +
+            (selIsExternal
+              ? '<div class="ol-mailtip" role="note"><span class="ol-extern-badge">[Extern]</span><span>Externe ontvanger — controleer bijlagen en gebruik BCC bij meerdere externe geadresseerden (AVG).</span></div>'
+              : '') +
             '<div class="outlook-reading-header">' +
               '<div class="outlook-reading-sender">' +
                 '<span class="outlook-avatar" aria-hidden="true">' + escapeHtml(senderInitials(sel.from)) + '</span>' +
                 '<div class="outlook-reading-meta">' +
-                  '<strong>' + escapeHtml(sel.from) + '</strong>' +
+                  '<strong>' + escapeHtml(sel.from) + (selIsExternal ? ' <span class="ol-extern-badge">[Extern]</span>' : '') + '</strong>' +
                   '<span class="outlook-reading-to">Aan: Jij (student@rocva.nl) · ' + fakeMailTime(Math.max(0, selIdx)) + '</span>' +
                 '</div>' +
               '</div>' +
@@ -795,9 +1057,13 @@
                 '<button type="button" class="sim-btn" data-oact="reply" data-val="reply" title="Beantwoorden (Ctrl+R)">' + ico('reply') + '<span>Beantwoorden</span></button>' +
                 '<button type="button" class="sim-btn" data-oact="reply" data-val="reply-all" title="Allen beantwoorden (Ctrl+Shift+R)">' + ico('replyAll') + '<span>Allen</span></button>' +
                 '<button type="button" class="sim-btn" data-oact="forward" title="Doorsturen">' + ico('forward') + '<span>Doorsturen</span></button>' +
-                (sel.attachment ? '<button type="button" class="sim-btn outlook-att-chip" data-oact="open-att" title="Bijlage openen of controleren">' + ico('attach') + '<span>' + escapeHtml(sel.attachment) + '</span></button>' : '') +
+                (sel.attachment
+                  ? '<button type="button" class="sim-btn outlook-att-chip" data-oact="preview-att" data-val="' + escapeHtml(sel.attachment) + '" aria-expanded="' + isAttPreviewOpen + '" title="Bijlage-voorvertoning tonen">' + ico('attach') + '<span>' + escapeHtml(sel.attachment) + '</span></button>' +
+                    '<button type="button" class="sim-btn outlook-att-open-btn" data-oact="open-att" title="Bijlage direct openen"><span>Openen</span></button>'
+                  : '') +
               '</div>' +
             '</div>' +
+            renderAttachmentPreviewCard(sel) +
             (sel.headersVisible
               ? '<div class="outlook-headers-card" role="region" aria-label="E-mailheaders"><div class="outlook-headers-card__title">' + ico('shield') + ' <strong>Berichtkoptekst (Internetheaders)</strong></div><code>Return-Path: ' + escapeHtml(sel.returnPath) + '</code><code>SPF / DKIM: <strong class="' + (sel.isPhishing ? 'ol-hdr-fail' : 'ol-hdr-pass') + '">' + (sel.isPhishing ? 'FAIL (verdacht domein!)' : 'PASS') + '</strong></code></div>'
               : '') +
@@ -1357,8 +1623,100 @@
         });
       }
 
+      function hideAllAutocompleteInPlace() {
+        const acLists = containerEl.querySelectorAll('.ol-autocomplete');
+        for (let a = 0; a < acLists.length; a += 1) {
+          if (acLists[a].style) acLists[a].style.display = 'none';
+          acLists[a].innerHTML = '';
+        }
+      }
+
+      function updateComposeMailTipInPlace() {
+        const tipEl = containerEl.querySelector('[data-role="ol-compose-mailtip"]');
+        if (!tipEl || !tipEl.style) return;
+        const show = hasExternalRecipient(state.compose.to, state.compose.cc, state.compose.bcc);
+        tipEl.style.display = show ? 'flex' : 'none';
+      }
+
+      function applyAutocompleteChoice(field, pickedEmail) {
+        const inp = containerEl.querySelector('[data-oinput="' + field + '"]');
+        if (!inp || !pickedEmail) return;
+        const parsed = parseTrailingRecipientToken(inp.value);
+        const nextVal = parsed.prefix + pickedEmail;
+        inp.value = nextVal;
+        state.compose[field] = nextVal;
+        hideAllAutocompleteInPlace();
+        updateComposeMailTipInPlace();
+        if (typeof inp.focus === 'function') {
+          inp.focus();
+        }
+        if (typeof inp.setSelectionRange === 'function') {
+          inp.setSelectionRange(nextVal.length, nextVal.length);
+        }
+      }
+
+      function updateAutocompleteInPlace(field, inpEl) {
+        const acEl = containerEl.querySelector('[data-role="ol-autocomplete-' + field + '"]');
+        if (!acEl || !inpEl) return;
+        const parsed = parseTrailingRecipientToken(inpEl.value);
+        const needle = parsed.token.toLowerCase();
+        if (!needle) {
+          if (acEl.style) acEl.style.display = 'none';
+          acEl.innerHTML = '';
+          return;
+        }
+        const usedMap = {};
+        if (parsed.prefix) {
+          const prevParts = parsed.prefix.split(/[;,]/);
+          for (let p = 0; p < prevParts.length; p += 1) {
+            const addr = extractEmailAddress(prevParts[p]).toLowerCase();
+            if (addr) usedMap[addr] = true;
+          }
+        }
+        const contacts = getDirectoryContacts();
+        const matches = contacts.filter(function (c) {
+          const emLow = c.email.toLowerCase();
+          if (usedMap[emLow]) return false;
+          return emLow.indexOf(needle) !== -1 || c.name.toLowerCase().indexOf(needle) !== -1;
+        }).slice(0, 6);
+
+        if (matches.length === 0 || (matches.length === 1 && matches[0].email.toLowerCase() === needle)) {
+          if (acEl.style) acEl.style.display = 'none';
+          acEl.innerHTML = '';
+          return;
+        }
+
+        acEl.innerHTML = matches.map(function (c) {
+          return (
+            '<button type="button" class="ol-autocomplete__item" role="option" data-ol-ac-field="' + escapeHtml(field) + '" data-ol-ac-email="' + escapeHtml(c.email) + '">' +
+              '<span class="ol-autocomplete__main">' +
+                '<strong>' + escapeHtml(c.name) + '</strong>' +
+                '<span class="ol-autocomplete__addr">&lt;' + escapeHtml(c.email) + '&gt;</span>' +
+              '</span>' +
+              (c.external ? '<span class="ol-extern-badge">[Extern]</span>' : '') +
+            '</button>'
+          );
+        }).join('');
+        if (acEl.style) acEl.style.display = 'flex';
+
+        const items = acEl.querySelectorAll('[data-ol-ac-email]');
+        for (let k = 0; k < items.length; k += 1) {
+          items[k].addEventListener('mousedown', function (ev) {
+            ev.preventDefault();
+          });
+          items[k].addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            applyAutocompleteChoice(
+              this.getAttribute('data-ol-ac-field') || field,
+              this.getAttribute('data-ol-ac-email') || '',
+            );
+          });
+        }
+      }
+
       if (rootApp) {
         rootApp.addEventListener('click', function () {
+          hideAllAutocompleteInPlace();
           if (ui.contextMenu || ui.openMenu) {
             ui.contextMenu = null;
             ui.openMenu = null;
@@ -1483,13 +1841,52 @@
         });
       }
 
-      // Persist compose field changes
+      // Persist compose field changes + live address book autocomplete & [Extern] MailTip
       const composeFields = ['to', 'cc', 'bcc', 'subject', 'body'];
       composeFields.forEach(function (field) {
         const el = containerEl.querySelector('[data-oinput="' + field + '"]');
         if (el) {
+          const isRecipientField = field === 'to' || field === 'cc' || field === 'bcc';
+          if (isRecipientField) {
+            el.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+            });
+            el.addEventListener('focus', function () {
+              const others = ['to', 'cc', 'bcc'];
+              for (let o = 0; o < others.length; o += 1) {
+                if (others[o] !== field) {
+                  const otherAc = containerEl.querySelector('[data-role="ol-autocomplete-' + others[o] + '"]');
+                  if (otherAc && otherAc.style) {
+                    otherAc.style.display = 'none';
+                    otherAc.innerHTML = '';
+                  }
+                }
+              }
+              updateAutocompleteInPlace(field, this);
+            });
+            el.addEventListener('keydown', function (ev) {
+              const acEl = containerEl.querySelector('[data-role="ol-autocomplete-' + field + '"]');
+              const isOpen = Boolean(acEl && acEl.style && acEl.style.display !== 'none' && acEl.innerHTML);
+              if (!isOpen) return;
+              if (ev.key === 'Escape') {
+                ev.preventDefault();
+                ev.stopPropagation();
+                hideAllAutocompleteInPlace();
+              } else if (ev.key === 'Tab' && !ev.shiftKey) {
+                const firstBtn = acEl.querySelector('[data-ol-ac-email]');
+                if (firstBtn) {
+                  ev.preventDefault();
+                  applyAutocompleteChoice(field, firstBtn.getAttribute('data-ol-ac-email') || '');
+                }
+              }
+            });
+          }
           el.addEventListener('input', function () {
             state.compose[field] = this.value;
+            if (isRecipientField) {
+              updateComposeMailTipInPlace();
+              updateAutocompleteInPlace(field, this);
+            }
           });
         }
       });
@@ -1614,6 +2011,12 @@
           } else if (act === 'restore-draft' && ui.lastDraft) {
             state.compose = cloneDeep(ui.lastDraft);
             sync('Vorige concept hersteld. Vul de ontbrekende onderdelen aan en verzend opnieuw.', 'info');
+          } else if (act === 'toggle-sched-assist') {
+            ui.schedAssistOpen = !ui.schedAssistOpen;
+            render();
+            if (api && typeof api.showFeedback === 'function') {
+              api.showFeedback(ui.schedAssistOpen ? 'Planningsassistent geopend (08:00–16:00). Klik op een vrij groen tijdslot om direct een tijd te kiezen.' : 'Planningsassistent gesloten.', 'info');
+            }
           } else if (act === 'attach-pick') {
             state.compose.attachment = val || '';
             sync(state.compose.attachment ? 'Bijlage "' + state.compose.attachment + '" toegevoegd.' : 'Bijlage verwijderd.');
@@ -1806,6 +2209,21 @@
               state.activeView = 'mail';
               sync('E-mail succesvol verzonden!', 'success');
             }
+          } else if (act === 'preview-att' && sel && sel.attachment) {
+            const targetKey = sel.id + '::' + sel.attachment;
+            ui.previewAttKey = ui.previewAttKey === targetKey ? '' : targetKey;
+            render();
+          } else if (act === 'save-att-onedrive' && sel && sel.attachment) {
+            const attName = sel.attachment;
+            if (sel.isPhishing || isDangerousAttachmentName(attName)) {
+              if (api && typeof api.showFeedback === 'function') {
+                api.showFeedback('Geblokkeerd door Microsoft Defender SmartScreen: sla verdachte macro- of uitvoerbare bijlagen (' + attName + ') niet op in OneDrive.', 'warning');
+              }
+              return;
+            }
+            const targetKey = sel.id + '::' + attName;
+            ui.savedAttachments[targetKey] = true;
+            sync('Bijlage "' + attName + '" veilig opgeslagen in OneDrive — ROC van Amsterdam.', 'success');
           } else if (act === 'open-att' && sel) {
             const isMacroAtt = /\.(docm|xlsm|pptm)$/i.test(sel.attachment);
             if (sel.isPhishing || /\.(exe|js|bat|scr|zip|docm|xlsm|pptm|vbs|msi)$/i.test(sel.attachment)) {
@@ -1995,6 +2413,11 @@
     if (global.O365 && global.O365.SimUI && typeof global.O365.SimUI.bindOutsideAndEscape === 'function') {
       cleanupOutside = global.O365.SimUI.bindOutsideAndEscape(containerEl, function (ev) {
         if (destroyed) return;
+        const acLists = containerEl.querySelectorAll('.ol-autocomplete');
+        for (let a = 0; a < acLists.length; a += 1) {
+          if (acLists[a].style) acLists[a].style.display = 'none';
+          acLists[a].innerHTML = '';
+        }
         const isEsc = ev && ev.type === 'keydown' && ev.key === 'Escape';
         if (isEsc) {
           if (ui.contextMenu || ui.openMenu || ui.replyDraft) {
@@ -2061,6 +2484,9 @@
         ui.evRec = false;
         ui.taskDone = {};
         ui.composeFmt = { bold: false, italic: false, underline: false };
+        ui.schedAssistOpen = false;
+        ui.previewAttKey = '';
+        ui.savedAttachments = {};
         syncSelectedEmail();
         if (state.selectedEmailId) ui.readIds[state.selectedEmailId] = true;
         render();

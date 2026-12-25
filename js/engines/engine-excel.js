@@ -354,6 +354,9 @@
       sheetProtected: Boolean(cfg.sheetProtected),
       frozenTopRow: Boolean(cfg.frozenTopRow),
       autoFilledCells: [],
+      activeSheetId: 'primary',
+      primarySheetBackup: null,
+      extraSheets: Array.isArray(cfg.extraSheets) ? cloneDeep(cfg.extraSheets) : [],
     };
   }
 
@@ -372,16 +375,103 @@
     return str;
   }
 
+  function getWorkbookOtherSheets(state) {
+    const others = [];
+    if (!state || typeof state !== 'object') return others;
+    const activeId = state.activeSheetId || 'primary';
+    if (activeId !== 'primary' && state.primarySheetBackup) {
+      others.push(Object.assign({ id: 'primary' }, state.primarySheetBackup));
+    }
+    const extras = Array.isArray(state.extraSheets) ? state.extraSheets : [];
+    for (let i = 0; i < extras.length; i += 1) {
+      const sh = extras[i];
+      if (sh && sh.id !== activeId) {
+        others.push(sh);
+      }
+    }
+    return others;
+  }
+
+  function rewriteCrossSheetRefs(rawFormula, currentSheetName, otherSheets) {
+    const src = String(rawFormula || '');
+    if (src.indexOf('!') === -1) return src;
+    const curLow = String(currentSheetName || '').trim().toLowerCase();
+    let out = '';
+    let i = 0;
+    let inStr = false;
+    while (i < src.length) {
+      const ch = src[i];
+      if (ch === '"') {
+        inStr = !inStr;
+        out += ch;
+        i += 1;
+        continue;
+      }
+      if (inStr) {
+        out += ch;
+        i += 1;
+        continue;
+      }
+      const tail = src.slice(i);
+      const prevCh = i > 0 ? src[i - 1] : '';
+      const atBoundary = !prevCh || !/[A-Za-z0-9_$.']/.test(prevCh);
+      if (atBoundary) {
+        const m = /^(?:'([^']+)'|([A-Za-zÀ-ÿ0-9_.-]+))!(\$?[A-Za-z]{1,3}\$?[1-9]\d*)(?:\s*:\s*(?:(?:'[^']+'|[A-Za-zÀ-ÿ0-9_.-]+)!)?(\$?[A-Za-z]{1,3}\$?[1-9]\d*))?/.exec(tail);
+        if (m) {
+          const targetName = String(m[1] || m[2] || '').trim();
+          const targetLow = targetName.toLowerCase();
+          const ref1 = m[3];
+          const ref2 = m[4] || '';
+          if (targetLow === curLow) {
+            out += ref1 + (ref2 ? ':' + ref2 : '');
+          } else {
+            let foundIdx = -1;
+            for (let s = 0; s < otherSheets.length; s += 1) {
+              if (String(otherSheets[s].sheetName || '').trim().toLowerCase() === targetLow) {
+                foundIdx = s;
+                break;
+              }
+            }
+            if (foundIdx === -1) {
+              out += '#VERW!';
+            } else {
+              const offset = (foundIdx + 1) * 100000;
+              const shiftRow = function (rTok) {
+                const rm = /^(\$?[A-Za-z]{1,3}\$?)([1-9]\d*)$/.exec(rTok);
+                if (!rm) return rTok;
+                return rm[1] + String(parseInt(rm[2], 10) + offset);
+              };
+              out += shiftRow(ref1) + (ref2 ? ':' + shiftRow(ref2) : '');
+            }
+          }
+          i += m[0].length;
+          continue;
+        }
+      }
+      out += ch;
+      i += 1;
+    }
+    return out;
+  }
+
   function computeSheet(state) {
     const EF = getFormulaLib();
-    const computed = {};
+    const otherSheets = getWorkbookOtherSheets(state);
+    const allSheets = [state].concat(otherSheets);
+    const caches = allSheets.map(function () { return {}; });
 
-    function evalCell(ref, visited) {
-      const key = String(ref || '').replace(/\$/g, '').toUpperCase();
-      if (computed[key] && !visited.has(key)) {
-        return computed[key];
+    function evalSheetCell(sheetIdx, ref, globalVisited) {
+      const sheetObj = allSheets[sheetIdx];
+      if (!sheetObj || !sheetObj.cells) {
+        return { value: '#VERW!', error: '#VERW!', isFormula: false, usedFunctions: [], referencedCells: [], ast: null };
       }
-      const cell = state.cells[key];
+      const key = String(ref || '').replace(/\$/g, '').toUpperCase();
+      const visitToken = String(sheetIdx) + '!' + key;
+      const sheetCache = caches[sheetIdx];
+      if (sheetCache[key] && !globalVisited.has(visitToken)) {
+        return sheetCache[key];
+      }
+      const cell = sheetObj.cells[key];
       if (!cell || cell.raw === '' || cell.raw === null || cell.raw === undefined) {
         return { value: '', error: null, isFormula: false, usedFunctions: [], referencedCells: [], ast: null };
       }
@@ -390,25 +480,56 @@
         if (!EF) {
           return { value: '#NAAM?', error: '#NAAM?', isFormula: true, usedFunctions: [], referencedCells: [], ast: null };
         }
-        if (visited.has(key)) {
+        if (globalVisited.has(visitToken)) {
           return { value: '#VERW!', error: '#VERW!', isFormula: true, usedFunctions: [], referencedCells: [], ast: null };
         }
-        const nextVisited = new Set(visited);
-        nextVisited.add(key);
+        const nextGlobal = new Set(globalVisited);
+        nextGlobal.add(visitToken);
+        const sheetOthers = allSheets.filter(function (_s, idx) { return idx !== sheetIdx; });
+        const rewritten = rewriteCrossSheetRefs(raw.trim(), sheetObj.sheetName, sheetOthers);
+        const localVisited = new Set();
+        localVisited.add(key);
         const res = EF.evaluate(
-          raw.trim(),
+          rewritten,
           function (depRef) {
-            const dep = evalCell(depRef, nextVisited);
+            const cleanDep = String(depRef || '').replace(/\$/g, '').toUpperCase();
+            const dm = /^([A-Z]+)(\d+)$/.exec(cleanDep);
+            if (dm) {
+              const rowNum = parseInt(dm[2], 10);
+              if (rowNum >= 100000) {
+                const relIdx = Math.floor(rowNum / 100000) - 1;
+                const realRow = rowNum % 100000;
+                const targetSheet = sheetOthers[relIdx];
+                const targetGlobalIdx = targetSheet ? allSheets.indexOf(targetSheet) : -1;
+                if (targetGlobalIdx === -1 || realRow <= 0) return '#VERW!';
+                const crossDep = evalSheetCell(targetGlobalIdx, dm[1] + String(realRow), nextGlobal);
+                return crossDep.error ? crossDep.error : crossDep.value;
+              }
+            }
+            const dep = evalSheetCell(sheetIdx, cleanDep, nextGlobal);
             return dep.error ? dep.error : dep.value;
           },
-          nextVisited
+          localVisited
         );
+        const mappedRefs = (res.referencedCells || []).map(function (rc) {
+          const rm = /^([A-Z]+)(\d+)$/.exec(String(rc || ''));
+          if (rm && parseInt(rm[2], 10) >= 100000) {
+            const rowNum = parseInt(rm[2], 10);
+            const relIdx = Math.floor(rowNum / 100000) - 1;
+            const realRow = rowNum % 100000;
+            const targetSheet = sheetOthers[relIdx];
+            if (targetSheet && realRow > 0) {
+              return String(targetSheet.sheetName || '').toUpperCase() + '!' + rm[1] + String(realRow);
+            }
+          }
+          return rc;
+        });
         return {
           value: res.error ? res.error : res.value,
           error: res.error,
           isFormula: true,
           usedFunctions: res.usedFunctions || [],
-          referencedCells: res.referencedCells || [],
+          referencedCells: mappedRefs,
           ast: res.ast,
         };
       }
@@ -416,10 +537,11 @@
       return { value: parsedVal, error: null, isFormula: false, usedFunctions: [], referencedCells: [], ast: null };
     }
 
+    const computed = caches[0];
     for (let r = 1; r <= state.rows; r += 1) {
       for (let c = 0; c < state.cols; c += 1) {
         const ref = colIdxToLetter(c) + String(r);
-        computed[ref] = evalCell(ref, new Set());
+        computed[ref] = evalSheetCell(0, ref, new Set());
       }
     }
     return computed;
@@ -592,16 +714,51 @@
     }
   }
 
+  function getPrimarySheetState(state) {
+    if (!state || typeof state !== 'object') return state;
+    if (!state.activeSheetId || state.activeSheetId === 'primary' || !state.primarySheetBackup) {
+      return state;
+    }
+    const curId = state.activeSheetId;
+    const syncedExtras = (Array.isArray(state.extraSheets) ? state.extraSheets : []).map(function (sh) {
+      if (!sh || sh.id !== curId) return sh;
+      return Object.assign({}, sh, {
+        sheetName: state.sheetName,
+        rows: state.rows,
+        cols: state.cols,
+        cells: state.cells,
+        selectedCell: state.selectedCell,
+        tableFormatted: state.tableFormatted,
+        sortState: state.sortState,
+        filterState: state.filterState,
+        conditionalFormat: state.conditionalFormat,
+        dataValidation: state.dataValidation,
+        chart: state.chart,
+        pivot: state.pivot,
+        goalSeek: state.goalSeek,
+        sheetProtected: state.sheetProtected,
+        frozenTopRow: state.frozenTopRow,
+        autoFilledCells: state.autoFilledCells,
+      });
+    });
+    return Object.assign({}, state, state.primarySheetBackup, {
+      activeSheetId: 'primary',
+      primarySheetBackup: null,
+      extraSheets: syncedExtras,
+    });
+  }
+
   function evaluateMission(state, config) {
     const cfg = config && typeof config === 'object' ? config : {};
     const rules = cfg.checks && typeof cfg.checks === 'object' ? cfg.checks : {};
-    const computed = computeSheet(state);
+    const evalState = getPrimarySheetState(state);
+    const computed = computeSheet(evalState);
     const statusMap = {};
     const keys = Object.keys(rules);
     let allPassed = keys.length > 0;
     for (let i = 0; i < keys.length; i += 1) {
       const k = keys[i];
-      const ok = evaluateSingleRule(state, computed, rules[k]);
+      const ok = evaluateSingleRule(evalState, computed, rules[k]);
       statusMap[k] = ok;
       if (!ok) {
         allPassed = false;
@@ -613,12 +770,13 @@
   function getOpenTabsForMission(state, config) {
     const cfg = config && typeof config === 'object' ? config : {};
     const rules = cfg.checks && typeof cfg.checks === 'object' ? cfg.checks : {};
-    const computed = computeSheet(state);
+    const evalState = getPrimarySheetState(state);
+    const computed = computeSheet(evalState);
     const openTabs = {};
     const keys = Object.keys(rules);
     for (let i = 0; i < keys.length; i += 1) {
       const rule = rules[keys[i]];
-      if (!rule || evaluateSingleRule(state, computed, rule)) continue;
+      if (!rule || evaluateSingleRule(evalState, computed, rule)) continue;
       switch (rule.type) {
         case 'cellFormula':
           openTabs.formules = true;
@@ -845,6 +1003,205 @@
     }
   }
 
+  const EXCEL_INTELLISENSE_CATALOG = [
+    { name: 'SOM', sig: 'SOM(getal1; [getal2]; …)', desc: 'Telt alle getallen in een celbereik op' },
+    { name: 'GEMIDDELDE', sig: 'GEMIDDELDE(getal1; [getal2]; …)', desc: 'Berekent het rekenkundig gemiddelde' },
+    { name: 'MIN', sig: 'MIN(getal1; [getal2]; …)', desc: 'Geeft de laagste waarde in een bereik' },
+    { name: 'MAX', sig: 'MAX(getal1; [getal2]; …)', desc: 'Geeft de hoogste waarde in een bereik' },
+    { name: 'AANTAL', sig: 'AANTAL(waarde1; [waarde2]; …)', desc: 'Telt hoeveel cellen een getal bevatten' },
+    { name: 'AANTALARG', sig: 'AANTALARG(waarde1; [waarde2]; …)', desc: 'Telt alle niet-lege cellen in een bereik' },
+    { name: 'ALS', sig: 'ALS(logische_test; waarde_als_waar; [waarde_als_onwaar])', desc: 'Kiest een uitkomst op basis van een voorwaarde' },
+    { name: 'EN', sig: 'EN(logisch1; [logisch2]; …)', desc: 'WAAR als alle voorwaarden waar zijn' },
+    { name: 'OF', sig: 'OF(logisch1; [logisch2]; …)', desc: 'WAAR als minstens één voorwaarde waar is' },
+    { name: 'AANTAL.ALS', sig: 'AANTAL.ALS(bereik; criterium)', desc: 'Telt cellen die aan één criterium voldoen' },
+    { name: 'SOM.ALS', sig: 'SOM.ALS(bereik; criterium; [optelbereik])', desc: 'Telt waarden op die aan een voorwaarde voldoen' },
+    { name: 'GEMIDDELDE.ALS', sig: 'GEMIDDELDE.ALS(bereik; criterium; [gem_bereik])', desc: 'Gemiddelde van cellen die aan criterium voldoen' },
+    { name: 'VERT.ZOEKEN', sig: 'VERT.ZOEKEN(zoekwaarde; tabelmatrix; kolomindex; [benadering])', desc: 'Zoekt verticaal in de eerste kolom van een tabel' },
+    { name: 'X.ZOEKEN', sig: 'X.ZOEKEN(zoekwaarde; zoekmatrix; matrix_retourneren; [indien_niet_gev])', desc: 'Moderne flexibele zoekfunctie in elke richting' },
+    { name: 'INDEX', sig: 'INDEX(matrix; rij_getal; [kolom_getal])', desc: 'Haalt een waarde op uit rij- en kolompositie' },
+    { name: 'VERGELIJKEN', sig: 'VERGELIJKEN(zoekwaarde; zoekmatrix; [overeenkomst])', desc: 'Geeft het positienummer van een waarde terug' },
+    { name: 'FILTER', sig: 'FILTER(matrix; opnemen; [indien_leeg])', desc: 'Filtert een tabelbereik dynamisch op voorwaarde' },
+    { name: 'SORTEREN', sig: 'SORTEREN(matrix; [sorteerindex]; [sorteervolgorde])', desc: 'Sorteert een celbereik dynamisch' },
+    { name: 'UNIEK', sig: 'UNIEK(matrix)', desc: 'Geeft een lijst met unieke waarden terug' },
+    { name: 'AFRONDEN', sig: 'AFRONDEN(getal; aantal_decimalen)', desc: 'Rondt een getal af op het gewenste aantal decimalen' },
+    { name: 'ABS', sig: 'ABS(getal)', desc: 'Geeft de positieve (absolute) waarde terug' },
+    { name: 'VANDAAG', sig: 'VANDAAG()', desc: 'Geeft de datum van vandaag terug' },
+    { name: 'JAAR', sig: 'JAAR(datum)', desc: 'Haalt het jaartal uit een datumwaarde' },
+    { name: 'MAAND', sig: 'MAAND(datum)', desc: 'Haalt het maandnummer (1–12) uit een datum' },
+    { name: 'DAG', sig: 'DAG(datum)', desc: 'Haalt de dag van de maand (1–31) uit een datum' },
+    { name: 'TEKST.SAMENVOEGEN', sig: 'TEKST.SAMENVOEGEN(tekst1; [tekst2]; …)', desc: 'Voegt meerdere tekstdelen of cellen samen' },
+    { name: 'LINKS', sig: 'LINKS(tekst; [aantal_tekens])', desc: 'Haalt tekens vanaf de linkerkant van tekst op' },
+    { name: 'RECHTS', sig: 'RECHTS(tekst; [aantal_tekens])', desc: 'Haalt tekens vanaf de rechterkant van tekst op' },
+    { name: 'HOOFDLETTERS', sig: 'HOOFDLETTERS(tekst)', desc: 'Zet tekst volledig om naar hoofdletters' },
+    { name: 'ALS.FOUT', sig: 'ALS.FOUT(waarde; waarde_indien_fout)', desc: 'Vervangt een foutcode door een eigen melding' },
+    { name: 'AANTAL.LEEG', sig: 'AANTAL.LEEG(bereik)', desc: 'Telt het aantal lege cellen in een bereik' },
+  ];
+
+  const EXCEL_FX_DEFS = [
+    {
+      name: 'SOM',
+      desc: 'Telt alle getallen in een bereik of reeks cellen bij elkaar op.',
+      args: [
+        { key: 'a0', label: 'Bereik', placeholder: 'Bijv. B2:B4', required: true },
+        { key: 'a1', label: 'Extra bereik (optioneel)', placeholder: 'Bijv. D2:D4', required: false },
+      ],
+    },
+    {
+      name: 'GEMIDDELDE',
+      desc: 'Berekent het rekenkundig gemiddelde van de opgegeven cellen.',
+      args: [
+        { key: 'a0', label: 'Bereik', placeholder: 'Bijv. B2:B4', required: true },
+      ],
+    },
+    {
+      name: 'ALS',
+      desc: 'Controleert of aan een voorwaarde is voldaan en kiest de bijbehorende uitkomst.',
+      args: [
+        { key: 'a0', label: 'Logische_test', placeholder: 'Bijv. B2>=5,5', required: true },
+        { key: 'a1', label: 'Waarde_als_waar', placeholder: 'Bijv. "Voldoende"', required: true },
+        { key: 'a2', label: 'Waarde_als_onwaar', placeholder: 'Bijv. "Onvoldoende"', required: false },
+      ],
+    },
+    {
+      name: 'VERT.ZOEKEN',
+      desc: 'Zoekt een waarde in de linkerkolom van een tabelmatrix en geeft een kolomwaarde terug.',
+      args: [
+        { key: 'a0', label: 'Zoekwaarde', placeholder: 'Bijv. A2 of "P01"', required: true },
+        { key: 'a1', label: 'Tabelmatrix', placeholder: 'Bijv. A2:C6', required: true },
+        { key: 'a2', label: 'Kolomindex_getal', placeholder: 'Bijv. 2', required: true },
+        { key: 'a3', label: 'Benadering', placeholder: 'ONWAAR (exact)', required: false },
+      ],
+    },
+    {
+      name: 'X.ZOEKEN',
+      desc: 'Zoekt een item in een zoekmatrix en retourneert de bijbehorende waarde uit de resultaatmatrix.',
+      args: [
+        { key: 'a0', label: 'Zoekwaarde', placeholder: 'Bijv. A2', required: true },
+        { key: 'a1', label: 'Zoekmatrix', placeholder: 'Bijv. A2:A6', required: true },
+        { key: 'a2', label: 'Matrix_retourneren', placeholder: 'Bijv. B2:B6', required: true },
+        { key: 'a3', label: 'Indien_niet_gevonden', placeholder: 'Optioneel, bijv. "Onbekend"', required: false },
+      ],
+    },
+    {
+      name: 'AANTAL.ALS',
+      desc: 'Telt het aantal cellen binnen een bereik dat aan het opgegeven criterium voldoet.',
+      args: [
+        { key: 'a0', label: 'Bereik', placeholder: 'Bijv. B2:B8', required: true },
+        { key: 'a1', label: 'Criterium', placeholder: 'Bijv. "West" of ">=10"', required: true },
+      ],
+    },
+    {
+      name: 'SOM.ALS',
+      desc: 'Telt alleen de waarden op die aan het gekozen criterium voldoen.',
+      args: [
+        { key: 'a0', label: 'Bereik', placeholder: 'Bijv. A2:A8', required: true },
+        { key: 'a1', label: 'Criterium', placeholder: 'Bijv. "Logistiek"', required: true },
+        { key: 'a2', label: 'Optelbereik', placeholder: 'Optioneel, bijv. B2:B8', required: false },
+      ],
+    },
+    {
+      name: 'GEMIDDELDE.ALS',
+      desc: 'Berekent het gemiddelde van cellen die aan een voorwaarde voldoen.',
+      args: [
+        { key: 'a0', label: 'Bereik', placeholder: 'Bijv. A2:A8', required: true },
+        { key: 'a1', label: 'Criterium', placeholder: 'Bijv. "West"', required: true },
+        { key: 'a2', label: 'Gemiddelde_bereik', placeholder: 'Optioneel, bijv. B2:B8', required: false },
+      ],
+    },
+    {
+      name: 'AANTAL',
+      desc: 'Telt hoeveel cellen in het bereik een numerieke waarde bevatten.',
+      args: [{ key: 'a0', label: 'Bereik', placeholder: 'Bijv. B2:B6', required: true }],
+    },
+    {
+      name: 'AANTALARG',
+      desc: 'Telt hoeveel cellen in het bereik niet leeg zijn.',
+      args: [{ key: 'a0', label: 'Bereik', placeholder: 'Bijv. A2:A6', required: true }],
+    },
+    {
+      name: 'MIN',
+      desc: 'Geeft het kleinste getal in een bereik terug.',
+      args: [{ key: 'a0', label: 'Bereik', placeholder: 'Bijv. B2:B6', required: true }],
+    },
+    {
+      name: 'MAX',
+      desc: 'Geeft het grootste getal in een bereik terug.',
+      args: [{ key: 'a0', label: 'Bereik', placeholder: 'Bijv. B2:B6', required: true }],
+    },
+    {
+      name: 'AFRONDEN',
+      desc: 'Rondt een getal af op een opgegeven aantal decimalen.',
+      args: [
+        { key: 'a0', label: 'Getal', placeholder: 'Bijv. B2', required: true },
+        { key: 'a1', label: 'Aantal_decimalen', placeholder: 'Bijv. 2', required: true },
+      ],
+    },
+    {
+      name: 'TEKST.SAMENVOEGEN',
+      desc: 'Voegt twee of meer tekstwaarden samen tot één tekst.',
+      args: [
+        { key: 'a0', label: 'Tekst1', placeholder: 'Bijv. A2', required: true },
+        { key: 'a1', label: 'Tekst2', placeholder: 'Bijv. " - "', required: false },
+        { key: 'a2', label: 'Tekst3', placeholder: 'Bijv. B2', required: false },
+      ],
+    },
+  ];
+
+  function getIntellisenseContext(formulaStr, caretPos) {
+    const str = String(formulaStr === null || formulaStr === undefined ? '' : formulaStr);
+    if (!str.trimStart().startsWith('=')) return null;
+    const pos = Number.isInteger(caretPos) ? Math.max(0, Math.min(str.length, caretPos)) : str.length;
+    const head = str.slice(0, pos);
+    let quoteCount = 0;
+    for (let i = 0; i < head.length; i += 1) {
+      if (head[i] === '"') quoteCount += 1;
+    }
+    if (quoteCount % 2 !== 0) return null;
+    if (str.slice(pos).trimStart().startsWith('(')) return null;
+    const m = /([=(;,:+\-*/<>&^\s])([A-Za-z][A-Za-z.]*)$/.exec(head);
+    if (!m) return null;
+    const token = m[2];
+    const tokUpper = token.toUpperCase();
+    const tokenStart = m.index + m[1].length;
+    const tokenEnd = pos;
+    const prefixMatches = [];
+    const subMatches = [];
+    for (let i = 0; i < EXCEL_INTELLISENSE_CATALOG.length; i += 1) {
+      const item = EXCEL_INTELLISENSE_CATALOG[i];
+      const posMatch = item.name.indexOf(tokUpper);
+      if (posMatch === 0) prefixMatches.push(item);
+      else if (posMatch > 0) subMatches.push(item);
+    }
+    const matches = prefixMatches.concat(subMatches).slice(0, 8);
+    if (matches.length === 0) return null;
+    return { token, tokUpper, tokenStart, tokenEnd, matches };
+  }
+
+  function completeIntellisenseToken(formulaStr, caretPos, fnName) {
+    const ctx = getIntellisenseContext(formulaStr, caretPos);
+    const str = String(formulaStr === null || formulaStr === undefined ? '' : formulaStr);
+    const cleanFn = String(fnName || 'SOM').toUpperCase();
+    if (!ctx) {
+      const base = str.trimStart().startsWith('=') ? str : '=' + str;
+      const out = base + cleanFn + '(';
+      return { text: out, caretPos: out.length };
+    }
+    const inserted = cleanFn + '(';
+    const nextText = str.slice(0, ctx.tokenStart) + inserted + str.slice(ctx.tokenEnd);
+    return { text: nextText, caretPos: ctx.tokenStart + inserted.length };
+  }
+
+  function buildFxFormulaString(fnName, argsMap, fxDef) {
+    const def = fxDef || EXCEL_FX_DEFS.find(function (d) { return d.name === fnName; }) || EXCEL_FX_DEFS[0];
+    const vals = def.args.map(function (a) {
+      return String((argsMap && argsMap[a.key]) || '').trim();
+    });
+    while (vals.length > 0 && vals[vals.length - 1] === '') {
+      vals.pop();
+    }
+    return '=' + def.name + '(' + vals.join(';') + ')';
+  }
+
   function mount(containerEl, mission, api) {
     const cfg = (mission && mission.config) || {};
     let state = createInitialState(cfg);
@@ -870,6 +1227,18 @@
       formulaDraft: null,
       draggingFill: null, // { col, startRow, endRow, moved }
       skipNextFillClick: false,
+      draggingCells: null, // { anchor, focus, moved, isFormulaMode, formulaPrefix, formulaSuffix, flushed }
+      skipNextCellClick: false,
+      resizingCol: null, // { col, startX, startW }
+      colWidths: {},
+      intelliIdx: 0,
+      intelliDismissedVal: null,
+      fxPanelOpen: false,
+      fxFn: 'SOM',
+      fxArgs: {},
+      focusFxArg: false,
+      primarySheetStyles: null,
+      extraSheetStyles: {},
       showFormulaBar: true,
       showGridlines: true,
       showHeaders: true,
@@ -1155,7 +1524,95 @@
       return refs;
     }
 
-    function updateFormulaRefHighlights(str) {
+    function buildIntellisenseItemsHtml(ctx, activeIdx) {
+      if (!ctx || !Array.isArray(ctx.matches) || ctx.matches.length === 0) return '';
+      const safeIdx = Math.max(0, Math.min(ctx.matches.length - 1, Number(activeIdx) || 0));
+      return ctx.matches.map(function (item, idx) {
+        const isAct = idx === safeIdx;
+        return (
+          '<button type="button" class="excel-intellisense__item' + (isAct ? ' is-active' : '') + '" role="option" aria-selected="' + isAct + '" data-xintelli-fn="' + escapeHtml(item.name) + '">' +
+            '<span class="excel-intellisense__top">' +
+              '<span class="excel-intellisense__badge" aria-hidden="true">fx</span>' +
+              '<strong class="excel-intellisense__name">' + escapeHtml(item.name) + '</strong>' +
+              '<code class="excel-intellisense__sig">' + escapeHtml(item.sig) + '</code>' +
+            '</span>' +
+            '<span class="excel-intellisense__desc">' + escapeHtml(item.desc) + '</span>' +
+          '</button>'
+        );
+      }).join('');
+    }
+
+    function getActiveIntellisense(str, caretPos) {
+      const val = String(str === undefined ? getActiveFormulaText() : str);
+      if (!val || ui.intelliDismissedVal === val) return null;
+      return getIntellisenseContext(val, caretPos);
+    }
+
+    function bindIntellisenseItemEvents() {
+      const items = containerEl.querySelectorAll('[data-xintelli-fn]');
+      for (let i = 0; i < items.length; i += 1) {
+        items[i].addEventListener('mousedown', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        });
+        items[i].addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const fn = this.getAttribute('data-xintelli-fn');
+          if (fn) applyIntellisenseChoice(fn);
+        });
+      }
+    }
+
+    function updateIntellisenseInPlace(str, caretPos) {
+      const val = String(str === undefined ? getActiveFormulaText() : str);
+      if (ui.intelliDismissedVal !== null && ui.intelliDismissedVal !== val) {
+        ui.intelliDismissedVal = null;
+      }
+      const listEl = containerEl.querySelector('[data-role="excel-intellisense"]');
+      if (!listEl) return;
+      const ctx = getActiveIntellisense(val, caretPos);
+      if (!ctx) {
+        listEl.style.display = 'none';
+        listEl.innerHTML = '';
+        ui.intelliIdx = 0;
+        return;
+      }
+      if (ui.intelliIdx >= ctx.matches.length) ui.intelliIdx = 0;
+      listEl.innerHTML = buildIntellisenseItemsHtml(ctx, ui.intelliIdx);
+      listEl.style.display = 'flex';
+      bindIntellisenseItemEvents();
+    }
+
+    function applyIntellisenseChoice(fnName, targetInpOpt) {
+      const inlineInp = containerEl.querySelector('[data-xinput="inline-cell"]');
+      const barInp = containerEl.querySelector('[data-xinput="formula"]');
+      const activeInp = targetInpOpt || (ui.inlineEditCell && inlineInp ? inlineInp : barInp);
+      const curVal = activeInp ? activeInp.value : getActiveFormulaText();
+      const caret = activeInp && typeof activeInp.selectionStart === 'number' ? activeInp.selectionStart : curVal.length;
+      const completedRes = completeIntellisenseToken(curVal, caret, fnName);
+      ui.intelliDismissedVal = null;
+      ui.intelliIdx = 0;
+      if (ui.inlineEditCell && inlineInp) {
+        inlineInp.value = completedRes.text;
+        ui.inlineDraft = { ref: ui.inlineEditCell, value: completedRes.text };
+        if (barInp) barInp.value = completedRes.text;
+        inlineInp.focus();
+        inlineInp.setSelectionRange(completedRes.caretPos, completedRes.caretPos);
+      } else {
+        ui.formulaDraft = completedRes.text;
+        if (barInp) {
+          barInp.value = completedRes.text;
+          barInp.focus();
+          barInp.setSelectionRange(completedRes.caretPos, completedRes.caretPos);
+        }
+        const activeCellBtn = containerEl.querySelector('[data-cell-ref="' + state.selectedCell + '"]');
+        if (activeCellBtn) activeCellBtn.textContent = completedRes.text;
+      }
+      updateFormulaRefHighlights(completedRes.text, completedRes.caretPos);
+    }
+
+    function updateFormulaRefHighlights(str, caretPos) {
       const refs = extractReferencedCells(str);
       const btns = containerEl.querySelectorAll('[data-cell-ref]');
       for (let i = 0; i < btns.length; i += 1) {
@@ -1170,7 +1627,7 @@
       }
       const badge = containerEl.querySelector('[data-xformula-badge="true"]');
       if (badge) {
-        badge.style.display = (isFormulaPointMode() || hasUnclosedFormulaParen()) ? 'inline-flex' : 'none';
+        badge.style.display = (isFormulaPointMode() || hasUnclosedFormulaParen(str)) ? 'inline-flex' : 'none';
       }
       const hintEl = containerEl.querySelector('[data-role="excel-syntax-hint"]');
       if (hintEl) {
@@ -1193,6 +1650,55 @@
           hintEl.textContent = hintTxt;
         }
       }
+      updateIntellisenseInPlace(str, caretPos);
+    }
+
+    function updateDragSelectionInPlace() {
+      const selPos = parseRef(state.selectedCell) || { col: 0, row: 1 };
+      const rb = rangeBounds() || { c1: selPos.col, c2: selPos.col, r1: selPos.row, r2: selPos.row };
+      const hasRange = Boolean(ui.selRange) && (rb.c1 !== rb.c2 || rb.r1 !== rb.r2);
+      const btns = containerEl.querySelectorAll('[data-cell-ref]');
+      for (let i = 0; i < btns.length; i += 1) {
+        const r = btns[i].getAttribute('data-cell-ref');
+        const p = parseRef(r);
+        const inR = Boolean(hasRange && p && p.col >= rb.c1 && p.col <= rb.c2 && p.row >= rb.r1 && p.row <= rb.r2);
+        btns[i].classList.toggle('is-selected', r === state.selectedCell);
+        btns[i].classList.toggle('excel-cell-btn--in-range', inR && r !== state.selectedCell);
+        btns[i].setAttribute('aria-selected', String(r === state.selectedCell || inR));
+      }
+      const nb = containerEl.querySelector('[data-xinput="namebox"]');
+      if (nb) nb.value = rangeLabel();
+      const statsEl = containerEl.querySelector('[data-xstats="true"]');
+      if (statsEl && hasRange) {
+        const computed = computeForDisplay();
+        const refs = rangeRefs();
+        let filled = 0;
+        let nCnt = 0;
+        let nSum = 0;
+        for (let i = 0; i < refs.length; i += 1) {
+          const comp = computed[refs[i]];
+          if (comp && comp.value !== '' && comp.value !== null && comp.value !== undefined) {
+            filled += 1;
+            if (typeof comp.value === 'number' && Number.isFinite(comp.value)) {
+              nCnt += 1;
+              nSum += comp.value;
+            }
+          }
+        }
+        const fmtN = function (n) {
+          return Number.isInteger(n) ? String(n) : (Math.round(n * 100) / 100).toFixed(2).replace('.', ',');
+        };
+        const avgStr = nCnt > 0 ? fmtN(nSum / nCnt) : '—';
+        const sumStr = nCnt > 0 ? fmtN(nSum) : '—';
+        if (typeof statsEl.appendChild === 'function') {
+          statsEl.innerHTML =
+            '<span>Gemiddelde: <strong>' + escapeHtml(avgStr) + '</strong></span>' +
+            '<span>Aantal: <strong>' + filled + '</strong></span>' +
+            '<span>Som: <strong>' + escapeHtml(sumStr) + '</strong></span>';
+        } else {
+          statsEl.textContent = 'Gemiddelde: ' + avgStr + ' Aantal: ' + filled + ' Som: ' + sumStr;
+        }
+      }
     }
 
     function clearFillPreviewInPlace() {
@@ -1203,6 +1709,24 @@
     }
 
     function handleDocMouseMove(ev) {
+      if (destroyed) return;
+      if (ui.resizingCol) {
+        const nextW = Math.max(52, Math.min(360, Math.round(ui.resizingCol.startW + ((ev.clientX || 0) - ui.resizingCol.startX))));
+        ui.colWidths[ui.resizingCol.col] = nextW;
+        const thEl = containerEl.querySelector('[data-xcol-th="' + ui.resizingCol.col + '"]');
+        if (thEl && thEl.style) {
+          thEl.style.width = nextW + 'px';
+          thEl.style.minWidth = nextW + 'px';
+        }
+        const tdEls = containerEl.querySelectorAll('[data-xcol-td="' + ui.resizingCol.col + '"]');
+        for (let ti = 0; ti < tdEls.length; ti += 1) {
+          if (tdEls[ti].style) {
+            tdEls[ti].style.width = nextW + 'px';
+            tdEls[ti].style.minWidth = nextW + 'px';
+          }
+        }
+        return;
+      }
       if (!ui.draggingFill) return;
       const col = ui.draggingFill.col;
       let targetRow = ui.draggingFill.startRow;
@@ -1227,6 +1751,30 @@
     }
 
     function handleDocMouseUp() {
+      if (destroyed) return;
+      if (ui.resizingCol) {
+        ui.resizingCol = null;
+        render();
+        return;
+      }
+      if (ui.draggingCells) {
+        const cDrag = ui.draggingCells;
+        ui.draggingCells = null;
+        if (cDrag.moved) {
+          ui.skipNextCellClick = cDrag.focus || '';
+          setTimeout(function () { ui.skipNextCellClick = ''; }, 0);
+          if (cDrag.isFormulaMode) {
+            const inlineInp = containerEl.querySelector('[data-xinput="inline-cell"]');
+            const barInp = containerEl.querySelector('[data-xinput="formula"]');
+            if (ui.inlineEditCell && inlineInp) inlineInp.focus();
+            else if (barInp) barInp.focus();
+          } else {
+            ui.focusCellRef = state.selectedCell;
+            render();
+          }
+        }
+        return;
+      }
       if (!ui.draggingFill) return;
       const drag = ui.draggingFill;
       ui.draggingFill = null;
@@ -1237,13 +1785,212 @@
       }
     }
 
-    if (typeof document !== 'undefined') {
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
       document.addEventListener('mousemove', handleDocMouseMove);
       document.addEventListener('mouseup', handleDocMouseUp);
     }
 
+    function snapshotCurrentSheetFields() {
+      return {
+        sheetName: state.sheetName,
+        rows: state.rows,
+        cols: state.cols,
+        cells: cloneDeep(state.cells),
+        selectedCell: state.selectedCell,
+        tableFormatted: state.tableFormatted,
+        sortState: state.sortState ? cloneDeep(state.sortState) : null,
+        filterState: state.filterState ? cloneDeep(state.filterState) : null,
+        conditionalFormat: state.conditionalFormat ? cloneDeep(state.conditionalFormat) : null,
+        dataValidation: state.dataValidation ? cloneDeep(state.dataValidation) : null,
+        chart: state.chart ? cloneDeep(state.chart) : null,
+        pivot: state.pivot ? cloneDeep(state.pivot) : null,
+        goalSeek: state.goalSeek ? cloneDeep(state.goalSeek) : null,
+        sheetProtected: state.sheetProtected,
+        frozenTopRow: state.frozenTopRow,
+        autoFilledCells: cloneDeep(state.autoFilledCells || []),
+      };
+    }
+
+    function captureUiCellStyles() {
+      return {
+        cellBg: cloneDeep(ui.cellBg),
+        cellBold: cloneDeep(ui.cellBold),
+        cellItalic: cloneDeep(ui.cellItalic),
+        cellUnderline: cloneDeep(ui.cellUnderline),
+        cellAlign: cloneDeep(ui.cellAlign),
+        cellDec: cloneDeep(ui.cellDec),
+        cellBorder: cloneDeep(ui.cellBorder),
+        cellColor: cloneDeep(ui.cellColor),
+      };
+    }
+
+    function applyUiCellStyles(styles) {
+      const s = styles || {};
+      ui.cellBg = cloneDeep(s.cellBg || {});
+      ui.cellBold = cloneDeep(s.cellBold || {});
+      ui.cellItalic = cloneDeep(s.cellItalic || {});
+      ui.cellUnderline = cloneDeep(s.cellUnderline || {});
+      ui.cellAlign = cloneDeep(s.cellAlign || {});
+      ui.cellDec = cloneDeep(s.cellDec || {});
+      ui.cellBorder = cloneDeep(s.cellBorder || {});
+      ui.cellColor = cloneDeep(s.cellColor || {});
+    }
+
+    function syncActiveExtraSheetRecord() {
+      const curId = state.activeSheetId || 'primary';
+      if (curId === 'primary' || !Array.isArray(state.extraSheets)) return;
+      for (let i = 0; i < state.extraSheets.length; i += 1) {
+        if (state.extraSheets[i] && state.extraSheets[i].id === curId) {
+          state.extraSheets[i] = Object.assign({ id: curId }, snapshotCurrentSheetFields());
+          ui.extraSheetStyles[curId] = captureUiCellStyles();
+          break;
+        }
+      }
+    }
+
+    function applySheetRecordToActive(rec) {
+      state.sheetName = String(rec.sheetName || 'Blad1');
+      state.rows = Number(rec.rows) || 7;
+      state.cols = Number(rec.cols) || 5;
+      state.cells = cloneDeep(rec.cells || {});
+      state.selectedCell = String(rec.selectedCell || 'A1').toUpperCase();
+      state.tableFormatted = Boolean(rec.tableFormatted);
+      state.sortState = rec.sortState ? cloneDeep(rec.sortState) : null;
+      state.filterState = rec.filterState ? cloneDeep(rec.filterState) : null;
+      state.conditionalFormat = rec.conditionalFormat ? cloneDeep(rec.conditionalFormat) : null;
+      state.dataValidation = rec.dataValidation ? cloneDeep(rec.dataValidation) : null;
+      state.chart = rec.chart ? cloneDeep(rec.chart) : null;
+      state.pivot = rec.pivot ? cloneDeep(rec.pivot) : null;
+      state.goalSeek = rec.goalSeek ? cloneDeep(rec.goalSeek) : null;
+      state.sheetProtected = Boolean(rec.sheetProtected);
+      state.frozenTopRow = Boolean(rec.frozenTopRow);
+      state.autoFilledCells = cloneDeep(rec.autoFilledCells || []);
+    }
+
+    function switchToSheet(targetId) {
+      const curId = state.activeSheetId || 'primary';
+      if (targetId === curId) return;
+      if (curId === 'primary') {
+        state.primarySheetBackup = snapshotCurrentSheetFields();
+        ui.primarySheetStyles = captureUiCellStyles();
+      } else {
+        syncActiveExtraSheetRecord();
+      }
+      ui.selRange = null;
+      ui.inlineEditCell = null;
+      ui.inlineDraft = null;
+      ui.inlineMode = null;
+      ui.formulaDraft = null;
+      ui.editingSheetTab = false;
+      ui.fxPanelOpen = false;
+      if (targetId === 'primary' && state.primarySheetBackup) {
+        applySheetRecordToActive(state.primarySheetBackup);
+        state.primarySheetBackup = null;
+        state.activeSheetId = 'primary';
+        applyUiCellStyles(ui.primarySheetStyles);
+      } else {
+        const targetSheet = (state.extraSheets || []).find(function (s) { return s && s.id === targetId; });
+        if (!targetSheet) return;
+        applySheetRecordToActive(targetSheet);
+        state.activeSheetId = targetId;
+        applyUiCellStyles(ui.extraSheetStyles[targetId]);
+      }
+      ui.focusCellRef = state.selectedCell;
+      sync('Gewisseld naar werkblad "' + state.sheetName + '".', 'info');
+    }
+
+    function addNewExtraSheet() {
+      if (!Array.isArray(state.extraSheets)) state.extraSheets = [];
+      if (state.extraSheets.length >= 5) {
+        if (api && typeof api.showFeedback === 'function') {
+          api.showFeedback('Er zijn al maximaal 6 werkbladen in deze werkmap geopend.', 'info');
+        }
+        return;
+      }
+      const existingNames = [];
+      const primName = (state.activeSheetId && state.activeSheetId !== 'primary' && state.primarySheetBackup)
+        ? state.primarySheetBackup.sheetName
+        : state.sheetName;
+      existingNames.push(String(primName || '').toLowerCase());
+      for (let i = 0; i < state.extraSheets.length; i += 1) {
+        existingNames.push(String(state.extraSheets[i].sheetName || '').toLowerCase());
+      }
+      let nextNum = state.extraSheets.length + 2;
+      while (existingNames.indexOf(('blad' + nextNum).toLowerCase()) !== -1) {
+        nextNum += 1;
+      }
+      const newId = 'sheet_' + nextNum + '_' + (state.extraSheets.length + 1);
+      const newName = 'Blad' + nextNum;
+      state.extraSheets.push({
+        id: newId,
+        sheetName: newName,
+        rows: 7,
+        cols: 5,
+        cells: {},
+        selectedCell: 'A1',
+        tableFormatted: false,
+        sortState: null,
+        filterState: null,
+        conditionalFormat: null,
+        dataValidation: null,
+        chart: null,
+        pivot: null,
+        goalSeek: null,
+        sheetProtected: false,
+        frozenTopRow: false,
+        autoFilledCells: [],
+      });
+      ui.extraSheetStyles[newId] = {};
+      switchToSheet(newId);
+    }
+
+    function isCellUnlocked(ref) {
+      const key = String(ref || '').toUpperCase();
+      if (Array.isArray(cfg.unlockedCells) && cfg.unlockedCells.some(function (u) { return String(u || '').toUpperCase() === key; })) {
+        return true;
+      }
+      if (state.cells[key] && state.cells[key].unlocked === true) {
+        return true;
+      }
+      const cellKeys = Object.keys(state.cells || {});
+      let hasExplicitLocks = false;
+      for (let i = 0; i < cellKeys.length; i += 1) {
+        if (state.cells[cellKeys[i]] && state.cells[cellKeys[i]].locked) {
+          hasExplicitLocks = true;
+          break;
+        }
+      }
+      if (!hasExplicitLocks) {
+        return false;
+      }
+      return !(state.cells[key] && state.cells[key].locked);
+    }
+
+    function computeFxPreviewResult(formulaStr) {
+      const def = EXCEL_FX_DEFS.find(function (d) { return d.name === ui.fxFn; }) || EXCEL_FX_DEFS[0];
+      const missingReq = def.args.some(function (a) {
+        return a.required && !String(ui.fxArgs[a.key] || '').trim();
+      });
+      if (missingReq) return 'Vul verplichte argumenten in…';
+      const targetKey = String(state.selectedCell || 'A1').toUpperCase();
+      const tempCells = Object.assign({}, state.cells);
+      const prevCell = state.cells[targetKey] || { format: 'general', header: false, locked: false };
+      tempCells[targetKey] = Object.assign({}, prevCell, { raw: formulaStr });
+      const tempState = Object.assign({}, state, {
+        rows: displayRows(),
+        cols: displayCols(),
+        cells: tempCells,
+      });
+      const comp = computeSheet(tempState)[targetKey];
+      if (!comp) return '—';
+      if (comp.error) return comp.error;
+      const disp = formatDisplayValue(comp.value, prevCell.format, ui.cellDec[targetKey]);
+      return disp === '' ? '""' : String(disp);
+    }
+
     function sync(feedbackMsg, feedbackType) {
       if (destroyed) return;
+      syncActiveExtraSheetRecord();
       recordHistory();
       render();
       const res = evaluateMission(state, cfg);
@@ -1272,6 +2019,7 @@
     function commitCellValue(ref, rawInput) {
       const key = String(ref || state.selectedCell).toUpperCase();
       ui.formulaDraft = null;
+      ui.intelliDismissedVal = null;
       if (state.sheetProtected && state.cells[key] && state.cells[key].locked) {
         recordErr('Deze cel is beveiligd (werkbladbeveiliging actief). Hef eerst de beveiliging op of bewerk een ontgrendelde cel.');
         return false;
@@ -1296,9 +2044,11 @@
         if (pos.row > state.rows && pos.row <= displayRows()) state.rows = pos.row;
         if (pos.col + 1 > state.cols && pos.col < displayCols()) state.cols = pos.col + 1;
       }
+      syncActiveExtraSheetRecord();
 
-      // Check anti-hardcoding feedback if rule demands formula on this cell
-      const checks = (cfg && cfg.checks) || {};
+      // Check anti-hardcoding feedback if rule demands formula on this cell (primary mission sheet only)
+      const isOnPrimary = !state.activeSheetId || state.activeSheetId === 'primary';
+      const checks = isOnPrimary ? ((cfg && cfg.checks) || {}) : {};
       const checkKeys = Object.keys(checks);
       const cellFormulaRules = [];
       for (let i = 0; i < checkKeys.length; i += 1) {
@@ -2305,7 +3055,9 @@
       for (let c = 0; c < dCols; c += 1) {
         const activeHdr = c >= rb.c1 && c <= rb.c2;
         const cLet = colIdxToLetter(c);
-        headerCols += '<th scope="col"' + (activeHdr ? ' class="is-active-hdr"' : '') + '><button type="button" class="excel-hdr-btn" data-xhdr-col="' + cLet + '" aria-label="Kolom ' + cLet + ' selecteren" title="Kolom ' + cLet + ' selecteren">' + cLet + '</button></th>';
+        const colW = ui.colWidths[cLet] ? Number(ui.colWidths[cLet]) : 0;
+        const colWStyle = colW ? ' style="width:' + colW + 'px;min-width:' + colW + 'px;"' : '';
+        headerCols += '<th scope="col" data-xcol-th="' + cLet + '"' + (activeHdr ? ' class="is-active-hdr"' : '') + colWStyle + '><button type="button" class="excel-hdr-btn" data-xhdr-col="' + cLet + '" aria-label="Kolom ' + cLet + ' selecteren" title="Kolom ' + cLet + ' selecteren">' + cLet + '</button><span class="excel-col-resizer" data-xcol-resize="' + cLet + '" aria-hidden="true" title="Sleep om kolombreedte aan te passen"></span></th>';
       }
 
       const activeFormulaStr = getActiveFormulaText() || (typeof selCellObj.raw === 'string' && selCellObj.raw.trim().startsWith('=') ? selCellObj.raw : '');
@@ -2358,13 +3110,16 @@
         const activeRowHdr = r >= rb.r1 && r <= rb.r2;
         let rowCells = '<th scope="row"' + (activeRowHdr ? ' class="is-active-hdr"' : '') + '><button type="button" class="excel-hdr-btn" data-xhdr-row="' + r + '" aria-label="Rij ' + r + ' selecteren" title="Rij ' + r + ' selecteren">' + r + '</button></th>';
         for (let c = 0; c < dCols; c += 1) {
-          const ref = colIdxToLetter(c) + String(r);
+          const cLet = colIdxToLetter(c);
+          const colW = ui.colWidths[cLet] ? Number(ui.colWidths[cLet]) : 0;
+          const colWStyle = colW ? ' style="width:' + colW + 'px;min-width:' + colW + 'px;"' : '';
+          const ref = cLet + String(r);
           const cellObj = state.cells[ref] || { raw: '', format: 'general', header: false };
           const comp = computed[ref] || { value: '', error: null };
           const isNumVal = typeof comp.value === 'number' && Number.isFinite(comp.value);
           if (r > 1 && !cellObj.header && isNumVal && r <= state.rows && c < state.cols) {
             if (!isSummaryRow) {
-              const colHdrLow = String((computed[colIdxToLetter(c) + '1'] && computed[colIdxToLetter(c) + '1'].value) || '').toLowerCase();
+              const colHdrLow = String((computed[cLet + '1'] && computed[cLet + '1'].value) || '').toLowerCase();
               const isRateCell = cellObj.format === 'percent' || colHdrLow.indexOf('tarief') !== -1 || colHdrLow.indexOf('rente') !== -1;
               fallbackNumCount += 1;
               fallbackNumSum += comp.value;
@@ -2413,7 +3168,7 @@
           }
           const hasAutoFilterBtn = showAutoFilter && r === 1 && c < state.cols && disp !== '';
           if (hasAutoFilterBtn) classes.push('excel-cell-btn--autofilter');
-          const tdCls = (c >= state.cols || r > state.rows) ? ' class="excel-td--extra"' : '';
+          const tdCls = ((c >= state.cols || r > state.rows) ? ' class="excel-td--extra"' : '') + ' data-xcol-td="' + cLet + '"' + colWStyle;
           if (ui.inlineEditCell === ref) {
             const initVal = ui.inlineInitialText !== null && ui.inlineInitialText !== undefined ? ui.inlineInitialText : cellObj.raw;
             rowCells += '<td' + tdCls + '><input type="text" class="excel-inline-cell-input" data-xinput="inline-cell" data-inline-ref="' + ref + '" value="' + escapeHtml(initVal) + '" aria-label="Cel ' + ref + ' bewerken"></td>';
@@ -2424,7 +3179,7 @@
             const filterCaretHtml = hasAutoFilterBtn
               ? '<span class="excel-autofilter-caret' + (state.filterState && state.filterState.value ? ' is-filtered' : '') + '" aria-hidden="true">▾</span>'
               : '';
-            rowCells += '<td' + tdCls + '><button type="button" class="' + classes.join(' ') + '" role="gridcell" data-cell-ref="' + ref + '" aria-selected="' + (ref === state.selectedCell || inRange) + '" title="Dubbelklik of F2 om te bewerken · Shift+klik selecteert een bereik · Rechtermuisknop voor celmenu"><span class="excel-cell-btn__txt">' + escapeHtml(disp) + '</span>' + filterCaretHtml + '</button>' + handleHtml + '</td>';
+            rowCells += '<td' + tdCls + '><button type="button" class="' + classes.join(' ') + '" role="gridcell" data-cell-ref="' + ref + '" aria-selected="' + (ref === state.selectedCell || inRange) + '" title="Dubbelklik of F2 om te bewerken · Sleep of Shift+klik selecteert een bereik · Rechtermuisknop voor celmenu"><span class="excel-cell-btn__txt">' + escapeHtml(disp) + '</span>' + filterCaretHtml + '</button>' + handleHtml + '</td>';
           }
         }
         bodyRows += '<tr>' + rowCells + '</tr>';
@@ -2442,16 +3197,46 @@
       const avgDisp = statNum > 0 ? (hasRange ? fmtStat(statSumVal / statNum) : (statSumVal / statNum).toFixed(1).replace('.', ',')) : '—';
       const sumDisp = statNum > 0 ? fmtStat(statSumVal) : '—';
 
-      const sheetTabHtml = ui.editingSheetTab
-        ? '<div class="excel-sheet-rename-wrap">' +
-            '<input type="text" class="sim-input" data-xinput="sheet-tab-rename" value="' + escapeHtml(state.sheetName) + '" aria-label="Werkbladnaam wijzigen">' +
-            '<button type="button" class="sim-btn sim-btn--primary" data-xact="save-sheet-tab">Opslaan</button>' +
-            '<button type="button" class="sim-btn" data-xact="cancel-sheet-tab">Annuleren</button>' +
-          '</div>'
-        : '<button type="button" class="excel-sheet-tab" data-xsheet-tab="true" title="Dubbelklik of rechtermuisknop om werkblad te hernoemen">' +
-            '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="13" height="12" rx="2" fill="#e6f4ec" stroke="#107C41" stroke-width="1.4"/><line x1="1.5" y1="6" x2="14.5" y2="6" stroke="#107C41" stroke-width="1.2"/><line x1="6.5" y1="6" x2="6.5" y2="14" stroke="#107C41" stroke-width="1.2"/></svg>' +
-            '<span>' + escapeHtml(state.sheetName) + '</span>' +
-          '</button>';
+      const curSheetId = state.activeSheetId || 'primary';
+      const primaryTabName = (curSheetId !== 'primary' && state.primarySheetBackup)
+        ? state.primarySheetBackup.sheetName
+        : state.sheetName;
+      const allSheetTabs = [{ id: 'primary', sheetName: primaryTabName }];
+      if (Array.isArray(state.extraSheets)) {
+        for (let si = 0; si < state.extraSheets.length; si += 1) {
+          const ex = state.extraSheets[si];
+          if (ex && ex.id) {
+            allSheetTabs.push({
+              id: ex.id,
+              sheetName: ex.id === curSheetId ? state.sheetName : ex.sheetName,
+            });
+          }
+        }
+      }
+      const sheetTabHtml = allSheetTabs.map(function (tab) {
+        if (tab.id === curSheetId) {
+          if (ui.editingSheetTab) {
+            return (
+              '<div class="excel-sheet-rename-wrap">' +
+                '<input type="text" class="sim-input" data-xinput="sheet-tab-rename" value="' + escapeHtml(state.sheetName) + '" aria-label="Werkbladnaam wijzigen">' +
+                '<button type="button" class="sim-btn sim-btn--primary" data-xact="save-sheet-tab">Opslaan</button>' +
+                '<button type="button" class="sim-btn" data-xact="cancel-sheet-tab">Annuleren</button>' +
+              '</div>'
+            );
+          }
+          return (
+            '<button type="button" class="excel-sheet-tab is-active" data-xsheet-tab="true" aria-current="page" title="Dubbelklik of rechtermuisknop om werkblad te hernoemen">' +
+              '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2" width="13" height="12" rx="2" fill="#e6f4ec" stroke="#107C41" stroke-width="1.4"/><line x1="1.5" y1="6" x2="14.5" y2="6" stroke="#107C41" stroke-width="1.2"/><line x1="6.5" y1="6" x2="6.5" y2="14" stroke="#107C41" stroke-width="1.2"/></svg>' +
+              '<span>' + escapeHtml(tab.sheetName) + '</span>' +
+            '</button>'
+          );
+        }
+        return (
+          '<button type="button" class="excel-sheet-tab excel-sheet-tab--inactive" data-xact="switch-sheet" data-val="' + escapeHtml(tab.id) + '" title="Wissel naar werkblad ' + escapeHtml(tab.sheetName) + '">' +
+            '<span>' + escapeHtml(tab.sheetName) + '</span>' +
+          '</button>'
+        );
+      }).join('');
 
       const gridClasses = [
         'excel-grid',
@@ -2486,6 +3271,48 @@
         : '';
 
       const formulaValue = ui.formulaDraft !== null ? ui.formulaDraft : selCellObj.raw;
+      const activeFxDef = EXCEL_FX_DEFS.find(function (d) { return d.name === ui.fxFn; }) || EXCEL_FX_DEFS[0];
+      const fxFormulaPreview = ui.fxPanelOpen ? buildFxFormulaString(activeFxDef.name, ui.fxArgs, activeFxDef) : '';
+      const fxResultPreview = ui.fxPanelOpen ? computeFxPreviewResult(fxFormulaPreview) : '';
+      const fxPanelHtml = ui.fxPanelOpen
+        ? '<div class="excel-fx-panel" role="dialog" aria-label="Functie invoegen (fx)">' +
+            '<div class="excel-fx-panel__head">' +
+              '<strong><span class="excel-fx-panel__badge" aria-hidden="true">fx</span> Functie-argumenten — cel ' + escapeHtml(state.selectedCell) + '</strong>' +
+              '<button type="button" class="sim-btn" data-xact="close-fx" aria-label="Functie invoegen sluiten">Sluiten</button>' +
+            '</div>' +
+            '<div class="excel-fx-panel__fn-row">' +
+              '<label class="excel-fx-panel__fn-lbl"><span>Functie kiezen:</span>' +
+                '<select class="sim-select" data-xinput="fx-fn" aria-label="Kies een Excel-functie">' +
+                  EXCEL_FX_DEFS.map(function (fd) {
+                    return '<option value="' + escapeHtml(fd.name) + '"' + (fd.name === activeFxDef.name ? ' selected' : '') + '>' + escapeHtml(fd.name) + '</option>';
+                  }).join('') +
+                '</select>' +
+              '</label>' +
+              '<p class="excel-fx-panel__desc">' + escapeHtml(activeFxDef.desc) + '</p>' +
+            '</div>' +
+            '<div class="excel-fx-panel__args">' +
+              activeFxDef.args.map(function (arg) {
+                return (
+                  '<label class="excel-fx-panel__arg">' +
+                    '<span class="excel-fx-panel__arg-lbl">' + escapeHtml(arg.label) + (arg.required ? ' *' : ' (optioneel)') + '</span>' +
+                    '<input type="text" class="sim-input" data-xfx-arg="' + escapeHtml(arg.key) + '" value="' + escapeHtml(ui.fxArgs[arg.key] || '') + '" placeholder="' + escapeHtml(arg.placeholder) + '" aria-label="' + escapeHtml(arg.label) + '">' +
+                  '</label>'
+                );
+              }).join('') +
+            '</div>' +
+            '<div class="excel-fx-panel__foot">' +
+              '<div class="excel-fx-panel__preview">' +
+                '<span>Formule: <code data-role="excel-fx-formula">' + escapeHtml(fxFormulaPreview) + '</code></span>' +
+                '<span>Resultaat: <strong data-role="excel-fx-result">' + escapeHtml(fxResultPreview) + '</strong></span>' +
+              '</div>' +
+              '<div class="excel-fx-panel__actions">' +
+                '<button type="button" class="sim-btn" data-xact="close-fx">Annuleren</button>' +
+                '<button type="button" class="sim-btn sim-btn--primary" data-xact="insert-fx-commit">Invoegen</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        : '';
+
       const gsDef = cfg.goalSeekConfig || { targetCell: 'B5', targetValue: 200, changingCell: 'B2' };
       const gsTargetCellKey = String(gsDef.targetCell || 'B5').toUpperCase();
       const gsCurComp = computed[gsTargetCellKey];
@@ -2596,26 +3423,35 @@
           dataValBarHtml +
           commentsHtml +
           (ui.showFormulaBar
-            ? '<div class="excel-formulabar">' +
-                '<input type="text" class="sim-input excel-namebox" data-xinput="namebox" data-xnamebox="true" value="' + escapeHtml(rangeLabel()) + '" aria-label="Naamvak: typ cel of bereik (bijv. C4 of A1:B4) en druk op Enter" title="Naamvak: typ cel of bereik en druk op Enter">' +
-                '<div class="excel-fb-tools" role="group" aria-label="Formulebalk knoppen">' +
-                  '<button type="button" class="excel-fx excel-fx--cancel" data-xact="cancel-formula" title="Annuleren (Esc)" aria-label="Bewerking annuleren">' + ico('cancel', 13) + '</button>' +
-                  '<button type="button" class="excel-fx" data-xact="focus-fx" title="Functie invoegen (=)" aria-label="Functie invoegen">fx</button>' +
-                '</div>' +
-                '<input type="text" class="sim-input excel-formula-input" data-xinput="formula" value="' + escapeHtml(formulaValue) + '" placeholder="Typ een getal of formule, bijv. =SOM(B2:B4)" aria-label="Formulebalk voor cel ' + escapeHtml(state.selectedCell) + '">' +
-                '<span class="excel-formula-mode-badge" data-xformula-badge="true" style="display:' + ((isFormulaPointMode() || hasUnclosedFormulaParen()) ? 'inline-flex' : 'none') + ';">Klik cellen aan</span>' +
-                '<button type="button" class="sim-btn sim-btn--primary excel-fb-commit" data-xact="commit-formula" title="Invoeren (✓)">' + ico('check', 14) + '<span>Invoeren</span></button>' +
-              '</div>' +
-              (function () {
+            ? (function () {
                 const formulaForHint = getActiveFormulaText() || formulaValue;
                 const activeCtx = getActiveSyntaxContext(formulaForHint);
                 const activeSyntaxHtml = activeCtx ? buildSyntaxHintHtml(formulaForHint) : '';
-                return '<div class="excel-syntax-hint" data-role="excel-syntax-hint" data-active-arg="' + (activeCtx ? activeCtx.argIndex : '') + '" role="status" aria-live="polite" style="display:' + (activeCtx ? 'flex' : 'none') + ';">' +
-                  '<span class="excel-syntax-hint__badge" aria-hidden="true">fx</span>' +
-                  '<span class="excel-syntax-hint__text" data-role="excel-syntax-hint-text">' + activeSyntaxHtml + '</span>' +
-                '</div>';
+                const initIntelliCtx = (ui.inlineEditCell || ui.formulaDraft !== null) ? getActiveIntellisense(formulaForHint) : null;
+                return (
+                  '<div class="excel-formulabar-wrap">' +
+                    '<div class="excel-formulabar">' +
+                      '<input type="text" class="sim-input excel-namebox" data-xinput="namebox" data-xnamebox="true" value="' + escapeHtml(rangeLabel()) + '" aria-label="Naamvak: typ cel of bereik (bijv. C4 of A1:B4) en druk op Enter" title="Naamvak: typ cel of bereik en druk op Enter">' +
+                      '<div class="excel-fb-tools" role="group" aria-label="Formulebalk knoppen">' +
+                        '<button type="button" class="excel-fx excel-fx--cancel" data-xact="cancel-formula" title="Annuleren (Esc)" aria-label="Bewerking annuleren">' + ico('cancel', 13) + '</button>' +
+                        '<button type="button" class="excel-fx excel-fx-btn" data-xact="open-fx" aria-expanded="' + Boolean(ui.fxPanelOpen) + '" title="Functie invoegen (fx)" aria-label="Functie invoegen (fx)">fx</button>' +
+                      '</div>' +
+                      '<input type="text" class="sim-input excel-formula-input" data-xinput="formula" value="' + escapeHtml(formulaValue) + '" placeholder="Typ een getal of formule, bijv. =SOM(B2:B4)" aria-label="Formulebalk voor cel ' + escapeHtml(state.selectedCell) + '">' +
+                      '<span class="excel-formula-mode-badge" data-xformula-badge="true" style="display:' + ((isFormulaPointMode() || hasUnclosedFormulaParen()) ? 'inline-flex' : 'none') + ';">Klik cellen aan</span>' +
+                      '<button type="button" class="sim-btn sim-btn--primary excel-fb-commit" data-xact="commit-formula" title="Invoeren (✓)">' + ico('check', 14) + '<span>Invoeren</span></button>' +
+                    '</div>' +
+                    '<div class="excel-intellisense" data-role="excel-intellisense" role="listbox" aria-label="Formule-suggesties" style="display:' + (initIntelliCtx ? 'flex' : 'none') + ';">' +
+                      (initIntelliCtx ? buildIntellisenseItemsHtml(initIntelliCtx, ui.intelliIdx) : '') +
+                    '</div>' +
+                  '</div>' +
+                  fxPanelHtml +
+                  '<div class="excel-syntax-hint" data-role="excel-syntax-hint" data-active-arg="' + (activeCtx ? activeCtx.argIndex : '') + '" role="status" aria-live="polite" style="display:' + (activeCtx ? 'flex' : 'none') + ';">' +
+                    '<span class="excel-syntax-hint__badge" aria-hidden="true">fx</span>' +
+                    '<span class="excel-syntax-hint__text" data-role="excel-syntax-hint-text">' + activeSyntaxHtml + '</span>' +
+                  '</div>'
+                );
               }())
-            : '') +
+            : fxPanelHtml) +
           '<div class="' + gridScrollCls + '">' +
             (ui.sheetView === 'layout' ? '<div class="excel-page-header" aria-hidden="true">Klik om koptekst toe te voegen</div>' : '') +
             '<table class="' + gridClasses + '" role="grid" aria-label="Excel werkblad ' + escapeHtml(state.sheetName) + '" style="--xl-zoom:' + zoomFactor + ';">' +
@@ -2627,7 +3463,7 @@
           '<div class="excel-sheetbar" aria-label="Werkbladtabbladen">' +
             '<span class="excel-sheet-nav" aria-hidden="true"><span>◀</span><span>▶</span></span>' +
             '<div class="excel-sheet-tabs">' + sheetTabHtml + '</div>' +
-            '<button type="button" class="excel-sheet-add" data-xact="new-sheet" title="Nieuw blad (Shift+F11)" aria-label="Nieuw blad">+</button>' +
+            '<button type="button" class="excel-sheet-add" data-xact="add-sheet" title="Nieuw werkblad toevoegen (Shift+F11)" aria-label="Nieuw werkblad toevoegen">+</button>' +
           '</div>' +
           (extrasHtml ? '<div class="excel-extras">' + extrasHtml + '</div>' : '') +
           renderContextMenu() +
@@ -2656,7 +3492,14 @@
         '</div>';
 
       wireEvents();
-      if (ui.focusGoalSeek) {
+      if (ui.focusFxArg) {
+        ui.focusFxArg = false;
+        const firstFxInp = containerEl.querySelector('[data-xfx-arg]');
+        if (firstFxInp) {
+          firstFxInp.focus();
+          firstFxInp.select();
+        }
+      } else if (ui.focusGoalSeek) {
         ui.focusGoalSeek = false;
         const gsInp = containerEl.querySelector('[data-xinput="gs-target-val"]');
         if (gsInp) gsInp.focus();
@@ -2701,7 +3544,7 @@
         const targetBtn = containerEl.querySelector('[data-cell-ref="' + ui.focusCellRef + '"]');
         ui.focusCellRef = null;
         if (targetBtn) targetBtn.focus();
-      } else if (ui.hadFocus && !ui.activeDialog && !ui.shareOpen && !ui.findOpen && typeof document !== 'undefined' && (!document.activeElement || document.activeElement === document.body)) {
+      } else if (ui.hadFocus && !ui.activeDialog && !ui.fxPanelOpen && !ui.shareOpen && !ui.findOpen && typeof document !== 'undefined' && (!document.activeElement || document.activeElement === document.body)) {
         // Net als in Excel blijft het toetsenbord op het werkblad nadat je een lintknop gebruikt.
         const selBtn = containerEl.querySelector('[data-cell-ref="' + state.selectedCell + '"]');
         if (selBtn) selBtn.focus({ preventScroll: true });
@@ -2796,31 +3639,199 @@
         return false;
       }
 
+      const colResizers = containerEl.querySelectorAll('[data-xcol-resize]');
+      for (let i = 0; i < colResizers.length; i += 1) {
+        colResizers[i].addEventListener('mousedown', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const col = this.getAttribute('data-xcol-resize');
+          if (!col) return;
+          const thEl = containerEl.querySelector('[data-xcol-th="' + col + '"]');
+          const rectW = (thEl && typeof thEl.getBoundingClientRect === 'function')
+            ? Math.round(thEl.getBoundingClientRect().width)
+            : 0;
+          const curW = ui.colWidths[col] || rectW || 104;
+          ui.resizingCol = { col, startX: ev.clientX || 0, startW: curW };
+        });
+        colResizers[i].addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        });
+      }
+
+      bindIntellisenseItemEvents();
+      const intelliBox = containerEl.querySelector('[data-role="excel-intellisense"]');
+      if (intelliBox) {
+        intelliBox.addEventListener('mousedown', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+        });
+        intelliBox.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const tgt = ev.target;
+          const btn = (tgt && typeof tgt.closest === 'function')
+            ? tgt.closest('[data-xintelli-fn]')
+            : (tgt && tgt.getAttribute && tgt.getAttribute('data-xintelli-fn') ? tgt : null);
+          if (btn) {
+            const fn = btn.getAttribute('data-xintelli-fn');
+            if (fn) applyIntellisenseChoice(fn);
+          }
+        });
+      }
+
+      const fxFnSel = containerEl.querySelector('[data-xinput="fx-fn"]');
+      if (fxFnSel) {
+        fxFnSel.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        fxFnSel.addEventListener('change', function () {
+          ui.fxFn = this.value || 'SOM';
+          ui.fxArgs = {};
+          ui.focusFxArg = true;
+          render();
+        });
+      }
+
+      const fxArgInps = containerEl.querySelectorAll('[data-xfx-arg]');
+      for (let i = 0; i < fxArgInps.length; i += 1) {
+        fxArgInps[i].addEventListener('click', function (ev) { ev.stopPropagation(); });
+        fxArgInps[i].addEventListener('input', function () {
+          const argKey = this.getAttribute('data-xfx-arg');
+          if (argKey) ui.fxArgs[argKey] = this.value;
+          const previewStr = buildFxFormulaString(ui.fxFn, ui.fxArgs);
+          const fCode = containerEl.querySelector('[data-role="excel-fx-formula"]');
+          if (fCode) fCode.textContent = previewStr;
+          const rStrong = containerEl.querySelector('[data-role="excel-fx-result"]');
+          if (rStrong) rStrong.textContent = computeFxPreviewResult(previewStr);
+          updateFormulaRefHighlights(previewStr);
+        });
+        fxArgInps[i].addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter') {
+            ev.preventDefault();
+            const commitBtn = containerEl.querySelector('[data-xact="insert-fx-commit"]');
+            if (commitBtn) commitBtn.click();
+          } else if (ev.key === 'Escape') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            ui.fxPanelOpen = false;
+            ui.focusCellRef = state.selectedCell;
+            render();
+          }
+        });
+      }
+
       const cellBtns = containerEl.querySelectorAll('[data-cell-ref]');
       for (let i = 0; i < cellBtns.length; i += 1) {
         cellBtns[i].addEventListener('mousedown', function (ev) {
-          if (isFormulaPointMode() || hasUnclosedFormulaParen() || ev.shiftKey) {
+          if (ev.button !== undefined && ev.button !== 0) return;
+          ui.skipNextCellClick = '';
+          const ref = this.getAttribute('data-cell-ref');
+          const activeFormula = getActiveFormulaText();
+          const pointMode = isFormulaPointMode();
+          const unclosedParen = !pointMode && hasUnclosedFormulaParen(activeFormula);
+          if (pointMode || unclosedParen || ev.shiftKey) {
             ev.preventDefault();
+          }
+          if (!ref || ev.shiftKey) return;
+          if ((pointMode || unclosedParen) && (ui.inlineEditCell || ui.formulaDraft !== null)) {
+            let prefix = activeFormula;
+            if (!pointMode) {
+              const trimmedF = activeFormula.trimEnd();
+              const trailingRangeM = /\$?[A-Z]+\$?\d+\s*:\s*\$?[A-Z]+\$?\d+$/i.exec(trimmedF);
+              const trailingRefM = /\$?[A-Z]+\$?\d+$/i.exec(trimmedF);
+              if (trailingRangeM) {
+                prefix = trimmedF.slice(0, trailingRangeM.index);
+              } else if (trailingRefM) {
+                prefix = trimmedF.slice(0, trailingRefM.index);
+              } else {
+                prefix = trimmedF + ';';
+              }
+            }
+            ui.draggingCells = {
+              anchor: ref,
+              focus: ref,
+              moved: false,
+              isFormulaMode: true,
+              formulaPrefix: prefix,
+              formulaSuffix: '',
+              flushed: true,
+            };
+          } else if (!ui.inlineEditCell) {
+            ui.draggingCells = {
+              anchor: ref,
+              focus: ref,
+              moved: false,
+              isFormulaMode: false,
+              formulaPrefix: '',
+              formulaSuffix: '',
+              flushed: false,
+            };
           }
         });
         cellBtns[i].addEventListener('mouseenter', function () {
-          if (!ui.draggingFill) return;
           const ref = this.getAttribute('data-cell-ref');
-          const m = /^([A-Z]+)(\d+)$/.exec(ref || '');
-          if (!m || m[1] !== ui.draggingFill.col) return;
-          const r = parseInt(m[2], 10);
-          if (r >= ui.draggingFill.startRow) {
-            ui.draggingFill.endRow = r;
-            if (r > ui.draggingFill.startRow) ui.draggingFill.moved = true;
-            clearFillPreviewInPlace();
-            for (let row = ui.draggingFill.startRow + 1; row <= r; row += 1) {
-              const targetBtn = containerEl.querySelector('[data-cell-ref="' + ui.draggingFill.col + row + '"]');
-              if (targetBtn) targetBtn.classList.add('excel-cell-btn--fill-preview');
+          if (ui.draggingFill) {
+            const m = /^([A-Z]+)(\d+)$/.exec(ref || '');
+            if (!m || m[1] !== ui.draggingFill.col) return;
+            const r = parseInt(m[2], 10);
+            if (r >= ui.draggingFill.startRow) {
+              ui.draggingFill.endRow = r;
+              if (r > ui.draggingFill.startRow) ui.draggingFill.moved = true;
+              clearFillPreviewInPlace();
+              for (let row = ui.draggingFill.startRow + 1; row <= r; row += 1) {
+                const targetBtn = containerEl.querySelector('[data-cell-ref="' + ui.draggingFill.col + row + '"]');
+                if (targetBtn) targetBtn.classList.add('excel-cell-btn--fill-preview');
+              }
             }
+            return;
+          }
+          if (!ui.draggingCells || !ref) return;
+          if (ref !== ui.draggingCells.anchor) {
+            ui.draggingCells.moved = true;
+          }
+          ui.draggingCells.focus = ref;
+          if (!ui.draggingCells.moved) return;
+          if (ui.draggingCells.isFormulaMode) {
+            const pa = parseRef(ui.draggingCells.anchor);
+            const pf = parseRef(ref);
+            if (!pa || !pf) return;
+            const r1 = colIdxToLetter(Math.min(pa.col, pf.col)) + Math.min(pa.row, pf.row);
+            const r2 = colIdxToLetter(Math.max(pa.col, pf.col)) + Math.max(pa.row, pf.row);
+            const rangeTok = r1 === r2 ? r1 : (r1 + ':' + r2);
+            const nextVal = ui.draggingCells.formulaPrefix + rangeTok + ui.draggingCells.formulaSuffix;
+            const barInp = containerEl.querySelector('[data-xinput="formula"]');
+            const inlineInp = containerEl.querySelector('[data-xinput="inline-cell"]');
+            if (ui.inlineEditCell && inlineInp) {
+              inlineInp.value = nextVal;
+              ui.inlineDraft = { ref: ui.inlineEditCell, value: nextVal };
+              if (barInp) barInp.value = nextVal;
+            } else {
+              ui.formulaDraft = nextVal;
+              if (barInp) barInp.value = nextVal;
+              const activeCellBtn = containerEl.querySelector('[data-cell-ref="' + state.selectedCell + '"]');
+              if (activeCellBtn) activeCellBtn.textContent = nextVal;
+            }
+            updateFormulaRefHighlights(nextVal);
+          } else {
+            if (!ui.draggingCells.flushed) {
+              ui.draggingCells.flushed = true;
+              flushPendingCellDraft();
+            }
+            ui.contextMenu = null;
+            ui.openMenu = null;
+            state.selectedCell = ui.draggingCells.anchor;
+            ui.selRange = ref === ui.draggingCells.anchor ? null : { anchor: ui.draggingCells.anchor, focus: ref };
+            updateDragSelectionInPlace();
           }
         });
         cellBtns[i].addEventListener('click', function (ev) {
           const ref = this.getAttribute('data-cell-ref');
+          if (ui.skipNextCellClick) {
+            const skipRef = ui.skipNextCellClick;
+            ui.skipNextCellClick = '';
+            if (skipRef === true || skipRef === ref) {
+              ev.stopPropagation();
+              return;
+            }
+          }
           const activeFormula = getActiveFormulaText();
           const pointMode = isFormulaPointMode();
           const unclosedParen = !pointMode && hasUnclosedFormulaParen(activeFormula);
@@ -2993,19 +4004,53 @@
         });
       }
 
-      // Inline cell editor input (live 2-way sync with formula bar + live cell ref highlights)
+      // Inline cell editor input (live 2-way sync with formula bar + live cell ref highlights + IntelliSense)
       const inlineCellInp = containerEl.querySelector('[data-xinput="inline-cell"]');
       if (inlineCellInp) {
-        inlineCellInp.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        inlineCellInp.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const caret = typeof this.selectionStart === 'number' ? this.selectionStart : this.value.length;
+          updateIntellisenseInPlace(this.value, caret);
+        });
         inlineCellInp.addEventListener('input', function () {
           const ref = this.getAttribute('data-inline-ref') || state.selectedCell;
           ui.inlineDraft = { ref, value: this.value };
           const barInp = containerEl.querySelector('[data-xinput="formula"]');
           if (barInp) barInp.value = this.value;
-          updateFormulaRefHighlights(this.value);
+          const caret = typeof this.selectionStart === 'number' ? this.selectionStart : this.value.length;
+          updateFormulaRefHighlights(this.value, caret);
         });
         inlineCellInp.addEventListener('keydown', function (ev) {
           const ref = this.getAttribute('data-inline-ref') || state.selectedCell;
+          const caret = typeof this.selectionStart === 'number' ? this.selectionStart : this.value.length;
+          const intelliCtx = getActiveIntellisense(this.value, caret);
+          if (intelliCtx) {
+            if (ev.key === 'Tab') {
+              ev.preventDefault();
+              const chosen = intelliCtx.matches[Math.max(0, Math.min(intelliCtx.matches.length - 1, ui.intelliIdx))] || intelliCtx.matches[0];
+              applyIntellisenseChoice(chosen.name, this);
+              return;
+            }
+            if (ev.key === 'ArrowDown') {
+              ev.preventDefault();
+              ui.intelliIdx = (ui.intelliIdx + 1) % intelliCtx.matches.length;
+              updateIntellisenseInPlace(this.value, caret);
+              return;
+            }
+            if (ev.key === 'ArrowUp') {
+              ev.preventDefault();
+              ui.intelliIdx = (ui.intelliIdx - 1 + intelliCtx.matches.length) % intelliCtx.matches.length;
+              updateIntellisenseInPlace(this.value, caret);
+              return;
+            }
+            if (ev.key === 'Escape') {
+              ev.preventDefault();
+              ev.stopPropagation();
+              ui.intelliDismissedVal = this.value;
+              updateIntellisenseInPlace(this.value, caret);
+              return;
+            }
+          }
           const inlineArrows = { ArrowDown: [1, 0], ArrowUp: [-1, 0], ArrowRight: [0, 1], ArrowLeft: [0, -1] };
           if (inlineArrows[ev.key] && ui.inlineMode === 'enter' && !ev.shiftKey && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !String(this.value).trim().startsWith('=')) {
             // Modus Invoeren: pijltoets bevestigt en gaat naar de buurcel (zoals in Excel).
@@ -3039,7 +4084,7 @@
               ui.formulaDraft = toggled.text;
               const fBar = containerEl.querySelector('[data-xinput="formula"]');
               if (fBar) fBar.value = toggled.text;
-              updateFormulaRefHighlights(toggled.text);
+              updateFormulaRefHighlights(toggled.text, toggled.caretPos);
             }
           } else if (ev.key === 'Tab') {
             ev.preventDefault();
@@ -3242,6 +4287,11 @@
             sync('Kolomgrafiek ingevoegd (Alt+F1). Pas eventueel de titel en alt-tekst aan.');
             return;
           }
+          if (ev.shiftKey && !mod && !ev.altKey && !inField && ev.key === 'F11') {
+            ev.preventDefault();
+            addNewExtraSheet();
+            return;
+          }
           if (ev.altKey && !mod && !inField && (ev.key === '=' || ev.code === 'Equal')) {
             ev.preventDefault();
             autoSumAction();
@@ -3262,11 +4312,12 @@
             render();
             return;
           }
-          if (ev.key === 'Escape' && (ui.contextMenu || ui.openMenu || ui.inlineEditCell || ui.editingSheetTab || ui.activeDialog || ui.findOpen || ui.shareOpen)) {
+          if (ev.key === 'Escape' && (ui.contextMenu || ui.openMenu || ui.inlineEditCell || ui.editingSheetTab || ui.activeDialog || ui.fxPanelOpen || ui.findOpen || ui.shareOpen)) {
             ev.preventDefault();
             ui.contextMenu = null;
             ui.openMenu = null;
             ui.activeDialog = null;
+            ui.fxPanelOpen = false;
             ui.findOpen = false;
             ui.shareOpen = false;
             ui.inlineEditCell = null;
@@ -3281,7 +4332,11 @@
 
       const fInput = containerEl.querySelector('[data-xinput="formula"]');
       if (fInput) {
-        fInput.addEventListener('click', function (ev) { ev.stopPropagation(); });
+        fInput.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          const caret = typeof this.selectionStart === 'number' ? this.selectionStart : this.value.length;
+          updateIntellisenseInPlace(this.value, caret);
+        });
         fInput.addEventListener('input', function () {
           ui.formulaDraft = this.value;
           const activeCellBtn = containerEl.querySelector('[data-cell-ref="' + state.selectedCell + '"]');
@@ -3293,9 +4348,39 @@
             inlineInp.value = this.value;
             ui.inlineDraft = { ref: state.selectedCell, value: this.value };
           }
-          updateFormulaRefHighlights(this.value);
+          const caret = typeof this.selectionStart === 'number' ? this.selectionStart : this.value.length;
+          updateFormulaRefHighlights(this.value, caret);
         });
         fInput.addEventListener('keydown', function (ev) {
+          const caret = typeof this.selectionStart === 'number' ? this.selectionStart : this.value.length;
+          const intelliCtx = getActiveIntellisense(this.value, caret);
+          if (intelliCtx) {
+            if (ev.key === 'Tab') {
+              ev.preventDefault();
+              const chosen = intelliCtx.matches[Math.max(0, Math.min(intelliCtx.matches.length - 1, ui.intelliIdx))] || intelliCtx.matches[0];
+              applyIntellisenseChoice(chosen.name, this);
+              return;
+            }
+            if (ev.key === 'ArrowDown') {
+              ev.preventDefault();
+              ui.intelliIdx = (ui.intelliIdx + 1) % intelliCtx.matches.length;
+              updateIntellisenseInPlace(this.value, caret);
+              return;
+            }
+            if (ev.key === 'ArrowUp') {
+              ev.preventDefault();
+              ui.intelliIdx = (ui.intelliIdx - 1 + intelliCtx.matches.length) % intelliCtx.matches.length;
+              updateIntellisenseInPlace(this.value, caret);
+              return;
+            }
+            if (ev.key === 'Escape') {
+              ev.preventDefault();
+              ev.stopPropagation();
+              ui.intelliDismissedVal = this.value;
+              updateIntellisenseInPlace(this.value, caret);
+              return;
+            }
+          }
           if (ev.key === 'F4') {
             ev.preventDefault();
             const pos = typeof this.selectionStart === 'number' ? this.selectionStart : this.value.length;
@@ -3306,7 +4391,7 @@
               ui.formulaDraft = toggled.text;
               const activeCellBtn = containerEl.querySelector('[data-cell-ref="' + state.selectedCell + '"]');
               if (activeCellBtn) activeCellBtn.textContent = toggled.text;
-              updateFormulaRefHighlights(toggled.text);
+              updateFormulaRefHighlights(toggled.text, toggled.caretPos);
             }
           } else if (ev.key === 'Enter') {
             ev.preventDefault();
@@ -3537,7 +4622,17 @@
           ev.stopPropagation();
           const act = this.getAttribute('data-xact');
           const val = this.getAttribute('data-val');
-          if (act !== 'commit-formula' && act !== 'cancel-formula' && act !== 'cancel-sheet-tab' && act !== 'undo' && act !== 'redo' && act !== 'focus-fx') {
+          if (
+            act !== 'commit-formula' &&
+            act !== 'cancel-formula' &&
+            act !== 'cancel-sheet-tab' &&
+            act !== 'undo' &&
+            act !== 'redo' &&
+            act !== 'focus-fx' &&
+            act !== 'open-fx' &&
+            act !== 'close-fx' &&
+            act !== 'insert-fx-commit'
+          ) {
             flushPendingCellDraft();
           }
           ui.openMenu = null;
@@ -3564,6 +4659,48 @@
             const qEl = containerEl.querySelector('[data-xinput="find-query"]');
             ui.findQuery = qEl ? qEl.value : ui.findQuery;
             runSheetFind(ui.findQuery);
+          } else if (act === 'open-fx') {
+            ui.fxPanelOpen = !ui.fxPanelOpen;
+            if (ui.fxPanelOpen) {
+              ui.showFormulaBar = true;
+              const curRaw = String(getActiveFormulaText() || (state.cells[state.selectedCell] && state.cells[state.selectedCell].raw) || '').trim();
+              const fnMatch = /^=\s*([A-Za-z][A-Za-z.]*)/i.exec(curRaw);
+              if (fnMatch) {
+                const candidate = fnMatch[1].toUpperCase();
+                if (EXCEL_FX_DEFS.some(function (d) { return d.name === candidate; })) {
+                  ui.fxFn = candidate;
+                  ui.fxArgs = {};
+                }
+              }
+              if (ui.selRange && !ui.fxArgs.a0) {
+                const b = rangeBounds();
+                if (b && (b.c1 !== b.c2 || b.r1 !== b.r2)) {
+                  ui.fxArgs.a0 = rangeLabel();
+                }
+              }
+              ui.focusFxArg = true;
+            }
+            render();
+          } else if (act === 'close-fx') {
+            ui.fxPanelOpen = false;
+            ui.focusCellRef = state.selectedCell;
+            render();
+          } else if (act === 'insert-fx-commit') {
+            const activeDef = EXCEL_FX_DEFS.find(function (d) { return d.name === ui.fxFn; }) || EXCEL_FX_DEFS[0];
+            const missingReq = activeDef.args.find(function (a) {
+              return a.required && !String(ui.fxArgs[a.key] || '').trim();
+            });
+            if (missingReq) {
+              recordErr('Vul eerst het verplichte argument "' + missingReq.label + '" in voor ' + activeDef.name + '.');
+              return;
+            }
+            const builtFormula = buildFxFormulaString(activeDef.name, ui.fxArgs, activeDef);
+            ui.fxPanelOpen = false;
+            ui.inlineEditCell = null;
+            ui.inlineDraft = null;
+            ui.inlineMode = null;
+            const okFx = commitCellValue(state.selectedCell, builtFormula);
+            if (!okFx) render();
           } else if (act === 'focus-fx') {
             const curRaw = String((state.cells[state.selectedCell] && state.cells[state.selectedCell].raw) || '');
             ui.showFormulaBar = true;
@@ -3617,11 +4754,10 @@
                 'success',
               );
             }
-          } else if (act === 'new-sheet') {
-            render();
-            if (api && typeof api.showFeedback === 'function') {
-              api.showFeedback('Nieuw blad (Shift+F11): in deze oefening werk je in één werkblad, "' + state.sheetName + '".', 'info');
-            }
+          } else if (act === 'add-sheet' || act === 'new-sheet') {
+            addNewExtraSheet();
+          } else if (act === 'switch-sheet') {
+            switchToSheet(val || 'primary');
           } else if (act === 'sheet-view') {
             ui.sheetView = (val === 'layout' || val === 'pagebreak') ? val : 'normal';
             render();
@@ -3811,6 +4947,15 @@
             const cInp = containerEl.querySelector('[data-xinput="gs-changing-cell"]');
             const tRef = ((tInp && tInp.value.trim()) || gsCfg.targetCell).toUpperCase();
             const cRef = ((cInp && cInp.value.trim()) || gsCfg.changingCell).toUpperCase();
+            if (state.sheetProtected && (!isCellUnlocked(cRef) || !isCellUnlocked(tRef))) {
+              const protWarn = 'Dit werkblad is beveiligd. Hef eerst de bladbeveiliging op om Doelzoeken op vergrendelde cellen uit te voeren.';
+              if (api && typeof api.showFeedback === 'function') {
+                api.showFeedback(protWarn, 'warning');
+              } else {
+                recordErr(protWarn);
+              }
+              return;
+            }
             const rawTargetStr = vInp ? vInp.value.trim() : '';
             if (!rawTargetStr) {
               recordErr('Vul eerst de gewenste doelwaarde in bij "Op waarde" (lees het streefbedrag uit de opdracht).');
@@ -3989,10 +5134,11 @@
         if (destroyed) return;
         const isEsc = ev && ev.type === 'keydown' && ev.key === 'Escape';
         if (isEsc) {
-          if (ui.contextMenu || ui.openMenu || ui.activeDialog || ui.editingSheetTab || ui.findOpen || ui.shareOpen || ui.inlineEditCell || ui.formulaDraft !== null || ui.selRange) {
+          if (ui.contextMenu || ui.openMenu || ui.activeDialog || ui.fxPanelOpen || ui.editingSheetTab || ui.findOpen || ui.shareOpen || ui.inlineEditCell || ui.formulaDraft !== null || ui.selRange) {
             ui.contextMenu = null;
             ui.openMenu = null;
             ui.activeDialog = null;
+            ui.fxPanelOpen = false;
             ui.editingSheetTab = false;
             ui.findOpen = false;
             ui.shareOpen = false;
@@ -4035,6 +5181,18 @@
         ui.formulaDraft = null;
         ui.draggingFill = null;
         ui.skipNextFillClick = false;
+        ui.draggingCells = null;
+        ui.skipNextCellClick = false;
+        ui.resizingCol = null;
+        ui.colWidths = {};
+        ui.intelliIdx = 0;
+        ui.intelliDismissedVal = null;
+        ui.fxPanelOpen = false;
+        ui.fxFn = 'SOM';
+        ui.fxArgs = {};
+        ui.focusFxArg = false;
+        ui.primarySheetStyles = null;
+        ui.extraSheetStyles = {};
         ui.showFormulaBar = true;
         ui.showGridlines = true;
         ui.showHeaders = true;
@@ -4061,7 +5219,7 @@
       destroy: function () {
         destroyed = true;
         cleanupOutside();
-        if (typeof document !== 'undefined') {
+        if (typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
           document.removeEventListener('mousemove', handleDocMouseMove);
           document.removeEventListener('mouseup', handleDocMouseUp);
         }

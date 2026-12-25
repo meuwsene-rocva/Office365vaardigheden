@@ -49,9 +49,10 @@
     let targetLabel = 'Sectie 2 (Vervolgvraag)';
     for (let i = 0; i < qs.length; i += 1) {
       const q = qs[i];
-      if (!q || !q.branchTo) continue;
+      const branchDest = q && (q.branchTo || q.branching);
+      if (!branchDest) continue;
       hasBranching = true;
-      targetLabel = String(q.branchTo);
+      targetLabel = String(branchDest);
       const ans = ansMap[q.id];
       const strAns = ans === undefined || ans === null ? '' : String(ans).trim();
       if (!strAns) continue;
@@ -67,6 +68,63 @@
       }
     }
     return { hasBranching, triggered, answeredAny, targetLabel };
+  }
+
+  function computePreviewBranchPaths(questions, answers) {
+    const qs = Array.isArray(questions) ? questions : [];
+    const ansMap = answers && typeof answers === 'object' ? answers : {};
+    const pathByQ = {};
+    const targetQIds = {};
+    let targetSectionActive = false;
+    let targetEndActive = false;
+
+    for (let i = 0; i < qs.length; i += 1) {
+      const q = qs[i];
+      if (!q) continue;
+      const rawAns = ansMap[q.id];
+      const strAns = rawAns === undefined || rawAns === null ? '' : String(rawAns).trim();
+      const branchDest = q.branchTo || q.branching;
+      if (!strAns || (!branchDest && q.qType !== 'choice')) continue;
+
+      if (branchDest) {
+        let triggersSection = false;
+        if (q.qType === 'rating') {
+          const n = Number(strAns);
+          triggersSection = Number.isFinite(n) && n >= 1 && n <= 3;
+        } else if (q.qType === 'choice') {
+          const opts = Array.isArray(q.options) && q.options.length > 0 ? q.options : ['Optie 1', 'Optie 2'];
+          triggersSection = opts.length <= 1 || strAns !== opts[0];
+        } else {
+          triggersSection = true;
+        }
+
+        if (triggersSection) {
+          targetSectionActive = true;
+          pathByQ[q.id] = '↳ Vertakking actief: springt naar vervolgvraag in ' + String(branchDest) + ' (keuze: "' + strAns + '")';
+        } else if (i + 1 < qs.length) {
+          const nextQ = qs[i + 1];
+          targetQIds[nextQ.id] = true;
+          pathByQ[q.id] = '↳ Vertakking actief: springt naar vervolgvraag ' + (i + 2) + ' — ' + nextQ.text;
+        } else {
+          targetEndActive = true;
+          pathByQ[q.id] = '↳ Vertakking actief: springt naar vervolgvraag / Einde formulier (' + String(branchDest) + ' overgeslagen)';
+        }
+      } else if (q.qType === 'choice') {
+        const opts = Array.isArray(q.options) && q.options.length > 0 ? q.options : ['Optie 1', 'Optie 2'];
+        const optIdx = Math.max(0, opts.indexOf(strAns));
+        if (i + 1 < qs.length) {
+          const targetIdx = Math.min(qs.length - 1, i + 1 + (qs.length > i + 2 ? optIdx : 0));
+          const targetQ = qs[targetIdx];
+          targetQIds[targetQ.id] = true;
+          pathByQ[q.id] = '↳ Vertakking actief: springt naar vervolgvraag ' + (targetIdx + 1) + ' — ' + targetQ.text;
+        } else {
+          targetEndActive = true;
+          pathByQ[q.id] = '↳ Vertakking actief: springt naar vervolgvraag / Verzenden (einde pad voor "' + strAns + '")';
+        }
+      }
+    }
+
+    return { pathByQ, targetQIds, targetSectionActive, targetEndActive };
   }
 
   // Fluent 2-style line icons (20x20 grid, currentColor). Only path/rect/circle so the markup stays light.
@@ -313,7 +371,7 @@
         if (rule.requireAllRequired && !state.forms.questions.every(function (q) { return q.required; })) return false;
         if (rule.requireAnyRequired && !state.forms.questions.some(function (q) { return q.required; })) return false;
         if (rule.requireValidation && !state.forms.questions.some(function (q) { return Boolean(q.validation); })) return false;
-        if (rule.requireBranching && !state.forms.questions.some(function (q) { return Boolean(q.branchTo); })) return false;
+        if (rule.requireBranching && !state.forms.questions.some(function (q) { return Boolean(q.branchTo || q.branching); })) return false;
         if (rule.minSections && state.forms.sections < Number(rule.minSections)) return false;
         return true;
       }
@@ -805,7 +863,7 @@
             '<div class="prod-fq__badges">' +
               '<span class="prod-fq__type">' + ico(QTYPE_ICONS[q.qType] || 'text', 14) + ' ' + escapeHtml(QTYPE_LABELS[q.qType] || q.qType) + '</span>' +
               (q.validation ? '<span class="collab-badge">Beperking: ' + escapeHtml(q.validation) + '</span>' : '') +
-              (q.branchTo ? '<span class="collab-badge collab-badge--warn">Vertakking → ' + escapeHtml(q.branchTo) + '</span>' : '') +
+              ((q.branchTo || q.branching) ? '<span class="collab-badge collab-badge--warn">Vertakking → ' + escapeHtml(q.branchTo || q.branching) + '</span>' : '') +
             '</div>' +
             '<div class="prod-fq__toolbar">' +
               '<select class="collab-select prod-fq__typesel" data-prinput="fm-edit-qtype" data-qid="' + escapeHtml(q.id) + '" aria-label="Vraagtype voor vraag ' + (idx + 1) + '">' +
@@ -823,7 +881,7 @@
                 (ui.openMenu === menuId
                   ? '<div class="collab-menu collab-menu--right" role="menu" aria-label="Vraaginstellingen">' +
                       menuItem('data-pract="fm-val" data-qid="' + escapeHtml(q.id) + '" aria-pressed="' + Boolean(q.validation) + '"', 'Beperkingen: Validatie (1–10)', Boolean(q.validation)) +
-                      menuItem('data-pract="fm-branch" data-qid="' + escapeHtml(q.id) + '" aria-pressed="' + Boolean(q.branchTo) + '"', 'Vertakking instellen', Boolean(q.branchTo)) +
+                      menuItem('data-pract="fm-branch" data-qid="' + escapeHtml(q.id) + '" aria-pressed="' + Boolean(q.branchTo || q.branching) + '"', 'Vertakking instellen', Boolean(q.branchTo || q.branching)) +
                     '</div>'
                   : '') +
               '</div>' +
@@ -856,13 +914,14 @@
         : '';
 
       const branchInfo = evaluateFormsBranching(f.questions, ui.previewAnswers);
+      const livePaths = computePreviewBranchPaths(f.questions, ui.previewAnswers);
       let branchHtml = '';
       if (branchInfo.hasBranching) {
         if (branchInfo.triggered) {
           branchHtml =
-            '<div class="prod-fprev__branch is-active" data-prev-branch="active" role="region" aria-label="Vertakking Sectie 2">' +
-              '<div class="prod-fprev__branch-head"><span class="collab-badge collab-badge--ok">Vertakking actief → Sectie 2 getoond op basis van je antwoord</span></div>' +
-              '<label class="prod-fprev__q">' +
+            '<div class="prod-fprev__branch is-active is-branch-target" data-prev-branch="active" data-branch-target="true" role="region" aria-label="Vertakking Sectie 2">' +
+              '<div class="prod-fprev__branch-head"><span class="collab-badge collab-badge--ok">Vertakking actief → Sectie 2 getoond op basis van je antwoord</span><span class="prod-fprev__target-pill">↳ Actieve vervolgvraag</span></div>' +
+              '<label class="prod-fprev__q is-branch-target">' +
                 '<strong>Vervolgvraag (' + escapeHtml(branchInfo.targetLabel) + '): Wat kan er verbeterd worden?</strong>' +
                 '<input type="text" class="collab-input" data-prinput="fm-prev-branch" value="' + escapeHtml(ui.previewBranchAnswer || '') + '" placeholder="Typ je toelichting voor Sectie 2…" aria-label="Vervolgvraag Sectie 2">' +
               '</label>' +
@@ -891,6 +950,8 @@
             f.questions.map(function (q, idx) {
               const ans = ui.previewAnswers[q.id];
               const errMsg = ui.previewErrors[q.id] || '';
+              const isTargetQ = Boolean(livePaths.targetQIds[q.id]);
+              const activePathMsg = livePaths.pathByQ[q.id] || '';
               let ctrlHtml = '';
               if (q.qType === 'choice') {
                 ctrlHtml = '<div class="prod-fprev__choices">' +
@@ -912,16 +973,17 @@
                 ctrlHtml = '<input type="text" class="collab-input' + (errMsg ? ' prod-input--danger' : '') + '" data-prinput="fm-prev-inp" data-qid="' + escapeHtml(q.id) + '" value="' + escapeHtml(ans || '') + '" placeholder="' + (q.validation ? 'Voer waarde in (' + escapeHtml(q.validation) + ')…' : 'Typ een testantwoord…') + '" aria-label="Testantwoord voor vraag ' + (idx + 1) + '">';
               }
               return (
-                '<div class="prod-fprev__q">' +
-                  '<div><strong>' + (idx + 1) + '. ' + escapeHtml(q.text) + '</strong>' + (q.required ? ' <span class="prod-fq__req" aria-label="Verplicht">*</span>' : '') + '</div>' +
+                '<div class="prod-fprev__q' + (isTargetQ ? ' is-branch-target' : '') + '"' + (isTargetQ ? ' data-branch-target="true"' : '') + '>' +
+                  '<div class="prod-fprev__qtitle"><strong>' + (idx + 1) + '. ' + escapeHtml(q.text) + '</strong>' + (q.required ? ' <span class="prod-fq__req" aria-label="Verplicht">*</span>' : '') + (isTargetQ ? ' <span class="prod-fprev__target-pill">↳ Actieve vervolgvraag</span>' : '') + '</div>' +
                   ctrlHtml +
+                  (activePathMsg ? '<div class="prod-fprev__path is-active" data-prev-branch-path="' + escapeHtml(q.id) + '" role="status">' + escapeHtml(activePathMsg) + '</div>' : '') +
                   (q.validation ? '<div class="prod-fprev__hint">Beperking: ' + escapeHtml(q.validation) + '</div>' : '') +
                   '<div class="prod-fprev__err" data-prev-err="' + escapeHtml(q.id) + '" role="alert"' + (errMsg ? '' : ' hidden') + '>' + escapeHtml(errMsg) + '</div>' +
                 '</div>'
               );
             }).join('') +
             branchHtml +
-            '<div class="prod-fprev__actions">' +
+            '<div class="prod-fprev__actions' + (livePaths.targetEndActive ? ' is-branch-target' : '') + '">' +
               '<button type="button" class="collab-btn collab-btn--primary prod-fprev__submit" data-pract="fm-prev-submit">Verzenden</button>' +
               (f.previewSubmitted ? '<button type="button" class="collab-btn" data-fmpivot="responses">Antwoorden bekijken</button>' : '') +
               '<button type="button" class="collab-btn" data-pract="fm-preview-close">Sluiten</button>' +
@@ -2086,11 +2148,12 @@
               ui.previewAnswers[qid] = val;
               delete ui.previewErrors[qid];
               const branchInfo = evaluateFormsBranching(state.forms.questions, ui.previewAnswers);
+              const livePaths = computePreviewBranchPaths(state.forms.questions, ui.previewAnswers);
               render();
               info(
-                branchInfo.hasBranching && branchInfo.triggered
-                  ? 'Vertakking actief: Sectie 2 (vervolgvraag) is nu zichtbaar op basis van je antwoord!'
-                  : 'Testantwoord geselecteerd in de Voorbeeldweergave.',
+                livePaths.pathByQ[qid] || (branchInfo.hasBranching && branchInfo.triggered
+                  ? '↳ Vertakking actief: springt naar vervolgvraag in ' + branchInfo.targetLabel + '!'
+                  : 'Testantwoord geselecteerd in de Voorbeeldweergave.'),
                 'info'
               );
             }
@@ -2107,6 +2170,7 @@
             const copy = cloneDeep(state.forms.questions[qi]);
             copy.id = 'q' + Date.now().toString(36) + state.forms.questions.length;
             copy.branchTo = '';
+            copy.branching = '';
             state.forms.questions.splice(qi + 1, 0, copy);
             ui.activeQ = copy.id;
             sync('Vraag gekopieerd — de kopie staat direct onder het origineel.');
@@ -2150,7 +2214,9 @@
                 );
               }
             } else if (act === 'fm-branch') {
-              q.branchTo = q.branchTo ? '' : 'Sectie 2 (Vervolgvraag)';
+              const hasBranch = Boolean(q.branchTo || q.branching);
+              q.branchTo = hasBranch ? '' : 'Sectie 2 (Vervolgvraag)';
+              if (hasBranch) q.branching = '';
               sync(
                 q.branchTo
                   ? 'Vertakking (Branching) ingesteld naar "' + q.branchTo + '": respondenten zien hierdoor alleen relevante vervolgvragen op basis van hun antwoord.'
@@ -2462,6 +2528,7 @@
     PLANNER_LABEL_COLORS,
     validateFormsAnswer,
     evaluateFormsBranching,
+    computePreviewBranchPaths,
   };
 
   const ns = (global.O365 = global.O365 || {});

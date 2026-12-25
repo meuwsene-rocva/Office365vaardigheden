@@ -3872,3 +3872,172 @@ describe('Round 9 (Iter 2): Adversarial Security, Spotlight & Storage Hardening'
     assert.deepEqual(scopeHistory, ['briefing', '', 'briefing', '']);
   });
 });
+
+// =============================================================================
+// Round 10: Windows 11 WorkplaceClipboard, Vrije Oefenwerkplaats (Sandbox),
+// Debrief Workplace Norm Comparison & Topbar/Sidebar Polish
+// =============================================================================
+describe('Round 10: WorkplaceClipboard, Sandbox Mode, Debrief Norm Comparison & Topbar/Sidebar Polish', () => {
+  it('WorkplaceClipboard manages in-memory deduplicated history (max 8 items, max 600 chars), notifications, and editable paste', () => {
+    const clip = GameCore.WorkplaceClipboard;
+    assert.ok(clip && typeof clip.copy === 'function', 'GameCore.WorkplaceClipboard must be exported');
+    clip.clear();
+    assert.deepEqual(clip.getItems(), []);
+
+    const events = [];
+    const unsubscribe = clip.subscribe((action, entry) => {
+      events.push({ action, text: entry ? entry.text : '' });
+    });
+
+    assert.equal(clip.copy('   ', 'Word'), null, 'Blank text must not create a clipboard item');
+
+    const longText = 'A'.repeat(750);
+    const e1 = clip.copy(longText, 'Word');
+    assert.ok(e1 && e1.text.length === 600, 'Clipboard item text must be capped at 600 characters');
+    assert.equal(e1.sourceLabel, 'Word');
+
+    for (let i = 1; i <= 9; i += 1) {
+      clip.copy('Fragment ' + i, 'Excel');
+    }
+    const items = clip.getItems();
+    assert.equal(items.length, 8, 'Clipboard history must retain at most 8 items');
+    assert.equal(items[0].text, 'Fragment 9', 'Newest copied item must appear first');
+
+    // Re-copying an existing item deduplicates and promotes it to the top
+    clip.copy('Fragment 4', 'Teams');
+    assert.equal(clip.getItems()[0].text, 'Fragment 4');
+    assert.equal(clip.getItems()[0].sourceLabel, 'Teams');
+    assert.equal(clip.getItems().length, 8);
+
+    // Paste into <input> splices at selection range and dispatches input + change
+    const fired = [];
+    const mockInput = {
+      tagName: 'INPUT',
+      type: 'text',
+      disabled: false,
+      readOnly: false,
+      value: 'Hallo !',
+      selectionStart: 6,
+      selectionEnd: 6,
+      focus() {},
+      setSelectionRange(s, e) {
+        this.selectionStart = s;
+        this.selectionEnd = e;
+      },
+      dispatchEvent(ev) {
+        fired.push(ev.type);
+      },
+    };
+    assert.equal(clip.pasteText(mockInput, 'ROCvA'), true);
+    assert.equal(mockInput.value, 'Hallo ROCvA!');
+    assert.ok(fired.includes('input') && fired.includes('change'), 'pasteText must dispatch input and change');
+
+    // Paste into contenteditable appends with clean whitespace separation
+    const mockEditable = {
+      tagName: 'DIV',
+      isContentEditable: true,
+      textContent: 'Eerste zin.',
+      getAttribute(attr) {
+        return attr === 'contenteditable' ? 'true' : null;
+      },
+      focus() {},
+      dispatchEvent() {},
+    };
+    assert.equal(clip.pasteText(mockEditable, 'Tweede zin.'), true);
+    assert.equal(mockEditable.textContent, 'Eerste zin. Tweede zin.');
+
+    // Reject disabled/readonly targets
+    assert.equal(clip.pasteText({ tagName: 'INPUT', disabled: true, value: '' }, 'X'), false);
+
+    unsubscribe();
+    const countBeforeClear = events.length;
+    clip.clear();
+    assert.equal(clip.getItems().length, 0);
+    assert.equal(events.length, countBeforeClear, 'Unsubscribed listener must not receive further events');
+  });
+
+  it('SANDBOX_APPS and buildSandboxLesson produce valid 90-minute Sandbox workspaces for all 8 engines without polluting CURRICULUM.LESSONS', () => {
+    assert.equal(CURRICULUM.LESSONS.length, 125, 'CURRICULUM.LESSONS must remain strictly 125 lessons');
+    assert.equal(Array.isArray(GameCore.SANDBOX_APPS) && GameCore.SANDBOX_APPS.length, 8);
+
+    const expectedEngines = ['word', 'excel', 'powerpoint', 'outlook', 'onedrive', 'teams', 'productivity', 'security-ai'];
+    for (const eng of expectedEngines) {
+      const lesson = GameCore.buildSandboxLesson(eng, { fileName: 'Stageplan_Westpoort.docx' });
+      assert.ok(lesson, `buildSandboxLesson('${eng}') must return a lesson definition`);
+      assert.equal(lesson.isSandbox, true);
+      assert.equal(lesson.primaryEngine, eng);
+      assert.equal(lesson.durationMinutes, 90);
+      assert.equal(GameCore.validateLesopbouw(lesson.lesopbouw).valid, true);
+      assert.equal(Array.isArray(lesson.missions) && lesson.missions.length, 1);
+      assert.equal(lesson.missions[0].engine, eng);
+    }
+
+    assert.equal(GameCore.buildSandboxLesson(''), null);
+    assert.equal(GameCore.buildSandboxLesson('onbekend'), null);
+    assert.equal(GameCore.buildSandboxLesson(null), null);
+  });
+
+  it('buildWorkplaceNormComparison contrasts student execution against BPV & Microsoft 365 workplace standards', () => {
+    const lessonDef = {
+      id: 'n2-excel-w1',
+      level: 2,
+      week: 1,
+      onderdeel: 'excel',
+      primaryEngine: 'excel',
+      mosRefs: ['MO-200'],
+      digCompRefs: ['3.1', '2.3'], // 2.3 is forbidden NVT and must be filtered out
+      missions: [
+        {
+          id: 'm1',
+          title: 'Begroting opstellen',
+          engine: 'excel',
+          checklist: [
+            { id: 'c1', label: 'SOM-formule ingevoerd' },
+            { id: 'c2', label: 'Valutanotatie toegepast' },
+          ],
+        },
+      ],
+    };
+
+    const state = GameCore.createShellState(lessonDef, { isEmbed: false, isLocked: false }, 'guided');
+    const initialCmp = GameCore.buildWorkplaceNormComparison(state, lessonDef);
+    assert.equal(initialCmp.engine, 'excel');
+    assert.equal(initialCmp.meetsNorm, false);
+    assert.equal(initialCmp.student.stepsLabel, '0/2');
+    assert.ok(initialCmp.workplace.criteria.length >= 3);
+    assert.ok(initialCmp.workplace.standards.includes('MO-200'));
+    assert.ok(initialCmp.workplace.standards.includes('MBO Raad 3.1'));
+    assert.ok(!initialCmp.workplace.standards.some((s) => s.includes('2.3')), 'Forbidden NVT DigComp code must be filtered out');
+
+    GameCore.applyChecklistUpdate(state, 'm1', { c1: true, c2: true });
+    GameCore.applyMissionCompletion(state, 'm1', 'Begroting voltooid');
+    const passedCmp = GameCore.buildWorkplaceNormComparison(state, lessonDef);
+    assert.equal(passedCmp.meetsNorm, true);
+    assert.equal(passedCmp.student.stepsLabel, '2/2');
+    assert.equal(passedCmp.student.score, 100);
+    assert.ok(passedCmp.student.masteredItems.some((item) => item.includes('Begroting opstellen')));
+  });
+
+  it('enforces 1440px topbar breakpoint, single collapsed-sidebar toggle, and clean .no-print Sandbox launchers on index.html and docent.html', () => {
+    const gameCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'game-ui.css'), 'utf8');
+    const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+    const docentHtml = fs.readFileSync(path.join(ROOT_DIR, 'docent.html'), 'utf8');
+
+    assert.ok(gameCss.includes('@media (min-width: 1440px)'), 'css/game-ui.css must use 1440px single-row topbar breakpoint');
+    assert.ok(gameCss.includes('@media (max-width: 1439px)'), 'css/game-ui.css must use 1439px 2-row topbar breakpoint for Chromebooks');
+    assert.ok(!gameCss.includes('@media (min-width: 1120px)'), 'css/game-ui.css must not retain cramped 1120px topbar breakpoint');
+    assert.ok(
+      gameCss.includes('#app[data-sidebar-collapsed="true"] .mission-tabs-row [data-action="toggle-sidebar"]'),
+      'css/game-ui.css must hide duplicate toggle-sidebar button in .mission-tabs-row when sidebar is collapsed'
+    );
+
+    for (const [name, html] of [['index.html', indexHtml], ['docent.html', docentHtml]]) {
+      for (const eng of ['word', 'excel', 'powerpoint', 'outlook', 'onedrive', 'teams', 'productivity', 'security-ai']) {
+        assert.ok(
+          html.includes(`data-sandbox-app="${eng}"`) && html.includes(`les.html?sandbox=${eng}`),
+          `${name} must render Sandbox launcher card for ${eng}`
+        );
+      }
+    }
+  });
+});

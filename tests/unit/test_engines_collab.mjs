@@ -2520,3 +2520,181 @@ test('ProductivityEngine (R8-3 E-P1-5): OneNote unsaved Ctrl+Z/Y guard, Planner 
     fmCtrl.destroy();
   }
 });
+
+test('SecurityAiEngine (R10): Smartphone Authenticator Number Matching, push-fatigue phone alert, Phishing QR preview, and Copilot source card', () => {
+  // 1. MFA mode renders Smartphone Companion (.sec-phone) & 1-click phone-auth-match
+  const mfaContainer = createMockContainer();
+  const mfaCtrl = SecurityAiEngine.mount(mfaContainer, {
+    config: { initialMode: 'mfa' },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+  try {
+    assert.ok(mfaContainer.innerHTML.includes('sec-phone'), 'MFA mode must render Smartphone Companion');
+    assert.ok(mfaContainer.innerHTML.includes('Microsoft Authenticator'), 'Phone companion must show Microsoft Authenticator');
+    mfaContainer.querySelector('[data-sact="toggle-mfa"]').click();
+    const matchBtn = mfaContainer.querySelector('[data-sact="phone-auth-match"]');
+    assert.ok(matchBtn, 'Enabling 2FA must reveal phone Number Matching button');
+    matchBtn.click();
+    assert.equal(mfaCtrl.getState().mfa.authenticatorEnabled, true);
+  } finally {
+    mfaCtrl.destroy();
+  }
+
+  // 2. Phishing QR / Smishing phone inspector toggles raw domain preview
+  const phContainer = createMockContainer();
+  const phCtrl = SecurityAiEngine.mount(phContainer, {
+    config: {
+      initialMode: 'phishing',
+      phishing: {
+        channel: 'SMS / QR-code op balieposter',
+        message: 'Van: IT Servicedesk <it@rocva-login.invalid>\nOnderwerp: Scan de QR-code\n\nScan vandaag nog de QR-code via https://rocva-login.invalid/herstel om blokkering te voorkomen.',
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+  try {
+    const qrBtn = phContainer.querySelector('[data-sact="toggle-phone-qr"]');
+    assert.ok(qrBtn, 'Phishing item with QR/link must render phone QR scanner toggle');
+    qrBtn.click();
+    assert.ok(phContainer.innerHTML.includes('rocva-login.invalid'), 'Phone QR preview must expose raw destination domain');
+  } finally {
+    phCtrl.destroy();
+  }
+
+  // 3. Copilot source document card opens without leaking hallucination labels before claim verification
+  const copContainer = createMockContainer();
+  const copCtrl = SecurityAiEngine.mount(copContainer, {
+    config: {
+      initialMode: 'copilot',
+      copilot: {
+        aiOutputs: [
+          { id: 'a1', text: 'Bewaar documenten in OneDrive.', isHallucination: false, explanation: 'Staat in paragraaf 2.' },
+          { id: 'a2', text: 'Deel BSN vrij in openbare prompts.', isHallucination: true, explanation: 'Verboden onder AVG.' },
+        ],
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+  try {
+    const srcBtn = copContainer.querySelector('[data-sact="toggle-copilot-source"]');
+    assert.ok(srcBtn, 'Copilot mode must render Brondocument & Werkplekcontext button');
+    srcBtn.click();
+    assert.ok(copContainer.innerHTML.includes('Handboek Westpoort.docx'), 'Source card must display default reference document title');
+    assert.ok(!copContainer.innerHTML.includes('Verboden onder AVG.'), 'Uninspected claim explanation must NOT be revealed before inspection');
+    const srcInput = copContainer.querySelector('[data-sinput="cp-source"]');
+    assert.ok(srcInput, 'Copilot mode must render cp-source input');
+    srcInput.value = 'ICT-Beleid_ROCvA_2026.docx';
+    srcInput.dispatchEvent({ type: 'input', target: srcInput, bubbles: true });
+    srcBtn.click(); // close and reopen or re-render check
+    const srcBtn2 = copContainer.querySelector('[data-sact="toggle-copilot-source"]');
+    if (srcBtn2 && srcBtn2.getAttribute('aria-expanded') === 'false') srcBtn2.click();
+    assert.ok(copContainer.innerHTML.includes('ICT-Beleid_ROCvA_2026.docx'), 'Source card must reflect student-selected reference document title');
+  } finally {
+    copCtrl.destroy();
+  }
+});
+
+test('OneDriveEngine, TeamsEngine & ProductivityEngine (R10): File Preview + o365:open-app, sync pill, Teams clipboard copy, and Forms live branching preview', () => {
+  const prevO365 = globalThis.O365;
+  const copiedItems = [];
+  globalThis.O365 = Object.assign({}, prevO365, {
+    WorkplaceClipboard: {
+      copy(text, src) {
+        copiedItems.push({ text, src });
+      },
+    },
+  });
+
+  // 1. OneDrive File Preview, sync pill, clipboard copy & o365:open-app CustomEvent
+  const odContainer = createMockContainer();
+  let launchedDetail = null;
+  const origDispatch = odContainer.dispatchEvent ? odContainer.dispatchEvent.bind(odContainer) : null;
+  odContainer.dispatchEvent = (ev) => {
+    if (ev && ev.type === 'o365:open-app') {
+      launchedDetail = ev.detail || null;
+    }
+    return origDispatch ? origDispatch(ev) : true;
+  };
+  const odCtrl = OneDriveEngine.mount(odContainer, {
+    config: {
+      files: [{ id: 'f1', name: 'Offerte_Westpoort.docx', folderId: 'root', share: 'private', version: 2 }],
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+  try {
+    assert.ok(odContainer.innerHTML.includes('OneDrive: Up-to-date'), 'Statusbar must show OneDrive sync pill');
+    odContainer.querySelector('[data-odselect="f1"]').click();
+    odContainer.querySelector('[data-odact="preview-file"]').click();
+    assert.ok(odContainer.innerHTML.includes('Microsoft 365 Bestandsvoorvertoning'), 'Clicking preview-file must open file preview dialog');
+    odContainer.querySelector('[data-odact="copy-filename"]').click();
+    assert.ok(copiedItems.some((c) => c.text === 'Offerte_Westpoort.docx' && c.src === 'OneDrive'));
+    odContainer.querySelector('[data-odact="open-in-app"]').click();
+    assert.deepEqual(launchedDetail, { engine: 'word', fileName: 'Offerte_Westpoort.docx' });
+  } finally {
+    odCtrl.destroy();
+  }
+
+  // 2. Teams message copy to WorkplaceClipboard + online presence pill
+  const tmContainer = createMockContainer();
+  const tmCtrl = TeamsEngine.mount(tmContainer, { config: {} }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+  try {
+    assert.ok(tmContainer.innerHTML.includes('teamleden online'), 'Teams channel header must display online presence pill');
+    const copyBtn = tmContainer.querySelector('[data-tmact="copy-msg"]');
+    assert.ok(copyBtn, 'Teams post must expose copy-msg button');
+    copyBtn.click();
+    assert.ok(copiedItems.some((c) => c.src === 'Teams' && c.text.length > 0), 'Teams copy-msg must push post text to WorkplaceClipboard');
+  } finally {
+    tmCtrl.destroy();
+    globalThis.O365 = prevO365;
+  }
+
+  // 3. Forms Preview interactive branching path highlight
+  const fmContainer = createMockContainer();
+  const fmCtrl = ProductivityEngine.mount(fmContainer, {
+    config: {
+      initialTool: 'forms',
+      forms: {
+        questions: [
+          { id: 'q1', qType: 'choice', text: 'Welke afdeling?', required: true, options: ['Logistiek', 'ICT'], branchTo: 'Vraag 2' },
+          { id: 'q2', qType: 'text', text: 'Welke software gebruik je?', required: false, branchTo: '' },
+        ],
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+  try {
+    fmContainer.querySelector('[data-pract="fm-preview"]').click();
+    const optBtn = fmContainer.querySelector('[data-pract="fm-prev-pick"][data-qid="q1"]');
+    assert.ok(optBtn, 'Forms preview must render choice pick button');
+    optBtn.click();
+    assert.ok(fmContainer.innerHTML.includes('Vertakking actief'), 'Selecting branched option in Forms preview must highlight active branch path');
+    assert.ok(fmContainer.querySelector('[data-branch-target="true"]'), 'Target branched question must receive data-branch-target="true"');
+  } finally {
+    fmCtrl.destroy();
+  }
+});
