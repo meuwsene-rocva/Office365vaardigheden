@@ -398,11 +398,15 @@
     "spiekbriefje": [
       {
         "titel": "Absolute $-verwijzing (MO-210)",
-        "tekst": "Zet een cel vast met $ (bijv. $D$1) zodat die niet meeschuift bij Doorvoeren!"
+        "tekst": "Zet een cel vast met $ (bijv. $D$1 via sneltoets F4) zodat die niet meeschuift bij Doorvoeren!"
       },
       {
         "titel": "ALS-functie (NL & EN)",
         "tekst": "=ALS(voorwaarde; \"als_waar\"; \"als_onwaar\") met puntkomma (;) of =IF(test, \"true\", \"false\") met komma (,)."
+      },
+      {
+        "titel": "Afronden met AFRONDEN",
+        "tekst": "Gebruik =AFRONDEN(cel; 2) (of =ROUND(cel, 2)) om stukprijzen en btw-bedragen rekenkundig op 2 decimalen af te ronden."
       }
     ],
     "docenttips": "Herinner studenten aan de sneltoets F4 in Excel om snel dollartekens toe te voegen, en wijs op het gebruik van puntkomma `;` bij Nederlandse decimaalkomma’s.",
@@ -482,12 +486,23 @@
               "type": "cellFormula",
               "cell": "C2",
               "requireAbsoluteRef": true,
+              "requiredRefs": [
+                "B2",
+                "D1"
+              ],
               "expectedValue": 21
             },
             "c2": {
               "type": "cellFormula",
               "cell": "C4",
               "requireAbsoluteRef": true,
+              "requiredRefs": [
+                "B4",
+                "D1"
+              ],
+              "alsoRequireFormulaCells": [
+                "C3"
+              ],
               "expectedValue": 42
             }
           }
@@ -591,8 +606,8 @@
         "id": "n3-excel-w2-m3",
         "title": "Opdracht 3: Voorraadstatus bepalen met ALS en afronden met AFRONDEN",
         "engine": "excel",
-        "briefing": "Bouw in cel C2 een voorraadcontrole met ALS: toon \"Bijbestellen\" zodra de voorraad in B2 lager is dan 10, en anders \"Op voorraad\". Rond daarnaast in cel D2 het getal 14,678 met de functie AFRONDEN (of ROUND) af op 2 decimalen.",
-        "hint": "Gebruik het patroon =ALS(cel<drempel; \"tekst_waar\"; \"tekst_onwaar\") in C2 en =AFRONDEN(getal; aantal_decimalen) in D2.",
+        "briefing": "Bouw in cel C2 een voorraadcontrole met ALS: toon \"Bijbestellen\" zodra de voorraad in B2 lager is dan 10, en anders \"Op voorraad\". Rond daarnaast in cel D2 de stukprijs in E2 (14,678) met de functie AFRONDEN (of ROUND) af op 2 decimalen.",
+        "hint": "Gebruik het patroon =ALS(cel<drempel; \"tekst_waar\"; \"tekst_onwaar\") in C2 en =AFRONDEN(E2; 2) (of =AFRONDEN(14,678; 2)) in D2.",
         "checklist": [
           {
             "id": "c1",
@@ -606,7 +621,7 @@
         "config": {
           "sheetName": "Voorraad_ALS",
           "rows": 5,
-          "cols": 4,
+          "cols": 5,
           "selectedCell": "C2",
           "cells": {
             "A1": {
@@ -625,6 +640,10 @@
               "raw": "Afgerond",
               "header": true
             },
+            "E1": {
+              "raw": "Stukprijs",
+              "header": true
+            },
             "A2": {
               "raw": "Toner zwart"
             },
@@ -636,6 +655,9 @@
             },
             "D2": {
               "raw": ""
+            },
+            "E2": {
+              "raw": 14.678
             },
             "A3": {
               "raw": "Printpapier"
@@ -728,6 +750,10 @@
       {
         "titel": "VERT.ZOEKEN (MO-210)",
         "tekst": "=VERT.ZOEKEN(\"P02\";A2:C4;3;0) zoekt exact in de eerste kolom en geeft kolom 3 terug."
+      },
+      {
+        "titel": "Tekstfuncties LINKS & TEKST.SAMENV",
+        "tekst": "Haal een afdelingsprefix op met =LINKS(A2; 3) en bouw een vaste code op met =TEKST.SAMENV(C2; \"-\"; B2)."
       }
     ],
     "docenttips": "Laat studenten bij VERT.ZOEKEN altijd eerst de tabelmatrix vastzetten met `$` voordat ze doorvoeren — dat voorkomt 90% van alle #N/B-fouten.",
@@ -1069,6 +1095,10 @@
       {
         "titel": "Toegankelijke grafiek",
         "tekst": "Vul naast een duidelijke grafiektitel ook een alt-tekst in voor schermlezers (MO-210)."
+      },
+      {
+        "titel": "Gemiddelde per afdeling (GEMIDDELDE.ALS)",
+        "tekst": "Bereken het gemiddelde voor één specifieke afdeling met =GEMIDDELDE.ALS(B2:B5; \"Service\"; C2:C5) (of =AVERAGEIF)."
       }
     ],
     "docenttips": "Laat altijd zien dat voorwaardelijke opmaak dynamisch blijft: zodra een voorraad weer wordt aangevuld, verdwijnt de rode markering automatisch.",
@@ -1477,6 +1507,14 @@
               "type": "cellFormula",
               "cell": "C4",
               "requireAbsoluteRef": true,
+              "requiredRefs": [
+                "B4",
+                "E1"
+              ],
+              "alsoRequireFormulaCells": [
+                "C2",
+                "C3"
+              ],
               "expectedValue": 80
             },
             "c2": {

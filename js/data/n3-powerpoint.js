@@ -63,7 +63,7 @@
       },
       {
         "titel": "Secties & dia-sneltoetsen",
-        "tekst": "Orden lange presentaties met Start → Sectie → Sectie toevoegen. Gebruik Ctrl+M voor een nieuwe dia en Ctrl+Shift+D om een dia te dupliceren."
+        "tekst": "Orden lange presentaties met Start → Sectie → Sectie toevoegen. Gebruik Ctrl+M voor een nieuwe dia en Ctrl+D om een dia te dupliceren."
       }
     ],
     "docenttips": "Waarschuw studenten om na het bewerken van het Diamodel eerst op “Modelweergave sluiten” te klikken voordat ze normale dia-inhoud typen.",
@@ -368,7 +368,7 @@
         "title": "Opdracht 1: Werkproces visualiseren met SmartArt",
         "engine": "powerpoint",
         "briefing": "Vervang droge tekst door een visueel proces: voeg op \"Invoegen\" een \"SmartArt\" toe en schrijf er een duidelijke alt-tekst (≥10 tekens) bij.",
-        "hint": "Klik bij Invoegen op \"Illustraties & Media ▾ → + SmartArt\", vul de alt-tekst in en klik op \"Alt-tekst opslaan\".",
+        "hint": "Klik bij Invoegen op \"SmartArt\" (of \"Illustraties & Media ▾ → SmartArt-procesdiagram\"), vul de alt-tekst in en klik op \"Alt-tekst opslaan\".",
         "checklist": [
           {
             "id": "c1",
@@ -409,7 +409,7 @@
         "title": "Opdracht 2: Gegevenstabel en grafiek integreren op een resultatendia",
         "engine": "powerpoint",
         "briefing": "Voor de kwartaalbespreking van verkoopteam Westpoort combineer je op dia 1 zowel een compacte \"Tabel\" als een \"Grafiek\" via \"Invoegen\" en lijn je beide visuele elementen strak uit.",
-        "hint": "Voeg via Invoegen → Illustraties & Media ▾ zowel + Tabel als + Grafiek toe en klik op \"Netjes uitlijnen\".",
+        "hint": "Voeg via Invoegen een Tabel en via Illustraties & Media ▾ → Grafiek toe en klik op \"Netjes uitlijnen\".",
         "checklist": [
           {
             "id": "c1",
@@ -735,7 +735,7 @@
         "title": "Opdracht 3: Donker zakelijk thema en gestructureerde tekstblokken",
         "engine": "powerpoint",
         "briefing": "Techniekcollectief IJmond presenteert het nieuwe onderhoudsproces op een groot scherm in de werkplaats. Kies bij Ontwerpen het thema \"Donker zakelijk\" en voeg via Invoegen een SmartArt-procesblok toe.",
-        "hint": "Ontwerpen → Donker zakelijk; Invoegen → Illustraties & Media ▾ → + SmartArt.",
+        "hint": "Ontwerpen → Donker zakelijk; Invoegen → SmartArt (of Illustraties & Media ▾ → SmartArt-procesdiagram).",
         "checklist": [
           {
             "id": "c1",
@@ -885,7 +885,7 @@
         "title": "Opdracht 1: Morph-overgang en gerichte animatie Verschijnen instellen",
         "engine": "powerpoint",
         "briefing": "Stel op tabblad \"Overgangen\" de overgang \"Morph\" in op alle dia’s en koppel op tabblad \"Animaties\" de animatie \"Verschijnen\" aan het geselecteerde object op dia 1.",
-        "hint": "Ga naar Overgangen → Morph → Overal toepassen, en kies daarna op Animaties voor \"Animatie: Verschijnen\".",
+        "hint": "Ga naar Overgangen → Morph → Overal toepassen, en kies daarna op Animaties voor \"Verschijnen\".",
         "checklist": [
           {
             "id": "c1",
@@ -1282,7 +1282,7 @@
         "title": "Praktijkproef MO-310 (2): SmartArt, uitlijnen en groeperen",
         "engine": "powerpoint",
         "briefing": "Visualiseer de nieuwe werkstroom op dia 1 van de directiepitch: voeg een SmartArt-procesobject toe naast het proceskader, lijn alle objecten strak uit en groepeer ze tot één verplaatsbaar blok.",
-        "hint": "Invoegen → Illustraties & Media ▾ → + SmartArt; daarna Netjes uitlijnen en Objecten groeperen.",
+        "hint": "Invoegen → SmartArt (of Illustraties & Media ▾ → SmartArt-procesdiagram); daarna Netjes uitlijnen en Objecten groeperen.",
         "checklist": [
           {
             "id": "c1",

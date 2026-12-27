@@ -53,12 +53,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "MO-211 Geneste logica",
-        "tekst": "=ALS(EN(B2>=1000;C2>=8);\"Bonus\";\"Geen\") toetst twee voorwaarden tegelijk."
+        "titel": "MO-211 Geneste logica (EN)",
+        "tekst": "=ALS(EN(B2>=1000;C2>=8);\"Bonus\";\"Geen\") toetst of aan beide voorwaarden tegelijk wordt voldaan."
       },
       {
         "titel": "Meerdere criteria",
         "tekst": "=SOM.ALS.VOORWAARDEN(C2:C5;A2:A5;\"Noord\";B2:B5;\">=10\") en =AANTAL.ALS.VOORWAARDEN(...)."
+      },
+      {
+        "titel": "Flexibele keuze met ALS + OF",
+        "tekst": "Met =ALS(OF(A2=\"VIP\";B2>=500);\"Korting\";\"Standaard\") geldt de regeling zodra minimaal één voorwaarde waar is."
       }
     ],
     "docenttips": "Wijs op de meest voorkomende MO-211-vergissing: bij SOM.ALS staat het optelbereik achteraan, maar bij SOM.ALS.VOORWAARDEN staat het optelbereik helemaal vooraan!",
@@ -396,6 +400,10 @@
       {
         "titel": "INDEX / VERGELIJKEN",
         "tekst": "=INDEX(resultaatbereik; VERGELIJKEN(zoekwaarde; zoekbereik; 0)) werkt op elke kolomvolgorde."
+      },
+      {
+        "titel": "Dynamische matrices (FILTER & UNIEK)",
+        "tekst": "Met =FILTER(A2:A5; B2:B5>=400) en =UNIEK(C2:C5) bouw je overzichten die automatisch meebewegen met nieuwe brondata."
       }
     ],
     "docenttips": "Laat zien hoe het vierde argument van X.ZOEKEN (`\"Niet gevonden\"`) lelijke `#N/B`-fouten voorkomt zonder een extra ALS.FOUT-schil.",
@@ -778,7 +786,11 @@
       },
       {
         "titel": "Doelzoeken (What-If)",
-        "tekst": "Laat Excel via Gegevens → Doelzoeken automatisch de benodigde invoerwaarde voor jouw doelomzet berekenen."
+        "tekst": "Laat Excel via Gegevens → Wat-als-analyse ▾ → Doelzoeken automatisch de benodigde invoerwaarde voor jouw doelomzet berekenen."
+      },
+      {
+        "titel": "Financiële termijnberekening (BET / PMT)",
+        "tekst": "Bereken vaste maandlasten met =BET(rente; aantal_termijnen; huidige_waarde) (of Engels =PMT); een uitgaande betaling verschijnt negatief."
       }
     ],
     "docenttips": "Bij formule-gestuurde opmaak over een hele rij is het dollarteken alléén voor de kolom (`=$E2`) het sleutelconcept; oefen dit kort klassikaal.",
@@ -1057,11 +1069,15 @@
     "spiekbriefje": [
       {
         "titel": "Draaitabellen + Slicers (MO-211)",
-        "tekst": "Klik op Invoegen → Draaitabel (SOM) en filter interactief met de Slicer-knoppen."
+        "tekst": "Klik op Invoegen → Draaitabel ▾ → Draaitabel — SOM en filter interactief met de Slicer-knoppen."
       },
       {
         "titel": "Werkbladbeveiliging",
         "tekst": "Bescherm kritieke formulecellen via het bladtabblad onderaan (of Controleren) → Blad beveiligen."
+      },
+      {
+        "titel": "Tekstreeksen bundelen (TEKST.COMBINEREN)",
+        "tekst": "Met =TEKST.COMBINEREN(\", \"; WAAR; bereik) voeg je tekstcellen samen met een vast scheidingsteken terwijl lege cellen worden overgeslagen."
       }
     ],
     "docenttips": "Benadruk de tweestaps-logica van Excel-beveiliging: eerst de invoercellen ONTGRENDELEN (Geblokkeerd uit), en daarna pas Blad beveiligen aanzetten!",
@@ -1074,8 +1090,8 @@
         "id": "n4-excel-w4-m1",
         "title": "Opdracht 1: Draaitabel bouwen en interactief filteren met Slicer",
         "engine": "excel",
-        "briefing": "Bouw op tabblad Invoegen een \"Draaitabel (SOM)\" over de regionale afdelingscijfers (Regio, Afdeling, Omzet, Aantal) en klik daarna op de Slicer-knop \"West\" om direct in te zoomen op regio West.",
-        "hint": "Invoegen → Draaitabel (SOM), bekijk eventueel de Draaitabelvelden en klik op Slicer \"West\".",
+        "briefing": "Bouw op tabblad Invoegen via \"Draaitabel ▾ → Draaitabel — SOM\" een draaitabel over de regionale afdelingscijfers (Regio, Afdeling, Omzet, Aantal) en klik daarna op de Slicer-knop \"West\" om direct in te zoomen op regio West.",
+        "hint": "Invoegen → Draaitabel ▾ → Draaitabel — SOM, bekijk eventueel de Draaitabelvelden en klik op Slicer \"West\".",
         "checklist": [
           {
             "id": "c1",
@@ -1446,11 +1462,11 @@
               "header": true
             },
             "D1": {
-              "raw": "Lookup",
+              "raw": "Marge P-02",
               "header": true
             },
             "E1": {
-              "raw": "Advies",
+              "raw": "Advies P-02",
               "header": true
             },
             "A2": {
@@ -1513,8 +1529,8 @@
         "id": "n4-excel-w5-m2",
         "title": "Praktijkproef MO-211 (2): Gegevensvalidatie en Doelzoeken uitvoeren",
         "engine": "excel",
-        "briefing": "Activeer op tabblad Gegevens \"Gegevensvalidatie\" en voer daarna \"Wat-als-analyse ▾ → Doelzoeken\" uit zodat de prognose in totaalcel B5 exact 250 bereikt door kanaal B2 aan te passen (binnen het geldige bereik 1–100).",
-        "hint": "Beide functies staan op tabblad Gegevens: zet Gegevensvalidatie aan en laat Doelzoeken cel B5 naar 250 rekenen via cel B2.",
+        "briefing": "Beveilig het prognosemodel tegen ongeldige getalinvoer (geldig bereik 1–100) met gegevensvalidatie en reken vervolgens automatisch terug welke online omzet in cel B2 nodig is om in totaalcel B5 exact de doelomzet van 250 te behalen.",
+        "hint": "Beide functies staan op tabblad Gegevens: zet Gegevensvalidatie aan en voer Wat-als-analyse ▾ → Doelzoeken uit zodat cel B5 naar 250 rekent via cel B2.",
         "checklist": [
           {
             "id": "c1",
@@ -1589,8 +1605,8 @@
         "id": "n4-excel-w5-m3",
         "title": "Praktijkproef MO-211 (3): Draaitabel met Slicer en werkbladbeveiliging",
         "engine": "excel",
-        "briefing": "Voeg op Invoegen een \"Draaitabel (SOM)\" toe over de regionale winst- en ordercijfers, filter met de Slicer op \"Noord\" en vergrendel het dashboard daarna op tabblad Controleren met \"Blad beveiligen\".",
-        "hint": "Invoegen → Draaitabel (SOM) → Slicer \"Noord\"; daarna Controleren → Blad beveiligen.",
+        "briefing": "Vat de regionale winst- en ordercijfers voor het directieoverleg samen in een draaitabel met SOM-aggregatie, filter het overzicht met een Slicer op regio \"Noord\" en beveilig het werkblad daarna tegen onbedoelde wijzigingen.",
+        "hint": "Invoegen → Draaitabel ▾ → Draaitabel — SOM → Slicer \"Noord\"; daarna Controleren → Blad beveiligen.",
         "checklist": [
           {
             "id": "c1",

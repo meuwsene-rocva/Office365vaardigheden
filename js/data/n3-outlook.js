@@ -553,15 +553,15 @@
     "spiekbriefje": [
       {
         "titel": "MO-400 Contactgroepen & Taken",
-        "tekst": "Onder Personen (Contacten & Taken) maak je verzendlijsten (contactgroepen) en koppel je opvolgtaken aan je planning."
+        "tekst": "Onder Personen maak je verzendlijsten via \"Contactgroep maken\" en koppel je opvolgtaken met \"Taak toevoegen\" aan je planning."
       },
       {
-        "titel": "Contactgroepen & opvolgvlaggen",
-        "tekst": "Maak onder Personen (Contacten & Taken) een contactgroep aan voor terugkerende teammails en zet met de vlagknop (Insert) een opvolgactie op belangrijke mails."
+        "titel": "Opvolgvlaggen op e-mails",
+        "tekst": "Zet in Postvak IN met de vlagknop (sneltoets Insert) een opvolgactie op belangrijke mails voordat je onder Personen taken aanmaakt."
       },
       {
-        "titel": "Taken overzichtelijk afhandelen",
-        "tekst": "Zet actiepunten uit e-mails direct om in een taak met einddatum zodat afspraken met opdrachtgevers niet wegzakken in Postvak IN."
+        "titel": "Zakelijke handtekening borgen",
+        "tekst": "Configureer een vaste zakelijke handtekening met functie en afdeling zodat statusupdates direct herkenbaar zijn voor managers en klanten."
       }
     ],
     "docenttips": "Laat studenten merken hoe snel je fouten voorkomt met een contactgroep: geen verkeerde naamgenoot meer uit de auto-aanvullijst kiezen.",
@@ -574,8 +574,8 @@
         "id": "n3-outlook-w3-m1",
         "title": "Opdracht 1: Contactgroep aanmaken voor het afdelingsteam",
         "engine": "outlook",
-        "briefing": "Open \"Personen (Contacten & Taken)\". Maak eerst een nieuwe contactgroep aan voor het afdelingsteam (bijv. \"Afdeling Administratie\") en leg daarna direct een opvolgtaak aan voor de weekacties.",
-        "hint": "Gebruik onder \"Personen (Contacten & Taken)\" zowel \"+ Contactgroep toevoegen\" als \"+ Taak toevoegen\".",
+        "briefing": "Open \"Personen\". Maak eerst een nieuwe contactgroep aan voor het afdelingsteam (bijv. \"Afdeling Administratie\") en leg daarna direct een opvolgtaak aan voor de weekacties.",
+        "hint": "Gebruik onder \"Personen\" zowel \"Contactgroep maken\" als \"Taak toevoegen\".",
         "checklist": [
           {
             "id": "c1",
@@ -627,8 +627,8 @@
         "id": "n3-outlook-w3-m2",
         "title": "Opdracht 2: Opvolgtaken aanmaken vanuit inkomende verzoeken",
         "engine": "outlook",
-        "briefing": "In Postvak IN staat een dringend klantverzoek met twee actiepunten. Plaats eerst een opvolgvlag op dit bericht en maak daarna onder \"Personen (Contacten & Taken)\" minimaal 2 concrete opvolgtaken aan.",
-        "hint": "Postvak → bericht → Opvolgvlag; daarna Personen (Contacten & Taken) → 2× Taak toevoegen.",
+        "briefing": "In Postvak IN staat een dringend klantverzoek met twee actiepunten. Plaats eerst een opvolgvlag op dit bericht en maak daarna onder \"Personen\" minimaal 2 concrete opvolgtaken aan.",
+        "hint": "Postvak → bericht → Opvolgvlag; daarna Personen → 2× Taak toevoegen.",
         "checklist": [
           {
             "id": "c1",
@@ -805,16 +805,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Verdachte bijlagen & Escalatie",
-        "tekst": "Open nooit .exe/.zip/.scr-bestanden uit onbekende mails; inspecteer eerst de headers en meld bij ICT-beveiliging."
-      },
-      {
         "titel": "Verdachte bijlagen & headers",
-        "tekst": "Open nooit .exe-, .scr- of .zip-bijlagen uit onverwachte mails. Inspecteer eerst de e-mailheaders (Return-Path) en meld het bericht direct als phishing."
+        "tekst": "Open nooit .exe-, .scr- of .zip-bijlagen uit onverwachte mails; gebruik \"Headers inspecteren\", escaleer bij ICT-beveiliging en klik op \"Phishing melden\"."
       },
       {
-        "titel": "Professioneel escaleren",
-        "tekst": "Stuur bij mogelijke fraude direct een incidentmelding naar ICT-beveiliging met afzender, tijdstip en onderwerp zonder de verdachte bijlage door te sturen."
+        "titel": "Feitelijke escalatiemail",
+        "tekst": "Houd een klachten- of escalatiemail naar een leverancier rustig en feitelijk (ordernummer, concrete vraag) en sluit af met je zakelijke handtekening."
+      },
+      {
+        "titel": "Spoedoverleg met Teams-link",
+        "tekst": "Plan bij leveringsknelpunten op tabblad Agenda een vrij tijdslot met Microsoft Teams-link zodat hybride collega’s direct kunnen aansluiten."
       }
     ],
     "docenttips": "Wijs specifiek op het verschil tussen een veilige `.docx`/`.pdf` en een macro-enabled `.docm`/`.xlsm` van een onbekende afzender.",
@@ -1169,8 +1169,8 @@
         "id": "n3-outlook-w5-m2",
         "title": "Praktijkproef MO-400 (2): Terugkerend overleg + contactgroep & taak",
         "engine": "outlook",
-        "briefing": "Plan een wekelijks terugkerend \"Afdelingsoverleg\" met ruimte en Teams-link in de Agenda en maak onder Personen (Contacten & Taken) een contactgroep én een opvolgtaak aan.",
-        "hint": "Agenda (terugkerend + ruimte + Teams) en Personen (Contacten & Taken) (groep + taak).",
+        "briefing": "Plan een wekelijks terugkerend \"Afdelingsoverleg\" met ruimte en Teams-link in de Agenda en maak onder Personen een contactgroep én een opvolgtaak aan.",
+        "hint": "Agenda (terugkerend + ruimte + Teams) en Personen (Contactgroep maken + Taak toevoegen).",
         "checklist": [
           {
             "id": "c1",

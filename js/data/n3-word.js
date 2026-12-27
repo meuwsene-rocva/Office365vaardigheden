@@ -61,6 +61,10 @@
       {
         "titel": "Opmaak kopiëren",
         "tekst": "Selecteer het voorbeeldblok, klik op \"Opmaak kopiëren\" en klik daarna op de doelalinea."
+      },
+      {
+        "titel": "Batchgewijs Zoeken en vervangen (Ctrl+H)",
+        "tekst": "Open op Start het paneel Zoeken (Ctrl+H) en gebruik \"Alles vervangen\" om oude afdelingsnamen foutloos door het hele document bij te werken."
       }
     ],
     "docenttips": "Laat het “aha-moment” van stijlen zien: wijzig één Kop 1-kleur en laat de klas zien dat alle hoofdstukken in één seconde mee veranderen.",
@@ -212,7 +216,8 @@
             },
             "c2": {
               "type": "findReplace",
-              "minReplacements": 2
+              "minReplacements": 2,
+              "docTextIncludes": "Wijkteam Gezond West"
             }
           }
         }
@@ -271,12 +276,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Sectie-einden (MO-110)",
-        "tekst": "Met een sectie-einde kun je kolommen of liggende bijlagen per onderdeel instellen."
+        "titel": "Sectie-einden & 2 kolommen (MO-110)",
+        "tekst": "Voeg op tabblad Indeling eerst een Sectie-einde (Volgende pagina) in en kies daarna 2 Kolommen voor een vakbladartikel."
       },
       {
-        "titel": "Kolommen",
-        "tekst": "Kies bij Indeling voor 2 kolommen voor nieuwsbrieven en vakbladartikelen."
+        "titel": "Liggende bijlage & smalle marges",
+        "tekst": "Geef een brede bijlagesectie extra ruimte via Indeling → Liggend en \"Marges → Smal\" zonder de rest van het rapport te wijzigen."
+      },
+      {
+        "titel": "Kop-, voettekst & paginanummers",
+        "tekst": "Leg op tabblad Invoegen een consistente koptekst, voettekst en automatische paginanummering vast voor professionele dossiers."
       }
     ],
     "docenttips": "Leer studenten om bij sectiewerk altijd de knop “Alles weergeven (¶)” aan te zetten; onzichtbare sectie-einden zijn anders lastig te debuggen.",
@@ -342,7 +351,7 @@
         "id": "n3-word-w2-m2",
         "title": "Opdracht 2: Liggende bijlagesectie met smalle marges configureren",
         "engine": "word",
-        "briefing": "De planningsbijlage van je stageportfolio heeft extra breedte nodig. Stel via Indeling zowel \"Liggend\", \"Smalle marges\" als een \"Sectie-einde\" in.",
+        "briefing": "De planningsbijlage van je stageportfolio heeft extra breedte nodig. Stel via Indeling zowel \"Liggend\", \"Marges → Smal\" als een \"Sectie-einde\" in.",
         "hint": "Alle drie de instellingen vind je op het lint-tabblad Indeling.",
         "checklist": [
           {
@@ -495,8 +504,12 @@
         "tekst": "Pas eerst Kop 1 / Kop 2 toe en kies daarna Verwijzingen → Automatische inhoudsopgave."
       },
       {
-        "titel": "Voetnoten",
-        "tekst": "Plaats verduidelijkingen of bronverwijzingen netjes via Verwijzingen → Voetnoot invoegen."
+        "titel": "Voetnoten & APA-bron",
+        "tekst": "Plaats verduidelijkingen of cijferbronnen via Verwijzingen → Voetnoot invoegen en Citaat (APA)."
+      },
+      {
+        "titel": "Datatabel & stijlset Modern",
+        "tekst": "Breid een KPI-tabel uit via Invoegen → Tabel ▾ → + Rij toevoegen en geef het rapport bij Ontwerpen de stijlset Modern."
       }
     ],
     "docenttips": "Als een kop ontbreekt in de automatische inhoudsopgave, laat de student dan eerst controleren of die tekst echt de stijl Kop 1/Kop 2 heeft in plaats van los vetgedrukt.",
@@ -735,11 +748,15 @@
     "spiekbriefje": [
       {
         "titel": "Track Changes (MO-110)",
-        "tekst": "Schakel Wijzigingen bijhouden in zodat collega’s precies zien wat je aanpast."
+        "tekst": "Schakel op Controleren \"Wijzigingen bijhouden\" in en handel revisies van collega’s zorgvuldig af met Accepteren of Weigeren."
       },
       {
-        "titel": "Documentcontrole (AVG)",
-        "tekst": "Verwijder verborgen persoonsgegevens en metadata vóór je een offerte als PDF verzendt!"
+        "titel": "Opmerkingen plaatsen & oplossen",
+        "tekst": "Gebruik Controleren → Nieuwe opmerking voor vragen aan collega’s en markeer afgehandelde opmerkingen direct met \"Oplossen\"."
+      },
+      {
+        "titel": "Documentcontrole & alt-tekst (AVG)",
+        "tekst": "Voorzie afbeeldingen van alt-tekst en verwijder verborgen persoonsgegevens en metadata in de Documentcontrole vóór je als PDF exporteert."
       }
     ],
     "docenttips": "Laat studenten ervaren dat een goede alt-tekst kort de functie van het beeld beschrijft (“Grafiek kwartaalomzet Q1–Q4”) in plaats van “afbeelding1.jpg”.",
@@ -1026,7 +1043,7 @@
         "id": "n3-word-w5-m1",
         "title": "Praktijkproef MO-110 (1): Adviesrapport met stijlset, koppen en inhoudsopgave",
         "engine": "word",
-        "briefing": "Richt het adviesrapport in: stel de stijlset \"ROCvA Huisstijl\" in op tabblad Ontwerpen, maak alinea 1 en 2 \"Kop 1\" en genereer op tabblad Verwijzingen de \"Automatische inhoudsopgave\".",
+        "briefing": "Maak het directie-adviesrapport voor vestiging Westpoort verzendklaar in de stijlset \"ROCvA Huisstijl\", structureer beide hoofdstuktitels (alinea 1 en 2) als \"Kop 1\" en voeg een automatische inhoudsopgave toe zodat de directie direct per hoofdstuk kan navigeren.",
         "hint": "Ontwerpen → ROCvA Huisstijl, Start → Kop 1 op alinea 1 en 2, Verwijzingen → Automatische inhoudsopgave.",
         "checklist": [
           {

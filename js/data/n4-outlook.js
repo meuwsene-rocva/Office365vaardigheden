@@ -54,16 +54,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Gedeelde agenda & Machtigingen",
-        "tekst": "Stel voor een gedeeld afdelingspostvak op tabblad Agenda het juiste machtigingsniveau (\"Bewerker (gedeeld)\" of \"Alle details\") in."
-      },
-      {
         "titel": "Gedeelde agenda & machtigingen",
-        "tekst": "Stel op tabblad Agenda de juiste rol in (Alleen lezen vs. Bewerker gedeeld) volgens het least-privilege principe zodat alleen bevoegde collega’s wijzigingen maken."
+        "tekst": "Stel op tabblad Agenda de juiste rol in (Alleen lezen vs. Bewerker (gedeeld)) volgens het least-privilege principe zodat alleen bevoegde collega’s wijzigingen maken."
       },
       {
-        "titel": "Snel wisselen tussen Mail & Agenda",
-        "tekst": "Gebruik Ctrl+1 (E-mail), Ctrl+2 (Agenda) en Ctrl+3 (Contactpersonen) om op een drukke servicedesk direct te schakelen."
+        "titel": "Overdrachtsmappen & categorieën",
+        "tekst": "Combineer een aparte werkmap (zoals In_Behandeling) met kleurcategorieën zodat een heel servicedeskteam ziet welke aanvragen prioriteit hebben."
+      },
+      {
+        "titel": "Personen & sneltoetsen (Ctrl+1/2/3)",
+        "tekst": "Schakel met Ctrl+1 (E-mail), Ctrl+2 (Agenda) en Ctrl+3 (Personen) om snel een contactgroep en overdrachtstaken voor de volgende dienst vast te leggen."
       }
     ],
     "docenttips": "Leg uit dat de standaardinstelling voor een organisatie-agenda “Alleen vrij/bezet” hoort te zijn, en dat alleen gemachtigde collega’s details of bewerkrechten krijgen.",
@@ -210,8 +210,8 @@
         "id": "n4-outlook-w1-m3",
         "title": "Opdracht 3: Contactgroep HR-servicedesk en overdrachtstaken vastleggen",
         "engine": "outlook",
-        "briefing": "Maak onder \"Personen (Contacten & Taken)\" een contactgroep voor de HR-servicedesk aan en leg 2 overdrachtstaken vast voor de vrijdagdienst.",
-        "hint": "Personen (Contacten & Taken) → 1 contactgroep + 2 taken aanmaken.",
+        "briefing": "Maak onder \"Personen\" een contactgroep voor de HR-servicedesk aan en leg 2 overdrachtstaken vast voor de vrijdagdienst.",
+        "hint": "Personen → Contactgroep maken + 2× Taak toevoegen.",
         "checklist": [
           {
             "id": "c1",
@@ -456,8 +456,8 @@
         "id": "n4-outlook-w2-m3",
         "title": "Opdracht 3: Klantticket opvolgen met vlag, categorie en taak",
         "engine": "outlook",
-        "briefing": "Open Postvak IN, zet een opvolgvlag en categorie \"Belangrijk\" op het SLA-verzoek van de keyaccount en maak onder Personen (Contacten & Taken) een bijbehorende SLA-opvolgtaak aan.",
-        "hint": "Postvak → bericht → Opvolgvlag + Categorie; daarna Personen (Contacten & Taken) → Taak toevoegen.",
+        "briefing": "Open Postvak IN, zet een opvolgvlag en categorie \"Belangrijk\" op het SLA-verzoek van de keyaccount en maak onder Personen een bijbehorende SLA-opvolgtaak aan.",
+        "hint": "Postvak → bericht → Opvolgvlag + Categorie; daarna Personen → Taak toevoegen.",
         "checklist": [
           {
             "id": "c1",
@@ -1096,7 +1096,7 @@
       {
         "fase": "Korte Uitleg & Werkplekcontext",
         "minuten": 15,
-        "beschrijving": "De docent overloopt het gevorderde beoordelingskader en bevestigt dat het afronden met ≥ 80% het officiële A4 PDF-certificaat voor Canvas LMS vrijspeelt."
+        "beschrijving": "De docent overloopt het gevorderde beoordelingskader en bevestigt dat het afronden met ≥ 80% het A4 PDF-oefencertificaat voor Canvas LMS vrijspeelt."
       },
       {
         "fase": "Praktische HTML-Game Opdrachten",

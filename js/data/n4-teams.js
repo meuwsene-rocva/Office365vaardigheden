@@ -1316,7 +1316,7 @@
         "id": "n4-teams-w5-m2",
         "title": "Praktijkproef 2: Projecthub-tabs koppelen en bestand pinnen",
         "engine": "teams",
-        "briefing": "Koppel op \"Bestanden\" de app \"Planner\" als tabblad, bewerk het projectbestand \"Programmaplan_Governance_Q3.docx\" en pin het vast als tabblad.",
+        "briefing": "Richt het kanaal in als centrale projecthub voor Q3: werk het kerndocument \"Programmaplan_Governance_Q3.docx\" gezamenlijk bij en maak zowel dit bestand als het taakbord van \"Planner\" direct bovenaan het kanaal toegankelijk voor het projectteam.",
         "hint": "Bestanden → Samen bewerken + Vastpinnen + Tabblad \"Planner\" koppelen.",
         "checklist": [
           {
@@ -1389,8 +1389,8 @@
         "id": "n4-teams-w5-m3",
         "title": "Praktijkproef 3: Online conferentie met Breakout rooms, Lobby & AVG-opname",
         "engine": "teams",
-        "briefing": "Regisseer de conferentie op tabblad Vergadering: schakel Lobby in, neem deel, maak Breakout rooms aan, deel alleen een app-venster en start de opname pas ná toestemming.",
-        "hint": "Alle stappen staan op tabblad Vergadering; vergeet de toestemming vóór opname niet!",
+        "briefing": "Voer de regie over de online bestuursconferentie: laat externe deelnemers gecontroleerd binnen via de wachtruimte (Lobby), sluit aan bij het overleg, richt aparte subgroepen (Breakout rooms) in, presenteer één specifiek app-venster zonder privacylekken en leg het overleg AVG-conform vast.",
+        "hint": "Op tabblad Vergadering: schakel Lobby in, klik op Deelnemen, maak Breakout rooms aan, kies Venster delen en vraag eerst toestemming vóór je de opname start!",
         "checklist": [
           {
             "id": "c1",

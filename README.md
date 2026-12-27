@@ -96,7 +96,7 @@ De inhoud is opgebouwd vanuit officiële internationale en Nederlandse MBO-stand
     3. *Digitale contentcreatie:* `3.1`, `3.2`, `3.3`
     4. *Veiligheid:* `4.1`, `4.2`, `4.4`
     5. *Digitale wendbaarheid:* `5.1`, `5.2`, `5.3`, `5.4`
-  - **Let op (`nvt`-competenties):** Conform *MBO Raad Servicedocument 3.1* zijn de 4 competenties **`2.3`** (*Actief burgerschap*), **`2.5`** (*Digitaal gedrag*, waarbij nettiquette wel is verweven in `2.2`/`2.4`), **`3.4`** (*Computational thinking & programmeren*) en **`4.3`** (*Bevorderen van welzijn*) expliciet **`nvt`** voor het algemene MBO-beroepsprofiel en worden daarom niet als lesdoel opgenomen.
+  - **Let op (`nvt`-competenties):** Conform *MBO Raad Servicedocument 3.1* (p. 11) zijn vier DigComp-competenties — *Actief burgerschap*, *Digitaal gedrag* (waarbij nettiquette wel is verweven in `2.2` en `2.4`), *Computational thinking & programmeren* en *Bevorderen van welzijn* — expliciet aangemerkt als **`nvt`** voor het algemene MBO-beroepsprofiel en daarom niet als lesdoel opgenomen.
   - **CC BY 4.0-richtlijn DigComp 3.0:** Op dit aangepaste onderwijsmateriaal wordt conform de JRC-gebruiksvoorwaarden geen EU-embleem geplaatst.
 
 ---
@@ -109,14 +109,15 @@ Open het centrale keuzeportaal op:
 
 | Pagina | Functie |
 |---|---|
-| `index.html` | Centraal keuzeportaal voor MBO Niveau 1–4, applicatie- & statusfilters, Vrije Oefenwerkplaats, JSON-back-up en printbaar 1-pagina A4 **Voortgangspaspoort** |
-| `docent.html` | **Docentenhandleiding** met alle 125 lesplannen van 90 min, **90-min Digibord-lesklok**, Vrije Oefenwerkplaats, MOS/DigComp 3.0-matrix en **Offline Klasoverzicht + Excel-CSV-export** |
-| `embed.html` | **Canvas LMS Embed-generator**: 1-klik kopieerbare `<iframe>`-code + live voorbeeld én **directe deellink + 100% lokaal gegenereerde inline SVG QR-code** |
+| `index.html` | Centraal keuzeportaal voor MBO Niveau 1–4, applicatie- & statusfilters, conceptopslag (*Concept · Hervat*), Vrije Oefenwerkplaats, JSON-back-up en printbaar 1-pagina A4 **Voortgangspaspoort** |
+| `docent.html` | **Docentenhandleiding** met alle 125 lesplannen van 90 min, **90-min Digibord-lesklok** (met 1-klik leskoppeling), Vrije Oefenwerkplaats, MOS/DigComp 3.0-matrix, **Offline Klasoverzicht + Knelpuntendiagnose + Excel-CSV-export** en **Didactisch Implementatieplan** |
+| `embed.html` | **Canvas LMS Embed-generator**: 1-klik kopieerbare `<iframe>`-code, kant-en-klare **Canvas-opdrachttekst (HTML)**, **5-Weken Modulepakket**, live voorbeeld én **directe deellink + 100% lokaal gegenereerde inline SVG QR-code** |
 | `les.html?id=<lessonId>` | Universele les- en gamespeler (ondersteunt `&embed=true`, `&embed=1`, `&lock=1`, `&mode=independent` én `les.html?sandbox=<app>`) |
 | `lessen/niveau-1/week-{1..5}.html` & `lessen/niveau-{2,3,4}/<onderdeel>/week-{1..5}.html` | **125 vergrendelde zelfstandige lesbestanden** zonder navigatielinks naar andere opdrachten |
+| [`OPTIMALISATIEPLAN.md`](OPTIMALISATIEPLAN.md) | **Kritische Evaluatie, Didactisch Implementatieplan & Meerfasen-Roadmap** (toetsing aan alle gebruikerswensen, Fase 1-optimalisaties, MBO N1–N4 periode-uitrol & Fase 2/3 doorontwikkeling) |
 
 ### 2. Insluiten in Canvas LMS (`<iframe>`) & PDF-oefencertificaat (≥ 80%)
-1. Open `embed.html`, selecteer het gewenste niveau, onderdeel en de week, en kopieer de gegenereerde `<iframe>`-code (verwijst naar `lessen/.../week-N.html?embed=true`).
+1. Open `embed.html`, selecteer het gewenste niveau, onderdeel en de week, en kopieer de gegenereerde `<iframe>`-code (of klik op *Kopieer met Canvas-opdrachttekst (HTML)*; verwijst naar `lessen/.../week-N.html?embed=true`).
 2. Plak de code in de HTML-weergave van een Canvas-pagina of -opdracht.
 3. De lespagina herkent automatisch zowel `?embed=true` / `?embed=1` als `window.self !== window.top`, verbergt de portaalnavigatie en vergrendelt de student binnen die ene weekopdracht.
 4. `SafeStorage` (`js/storage.js`) vangt `SecurityError` in streng gesandboxte Canvas-iframes automatisch op met een veilige in-memory fallback.
@@ -132,14 +133,16 @@ Open het centrale keuzeportaal op:
 ## Projectstructuur & Huisstijl
 
 - **Huisstijl ROC van Amsterdam | Flevoland · MBO College Westpoort:** Primair rood `#ED1A3B`, antraciet `#1B1918`, achtergrond `#F4F5F7`, gecombineerd met herkenbare Microsoft 365 Fluent-accentkleuren per app (inline SVG, geen externe afbeeldingen).
+- **Evaluatie, Implementatiegids & Roadmap:** Zie [`OPTIMALISATIEPLAN.md`](OPTIMALISATIEPLAN.md) voor de volledige kritische evaluatie, het MBO N1–N4 implementatieplan (klaslokaal, Canvas LMS en BPV) en de meerfasen-doorontwikkelroadmap.
 
 ```text
 Office365vaardigheden/
 ├── LICENSE                       # Gecombineerde open-sourcelicentie (MIT + CC BY 4.0 + uitsluitingen)
+├── OPTIMALISATIEPLAN.md          # Kritische evaluatie, MBO-implementatieplan & Fase 1–3 roadmap
 ├── index.html                    # Centraal Keuzeportaal (Niveau 1–4, Sandbox, Back-up + A4 Voortgangspaspoort)
 ├── les.html                      # Universele 90-min les- en gamespeler + Vrije Oefenwerkplaats (?sandbox=...)
 ├── docent.html                   # Docentenhandleiding (125 lesplannen, Digibord-klok, Matrix & Klasoverzicht)
-├── embed.html                    # 1-klik Canvas LMS <iframe>-generator + directe link & lokale SVG QR-code
+├── embed.html                    # 1-klik Canvas LMS <iframe>-generator + Canvas-HTML & lokale SVG QR-code
 ├── css/                          # ROCvA design tokens, portaal, gameschil en simulatorstijlen
 ├── assets/                       # Inline SVG ROCvA-logo en Microsoft 365 app-iconen
 ├── js/

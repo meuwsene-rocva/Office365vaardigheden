@@ -4041,3 +4041,189 @@ describe('Round 10: WorkplaceClipboard, Sandbox Mode, Debrief Norm Comparison & 
     }
   });
 });
+
+// =============================================================================
+// Round 10 (R10-5): Full Curriculum Audit, Sandbox Presets/Persistence,
+// Clipboard Chrome Filtering, Live Werkpleknorm, Portal/Docent/Embed & Plan
+// =============================================================================
+describe('Round 10 (R10-5): Curriculum Optimization, Sandbox Presets, Live Werkpleknorm & Portal/Docent/Embed', () => {
+  it('buildWorkplaceNormStatus accurately reports ok, warn, and recover margins around the 80% norm', () => {
+    const s0 = GameCore.buildWorkplaceNormStatus(0);
+    assert.equal(s0.status, 'ok');
+    assert.equal(s0.maxScore, 100);
+    assert.equal(s0.remainingMargin, 4);
+
+    const s3 = GameCore.buildWorkplaceNormStatus(3);
+    assert.equal(s3.status, 'warn');
+    assert.equal(s3.maxScore, 85);
+    assert.equal(s3.remainingMargin, 1);
+
+    const s4 = GameCore.buildWorkplaceNormStatus(4);
+    assert.equal(s4.status, 'warn');
+    assert.equal(s4.maxScore, 80);
+    assert.equal(s4.remainingMargin, 0);
+
+    const s5 = GameCore.buildWorkplaceNormStatus(5);
+    assert.equal(s5.status, 'recover');
+    assert.equal(s5.maxScore, 75);
+    assert.equal(s5.remainingMargin, 0);
+  });
+
+  it('SANDBOX_PRESETS, getSandboxPresetsForEngine, and mergeSandboxStateIntoConfig preserve edits across all 8 engines', () => {
+    const engines = ['word', 'excel', 'powerpoint', 'outlook', 'onedrive', 'teams', 'productivity', 'security-ai'];
+    for (const eng of engines) {
+      const presets = GameCore.getSandboxPresetsForEngine(eng);
+      assert.ok(Array.isArray(presets) && presets.length >= 2, `Expected >=2 sandbox presets for ${eng}`);
+      for (const p of presets) {
+        const lesson = GameCore.buildSandboxLesson(eng, { preset: p.id });
+        assert.ok(lesson && lesson.isSandbox === true, `Sandbox preset ${eng}:${p.id} must build a sandbox lesson`);
+        assert.equal(lesson.missions.length, 1);
+        assert.equal(lesson.missions[0].checklist.length, 3, `Sandbox ${eng}:${p.id} must expose 3 suggestion tasks`);
+      }
+    }
+
+    const mergedWord = GameCore.mergeSandboxStateIntoConfig(
+      'word',
+      { docTitle: 'Oud.docx', blocks: [{ id: 'b1', text: 'Oud' }] },
+      { docTitle: 'Stageplan_Nieuw.docx', blocks: [{ id: 'b1', text: 'Bijgewerkt' }] }
+    );
+    assert.equal(mergedWord.docTitle, 'Stageplan_Nieuw.docx');
+    assert.equal(mergedWord.blocks[0].text, 'Bijgewerkt');
+  });
+
+  it('excludes Excel namebox and search chrome inputs from clipboard paste target resolution', () => {
+    const namebox = {
+      tagName: 'INPUT',
+      type: 'text',
+      disabled: false,
+      readOnly: false,
+      getAttribute(attr) { return attr === 'data-xinput' ? 'namebox' : null; },
+    };
+    const searchInput = {
+      tagName: 'INPUT',
+      type: 'search',
+      disabled: false,
+      readOnly: false,
+      getAttribute(attr) { return attr === 'type' ? 'search' : null; },
+    };
+    const formulaInput = {
+      tagName: 'INPUT',
+      type: 'text',
+      disabled: false,
+      readOnly: false,
+      isConnected: true,
+      getAttribute(attr) { return attr === 'data-xinput' ? 'formula' : null; },
+    };
+
+    assert.equal(GameCore.isExcludedClipboardChromeInput(namebox), true);
+    assert.equal(GameCore.isExcludedClipboardChromeInput(searchInput), true);
+    assert.equal(GameCore.isExcludedClipboardChromeInput(formulaInput), false);
+
+    const mockHost = {
+      contains(el) { return el === formulaInput || el === namebox; },
+      querySelectorAll(sel) {
+        return sel === '[data-xinput="formula"]' ? [formulaInput] : [];
+      },
+    };
+    assert.equal(
+      GameCore.resolveClipboardPasteTarget(mockHost, namebox),
+      formulaInput,
+      'resolveClipboardPasteTarget must skip namebox and fall back to formula bar'
+    );
+  });
+
+  it('PortalApp supports Canvas assignment HTML, 5-week module links, in-memory demo class bottlenecks, and smart module CTAs', () => {
+    const lesson = CURRICULUM.getLesson('n2-excel-w1');
+    const modLessons = CURRICULUM.getLessonsByModule(2, 'excel');
+
+    const canvasHtml = PortalApp.buildCanvasAssignmentHtml({
+      lesson,
+      baseUrl: 'https://meuwsene-rocva.github.io/Office365vaardigheden/',
+      height: 820,
+      mode: 'standalone',
+    });
+    assert.ok(canvasHtml.includes('<iframe'), 'Canvas assignment HTML must include iframe embed');
+    assert.ok(canvasHtml.includes('80%'), 'Canvas assignment HTML must state 80% workplace norm');
+    assert.ok(canvasHtml.includes(lesson.title), 'Canvas assignment HTML must include lesson title');
+
+    const weekLinks = PortalApp.buildModuleWeekLinksText(modLessons, {
+      baseUrl: 'https://meuwsene-rocva.github.io/Office365vaardigheden/',
+      mode: 'standalone',
+    });
+    for (let w = 1; w <= 5; w += 1) {
+      assert.ok(weekLinks.includes(`Week ${w}`), `Module pack text must include Week ${w}`);
+    }
+
+    const demoBackups = PortalApp.buildDemoClassBackups();
+    assert.equal(demoBackups.length, 3, 'Demo class must provide 3 realistic student backups');
+    const parsed = demoBackups.map((d) => PortalApp.parseStudentBackupForClass(d.payload, d.fileName, CURRICULUM));
+    assert.ok(parsed.every((p) => p && p.ok === true), 'All 3 demo student backups must parse cleanly');
+    const overview = PortalApp.computeClassOverview(
+      parsed.map((p) => p.record),
+      { level: 'alle', onderdeel: 'alle' },
+      CURRICULUM
+    );
+    assert.equal(overview.kpis.studentCount, 3);
+    assert.ok(Array.isArray(overview.bottlenecks) && overview.bottlenecks.length >= 1, 'Demo class must surface at least 1 bottleneck lesson');
+    assert.ok(Array.isArray(overview.recurringAttentionPoints) && overview.recurringAttentionPoints.length >= 1, 'Demo class overview must expose recurringAttentionPoints');
+
+    // Smart CTA: draft > retry > unstarted > exam > completed
+    const store = createStorage(null);
+    const startCta = PortalApp.resolveModuleSmartCta(modLessons, store);
+    assert.equal(startCta.kind, 'start');
+    assert.equal(startCta.lesson.id, 'n2-excel-w1');
+
+    store.saveLessonResult('n2-excel-w1', { score: 65, passed: false, errors: 7, completedMissions: 3, totalMissions: 3 });
+    const retryCta = PortalApp.resolveModuleSmartCta(modLessons, store);
+    assert.equal(retryCta.kind, 'retry');
+    assert.equal(retryCta.lesson.id, 'n2-excel-w1');
+  });
+
+  it('enforces Round 10 curriculum hygiene (125/125 3-tip spiekbriefje, 0 official-cert phrasing, synced lesopbouw, OPTIMALISATIEPLAN.md & CSS classes)', () => {
+    const dataDir = path.join(ROOT_DIR, 'js', 'data');
+    const currById = Object.fromEntries(CURRICULUM.LESSONS.map((l) => [l.id, l]));
+    let totalChecks = 0;
+
+    for (const file of fs.readdirSync(dataDir).filter((f) => f.endsWith('.js')).sort()) {
+      const lessons = require(path.join(dataDir, file));
+      for (const l of lessons) {
+        assert.equal(
+          Array.isArray(l.spiekbriefje) && l.spiekbriefje.length,
+          3,
+          `${l.id} must have exactly 3 mission-linked spiekbriefje tips`
+        );
+        assert.equal(
+          /offici(?:ee|ë)le?\s+(?:mos-?)?certificaat/i.test(JSON.stringify(l)),
+          false,
+          `${l.id} must use A4 PDF-oefencertificaat instead of officieel certificaat`
+        );
+        assert.deepEqual(
+          l.lesopbouw,
+          currById[l.id].lesopbouw,
+          `${l.id} lesopbouw must stay 100% synced with js/curriculum-index.js`
+        );
+        for (const m of l.missions) {
+          totalChecks += Object.keys((m.config && m.config.checks) || {}).length;
+        }
+      }
+    }
+    assert.equal(totalChecks, 814, 'Total deterministic validation rules across all 375 missions must remain exact 814');
+
+    const planMd = fs.readFileSync(path.join(ROOT_DIR, 'OPTIMALISATIEPLAN.md'), 'utf8');
+    const readmeMd = fs.readFileSync(path.join(ROOT_DIR, 'README.md'), 'utf8');
+    const gameCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'game-ui.css'), 'utf8');
+    assert.ok(planMd.includes('Kritische Evaluatie') && planMd.includes('Implementatieplan'));
+    assert.equal(/\b(?:2\.3|2\.5|3\.4|4\.3)\b/.test(readmeMd), false, 'README.md must not list forbidden bare NVT DigComp codes');
+    assert.equal(/\b(?:2\.3|2\.5|3\.4|4\.3)\b/.test(planMd), false, 'OPTIMALISATIEPLAN.md must not list forbidden bare NVT DigComp codes');
+    for (const cls of [
+      '.sandbox-preset-bar',
+      '.mission-norm-live',
+      '.mission-error-log__spotlight-btn',
+      '.win11-clip-capture-btn',
+      '.win11-tray-quickgrid',
+      '.win11-tray-toggle',
+    ]) {
+      assert.ok(gameCss.includes(cls), `css/game-ui.css must define ${cls}`);
+    }
+  });
+});

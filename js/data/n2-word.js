@@ -59,6 +59,10 @@
       {
         "titel": "Uitlijnen",
         "tekst": "Gebruik \"Centreren\" voor titels en \"Uitvullen\" of \"Links\" voor lopende zakelijke tekst."
+      },
+      {
+        "titel": "Zoeken en vervangen (Ctrl+H)",
+        "tekst": "Gebruik Start → Zoeken (of Ctrl+H) om een terugkerende naams- of typfout met \"Alles vervangen\" in één keer overal te herstellen."
       }
     ],
     "docenttips": "Laat studenten het verschil ervaren tussen tekst vet maken en tekst schreeuwerig in hoofdletters zetten; dat sluit direct aan bij zakelijke klantcommunicatie.",
@@ -225,7 +229,8 @@
             },
             "c2": {
               "type": "findReplace",
-              "minReplacements": 2
+              "minReplacements": 2,
+              "docTextIncludes": "IJ-Plein"
             }
           }
         }
@@ -290,6 +295,10 @@
       {
         "titel": "Opsomming vs Nummering",
         "tekst": "Gebruik nummering als de volgorde van stappen vaststaat, en opsomming als volgorde niet uitmaakt."
+      },
+      {
+        "titel": "Paginamarges instellen",
+        "tekst": "Past een controlelijst net niet op één A4? Kies op tabblad Indeling voor \"Marges → Smal\" (1,27 cm rondom)."
       }
     ],
     "docenttips": "Benadruk het ezelsbruggetje “Volgorde belangrijk = nummers; volgorde vrij = bolletjes” — studenten passen dit daarna vrijwel foutloos toe.",
@@ -406,8 +415,8 @@
         "id": "n2-word-w2-m3",
         "title": "Opdracht 3: Controledocument voorzien van opsomming en smalle marges",
         "engine": "word",
-        "briefing": "Zet de twee aandachtspunten (alinea 2 en 3) in een opsomming (\"Lijsten ▾ → Opsomming\") en pas via het tabblad \"Indeling\" de marges aan naar \"Smalle marges\" zodat alles op één A4 past.",
-        "hint": "Gebruik \"Lijsten ▾ → Opsomming\" op Start en kies daarna bij \"Indeling\" voor \"Smalle marges\".",
+        "briefing": "Zet de twee aandachtspunten (alinea 2 en 3) in een opsomming (\"Lijsten ▾ → Opsomming\") en pas via het tabblad \"Indeling\" de marges aan via \"Marges → Smal\" zodat alles op één A4 past.",
+        "hint": "Gebruik \"Lijsten ▾ → Opsomming\" op Start en kies daarna bij \"Indeling\" voor \"Marges → Smal\".",
         "checklist": [
           {
             "id": "c1",
@@ -510,6 +519,10 @@
       {
         "titel": "Extra rijen",
         "tekst": "Klik op Invoegen → Tabel ▾ → + Rij toevoegen als een extra dienst of medewerker moet worden opgenomen."
+      },
+      {
+        "titel": "Liggend papier & voettekst",
+        "tekst": "Zet brede dienstroosters via Indeling op Liggend en voeg bij Invoegen een voettekst toe zodat afdeling en versie op elke pagina staan."
       }
     ],
     "docenttips": "Waarschuw studenten expliciet tegen het uitlijnen van kolommen met tientallen spaties; laat ze direct het verschil zien zodra één naam langer wordt.",

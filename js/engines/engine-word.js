@@ -381,7 +381,10 @@
       case 'findReplace': {
         const cOk = state.findReplaceCount >= (Number(rule.minReplacements) || 1);
         const wOk = !rule.wildcardUsed || state.wildcardUsed === true;
-        return cOk && wOk;
+        const tOk = !rule.docTextIncludes || state.blocks.some(function (b) {
+          return String(b.text || '').toLowerCase().indexOf(String(rule.docTextIncludes).toLowerCase()) !== -1;
+        });
+        return cOk && wOk && tOk;
       }
       default:
         return false;

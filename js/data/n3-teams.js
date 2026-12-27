@@ -629,16 +629,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Lobby & AVG-opname",
-        "tekst": "Zet de Lobby aan voor externe gasten en vraag ALTIJD eerst expliciet toestemming vóór je een vergaderopname start!"
-      },
-      {
         "titel": "Lobby & AVG-opnameregel",
-        "tekst": "Schakel bij externe deelnemers altijd de Lobby in zodat je bepaalt wie binnenkomt, en vraag aantoonbaar toestemming voordat je een opname start."
+        "tekst": "Zet de Lobby aan voor externe gasten en vraag ALTIJD eerst expliciet toestemming vóór je een vergaderopname start."
       },
       {
-        "titel": "Vergader-sneltoetsen",
-        "tekst": "Gebruik Ctrl+Shift+M (microfoon), Ctrl+Shift+O (camera) en Ctrl+Shift+K (hand opsteken) om soepel regie te houden tijdens een online overleg."
+        "titel": "Klantoverleg vooraf beveiligen",
+        "tekst": "Plan externe klantvergaderingen met een herkenbare titel en schakel vooraf de Lobby in zodat gasten pas na een kort voorbesprek binnenkomen."
+      },
+      {
+        "titel": "Breakout rooms & sneltoetsen",
+        "tekst": "Verdeel groepssessies via Ruimten (Breakout rooms) en houd regie met Ctrl+Shift+M (microfoon), Ctrl+Shift+O (camera) en Ctrl+Shift+K (hand opsteken)."
       }
     ],
     "docenttips": "Laat studenten onthouden: “Lobby = gesloten spreekkamerdeur”; bij externe klanten zet je “Alleen personen in mijn organisatie” om de lobby te omzeilen.",

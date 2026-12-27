@@ -269,12 +269,12 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "OneNote-tags",
-        "tekst": "Markeer actiepunten met \"Tag: Taak\" en belangrijke deadlines met \"Tag: Belangrijk\" zodat je ze direct terugvindt."
+        "titel": "Actiepunten taggen (Ctrl+1)",
+        "tekst": "Markeer openstaande actiepunten op het tabblad Start met \"Tag: Taak\" (Ctrl+1) zodat je ze vóór het volgende overleg direct terugvindt."
       },
       {
-        "titel": "Taak- en belangrijk-tags",
-        "tekst": "Markeer actiepunten op het tabblad Start met \"Tag: Taak\" (Ctrl+1) of \"Tag: Belangrijk\" (Ctrl+2) zodat je ze voor een overleg direct terugvindt."
+        "titel": "Belangrijk & vergaderdetails (Ctrl+2)",
+        "tekst": "Geef kritieke deadlines \"Tag: Belangrijk\" (Ctrl+2) en klik bij Invoegen op \"Vergaderdetails koppelen\" zodat datum en deelnemers vastliggen."
       },
       {
         "titel": "Actiepunten direct opvolgen",
@@ -617,7 +617,7 @@
         "title": "Opdracht 3: Aanmeldformulier met 3 vragen en validatie opleveren",
         "engine": "productivity",
         "briefing": "Voeg twee vragen toe aan het proeflesformulier (totaal ≥3 vragen) en stel op één vraag \"Validatie (1–10)\" in zodat alleen geldige cijfers worden geaccepteerd.",
-        "hint": "Voeg vragen toe via \"+ Nieuwe toevoegen\" en klik op een vraagkaart op \"•••\" voor \"Beperkingen: Validatie (1–10)\".",
+        "hint": "Voeg vragen toe via \"+ Nieuwe toevoegen\" en klik op een vraagkaart op \"⋯ Validatie / Vertakking\" om \"Validatie (1–10)\" in te schakelen.",
         "checklist": [
           {
             "id": "c1",
@@ -735,8 +735,8 @@
         "id": "n2-onenote-forms-planner-w4-m1",
         "title": "Opdracht 1: Taakkaart toewijzen en verplaatsen naar Bezig",
         "engine": "productivity",
-        "briefing": "Open het tabblad \"Microsoft Planner\" van het magazijnteam. Selecteer de taakkaart \"Retourzendingen scannen en boeken\", wijs een eigenaar toe (bijv. jouw naam), kies een einddatum en verplaats de kaart naar bucket \"Bezig\".",
-        "hint": "Selecteer \"Retourzendingen scannen en boeken\", vul eigenaar + datum + bucket \"Bezig\" in en klik \"Taak opslaan\".",
+        "briefing": "Open het tabblad \"Microsoft Planner\" van het magazijnteam. Selecteer de taakkaart \"Retourzendingen scannen en boeken\", wijs een eigenaar toe (bijv. jouw naam), kies een einddatum en verplaats de kaart naar kolom (bucket) \"Bezig\".",
+        "hint": "Selecteer \"Retourzendingen scannen en boeken\", vul eigenaar + datum + kolom (bucket) \"Bezig\" in en klik \"Taak opslaan\".",
         "checklist": [
           {
             "id": "c1",
@@ -744,7 +744,7 @@
           },
           {
             "id": "c2",
-            "label": "De taakkaart verplaatst naar bucket Bezig"
+            "label": "De taakkaart verplaatst naar kolom (bucket) Bezig"
           }
         ],
         "config": {
@@ -832,8 +832,8 @@
         "id": "n2-onenote-forms-planner-w4-m2",
         "title": "Opdracht 2: Subtaken afvinken en taak afronden",
         "engine": "productivity",
-        "briefing": "Vink alle subtaken op de taakkaart \"Bestelling verpakkingsmateriaal vrijgeven\" af en verplaats de kaart daarna naar bucket \"Afgerond\".",
-        "hint": "Klik op beide checklist-knoppen onderaan en kies daarna bucket \"Afgerond\" → Taak opslaan.",
+        "briefing": "Vink alle subtaken op de taakkaart \"Bestelling verpakkingsmateriaal vrijgeven\" af en verplaats de kaart daarna naar kolom (bucket) \"Afgerond\".",
+        "hint": "Klik op beide checklist-knoppen onderaan en kies daarna kolom (bucket) \"Afgerond\" → Taak opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -841,7 +841,7 @@
           },
           {
             "id": "c2",
-            "label": "De taakkaart verplaatst naar bucket Afgerond"
+            "label": "De taakkaart verplaatst naar kolom (bucket) Afgerond"
           }
         ],
         "config": {
@@ -927,12 +927,12 @@
         "id": "n2-onenote-forms-planner-w4-m3",
         "title": "Opdracht 3: Nieuwe bucket en extra projecttaak aanmaken",
         "engine": "productivity",
-        "briefing": "Voeg een nieuwe bucket \"Controle\" toe aan het magazijn-Planner-bord en maak een nieuwe taak aan (minimaal 2 kaarten op het bord).",
-        "hint": "Gebruik \"+ Bucket toevoegen\" (rechts naast de kolommen) en \"+ Taak toevoegen\" (onderaan de bucketkolom).",
+        "briefing": "Voeg een nieuwe kolom (bucket) \"Controle\" toe aan het magazijn-Planner-bord en maak een nieuwe taak aan (minimaal 2 kaarten op het bord).",
+        "hint": "Gebruik \"+ Bucket toevoegen\" (rechts naast de kolommen) en \"+ Taak toevoegen\" (onderaan de kolom (bucket)).",
         "checklist": [
           {
             "id": "c1",
-            "label": "Bucket Controle toegevoegd"
+            "label": "Kolom (bucket) Controle toegevoegd"
           },
           {
             "id": "c2",
@@ -1166,8 +1166,8 @@
         "id": "n2-onenote-forms-planner-w5-m3",
         "title": "Praktijkproef 3 (Planner): Taak volledig afhandelen tot Afgerond",
         "engine": "productivity",
-        "briefing": "Open Microsoft Planner: wijs de taakkaart een eigenaar en einddatum toe, vink alle subtaken af en verplaats de taakkaart naar bucket \"Afgerond\".",
-        "hint": "Eigenaar + datum invullen, alle subtaken afvinken, bucket Afgerond kiezen en klikken op Taak opslaan.",
+        "briefing": "Open Microsoft Planner: wijs de taakkaart een eigenaar en einddatum toe, vink alle subtaken af en verplaats de taakkaart naar kolom (bucket) \"Afgerond\".",
+        "hint": "Eigenaar + datum invullen, alle subtaken afvinken, kolom (bucket) Afgerond kiezen en klikken op Taak opslaan.",
         "checklist": [
           {
             "id": "c1",
@@ -1175,7 +1175,7 @@
           },
           {
             "id": "c2",
-            "label": "Alle subtaken afgevinkt en de taakkaart verplaatst naar Afgerond"
+            "label": "Alle subtaken afgevinkt en de taakkaart verplaatst naar kolom (bucket) Afgerond"
           }
         ],
         "config": {

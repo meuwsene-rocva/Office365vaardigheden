@@ -2698,3 +2698,299 @@ test('OneDriveEngine, TeamsEngine & ProductivityEngine (R10): File Preview + o36
     fmCtrl.destroy();
   }
 });
+
+test('SecurityAiEngine (R10-1 / F49): phishingFlagsFound anySafeAction requires safe action, Escape closes drawers, and Copilot copy syncs non-flagged claims to WorkplaceClipboard', () => {
+  // 1. phishingFlagsFound validator: anySafeAction must NOT short-circuit when requiredAction is omitted
+  const phCfg = {
+    initialMode: 'phishing',
+    phishing: {
+      flags: [
+        { id: 'f1', label: 'Vals domein', isRedFlag: true, marked: false },
+        { id: 'f2', label: 'Urgentie', isRedFlag: true, marked: false },
+        { id: 'f3', label: 'Normale aanhef', isRedFlag: false, marked: false },
+      ],
+    },
+    checks: {
+      cFlagsOnly: { type: 'phishingFlagsFound' },
+      cAnySafe: { type: 'phishingFlagsFound', anySafeAction: true },
+      cSpecific: { type: 'phishingFlagsFound', requiredAction: 'verify_phone' },
+    },
+  };
+  const phSt = SecurityAiEngine.createInitialState(phCfg);
+  phSt.phishing.flags[0].marked = true;
+  phSt.phishing.flags[1].marked = true;
+  let evalRes = SecurityAiEngine.evaluateMission(phSt, phCfg);
+  assert.equal(evalRes.statusMap.cFlagsOnly, true, 'Rule without requiredAction or anySafeAction passes once all red flags are marked');
+  assert.equal(evalRes.statusMap.cAnySafe, false, 'anySafeAction: true must stay false while actionTaken is empty');
+  assert.equal(evalRes.statusMap.cSpecific, false);
+
+  phSt.phishing.actionTaken = 'report_ict';
+  evalRes = SecurityAiEngine.evaluateMission(phSt, phCfg);
+  assert.equal(evalRes.statusMap.cAnySafe, true, 'anySafeAction: true must pass on report_ict');
+  assert.equal(evalRes.statusMap.cSpecific, false, 'requiredAction: verify_phone must still reject report_ict');
+
+  phSt.phishing.actionTaken = 'verify_phone';
+  evalRes = SecurityAiEngine.evaluateMission(phSt, phCfg);
+  assert.equal(evalRes.statusMap.cAnySafe, true, 'anySafeAction: true must pass on verify_phone');
+  assert.equal(evalRes.statusMap.cSpecific, true);
+
+  // 2. Escape closes showHeaders, showWhyExternal, showPhoneQr, and showCopilotSource drawers
+  const prevO365 = globalThis.O365;
+  const copied = [];
+  globalThis.O365 = Object.assign({}, prevO365, {
+    WorkplaceClipboard: {
+      copy(text, src) {
+        copied.push({ text, src });
+        return { id: 'c1', text, sourceLabel: src };
+      },
+    },
+  });
+
+  const container = createMockContainer();
+  const feedbacks = [];
+  const ctrl = SecurityAiEngine.mount(container, {
+    config: {
+      initialMode: 'phishing',
+      phishing: {
+        channel: 'E-mail (Outlook)',
+        sender: 'it@rocva-check.invalid',
+        message: 'Bevestig je account direct via https://rocva-check.invalid/login om blokkering te voorkomen.',
+      },
+      copilot: {
+        aiOutputs: [
+          { id: 'ao1', text: 'Bewaar stagebestanden veilig in OneDrive.', isHallucination: false, explanation: 'Correct volgens beleid.' },
+          { id: 'ao2', text: 'Deel BSN-nummers vrij in publieke AI-prompts.', isHallucination: true, explanation: 'Strijdig met AVG.' },
+        ],
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback(msg, type) { feedbacks.push({ msg, type }); },
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    container.querySelector('[data-sact="ph-headers"]').click();
+    container.querySelector('[data-sact="ph-why"]').click();
+    assert.equal(container.querySelector('[data-sact="ph-headers"]').getAttribute('aria-expanded'), 'true');
+    assert.equal(container.querySelector('[data-sact="ph-why"]').getAttribute('aria-expanded'), 'true');
+
+    let escPrevented = false;
+    container.querySelector('[data-sec-root="true"]').dispatchEvent({
+      type: 'keydown',
+      key: 'Escape',
+      preventDefault() { escPrevented = true; },
+    });
+    assert.equal(escPrevented, true, 'Escape must call preventDefault when phishing drawers are open');
+    assert.equal(container.querySelector('[data-sact="ph-headers"]').getAttribute('aria-expanded'), 'false');
+    assert.equal(container.querySelector('[data-sact="ph-why"]').getAttribute('aria-expanded'), 'false');
+
+    // Switch to Copilot -> open source drawer -> Escape closes it
+    container.querySelector('[data-smode="copilot"]').click();
+    container.querySelector('[data-sact="toggle-copilot-source"]').click();
+    assert.equal(container.querySelector('[data-sact="toggle-copilot-source"]').getAttribute('aria-expanded'), 'true');
+    container.querySelector('[data-sec-root="true"]').dispatchEvent({
+      type: 'keydown',
+      key: 'Escape',
+      preventDefault() {},
+    });
+    assert.equal(container.querySelector('[data-sact="toggle-copilot-source"]').getAttribute('aria-expanded'), 'false');
+
+    // 3. Flag hallucination ao2 -> Kopiëren copies ONLY non-flagged ao1 to WorkplaceClipboard
+    container.querySelector('[data-sact="toggle-hall"][data-aoid="ao2"]').click();
+    copied.length = 0;
+    feedbacks.length = 0;
+    container.querySelector('[data-sact="cp-fb"][data-val="copy"]').click();
+    assert.equal(copied.length, 1, 'Copilot copy must push entry to WorkplaceClipboard');
+    assert.equal(copied[0].src, 'Copilot');
+    assert.equal(copied[0].text, 'Bewaar stagebestanden veilig in OneDrive.', 'Flagged hallucination must be excluded from copied text');
+    assert.ok(feedbacks.some((f) => /weggelaten/i.test(f.msg)), 'Feedback must confirm flagged inaccuracies were excluded');
+  } finally {
+    ctrl.destroy();
+  }
+
+  // Phone QR drawer in SMS/QR channel also closes on Escape
+  const qrContainer = createMockContainer();
+  const qrCtrl = SecurityAiEngine.mount(qrContainer, {
+    config: {
+      initialMode: 'phishing',
+      phishing: {
+        channel: 'SMS / QR-code op balieposter',
+        message: 'Scan de QR-code via https://rocva-login.invalid/herstel.',
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+  try {
+    qrContainer.querySelector('[data-sact="toggle-phone-qr"]').click();
+    assert.equal(qrContainer.querySelector('[data-sact="toggle-phone-qr"]').getAttribute('aria-expanded'), 'true');
+    qrContainer.querySelector('[data-sec-root="true"]').dispatchEvent({
+      type: 'keydown',
+      key: 'Escape',
+      preventDefault() {},
+    });
+    assert.equal(qrContainer.querySelector('[data-sact="toggle-phone-qr"]').getAttribute('aria-expanded'), 'false');
+  } finally {
+    qrCtrl.destroy();
+    globalThis.O365 = prevO365;
+  }
+});
+
+test('OneDriveEngine, ProductivityEngine & TeamsEngine (R10-1 / F49): object Version History & PascalCase metadata, onenoteTag any-tag + Ctrl+E across Forms/Planner, and Teams announcement title fallback', () => {
+  // 1. OneDrive normalizeVersionEntry + PascalCase { Afdeling, Status } normalization
+  assert.equal(OneDriveEngine.normalizeVersionEntry({ version: '2.0', note: 'Maatregelen aangevuld' }), '2.0 (Maatregelen aangevuld)');
+  assert.equal(OneDriveEngine.normalizeVersionEntry('1.0 (Eerste concept)'), '1.0 (Eerste concept)');
+
+  const odContainer = createMockContainer();
+  const odCtrl = OneDriveEngine.mount(odContainer, {
+    config: {
+      files: [
+        {
+          id: 'f1',
+          name: 'Stageplan_Westpoort.docx',
+          folderId: 'root',
+          version: '2.0',
+          versions: [
+            { version: '2.0', note: 'Maatregelen aangevuld' },
+            { version: '1.0', note: 'Eerste concept' },
+          ],
+          metadata: { Afdeling: 'Westpoort', Status: 'Definitief' },
+        },
+      ],
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    assert.equal(odCtrl.getState().files[0].metadata.afdeling, 'Westpoort', 'PascalCase Afdeling must normalize into lowercase afdeling');
+    assert.equal(odCtrl.getState().files[0].metadata.status, 'Definitief', 'PascalCase Status must normalize into lowercase status');
+
+    odContainer.querySelector('[data-odselect="f1"]').click();
+    odContainer.querySelector('[data-odact="open-dialog-versions"]').click();
+    assert.equal(odContainer.innerHTML.includes('[object Object]'), false, 'Version History must never render [object Object]');
+    assert.ok(odContainer.innerHTML.includes('2.0 (Maatregelen aangevuld)'), 'Version History must format object version 2.0');
+    assert.ok(odContainer.innerHTML.includes('1.0 (Eerste concept)'), 'Version History must format object version 1.0');
+    const restoreBtn = odContainer.querySelector('[data-odact="restore-v1"]');
+    assert.ok(restoreBtn, 'Normalized object version 1.0 must expose restore-v1 button');
+    restoreBtn.click();
+    assert.equal(odCtrl.getState().files[0].version, '1.0');
+
+    odContainer.querySelector('[data-odact="open-dialog-meta"]').click();
+    assert.equal(odContainer.querySelector('[data-odinput="meta-afdeling"]').value, 'Westpoort');
+    assert.match(odContainer.innerHTML, /<option value="Definitief"\s+selected>/, 'Metadata dialog must preselect normalized Definitief status');
+  } finally {
+    odCtrl.destroy();
+  }
+
+  // 2. Productivity onenoteTag without rule.tag + Ctrl+E suite-search across OneNote, Forms, AND Planner
+  const prContainer = createMockContainer();
+  const prCtrl = ProductivityEngine.mount(prContainer, {
+    config: {
+      initialTool: 'onenote',
+      checks: {
+        cAnyTag: { type: 'onenoteTag' },
+      },
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    assert.equal(prCtrl.evaluate().statusMap.cAnyTag, false, 'onenoteTag without tag must start false when no page has tags');
+    prContainer.querySelector('[data-pract="on-tag"][data-val="Vraag"]').click();
+    assert.equal(prCtrl.evaluate().statusMap.cAnyTag, true, 'onenoteTag without tag must pass when any tag is applied');
+
+    for (const toolId of ['onenote', 'forms', 'planner']) {
+      prContainer.querySelector('[data-prtool="' + toolId + '"]').click();
+      let prevented = false;
+      prContainer.querySelector('[data-prod-root="true"]').dispatchEvent({
+        type: 'keydown',
+        key: 'e',
+        ctrlKey: true,
+        shiftKey: false,
+        altKey: false,
+        preventDefault() { prevented = true; },
+      });
+      assert.equal(prevented, true, 'Ctrl+E must call preventDefault in ' + toolId);
+      assert.equal(
+        prContainer.lastFocused && prContainer.lastFocused.getAttribute('data-prinput'),
+        'suite-search',
+        'Ctrl+E must focus suite-search in ' + toolId
+      );
+    }
+  } finally {
+    prCtrl.destroy();
+  }
+
+  // 3. Teams announcement renders t.title fallback when t.headline is omitted
+  const tmContainer = createMockContainer();
+  const tmCtrl = TeamsEngine.mount(tmContainer, {
+    config: {
+      channels: [{ id: 'ch1', name: 'Algemeen', isPrivate: false }],
+      threads: [
+        {
+          id: 'th1',
+          channelId: 'ch1',
+          type: 'announcement',
+          title: 'Welkom in onze projectomgeving',
+          author: 'Stagecoördinator',
+          text: 'Gebruik dit kanaal voor weekupdates.',
+          replies: [],
+        },
+      ],
+    },
+  }, {
+    updateChecklist() {},
+    showFeedback() {},
+    recordError() {},
+    completeMission() {},
+  });
+
+  try {
+    assert.ok(
+      tmContainer.innerHTML.includes('<strong class="teams-post__headline">Welkom in onze projectomgeving</strong>'),
+      'Teams announcement banner must render t.title when t.headline is absent'
+    );
+  } finally {
+    tmCtrl.destroy();
+  }
+});
+
+test('Collab CSS (R10-1 / F49): WCAG 2.1 AA contrast tokens and zero url()/@import in css/engines-collab.css', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const cssPath = path.resolve(process.cwd(), 'css/engines-collab.css');
+  const css = fs.readFileSync(cssPath, 'utf8');
+
+  assert.equal(/url\s*\(|@import/i.test(css), false, 'css/engines-collab.css must contain zero url() or @import');
+
+  const extTag = /\.sec-ol-ext-tag\s*\{([^}]*)\}/.exec(css);
+  assert.ok(extTag && /#fef08a/i.test(extTag[1]) && /#713f12/i.test(extTag[1]), '.sec-ol-ext-tag must use high-contrast #713f12 on #fef08a');
+
+  const prodAv = /(?:^|\n)\.prod-avatar\s*\{([^}]*)\}/.exec(css);
+  assert.ok(prodAv && /rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\.26\s*\)/.test(prodAv[1]), '.prod-avatar must use rgba(0, 0, 0, 0.26) backdrop');
+
+  const prodTenant = /(?:^|\n)\.prod-suitebar__tenant\s*\{([^}]*)\}/.exec(css);
+  assert.ok(prodTenant && /rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\.26\s*\)/.test(prodTenant[1]), '.prod-suitebar__tenant must use rgba(0, 0, 0, 0.26) backdrop');
+
+  const onMeta = /\.prod-on-page__meta\s*\{([^}]*)\}/.exec(css);
+  assert.ok(onMeta && /#475569/i.test(onMeta[1]), '.prod-on-page__meta must use #475569');
+
+  const onSaved = /\.prod-on-saved\s*\{([^}]*)\}/.exec(css);
+  assert.ok(onSaved && /#047857/i.test(onSaved[1]), '.prod-on-saved must use #047857');
+
+  const copBar = /\.sec-appbar--copilot\s*\{([^}]*)\}/.exec(css);
+  assert.ok(copBar && /background-color\s*:\s*#5b3fd9/i.test(copBar[1]), '.sec-appbar--copilot must include solid #5b3fd9 fallback');
+});

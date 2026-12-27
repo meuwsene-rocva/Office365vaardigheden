@@ -614,15 +614,24 @@
         const comp = computed[ref];
         if (!cell || !comp || comp.error) return false;
         if (rule.mustBeFormula !== false && !comp.isFormula) return false;
-        if (Array.isArray(rule.requiredFunctions) && rule.requiredFunctions.length > 0) {
-          const allUsed = rule.requiredFunctions.every(function (fn) {
-            return comp.usedFunctions.indexOf(String(fn).toUpperCase()) !== -1;
+        const EF = getFormulaLib();
+        const canonFn = function (fn) {
+          return EF && typeof EF.canonicalizeFunctionName === 'function'
+            ? EF.canonicalizeFunctionName(fn)
+            : String(fn || '').toUpperCase();
+        };
+        const reqFns = Array.isArray(rule.requiredFunctions)
+          ? rule.requiredFunctions
+          : (rule.fn ? [rule.fn] : []);
+        if (reqFns.length > 0) {
+          const allUsed = reqFns.every(function (fn) {
+            return comp.usedFunctions.indexOf(canonFn(fn)) !== -1;
           });
           if (!allUsed) return false;
         }
         if (Array.isArray(rule.anyFunctionOf) && rule.anyFunctionOf.length > 0) {
           const anyUsed = rule.anyFunctionOf.some(function (fn) {
-            return comp.usedFunctions.indexOf(String(fn).toUpperCase()) !== -1;
+            return comp.usedFunctions.indexOf(canonFn(fn)) !== -1;
           });
           if (!anyUsed) return false;
         }
@@ -634,6 +643,34 @@
         }
         if (rule.requireAbsoluteRef && String(cell.raw || '').indexOf('$') === -1) {
           return false;
+        }
+        if (Array.isArray(rule.alsoRequireFormulaCells) && rule.alsoRequireFormulaCells.length > 0) {
+          const allAlsoOk = rule.alsoRequireFormulaCells.every(function (otherRaw) {
+            const otherRef = String(otherRaw || '').toUpperCase();
+            const cellObj = state.cells && state.cells[otherRef];
+            if (!cellObj) return false;
+            const otherComp = computed && computed[otherRef];
+            if (otherComp) {
+              return otherComp.isFormula === true && !otherComp.error;
+            }
+            if (typeof cellObj.isFormula === 'boolean') {
+              return cellObj.isFormula === true && !cellObj.error;
+            }
+            const rawStr = typeof cellObj.raw === 'string' ? cellObj.raw.trim() : '';
+            if (!rawStr.startsWith('=')) return false;
+            if (EF && typeof EF.evaluate === 'function') {
+              const probe = EF.evaluate(rawStr, function (dep) {
+                const depKey = String(dep || '').replace(/\$/g, '').toUpperCase();
+                const depComp = computed && computed[depKey];
+                if (depComp) return depComp.error ? depComp.error : depComp.value;
+                const depCell = state.cells && state.cells[depKey];
+                return depCell && depCell.raw !== undefined ? parseRawScalar(depCell.raw) : '';
+              }, new Set([otherRef]));
+              return !probe.error;
+            }
+            return !cellObj.error;
+          });
+          if (!allAlsoOk) return false;
         }
         return valueMatches(comp.value, rule.expectedValue, rule.tolerance);
       }
@@ -1263,6 +1300,8 @@
       sheetView: 'normal', // 'normal' | 'layout' | 'pagebreak'
       hadFocus: false,
       inlineMode: null, // 'enter' (getypt op geselecteerde cel) | 'edit' (F2 / dubbelklik)
+      cellClipboard: null,
+      cellClipboardSyncedText: null,
     };
 
     // Ongedaan maken / Opnieuw: JSON-momentopnamen van `state` + alle celopmaak-maps (max. 50 stappen).
@@ -2110,14 +2149,23 @@
             coachTip = 'Cel ' + key + ' berekend. Tip: gebruik een absolute verwijzing met $ (druk op F4 in de formulebalk, bijv. $E$1) zodat de vaste cel bij doorvoeren naar beneden niet meeschuift.';
             break;
           }
-          if (Array.isArray(r.requiredFunctions) && r.requiredFunctions.length > 0) {
-            const missingFns = r.requiredFunctions.filter(function (fn) {
-              return cellRes.usedFunctions.indexOf(String(fn).toUpperCase()) === -1;
+          const EFCoach = getFormulaLib();
+          const canonCoachFn = function (fn) {
+            return EFCoach && typeof EFCoach.canonicalizeFunctionName === 'function'
+              ? EFCoach.canonicalizeFunctionName(fn)
+              : String(fn || '').toUpperCase();
+          };
+          const reqCoachFns = Array.isArray(r.requiredFunctions)
+            ? r.requiredFunctions
+            : (r.fn ? [r.fn] : []);
+          if (reqCoachFns.length > 0) {
+            const missingFns = reqCoachFns.filter(function (fn) {
+              return cellRes.usedFunctions.indexOf(canonCoachFn(fn)) === -1;
             });
             if (missingFns.length > 0) {
               const nlNames = missingFns.map(function (fn) {
-                const up = String(fn).toUpperCase();
-                return fnNlMap[up] || up;
+                const up = canonCoachFn(fn);
+                return fnNlMap[up] || String(fn).toUpperCase();
               }).join(', ');
               coachTip = 'Cel ' + key + ' bijgewerkt. Tip: voor deze opdracht wordt de functie ' + nlNames + ' verwacht zodat je formule dynamisch blijft werken.';
               break;
@@ -2125,10 +2173,10 @@
           }
           if (Array.isArray(r.anyFunctionOf) && r.anyFunctionOf.length > 0) {
             const anyUsed = r.anyFunctionOf.some(function (fn) {
-              return cellRes.usedFunctions.indexOf(String(fn).toUpperCase()) !== -1;
+              return cellRes.usedFunctions.indexOf(canonCoachFn(fn)) !== -1;
             });
             if (!anyUsed) {
-              coachTip = 'Cel ' + key + ' berekent ' + formatDisplayValue(cellRes.value, state.cells[key].format) + '. Tip: gebruik voor deze opdracht de functie ' + toNlList(r.anyFunctionOf) + '.';
+              coachTip = 'Cel ' + key + ' berekent ' + formatDisplayValue(cellRes.value, state.cells[key].format) + '. Tip: gebruik voor deze opdracht de functie ' + toNlList(r.anyFunctionOf.map(canonCoachFn)) + '.';
               break;
             }
           }
@@ -4223,6 +4271,66 @@
           if (mod && !ev.altKey && !inField && (k === 'z' || k === 'y')) {
             ev.preventDefault();
             if (k === 'y' || ev.shiftKey) redoAction(); else undoAction();
+            return;
+          }
+          if (mod && !ev.altKey && !ev.shiftKey && !inField && k === 'c') {
+            ev.preventDefault();
+            const selKey = String(state.selectedCell || 'A1').toUpperCase();
+            const cellObj = state.cells[selKey];
+            const compMap = computeForDisplay();
+            const comp = compMap[selKey];
+            let valStr = '';
+            if (ui.showFormulas && cellObj && cellObj.raw !== undefined && cellObj.raw !== null) {
+              valStr = String(cellObj.raw);
+            } else if (comp && !comp.error && comp.value !== '' && comp.value !== null && comp.value !== undefined) {
+              valStr = Array.isArray(comp.value)
+                ? comp.value.map(function (r) { return Array.isArray(r) ? r.join('\t') : String(r); }).join('\n')
+                : String(comp.value);
+            } else if (cellObj && cellObj.raw !== undefined && cellObj.raw !== null) {
+              valStr = String(cellObj.raw);
+            }
+            ui.cellClipboard = valStr;
+            if (valStr && global.O365 && global.O365.WorkplaceClipboard && typeof global.O365.WorkplaceClipboard.copy === 'function') {
+              const entry = global.O365.WorkplaceClipboard.copy(valStr, 'Excel');
+              ui.cellClipboardSyncedText = entry && typeof entry.text === 'string' ? entry.text : valStr.trim();
+            } else {
+              ui.cellClipboardSyncedText = null;
+            }
+            if (api && typeof api.showFeedback === 'function') {
+              api.showFeedback(
+                valStr
+                  ? ('Cel ' + selKey + ' gekopieerd naar klembord (Ctrl+C).')
+                  : ('Cel ' + selKey + ' is leeg — selecteer eerst een cel met inhoud om te kopiëren.'),
+                'info'
+              );
+            }
+            return;
+          }
+          if (mod && !ev.altKey && !ev.shiftKey && !inField && k === 'v') {
+            ev.preventDefault();
+            const wp = global.O365 && global.O365.WorkplaceClipboard;
+            const wpItems = wp && typeof wp.getItems === 'function' ? wp.getItems() : null;
+            const wpTopText = wpItems && wpItems[0] && typeof wpItems[0].text === 'string' ? wpItems[0].text : '';
+            let clipText = '';
+            if (ui.cellClipboard === null) {
+              clipText = wpTopText;
+            } else if (wpTopText && ui.cellClipboardSyncedText !== null && wpTopText !== ui.cellClipboardSyncedText) {
+              clipText = wpTopText;
+            } else {
+              clipText = ui.cellClipboard || wpTopText;
+            }
+            if (!clipText) {
+              if (api && typeof api.showFeedback === 'function') {
+                api.showFeedback('Het klembord is nog leeg. Kopieer eerst een cel (Ctrl+C) of tekst uit een andere app.', 'info');
+              }
+              return;
+            }
+            if (state.sheetProtected && !isCellUnlocked(state.selectedCell)) {
+              recordErr('Deze cel is beveiligd (werkbladbeveiliging actief). Hef eerst de beveiliging op of bewerk een ontgrendelde cel.');
+              return;
+            }
+            ui.focusCellRef = state.selectedCell;
+            commitCellValue(state.selectedCell, clipText);
             return;
           }
           if (mod && !ev.altKey && !ev.shiftKey && !inField && k === 'b') {

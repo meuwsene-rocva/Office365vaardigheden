@@ -811,12 +811,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "SharePoint vs OneDrive",
-        "tekst": "OneDrive is voor jouw eigen werkbestanden; SharePoint is voor gezamenlijke teamdocumenten."
+        "titel": "Prullenbak herstellen",
+        "tekst": "Per ongeluk een bestand verwijderd? Open het tabblad Prullenbak en klik op \"Herstellen\" zodat het terugkeert op de oude plek."
       },
       {
-        "titel": "Prullenbak",
-        "tekst": "Per ongeluk een bestand verwijderd? Open het tabblad Prullenbak en klik op \"Herstellen\"."
+        "titel": "SharePoint vs OneDrive",
+        "tekst": "OneDrive is voor jouw eigen werkbestanden; verplaats gezamenlijke teamdocumenten naar SharePoint zodat het hele team meewerkt."
+      },
+      {
+        "titel": "Versies & Naam wijzigen (F2)",
+        "tekst": "Herstel bij een foutieve wijziging een eerdere versie via \"Versies\" en geef het document met \"Naam wijzigen (F2)\" een duidelijke naam."
       }
     ],
     "docenttips": "De metafoor “OneDrive = eigen bureau/kluisje, SharePoint = afdelingskast” blijft bij alle MBO-niveaus direct hangen.",

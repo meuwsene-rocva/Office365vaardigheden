@@ -348,7 +348,8 @@
             "c1": {
               "type": "findReplace",
               "minReplacements": 3,
-              "wildcardUsed": true
+              "wildcardUsed": true,
+              "docTextIncludes": "AMSTEL-2026"
             },
             "c2": {
               "type": "blockTextExcludes",
@@ -401,7 +402,8 @@
             "c1": {
               "type": "findReplace",
               "minReplacements": 2,
-              "wildcardUsed": true
+              "wildcardUsed": true,
+              "docTextIncludes": "[DEFINITIEF]"
             },
             "c2": {
               "type": "blockTextExcludes",
@@ -501,12 +503,12 @@
       {
         "fase": "Korte Uitleg & Werkplekcontext",
         "minuten": 15,
-        "beschrijving": "De docent demonstreert MO-111 referentietools: Bijschriften, Kruisverwijzingen, Lijst van afbeeldingen, Index-markeringen (XE-velden) en Bronnen beheren (APA)."
+        "beschrijving": "De docent demonstreert MO-111 referentietools: genummerde figuurbijschriften (\"Figuur 1\") met toegankelijke alt-tekst en voetnoten, APA-bronvermeldingen met automatische literatuurlijst (Bibliografie) en een gelaagde Kop 1/Kop 2-structuur met automatische inhoudsopgave en paginanummers."
       },
       {
         "fase": "Praktische HTML-Game Opdrachten",
         "minuten": 50,
-        "beschrijving": "Studenten voorzien het kwaliteitsrapport in de Word-simulator van genummerde bijschriften, een afbeeldingsoverzicht, drie indextermen en een correcte APA-bronnenlijst."
+        "beschrijving": "Studenten voorzien het onderzoeks- en kwaliteitsrapport in de Word-simulator van een genummerd \"Figuur 1\"-bijschrift met alt-tekst en voetnoot, registreren APA-bronvermeldingen met een automatische literatuurlijst en bouwen de navigatiestructuur op met Kop 1, Kop 2, inhoudsopgave en paginanummering."
       },
       {
         "fase": "BPV-Reflectie & Bespreking",
@@ -521,12 +523,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "MO-111 Bronnen & Bibliografie",
-        "tekst": "Voeg eerst APA-bronnen toe via Verwijzingen → Citaat (APA) en genereer daarna de Bibliografie."
+        "titel": "Figuurbijschriften, alt-tekst & voetnoot",
+        "tekst": "Geef elke onderzoeksfiguur een genummerd bijschrift (\"Figuur 1: ...\"), een toegankelijke alt-tekst en waar nodig een toelichtende voetnoot via Verwijzingen."
       },
       {
-        "titel": "Figuurbijschriften",
-        "tekst": "Geef elke afbeelding zowel een genummerd bijschrift (\"Figuur 1: ...\") als een toegankelijke alt-tekst."
+        "titel": "MO-111 Bronnen & Bibliografie",
+        "tekst": "Voeg eerst APA-bronnen toe via Verwijzingen → Citaat (APA) en genereer daarna automatisch de Bibliografie."
+      },
+      {
+        "titel": "Koppen, inhoudsopgave & paginanummers",
+        "tekst": "Structureer hoofd- en subparagrafen met Kop 1 en Kop 2 voordat je de Automatische inhoudsopgave en paginanummering activeert."
       }
     ],
     "docenttips": "Herinner studenten eraan dat Ctrl+A gevolgd door F9 in Word in één keer alle velden (inhoudsopgave, bijschriften, kruisverwijzingen en index) ververst.",
@@ -765,12 +771,16 @@
     ],
     "spiekbriefje": [
       {
+        "titel": "Formulierbeveiliging",
+        "tekst": "Plaats formuliervelden via Invoegen en vergrendel de rest via Controleren → Bewerken beperken. In echte Word schakel je hiervoor eerst het tabblad Ontwikkelaars in via Bestand → Opties → Lint aanpassen."
+      },
+      {
         "titel": "MO-111 Afdruk samenvoegen",
         "tekst": "Voeg eerst de gewenste samenvoegvelden («Voornaam», «Bedrijf») in voordat je op \"Voltooien en samenvoegen\" klikt."
       },
       {
-        "titel": "Formulierbeveiliging",
-        "tekst": "Plaats formuliervelden via Invoegen en vergrendel de rest via Controleren → Bewerken beperken. In echte Word schakel je hiervoor eerst het tabblad Ontwikkelaars in via Bestand → Opties → Lint aanpassen."
+        "titel": "AVG-controle vóór PDF-export",
+        "tekst": "Voer op samengevoegde contracten en brieven altijd de Documentcontrole uit om verborgen metadata te wissen voordat je als PDF exporteert."
       }
     ],
     "docenttips": "Laat studenten het verschil testen tussen “bewerken onbeperkt” en “alleen formuliervelden invullen” zodat ze direct merken waarom beveiliging een formulier pas echt bruikbaar maakt.",
@@ -1056,7 +1066,8 @@
             "c1": {
               "type": "findReplace",
               "minReplacements": 2,
-              "wildcardUsed": true
+              "wildcardUsed": true,
+              "docTextIncludes": "DEFINITIEF"
             },
             "c3": {
               "type": "blockTextExcludes",

@@ -2708,3 +2708,201 @@ test('OutlookEngine (R10): [Extern] badge + MailTip, address autocomplete, Plann
     ctrl.destroy();
   }
 });
+
+test('WordEngine (R10-1 / F49): findReplace validator honors optional docTextIncludes case-insensitively and blocks empty replacement bypass', () => {
+  const cfg = {
+    blocks: [
+      { id: 'b1', text: 'Conceptrapport [CONCEPT-01] voor Westpoort.', style: 'normal' },
+      { id: 'b2', text: 'Bijlage [CONCEPT-02] ter goedkeuring.', style: 'normal' },
+    ],
+    checks: {
+      cLegacy: { type: 'findReplace', minReplacements: 2 },
+      cStrict: { type: 'findReplace', minReplacements: 2, wildcardUsed: true, docTextIncludes: '[DEFINITIEF]' },
+    },
+  };
+
+  const st = WordEngine.createInitialState(cfg);
+  assert.equal(WordEngine.evaluateMission(st, cfg).statusMap.cLegacy, false);
+  assert.equal(WordEngine.evaluateMission(st, cfg).statusMap.cStrict, false);
+
+  // Simulating empty replacement (codes deleted, replacement omitted)
+  st.blocks[0].text = 'Conceptrapport  voor Westpoort.';
+  st.blocks[1].text = 'Bijlage  ter goedkeuring.';
+  st.findReplaceCount = 2;
+  st.wildcardUsed = true;
+  assert.equal(WordEngine.evaluateMission(st, cfg).statusMap.cLegacy, true, 'Legacy rule without docTextIncludes remains backwards-compatible');
+  assert.equal(WordEngine.evaluateMission(st, cfg).statusMap.cStrict, false, 'docTextIncludes must reject empty replacement when target text is absent');
+
+  // Case-insensitive match passes once replacement text appears in any block
+  st.blocks[0].text = 'Conceptrapport [definitief] voor Westpoort.';
+  assert.equal(WordEngine.evaluateMission(st, cfg).statusMap.cStrict, true, 'docTextIncludes must match replacement substring case-insensitively');
+});
+
+test('ExcelEngine (R10-1 / F49): cellFormula supports rule.fn, NL/EN function canonicalization, and alsoRequireFormulaCells intermediate auto-fill verification', () => {
+  const cfg = {
+    rows: 6,
+    cols: 4,
+    cells: {
+      A1: { raw: 'Item', header: true }, B1: { raw: 'Aantal', header: true }, C1: { raw: 'Prijs', header: true }, D1: { raw: 'Totaal', header: true },
+      A2: { raw: 'Pen' }, B2: { raw: 5 }, C2: { raw: 10 }, D2: { raw: '=B2*C2' },
+      A3: { raw: 'Map' }, B3: { raw: 3 }, C3: { raw: 15 }, D3: { raw: '' },
+      A4: { raw: 'Boek' }, B4: { raw: 2 }, C4: { raw: 30 }, D4: { raw: '=B4*C4' },
+      A5: { raw: 'Som', header: true }, B5: { raw: '' }, C5: { raw: '' }, D5: { raw: '=1+1' },
+    },
+    checks: {
+      cFnNl: { type: 'cellFormula', cell: 'D5', fn: 'SOM' },
+      cReqNl: { type: 'cellFormula', cell: 'D5', requiredFunctions: ['SOM'], expectedValue: 155 },
+      cAutofill: { type: 'cellFormula', cell: 'D4', requiredRefs: ['B4', 'C4'], alsoRequireFormulaCells: ['D2', 'D3'], expectedValue: 60 },
+    },
+  };
+
+  const st = ExcelEngine.createInitialState(cfg);
+  // 1. =1+1 in D5 must NOT pass fn: 'SOM'
+  let res = ExcelEngine.evaluateMission(st, cfg);
+  assert.equal(res.statusMap.cFnNl, false, 'cellFormula with fn: "SOM" must reject =1+1 without SUM/SOM');
+  assert.equal(res.statusMap.cAutofill, false, 'alsoRequireFormulaCells must reject when intermediate cell D3 is empty');
+
+  // 2. Hardcoded scalar 45 or formula error in D3 must still fail alsoRequireFormulaCells
+  st.cells.D3 = { raw: 45, format: 'general', header: false, locked: false };
+  assert.equal(ExcelEngine.evaluateMission(st, cfg).statusMap.cAutofill, false, 'alsoRequireFormulaCells must reject non-formula literal in D3');
+  st.cells.D3 = { raw: '=1/0', format: 'general', header: false, locked: false };
+  assert.equal(ExcelEngine.evaluateMission(st, cfg).statusMap.cAutofill, false, 'alsoRequireFormulaCells must reject formula with error in D3');
+
+  // 3. Valid formula in D3 passes cAutofill; both =SOM(...) and =SUM(...) pass fn: 'SOM' & requiredFunctions: ['SOM']
+  st.cells.D3 = { raw: '=B3*C3', format: 'general', header: false, locked: false };
+  st.cells.D5 = { raw: '=SOM(D2:D4)', format: 'general', header: false, locked: false };
+  res = ExcelEngine.evaluateMission(st, cfg);
+  assert.equal(res.statusMap.cAutofill, true, 'alsoRequireFormulaCells must pass when D2 and D3 hold valid formulas');
+  assert.equal(res.statusMap.cFnNl, true, 'fn: "SOM" must match Dutch =SOM(...)');
+  assert.equal(res.statusMap.cReqNl, true, 'requiredFunctions: ["SOM"] must canonicalize to SUM and pass');
+
+  st.cells.D5 = { raw: '=SUM(D2:D4)', format: 'general', header: false, locked: false };
+  res = ExcelEngine.evaluateMission(st, cfg);
+  assert.equal(res.statusMap.cFnNl, true, 'fn: "SOM" must also match English =SUM(...)');
+  assert.equal(res.statusMap.cReqNl, true, 'requiredFunctions: ["SOM"] must also match English =SUM(...)');
+});
+
+test('ExcelEngine (R10-1 / F49): bi-directional Ctrl+C / Ctrl+V gridcell WorkplaceClipboard sync, Undo history, sheetProtected guard, and !inField guard', () => {
+  const prevO365 = globalThis.O365;
+  const clipStore = [];
+  globalThis.O365 = Object.assign({}, prevO365, {
+    WorkplaceClipboard: {
+      copy(text, sourceLabel) {
+        const entry = { id: 'clip-' + (clipStore.length + 1), text: String(text).trim(), sourceLabel };
+        clipStore.unshift(entry);
+        return entry;
+      },
+      getItems() {
+        return clipStore.slice();
+      },
+    },
+  });
+
+  const container = createOfficeMockContainerR8();
+  const feedbacks = [];
+  const errors = [];
+  let lastChecklist = {};
+  const ctrl = ExcelEngine.mount(container, {
+    config: {
+      rows: 5,
+      cols: 4,
+      selectedCell: 'C5',
+      cells: {
+        A1: { raw: 'Post', header: true }, B1: { raw: 'Afdeling', header: true }, C1: { raw: 'Bedrag', header: true }, D1: { raw: 'Kopie', header: true },
+        A2: { raw: 'Rij 1' }, B2: { raw: 'Logistiek', locked: true }, C2: { raw: 100 }, D2: { raw: '' },
+        A3: { raw: 'Rij 2' }, B3: { raw: 'ICT' }, C3: { raw: 140 }, D3: { raw: '' },
+        A5: { raw: 'Totaal', header: true }, B5: { raw: '' }, C5: { raw: '=SOM(C2:C3)' }, D5: { raw: '' },
+      },
+      checks: {
+        cPaste: { type: 'cellValue', cell: 'D2', expectedValue: 240 },
+      },
+    },
+  }, {
+    updateChecklist(map) { lastChecklist = Object.assign({}, map); },
+    showFeedback(msg, type) { feedbacks.push({ msg, type }); },
+    recordError(msg) { errors.push(msg); },
+    completeMission() {},
+  });
+
+  try {
+    // 1. Ctrl+C on formula cell C5 copies computed value "240" to WorkplaceClipboard
+    let root = container.querySelector('[data-excel-root="true"]');
+    let prevented = false;
+    root.dispatchEvent({
+      type: 'keydown',
+      key: 'c',
+      ctrlKey: true,
+      shiftKey: false,
+      altKey: false,
+      target: root,
+      preventDefault() { prevented = true; },
+    });
+    assert.equal(prevented, true, 'Ctrl+C on grid must call preventDefault');
+    assert.equal(clipStore[0]?.text, '240', 'Ctrl+C on formula cell must push computed value to WorkplaceClipboard');
+    assert.equal(clipStore[0]?.sourceLabel, 'Excel');
+
+    // 2. Select D2 and press Ctrl+V -> commits numeric 240, updates checklist, and supports Ctrl+Z Undo
+    container.querySelector('[data-cell-ref="D2"]').click();
+    root = container.querySelector('[data-excel-root="true"]');
+    root.dispatchEvent({ type: 'keydown', key: 'v', ctrlKey: true, shiftKey: false, altKey: false, target: root, preventDefault() {} });
+    assert.equal(ctrl.getState().cells.D2.raw, 240, 'Ctrl+V must commit pasted numeric value into D2');
+    assert.equal(lastChecklist.cPaste, true, 'Ctrl+V commit must evaluate mission checklist');
+
+    root = container.querySelector('[data-excel-root="true"]');
+    root.dispatchEvent({ type: 'keydown', key: 'z', ctrlKey: true, shiftKey: false, altKey: false, target: root, preventDefault() {} });
+    assert.equal(ctrl.getState().cells.D2.raw, '', 'Ctrl+Z must undo Ctrl+V cell paste');
+
+    // 3. External app copies to WorkplaceClipboard -> Ctrl+V in Excel pastes the newer cross-app item
+    globalThis.O365.WorkplaceClipboard.copy('Advies Westpoort', 'Copilot');
+    container.querySelector('[data-cell-ref="D3"]').click();
+    root = container.querySelector('[data-excel-root="true"]');
+    root.dispatchEvent({ type: 'keydown', key: 'v', ctrlKey: true, shiftKey: false, altKey: false, target: root, preventDefault() {} });
+    assert.equal(ctrl.getState().cells.D3.raw, 'Advies Westpoort', 'Ctrl+V must paste latest cross-app WorkplaceClipboard entry');
+
+    // 4. !inField guard ignores Ctrl+C / Ctrl+V inside INPUT elements
+    let inFieldPrevented = false;
+    root = container.querySelector('[data-excel-root="true"]');
+    root.dispatchEvent({
+      type: 'keydown',
+      key: 'v',
+      ctrlKey: true,
+      shiftKey: false,
+      altKey: false,
+      target: { tagName: 'INPUT' },
+      preventDefault() { inFieldPrevented = true; },
+    });
+    assert.equal(inFieldPrevented, false, 'Ctrl+V inside INPUT must not be hijacked by grid handler');
+
+    // 5. sheetProtected blocks Ctrl+V into locked cell B2
+    container.querySelector('[data-xtab="controleren"]').click();
+    container.querySelector('[data-xact="protect-sheet"]').click();
+    container.querySelector('[data-cell-ref="B2"]').click();
+    errors.length = 0;
+    root = container.querySelector('[data-excel-root="true"]');
+    root.dispatchEvent({ type: 'keydown', key: 'v', ctrlKey: true, shiftKey: false, altKey: false, target: root, preventDefault() {} });
+    assert.equal(ctrl.getState().cells.B2.raw, 'Logistiek', 'Protected locked cell B2 must not be overwritten by Ctrl+V');
+    assert.ok(errors.some((e) => /beveiligd/i.test(e)), 'Ctrl+V on protected locked cell must record Dutch protection error');
+  } finally {
+    ctrl.destroy();
+    globalThis.O365 = prevO365;
+  }
+});
+
+test('Office CSS (R10-1 / F49): Word .word-hf-edit and .word-block__text enforce >=44px hit areas with zero url() or @import', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const cssPath = path.resolve(process.cwd(), 'css/engines-office.css');
+  const css = fs.readFileSync(cssPath, 'utf8');
+
+  assert.equal(/url\s*\(|@import/i.test(css), false, 'css/engines-office.css must contain zero url() or @import');
+  const hfBlock = /\.word-hf-edit\s*\{([^}]*)\}/.exec(css);
+  assert.ok(hfBlock, '.word-hf-edit rule must exist');
+  assert.match(hfBlock[1], /display\s*:\s*inline-flex/, '.word-hf-edit must use inline-flex');
+  assert.match(hfBlock[1], /min-height\s*:\s*44px/, '.word-hf-edit must enforce min-height: 44px');
+  assert.match(hfBlock[1], /box-sizing\s*:\s*border-box/, '.word-hf-edit must set box-sizing: border-box');
+
+  const textBlock = /\.word-block__text\s*\{([^}]*)\}/.exec(css);
+  assert.ok(textBlock, '.word-block__text rule must exist');
+  assert.match(textBlock[1], /min-height\s*:\s*44px/, '.word-block__text must enforce min-height: 44px');
+  assert.match(textBlock[1], /box-sizing\s*:\s*border-box/, '.word-block__text must set box-sizing: border-box');
+});

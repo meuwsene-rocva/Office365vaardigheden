@@ -226,12 +226,37 @@
                   <span data-ui-icon="copy"></span>
                   <span>Kopieer embed-code</span>
                 </button>
+                <button type="button" class="btn btn--secondary no-print" data-action="copy-canvas-template">
+                  <span data-ui-icon="copy"></span>
+                  <span>Kopieer met Canvas-opdrachttekst (HTML)</span>
+                </button>
                 <a class="btn btn--secondary" data-action="open-player" href="les.html?id=n1-basis-w1&amp;embed=true&amp;lock=1" target="_blank" rel="noopener">
                   Open in les-speler
                 </a>
               </div>
               <p class="copy-status" data-role="copy-status" role="status" aria-live="polite"></p>
             </div>
+
+            <details class="embed-module-pack no-print" data-panel="embed-module-pack">
+              <summary class="embed-module-pack__summary">
+                <span class="embed-module-pack__summary-text">
+                  <strong>5-Weken Modulepakket</strong>
+                  <span class="embed-module-pack__sub" data-role="module-pack-label">Alle 5 weeklessen van dit onderdeel</span>
+                </span>
+                <span class="embed-module-pack__chevron" aria-hidden="true">▾</span>
+              </summary>
+              <div class="embed-module-pack__body">
+                <p class="form-hint">Overzicht van alle 5 wekelijkse 90-minutenlessen in dit onderdeel (volgens de gekozen URL- en vergrendelingsinstellingen):</p>
+                <ol class="embed-module-pack__list" data-role="module-pack-list"></ol>
+                <div class="embed-actions">
+                  <button type="button" class="btn btn--secondary no-print" data-action="copy-module-links">
+                    <span data-ui-icon="copy"></span>
+                    <span>Kopieer alle 5 weeklinks</span>
+                  </button>
+                </div>
+                <p class="copy-status" data-role="module-pack-status" role="status" aria-live="polite"></p>
+              </div>
+            </details>
           </div>
 
           <div class="embed-card">

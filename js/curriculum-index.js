@@ -902,7 +902,7 @@
         uitleg:
           'De docent legt uit hoe Teams, kanalen en gespreksthreads werken, hoe je digitale profiel overkomt op collega’s en welke knoppen je gebruikt bij het binnengaan van een online overleg.',
         praktijk:
-          'In de Teams-simulator plaatsen studenten een melding in het juiste werkplaatskanaal, beantwoorden zij een collega in de thread en oefenen zij de juiste vergaderknoppen in een online startoverleg.',
+          'In de Teams-simulator beantwoorden studenten hun docent netjes in de bestaande gesprekslijn (thread) met @vermelding, oefenen zij microfoon dempen en hand opsteken in een online les, en bewerken zij samen een groepsbestand op tabblad Bestanden inclusief het plannen van een korte SLB-afspraak.',
         reflectie:
           'We bespreken twee herkenbare BPV-situaties: wat zeg je als je geluid hapert in een online meeting en waarom schrijf je in een teamkanaal anders dan in een vrienden-appgroep?',
         afronding:
@@ -934,7 +934,7 @@
         start:
           'We openen de Praktijkproef Basiscursus met de eindcasus: de teamleider vraagt een kort lunchbudget en één duidelijke kennismakingsdia, waarbij studenten alle basisvaardigheden combineren.',
         uitleg:
-          'De docent licht de spelregels van de Praktijkproef toe: geen hardgecodeerde uitkomsten in Excel, duidelijke leesbare dia in PowerPoint, en de slaagnorm van ≥ 80% voor het officiële certificaat.',
+          'De docent licht de spelregels van de Praktijkproef toe: geen hardgecodeerde uitkomsten in Excel, duidelijke leesbare dia in PowerPoint, en de slaagnorm van ≥ 80% voor het A4 PDF-oefencertificaat.',
         praktijk:
           'Studenten werken 50 minuten zelfstandig aan de Praktijkproef over zowel de Excel-simulator (=SOM/=GEMIDDELDE) als de PowerPoint-simulator (voorsteldia) tot alle controlepunten op groen staan.',
         reflectie:
@@ -1441,7 +1441,7 @@
         start:
           'We starten de Praktijkproef PowerPoint Niveau 2 met de eindopdracht: een kant-en-klare BPV-stagepresentatie voor de terugkomdag op school.',
         uitleg:
-          'De docent zet de kwaliteitseisen van de Praktijkproef nog één keer naast elkaar en herhaalt dat een score van ≥ 80% het officiële PDF-certificaat vrijspeelt.',
+          'De docent zet de kwaliteitseisen van de Praktijkproef nog één keer naast elkaar en herhaalt dat een score van ≥ 80% het A4 PDF-oefencertificaat vrijspeelt.',
         praktijk:
           'Studenten voltooien 50 minuten zelfstandig de Praktijkproef in de PowerPoint-simulator: indelingen kiezen, tekst inkorten, beeld en tabel uitlijnen, overgang en sprekersnotities.',
         reflectie:
@@ -2286,7 +2286,7 @@
         start:
           'We openen de Praktijkproef Veilig & AI Niveau 2: de werkplek-veiligheidscheck voor nieuwe medewerkers waarin beveiliging, privacy en AI-gebruik samenkomen.',
         uitleg:
-          'De docent herhaalt de vier onderdelen van de Praktijkproef en licht toe dat een foutloze aanpak met ≥ 80% score het officiële PDF-certificaat ontgrendelt.',
+          'De docent herhaalt de vier onderdelen van de Praktijkproef en licht toe dat een foutloze aanpak met ≥ 80% score het A4 PDF-oefencertificaat ontgrendelt.',
         praktijk:
           'Studenten voltooien 50 minuten zelfstandig de Praktijkproef in de Security/AI-simulator: 2FA activeren, phishing vangen, PII weghalen en veilige prompt + AI-label toepassen.',
         reflectie:
@@ -3131,7 +3131,7 @@
         start:
           'We openen de Praktijkproef OneDrive & SharePoint Niveau 3: jij bent beheerder van de projectbibliotheek en lost tegelijk een rechtenlek, versiecrash en conflict op.',
         uitleg:
-          'De docent herhaalt de vier toetspunten van de Praktijkproef en wijst op de slaagnorm van ≥ 80% waarmee het officiële PDF-certificaat beschikbaar wordt.',
+          'De docent herhaalt de vier toetspunten van de Praktijkproef en wijst op de slaagnorm van ≥ 80% waarmee het A4 PDF-oefencertificaat beschikbaar wordt.',
         praktijk:
           'Studenten werken 50 minuten zelfstandig aan alle Praktijkproef-missies in de OneDrive/SharePoint-simulator tot elk rechten- en herstelcriterium op groen staat.',
         reflectie:
@@ -3741,9 +3741,9 @@
         start:
           'In een afstudeer- en kwaliteitsrapport staat in de tekst “zie Figuur 4”, maar na het invoegen van een extra grafiek is dat inmiddels Figuur 5 geworden.',
         uitleg:
-          'De docent demonstreert MO-111 referentietools: Bijschriften, Kruisverwijzingen, Lijst van afbeeldingen, Index-markeringen (XE-velden) en Bronnen beheren (APA).',
+          'De docent demonstreert MO-111 referentietools: genummerde figuurbijschriften ("Figuur 1") met toegankelijke alt-tekst en voetnoten, APA-bronvermeldingen met automatische literatuurlijst (Bibliografie) en een gelaagde Kop 1/Kop 2-structuur met automatische inhoudsopgave en paginanummers.',
         praktijk:
-          'Studenten voorzien het kwaliteitsrapport in de Word-simulator van genummerde bijschriften, een afbeeldingsoverzicht, drie indextermen en een correcte APA-bronnenlijst.',
+          'Studenten voorzien het onderzoeks- en kwaliteitsrapport in de Word-simulator van een genummerd "Figuur 1"-bijschrift met alt-tekst en voetnoot, registreren APA-bronvermeldingen met een automatische literatuurlijst en bouwen de navigatiestructuur op met Kop 1, Kop 2, inhoudsopgave en paginanummering.',
         reflectie:
           'We bespreken waarom geautomatiseerde kruisverwijzingen en bronnenbeheer essentieel zijn voor Niveau 4-rapportages, onderzoeken en hbo-doorstroom.',
         afronding:
@@ -4145,7 +4145,7 @@
         start:
           'We openen de Praktijkproef PowerPoint Niveau 4 (MO-310 Gevorderd): als regievoerder lever je een interactief, toegankelijk en beveiligd directiedossier op.',
         uitleg:
-          'De docent herhaalt de gevorderde MO-310-eisen van de Praktijkproef en bevestigt de slaagnorm van ≥ 80% voor het officiële PDF-certificaat.',
+          'De docent herhaalt de gevorderde MO-310-eisen van de Praktijkproef en bevestigt de slaagnorm van ≥ 80% voor het A4 PDF-oefencertificaat.',
         praktijk:
           'Studenten werken 50 minuten zelfstandig door alle Praktijkproef-missies in de PowerPoint-simulator (maatwerk model, Zoom-navigatie, animatietijdlijn, Custom Show en audit).',
         reflectie:
@@ -4314,7 +4314,7 @@
         start:
           'We starten de Praktijkproef Outlook Niveau 4 (MO-400 Gevorderd): als servicedesk-coördinator neem je de volledige regie over rechten, routering, AVG en incidentafhandeling.',
         uitleg:
-          'De docent overloopt het gevorderde beoordelingskader en bevestigt dat het afronden met ≥ 80% het officiële A4 PDF-certificaat voor Canvas LMS vrijspeelt.',
+          'De docent overloopt het gevorderde beoordelingskader en bevestigt dat het afronden met ≥ 80% het A4 PDF-oefencertificaat voor Canvas LMS vrijspeelt.',
         praktijk:
           'Studenten werken 50 minuten zelfstandig aan alle Praktijkproef-opdrachten in de Outlook-simulator (gedeelde rechten, regelvolgorde, AVG-audit en CEO-fraude-escalatie).',
         reflectie:
@@ -4990,7 +4990,7 @@
         start:
           'We openen de Praktijkproef Veilig & Copilot AI Niveau 4: als digitaal aanspreekpunt van je afdeling voer je een volledige security-, AVG- en AI-governance audit uit.',
         uitleg:
-          'De docent herhaalt de vijf auditonderdelen van de Praktijkproef en bevestigt dat het behalen van ≥ 80% het officiële A4 PDF-certificaat voor Canvas LMS vrijspeelt.',
+          'De docent herhaalt de vijf auditonderdelen van de Praktijkproef en bevestigt dat het behalen van ≥ 80% het A4 PDF-oefencertificaat voor Canvas LMS vrijspeelt.',
         praktijk:
           'Studenten werken 50 minuten zelfstandig aan alle auditmissies in de Security/AI-simulator (MFA-verdediging, AVG-lek, iteratieve prompt, hallucinatie-audit en teamadvies).',
         reflectie:

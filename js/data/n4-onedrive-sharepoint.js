@@ -341,16 +341,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Metadatakolommen & Weergaven",
-        "tekst": "Voeg op tabblad SharePoint-bibliotheek eigen metadatakolommen toe (zoals Bewaartermijn of Klant) en filter je weergave."
+        "titel": "Metadatakolommen toevoegen",
+        "tekst": "Voeg op tabblad SharePoint-bibliotheek via \"+ Kolom toevoegen\" vaste eigenschappen toe (zoals Klant en Bewaartermijn) in plaats van diepe submappen."
       },
       {
-        "titel": "Metadatakolommen & weergaven",
-        "tekst": "Voeg kolommen zoals Afdeling en Status toe in SharePoint en sla een gefilterde weergave op zodat reviewers direct alle openstaande of vertrouwelijke dossiers zien."
+        "titel": "Status bijwerken & weergave filteren",
+        "tekst": "Werk documenteigenschappen bij via \"Metadata\" (bijv. Status: Definitief) en filter de weergave zodat reviewers direct de juiste dossiers zien."
       },
       {
-        "titel": "Minder mappen, sneller filteren",
-        "tekst": "Met metadata kun je hetzelfde document op afdeling, jaar én status filteren zonder het bestand op drie plekken te hoeven kopiëren."
+        "titel": "Naamconventie zonder kopieën (F2)",
+        "tekst": "Combineer projectmetadata met een eenduidige bestandsnaam via \"Naam wijzigen (F2)\" zodat je nooit hetzelfde bestand in drie mappen hoeft te kopiëren."
       }
     ],
     "docenttips": "Gebruik de keuzekolom (dropdown) in plaats van vrije tekst voor “Status”; anders ontstaan er varianten zoals “Klaar”, “Definitief” en “Afgerond” die filters breken.",

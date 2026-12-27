@@ -268,6 +268,26 @@
     );
   }
 
+  function normalizeVersionEntry(v) {
+    if (v && typeof v === 'object') {
+      const verStr = String(v.version !== undefined ? v.version : (v.ver !== undefined ? v.ver : '1.0')).trim();
+      const noteStr = String(v.note !== undefined ? v.note : (v.label !== undefined ? v.label : (v.description || ''))).trim();
+      return noteStr ? (verStr + ' (' + noteStr + ')') : verStr;
+    }
+    return String(v === null || v === undefined ? '' : v);
+  }
+
+  function normalizeFileMetadata(rawMeta) {
+    const src = rawMeta && typeof rawMeta === 'object' ? rawMeta : {};
+    const afd = src.afdeling !== undefined
+      ? String(src.afdeling)
+      : (src.Afdeling !== undefined ? String(src.Afdeling) : 'Algemeen');
+    const st = src.status !== undefined
+      ? String(src.status)
+      : (src.Status !== undefined ? String(src.Status) : 'Concept');
+    return Object.assign({}, src, { afdeling: afd, status: st });
+  }
+
   function createInitialState(config) {
     const cfg = config && typeof config === 'object' ? config : {};
     const defaultFolders = [
@@ -338,8 +358,8 @@
               expiry: String((f.share && f.share.expiry) || ''),
             },
             version: String(f.version || '1.0'),
-            versions: Array.isArray(f.versions) ? f.versions.slice() : ['1.0 (Initieel)'],
-            metadata: Object.assign({ afdeling: 'Algemeen', status: 'Concept' }, f.metadata || {}),
+            versions: Array.isArray(f.versions) && f.versions.length > 0 ? f.versions.map(normalizeVersionEntry) : ['1.0 (Initieel)'],
+            metadata: normalizeFileMetadata(f.metadata),
           };
         })
       : defaultFiles;
@@ -884,9 +904,10 @@
       }
 
       if (ui.activeDialog === 'versions') {
-        const verList = Array.isArray(selFile.versions) && selFile.versions.length > 0
+        const rawVerList = Array.isArray(selFile.versions) && selFile.versions.length > 0
           ? selFile.versions
           : ['1.0 (Goedgekeurd)', '2.0 (Huidig)'];
+        const verList = rawVerList.map(normalizeVersionEntry);
         const baseKb = getFileSizeKb(selFile);
         const versionsHtml = verList.map(function (v, vIdx) {
           const verMatch = String(v).match(/^(\d+(?:\.\d+)?)/);
@@ -975,6 +996,8 @@
       }
 
       if (ui.activeDialog === 'meta') {
+        const metaStatusVal = (selFile.metadata && (selFile.metadata.status !== undefined ? selFile.metadata.status : selFile.metadata.Status)) || 'Concept';
+        const metaAfdelingVal = (selFile.metadata && (selFile.metadata.afdeling !== undefined ? selFile.metadata.afdeling : selFile.metadata.Afdeling)) || 'Algemeen';
         const customCols = (state.metadataColumns || []).filter(function (col) {
           const low = String(col).toLowerCase();
           return low !== 'status' && low !== 'afdeling';
@@ -997,14 +1020,14 @@
             '<div class="wex-dialog__fields">' +
               '<label class="wex-dialog__field"><span>Status</span>' +
                 '<select class="collab-select" data-odinput="meta-status" aria-label="Metadata status">' +
-                  '<option value="Concept"' + (selFile.metadata.status === 'Concept' ? ' selected' : '') + '>Status: Concept</option>' +
-                  '<option value="Definitief"' + (selFile.metadata.status === 'Definitief' ? ' selected' : '') + '>Status: Definitief</option>' +
-                  '<option value="Vertrouwelijk"' + (selFile.metadata.status === 'Vertrouwelijk' ? ' selected' : '') + '>Status: Vertrouwelijk</option>' +
-                  '<option value="Gearchiveerd"' + (selFile.metadata.status === 'Gearchiveerd' ? ' selected' : '') + '>Status: Gearchiveerd</option>' +
+                  '<option value="Concept"' + (metaStatusVal === 'Concept' ? ' selected' : '') + '>Status: Concept</option>' +
+                  '<option value="Definitief"' + (metaStatusVal === 'Definitief' ? ' selected' : '') + '>Status: Definitief</option>' +
+                  '<option value="Vertrouwelijk"' + (metaStatusVal === 'Vertrouwelijk' ? ' selected' : '') + '>Status: Vertrouwelijk</option>' +
+                  '<option value="Gearchiveerd"' + (metaStatusVal === 'Gearchiveerd' ? ' selected' : '') + '>Status: Gearchiveerd</option>' +
                 '</select>' +
               '</label>' +
               '<label class="wex-dialog__field"><span>Afdeling</span>' +
-                '<input type="text" class="collab-input" data-odinput="meta-afdeling" value="' + escapeHtml((selFile.metadata && selFile.metadata.afdeling) || 'Algemeen') + '" placeholder="Bijv. Logistiek of Administratie" aria-label="Metadata afdeling">' +
+                '<input type="text" class="collab-input" data-odinput="meta-afdeling" value="' + escapeHtml(metaAfdelingVal) + '" placeholder="Bijv. Logistiek of Administratie" aria-label="Metadata afdeling">' +
               '</label>' +
               customInputsHtml +
             '</div>' +
@@ -2454,8 +2477,18 @@
           } else if (act === 'save-meta' && selFile) {
             const stEl = containerEl.querySelector('[data-odinput="meta-status"]');
             const afdEl = containerEl.querySelector('[data-odinput="meta-afdeling"]');
-            if (stEl) selFile.metadata.status = stEl.value;
-            if (afdEl && afdEl.value.trim()) selFile.metadata.afdeling = afdEl.value.trim();
+            if (stEl) {
+              selFile.metadata.status = stEl.value;
+              if (Object.prototype.hasOwnProperty.call(selFile.metadata, 'Status')) {
+                selFile.metadata.Status = stEl.value;
+              }
+            }
+            if (afdEl && afdEl.value.trim()) {
+              selFile.metadata.afdeling = afdEl.value.trim();
+              if (Object.prototype.hasOwnProperty.call(selFile.metadata, 'Afdeling')) {
+                selFile.metadata.Afdeling = afdEl.value.trim();
+              }
+            }
             const customEls = containerEl.querySelectorAll('[data-odinput="meta-custom"]');
             for (let ci = 0; ci < customEls.length; ci += 1) {
               const colName = customEls[ci].getAttribute('data-col');
@@ -2545,6 +2578,7 @@
     mount,
     createInitialState,
     evaluateMission,
+    normalizeVersionEntry,
     getFileSizeKb,
     getFileAppInfo,
   };

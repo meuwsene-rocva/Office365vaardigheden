@@ -284,7 +284,9 @@
         const safe = state.phishing.flags.filter(function (f) { return !f.isRedFlag; });
         const allRed = reds.length > 0 && reds.every(function (f) { return f.marked === true; });
         const noFalse = safe.every(function (f) { return f.marked === false; });
-        const actOk = Boolean(!rule.requiredAction || state.phishing.actionTaken === rule.requiredAction || (rule.anySafeAction && state.phishing.actionTaken));
+        const actOk = rule.requiredAction
+          ? state.phishing.actionTaken === rule.requiredAction
+          : (rule.anySafeAction ? Boolean(state.phishing.actionTaken) : true);
         return Boolean(allRed && noFalse && actOk);
       }
       case 'copilotPiiScrubbed':
@@ -1317,9 +1319,13 @@
           }
         });
         rootApp.addEventListener('keydown', function (ev) {
-          if (ev.key === 'Escape' && ui.openMenu) {
+          if (ev.key === 'Escape' && (ui.openMenu || ui.showHeaders || ui.showWhyExternal || ui.showPhoneQr || ui.showCopilotSource)) {
             ev.preventDefault();
             ui.openMenu = null;
+            ui.showHeaders = false;
+            ui.showWhyExternal = false;
+            ui.showPhoneQr = false;
+            ui.showCopilotSource = false;
             render();
           }
         });
@@ -1686,7 +1692,16 @@
             if (g) g.focus();
           } else if (act === 'cp-fb') {
             if (val === 'copy') {
-              const txt = state.copilot.aiOutputs.map(function (o) { return o.text; }).join('\n');
+              const allOutputs = Array.isArray(state.copilot.aiOutputs) ? state.copilot.aiOutputs : [];
+              const nonFlagged = allOutputs.filter(function (o) { return !o.flagged; });
+              const txt = nonFlagged.map(function (o) { return o.text; }).join('\n').trim();
+              if (!txt) {
+                info('Alle beweringen zijn als onjuist gemarkeerd — er is geen gecontroleerde tekst over om te kopiëren.', 'info');
+                return;
+              }
+              if (global.O365 && global.O365.WorkplaceClipboard && typeof global.O365.WorkplaceClipboard.copy === 'function') {
+                global.O365.WorkplaceClipboard.copy(txt, 'Copilot');
+              }
               try {
                 if (global.navigator && global.navigator.clipboard && typeof global.navigator.clipboard.writeText === 'function') {
                   global.navigator.clipboard.writeText(txt).catch(function () { return null; });
@@ -1694,7 +1709,13 @@
               } catch (_e) {
                 // Clipboard not available (e.g. sandboxed iframe) — feedback below is enough.
               }
-              info('Antwoord gekopieerd. Controleer het altijd eerst op juistheid voordat je het gebruikt.');
+              const skippedCount = allOutputs.length - nonFlagged.length;
+              info(
+                skippedCount > 0
+                  ? 'Gecontroleerd Copilot-antwoord gekopieerd naar het werkplek-klembord (gemarkeerde onjuistheden zijn weggelaten).'
+                  : 'Antwoord gekopieerd naar het werkplek-klembord. Controleer het altijd eerst op juistheid voordat je het gebruikt.',
+                'info'
+              );
             } else {
               ui.cpFeedback = ui.cpFeedback === val ? '' : val;
               render();

@@ -58,8 +58,12 @@
         "tekst": "Gebruik minimaal 12 tekens met een combinatie van woorden, hoofdletters, cijfers en een teken (bijv. Fiets-Westpoort-2026!)."
       },
       {
-        "titel": "2FA / MFA",
-        "tekst": "Zet altijd de Authenticator-app aan en keur NOOIT een onverwachte melding goed."
+        "titel": "Onverwachte 2FA / MFA weigeren",
+        "tekst": "Zet de Authenticator-app aan, klik bij een ongevraagde melding op \"Nee, ik ben het niet\" en meld de poging direct bij ICT."
+      },
+      {
+        "titel": "Werkplek vergrendelen (Win + L)",
+        "tekst": "Loop je even weg van je balie of laptop? Vergrendel direct je scherm met Win + L en deel nooit je wachtwoord met collega’s."
       }
     ],
     "docenttips": "Laat de Windows-sneltoets Win + L (vergrendelen) direct een keer oefenen; dit is op iedere MBO-werkplek de snelste veiligheidsgewoonte.",
@@ -308,12 +312,12 @@
         "id": "n2-veilig-ai-w2-m2",
         "title": "Opdracht 2: Smishing (nep-SMS van \"pakketdienst\") ontmaskeren",
         "engine": "security-ai",
-        "briefing": "Je krijgt een SMS over een geblokkeerd pakket met een vage link. Markeer alle echte rode vlaggen en kies een veilige vervolgactie.",
-        "hint": "Klik op de 3 rode vlaggen en blokkeer/meld of verifieer veilig.",
+        "briefing": "Je krijgt een nep-sms (smishing) over een geblokkeerd pakket met een vage link. Markeer alle echte rode vlaggen en kies een veilige vervolgactie.",
+        "hint": "Klik bij deze nep-sms (smishing) op de 3 rode vlaggen en blokkeer/meld of verifieer veilig.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Alle smishing-signalen in de nep-SMS correct gemarkeerd"
+            "label": "Alle signalen in de nep-sms (smishing) correct gemarkeerd"
           },
           {
             "id": "c2",
@@ -368,12 +372,12 @@
         "id": "n2-veilig-ai-w2-m3",
         "title": "Opdracht 3: Valse QR-code (Quishing) bij de receptie controleren",
         "engine": "security-ai",
-        "briefing": "Op de balie bij de receptie is een sticker met een QR-code over het originele bordje geplakt die naar een vreemde inlogpagina leidt. Markeer de rode vlaggen en meld bij ICT-beveiliging.",
-        "hint": "Markeer de echte quishing-kenmerken en klik op \"Blokkeren & melden bij ICT-beveiliging\".",
+        "briefing": "Op de balie bij de receptie is een sticker met een valse QR-code (quishing) over het originele bordje geplakt die naar een vreemde inlogpagina leidt. Markeer de rode vlaggen en meld bij ICT-beveiliging.",
+        "hint": "Markeer de echte kenmerken van deze valse QR-code (quishing) en klik op \"Blokkeren & melden bij ICT-beveiliging\".",
         "checklist": [
           {
             "id": "c1",
-            "label": "Alle quishing-kenmerken (valse QR-sticker) gemarkeerd"
+            "label": "Alle kenmerken van de valse QR-code (quishing) gemarkeerd"
           },
           {
             "id": "c2",
@@ -501,7 +505,7 @@
         "title": "Opdracht 1: Persoonsgegevens anonimiseren in een klantrapportage",
         "engine": "security-ai",
         "briefing": "Open \"AVG & Redactie\". Klik uitsluitend op de tekstblokken met echte persoonsgegevens (BSN, naam+telefoon, privé-e-mail) om ze te anonimiseren, en klik op \"Redactie controleren\".",
-        "hint": "Laat algemene tekst (zoals \"Bezorgbon Magazijn Westpoort — Order #4082:\" en de bezorgroute) zichtbaar en klik alle 3 de PII-blokken dicht.",
+        "hint": "Laat algemene tekst (zoals \"Bezorgbon Magazijn Westpoort — Order #4082:\" en de bezorgroute) zichtbaar en klik alle 3 de blokken met persoonsgegevens (PII) dicht.",
         "checklist": [
           {
             "id": "c1",
@@ -569,11 +573,11 @@
         "title": "Opdracht 2: Mogelijk datalek direct melden volgens protocol",
         "engine": "security-ai",
         "briefing": "Een stagiair liet een klantenlijst openstaan. Anonimiseer eerst alle persoonsgegevens in het fragment en klik daarna op \"Datalek-procedure melden bij Functionaris Gegevensbescherming (FG)\".",
-        "hint": "Anonimiseer alle PII-fragmenten en klik op de meldknop voor de FG.",
+        "hint": "Anonimiseer alle fragmenten met persoonsgegevens (PII) en klik op de meldknop voor de FG.",
         "checklist": [
           {
             "id": "c1",
-            "label": "PII geanonimiseerd"
+            "label": "Persoonsgegevens (PII) geanonimiseerd"
           },
           {
             "id": "c2",
@@ -989,7 +993,7 @@
       {
         "fase": "Korte Uitleg & Werkplekcontext",
         "minuten": 15,
-        "beschrijving": "De docent herhaalt de vier onderdelen van de Praktijkproef en licht toe dat een foutloze aanpak met ≥ 80% score het officiële PDF-certificaat ontgrendelt."
+        "beschrijving": "De docent herhaalt de vier onderdelen van de Praktijkproef en licht toe dat een foutloze aanpak met ≥ 80% score het A4 PDF-oefencertificaat ontgrendelt."
       },
       {
         "fase": "Praktische HTML-Game Opdrachten",

@@ -54,16 +54,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Maatwerk Diamodel & Hand-outmodel",
-        "tekst": "Configureer op Ontwerpen zowel het diamodel als de hand-out koptekst voor consistente distributie."
+        "titel": "Maatwerk Diamodel (Ontwerpen)",
+        "tekst": "Stel op Ontwerpen eenmalig thema, logo, vaste voettekst en dianummers in zodat het bedrijfssjabloon op elke dia geldt."
       },
       {
-        "titel": "Diamodel & Hand-outmodel",
-        "tekst": "Open Beeld → Diamodel voor thema, logo, voettekst en dianummers, en stel direct de Hand-out koptekst in voor geprinte of PDF-vergaderstukken."
+        "titel": "Indelingen & secties structureren",
+        "tekst": "Voeg dia’s toe (Ctrl+M), kies een passende indeling zoals Vergelijking en groepeer dia’s logisch met Start → Sectie."
       },
       {
-        "titel": "Eigen indelingen hergebruiken",
-        "tekst": "Gebruik vaste tijdelijke aanduidingen op het diamodel zodat elke nieuwe dia (Ctrl+M) automatisch exact dezelfde marges en typografie volgt."
+        "titel": "Hand-outmodel & Presentatorweergave",
+        "tekst": "Configureer de Hand-out koptekst voor vergaderstukken en test spreeknotities op tabblad Diavoorstelling met Presentatorweergave."
       }
     ],
     "docenttips": "Laat het verschil zien tussen een los tekstvak in het Diamodel (vast op de achtergrond, niet bewerkbaar op dia’s) en een Plekmarkering (wel invulbaar door de gebruiker).",
@@ -354,16 +354,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Overzichtszoom & Hyperlinks",
-        "tekst": "Met Overzichtszoom (Invoegen) spring je niet-lineair naar precies de sectie die de klant wil zien."
+        "titel": "Overzichtszoom & Dia-hyperlink",
+        "tekst": "Activeer via Invoegen → Zoom / Koppeling → Overzichtszoom / Dia-hyperlink (of Ctrl+K) een interactief startmenu om op klantvraag te navigeren."
       },
       {
-        "titel": "Overzichtszoom & hyperlinks",
-        "tekst": "Voeg via Invoegen → Zoom (Overzichtszoom) of Hyperlink (Ctrl+K) interactieve sprongen toe zodat je in een directiegesprek flexibel van volgorde kunt wisselen."
+        "titel": "Verdiepingsdia’s verbergen",
+        "tekst": "Verberg technische bijlagedia’s via Diavoorstelling → Dia verbergen zodat ze alleen op verzoek via een Zoom-koppeling in beeld komen."
       },
       {
-        "titel": "Structuur via secties",
-        "tekst": "Verdeel je dossier eerst in duidelijke secties op tabblad Start; Overzichtszoom bouwt dan automatisch een overzichtelijke navigatiedia."
+        "titel": "Morph-overgang & sprekersnotities",
+        "tekst": "Pas Overgangen → Morph op alle dia’s toe voor vloeiende zooms en noteer in je sprekersnotities welke route je per klantvraag kiest."
       }
     ],
     "docenttips": "Tip studenten om bij Overzichtszoom altijd de optie “Terugkeren naar Zoom” aan te vinken; anders loopt de presentatie na de gekozen sectie gewoon lineair door.",
@@ -376,8 +376,8 @@
         "id": "n4-powerpoint-w2-m1",
         "title": "Opdracht 1: Overzichtszoom-menu bouwen op de startdia",
         "engine": "powerpoint",
-        "briefing": "Rust de klantpresentatie van Adviesbureau Amstel uit met niet-lineaire navigatie: maak een sectie \"Klantcases\" aan en activeer op \"Invoegen\" de \"Overzichtszoom / Hyperlink\".",
-        "hint": "Start → sectie \"Klantcases\"; Invoegen → Overzichtszoom / Hyperlink.",
+        "briefing": "Rust de klantpresentatie van Adviesbureau Amstel uit met niet-lineaire navigatie: maak een sectie \"Klantcases\" aan en activeer op \"Invoegen\" via \"Zoom / Koppeling\" de \"Overzichtszoom / Dia-hyperlink\".",
+        "hint": "Start → sectie \"Klantcases\"; Invoegen → Zoom / Koppeling → Overzichtszoom / Dia-hyperlink.",
         "checklist": [
           {
             "id": "c1",
@@ -674,8 +674,8 @@
         "id": "n4-powerpoint-w3-m1",
         "title": "Opdracht 1: Procesanimatie timen met Bewegingspad",
         "engine": "powerpoint",
-        "briefing": "Voeg op Invoegen een SmartArt-procesblok toe en koppel daar op tabblad \"Animaties\" het \"Animatie: Bewegingspad\" aan.",
-        "hint": "Voeg via Invoegen → Illustraties & Media ▾ + SmartArt toe en klik op tabblad Animaties op \"Animatie: Bewegingspad\".",
+        "briefing": "Voeg op Invoegen een SmartArt-procesblok toe en koppel daar op tabblad \"Animaties\" via \"Animatie toevoegen ▾ → Bewegingspad\" een bewegingspad aan.",
+        "hint": "Voeg via Invoegen → SmartArt (of Illustraties & Media ▾ → SmartArt-procesdiagram) toe en kies op tabblad Animaties voor \"Animatie toevoegen ▾ → Bewegingspad\".",
         "checklist": [
           {
             "id": "c1",
@@ -754,7 +754,7 @@
         "title": "Opdracht 2: Samengesteld object uitlijnen, groeperen en animeren",
         "engine": "powerpoint",
         "briefing": "Voor het kwartaaldashboard van Amstel Logistiek voeg je een Grafiek toe naast het bestaande tekstblok op dia 1, lijn je beide objecten uit, groepeer je ze tot één geheel en pas je een animatie toe.",
-        "hint": "Invoegen → Illustraties & Media ▾ → + Grafiek → Netjes uitlijnen → Objecten groeperen; koppel daarna een animatie op tabblad Animaties.",
+        "hint": "Invoegen → Illustraties & Media ▾ → Grafiek → Netjes uitlijnen → Objecten groeperen; koppel daarna een animatie op tabblad Animaties.",
         "checklist": [
           {
             "id": "c1",
@@ -1248,7 +1248,7 @@
       {
         "fase": "Korte Uitleg & Werkplekcontext",
         "minuten": 15,
-        "beschrijving": "De docent herhaalt de gevorderde MO-310-eisen van de Praktijkproef en bevestigt de slaagnorm van ≥ 80% voor het officiële PDF-certificaat."
+        "beschrijving": "De docent herhaalt de gevorderde MO-310-eisen van de Praktijkproef en bevestigt de slaagnorm van ≥ 80% voor het A4 PDF-oefencertificaat."
       },
       {
         "fase": "Praktische HTML-Game Opdrachten",
@@ -1387,12 +1387,12 @@
         "id": "n4-powerpoint-w5-m2",
         "title": "Praktijkproef MO-310 Gevorderd (2): Zoom-navigatie & Bewegingspad",
         "engine": "powerpoint",
-        "briefing": "Activeer Overzichtszoom / Hyperlink op Invoegen, pas overgang \"Morph\" toe op alle dia’s en koppel \"Animatie: Bewegingspad\" aan het hoofdobject.",
-        "hint": "Invoegen → Overzichtszoom; Overgangen → Morph → Overal toepassen; Animaties → Bewegingspad.",
+        "briefing": "Activeer via \"Zoom / Koppeling → Overzichtszoom / Dia-hyperlink\" op Invoegen de niet-lineaire navigatie, pas overgang \"Morph\" toe op alle dia’s en koppel \"Animatie toevoegen ▾ → Bewegingspad\" aan het hoofdobject.",
+        "hint": "Invoegen → Zoom / Koppeling → Overzichtszoom / Dia-hyperlink; Overgangen → Morph → Overal toepassen; Animaties → Animatie toevoegen ▾ → Bewegingspad.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Overzichtszoom / Hyperlink actief"
+            "label": "Overzichtszoom / Dia-hyperlink actief"
           },
           {
             "id": "c2",

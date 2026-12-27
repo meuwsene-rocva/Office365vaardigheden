@@ -1070,7 +1070,7 @@
       {
         "fase": "Korte Uitleg & Werkplekcontext",
         "minuten": 15,
-        "beschrijving": "De docent herhaalt de vijf auditonderdelen van de Praktijkproef en bevestigt dat het behalen van ≥ 80% het officiële A4 PDF-certificaat voor Canvas LMS vrijspeelt."
+        "beschrijving": "De docent herhaalt de vijf auditonderdelen van de Praktijkproef en bevestigt dat het behalen van ≥ 80% het A4 PDF-oefencertificaat voor Canvas LMS vrijspeelt."
       },
       {
         "fase": "Praktische HTML-Game Opdrachten",
@@ -1194,7 +1194,7 @@
         "title": "Praktijkproef 2: AVG-datalek dichten en melden bij de FG",
         "engine": "security-ai",
         "briefing": "Anonimiseer alle persoonsgegevens op \"AVG & Redactie\" en meld het datalek direct volgens protocol bij de Functionaris Gegevensbescherming.",
-        "hint": "Klik alle PII-fragmenten dicht en klik op \"Datalek-procedure melden bij FG\".",
+        "hint": "Klik alle PII-fragmenten dicht en klik op \"Datalek-procedure melden bij Functionaris Gegevensbescherming (FG)\".",
         "checklist": [
           {
             "id": "c1",

@@ -388,7 +388,7 @@
         "title": "Opdracht 2: Invoervalidatie en AVG-organisatiedeling configureren",
         "engine": "productivity",
         "briefing": "Zet op vraag 1 \"Validatie (1–10)\" aan, beperk delen tot \"Alleen binnen organisatie delen\" en test je formulier door \"Voorbeeld\" te openen, een geldig getal in te vullen en op \"Verzenden\" te klikken.",
-        "hint": "Klik bij vraag 1 op \"•••\" voor Validatie (1–10), open bovenaan \"Verzamelen van antwoorden\" voor \"Alleen personen in mijn organisatie\", open daarna \"Voorbeeld\", vul een geldig testantwoord in (1–10) en klik op \"Verzenden\".",
+        "hint": "Klik bij vraag 1 op \"⋯ Validatie / Vertakking\" voor Validatie (1–10), open bovenaan \"Verzamelen van antwoorden\" voor \"Alleen personen in mijn organisatie\", open daarna \"Voorbeeld\", vul een geldig testantwoord in (1–10) en klik op \"Verzenden\".",
         "checklist": [
           {
             "id": "c1",
@@ -1221,7 +1221,7 @@
         "title": "Praktijkproef 2: Klantintake-formulier met secties, validatie & koppeling",
         "engine": "productivity",
         "briefing": "Bouw in Microsoft Forms een formulier met ≥2 secties, ≥2 verplichte vragen, getalvalidatie (1–10), deelbereik organisatie én koppeling aan Planner.",
-        "hint": "Gebruik + Nieuwe toevoegen (+ Sectie / + Vraag), Verplicht, ••• → Validatie, en bovenaan Verzamelen van antwoorden (Alleen personen in mijn organisatie + Resultaten koppelen aan Planner).",
+        "hint": "Gebruik + Nieuwe toevoegen (+ Sectie / + Vraag), Verplicht, \"⋯ Validatie / Vertakking\" → Validatie (1–10), en bovenaan Verzamelen van antwoorden (Alleen personen in mijn organisatie + Resultaten koppelen aan Planner).",
         "checklist": [
           {
             "id": "c1",

@@ -55,15 +55,15 @@
     "spiekbriefje": [
       {
         "titel": "Forms Vertakkingslogica (Branching)",
-        "tekst": "Stel per vraag \"Vertakking instellen\" in en verdeel vervolgvragen over meerdere secties zodat gebruikers alleen relevante vragen zien."
+        "tekst": "Verdeel vervolgvragen over meerdere secties en stel via \"⋯ Validatie / Vertakking\" per vraag een vertakking in zodat gebruikers alleen relevante vragen zien."
       },
       {
-        "titel": "Vertakkingslogica (Branching)",
-        "tekst": "Stel bij keuze- of prioriteitsvragen een vertakking in zodat respondenten alleen vervolgvragen zien die bij hun antwoord passen."
+        "titel": "Validatie, AVG-deling & testinzending",
+        "tekst": "Combineer verplichte velden met getalvalidatie (1–10), deel alleen binnen de organisatie en doorloop alle paden via Voorbeeld → Verzenden."
       },
       {
-        "titel": "Validatie & testinzending",
-        "tekst": "Combineer secties, verplichte velden en getalvalidatie en doorloop altijd alle paden via Voorbeeld voordat je het formulier live zet."
+        "titel": "Spoedmeldingen koppelen aan Planner",
+        "tekst": "Activeer bij \"Verzamelen van antwoorden\" (of tab Antwoorden) \"Resultaten koppelen aan Planner\" zodat kritieke meldingen direct op het taakbord verschijnen."
       }
     ],
     "docenttips": "Laat studenten eerst de vertakking op papier als simpel stroomdiagram schetsen (3 minuten); dat halveert de foutkans tijdens het bouwen in Forms.",
@@ -77,7 +77,7 @@
         "title": "Opdracht 1: Dynamisch intakeformulier met vertakkingslogica bouwen",
         "engine": "productivity",
         "briefing": "Bouw in Microsoft Forms een dynamisch meldingsformulier: voeg een tweede sectie toe, maak minimaal 2 verplichte vragen aan en activeer \"Vertakking instellen\" op vraag 1.",
-        "hint": "+ Nieuwe toevoegen (+ Sectie / + Vraag toevoegen) → zet vragen op Verplicht → klik op vraag 1 op \"•••\" → \"Vertakking instellen\".",
+        "hint": "+ Nieuwe toevoegen (+ Sectie / + Vraag toevoegen) → zet vragen op Verplicht → klik op vraag 1 op \"⋯ Validatie / Vertakking\" → \"Vertakking instellen\".",
         "checklist": [
           {
             "id": "c1",
@@ -132,7 +132,7 @@
         "title": "Opdracht 2: Branching-paden testen en AVG-deling beperken",
         "engine": "productivity",
         "briefing": "Stel getalvalidatie (1–10) in op vraag 1, zet het formulier op \"Alleen binnen organisatie delen\" en test de vertakking door \"Voorbeeld\" te openen, een testantwoord (1–10) in te vullen en op \"Verzenden\" te klikken.",
-        "hint": "Klik op vraag 1 op \"•••\" voor Validatie (1–10), open bovenaan \"Verzamelen van antwoorden\" voor \"Alleen personen in mijn organisatie\", open daarna \"Voorbeeld\", vul een geldig testantwoord in en klik op \"Verzenden\".",
+        "hint": "Klik op vraag 1 op \"⋯ Validatie / Vertakking\" voor Validatie (1–10), open bovenaan \"Verzamelen van antwoorden\" voor \"Alleen personen in mijn organisatie\", open daarna \"Voorbeeld\", vul een geldig testantwoord in en klik op \"Verzenden\".",
         "checklist": [
           {
             "id": "c1",
@@ -194,7 +194,7 @@
         "title": "Opdracht 3: Vertakte meldingen doorzetten naar Planner-keten",
         "engine": "productivity",
         "briefing": "Activeer zowel vertakkingslogica als \"Resultaten koppelen aan Planner\" zodat spoedmeldingen direct een taak triggeren.",
-        "hint": "Klik op een vraag op \"•••\" voor Vertakking instellen en open bovenaan \"Verzamelen van antwoorden\" (of tab Antwoorden) voor \"Resultaten koppelen aan Planner\".",
+        "hint": "Klik op een vraag op \"⋯ Validatie / Vertakking\" voor Vertakking instellen en open bovenaan \"Verzamelen van antwoorden\" (of tab Antwoorden) voor \"Resultaten koppelen aan Planner\".",
         "checklist": [
           {
             "id": "c1",
@@ -303,16 +303,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Forms → Planner SLA-stroom",
-        "tekst": "Koppel inkomende Forms-meldingen aan Planner-buckets met SLA-deadlines en duidelijke eigenaren."
+        "titel": "SLA-buckets & eigenaarschap",
+        "tekst": "Maak aparte kolommen (zoals SLA_Prio1) op het Planner-bord aan en koppel elke urgente melding direct aan een eigenaar en einddatum."
       },
       {
         "titel": "Forms koppelen aan Planner",
-        "tekst": "Beperk het formulier tot de organisatie, koppel resultaten aan Planner en zorg dat elke nieuwe klantmelding direct een eigenaar en SLA-deadline krijgt."
+        "tekst": "Beperk het intakeformulier tot de organisatie, schakel \"Resultaten koppelen aan Planner\" in en verifieer de stroom via Voorbeeld → Verzenden."
       },
       {
-        "titel": "Geen losse mailtjes meer",
-        "tekst": "Door intake (Forms) en uitvoering (Planner) direct te verbinden voorkom je dat urgente meldingen ongelezen in een mailbox blijven hangen."
+        "titel": "Verlopen SLA-meldingen wegwerken",
+        "tekst": "Laat geen verlopen kaarten in Te doen hangen: werk subtaken af en verplaats opgeloste incidenten direct naar Afgerond."
       }
     ],
     "docenttips": "Benadruk dat automatisering een rommelig proces alleen maar sneller rommelig maakt: eerst moet de menselijke triage- en SLA-logica 100% kloppen.",
@@ -609,16 +609,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Overdraagbare OneNote-kennisbank",
-        "tekst": "Structureer werkinstructies in standaardsecties (Werkinstructies, Overdracht, FAQ) met zoektags."
+        "titel": "Standaardsecties in de teamwiki",
+        "tekst": "Structureer de OneNote-kennisbank met gescheiden secties zoals Werkinstructies en Overdracht zodat nieuwe medewerkers direct de weg vinden."
       },
       {
-        "titel": "Overdraagbare kennisbank bouwen",
-        "tekst": "Maak een aparte sectie Kennisbank aan, gebruik duidelijke paginatitels, markeer kernafspraken met Tag: Belangrijk (Ctrl+2) en koppel vergaderdetails."
+        "titel": "Overdrachtsprotocol & vergaderdetails",
+        "tekst": "Schrijf concrete procedures (≥50 tekens), markeer kernregels met Tag: Belangrijk (Ctrl+2) en gebruik \"Vergaderdetails koppelen\"."
       },
       {
-        "titel": "Snel vindbaar voor opvolgers",
-        "tekst": "Schrijf werkinstructies concreet genoeg (≥45 tekens) zodat een nieuwe collega of stagiair de procedure zonder mondelinge uitleg kan uitvoeren."
+        "titel": "Kennisbankonderhoud via Planner",
+        "tekst": "Markeer onderhoudspagina’s met Tag: Taak en plan in Microsoft Planner een vaste periodieke controletaak met eigenaar en einddatum."
       }
     ],
     "docenttips": "Laat elke werkinstructiepagina eindigen met “Laatst gecontroleerd door … op …”; dat simpele veld houdt een teamwiki jarenlang betrouwbaar.",
@@ -891,7 +891,7 @@
         "title": "Opdracht 1: Kapotte formuliervertakking en validatie repareren",
         "engine": "productivity",
         "briefing": "In het bestaande klachtenformulier \"Klachten- & Storingsformulier Klantenservice\" ontbreken zowel getalvalidatie als vertakkingslogica, waardoor meldingen vastlopen. Schakel in Forms \"Validatie (1–10)\", \"Vertakking instellen\" en \"Resultaten koppelen aan Planner\" in.",
-        "hint": "Klik op vraag 1 op \"•••\" voor Validatie (1–10) en Vertakking instellen, en open bovenaan \"Verzamelen van antwoorden\" voor \"Resultaten koppelen aan Planner\".",
+        "hint": "Klik op vraag 1 op \"⋯ Validatie / Vertakking\" voor Validatie (1–10) en Vertakking instellen, en open bovenaan \"Verzamelen van antwoorden\" voor \"Resultaten koppelen aan Planner\".",
         "checklist": [
           {
             "id": "c1",

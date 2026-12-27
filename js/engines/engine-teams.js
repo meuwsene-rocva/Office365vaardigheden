@@ -640,7 +640,7 @@
       const chThreads = allThreads.filter(function (t) {
         if (t.channelId !== ch.id) return false;
         if (!needle) return true;
-        const hay = (t.author + ' ' + (t.headline || '') + ' ' + t.text + ' ' + (t.replies || []).map(function (r) { return r.author + ' ' + r.text; }).join(' ')).toLowerCase();
+        const hay = (t.author + ' ' + (t.headline || t.title || '') + ' ' + t.text + ' ' + (t.replies || []).map(function (r) { return r.author + ' ' + r.text; }).join(' ')).toLowerCase();
         return hay.indexOf(needle) !== -1;
       });
       const threadsHtml = chThreads.map(function (t) {
@@ -657,11 +657,12 @@
           );
         }).join('');
         const nRep = (t.replies || []).length;
+        const bannerHeadline = t.headline || t.title || '';
         return (
           '<article class="teams-post' + (t.type === 'announcement' ? ' teams-post--announcement' : '') + '" data-tmpost="' + escapeHtml(t.id) + '">' +
             (t.type === 'announcement'
               ? '<div class="teams-post__banner"><span class="collab-badge collab-badge--warn">Aankondiging</span>' +
-                  (t.headline ? '<strong class="teams-post__headline">' + escapeHtml(t.headline) + '</strong>' : '') +
+                  (bannerHeadline ? '<strong class="teams-post__headline">' + escapeHtml(bannerHeadline) + '</strong>' : '') +
                 '</div>'
               : '') +
             '<div class="teams-post__main">' +

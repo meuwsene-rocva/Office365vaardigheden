@@ -118,6 +118,7 @@
               <a class="btn btn--secondary" href="#lesplannen-overzicht">Alle 125 Lesplannen</a>
               <a class="btn btn--secondary" href="#digcomp-matrix">MOS &amp; DigComp 3.0 Matrix</a>
               <a class="btn btn--secondary" href="#klasoverzicht">Offline Klasoverzicht</a>
+              <a class="btn btn--secondary" href="#implementatieplan">Implementatieplan</a>
               <button type="button" class="btn btn--primary" data-action="print-guide">
                 <span data-ui-icon="printer"></span>
                 <span>Print / PDF Handleiding</span>
@@ -188,6 +189,14 @@
             </button>
           </div>
 
+          <div class="docent-clock__coupled" data-clock-display="coupled-bar" hidden>
+            <div class="docent-clock__coupled-info">
+              <span class="badge badge--red">Gekoppelde les</span>
+              <strong class="docent-clock__coupled-title" data-clock-display="coupled-title"></strong>
+            </div>
+            <button type="button" class="btn btn--sm btn--secondary docent-clock__uncouple-btn" data-clock-action="uncouple">Ontkoppel les</button>
+          </div>
+
           <div class="docent-clock__readout">
             <div class="docent-clock__time-wrap">
               <span class="docent-clock__time" data-clock-display="time">10:00</span>
@@ -195,6 +204,7 @@
             <div class="docent-clock__meta">
               <p class="docent-clock__phase" data-clock-display="phase">Fase 1 van 5 · Start &amp; Beroepscasus</p>
               <p class="docent-clock__total" data-clock-display="total">Totaal resterend: 90:00 / 90:00</p>
+              <p class="docent-clock__phase-desc" data-clock-display="phase-desc" hidden></p>
               <div class="docent-clock__bar" aria-hidden="true">
                 <span class="docent-clock__seg docent-clock__seg--0" data-clock-seg="0"><span class="docent-clock__seg-fill"></span></span>
                 <span class="docent-clock__seg docent-clock__seg--1" data-clock-seg="1"><span class="docent-clock__seg-fill"></span></span>
@@ -213,6 +223,8 @@
             <button type="button" class="docent-clock__phase-pill" data-clock-phase="4">5. Afronding (5 min)</button>
           </div>
 
+          <ol class="docent-clock__coupled-phases" data-clock-display="coupled-phases" aria-label="Lesopbouw gekoppelde les" hidden></ol>
+
           <div class="docent-clock__controls">
             <button type="button" class="btn btn--primary" data-clock-action="toggle">Start</button>
             <button type="button" class="btn btn--secondary" data-clock-action="prev">Vorige fase</button>
@@ -230,7 +242,7 @@
               <span class="badge badge--info">Digibord-demo &amp; Vrij oefenen</span>
               <h3 id="sandbox-docent-heading" class="sandbox-panel__title">Vrije Oefenwerkplaats (Sandbox &amp; Digibord-demo)</h3>
               <p class="sandbox-panel__intro">
-                Start tijdens Fase 2 (<em>Korte Uitleg &amp; Werkplekcontext</em>, 15 min) direct een van de 8 Microsoft 365-simulatoren op het smartboard zonder vaste opdrachtstappen of foutenteller. Schakel live op het Windows 11-bureaublad tussen apps en gebruik het gedeelde klembord (<kbd>Win+V</kbd>).
+                Start tijdens Fase 2 (<em>Korte Uitleg &amp; Werkplekcontext</em>, 15 min) direct een van de 8 Microsoft 365-simulatoren op het smartboard zonder vaste opdrachtstappen of foutenteller. Schakel live op het Windows 11-bureaublad tussen apps en gebruik het gedeelde klembord (<kbd>Alt+V</kbd>).
               </p>
             </div>
           </div>
@@ -510,6 +522,7 @@
             </div>
             <div class="class-dropzone__actions">
               <button type="button" class="btn btn--primary" data-action="class-upload-trigger">JSON-back-ups kiezen (meerdere mogelijk)</button>
+              <button type="button" class="btn btn--secondary" data-action="class-load-demo">Laad voorbeeldklas (3 demo-studenten)</button>
               <input
                 type="file"
                 id="class-backup-input"
@@ -568,12 +581,109 @@
             </div>
           </dl>
 
+          <div class="class-bottlenecks" data-panel="class-bottlenecks" hidden></div>
+
           <div class="class-table-wrap" data-panel="class-table-wrap">
             <div class="empty-state-card class-empty-state">
               <p><strong>Nog geen student-back-ups ingelezen.</strong></p>
-              <p>Vraag studenten om op het Keuzeportaal op <em>Backup opslaan</em> te klikken en kies hierboven de gedownloade <code>.json</code>-bestanden om direct de klasmatrix te zien.</p>
+              <p>Vraag studenten om op het Keuzeportaal op <em>Backup opslaan</em> te klikken en kies hierboven de gedownloade <code>.json</code>-bestanden om direct de klasmatrix te zien — of klik op <em>Laad voorbeeldklas (3 demo-studenten)</em> om de knelpuntendiagnose en CSV-export direct te testen.</p>
             </div>
           </div>
+        </div>
+      </section>
+
+      <section id="implementatieplan" class="docent-section no-print" data-section="implementation-plan" aria-labelledby="implementatieplan-heading">
+        <h2 id="implementatieplan-heading" class="section-heading">5. Didactisch Implementatieplan (Periode-uitrol, Differentiatie, BPV &amp; Canvas LMS)</h2>
+        <p class="section-intro">
+          Praktisch handvat voor vakgroepen en docenten van MBO College Westpoort om de 5-weekse modules (90 minuten per week) effectief uit te rollen in het lokaal, via Canvas LMS en richting de beroepspraktijkvorming (BPV).
+        </p>
+
+        <div class="impl-week-strip" role="list" aria-label="5-weekse periode-uitrol">
+          <div class="impl-week-step" role="listitem">
+            <span class="badge badge--info">Week 1 · Oriëntatie</span>
+            <h3 class="impl-week-step__title">Basis &amp; Werkplekverkenning</h3>
+            <p class="impl-week-step__desc">Koppel de leskaart aan de 90-min Digibord-lesklok. Laat studenten in <strong>Oefenmodus</strong> kennismaken met de controlelijst, 3-traps hints en <em>Wijs aan in het lint</em>.</p>
+          </div>
+          <div class="impl-week-step" role="listitem">
+            <span class="badge badge--info">Week 2–3 · Verdieping</span>
+            <h3 class="impl-week-step__title">Beroepscasussen &amp; Knelpuntcheck</h3>
+            <p class="impl-week-step__desc">Gebruik in Fase 2 (15 min uitleg) de <strong>Vrije Oefenwerkplaats</strong> op het digibord. Lees halverwege JSON-back-ups in bij <em>Offline Klasoverzicht</em> om terugkerende fouten klassikaal te bespreken.</p>
+          </div>
+          <div class="impl-week-step" role="listitem">
+            <span class="badge badge--info">Week 4 · Integratie</span>
+            <h3 class="impl-week-step__title">Snelheid &amp; BPV-Voorbereiding</h3>
+            <p class="impl-week-step__desc">Moedig gevorderde studenten aan om schakelaar <strong>Zelfstandig</strong> te testen en het gedeelde Windows 11-klembord (<kbd>Alt+V</kbd>) en sneltoetsen (<kbd>?</kbd>) toe te passen.</p>
+          </div>
+          <div class="impl-week-step impl-week-step--exam" role="listitem">
+            <span class="badge badge--red">Week 5 · Praktijkproef</span>
+            <h3 class="impl-week-step__title">Eindproef &amp; PDF-Oefencertificaat</h3>
+            <p class="impl-week-step__desc">Start standaard in <strong>Zelfstandige Praktijkproef</strong> zonder spotlight. Bij de werkpleknorm <strong>≥ 80%</strong> (max. 4 fouten) leveren studenten hun 1-pagina A4 PDF-oefencertificaat in.</p>
+          </div>
+        </div>
+
+        <div class="table-scroll" style="margin-bottom: var(--space-5);">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Doelgroep / Situatie</th>
+                <th scope="col">Aanbevolen Modus &amp; Omvang</th>
+                <th scope="col">Ondersteuning in de Lesschil</th>
+                <th scope="col">Docentactie in de 90-Minutenles</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Niveau 1 (Entree)</strong></td>
+                <td>5-weekse Basiscursus (OneDrive, Outlook, Word, Teams, Excel + PowerPoint)</td>
+                <td>Trap 1 &amp; 2 hints direct zichtbaar, <em>Voorlezen (nl-NL)</em>, <em>Wijs aan in het lint</em> spotlight</td>
+                <td>Loop Fase 1 &amp; 2 plenair door op het digibord; bespreek veilig mailen en mappenstructuur stap voor stap.</td>
+              </tr>
+              <tr>
+                <td><strong>Niveau 2 (Basisberoeps)</strong></td>
+                <td>Keuze uit 8 onderdelen × 5 weken (MBO Raad A → B, MOS-basis)</td>
+                <td>Oefenmodus met 3-traps hints, Nederlandse begripsuitleg en WAAROM-foutfeedback</td>
+                <td>Selecteer per periode 1 of 2 kernonderdelen die aansluiten op de aankomende stageperiode.</td>
+              </tr>
+              <tr>
+                <td><strong>Niveau 3 &amp; 4 (Vakopleiding / Middenkader)</strong></td>
+                <td>8 onderdelen × 5 weken (MOS Associate / Expert, governance &amp; Copilot AI)</td>
+                <td>Zelfstandige modus vanaf Week 3–4, Sneltoetsenkaart (<kbd>?</kbd>), Werkpleknorm-vergelijking</td>
+                <td>Laat snelle studenten direct doorwerken in <em>Zelfstandig</em> en focus coaching op formule-opbouw, AVG en AI-factcheck.</td>
+              </tr>
+              <tr>
+                <td><strong>NT2, Dyslexie &amp; Leesondersteuning</strong></td>
+                <td>Alle niveaus (100% lokaal op apparaat student)</td>
+                <td><strong>Voorleesknop</strong> (lokale <code>nl-NL</code> spraak) + <strong>Leescomfort (Aa)</strong> voor grotere tekst &amp; dyslexie-afstand</td>
+                <td>Wijs studenten in Week 1 op de knop <em>Aa Leescomfort</em> rechtsboven; simulatorlayouts en A4-PDF&apos;s blijven exact behouden.</td>
+              </tr>
+              <tr>
+                <td><strong>Chromebook / Klein Scherm &amp; Digibord</strong></td>
+                <td><code>1366×768</code> laptops, <code>1024×760</code> Canvas-iframes &amp; <code>768×1024</code> tablets</td>
+                <td>Inklapbare opdrachtzijbalk (<em>Meer schermruimte</em>), Windows 11 Snap-breedte en 1-tik klembordkopie</td>
+                <td>Gebruik de <strong>Vrije Oefenwerkplaats</strong> voor vrije demonstraties zonder dat lesvoortgang of foutentellers meelopen.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="impl-plan-grid">
+          <article class="impl-plan-card">
+            <h3 class="impl-plan-card__title">BPV- &amp; Stagekoppeling (Fase 4 · 10 min)</h3>
+            <ul class="impl-checklist">
+              <li><strong>BPV-reflectie bij elke les:</strong> Elke 90-minutenles bevat twee concrete stagevragen die studenten invullen in het terugblikpaneel; kernnotities verschijnen mee op het A4-oefencertificaat.</li>
+              <li><strong>Werkpleknorm-spiegel:</strong> Na afronding vergelijkt de les de score, foutmarge en zelfstandigheid direct met echte kwaliteits- en AVG-eisen op het leerbedrijf.</li>
+              <li><strong>Voortgangspaspoort voor BPV-dossier:</strong> Laat studenten aan het eind van de periode op het Keuzeportaal hun naam invullen en het 1-pagina A4 <em>Voortgangspaspoort</em> als PDF opslaan voor het SLB- of stagedossier.</li>
+            </ul>
+          </article>
+
+          <article class="impl-plan-card">
+            <h3 class="impl-plan-card__title">Inzetchecklist: Canvas LMS vs. Portaal vs. Offline</h3>
+            <ul class="impl-checklist">
+              <li><strong>Canvas LMS (<code>embed.html</code>):</strong> Gebruik <em>Kopieer met Canvas-opdrachttekst (HTML)</em> voor een kant-en-klare opdracht met leerdoelen, vergrendeld <code>&lt;iframe&gt;</code> (<code>?embed=true</code>, nul ontsnappingslinks) en PDF-inleverinstructie.</li>
+              <li><strong>Klaslokaal &amp; Keuzeportaal (<code>index.html</code>):</strong> Studenten werken met automatische conceptopslag (<em>Concept · Hervat</em>) en leveren op verzoek hun lokale <code>.json</code>-back-up aan voor het AVG-veilige <em>Offline Klasoverzicht</em>.</li>
+              <li><strong>Volledig Offline / Examenruimte (<code>file://</code>):</strong> Pak de repository-ZIP lokaal uit; alle 125 lessen werken zonder webserver, zonder internet en zonder externe CDN&apos;s. Zie ook <code>OPTIMALISATIEPLAN.md</code> in de projectmap voor de volledige meerfasen-roadmap.</li>
+            </ul>
+          </article>
         </div>
       </section>
     </div>

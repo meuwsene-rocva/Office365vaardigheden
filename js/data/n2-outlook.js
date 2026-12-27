@@ -300,8 +300,12 @@
         "tekst": "Zet externe klanten of ouders ALTIJD in BCC zodat ze elkaars e-mailadres niet zien!"
       },
       {
-        "titel": "Bijlage checken",
-        "tekst": "Controleer de bestandsnaam voordat je verzendt en voeg de juiste PDF toe."
+        "titel": "Bijlage & handtekening checken",
+        "tekst": "Controleer de PDF-bestandsnaam en je zakelijke handtekening voordat je op Verzenden klikt."
+      },
+      {
+        "titel": "Gevaarlijke bijlage herkennen",
+        "tekst": "Open nooit een .exe-bestand; klik eerst op \"Headers inspecteren\" en meld het bericht direct via \"Phishing melden\"."
       }
     ],
     "docenttips": "Het ezelsbruggetje “BCC = Blind / Beschermt Contacten” werkt bij MBO Niveau 2 uitstekend om de AVG-regel direct paraat te houden.",

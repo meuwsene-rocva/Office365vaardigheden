@@ -59,7 +59,11 @@
       },
       {
         "titel": "Valuta & Procent",
-        "tekst": "Selecteer een cel met een bedrag en klik op \"€ Valuta\" voor nette euro-notatie."
+        "tekst": "Selecteer een cel met een bedrag en klik op \"€ Valuta\" voor nette euro-notatie of \"% Procent\" voor percentages."
+      },
+      {
+        "titel": "Koprij blokkeren & tabel (Ctrl+T)",
+        "tekst": "Zet rij 1 vast via Beeld → Titels blokkeren en maak een lijst overzichtelijk op via Start → Tabel ▾ (of Ctrl+T)."
       }
     ],
     "docenttips": "Laat de fout “€ zelf typen vs. valuta-opmaak” visueel zien; zodra studenten merken dat tekst links en getallen rechts uitlijnen, spotten ze dit voortaan zelf.",
@@ -318,12 +322,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Basisformules (NL & EN)",
-        "tekst": "=SOM(B2:B4) of =SUM(B2:B4), =GEMIDDELDE(B2:B4), =MIN(B2:B4), =MAX(B2:B4)."
+        "titel": "Optellen & gemiddelde (NL & EN)",
+        "tekst": "Gebruik =SOM(B2:B5) (of =SUM) voor het totaal en =GEMIDDELDE(B2:B5) (of =AVERAGE) voor het gemiddelde — typ nooit zelf het eindgetal in."
       },
       {
-        "titel": "Niet handmatig intypen",
-        "tekst": "Typ altijd een formule met = zodat Excel automatisch opnieuw rekent als bedragen wijzigen."
+        "titel": "Laagste en hoogste waarde",
+        "tekst": "Met =MIN(B2:B5) en =MAX(B2:B5) vind je automatisch de rustigste en drukste verkoopdag."
+      },
+      {
+        "titel": "Getallen tellen met AANTAL",
+        "tekst": "=AANTAL(B2:B6) (of =COUNT) telt alleen cellen waarin een getal is ingevuld en slaat lege cellen of tekst netjes over."
       }
     ],
     "docenttips": "Wijs studenten erop dat ze zowel Nederlandse (=SOM) als Engelse (=SUM) functies mogen gebruiken, passend bij de taalinstelling op hun stage-laptop.",
@@ -665,6 +673,10 @@
       {
         "titel": "Foutcodes herkennen",
         "tekst": "#NAAM? = spelfout in functienaam; #DEEL/0! = delen door 0."
+      },
+      {
+        "titel": "Korting berekenen met factor",
+        "tekst": "Bereken 10% korting met =B2*0,9 (of =B2*0.9) en voer de formule met \"Doorvoeren ▾\" door over alle artikelrijen."
       }
     ],
     "docenttips": "Moedig studenten aan om foutcodes als handige hints te zien in plaats van “kapot”; #NAAM? betekent vrijwel altijd een tikfout in de functienaam.",
@@ -766,11 +778,22 @@
             "c1": {
               "type": "cellFormula",
               "cell": "D2",
+              "requiredRefs": [
+                "B2",
+                "C2"
+              ],
               "expectedValue": 50
             },
             "c2": {
               "type": "cellFormula",
               "cell": "D4",
+              "requiredRefs": [
+                "B4",
+                "C4"
+              ],
+              "alsoRequireFormulaCells": [
+                "D3"
+              ],
               "expectedValue": 60
             }
           }
@@ -928,11 +951,20 @@
             "c1": {
               "type": "cellFormula",
               "cell": "C2",
+              "requiredRefs": [
+                "B2"
+              ],
               "expectedValue": 90
             },
             "c2": {
               "type": "cellFormula",
               "cell": "C4",
+              "requiredRefs": [
+                "B4"
+              ],
+              "alsoRequireFormulaCells": [
+                "C3"
+              ],
               "expectedValue": 45
             }
           }
@@ -992,8 +1024,12 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Sorteren & Filteren",
-        "tekst": "Op tabblad Gegevens kun je bedragen van hoog naar laag sorteren en op trefwoord filteren."
+        "titel": "Titels blokkeren & Sorteren",
+        "tekst": "Blokkeer de koprij via Beeld → Titels blokkeren en sorteer bedragen van hoog naar laag via Gegevens → Sorteren."
+      },
+      {
+        "titel": "Tabel & Filteren op categorie",
+        "tekst": "Maak de lijst op als tabel (Start → Tabel ▾ of Ctrl+T) en filter op tabblad Gegevens op één specifieke categorie."
       },
       {
         "titel": "Grafiek met titel",
@@ -1377,6 +1413,14 @@
             "c1": {
               "type": "cellFormula",
               "cell": "D4",
+              "requiredRefs": [
+                "B4",
+                "C4"
+              ],
+              "alsoRequireFormulaCells": [
+                "D2",
+                "D3"
+              ],
               "expectedValue": 80
             },
             "c2": {

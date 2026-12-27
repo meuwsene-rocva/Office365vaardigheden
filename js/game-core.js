@@ -1139,7 +1139,7 @@
     onedrive: 'Kijk in de opdrachtbalk van Windows 11 Verkenner / OneDrive (+ Nieuw, Naam wijzigen, Delen, Meer) of open het rechtermuisknopmenu.',
     teams: 'Kijk in de kanalenlijst links, de tabbladen Berichten en Bestanden bovenaan of de vergaderbalk.',
     productivity: 'Kijk bovenaan in de actieve app-tab (OneNote, Forms of Planner) en de bewerkingsbalk van het geopende onderdeel.',
-    'security-ai': 'Kijk in de actieve tab van Windows-beveiliging & Copilot AI en controleer afzender, gegevens of bronnen zorgvuldig.',
+    'security-ai': 'Kijk onder het menu Werkbank ▾ van Veilig Werken & Copilot AI en controleer afzender, gegevens of bronnen zorgvuldig.',
   });
 
   const M365_UI_CUES = Object.freeze([
@@ -1178,7 +1178,66 @@
     [/\b(?:MFA|2FA)\b/i, 'MFA / aanmeldbeveiliging'],
     [/\bAVG\b/, 'AVG-controle'],
     [/\bphishing\b/i, 'afzender- en linkcontrole'],
+    [/\+\s*Nieuwe e-mail\b/i, 'knop + Nieuwe e-mail'],
+    [/\bBijlage toevoegen\b/i, 'knop Bijlage toevoegen'],
+    [/\bHeaders inspecteren\b/i, 'knop Headers inspecteren'],
+    [/(?:=\s*(?:SOM|GEMIDDELDE|MIN|MAX|AANTAL(?:\.ALS(?:\.VOORWAARDEN)?|ARG|\.LEEG)?|ALS(?:\.VOORWAARDEN)?|VERT\.ZOEKEN|X\.ZOEKEN)\b|\b(?:VERT\.ZOEKEN|X\.ZOEKEN|GEMIDDELDE|AANTAL\.ALS|SOM\.ALS)\b)/i, 'de formulebalk (functie met =)'],
+    [/€\s*Valuta|%\s*Procent|\b(?:Valutanotatie|Procentnotatie|getalnotatie\s+Valuta)\b/i, 'Start → Getalnotatie (€ Valuta / % Procent)'],
+    [/\bDoorvoeren\b|\bvulgreep\b/i, 'Doorvoeren / vulgreep op de cel'],
+    [/\bBeantwoorden\b|@[A-Za-zÀ-ÿ]|\b@vermelding\b/i, 'Beantwoorden in gesprekslijn (@vermelding)'],
+    [/\bSamen bewerken\b/i, 'Bestanden → Samen bewerken'],
+    [/\bWachtwoord\s*&\s*MFA\b/i, 'Werkbank ▾ → Wachtwoord & MFA'],
+    [/\bAVG\s*&\s*Redactie\b/i, 'Werkbank ▾ → AVG & Redactie'],
+    [/\bPhishing\s*&\s*Fraude\b/i, 'Werkbank ▾ → Phishing & Fraude'],
+    [/\bDia verbergen\b|\bsprekersnotitie/i, 'Diavoorstelling / sprekersnotities onder de dia'],
   ]);
+
+  function buildWorkplaceNormStatus(totalErrorsInput) {
+    const totalErrors = Math.max(0, Math.round(safeFiniteNumber(totalErrorsInput, 0)));
+    const maxScore = Math.max(0, 100 - totalErrors * ERROR_PENALTY);
+    const maxAllowedErrors = Math.floor((100 - PASS_THRESHOLD) / ERROR_PENALTY);
+    if (totalErrors === 0) {
+      return {
+        status: 'ok',
+        totalErrors: 0,
+        remainingMargin: maxAllowedErrors,
+        maxScore: 100,
+        text: 'Werkpleknorm: ≥ ' + PASS_THRESHOLD + '% · Foutloos op koers (max. ' + maxAllowedErrors + ' fouten marge)',
+      };
+    }
+    if (totalErrors <= maxAllowedErrors) {
+      const remaining = maxAllowedErrors - totalErrors;
+      const foutUnit = remaining === 1 ? 'fout' : 'fouten';
+      return {
+        status: totalErrors >= maxAllowedErrors - 1 ? 'warn' : 'ok',
+        totalErrors,
+        remainingMargin: remaining,
+        maxScore,
+        text:
+          'Werkpleknorm: ≥ ' +
+          PASS_THRESHOLD +
+          '% · Nog ' +
+          remaining +
+          ' ' +
+          foutUnit +
+          ' marge (max. score: ' +
+          maxScore +
+          '%)',
+      };
+    }
+    return {
+      status: 'recover',
+      totalErrors,
+      remainingMargin: 0,
+      maxScore,
+      text:
+        'Max. score nu ' +
+        maxScore +
+        '% (< ' +
+        PASS_THRESHOLD +
+        '%) — tip: herstel de opdracht met fouten via Opnieuw',
+    };
+  }
 
   function resolveMissionIndex(mission, lessonMeta, explicitIndex) {
     if (Number.isInteger(explicitIndex) && explicitIndex >= 0) {
@@ -1659,11 +1718,89 @@
     isSample: true,
   });
 
+  const CLIPBOARD_EXCLUDED_INPUT_SELECTOR = [
+    '[data-xinput="namebox"]',
+    '[type="search"]',
+    '[data-xinput="find-query"]',
+    '[data-winput="find"]',
+    '[data-winput="replace"]',
+    '[data-pinput="find-query"]',
+    '[data-oinput="mail-search"]',
+    '[data-tminput="search"]',
+    '[data-prinput="suite-search"]',
+  ].join(', ');
+
+  const CLIPBOARD_PRIORITY_SELECTORS = Object.freeze([
+    '[data-xinput="inline-cell"]',
+    '[data-xinput="formula"]',
+    '.word-block.is-selected [data-wedit]',
+    '[data-wedit]',
+    '[data-oinput="body"]',
+    '[data-oinput="reply-body"]',
+    '[data-tminput="post-text"]',
+    '[data-tminput="coauthor-body"]',
+    '[data-prinput="on-content"]',
+    '.ppt-obj.is-selected [data-pedit-obj]',
+    '[data-pedit-obj]',
+    '[data-sinput="cp-goal"]',
+  ]);
+
+  function getElAttr(el, name) {
+    if (!el || typeof el !== 'object') {
+      return '';
+    }
+    if (typeof el.getAttribute === 'function') {
+      return safeString(el.getAttribute(name));
+    }
+    return '';
+  }
+
+  function isExcludedClipboardChromeInput(el) {
+    if (!el || typeof el !== 'object') {
+      return false;
+    }
+    const type = safeString(el.type || getElAttr(el, 'type')).toLowerCase();
+    if (type === 'search') {
+      return true;
+    }
+    const xInput = getElAttr(el, 'data-xinput');
+    if (xInput === 'namebox' || xInput === 'find-query') {
+      return true;
+    }
+    const wInput = getElAttr(el, 'data-winput');
+    if (wInput === 'find' || wInput === 'replace') {
+      return true;
+    }
+    if (getElAttr(el, 'data-pinput') === 'find-query') {
+      return true;
+    }
+    if (getElAttr(el, 'data-oinput') === 'mail-search') {
+      return true;
+    }
+    if (getElAttr(el, 'data-tminput') === 'search') {
+      return true;
+    }
+    if (getElAttr(el, 'data-prinput') === 'suite-search') {
+      return true;
+    }
+    if (typeof el.matches === 'function') {
+      try {
+        if (el.matches(CLIPBOARD_EXCLUDED_INPUT_SELECTOR)) {
+          return true;
+        }
+      } catch (_err) {}
+    }
+    return false;
+  }
+
   function isClipboardPasteTarget(el) {
     if (!el || typeof el !== 'object') {
       return false;
     }
     if (el.disabled || el.readOnly) {
+      return false;
+    }
+    if (isExcludedClipboardChromeInput(el)) {
       return false;
     }
     const tag = typeof el.tagName === 'string' ? el.tagName.toUpperCase() : '';
@@ -1673,7 +1810,7 @@
     if (tag === 'INPUT') {
       const type = safeString(el.type || 'text').toLowerCase();
       const nonTextTypes = new Set([
-        'button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit',
+        'button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit', 'search',
       ]);
       return !nonTextTypes.has(type);
     }
@@ -1685,6 +1822,45 @@
       return true;
     }
     return false;
+  }
+
+  function resolveClipboardPasteTarget(hostEl, rememberedEl) {
+    if (
+      rememberedEl &&
+      rememberedEl.isConnected !== false &&
+      (!hostEl || typeof hostEl.contains !== 'function' || hostEl.contains(rememberedEl)) &&
+      isClipboardPasteTarget(rememberedEl)
+    ) {
+      return rememberedEl;
+    }
+    if (!hostEl || typeof hostEl.querySelectorAll !== 'function') {
+      return null;
+    }
+    for (let p = 0; p < CLIPBOARD_PRIORITY_SELECTORS.length; p += 1) {
+      let matches = [];
+      try {
+        matches = hostEl.querySelectorAll(CLIPBOARD_PRIORITY_SELECTORS[p]);
+      } catch (_err) {
+        matches = [];
+      }
+      for (let m = 0; m < matches.length; m += 1) {
+        if (matches[m] && matches[m].hidden !== true && isClipboardPasteTarget(matches[m])) {
+          return matches[m];
+        }
+      }
+    }
+    let candidates = [];
+    try {
+      candidates = hostEl.querySelectorAll('textarea, input, [contenteditable="true"]');
+    } catch (_err) {
+      candidates = [];
+    }
+    for (let i = 0; i < candidates.length; i += 1) {
+      if (candidates[i] && candidates[i].hidden !== true && isClipboardPasteTarget(candidates[i])) {
+        return candidates[i];
+      }
+    }
+    return null;
   }
 
   function createWorkplaceClipboard() {
@@ -1742,10 +1918,11 @@
       }
     }
 
-    function pasteText(targetEl, explicitText) {
+    function pasteText(targetEl, explicitText, options) {
       if (!isClipboardPasteTarget(targetEl)) {
         return false;
       }
+      const opts = isPlainObject(options) ? options : {};
       const snippet =
         explicitText !== undefined
           ? safeString(explicitText).trim().slice(0, WORKPLACE_CLIPBOARD_MAX_CHARS)
@@ -1753,8 +1930,23 @@
       if (!snippet) {
         return false;
       }
+      const isExcelFormulaBar = getElAttr(targetEl, 'data-xinput') === 'formula';
+      const shouldReplace = Boolean(opts.replace || isExcelFormulaBar);
       const tag = typeof targetEl.tagName === 'string' ? targetEl.tagName.toUpperCase() : '';
       if (tag === 'INPUT' || tag === 'TEXTAREA') {
+        if (shouldReplace) {
+          targetEl.value = snippet;
+          try {
+            if (typeof targetEl.focus === 'function') {
+              targetEl.focus();
+            }
+            if (typeof targetEl.setSelectionRange === 'function') {
+              targetEl.setSelectionRange(snippet.length, snippet.length);
+            }
+          } catch (_err) {}
+          dispatchEditableEvents(targetEl);
+          return true;
+        }
         const currentVal = safeString(targetEl.value);
         let nextVal = currentVal ? currentVal + snippet : snippet;
         let nextCursor = nextVal.length;
@@ -1784,7 +1976,7 @@
 
       const existingText = safeString(targetEl.textContent);
       const separator = existingText && !/\s$/.test(existingText) ? ' ' : '';
-      targetEl.textContent = existingText + separator + snippet;
+      targetEl.textContent = shouldReplace ? snippet : existingText + separator + snippet;
       try {
         if (typeof targetEl.focus === 'function') {
           targetEl.focus();
@@ -1814,6 +2006,178 @@
   }
 
   const WorkplaceClipboard = createWorkplaceClipboard();
+
+  function cloneSerializableState(value, seenSet, depth) {
+    const curDepth = typeof depth === 'number' ? depth : 0;
+    if (curDepth > 16 || value === undefined || typeof value === 'function' || typeof value === 'symbol') {
+      return null;
+    }
+    if (value === null || typeof value === 'boolean' || typeof value === 'string') {
+      return value;
+    }
+    if (typeof value === 'number') {
+      return Number.isFinite(value) ? value : null;
+    }
+    if (typeof value !== 'object') {
+      return null;
+    }
+    const seen = seenSet || new Set();
+    if (seen.has(value)) {
+      return null;
+    }
+    seen.add(value);
+    if (Array.isArray(value)) {
+      const arr = [];
+      for (let i = 0; i < value.length; i += 1) {
+        const item = cloneSerializableState(value[i], seen, curDepth + 1);
+        arr.push(item);
+      }
+      seen.delete(value);
+      return arr;
+    }
+    const out = {};
+    const keys = Object.keys(value);
+    for (let k = 0; k < keys.length; k += 1) {
+      const key = keys[k];
+      if (!isSafeKey(key)) {
+        continue;
+      }
+      const propVal = value[key];
+      if (propVal === undefined || typeof propVal === 'function' || typeof propVal === 'symbol') {
+        continue;
+      }
+      out[key] = cloneSerializableState(propVal, seen, curDepth + 1);
+    }
+    seen.delete(value);
+    return out;
+  }
+
+  function mergeSandboxStateIntoConfig(engineKey, baseConfig, cachedState) {
+    const base = isPlainObject(baseConfig) ? cloneSerializableState(baseConfig) || {} : {};
+    const st = isPlainObject(cachedState) ? cloneSerializableState(cachedState) : null;
+    if (!st) {
+      return base;
+    }
+    if (engineKey === 'word') {
+      const wordKeys = [
+        'docTitle', 'blocks', 'styleSet', 'tables', 'images', 'headerText', 'footerText',
+        'pageNumbers', 'columns', 'orientation', 'margins', 'hasSectionBreak', 'hasPageBreak',
+        'layout', 'spellingErrors', 'hasToc', 'footnotes', 'citations', 'hasBibliography',
+        'comments', 'trackChangesEnabled', 'revisions', 'inspectorIssues', 'mailMerge',
+        'formFields', 'protection',
+      ];
+      for (let i = 0; i < wordKeys.length; i += 1) {
+        const wk = wordKeys[i];
+        if (st[wk] !== undefined) {
+          base[wk] = st[wk];
+        }
+      }
+      if (st.activeTab) {
+        base.initialTab = st.activeTab;
+      }
+    } else if (engineKey === 'excel') {
+      if (st.activeSheetId && st.activeSheetId !== 'primary' && isPlainObject(st.primarySheetBackup)) {
+        const pb = st.primarySheetBackup;
+        const primaryKeys = [
+          'sheetName', 'rows', 'cols', 'cells', 'selectedCell', 'tableFormatted',
+          'sortState', 'filterState', 'conditionalFormat', 'dataValidation', 'chart',
+          'pivot', 'goalSeek', 'sheetProtected', 'frozenTopRow',
+        ];
+        for (let p = 0; p < primaryKeys.length; p += 1) {
+          const pk = primaryKeys[p];
+          if (pb[pk] !== undefined) {
+            base[pk] = pb[pk];
+          }
+        }
+        if (Array.isArray(st.extraSheets)) {
+          base.extraSheets = st.extraSheets.map(function (sh) {
+            if (sh && sh.id === st.activeSheetId) {
+              return Object.assign({}, sh, {
+                sheetName: st.sheetName || sh.sheetName,
+                rows: st.rows || sh.rows,
+                cols: st.cols || sh.cols,
+                cells: st.cells || sh.cells,
+                selectedCell: st.selectedCell || sh.selectedCell,
+              });
+            }
+            return sh;
+          });
+        }
+      } else {
+        const xlKeys = [
+          'sheetName', 'rows', 'cols', 'cells', 'selectedCell', 'tableFormatted',
+          'sortState', 'filterState', 'conditionalFormat', 'dataValidation', 'chart',
+          'pivot', 'goalSeek', 'sheetProtected', 'frozenTopRow', 'extraSheets',
+        ];
+        for (let x = 0; x < xlKeys.length; x += 1) {
+          const xk = xlKeys[x];
+          if (st[xk] !== undefined) {
+            base[xk] = st[xk];
+          }
+        }
+      }
+      if (st.activeTab) {
+        base.initialTab = st.activeTab;
+      }
+    } else if (engineKey === 'powerpoint') {
+      if (st.deckTitle !== undefined) base.deckTitle = st.deckTitle;
+      if (Array.isArray(st.slides)) base.slides = st.slides;
+      if (isPlainObject(st.master)) base.master = st.master;
+      if (st.activeTab) base.initialTab = st.activeTab;
+    } else if (engineKey === 'outlook') {
+      const olKeys = [
+        'folders', 'emails', 'signature', 'compose', 'rules', 'events',
+        'sharedCalendarAccess', 'contactGroups', 'tasks',
+      ];
+      for (let o = 0; o < olKeys.length; o += 1) {
+        const ok = olKeys[o];
+        if (st[ok] !== undefined) {
+          base[ok] = st[ok];
+        }
+      }
+      if (st.activeView) {
+        base.initialView = st.activeView;
+      }
+    } else if (engineKey === 'onedrive') {
+      const odKeys = [
+        'folders', 'files', 'metadataColumns', 'activeViewFilter',
+        'externalGuests', 'policySaved', 'syncConflictResolved', 'hasSyncConflict',
+      ];
+      for (let d = 0; d < odKeys.length; d += 1) {
+        const dk = odKeys[d];
+        if (st[dk] !== undefined) {
+          base[dk] = st[dk];
+        }
+      }
+      if (st.activeArea) base.initialArea = st.activeArea;
+      if (st.currentFolderId) base.initialFolderId = st.currentFolderId;
+    } else if (engineKey === 'teams') {
+      const tmKeys = ['teamName', 'channels', 'threads', 'files', 'meeting'];
+      for (let t = 0; t < tmKeys.length; t += 1) {
+        const tk = tmKeys[t];
+        if (st[tk] !== undefined) {
+          base[tk] = st[tk];
+        }
+      }
+      if (st.activeSection) base.initialSection = st.activeSection;
+      if (st.activeChannelId) base.initialChannelId = st.activeChannelId;
+    } else if (engineKey === 'productivity') {
+      if (st.activeTool) base.initialTool = st.activeTool;
+      if (isPlainObject(st.onenote)) base.onenote = st.onenote;
+      if (isPlainObject(st.forms)) base.forms = st.forms;
+      if (isPlainObject(st.planner)) base.planner = st.planner;
+    } else if (engineKey === 'security-ai') {
+      if (st.activeMode) base.initialMode = st.activeMode;
+      if (isPlainObject(st.mfa)) base.mfa = st.mfa;
+      if (isPlainObject(st.avg)) base.avg = st.avg;
+      if (isPlainObject(st.phishing)) base.phishing = st.phishing;
+      if (isPlainObject(st.copilot)) base.copilot = st.copilot;
+    }
+    if (isPlainObject(baseConfig) && isPlainObject(baseConfig.checks)) {
+      base.checks = cloneSerializableState(baseConfig.checks);
+    }
+    return base;
+  }
 
   // ---------------------------------------------------------------------------
   // Vrije Oefenwerkplaats (Sandbox Mode) & Multi-App Engine Definitions
@@ -1901,6 +2265,44 @@
     }),
   ]);
 
+  const SANDBOX_PRESETS = Object.freeze({
+    word: Object.freeze([
+      Object.freeze({ id: 'casus', label: 'Beroepscasus' }),
+      Object.freeze({ id: 'blanco', label: 'Schoon startblad' }),
+    ]),
+    excel: Object.freeze([
+      Object.freeze({ id: 'casus', label: 'Beroepscasus' }),
+      Object.freeze({ id: 'blanco', label: 'Schoon startblad' }),
+    ]),
+    powerpoint: Object.freeze([
+      Object.freeze({ id: 'casus', label: 'Beroepscasus' }),
+      Object.freeze({ id: 'blanco', label: 'Schoon startblad' }),
+    ]),
+    outlook: Object.freeze([
+      Object.freeze({ id: 'casus', label: 'Beroepscasus' }),
+      Object.freeze({ id: 'blanco', label: 'Schoon startblad' }),
+    ]),
+    onedrive: Object.freeze([
+      Object.freeze({ id: 'casus', label: 'Beroepscasus' }),
+      Object.freeze({ id: 'blanco', label: 'Schoon startblad' }),
+    ]),
+    teams: Object.freeze([
+      Object.freeze({ id: 'casus', label: 'Beroepscasus' }),
+      Object.freeze({ id: 'blanco', label: 'Schoon startblad' }),
+    ]),
+    productivity: Object.freeze([
+      Object.freeze({ id: 'onenote', label: 'OneNote · Stagenotities' }),
+      Object.freeze({ id: 'forms', label: 'Forms · Enquête' }),
+      Object.freeze({ id: 'planner', label: 'Planner · Takenbord' }),
+    ]),
+    'security-ai': Object.freeze([
+      Object.freeze({ id: 'mfa', label: 'Wachtwoord & MFA' }),
+      Object.freeze({ id: 'avg', label: 'AVG & Redactie' }),
+      Object.freeze({ id: 'phishing', label: 'Phishing-analyse' }),
+      Object.freeze({ id: 'copilot', label: 'Copilot AI' }),
+    ]),
+  });
+
   const VALID_SANDBOX_ENGINES = new Set(
     SANDBOX_APPS.map(function (app) {
       return app.engine;
@@ -1913,6 +2315,35 @@
     }
     const cleaned = rawKey.trim().toLowerCase();
     return VALID_SANDBOX_ENGINES.has(cleaned) ? cleaned : '';
+  }
+
+  function getSandboxPresetsForEngine(engineKey) {
+    const key = normalizeSandboxEngine(engineKey);
+    if (!key || !Object.prototype.hasOwnProperty.call(SANDBOX_PRESETS, key)) {
+      return [];
+    }
+    return SANDBOX_PRESETS[key].map(function (p) {
+      return { id: p.id, label: p.label };
+    });
+  }
+
+  function getDefaultSandboxPreset(engineKey) {
+    const list = getSandboxPresetsForEngine(engineKey);
+    return list.length > 0 ? list[0].id : 'casus';
+  }
+
+  function normalizeSandboxPreset(engineKey, rawPreset) {
+    const list = getSandboxPresetsForEngine(engineKey);
+    if (list.length === 0) {
+      return '';
+    }
+    const candidate = safeString(rawPreset).trim().toLowerCase();
+    for (let i = 0; i < list.length; i += 1) {
+      if (list[i].id === candidate) {
+        return list[i].id;
+      }
+    }
+    return list[0].id;
   }
 
   function resolveSandboxQueryEngine(searchInput) {
@@ -1937,6 +2368,32 @@
       return normalizeSandboxEngine(safeString(params.get('sandbox')));
     } catch (_err) {
       return '';
+    }
+  }
+
+  function resolveSandboxQueryPreset(engineKey, searchInput) {
+    const key = normalizeSandboxEngine(engineKey);
+    if (!key) {
+      return '';
+    }
+    let search = '';
+    if (typeof searchInput === 'string') {
+      search = searchInput;
+    } else if (
+      typeof global.location !== 'undefined' &&
+      global.location &&
+      typeof global.location.search === 'string'
+    ) {
+      search = global.location.search;
+    }
+    if (!search) {
+      return getDefaultSandboxPreset(key);
+    }
+    try {
+      const params = new URLSearchParams(search);
+      return normalizeSandboxPreset(key, safeString(params.get('preset')));
+    } catch (_err) {
+      return getDefaultSandboxPreset(key);
     }
   }
 
@@ -1995,6 +2452,7 @@
     }
     const ctx = isPlainObject(contextDetail) ? contextDetail : {};
     const customFile = safeString(ctx.fileName || ctx.name || '').trim().slice(0, 80);
+    const presetId = normalizeSandboxPreset(key, ctx.preset);
 
     const lesopbouw = [
       {
@@ -2033,440 +2491,818 @@
         { titel: 'Snel opmaken & kopieren', tekst: 'Gebruik Ctrl+B voor vet, Ctrl+F voor zoeken en Ctrl+C om tekst op het gedeelde Windows-klembord te zetten.' },
         { titel: 'Tabel & kop-/voettekst', tekst: 'Via tabblad Invoegen voeg je een overzichtstabel, afbeelding met alt-tekst of paginanummers in.' },
       ];
-      mission = {
-        id: 'sandbox-word-m1',
-        title: 'Vrij werkdocument — Microsoft Word',
-        engine: 'word',
-        briefing:
-          'Je werkt in de Vrije Oefenwerkplaats van Microsoft Word (zonder beoordeling of foutaftrek). Bewerk het projectvoorstel van MBO College Westpoort vrij, probeer het lint uit of gebruik deze omgeving voor een live demonstratie op het digibord.',
-        hint: 'Probeer eens onder Start → Stijlen een extra Kop 2 toe te passen, onder Invoegen een tabel te plaatsen of paginanummers in de voettekst aan te zetten.',
-        checklist: [
-          { id: 'sb-w1', label: 'Suggestie 1: Pas een extra tussenkop (Kop 2) toe via Start → Stijlen' },
-          { id: 'sb-w2', label: 'Suggestie 2: Voeg via Invoegen → Tabel een overzichtstabel in' },
-          { id: 'sb-w3', label: 'Suggestie 3: Zet paginanummers aan via Invoegen → Kop- en voettekst' },
-        ],
-        config: {
-          docTitle: customFile || 'Projectvoorstel_Duurzame_Campus.docx',
-          headerText: 'ROC van Amsterdam | MBO College Westpoort',
-          footerText: 'Conceptvoorstel BPV-projectgroep',
-          pageNumbers: false,
-          blocks: [
-            { id: 'b1', text: 'Projectvoorstel Duurzame Campus Westpoort', style: 'heading1' },
-            { id: 'b2', text: '1. Aanleiding en doelstelling', style: 'heading2' },
-            {
-              id: 'b3',
-              text: 'Studenten van MBO College Westpoort onderzoeken hoe afvalscheiding, energiebesparing en digitale werkafspraken op de afdeling verbeterd kunnen worden.',
-              style: 'normal',
-            },
-            { id: 'b4', text: '2. Voorgestelde maatregelen op de werkplek', style: 'heading2' },
-            { id: 'b5', text: 'Plaats centrale inzamelpunten bij de praktijklokalen en kantine.', style: 'normal', list: 'bullet' },
-            { id: 'b6', text: 'Deel projectdocumenten via SharePoint in plaats van losse e-mailbijlagen.', style: 'normal', list: 'bullet' },
-            { id: 'b7', text: '3. Begroting en kwaliteitsborging', style: 'normal' },
+      if (presetId === 'blanco') {
+        mission = {
+          id: 'sandbox-word-blanco-m1',
+          title: 'Schoon startblad — Microsoft Word',
+          engine: 'word',
+          briefing:
+            'Je werkt op een schoon startblad in Microsoft Word (zonder beoordeling of foutaftrek). Stel een eigen zakelijk document op, plak tekst via het Windows-klembord (Alt+V) of demonstreer opmaak live op het digibord.',
+          hint: 'Zet de eerste regel via Start → Stijlen op Kop 1, voeg een opsommingslijst toe via Start → Alinea en activeer paginanummers onder Invoegen.',
+          checklist: [
+            { id: 'sb-wb1', label: 'Suggestie 1: Geef de titel de stijl Kop 1 via Start → Stijlen' },
+            { id: 'sb-wb2', label: 'Suggestie 2: Maak een opsommingslijst via Start → Alinea' },
+            { id: 'sb-wb3', label: 'Suggestie 3: Zet paginanummers aan via Invoegen → Kop- en voettekst' },
           ],
-          comments: [
-            {
-              id: 'c1',
-              author: 'Stagebegeleider Fatima',
-              text: 'Tip voor demo: zet alinea 3 ("3. Begroting...") op Kop 2 en voeg een overzichtstabel of paginanummers toe.',
-              resolved: false,
+          config: {
+            docTitle: customFile || 'Nieuw_Werkdocument.docx',
+            headerText: '',
+            footerText: '',
+            pageNumbers: false,
+            blocks: [
+              { id: 'b1', text: 'Titel van je werkdocument', style: 'normal' },
+              { id: 'b2', text: 'Typ hier je eigen verslagtekst of plak gegevens vanuit het Windows-klembord.', style: 'normal' },
+            ],
+            checks: {
+              'sb-wb1': { type: 'minHeadings', style: 'heading1', count: 1 },
+              'sb-wb2': { type: 'minListItems', listType: 'bullet', count: 1 },
+              'sb-wb3': { type: 'headerFooter', pageNumbers: true },
             },
-          ],
-          checks: {
-            'sb-w1': { type: 'minHeadings', style: 'heading2', count: 3 },
-            'sb-w2': { type: 'tableExists', minRows: 2, minCols: 2 },
-            'sb-w3': { type: 'headerFooter', pageNumbers: true },
           },
-        },
-      };
+        };
+      } else {
+        mission = {
+          id: 'sandbox-word-m1',
+          title: 'Vrij werkdocument — Microsoft Word',
+          engine: 'word',
+          briefing:
+            'Je werkt in de Vrije Oefenwerkplaats van Microsoft Word (zonder beoordeling of foutaftrek). Bewerk het projectvoorstel van MBO College Westpoort vrij, probeer het lint uit of gebruik deze omgeving voor een live demonstratie op het digibord.',
+          hint: 'Probeer eens onder Start → Stijlen een extra Kop 2 toe te passen, onder Invoegen een tabel te plaatsen of paginanummers in de voettekst aan te zetten.',
+          checklist: [
+            { id: 'sb-w1', label: 'Suggestie 1: Pas een extra tussenkop (Kop 2) toe via Start → Stijlen' },
+            { id: 'sb-w2', label: 'Suggestie 2: Voeg via Invoegen → Tabel een overzichtstabel in' },
+            { id: 'sb-w3', label: 'Suggestie 3: Zet paginanummers aan via Invoegen → Kop- en voettekst' },
+          ],
+          config: {
+            docTitle: customFile || 'Projectvoorstel_Duurzame_Campus.docx',
+            headerText: 'ROC van Amsterdam | MBO College Westpoort',
+            footerText: 'Conceptvoorstel BPV-projectgroep',
+            pageNumbers: false,
+            blocks: [
+              { id: 'b1', text: 'Projectvoorstel Duurzame Campus Westpoort', style: 'heading1' },
+              { id: 'b2', text: '1. Aanleiding en doelstelling', style: 'heading2' },
+              {
+                id: 'b3',
+                text: 'Studenten van MBO College Westpoort onderzoeken hoe afvalscheiding, energiebesparing en digitale werkafspraken op de afdeling verbeterd kunnen worden.',
+                style: 'normal',
+              },
+              { id: 'b4', text: '2. Voorgestelde maatregelen op de werkplek', style: 'heading2' },
+              { id: 'b5', text: 'Plaats centrale inzamelpunten bij de praktijklokalen en kantine.', style: 'normal', list: 'bullet' },
+              { id: 'b6', text: 'Deel projectdocumenten via SharePoint in plaats van losse e-mailbijlagen.', style: 'normal', list: 'bullet' },
+              { id: 'b7', text: '3. Begroting en kwaliteitsborging', style: 'normal' },
+            ],
+            comments: [
+              {
+                id: 'c1',
+                author: 'Stagebegeleider Fatima',
+                text: 'Tip voor demo: zet alinea 3 ("3. Begroting...") op Kop 2 en voeg een overzichtstabel of paginanummers toe.',
+                resolved: false,
+              },
+            ],
+            checks: {
+              'sb-w1': { type: 'minHeadings', style: 'heading2', count: 3 },
+              'sb-w2': { type: 'tableExists', minRows: 2, minCols: 2 },
+              'sb-w3': { type: 'headerFooter', pageNumbers: true },
+            },
+          },
+        };
+      }
     } else if (key === 'excel') {
       spiekbriefje = [
         { titel: 'Formules starten met =', tekst: 'Typ altijd eerst = in de cel of formulebalk, bijvoorbeeld =SOM(D2:D4) of =GEMIDDELDE(D2:D4).' },
         { titel: 'Celvergrendeling met F4 ($)', tekst: 'Verwijs naar vaste tarieven (zoals btw in $F$2) met dollartekens zodat formules veilig doorgetrokken kunnen worden.' },
         { titel: 'Getalnotatie & Grafieken', tekst: 'Zet bedragen via Start → Getalnotatie op Valuta (€) en visualiseer cijfers via Invoegen → Grafieken.' },
       ];
-      mission = {
-        id: 'sandbox-excel-m1',
-        title: 'Vrije werkmap — Microsoft Excel',
-        engine: 'excel',
-        briefing:
-          'Je werkt in de Vrije Oefenwerkplaats van Microsoft Excel (zonder foutaftrek). Experimenteer vrij met formules, getalnotaties, sorteren/filteren en grafieken op de projectbegroting van MBO College Westpoort.',
-        hint: 'Klik op cel D5 en typ =SOM(D2:D4) in de formulebalk, kies onder Start voor Valuta en voeg via Invoegen een kolomgrafiek toe.',
-        checklist: [
-          { id: 'sb-x1', label: 'Suggestie 1: Bereken in cel D5 het totaal met =SOM(D2:D4)' },
-          { id: 'sb-x2', label: 'Suggestie 2: Zet cel D5 op getalnotatie Valuta (€) via tabblad Start' },
-          { id: 'sb-x3', label: 'Suggestie 3: Voeg via Invoegen → Grafieken een grafiek toe' },
-        ],
-        config: {
-          sheetName: customFile ? customFile.replace(/\.[^.]+$/, '') : 'Projectbegroting_Westpoort',
-          rows: 10,
-          cols: 6,
-          selectedCell: 'D5',
-          cells: {
-            A1: { raw: 'Onderdeel', header: true },
-            B1: { raw: 'Aantal', header: true },
-            C1: { raw: 'Stukprijs', header: true },
-            D1: { raw: 'Subtotaal excl. btw', header: true },
-            F1: { raw: 'Btw-tarief', header: true },
-            F2: { raw: '0.21', format: 'percent' },
-            A2: { raw: 'Recyclingstations' },
-            B2: { raw: '4' },
-            C2: { raw: '185', format: 'currency' },
-            D2: { raw: '=B2*C2', format: 'currency' },
-            A3: { raw: 'Informatiemateriaal' },
-            B3: { raw: '25' },
-            C3: { raw: '12.5', format: 'currency' },
-            D3: { raw: '=B3*C3', format: 'currency' },
-            A4: { raw: 'Sensoren praktijklokaal' },
-            B4: { raw: '6' },
-            C4: { raw: '65', format: 'currency' },
-            D4: { raw: '=B4*C4', format: 'currency' },
-            A5: { raw: 'Totaal excl. btw', header: true },
-            D5: { raw: '' },
+      if (presetId === 'blanco') {
+        mission = {
+          id: 'sandbox-excel-blanco-m1',
+          title: 'Schoon startblad — Microsoft Excel',
+          engine: 'excel',
+          briefing:
+            'Je werkt op een schoon rekenblad in Microsoft Excel (zonder foutaftrek). Bouw je eigen tabel of urenstaat op, oefen met =SOM en =GEMIDDELDE of plak getallen vanuit het Windows-klembord (Alt+V).',
+          hint: 'Selecteer cel B5, bereken de som met =SOM(B2:B4), zet cel B5 op Valuta (€) en maak het bereik op als tabel onder tabblad Start.',
+          checklist: [
+            { id: 'sb-xb1', label: 'Suggestie 1: Bereken in cel B5 een totaal met =SOM(B2:B4)' },
+            { id: 'sb-xb2', label: 'Suggestie 2: Zet cel B5 op getalnotatie Valuta (€) via Start' },
+            { id: 'sb-xb3', label: 'Suggestie 3: Maak het overzicht op als tabel via Start → Opmaken als tabel' },
+          ],
+          config: {
+            sheetName: customFile ? customFile.replace(/\.[^.]+$/, '') : 'Nieuw_Rekenblad',
+            rows: 10,
+            cols: 6,
+            selectedCell: 'B5',
+            cells: {
+              A1: { raw: 'Omschrijving', header: true },
+              B1: { raw: 'Bedrag', header: true },
+              A2: { raw: 'Post 1' },
+              B2: { raw: '120' },
+              A3: { raw: 'Post 2' },
+              B3: { raw: '80' },
+              A4: { raw: 'Post 3' },
+              B4: { raw: '50' },
+              A5: { raw: 'Totaal', header: true },
+              B5: { raw: '' },
+            },
+            checks: {
+              'sb-xb1': { type: 'cellFormula', cell: 'B5', requiredFunctions: ['SUM'] },
+              'sb-xb2': { type: 'cellFormat', cell: 'B5', format: 'currency' },
+              'sb-xb3': { type: 'tableFormatted' },
+            },
           },
-          checks: {
-            'sb-x1': { type: 'cellFormula', cell: 'D5', fn: 'SOM' },
-            'sb-x2': { type: 'cellFormat', cell: 'D5', format: 'currency' },
-            'sb-x3': { type: 'chart' },
+        };
+      } else {
+        mission = {
+          id: 'sandbox-excel-m1',
+          title: 'Vrije werkmap — Microsoft Excel',
+          engine: 'excel',
+          briefing:
+            'Je werkt in de Vrije Oefenwerkplaats van Microsoft Excel (zonder foutaftrek). Experimenteer vrij met formules, getalnotaties, sorteren/filteren en grafieken op de projectbegroting van MBO College Westpoort.',
+          hint: 'Klik op cel D5 en typ =SOM(D2:D4) in de formulebalk, kies onder Start voor Valuta en voeg via Invoegen een kolomgrafiek toe.',
+          checklist: [
+            { id: 'sb-x1', label: 'Suggestie 1: Bereken in cel D5 het totaal met =SOM(D2:D4)' },
+            { id: 'sb-x2', label: 'Suggestie 2: Zet cel D5 op getalnotatie Valuta (€) via tabblad Start' },
+            { id: 'sb-x3', label: 'Suggestie 3: Voeg via Invoegen → Grafieken een grafiek toe' },
+          ],
+          config: {
+            sheetName: customFile ? customFile.replace(/\.[^.]+$/, '') : 'Projectbegroting_Westpoort',
+            rows: 10,
+            cols: 6,
+            selectedCell: 'D5',
+            cells: {
+              A1: { raw: 'Onderdeel', header: true },
+              B1: { raw: 'Aantal', header: true },
+              C1: { raw: 'Stukprijs', header: true },
+              D1: { raw: 'Subtotaal excl. btw', header: true },
+              F1: { raw: 'Btw-tarief', header: true },
+              F2: { raw: '0.21', format: 'percent' },
+              A2: { raw: 'Recyclingstations' },
+              B2: { raw: '4' },
+              C2: { raw: '185', format: 'currency' },
+              D2: { raw: '=B2*C2', format: 'currency' },
+              A3: { raw: 'Informatiemateriaal' },
+              B3: { raw: '25' },
+              C3: { raw: '12.5', format: 'currency' },
+              D3: { raw: '=B3*C3', format: 'currency' },
+              A4: { raw: 'Sensoren praktijklokaal' },
+              B4: { raw: '6' },
+              C4: { raw: '65', format: 'currency' },
+              D4: { raw: '=B4*C4', format: 'currency' },
+              A5: { raw: 'Totaal excl. btw', header: true },
+              D5: { raw: '' },
+            },
+            checks: {
+              'sb-x1': { type: 'cellFormula', cell: 'D5', requiredFunctions: ['SUM'], expectedValue: 1442.5 },
+              'sb-x2': { type: 'cellFormat', cell: 'D5', format: 'currency' },
+              'sb-x3': { type: 'chart' },
+            },
           },
-        },
-      };
+        };
+      }
     } else if (key === 'powerpoint') {
       spiekbriefje = [
         { titel: 'Nieuwe dia & indeling', tekst: 'Gebruik Ctrl+M of Start → Nieuwe dia en kies een passende dia-indeling.' },
         { titel: 'Diamodel & huisstijl', tekst: 'Pas terugkerende thema-kleuren, voettekst en dianummers centraal aan onder het Diamodel.' },
         { titel: 'Toegankelijkheid & notities', tekst: 'Houd dia-teksten kort, zet je verhaal in de sprekersnotities en geef afbeeldingen een alt-tekst.' },
       ];
-      mission = {
-        id: 'sandbox-powerpoint-m1',
-        title: 'Vrije presentatie — Microsoft PowerPoint',
-        engine: 'powerpoint',
-        briefing:
-          'Je werkt in de Vrije Oefenwerkplaats van Microsoft PowerPoint (zonder foutaftrek). Stel vrij dia’s samen, oefen met het Diamodel, voeg visuele objecten met alt-tekst toe en test overgangen.',
-        hint: 'Voeg via Start → Nieuwe dia een vierde dia toe, selecteer een object op dia 3 om alt-tekst in te vullen en kies een overgang onder tabblad Overgangen.',
-        checklist: [
-          { id: 'sb-p1', label: 'Suggestie 1: Voeg een extra dia toe (minimaal 4 dia’s in het deck)' },
-          { id: 'sb-p2', label: 'Suggestie 2: Geef een object op een dia een beschrijvende alt-tekst' },
-          { id: 'sb-p3', label: 'Suggestie 3: Stel via tabblad Overgangen een dia-overgang in' },
-        ],
-        config: {
-          deckTitle: customFile || 'Pitch_Duurzame_Campus.pptx',
-          slides: [
-            {
-              id: 's1',
-              title: 'Duurzame Campus Westpoort',
-              subtitle: 'Projectpitch MBO Studententeam · ROC van Amsterdam',
-              layout: 'title',
-              section: 'Introductie',
-              notes: 'Welkom heten en aanleiding van het campusproject kort toelichten.',
-              objects: [],
-            },
-            {
-              id: 's2',
-              title: 'Kerncijfers & Besparing',
-              subtitle: '',
-              layout: 'title-content',
-              section: 'Analyse',
-              notes: 'Licht de drie belangrijkste besparingspunten toe met praktijkvoorbeelden.',
-              objects: [
-                {
-                  id: 'o1',
-                  type: 'text',
-                  label: 'Kernpunten',
-                  content: '• 35% minder restafval in praktijklokalen\n• Centrale documentdeling via SharePoint\n• Lagere energiekosten buiten lesuren',
-                  altText: '',
-                },
-              ],
-            },
-            {
-              id: 's3',
-              title: 'Planning & Vervolgstappen',
-              subtitle: '',
-              layout: 'two-content',
-              section: 'Uitvoering',
-              notes: 'Vraag goedkeuring voor de pilotstart volgende maand.',
-              objects: [
-                {
-                  id: 'o2',
-                  type: 'image',
-                  label: 'Campusplattegrond',
-                  content: 'Plattegrond inzamelpunten bouwdeel B',
-                  altText: '',
-                },
-              ],
-            },
+      if (presetId === 'blanco') {
+        mission = {
+          id: 'sandbox-powerpoint-blanco-m1',
+          title: 'Schoon startblad — Microsoft PowerPoint',
+          engine: 'powerpoint',
+          briefing:
+            'Je start met een lege titeldia in Microsoft PowerPoint (zonder foutaftrek). Bouw vanaf nul een eigen pitch of stagepresentatie op met nieuwe dia’s, visuele elementen en overgangen.',
+          hint: 'Druk op Ctrl+M (of Start → Nieuwe dia), voeg via Invoegen → + Afbeelding een visual toe en stel onder Overgangen een dia-overgang in.',
+          checklist: [
+            { id: 'sb-pb1', label: 'Suggestie 1: Voeg een tweede dia toe via Start → Nieuwe dia' },
+            { id: 'sb-pb2', label: 'Suggestie 2: Plaats een afbeelding op een dia via Invoegen → + Afbeelding' },
+            { id: 'sb-pb3', label: 'Suggestie 3: Stel via tabblad Overgangen een dia-overgang in' },
           ],
-          checks: {
-            'sb-p1': { type: 'minSlides', count: 4 },
-            'sb-p2': { type: 'objectAltText' },
-            'sb-p3': { type: 'transitionApplied' },
+          config: {
+            deckTitle: customFile || 'Nieuwe_Presentatie.pptx',
+            slides: [
+              {
+                id: 's1',
+                title: 'Nieuwe presentatie',
+                subtitle: 'MBO College Westpoort · ROC van Amsterdam',
+                layout: 'title',
+                section: 'Introductie',
+                notes: '',
+                objects: [],
+              },
+            ],
+            checks: {
+              'sb-pb1': { type: 'minSlides', count: 2 },
+              'sb-pb2': { type: 'objectTypeExists', objectType: 'image' },
+              'sb-pb3': { type: 'transitionApplied' },
+            },
           },
-        },
-      };
+        };
+      } else {
+        mission = {
+          id: 'sandbox-powerpoint-m1',
+          title: 'Vrije presentatie — Microsoft PowerPoint',
+          engine: 'powerpoint',
+          briefing:
+            'Je werkt in de Vrije Oefenwerkplaats van Microsoft PowerPoint (zonder foutaftrek). Stel vrij dia’s samen, oefen met het Diamodel, voeg visuele objecten met alt-tekst toe en test overgangen.',
+          hint: 'Voeg via Start → Nieuwe dia een vierde dia toe, selecteer de afbeelding op dia 3 om alt-tekst in te vullen en kies een overgang onder tabblad Overgangen.',
+          checklist: [
+            { id: 'sb-p1', label: 'Suggestie 1: Voeg een extra dia toe (minimaal 4 dia’s in het deck)' },
+            { id: 'sb-p2', label: 'Suggestie 2: Geef de afbeelding op dia 3 een beschrijvende alt-tekst' },
+            { id: 'sb-p3', label: 'Suggestie 3: Stel via tabblad Overgangen een dia-overgang in' },
+          ],
+          config: {
+            deckTitle: customFile || 'Pitch_Duurzame_Campus.pptx',
+            slides: [
+              {
+                id: 's1',
+                title: 'Duurzame Campus Westpoort',
+                subtitle: 'Projectpitch MBO Studententeam · ROC van Amsterdam',
+                layout: 'title',
+                section: 'Introductie',
+                notes: 'Welkom heten en aanleiding van het campusproject kort toelichten.',
+                objects: [],
+              },
+              {
+                id: 's2',
+                title: 'Kerncijfers & Besparing',
+                subtitle: '',
+                layout: 'content',
+                section: 'Analyse',
+                notes: 'Licht de drie belangrijkste besparingspunten toe met praktijkvoorbeelden.',
+                objects: [
+                  {
+                    id: 'o1',
+                    type: 'text',
+                    label: 'Kernpunten',
+                    content: '• 35% minder restafval in praktijklokalen\n• Centrale documentdeling via SharePoint\n• Lagere energiekosten buiten lesuren',
+                    altText: '',
+                  },
+                ],
+              },
+              {
+                id: 's3',
+                title: 'Planning & Vervolgstappen',
+                subtitle: '',
+                layout: 'two-column',
+                section: 'Uitvoering',
+                notes: 'Vraag goedkeuring voor de pilotstart volgende maand.',
+                objects: [
+                  {
+                    id: 'o2',
+                    type: 'image',
+                    label: 'Campusplattegrond',
+                    content: 'Plattegrond inzamelpunten bouwdeel B',
+                    altText: '',
+                  },
+                ],
+              },
+            ],
+            checks: {
+              'sb-p1': { type: 'minSlides', count: 4 },
+              'sb-p2': { type: 'objectAltText', objectType: 'image' },
+              'sb-p3': { type: 'transitionApplied' },
+            },
+          },
+        };
+      }
     } else if (key === 'outlook') {
       spiekbriefje = [
         { titel: 'Zakelijk e-mailen & BCC', tekst: 'Gebruik een heldere onderwerpregel, zakelijke aanhef en zet grote externe groepen in BCC i.v.m. AVG.' },
         { titel: 'Phishing controleren', tekst: 'Controleer altijd het echte afzenderadres (headers) en meld verdachte berichten via Phishing melden.' },
         { titel: 'Agenda & regels', tekst: 'Schakel links tussen E-mail, Agenda, Personen en Regels om je werkweek overzichtelijk te plannen.' },
       ];
-      mission = {
-        id: 'sandbox-outlook-m1',
-        title: 'Vrije werkplek — Microsoft Outlook',
-        engine: 'outlook',
-        briefing:
-          'Je werkt in de Vrije Oefenwerkplaats van Microsoft Outlook (zonder foutaftrek). Beheer Postvak IN, stel zakelijke e-mails op met CC/BCC en bijlagen, inspecteer een verdachte phishingmail en plan afspraken in de agenda.',
-        hint: 'Klik op Nieuwe e-mail om een bericht te versturen, selecteer de verdachte mail van m365-account-verify-alert.net om phishing te rapporteren of open links de Agenda.',
-        checklist: [
-          { id: 'sb-o1', label: 'Suggestie 1: Stel een zakelijke e-mail op en verzend deze' },
-          { id: 'sb-o2', label: 'Suggestie 2: Herken en rapporteer het verdachte phishingbericht' },
-          { id: 'sb-o3', label: 'Suggestie 3: Plan een afspraak in via de Outlook-agenda' },
-        ],
-        config: {
-          initialView: 'mail',
-          signature: 'Met vriendelijke groet,\nProjectteam MBO College Westpoort\nROC van Amsterdam',
-          emails: [
-            {
-              id: 'm1',
-              folder: 'inbox',
-              from: 'f.elidrissi@rocva-stage.nl',
-              returnPath: 'f.elidrissi@rocva-stage.nl',
-              subject: 'Uitnodiging voortgangsgesprek BPV-project',
-              body: 'Beste student,\n\nKun je vandaag een korte bevestiging sturen en voor volgende week een overleg van 30 minuten inplannen in de agenda?\n\nHartelijke groet,\nFatima El Idrissi\nStagebegeleider',
-              read: false,
-              flagged: false,
-            },
-            {
-              id: 'm2',
-              folder: 'inbox',
-              from: 'servicedesk@m365-account-verify-alert.net',
-              returnPath: 'bounce@m365-account-verify-alert.net',
-              subject: 'URGENT: Uw schoolmailbox wordt over 2 uur geblokkeerd',
-              body: 'Klik direct op de onderstaande verificatielink en vul uw wachtwoord in om blokkering te voorkomen.',
-              phishingLink: 'http://m365-account-verify-alert.net/login',
-              isPhishing: true,
-              read: false,
-              flagged: false,
-            },
-            {
-              id: 'm3',
-              folder: 'inbox',
-              from: 'j.devries@westpoort-logistiek.nl',
-              returnPath: 'j.devries@westpoort-logistiek.nl',
-              subject: 'Levering informatiemateriaal praktijklokalen',
-              body: 'Goedemiddag,\n\nLaat gerust weten op welke dag de materialen bij de receptie geleverd mogen worden.\n\nGroet,\nJeroen de Vries',
-              read: true,
-              flagged: false,
-            },
+      if (presetId === 'blanco') {
+        mission = {
+          id: 'sandbox-outlook-blanco-m1',
+          title: 'Schoon startblad — Microsoft Outlook',
+          engine: 'outlook',
+          briefing:
+            'Je start direct in het opstelvenster van Microsoft Outlook (zonder foutaftrek). Oefen vrij met een professionele e-mailhandtekening, CC/BCC, bijlagen en het plannen van afspraken in de Agenda.',
+          hint: 'Vul een zakelijke handtekening in, verstuur een e-mail naar je stagebegeleider en open links de Agenda (Ctrl+2) om een overleg in te plannen.',
+          checklist: [
+            { id: 'sb-ob1', label: 'Suggestie 1: Stel een zakelijke e-mailhandtekening in' },
+            { id: 'sb-ob2', label: 'Suggestie 2: Stel een zakelijke e-mail op en verzend deze' },
+            { id: 'sb-ob3', label: 'Suggestie 3: Plan een nieuwe afspraak in via de Outlook-agenda' },
           ],
-          events: [
-            {
-              id: 'ev1',
-              title: 'Kick-off Projectgroep',
-              day: 'Dinsdag',
-              start: '10:00',
-              end: '10:45',
-              location: 'Teams / Lokaal B2.14',
-              attendees: 'f.elidrissi@rocva-stage.nl',
-              onlineMeeting: true,
+          config: {
+            initialView: 'compose',
+            signature: '',
+            emails: [
+              {
+                id: 'm1',
+                folder: 'inbox',
+                from: 'slb@rocva.nl',
+                returnPath: 'slb@rocva.nl',
+                subject: 'Welkom in je Outlook-oefenomgeving',
+                body: 'Gebruik deze rustige mailbox om zelf zakelijke berichten, handtekeningen, mappen en agenda-afspraken te oefenen.',
+                read: true,
+                flagged: false,
+              },
+            ],
+            events: [
+              {
+                id: 'ev1',
+                title: 'SLB-weekstart',
+                date: '2026-06-15',
+                time: '09:00',
+                room: 'Lokaal A1.08',
+                attendees: 'slb@rocva.nl',
+                teamsLink: false,
+                recurring: false,
+              },
+            ],
+            checks: {
+              'sb-ob1': { type: 'signatureConfigured', minLength: 10 },
+              'sb-ob2': { type: 'sentMail' },
+              'sb-ob3': { type: 'eventScheduled' },
             },
-          ],
-          checks: {
-            'sb-o1': { type: 'sentMail' },
-            'sb-o2': { type: 'phishingReported', emailId: 'm2' },
-            'sb-o3': { type: 'eventScheduled' },
           },
-        },
-      };
+        };
+      } else {
+        mission = {
+          id: 'sandbox-outlook-m1',
+          title: 'Vrije werkplek — Microsoft Outlook',
+          engine: 'outlook',
+          briefing:
+            'Je werkt in de Vrije Oefenwerkplaats van Microsoft Outlook (zonder foutaftrek). Beheer Postvak IN, stel zakelijke e-mails op met CC/BCC en bijlagen, inspecteer een verdachte phishingmail en plan afspraken in de agenda.',
+          hint: 'Klik op + Nieuwe e-mail om een bericht te versturen, selecteer de verdachte mail van m365-account-verify-alert.net om phishing te rapporteren of open links de Agenda.',
+          checklist: [
+            { id: 'sb-o1', label: 'Suggestie 1: Stel een zakelijke e-mail op en verzend deze' },
+            { id: 'sb-o2', label: 'Suggestie 2: Herken en rapporteer het verdachte phishingbericht' },
+            { id: 'sb-o3', label: 'Suggestie 3: Plan een afspraak in via de Outlook-agenda' },
+          ],
+          config: {
+            initialView: 'mail',
+            signature: 'Met vriendelijke groet,\nProjectteam MBO College Westpoort\nROC van Amsterdam',
+            emails: [
+              {
+                id: 'm1',
+                folder: 'inbox',
+                from: 'f.elidrissi@rocva-stage.nl',
+                returnPath: 'f.elidrissi@rocva-stage.nl',
+                subject: 'Uitnodiging voortgangsgesprek BPV-project',
+                body: 'Beste student,\n\nKun je vandaag een korte bevestiging sturen en voor volgende week een overleg van 30 minuten inplannen in de agenda?\n\nHartelijke groet,\nFatima El Idrissi\nStagebegeleider',
+                read: false,
+                flagged: false,
+              },
+              {
+                id: 'm2',
+                folder: 'inbox',
+                from: 'servicedesk@m365-account-verify-alert.net',
+                returnPath: 'bounce@m365-account-verify-alert.net',
+                subject: 'URGENT: Uw schoolmailbox wordt over 2 uur geblokkeerd',
+                body: 'Klik direct op de onderstaande verificatielink en vul uw wachtwoord in om blokkering te voorkomen.',
+                phishingLink: 'http://m365-account-verify-alert.net/login',
+                isPhishing: true,
+                read: false,
+                flagged: false,
+              },
+              {
+                id: 'm3',
+                folder: 'inbox',
+                from: 'j.devries@westpoort-logistiek.nl',
+                returnPath: 'j.devries@westpoort-logistiek.nl',
+                subject: 'Levering informatiemateriaal praktijklokalen',
+                body: 'Goedemiddag,\n\nLaat gerust weten op welke dag de materialen bij de receptie geleverd mogen worden.\n\nGroet,\nJeroen de Vries',
+                read: true,
+                flagged: false,
+              },
+            ],
+            events: [
+              {
+                id: 'ev1',
+                title: 'Kick-off Projectgroep',
+                date: '2026-06-15',
+                time: '09:00',
+                room: 'Lokaal B2.04',
+                attendees: 'f.elidrissi@rocva-stage.nl',
+                teamsLink: true,
+                recurring: false,
+              },
+            ],
+            checks: {
+              'sb-o1': { type: 'sentMail' },
+              'sb-o2': { type: 'phishingReported', emailId: 'm2' },
+              'sb-o3': { type: 'eventScheduled' },
+            },
+          },
+        };
+      }
     } else if (key === 'onedrive') {
       spiekbriefje = [
         { titel: 'Mappen & naamgeving (F2)', tekst: 'Maak overzichtelijke mappen via + Nieuw en hernoem bestanden direct met F2 zonder losse "def_def2"-namen.' },
         { titel: 'Veilig delen in de cloud', tekst: 'Kies bij Delen bij voorkeur voor collega’s binnen de organisatie en Alleen weergeven als bewerken niet nodig is.' },
         { titel: 'Cross-app werken op het bureaublad', tekst: 'Wissel via de Windows 11-taakbalk of open bestanden om direct door te werken in Word, Excel of PowerPoint.' },
       ];
-      mission = {
-        id: 'sandbox-onedrive-m1',
-        title: 'Vrije Verkenner — OneDrive & SharePoint',
-        engine: 'onedrive',
-        briefing:
-          'Je werkt in de Vrije Oefenwerkplaats van Windows 11 Verkenner, OneDrive en SharePoint (zonder foutaftrek). Oefen vrij met mappen aanmaken, hernoemen, veilig delen, versiegeschiedenis en herstel uit de Prullenbak.',
-        hint: 'Maak via + Nieuw een extra map aan, selecteer een bestand om de deelrechten in te stellen of kijk in de Prullenbak om een verwijderd verslag terug te zetten.',
-        checklist: [
-          { id: 'sb-od1', label: 'Suggestie 1: Maak via + Nieuw een map met "Archief" in de naam' },
-          { id: 'sb-od2', label: 'Suggestie 2: Deel een bestand veilig met organisatie-rechten (geen "Iedereen")' },
-          { id: 'sb-od3', label: 'Suggestie 3: Herstel het verwijderde bestand vanuit het tabblad Prullenbak' },
-        ],
-        config: {
-          initialArea: 'onedrive',
-          folders: [
-            { id: 'root', name: 'Mijn bestanden', area: 'onedrive', parentId: null },
-            { id: 'od-stage', name: '01_Stage_BPV', area: 'onedrive', parentId: 'root' },
-            { id: 'sp-team', name: 'SharePoint — Project Duurzame Campus', area: 'sharepoint', parentId: null },
+      if (presetId === 'blanco') {
+        mission = {
+          id: 'sandbox-onedrive-blanco-m1',
+          title: 'Schoon startblad — OneDrive & SharePoint',
+          engine: 'onedrive',
+          briefing:
+            'Je werkt in een schone OneDrive-werkmap (zonder foutaftrek). Richt vanaf de basis een overzichtelijke mappenstructuur in voor je opleiding of stage (BPV) en oefen met naamgeving en deelrechten.',
+          hint: 'Maak met + Nieuw (of Ctrl+Shift+N) een map met "Stage", hernoem het conceptbestand met F2 en deel het veilig binnen de organisatie.',
+          checklist: [
+            { id: 'sb-odb1', label: 'Suggestie 1: Maak via + Nieuw een map met "Stage" in de naam' },
+            { id: 'sb-odb2', label: 'Suggestie 2: Hernoem het bestand met F2 zodat "concept" verdwijnt' },
+            { id: 'sb-odb3', label: 'Suggestie 3: Deel het bestand veilig met organisatie-rechten' },
           ],
-          files: [
-            {
-              id: 'f1',
-              name: 'Projectvoorstel_Duurzame_Campus.docx',
-              folderId: 'root',
-              deleted: false,
-              containsPii: false,
-              share: { scope: 'private', role: 'view', expiry: '' },
-              version: '2.0',
-              versions: [
-                { version: '2.0', note: 'Maatregelen aangevuld' },
-                { version: '1.0', note: 'Eerste concept' },
-              ],
-              metadata: { Afdeling: 'Westpoort', Status: 'Concept' },
+          config: {
+            initialArea: 'onedrive',
+            folders: [
+              { id: 'root', name: 'Mijn bestanden', area: 'onedrive', parentId: null },
+              { id: 'sp-team', name: 'SharePoint — Teamdocumenten', area: 'sharepoint', parentId: null },
+            ],
+            files: [
+              {
+                id: 'f1',
+                name: 'Werkbestand_concept.docx',
+                folderId: 'root',
+                deleted: false,
+                containsPii: false,
+                share: { scope: 'private', role: 'view', expiry: '' },
+                version: '1.0',
+                versions: ['1.0 (Nieuw werkbestand)'],
+                metadata: { afdeling: 'Westpoort', status: 'Concept' },
+              },
+            ],
+            checks: {
+              'sb-odb1': { type: 'folderExists', nameIncludes: 'stage' },
+              'sb-odb2': { type: 'fileRenamed', fileId: 'f1', excludes: 'concept' },
+              'sb-odb3': { type: 'fileShared', fileId: 'f1', forbidAnyone: true, scope: 'org' },
             },
-            {
-              id: 'f2',
-              name: 'Projectbegroting_Westpoort.xlsx',
-              folderId: 'root',
-              deleted: false,
-              containsPii: false,
-              share: { scope: 'private', role: 'view', expiry: '' },
-              version: '1.0',
-              versions: [{ version: '1.0', note: 'Startbegroting' }],
-              metadata: { Afdeling: 'Financien', Status: 'Concept' },
-            },
-            {
-              id: 'f3',
-              name: 'Pitch_Duurzame_Campus.pptx',
-              folderId: 'sp-team',
-              deleted: false,
-              containsPii: false,
-              share: { scope: 'org', role: 'edit', expiry: '' },
-              version: '1.0',
-              versions: [{ version: '1.0', note: 'Teamversie' }],
-              metadata: { Afdeling: 'Projectgroep', Status: 'Gedeeld' },
-            },
-            {
-              id: 'f4',
-              name: 'Stageverslag_concept_herstel.docx',
-              folderId: 'od-stage',
-              deleted: true,
-              containsPii: false,
-              share: { scope: 'private', role: 'view', expiry: '' },
-              version: '1.0',
-              versions: [{ version: '1.0', note: 'Per ongeluk verwijderd' }],
-              metadata: { Afdeling: 'BPV', Status: 'Archief' },
-            },
-          ],
-          checks: {
-            'sb-od1': { type: 'folderExists', nameIncludes: 'archief' },
-            'sb-od2': { type: 'fileShared', fileId: 'f1', forbidAnyone: true, scope: 'org' },
-            'sb-od3': { type: 'fileRestored', fileId: 'f4' },
           },
-        },
-      };
+        };
+      } else {
+        mission = {
+          id: 'sandbox-onedrive-m1',
+          title: 'Vrije Verkenner — OneDrive & SharePoint',
+          engine: 'onedrive',
+          briefing:
+            'Je werkt in de Vrije Oefenwerkplaats van Windows 11 Verkenner, OneDrive en SharePoint (zonder foutaftrek). Oefen vrij met mappen aanmaken, hernoemen, veilig delen, versiegeschiedenis en herstel uit de Prullenbak.',
+          hint: 'Maak via + Nieuw een extra map aan, selecteer een bestand om de deelrechten in te stellen of kijk in de Prullenbak om een verwijderd verslag terug te zetten.',
+          checklist: [
+            { id: 'sb-od1', label: 'Suggestie 1: Maak via + Nieuw een map met "Archief" in de naam' },
+            { id: 'sb-od2', label: 'Suggestie 2: Deel een bestand veilig met organisatie-rechten (geen "Iedereen")' },
+            { id: 'sb-od3', label: 'Suggestie 3: Herstel het verwijderde bestand vanuit het tabblad Prullenbak' },
+          ],
+          config: {
+            initialArea: 'onedrive',
+            folders: [
+              { id: 'root', name: 'Mijn bestanden', area: 'onedrive', parentId: null },
+              { id: 'od-stage', name: '01_Stage_BPV', area: 'onedrive', parentId: 'root' },
+              { id: 'sp-team', name: 'SharePoint — Project Duurzame Campus', area: 'sharepoint', parentId: null },
+            ],
+            files: [
+              {
+                id: 'f1',
+                name: 'Projectvoorstel_Duurzame_Campus.docx',
+                folderId: 'root',
+                deleted: false,
+                containsPii: false,
+                share: { scope: 'private', role: 'view', expiry: '' },
+                version: '2.0',
+                versions: ['1.0 (Eerste concept)', '2.0 (Maatregelen aangevuld)'],
+                metadata: { afdeling: 'Westpoort', status: 'Concept' },
+              },
+              {
+                id: 'f2',
+                name: 'Projectbegroting_Westpoort.xlsx',
+                folderId: 'root',
+                deleted: false,
+                containsPii: false,
+                share: { scope: 'private', role: 'view', expiry: '' },
+                version: '1.0',
+                versions: ['1.0 (Startbegroting)'],
+                metadata: { afdeling: 'Financien', status: 'Concept' },
+              },
+              {
+                id: 'f3',
+                name: 'Pitch_Duurzame_Campus.pptx',
+                folderId: 'sp-team',
+                deleted: false,
+                containsPii: false,
+                share: { scope: 'org', role: 'edit', expiry: '' },
+                version: '1.0',
+                versions: ['1.0 (Teamversie)'],
+                metadata: { afdeling: 'Projectgroep', status: 'Gedeeld' },
+              },
+              {
+                id: 'f4',
+                name: 'Stageverslag_concept_herstel.docx',
+                folderId: 'od-stage',
+                deleted: true,
+                containsPii: false,
+                share: { scope: 'private', role: 'view', expiry: '' },
+                version: '1.0',
+                versions: ['1.0 (Per ongeluk verwijderd)'],
+                metadata: { afdeling: 'BPV', status: 'Archief' },
+              },
+            ],
+            checks: {
+              'sb-od1': { type: 'folderExists', nameIncludes: 'archief' },
+              'sb-od2': { type: 'fileShared', fileId: 'f1', forbidAnyone: true, scope: 'org' },
+              'sb-od3': { type: 'fileRestored', fileId: 'f4' },
+            },
+          },
+        };
+      }
     } else if (key === 'teams') {
       spiekbriefje = [
         { titel: 'Reageren in threads (@)', tekst: 'Klik op Beantwoorden onder een bestaand gesprek in plaats van losse berichten en gebruik een @vermelding.' },
         { titel: 'Kanalen & gedeelde bestanden', tekst: 'Maak per deelproject een kanaal aan en werk samen in tabblad Bestanden.' },
         { titel: 'Professioneel online vergaderen', tekst: 'Demp je microfoon bij binnenkomst, gebruik Hand opsteken en vraag altijd toestemming voor opname.' },
       ];
-      mission = {
-        id: 'sandbox-teams-m1',
-        title: 'Vrije teamwerkplek — Microsoft Teams',
-        engine: 'teams',
-        briefing:
-          'Je werkt in de Vrije Oefenwerkplaats van Microsoft Teams (zonder foutaftrek). Oefen vrij met kanalen, berichten en @vermeldingen, samenwerken in gedeelde bestanden en de online vergaderomgeving.',
-        hint: 'Reageer met een @vermelding op het bericht in Algemeen, open en bewerk een gedeeld bestand onder Bestanden of neem deel aan de Teams-vergadering.',
-        checklist: [
-          { id: 'sb-t1', label: 'Suggestie 1: Reageer in het kanaalgesprek met een @vermelding' },
-          { id: 'sb-t2', label: 'Suggestie 2: Open en bewerk een gedeeld bestand onder tabblad Bestanden' },
-          { id: 'sb-t3', label: 'Suggestie 3: Neem deel aan de online vergadering via tabblad Vergadering' },
-        ],
-        config: {
-          teamName: 'Projectteam Duurzame Campus — ROCvA',
-          channels: [
-            { id: 'ch-gen', name: 'Algemeen', isPrivate: false, tabs: ['Berichten', 'Bestanden'] },
-            { id: 'ch-comm', name: 'Communicatie & Pitch', isPrivate: false, tabs: ['Berichten', 'Bestanden'] },
+      if (presetId === 'blanco') {
+        mission = {
+          id: 'sandbox-teams-blanco-m1',
+          title: 'Schoon startblad — Microsoft Teams',
+          engine: 'teams',
+          briefing:
+            'Je start in een nieuw projectteam in Microsoft Teams (zonder foutaftrek). Richt zelf kanalen in, plaats een welkomstbericht en test de online vergaderomgeving.',
+          hint: 'Voeg links een kanaal met "Planning" toe, plaats een nieuw bericht in het kanaal en open tabblad Vergadering om deel te nemen.',
+          checklist: [
+            { id: 'sb-tb1', label: 'Suggestie 1: Maak een nieuw kanaal aan met "Planning" in de naam' },
+            { id: 'sb-tb2', label: 'Suggestie 2: Plaats een nieuw bericht in een projectkanaal' },
+            { id: 'sb-tb3', label: 'Suggestie 3: Neem deel aan de online vergadering via tabblad Vergadering' },
           ],
-          threads: [
-            {
-              id: 'th1',
-              channelId: 'ch-gen',
-              author: 'Fatima El Idrissi (Stagebegeleider)',
-              type: 'announcement',
-              title: 'Welkom in onze projectomgeving',
-              text: 'Welkom allemaal! Deel hier jullie voortgang voor de Duurzame Campus en tag collega’s met @ als je input nodig hebt.',
-              replies: [],
+          config: {
+            teamName: 'Nieuwe Projectgroep — ROCvA',
+            channels: [
+              { id: 'ch-gen', name: 'Algemeen', isPrivate: false, tabs: ['Berichten', 'Bestanden'] },
+            ],
+            threads: [
+              {
+                id: 'th1',
+                channelId: 'ch-gen',
+                author: 'Projectbegeleider',
+                type: 'post',
+                text: 'Welkom in dit nieuwe team! Richt gerust extra kanalen in en start een eerste gesprek.',
+                replies: [],
+              },
+            ],
+            files: [
+              { id: 'tf1', channelId: 'ch-gen', name: 'Startnotitie_Team.docx', edited: false, pinnedAsTab: false },
+            ],
+            checks: {
+              'sb-tb1': { type: 'channelCreated', nameIncludes: 'planning' },
+              'sb-tb2': { type: 'postCreated', minLength: 10 },
+              'sb-tb3': { type: 'meetingState', joined: true },
             },
-          ],
-          files: [
-            { id: 'tf1', channelId: 'ch-gen', name: 'Projectvoorstel_Duurzame_Campus.docx', edited: false, pinnedAsTab: false },
-            { id: 'tf2', channelId: 'ch-comm', name: 'Pitch_Duurzame_Campus.pptx', edited: false, pinnedAsTab: false },
-          ],
-          checks: {
-            'sb-t1': { type: 'threadReply', threadId: 'th1', requireMention: true },
-            'sb-t2': { type: 'fileAction', fileId: 'tf1', edited: true },
-            'sb-t3': { type: 'meetingState', joined: true },
           },
-        },
-      };
+        };
+      } else {
+        mission = {
+          id: 'sandbox-teams-m1',
+          title: 'Vrije teamwerkplek — Microsoft Teams',
+          engine: 'teams',
+          briefing:
+            'Je werkt in de Vrije Oefenwerkplaats van Microsoft Teams (zonder foutaftrek). Oefen vrij met kanalen, berichten en @vermeldingen, samenwerken in gedeelde bestanden en de online vergaderomgeving.',
+          hint: 'Reageer met een @vermelding op het bericht in Algemeen, open en bewerk een gedeeld bestand onder Bestanden of neem deel aan de Teams-vergadering.',
+          checklist: [
+            { id: 'sb-t1', label: 'Suggestie 1: Reageer in het kanaalgesprek met een @vermelding' },
+            { id: 'sb-t2', label: 'Suggestie 2: Open en bewerk een gedeeld bestand onder tabblad Bestanden' },
+            { id: 'sb-t3', label: 'Suggestie 3: Neem deel aan de online vergadering via tabblad Vergadering' },
+          ],
+          config: {
+            teamName: 'Projectteam Duurzame Campus — ROCvA',
+            channels: [
+              { id: 'ch-gen', name: 'Algemeen', isPrivate: false, tabs: ['Berichten', 'Bestanden'] },
+              { id: 'ch-comm', name: 'Communicatie & Pitch', isPrivate: false, tabs: ['Berichten', 'Bestanden'] },
+            ],
+            threads: [
+              {
+                id: 'th1',
+                channelId: 'ch-gen',
+                author: 'Fatima El Idrissi (Stagebegeleider)',
+                type: 'announcement',
+                headline: 'Welkom in onze projectomgeving',
+                text: 'Welkom allemaal! Deel hier jullie voortgang voor de Duurzame Campus en tag collega’s met @ als je input nodig hebt.',
+                replies: [],
+              },
+            ],
+            files: [
+              { id: 'tf1', channelId: 'ch-gen', name: 'Projectvoorstel_Duurzame_Campus.docx', edited: false, pinnedAsTab: false },
+              { id: 'tf2', channelId: 'ch-comm', name: 'Pitch_Duurzame_Campus.pptx', edited: false, pinnedAsTab: false },
+            ],
+            checks: {
+              'sb-t1': { type: 'threadReply', threadId: 'th1', requireMention: true },
+              'sb-t2': { type: 'fileAction', fileId: 'tf1', edited: true },
+              'sb-t3': { type: 'meetingState', joined: true },
+            },
+          },
+        };
+      }
     } else if (key === 'productivity') {
       spiekbriefje = [
         { titel: 'OneNote-notities & tags', tekst: 'Structureer aantekeningen in secties en pagina’s en markeer actiepunten met een Taak- of Belangrijk-tag.' },
         { titel: 'Microsoft Forms', tekst: 'Maak enquêtes met verplichte vragen, controleer de Voorbeeldweergave en deel veilig binnen de organisatie.' },
         { titel: 'Microsoft Planner', tekst: 'Verdeel teamtaken over buckets, wijs een eigenaar toe en houd einddatums bij op het kanbanbord.' },
       ];
-      mission = {
-        id: 'sandbox-productivity-m1',
-        title: 'Vrije werkplek — OneNote, Forms & Planner',
-        engine: 'productivity',
-        briefing:
-          'Je werkt in de Vrije Oefenwerkplaats voor OneNote, Microsoft Forms en Microsoft Planner (zonder foutaftrek). Schakel bovenaan vrij tussen alle drie de productiviteitsapps om notities, formulieren en taakborden te demonstreren of te oefenen.',
-        hint: 'Voeg in OneNote een actie-tag toe aan de pagina, schakel bovenaan naar Forms om een vraag toe te voegen en open Planner om een taakkaart aan te maken.',
-        checklist: [
-          { id: 'sb-pr1', label: 'Suggestie 1: Voeg in OneNote een tag toe aan een notitiepagina' },
-          { id: 'sb-pr2', label: 'Suggestie 2: Zet in Microsoft Forms minimaal één vraag op Verplicht' },
-          { id: 'sb-pr3', label: 'Suggestie 3: Voeg in Microsoft Planner een nieuwe taakkaart toe' },
-        ],
-        config: {
-          initialTool: 'onenote',
-          onenote: {
-            notebookName: 'BPV & Projectnotitieblok Westpoort',
+      if (presetId === 'forms') {
+        mission = {
+          id: 'sandbox-productivity-forms-m1',
+          title: 'Forms · Enquête — Microsoft Forms',
+          engine: 'productivity',
+          briefing:
+            'Je start direct in Microsoft Forms (zonder foutaftrek). Bouw een stage- of klantevaluatie met verplichte vragen, stel organisatie-deelrechten in en test je formulier live via Voorbeeld.',
+          hint: 'Voeg een tweede vraag toe en zet Verplicht aan, kies onder Delen voor alleen mensen in mijn organisatie en verzend een testantwoord via Voorbeeld.',
+          checklist: [
+            { id: 'sb-prf1', label: 'Suggestie 1: Voeg een extra vraag toe en zet minimaal één vraag op Verplicht' },
+            { id: 'sb-prf2', label: 'Suggestie 2: Stel bij Delen in dat alleen collega’s binnen de organisatie kunnen reageren' },
+            { id: 'sb-prf3', label: 'Suggestie 3: Test en verzend het formulier via de knop Voorbeeld' },
+          ],
+          config: {
+            initialTool: 'forms',
+            forms: {
+              title: 'Evaluatie BPV-werkplek MBO College Westpoort',
+              sections: 1,
+              questions: [
+                { id: 'q1', text: 'Hoe duidelijk was het inwerkprogramma op je stage?', qType: 'rating', required: false, validation: '', branchTo: '' },
+              ],
+              shareScope: 'anyone',
+              previewSubmitted: false,
+            },
+            checks: {
+              'sb-prf1': { type: 'formsQuestions', minCount: 2, requireAnyRequired: true },
+              'sb-prf2': { type: 'formsShare', scope: 'org' },
+              'sb-prf3': { type: 'formsShare', previewSubmitted: true },
+            },
           },
-          checks: {
-            'sb-pr1': { type: 'onenoteTag' },
-            'sb-pr2': { type: 'formsQuestions', requireAnyRequired: true },
-            'sb-pr3': { type: 'plannerCard', minCards: 4 },
+        };
+      } else if (presetId === 'planner') {
+        mission = {
+          id: 'sandbox-productivity-planner-m1',
+          title: 'Planner · Takenbord — Microsoft Planner',
+          engine: 'productivity',
+          briefing:
+            'Je start direct op het kanbanbord van Microsoft Planner (zonder foutaftrek). Organiseer projecttaken over kolommen (buckets), wijs teamleden en deadlines toe en houd subtaken bij.',
+          hint: 'Voeg een nieuwe taakkaart toe, open de eerste kaart om een eigenaar en einddatum in te vullen en maak een nieuwe bucket met "Review" aan.',
+          checklist: [
+            { id: 'sb-prp1', label: 'Suggestie 1: Voeg een nieuwe taakkaart toe op het Planner-bord' },
+            { id: 'sb-prp2', label: 'Suggestie 2: Wijs op de eerste taakkaart een eigenaar en einddatum toe' },
+            { id: 'sb-prp3', label: 'Suggestie 3: Maak een extra kolom (bucket) met "Review" in de naam' },
+          ],
+          config: {
+            initialTool: 'planner',
+            planner: {
+              buckets: [
+                { id: 'todo', name: 'Te doen' },
+                { id: 'doing', name: 'Bezig' },
+                { id: 'done', name: 'Afgerond' },
+              ],
+              cards: [
+                {
+                  id: 'k1',
+                  bucketId: 'todo',
+                  title: 'Projectplanning afstemmen met praktijkopleider',
+                  assignee: '',
+                  dueDate: '',
+                  overdue: false,
+                  checklist: [
+                    { id: 'ck1', text: 'Taken verdelen', done: false },
+                    { id: 'ck2', text: 'Einddatum vastleggen', done: false },
+                  ],
+                },
+              ],
+            },
+            checks: {
+              'sb-prp1': { type: 'plannerCard', minCards: 2 },
+              'sb-prp2': { type: 'plannerCard', cardId: 'k1', requireAssignee: true, requireDueDate: true },
+              'sb-prp3': { type: 'plannerBucket', nameIncludes: 'review' },
+            },
           },
-        },
-      };
+        };
+      } else {
+        mission = {
+          id: 'sandbox-productivity-m1',
+          title: 'OneNote · Stagenotities — OneNote, Forms & Planner',
+          engine: 'productivity',
+          briefing:
+            'Je werkt in de Vrije Oefenwerkplaats voor OneNote, Microsoft Forms en Microsoft Planner (zonder foutaftrek). Schakel bovenaan of via de sjabloonknoppen vrij tussen alle drie de productiviteitsapps om notities, formulieren en taakborden te oefenen.',
+          hint: 'Voeg in OneNote een actie-tag (bijv. Taak of Belangrijk) toe aan de pagina, zet in Forms minimaal één vraag op Verplicht en voeg in Planner een nieuwe taakkaart toe.',
+          checklist: [
+            { id: 'sb-pr1', label: 'Suggestie 1: Voeg in OneNote een tag toe aan een notitiepagina' },
+            { id: 'sb-pr2', label: 'Suggestie 2: Zet in Microsoft Forms minimaal één vraag op Verplicht' },
+            { id: 'sb-pr3', label: 'Suggestie 3: Voeg in Microsoft Planner een nieuwe taakkaart toe' },
+          ],
+          config: {
+            initialTool: 'onenote',
+            onenote: {
+              notebookName: 'BPV & Projectnotitieblok Westpoort',
+            },
+            checks: {
+              'sb-pr1': { type: 'onenoteTag' },
+              'sb-pr2': { type: 'formsQuestions', minCount: 1, requireAnyRequired: true },
+              'sb-pr3': { type: 'plannerCard', minCards: 2 },
+            },
+          },
+        };
+      }
     } else {
       // security-ai
       spiekbriefje = [
-        { titel: 'Wachtwoordzin & MFA', tekst: 'Kies een sterke wachtwoordzin van minimaal 12 tekens, zet MFA aan en weiger onverwachte push-meldingen.' },
-        { titel: 'AVG & dataminimalisatie', tekst: 'Anonimiseer BSN, adresgegevens en medische informatie voordat je documenten deelt of in AI gebruikt.' },
-        { titel: 'Microsoft 365 Copilot & factcheck', tekst: 'Stuur nooit persoonsgegevens naar AI en controleer gegenereerde feiten altijd op hallucinaties.' },
+        { titel: 'Wachtwoordzin & MFA', tekst: 'Kies onder Werkbank ▾ voor Wachtwoord & MFA, maak een wachtwoordzin van minimaal 12 tekens en weiger onverwachte push-meldingen.' },
+        { titel: 'AVG & Redactie', tekst: 'Open via Werkbank ▾ de werkbank AVG & Redactie en lak BSN, telefoonnummers en privémail zwart voor je deelt.' },
+        { titel: 'Phishing & Copilot AI', tekst: 'Wissel via Werkbank ▾ naar Phishing & Fraude of Copilot AI & Licenties en controleer AI-uitvoer altijd op hallucinaties.' },
       ];
-      mission = {
-        id: 'sandbox-security-ai-m1',
-        title: 'Vrij oefenlab — Veilig Werken, AVG & Copilot AI',
-        engine: 'security-ai',
-        briefing:
-          'Je werkt in de Vrije Oefenwerkplaats voor Veilig Werken, AVG en Microsoft 365 Copilot (zonder foutaftrek). Wissel bovenaan vrij tussen Wachtwoord & MFA, AVG-controle, Phishing-analyse en het Copilot AI-promptlab.',
-        hint: 'Test een sterke wachtwoordzin en schakel MFA in, weiger het verdachte push-verzoek of schakel bovenaan naar het Copilot AI-tabblad om een veilige prompt op te bouwen.',
-        checklist: [
-          { id: 'sb-sa1', label: 'Suggestie 1: Stel een sterke wachtwoordzin in en activeer MFA' },
-          { id: 'sb-sa2', label: 'Suggestie 2: Weiger en meld het onbekende MFA-pushverzoek' },
-          { id: 'sb-sa3', label: 'Suggestie 3: Bouw in het Copilot-tabblad een veilige zakelijke AI-prompt' },
-        ],
-        config: {
-          initialMode: 'mfa',
-          pushFatigue: true,
-          checks: {
-            'sb-sa1': { type: 'mfaEnabled' },
-            'sb-sa2': { type: 'pushFatigueBlocked' },
-            'sb-sa3': { type: 'copilotPromptBuilt' },
+      if (presetId === 'avg') {
+        mission = {
+          id: 'sandbox-security-ai-avg-m1',
+          title: 'AVG & Redactie — Veilig Werken & Copilot AI',
+          engine: 'security-ai',
+          briefing:
+            'Je start direct in de werkbank AVG & Redactie (zonder foutaftrek). Oefen met het anonimiseren van persoonsgegevens in een klantrapportage en wissel via Werkbank ▾ vrij naar Wachtwoord & MFA, Phishing & Fraude of Copilot AI & Licenties.',
+          hint: 'Klik in het document op de 3 persoonsgegevens om ze zwart te lakken, klik op Redactie controleren en test de datalek-melding bij de Functionaris Gegevensbescherming (FG).',
+          checklist: [
+            { id: 'sb-saa1', label: 'Suggestie 1: Lak alle persoonsgegevens (BSN, telefoon en privémail) zwart' },
+            { id: 'sb-saa2', label: 'Suggestie 2: Voer "Redactie controleren" uit om het document vrij te geven' },
+            { id: 'sb-saa3', label: 'Suggestie 3: Meld het incident via de datalek-procedure bij de FG' },
+          ],
+          config: {
+            initialMode: 'avg',
+            checks: {
+              'sb-saa1': { type: 'avgAllRedacted' },
+              'sb-saa2': { type: 'avgVerified' },
+              'sb-saa3': { type: 'datalekGemeld' },
+            },
           },
-        },
-      };
+        };
+      } else if (presetId === 'phishing') {
+        mission = {
+          id: 'sandbox-security-ai-phishing-m1',
+          title: 'Phishing-analyse — Veilig Werken & Copilot AI',
+          engine: 'security-ai',
+          briefing:
+            'Je start direct in de werkbank Phishing & Fraude (zonder foutaftrek). Onderzoek afzenderheaders en verdachte links, markeer rode vlaggen en schakel via Werkbank ▾ vrij tussen alle beveiligingsonderdelen.',
+          hint: 'Markeer de 3 rode phishingkenmerken in het bericht, klik op "Blokkeren & melden bij ICT-beveiliging" en schakel eventueel via Werkbank ▾ naar Wachtwoord & MFA.',
+          checklist: [
+            { id: 'sb-sap1', label: 'Suggestie 1: Markeer alle 3 de rode phishingkenmerken in het bericht' },
+            { id: 'sb-sap2', label: 'Suggestie 2: Kies "Blokkeren & melden bij ICT-beveiliging"' },
+            { id: 'sb-sap3', label: 'Suggestie 3: Schakel via Werkbank ▾ naar "Wachtwoord & MFA" en zet MFA aan' },
+          ],
+          config: {
+            initialMode: 'phishing',
+            checks: {
+              'sb-sap1': { type: 'phishingFlagsFound' },
+              'sb-sap2': { type: 'phishingFlagsFound', requiredAction: 'report_ict' },
+              'sb-sap3': { type: 'mfaEnabled' },
+            },
+          },
+        };
+      } else if (presetId === 'copilot') {
+        mission = {
+          id: 'sandbox-security-ai-copilot-m1',
+          title: 'Copilot AI — Veilig Werken & Copilot AI',
+          engine: 'security-ai',
+          briefing:
+            'Je start direct in de werkbank Copilot AI & Licenties (zonder foutaftrek). Stel AVG-veilige zakelijke prompts samen met Doel, Context, Bron en Verwachting, controleer AI-beweringen op hallucinaties en wissel vrij via Werkbank ▾.',
+          hint: 'Vul een zakelijk doel zonder persoonsgegevens in en klik op Prompt uitvoeren, markeer de 2 onjuiste AI-beweringen en voeg een AI-herkomstlabel toe.',
+          checklist: [
+            { id: 'sb-sac1', label: 'Suggestie 1: Bouw een veilige zakelijke Copilot-prompt op en voer deze uit' },
+            { id: 'sb-sac2', label: 'Suggestie 2: Markeer de onjuiste AI-beweringen (hallucinaties) bij de factcheck' },
+            { id: 'sb-sac3', label: 'Suggestie 3: Voeg een transparant AI-herkomstlabel toe' },
+          ],
+          config: {
+            initialMode: 'copilot',
+            checks: {
+              'sb-sac1': { type: 'copilotPromptBuilt' },
+              'sb-sac2': { type: 'copilotHallucinationsFlagged' },
+              'sb-sac3': { type: 'copilotLabeled' },
+            },
+          },
+        };
+      } else {
+        mission = {
+          id: 'sandbox-security-ai-m1',
+          title: 'Vrij oefenlab — Veilig Werken, AVG & Copilot AI',
+          engine: 'security-ai',
+          briefing:
+            'Je werkt in de Vrije Oefenwerkplaats voor Veilig Werken, AVG en Microsoft 365 Copilot (zonder foutaftrek). Wissel via het menu Werkbank ▾ vrij tussen Wachtwoord & MFA, AVG & Redactie, Phishing & Fraude en Copilot AI & Licenties.',
+          hint: 'Test een sterke wachtwoordzin en schakel MFA in, weiger het verdachte push-verzoek of kies onder Werkbank ▾ voor "Copilot AI & Licenties" om een veilige prompt op te bouwen.',
+          checklist: [
+            { id: 'sb-sa1', label: 'Suggestie 1: Stel onder Wachtwoord & MFA tweestapsverificatie (MFA) in' },
+            { id: 'sb-sa2', label: 'Suggestie 2: Weiger en meld het onbekende MFA-pushverzoek' },
+            { id: 'sb-sa3', label: 'Suggestie 3: Open via Werkbank ▾ "Copilot AI & Licenties" en bouw een veilige AI-prompt' },
+          ],
+          config: {
+            initialMode: 'mfa',
+            pushFatigue: true,
+            checks: {
+              'sb-sa1': { type: 'mfaEnabled' },
+              'sb-sa2': { type: 'pushFatigueBlocked' },
+              'sb-sa3': { type: 'copilotPromptBuilt' },
+            },
+          },
+        };
+      }
     }
 
     return {
       id: 'sandbox-' + key,
       isSandbox: true,
+      sandboxPreset: presetId,
+      sandboxPresets: getSandboxPresetsForEngine(key),
       isExam: false,
       level: 2,
       week: 1,
@@ -4341,8 +5177,9 @@
       Object.freeze({ keys: 'F4', action: 'Celverwijzing wisselen met $ (tijdens formule bewerken)' }),
       Object.freeze({ keys: 'Alt+=', action: 'AutoSom (=SOM(...)) invoegen' }),
       Object.freeze({ keys: 'Enter / Ctrl+Enter', action: 'Bevestigen en omlaag / op dezelfde cel blijven' }),
-      Object.freeze({ keys: 'Tab / Shift+Tab', action: 'Naar volgende / vorige kolom' }),
+      Object.freeze({ keys: 'Tab / Shift+Tab', action: 'Naar volgende / vorige kolom (of Formule-IntelliSense aanvullen)' }),
       Object.freeze({ keys: 'Pijltoetsen / Shift+Pijlen / Ctrl+Home', action: 'Navigeren / bereik selecteren / naar A1 springen' }),
+      Object.freeze({ keys: 'Ctrl+C / Ctrl+V', action: 'Geselecteerde cel kopiëren / plakken via Windows-klembord' }),
       Object.freeze({ keys: 'Ctrl+B / Ctrl+I / Ctrl+U', action: 'Vet / Cursief / Onderstrepen (op geselecteerde cel)' }),
       Object.freeze({ keys: 'Ctrl+Shift+4 / Ctrl+Shift+5', action: 'Valutanotatie (€) / Procentnotatie (%)' }),
       Object.freeze({ keys: 'Ctrl+T / Ctrl+D', action: 'Opmaken als tabel / Doorvoeren omlaag' }),
@@ -4358,7 +5195,7 @@
       Object.freeze({ keys: 'Ctrl+G / Ctrl+Shift+G', action: 'Objecten groeperen / groepering opheffen' }),
       Object.freeze({ keys: 'Ctrl+K', action: 'Overzichtszoom / dia-hyperlink invoegen' }),
       Object.freeze({ keys: 'F5 / Shift+F5', action: 'Diavoorstelling starten (vanaf dia 1 / huidige dia)' }),
-      Object.freeze({ keys: '← / → / Spatie', action: 'Vorige / volgende dia (in Presentatorweergave)' }),
+      Object.freeze({ keys: '← / → / Spatie', action: 'Vorige / volgende animatiestap of dia (in Presentatorweergave)' }),
       Object.freeze({ keys: 'Ctrl+Z / Ctrl+Y', action: 'Ongedaan maken / Opnieuw uitvoeren' }),
       Object.freeze({ keys: 'Ctrl+S / Ctrl+F', action: 'Presentatie opslaan / Zoeken in dia\'s' }),
       Object.freeze({ keys: 'Escape', action: 'Presentatorweergave, menu of zoekbalk sluiten' }),
@@ -4369,6 +5206,7 @@
       Object.freeze({ keys: 'Ctrl+Enter', action: 'Opgeslagen e-mail of antwoord verzenden' }),
       Object.freeze({ keys: 'Ctrl+B / Ctrl+I / Ctrl+U', action: 'Vet / Cursief / Onderstrepen (in berichttekst)' }),
       Object.freeze({ keys: 'Ctrl+1 / Ctrl+2 / Ctrl+3', action: 'Wisselen naar E-mail / Agenda / Personen' }),
+      Object.freeze({ keys: 'Tab', action: 'Adresboeksuggestie invullen (in Aan / CC / BCC)' }),
       Object.freeze({ keys: 'Insert', action: 'Opvolgvlag aan/uit op geselecteerd bericht' }),
       Object.freeze({ keys: 'Enter', action: 'Nieuwe map, regel, groep, taak of afspraak bevestigen' }),
       Object.freeze({ keys: 'Escape', action: 'Open menu, antwoordscherm of zoekterm wissen' }),
@@ -4377,7 +5215,7 @@
       Object.freeze({ keys: 'Ctrl+Shift+N', action: 'Nieuwe map aanmaken' }),
       Object.freeze({ keys: 'F2', action: 'Naam van geselecteerd bestand of map wijzigen' }),
       Object.freeze({ keys: 'Ctrl+X / Ctrl+V', action: 'Bestand knippen / plakken in huidige map' }),
-      Object.freeze({ keys: 'Enter', action: 'Geselecteerde map openen (of invoer bevestigen)' }),
+      Object.freeze({ keys: 'Enter', action: 'Geselecteerde map of bestandsvoorvertoning openen (of invoer bevestigen)' }),
       Object.freeze({ keys: 'Alt+↑ / Backspace', action: 'Een mapniveau omhoog gaan' }),
       Object.freeze({ keys: 'Alt+Shift+P', action: 'Detailvenster weergeven of verbergen' }),
       Object.freeze({ keys: 'Delete', action: 'Geselecteerd bestand naar Prullenbak verplaatsen' }),
@@ -4397,19 +5235,21 @@
       Object.freeze({ keys: 'Ctrl+B / Ctrl+I / Ctrl+U', action: 'Vet / Cursief / Onderstrepen', scope: 'onenote' }),
       Object.freeze({ keys: 'Ctrl+1 / Ctrl+2 / Ctrl+3', action: 'Tag Taak / Belangrijk / Vraag aan/uit', scope: 'onenote' }),
       Object.freeze({ keys: 'Ctrl+Z / Ctrl+Y', action: 'Ongedaan maken / Opnieuw uitvoeren', scope: 'onenote' }),
-      Object.freeze({ keys: 'Ctrl+E', action: 'Zoeken in notitieblok', scope: 'onenote' }),
+      Object.freeze({ keys: 'Ctrl+E', action: 'Zoeken / filteren in OneNote, Forms of Planner', scope: 'all' }),
       Object.freeze({ keys: 'Enter', action: 'Nieuwe sectie, pagina, vraag, bucket, taak of subtaak bevestigen', scope: 'all' }),
       Object.freeze({ keys: 'Escape', action: 'Menu, deelpaneel, voorbeeldweergave of invoer sluiten', scope: 'all' }),
     ]),
     'security-ai': Object.freeze([
       Object.freeze({ keys: 'Enter', action: 'Wachtwoordzin opslaan, Authenticator-nummer bevestigen of Copilot-prompt uitvoeren' }),
       Object.freeze({ keys: 'Enter / Spatie', action: 'Phishingkenmerk in het bericht markeren of demarkeren' }),
-      Object.freeze({ keys: 'Escape', action: 'Geopend menu (zoals Rapporteren) sluiten' }),
+      Object.freeze({ keys: 'Escape', action: 'Geopend menu of inspectiepaneel sluiten' }),
     ]),
   });
 
   const SHELL_SHORTCUTS = Object.freeze([
     Object.freeze({ keys: '?', action: 'Sneltoetsenkaart openen of sluiten' }),
+    Object.freeze({ keys: 'Alt+V', action: 'Gedeeld Windows 11-klembord openen of sluiten' }),
+    Object.freeze({ keys: 'Alt+Z', action: 'Opdrachtzijbalk in-/uitklappen' }),
     Object.freeze({ keys: 'Escape', action: 'Geopend paneel, venster of menu sluiten' }),
     Object.freeze({ keys: '← / →', action: 'Wisselen tussen opdrachttabs (op tabbalk)' }),
   ]);
@@ -5509,6 +6349,35 @@
     let lastFocusedSimEditable = null;
     let winToastTimer = null;
     let sandboxSwitching = false;
+    const sandboxStateCache = Object.create(null);
+    const activePresetByEngine = Object.create(null);
+    const initialSandboxEng = normalizeSandboxEngine(
+      safeString(mergedLesson && (mergedLesson.primaryEngine || mergedLesson.onderdeel))
+    ) || 'word';
+    let currentSandboxPreset =
+      safeString(mergedLesson && mergedLesson.sandboxPreset).trim() ||
+      getDefaultSandboxPreset(initialSandboxEng);
+    activePresetByEngine[initialSandboxEng] = currentSandboxPreset;
+
+    function buildSandboxPresetPillsHtml(engineKey, activePresetId) {
+      const presets = getSandboxPresetsForEngine(engineKey);
+      const chosen = normalizeSandboxPreset(engineKey, activePresetId);
+      return presets
+        .map(function (p) {
+          const isPressed = p.id === chosen;
+          return (
+            '<button type="button" class="sandbox-switch-pill sandbox-preset-pill" data-sandbox-preset="' +
+            escapeHtml(p.id) +
+            '" aria-pressed="' +
+            (isPressed ? 'true' : 'false') +
+            '">' +
+            '<span class="sandbox-switch-pill__label">' +
+            escapeHtml(p.label) +
+            '</span></button>'
+          );
+        })
+        .join('');
+    }
 
     appEl.setAttribute('data-lesson-id', safeString(mergedLesson && mergedLesson.id));
     appEl.setAttribute('data-level', safeString(mergedLesson && mergedLesson.level, '1'));
@@ -5540,9 +6409,10 @@
         '" data-portal-only="true" data-action="next-week-lesson" title="' + escapeHtml(nextWeekMeta.title) +
         '">Volgende week (Week ' + escapeHtml(nextWeekMeta.week) + ') ' + getUiIconHtml('chevron-right', 18) + '</a>'
       : '';
-    const debriefNextWeekHtml = nextWeekLinkHtml
-      ? '<div class="debrief-card__actions no-print" data-portal-only="true">' + nextWeekLinkHtml + '</div>'
-      : '';
+    const debriefNextWeekHtml =
+      !modes.isLocked && !modes.isEmbed && !isSandbox
+        ? '<div class="debrief-card__actions no-print" data-portal-only="true" data-role="debrief-actions">' + nextWeekLinkHtml + '</div>'
+        : '';
 
     const trackBadgeText = isSandbox
       ? 'Vrije Oefenwerkplaats · ' + safeString(mergedLesson.onderdeelLabel)
@@ -5589,7 +6459,12 @@
             '</span></button>'
           );
         }).join('') +
-        '</div></div>'
+        '</div>' +
+        '<div class="sandbox-preset-bar" data-role="sandbox-presets-wrap">' +
+        '<p class="sandbox-sidebar-switcher__title sandbox-sidebar-switcher__title--sub">Startsjabloon / Werkbank</p>' +
+        '<div class="sandbox-preset-grid" data-role="sandbox-presets">' +
+        buildSandboxPresetPillsHtml(initialSandboxEng, currentSandboxPreset) +
+        '</div></div></div>'
       : '';
 
     const certHeading = mergedLesson.isExam
@@ -5604,6 +6479,7 @@
       : 'Werkopdracht · ' + safeString(mergedLesson.onderdeelLabel) + ' · Niveau ' + safeString(mergedLesson.level);
     const checklistHeadingText = isSandbox ? 'Vrije oefensuggesties' : 'Live controlelijst';
     const initialClipCount = WorkplaceClipboard.getItems().length;
+    const initialNormText = buildWorkplaceNormStatus(0).text;
 
     appEl.innerHTML =
       '<section class="shell-topbar" aria-label="Lesinformatie en voortgang">' +
@@ -5750,6 +6626,7 @@
       '<span class="mission-briefing__norm-pill" data-role="mission-norm-badge" hidden></span>' +
       '</div>' +
       '</div>' +
+      '<div class="mission-norm-live" data-role="mission-norm-pill" data-norm-status="ok" aria-live="polite"' + gradedMetricHiddenAttr + '>' + escapeHtml(initialNormText) + '</div>' +
       '<button type="button" class="shell-btn mission-briefing__speech-btn no-print" data-action="toggle-speech" data-speech-scope="briefing" aria-pressed="false"' + speechHiddenAttr + '>' +
       getSpeakerIconHtml(16) + ' <span data-role="speech-btn-label">Lees opdracht voor</span></button>' +
       '<button type="button" class="shell-mobile-jump" data-action="jump-to-simulator">Direct naar simulator ↓</button>' +
@@ -5908,26 +6785,48 @@
           '</div>' +
           '<div id="o365-win11-clipboard-flyout" class="win11-flyout win11-flyout--clipboard" data-win11-role="clipboard-flyout" role="region" aria-label="Windows-klembordgeschiedenis" hidden>' +
             '<div class="win11-flyout__head">' +
-              '<span class="win11-flyout__title">📋 Windows-klembord (Win+V)</span>' +
+              '<span class="win11-flyout__title">📋 Windows-klembord (Alt+V)</span>' +
               '<div class="win11-flyout__head-actions">' +
                 '<button type="button" class="win11-flyout__btn" data-win11-action="clear-clipboard">Wissen</button>' +
                 '<button type="button" class="win11-flyout__btn" data-win11-action="close-clipboard">Sluiten</button>' +
               '</div>' +
             '</div>' +
-            '<p class="win11-flyout__hint">Kopieer tekst in een simulator met <kbd>Ctrl+C</kbd> en plak met één klik in het laatst geselecteerde invoerveld.</p>' +
+            '<p class="win11-flyout__hint">Kopieer met <kbd>Ctrl+C</kbd> of tik op de kopieerknop hieronder (sneltoets <kbd>Alt+V</kbd>) en plak direct in het actieve werkveld.</p>' +
+            '<button type="button" class="win11-clip-capture-btn" data-action="win-clip-capture">Kopieer selectie / actief veld</button>' +
             '<ul class="win11-clip-list" data-win11-role="clipboard-list"></ul>' +
           '</div>' +
           '<div id="o365-win11-tray-flyout" class="win11-flyout win11-flyout--tray" data-win11-role="tray-flyout" role="region" aria-label="Windows 11 snelle instellingen" hidden>' +
             '<div class="win11-flyout__head">' +
-              '<span class="win11-flyout__title">Windows 11 Systeemvak</span>' +
+              '<span class="win11-flyout__title">Windows 11 Snelle instellingen</span>' +
               '<div class="win11-flyout__head-actions">' +
                 '<button type="button" class="win11-flyout__btn" data-win11-action="close-tray">Sluiten</button>' +
               '</div>' +
             '</div>' +
+            '<div class="win11-tray-quickgrid">' +
+              '<button type="button" class="win11-tray-toggle" data-win11-tray-act="toggle-sound" aria-pressed="' + (audio.isMuted() ? 'false' : 'true') + '">' +
+                '<span class="win11-tray-toggle__label">Geluid</span>' +
+                '<span class="win11-tray-toggle__state" data-win11-role="tray-sound-state">' + (audio.isMuted() ? 'Gedempt' : 'Aan') + '</span>' +
+              '</button>' +
+              '<button type="button" class="win11-tray-toggle" data-win11-tray-act="toggle-large-text" aria-pressed="false">' +
+                '<span class="win11-tray-toggle__label">Grotere tekst</span>' +
+                '<span class="win11-tray-toggle__state" data-win11-role="tray-large-state">Uit</span>' +
+              '</button>' +
+              '<button type="button" class="win11-tray-toggle" data-win11-tray-act="toggle-dyslexia" aria-pressed="false">' +
+                '<span class="win11-tray-toggle__label">Dyslexie-leesstand</span>' +
+                '<span class="win11-tray-toggle__state" data-win11-role="tray-dyslexia-state">Uit</span>' +
+              '</button>' +
+              '<button type="button" class="win11-tray-toggle" data-win11-tray-act="toggle-wide-window" aria-pressed="false">' +
+                '<span class="win11-tray-toggle__label">Breed werkvenster</span>' +
+                '<span class="win11-tray-toggle__state" data-win11-role="tray-wide-state">Standaard</span>' +
+              '</button>' +
+              '<button type="button" class="win11-tray-toggle win11-tray-toggle--full" data-win11-tray-act="open-clipboard">' +
+                '<span class="win11-tray-toggle__label">📋 Open Windows-klembord (Alt+V)</span>' +
+                '<span class="win11-tray-toggle__state" data-win11-role="tray-clip-count">' + initialClipCount + '</span>' +
+              '</button>' +
+            '</div>' +
             '<div class="win11-tray-tiles">' +
-              '<div class="win11-tray-tile"><span class="win11-tray-tile__label">Wi-Fi</span><span class="win11-tray-tile__val">ROCvA-Eduroam verbonden</span></div>' +
+              '<div class="win11-tray-tile"><span class="win11-tray-tile__label">Wi-Fi · Eduroam</span><span class="win11-tray-tile__val">Verbonden</span></div>' +
               '<div class="win11-tray-tile"><span class="win11-tray-tile__label">OneDrive Cloud</span><span class="win11-tray-tile__val">Gesynchroniseerd</span></div>' +
-              '<div class="win11-tray-tile"><span class="win11-tray-tile__label">Klemborditems</span><span class="win11-tray-tile__val" data-win11-role="tray-clip-count">' + initialClipCount + '</span></div>' +
             '</div>' +
           '</div>' +
           '<div class="win11-toast" data-win11-role="toast" role="status" aria-live="polite" hidden>' +
@@ -5954,7 +6853,7 @@
             '<button type="button" class="win11-tb-btn win11-tb-btn--secondary" data-win11-tbapp="teams" aria-label="Microsoft Teams" title="Microsoft Teams">' + getAppIconHtml('teams', 22) + '</button>' +
             '<button type="button" class="win11-tb-btn win11-tb-btn--secondary" data-win11-tbapp="productivity" aria-label="OneNote, Forms & Planner" title="OneNote, Forms & Planner">' + getAppIconHtml('onenote-forms-planner', 22) + '</button>' +
             '<button type="button" class="win11-tb-btn win11-tb-btn--secondary" data-win11-tbapp="security-ai" aria-label="Beveiliging & Copilot AI" title="Beveiliging & Copilot AI">' + getAppIconHtml('veilig-ai', 22) + '</button>' +
-            '<button type="button" class="win11-tb-btn win11-tb-btn--clipboard" data-win11-action="toggle-clipboard" aria-label="Windows-klembordgeschiedenis openen" aria-expanded="false" aria-controls="o365-win11-clipboard-flyout" title="Windows-klembord (Win+V)">' +
+            '<button type="button" class="win11-tb-btn win11-tb-btn--clipboard" data-win11-action="toggle-clipboard" aria-label="Windows-klembordgeschiedenis openen (Alt+V)" aria-keyshortcuts="Alt+V" aria-expanded="false" aria-controls="o365-win11-clipboard-flyout" title="Windows-klembord (Alt+V)">' +
               '<span aria-hidden="true">📋</span><span class="win11-tb-clip-label">Klembord</span><span class="win11-tb-clip-count" data-win11-role="tb-clip-count">' + initialClipCount + '</span>' +
             '</button>' +
           '</div>' +
@@ -6124,6 +7023,7 @@
     const missionLeerdoelStripEl = appEl.querySelector('[data-role="mission-leerdoel-strip"]');
     const missionLeerdoelEl = appEl.querySelector('[data-role="mission-leerdoel"]');
     const missionNormBadgeEl = appEl.querySelector('[data-role="mission-norm-badge"]');
+    const missionNormPillEl = appEl.querySelector('[data-role="mission-norm-pill"]');
     const checklistCardEl = appEl.querySelector('[data-role="checklist-card"]');
     const checklistEl = appEl.querySelector('[data-role="checklist"]');
     const checklistCounterEl = appEl.querySelector('[data-role="checklist-counter"]');
@@ -6151,7 +7051,6 @@
     const errorLogListEl = appEl.querySelector('[data-role="error-log-list"]');
     const errorRecoveryNudgeEl = appEl.querySelector('[data-role="error-recovery-nudge"]');
     const errorLogActionsEl = appEl.querySelector('[data-role="error-log-actions"]');
-    const errorLogOpenHintBtn = appEl.querySelector('[data-action="error-log-open-hint"]');
     const jumpToSimBtn = appEl.querySelector('[data-action="jump-to-simulator"]');
     const jumpToChecklistBtn = appEl.querySelector('[data-action="jump-to-checklist"]');
     const feedbackEl = appEl.querySelector('[data-role="feedback"]');
@@ -6163,6 +7062,7 @@
     const winSnapPopoverEl = appEl.querySelector('[data-win11-role="snap-popover"]');
     const winClipFlyoutEl = appEl.querySelector('[data-win11-role="clipboard-flyout"]');
     const winClipListEl = appEl.querySelector('[data-win11-role="clipboard-list"]');
+    const winClipCaptureBtn = appEl.querySelector('[data-action="win-clip-capture"]');
     const winTbClipCountEl = appEl.querySelector('[data-win11-role="tb-clip-count"]');
     const winTrayFlyoutEl = appEl.querySelector('[data-win11-role="tray-flyout"]');
     const winTrayClipCountEl = appEl.querySelector('[data-win11-role="tray-clip-count"]');
@@ -6180,6 +7080,7 @@
     const topbarTitleEl = appEl.querySelector('[data-role="topbar-title"]');
     const topbarSubtitleEl = appEl.querySelector('[data-role="topbar-subtitle"]');
     const sandboxSwitcherEl = appEl.querySelector('[data-role="sandbox-switcher"]');
+    const sandboxPresetsEl = appEl.querySelector('[data-role="sandbox-presets"]');
     const retryBanner = appEl.querySelector('[data-panel="retry-banner"]');
     const retryTextEl = appEl.querySelector('[data-role="retry-text"]');
     const debriefPanel = appEl.querySelector('[data-panel="debrief"]');
@@ -6190,6 +7091,7 @@
     const debriefErrorsEl = appEl.querySelector('[data-role="debrief-errors"]');
     const debriefBpvWrapEl = appEl.querySelector('[data-role="debrief-bpv-wrap"]');
     const debriefBpvListEl = appEl.querySelector('[data-role="debrief-bpv-list"]');
+    const debriefActionsEl = appEl.querySelector('[data-role="debrief-actions"]');
     const bpvSavedStatusEl = appEl.querySelector('[data-role="bpv-saved-status"]');
     const certPanel = appEl.querySelector('[data-panel="certificate"]');
     const certModeBadgeEl = appEl.querySelector('[data-role="cert-mode-badge"]');
@@ -6254,6 +7156,7 @@
       }
       let mastered = 0;
       let practice = 0;
+      const notes = [];
       for (let i = 0; i < questions.length; i += 1) {
         const entry = bpvReflectionState.items[String(i)];
         if (entry && entry.status === 'mastered') {
@@ -6261,19 +7164,39 @@
         } else if (entry && entry.status === 'practice') {
           practice += 1;
         }
+        const cleanNote = entry ? safeString(entry.note).replace(/\s+/g, ' ').trim() : '';
+        if (cleanNote) {
+          notes.push(cleanNote);
+        }
       }
-      if (mastered === 0 && practice === 0) {
+      if (mastered === 0 && practice === 0 && notes.length === 0) {
         certBpvSummaryEl.hidden = true;
         return;
       }
-      certBpvSummaryEl.textContent =
-        'BPV-zelfcheck ingevuld: ' +
-        mastered +
-        ' van ' +
-        questions.length +
-        ' beheerst' +
-        (practice > 0 ? ' · ' + practice + ' nog oefenen op stage' : ' · klaar voor stage/werkplek') +
-        '.';
+      let baseText = '';
+      if (mastered > 0 || practice > 0) {
+        baseText =
+          'BPV-zelfcheck ingevuld: ' +
+          mastered +
+          ' van ' +
+          questions.length +
+          ' beheerst' +
+          (practice > 0 ? ' · ' + practice + ' nog oefenen op stage' : ' · klaar voor stage/werkplek');
+      } else {
+        baseText = 'BPV-zelfcheck ingevuld';
+      }
+      if (notes.length > 0) {
+        const focusPrefix = ' · Stagefocus: ';
+        const maxFocusChars = 110 - focusPrefix.length - 1;
+        const joinedNotes = notes.join('; ');
+        const clippedNotes =
+          joinedNotes.length > maxFocusChars
+            ? joinedNotes.slice(0, maxFocusChars - 1).trimEnd() + '…'
+            : joinedNotes;
+        certBpvSummaryEl.textContent = baseText + focusPrefix + clippedNotes + '.';
+      } else {
+        certBpvSummaryEl.textContent = baseText + '.';
+      }
       certBpvSummaryEl.hidden = false;
     }
 
@@ -6284,6 +7207,45 @@
       const modeInfo = getCertificateModeInfo(state);
       certModeBadgeEl.textContent = modeInfo.label;
       certModeBadgeEl.setAttribute('data-mode-variant', modeInfo.variant);
+    }
+
+    function syncWinTrayDom() {
+      if (!winTrayFlyoutEl) {
+        return;
+      }
+      const muted = audio.isMuted();
+      const soundBtn = winTrayFlyoutEl.querySelector('[data-win11-tray-act="toggle-sound"]');
+      const soundStateEl = winTrayFlyoutEl.querySelector('[data-win11-role="tray-sound-state"]');
+      if (soundBtn) {
+        soundBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+      }
+      if (soundStateEl) {
+        soundStateEl.textContent = muted ? 'Gedempt' : 'Aan';
+      }
+      const largeBtn = winTrayFlyoutEl.querySelector('[data-win11-tray-act="toggle-large-text"]');
+      const largeStateEl = winTrayFlyoutEl.querySelector('[data-win11-role="tray-large-state"]');
+      if (largeBtn) {
+        largeBtn.setAttribute('aria-pressed', readingPrefs.largeText ? 'true' : 'false');
+      }
+      if (largeStateEl) {
+        largeStateEl.textContent = readingPrefs.largeText ? 'Aan' : 'Uit';
+      }
+      const dysBtn = winTrayFlyoutEl.querySelector('[data-win11-tray-act="toggle-dyslexia"]');
+      const dysStateEl = winTrayFlyoutEl.querySelector('[data-win11-role="tray-dyslexia-state"]');
+      if (dysBtn) {
+        dysBtn.setAttribute('aria-pressed', readingPrefs.dyslexia ? 'true' : 'false');
+      }
+      if (dysStateEl) {
+        dysStateEl.textContent = readingPrefs.dyslexia ? 'Aan' : 'Uit';
+      }
+      const wideBtn = winTrayFlyoutEl.querySelector('[data-win11-tray-act="toggle-wide-window"]');
+      const wideStateEl = winTrayFlyoutEl.querySelector('[data-win11-role="tray-wide-state"]');
+      if (wideBtn) {
+        wideBtn.setAttribute('aria-pressed', sidebarCollapsed ? 'true' : 'false');
+      }
+      if (wideStateEl) {
+        wideStateEl.textContent = sidebarCollapsed ? 'Actief' : 'Standaard';
+      }
     }
 
     function syncLeescomfortDom() {
@@ -6303,6 +7265,7 @@
         const anyActive = Boolean(readingPrefs.largeText || readingPrefs.dyslexia);
         leescomfortBtn.setAttribute('data-reading-active', anyActive ? 'true' : 'false');
       }
+      syncWinTrayDom();
     }
 
     function applyCurrentReadingPrefs(prefs) {
@@ -6388,6 +7351,7 @@
         workspaceEl.setAttribute('data-sidebar-collapsed', sidebarCollapsed ? 'true' : 'false');
       }
       syncFocusProgressBar();
+      syncWinTrayDom();
       if (sidebarToggleBtn) {
         sidebarToggleBtn.setAttribute('aria-expanded', sidebarCollapsed ? 'false' : 'true');
         sidebarToggleBtn.setAttribute('aria-pressed', sidebarCollapsed ? 'true' : 'false');
@@ -6805,6 +7769,85 @@
       errorLogBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     }
 
+    function resolveActiveNextSpotlight(missionState) {
+      if (state.practiceMode === 'independent') {
+        return null;
+      }
+      const targetM = missionState || state.missions[state.activeIndex];
+      if (!targetM || targetM.completed || !simulatorHost) {
+        return null;
+      }
+      const prog = getChecklistProgress(targetM);
+      if (!prog.nextId) {
+        return null;
+      }
+      const checksMap =
+        targetM.raw && isPlainObject(targetM.raw.config) && isPlainObject(targetM.raw.config.checks)
+          ? targetM.raw.config.checks
+          : null;
+      const nextRule =
+        checksMap && Object.prototype.hasOwnProperty.call(checksMap, prog.nextId)
+          ? checksMap[prog.nextId]
+          : null;
+      const engineKey = targetM.engine || mergedLesson.primaryEngine || mergedLesson.onderdeel;
+      const resolved = resolveSpotlightTarget(engineKey, nextRule, simulatorHost);
+      return resolved && resolved.element ? resolved : null;
+    }
+
+    function triggerNextStepSpotlight() {
+      if (state.practiceMode === 'independent') {
+        clearSpotlight();
+        return false;
+      }
+      const activeM = state.missions[state.activeIndex];
+      if (!activeM || activeM.completed || !simulatorHost) {
+        return false;
+      }
+      const resolved = resolveActiveNextSpotlight(activeM);
+      if (!resolved || !resolved.element) {
+        setFeedback('Kijk in het lint of de werkbalk van de geopende simulator om de volgende stap uit te voeren.', 'info');
+        return false;
+      }
+      clearSpotlight();
+      restoreWinWindow();
+      spotlightEl = resolved.element;
+      if (spotlightEl.classList) {
+        spotlightEl.classList.add('o365-spotlight-pulse');
+      }
+      if (typeof spotlightEl.scrollIntoView === 'function') {
+        const reducedMotion =
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        spotlightEl.scrollIntoView({
+          behavior: reducedMotion ? 'auto' : 'smooth',
+          block: 'center',
+          inline: 'nearest',
+        });
+      }
+      if (resolved.stage === 'precondition' && resolved.preconditionMessage) {
+        setFeedback(resolved.preconditionMessage, 'info');
+      } else if (resolved.stage === 'tab') {
+        setFeedback(
+          'Open eerst het gemarkeerde tabblad in de simulator' +
+          (resolved.label ? ' (' + resolved.label + ')' : '') +
+          '.',
+          'info'
+        );
+      } else {
+        setFeedback(
+          'Kijk naar het gemarkeerde onderdeel in de simulator' +
+          (resolved.label ? ' (' + resolved.label + ')' : '') +
+          '.',
+          'info'
+        );
+      }
+      if (typeof setTimeout === 'function') {
+        spotlightTimer = setTimeout(clearSpotlight, 4000);
+      }
+      return true;
+    }
+
     function renderErrorLogDom(missionState, options) {
       if (!errorLogWrap || !errorLogLabelEl || !errorLogListEl) {
         return;
@@ -6821,6 +7864,8 @@
         }
         if (errorLogActionsEl) {
           errorLogActionsEl.hidden = true;
+          errorLogActionsEl.innerHTML =
+            '<button type="button" class="shell-btn mission-error-log__hint-btn" data-action="error-log-open-hint">Open denkhulp</button>';
         }
         return;
       }
@@ -6862,7 +7907,19 @@
         errorRecoveryNudgeEl.hidden = !(missionErrors >= 3 && !missionState.completed);
       }
       if (errorLogActionsEl) {
-        errorLogActionsEl.hidden = !(isGuided && !missionState.completed);
+        const showGuidedActions = Boolean(isGuided && missionState && !missionState.completed);
+        errorLogActionsEl.hidden = !showGuidedActions;
+        if (showGuidedActions) {
+          const spotlightAvailable = Boolean(resolveActiveNextSpotlight(missionState));
+          errorLogActionsEl.innerHTML =
+            '<button type="button" class="shell-btn mission-error-log__hint-btn" data-action="error-log-open-hint">Open denkhulp</button>' +
+            (spotlightAvailable
+              ? '<button type="button" class="shell-btn mission-error-log__spotlight-btn no-print" data-action="error-log-spotlight">Wijs volgende stap aan</button>'
+              : '');
+        } else {
+          errorLogActionsEl.innerHTML =
+            '<button type="button" class="shell-btn mission-error-log__hint-btn" data-action="error-log-open-hint">Open denkhulp</button>';
+        }
       }
       if (opts.autoExpand && isGuided && (hasRepeat || missionErrors >= 2)) {
         setErrorLogOpen(true);
@@ -7039,6 +8096,25 @@
           }
         }
       }
+
+      if (!modes.isLocked && !modes.isEmbed && !isSandbox && debriefActionsEl) {
+        const activeM = state.missions[state.activeIndex] || state.missions[0];
+        const activeEngine =
+          normalizeSandboxEngine(safeString(activeM && activeM.engine)) ||
+          normalizeSandboxEngine(safeString(mergedLesson.primaryEngine)) ||
+          normalizeSandboxEngine(safeString(mergedLesson.onderdeel)) ||
+          'word';
+        const appMeta = WIN11_APP_META[activeEngine] || { short: 'Microsoft 365' };
+        const sandboxBtnHtml =
+          '<a class="shell-btn shell-btn--secondary no-print" href="' +
+          escapeHtml(root + 'les.html?sandbox=' + activeEngine) +
+          '" data-portal-only="true" data-action="debrief-open-sandbox">' +
+          'Oefen vrij verder in ' +
+          escapeHtml(appMeta.short) +
+          '</a>';
+        debriefActionsEl.innerHTML = sandboxBtnHtml + nextWeekLinkHtml;
+      }
+
       updateCertBpvSummary();
     }
 
@@ -7267,6 +8343,14 @@
         errorsWrapEl.hidden = isSandbox;
         errorsWrapEl.classList.toggle('shell-metric--errors', !isSandbox && metrics.totalErrors > 0);
       }
+      if (missionNormPillEl) {
+        missionNormPillEl.hidden = isSandbox;
+        if (!isSandbox) {
+          const normInfo = buildWorkplaceNormStatus(metrics.totalErrors);
+          missionNormPillEl.textContent = normInfo.text;
+          missionNormPillEl.setAttribute('data-norm-status', normInfo.status);
+        }
+      }
 
       if (nextMissionWrap) {
         const showTakeaway = Boolean(!isSandbox && currentMission && currentMission.completed);
@@ -7380,6 +8464,18 @@
     };
     let currentWinEngineKey = mergedLesson.primaryEngine || 'onedrive';
 
+    function lessonHasEngine(candidateEngine) {
+      if (!candidateEngine || !Array.isArray(state.missions)) {
+        return false;
+      }
+      for (let i = 0; i < state.missions.length; i += 1) {
+        if (state.missions[i] && state.missions[i].engine === candidateEngine) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     function updateWinClock() {
       try {
         const now = new Date();
@@ -7418,9 +8514,11 @@
       for (let i = 0; i < tbBtns.length; i += 1) {
         const btnEngine = tbBtns[i].getAttribute('data-win11-tbapp');
         const isCurrent = btnEngine === engineKey;
+        const inLesson = !isSandbox && lessonHasEngine(btnEngine);
         const btnMeta = WIN11_APP_META[btnEngine] || meta;
         tbBtns[i].classList.toggle('is-active', isCurrent);
-        tbBtns[i].classList.toggle('is-inactive', !isSandbox && !isCurrent);
+        tbBtns[i].classList.toggle('is-lesson-engine', inLesson);
+        tbBtns[i].classList.toggle('is-inactive', !isSandbox && !isCurrent && !inLesson);
         tbBtns[i].classList.toggle('win11-tb-btn--secondary', !isCurrent);
         tbBtns[i].setAttribute('aria-current', isCurrent ? 'true' : 'false');
         tbBtns[i].setAttribute(
@@ -7429,12 +8527,16 @@
             ? meta.short + ' (actieve app)'
             : isSandbox
               ? btnMeta.short + ' openen in Vrije Oefenwerkplaats'
-              : 'In deze opdracht werk je in ' + meta.short
+              : inLesson
+                ? btnMeta.short + ' openen voor opdracht in deze les'
+                : 'In deze opdracht werk je in ' + meta.short
         );
       }
       const startBtns = appEl.querySelectorAll('[data-win11-startapp]');
       for (let j = 0; j < startBtns.length; j += 1) {
-        startBtns[j].classList.toggle('is-current', startBtns[j].getAttribute('data-win11-startapp') === engineKey);
+        const startEng = startBtns[j].getAttribute('data-win11-startapp');
+        startBtns[j].classList.toggle('is-current', startEng === engineKey);
+        startBtns[j].classList.toggle('is-lesson-engine', !isSandbox && lessonHasEngine(startEng));
       }
       if (sandboxSwitcherEl) {
         const switchPills = sandboxSwitcherEl.querySelectorAll('[data-sandbox-switch]');
@@ -7444,6 +8546,9 @@
             switchPills[s].getAttribute('data-sandbox-switch') === engineKey ? 'true' : 'false'
           );
         }
+      }
+      if (isSandbox && sandboxPresetsEl) {
+        sandboxPresetsEl.innerHTML = buildSandboxPresetPillsHtml(engineKey, currentSandboxPreset);
       }
       restoreWinWindow();
       updateWinClock();
@@ -7534,10 +8639,26 @@
           if (shellDestroyed || token !== mountToken) {
             return;
           }
-          const res = applyChecklistUpdate(state, m.id, statusMap);
+          const effectiveMap =
+            isSandbox && isPlainObject(m.stickyChecklist) && isPlainObject(statusMap)
+              ? Object.assign({}, statusMap, m.stickyChecklist)
+              : statusMap;
+          const res = applyChecklistUpdate(state, m.id, effectiveMap);
+          if (isSandbox && isPlainObject(statusMap)) {
+            if (!isPlainObject(m.stickyChecklist)) {
+              m.stickyChecklist = {};
+            }
+            const chkKeys = Object.keys(statusMap);
+            for (let sk = 0; sk < chkKeys.length; sk += 1) {
+              if (statusMap[chkKeys[sk]] === true) {
+                m.stickyChecklist[chkKeys[sk]] = true;
+              }
+            }
+          }
           if (res.changed) {
             updateChecklistDom(m);
             renderProgressiveHintDom(m);
+            renderErrorLogDom(m);
             updateHudAndCertificate();
           }
           if (res.newlyCheckedCount > 0) {
@@ -7684,6 +8805,31 @@
       try {
         const ctrl = engineImpl.mount(simulatorHost, m.raw, missionApi);
         activeController = ctrl && typeof ctrl === 'object' ? ctrl : null;
+        if (isSandbox && isPlainObject(m.engineState) && engineKey === 'security-ai') {
+          const cachedSec = m.engineState;
+          if (isPlainObject(cachedSec.mfa) && safeString(cachedSec.mfa.passphrase)) {
+            const pwEl = simulatorHost.querySelector('[data-sinput="passphrase"]');
+            if (pwEl) {
+              WorkplaceClipboard.pasteText(pwEl, cachedSec.mfa.passphrase, { replace: true });
+            }
+          }
+          if (isPlainObject(cachedSec.copilot)) {
+            const cpMap = [
+              ['goal', '[data-sinput="cp-goal"]'],
+              ['context', '[data-sinput="cp-context"]'],
+              ['source', '[data-sinput="cp-source"]'],
+              ['expectation', '[data-sinput="cp-expect"]'],
+            ];
+            for (let ci = 0; ci < cpMap.length; ci += 1) {
+              const val = safeString(cachedSec.copilot[cpMap[ci][0]]);
+              const el = val ? simulatorHost.querySelector(cpMap[ci][1]) : null;
+              if (el) {
+                WorkplaceClipboard.pasteText(el, val, { replace: true });
+              }
+            }
+          }
+        }
+        renderErrorLogDom(m);
       } catch (_err) {
         setFeedback('Er trad een fout op bij het starten van de simulator. Klik op "Opnieuw" om opnieuw te laden.', 'error');
       }
@@ -7765,66 +8911,7 @@
     // Wire Visual Spotlight button (strictly Oefenmodus / guided mode at Trap 2/3)
     if (spotlightBtn) {
       spotlightBtn.addEventListener('click', function () {
-        if (state.practiceMode === 'independent') {
-          clearSpotlight();
-          return;
-        }
-        const activeM = state.missions[state.activeIndex];
-        if (!activeM || activeM.completed || !simulatorHost) {
-          return;
-        }
-        const prog = getChecklistProgress(activeM);
-        const checksMap =
-          activeM.raw && isPlainObject(activeM.raw.config) && isPlainObject(activeM.raw.config.checks)
-            ? activeM.raw.config.checks
-            : null;
-        const nextRule =
-          checksMap && prog.nextId && Object.prototype.hasOwnProperty.call(checksMap, prog.nextId)
-            ? checksMap[prog.nextId]
-            : null;
-        const engineKey = activeM.engine || mergedLesson.primaryEngine || mergedLesson.onderdeel;
-        const resolved = resolveSpotlightTarget(engineKey, nextRule, simulatorHost);
-        if (!resolved || !resolved.element) {
-          setFeedback('Kijk in het lint of de werkbalk van de geopende simulator om de volgende stap uit te voeren.', 'info');
-          return;
-        }
-        clearSpotlight();
-        restoreWinWindow();
-        spotlightEl = resolved.element;
-        if (spotlightEl.classList) {
-          spotlightEl.classList.add('o365-spotlight-pulse');
-        }
-        if (typeof spotlightEl.scrollIntoView === 'function') {
-          const reducedMotion =
-            typeof window !== 'undefined' &&
-            typeof window.matchMedia === 'function' &&
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-          spotlightEl.scrollIntoView({
-            behavior: reducedMotion ? 'auto' : 'smooth',
-            block: 'center',
-            inline: 'nearest',
-          });
-        }
-        if (resolved.stage === 'precondition' && resolved.preconditionMessage) {
-          setFeedback(resolved.preconditionMessage, 'info');
-        } else if (resolved.stage === 'tab') {
-          setFeedback(
-            'Open eerst het gemarkeerde tabblad in de simulator' +
-            (resolved.label ? ' (' + resolved.label + ')' : '') +
-            '.',
-            'info'
-          );
-        } else {
-          setFeedback(
-            'Kijk naar het gemarkeerde onderdeel in de simulator' +
-            (resolved.label ? ' (' + resolved.label + ')' : '') +
-            '.',
-            'info'
-          );
-        }
-        if (typeof setTimeout === 'function') {
-          spotlightTimer = setTimeout(clearSpotlight, 4000);
-        }
+        triggerNextStepSpotlight();
       });
     }
 
@@ -8012,18 +9099,30 @@
       closeShortcutsEls[sc].addEventListener('click', closeShortcutsModal);
     }
 
-    // Wire Aandachtspunten error log drawer toggle & denkhulp CTA
+    // Wire Aandachtspunten error log drawer toggle, denkhulp & 1-click spotlight CTAs
     if (errorLogBtn && errorLogBody) {
       errorLogBtn.addEventListener('click', function () {
         setErrorLogOpen(errorLogBody.hidden);
       });
     }
 
-    if (errorLogOpenHintBtn) {
-      errorLogOpenHintBtn.addEventListener('click', function () {
-        setInlineHintOpen(true, true);
-        if (inlineHintBody && typeof inlineHintBody.scrollIntoView === 'function') {
-          inlineHintBody.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (errorLogActionsEl) {
+      errorLogActionsEl.addEventListener('click', function (event) {
+        const btn =
+          event && event.target && typeof event.target.closest === 'function'
+            ? event.target.closest('[data-action]')
+            : null;
+        if (!btn) {
+          return;
+        }
+        const act = btn.getAttribute('data-action');
+        if (act === 'error-log-open-hint') {
+          setInlineHintOpen(true, true);
+          if (inlineHintBody && typeof inlineHintBody.scrollIntoView === 'function') {
+            inlineHintBody.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        } else if (act === 'error-log-spotlight') {
+          triggerNextStepSpotlight();
         }
       });
     }
@@ -8258,9 +9357,19 @@
       speech.stop();
       clearSpotlight();
       closeResetConfirm(false);
-      applyMissionReset(state, current.id);
-      syncDraftInStorage();
-      mountMission(state.activeIndex);
+      if (isSandbox) {
+        delete sandboxStateCache[currentWinEngineKey + ':' + currentSandboxPreset];
+        const freshSandbox = buildSandboxLesson(currentWinEngineKey, { preset: currentSandboxPreset });
+        if (freshSandbox) {
+          mergedLesson = freshSandbox;
+          const freshState = createShellState(mergedLesson, { modes });
+          state.missions = freshState.missions;
+        }
+      } else {
+        applyMissionReset(state, current.id);
+        syncDraftInStorage();
+      }
+      mountMission(isSandbox ? 0 : state.activeIndex);
       setFeedback(
         isSandbox
           ? 'Vrije oefenwerkplaats ververst. Je kunt weer fris experimenteren zonder foutaftrek.'
@@ -8276,9 +9385,22 @@
       if (draftRestoredBar) {
         draftRestoredBar.hidden = true;
       }
-      applyLessonReset(state);
-      if (!isSandbox && storage && typeof storage.clearLessonDraft === 'function' && mergedLesson.id) {
-        storage.clearLessonDraft(mergedLesson.id);
+      if (isSandbox) {
+        const cachedKeys = Object.keys(sandboxStateCache);
+        for (let ck = 0; ck < cachedKeys.length; ck += 1) {
+          delete sandboxStateCache[cachedKeys[ck]];
+        }
+        const freshSandbox = buildSandboxLesson(currentWinEngineKey, { preset: currentSandboxPreset });
+        if (freshSandbox) {
+          mergedLesson = freshSandbox;
+          const freshState = createShellState(mergedLesson, { modes });
+          state.missions = freshState.missions;
+        }
+      } else {
+        applyLessonReset(state);
+        if (storage && typeof storage.clearLessonDraft === 'function' && mergedLesson.id) {
+          storage.clearLessonDraft(mergedLesson.id);
+        }
       }
       elapsedSeconds = 0;
       sessionCompleted = false;
@@ -8387,16 +9509,24 @@
       });
     }
 
-    // Wire Mutable Web Audio button
-    if (audioBtn) {
-      audioBtn.addEventListener('click', function () {
-        const isNowMuted = audio.toggle();
+    // Wire Mutable Web Audio button (shared with Win11 Quick Settings tray)
+    function toggleShellAudio() {
+      const isNowMuted = audio.toggle();
+      if (audioBtn) {
         const label = isNowMuted ? 'Geluid inschakelen' : 'Geluid dempen';
         audioBtn.setAttribute('aria-pressed', isNowMuted ? 'true' : 'false');
         audioBtn.setAttribute('data-muted', isNowMuted ? 'true' : 'false');
         audioBtn.setAttribute('aria-label', label);
         audioBtn.setAttribute('title', label);
         audioBtn.innerHTML = getUiIconHtml(isNowMuted ? 'sound-off' : 'sound-on', 18);
+      }
+      syncWinTrayDom();
+      return isNowMuted;
+    }
+
+    if (audioBtn) {
+      audioBtn.addEventListener('click', function () {
+        toggleShellAudio();
       });
     }
 
@@ -8486,7 +9616,7 @@
       });
     }
 
-    // Wire interactive Windows 11 Desktop controls (Minimize, Maximize, Snap Layouts, Start Menu, Clipboard Win+V, System Tray & Toast)
+    // Wire interactive Windows 11 Desktop controls (Minimize, Maximize, Snap Layouts, Start Menu, Clipboard Alt+V, System Tray & Toast)
     const winStartBtn = appEl.querySelector('[data-win11-action="toggle-start"]');
     const winMaxBtn = appEl.querySelector('[data-win11-action="maximize"]');
     const winSnapBtn = appEl.querySelector('[data-win11-action="toggle-snap"]');
@@ -8631,7 +9761,7 @@
             '<li class="win11-clip-item">' +
             '<span class="win11-clip-item__source">' + escapeHtml(item.sourceLabel + badgeSuffix) + '</span>' +
             '<p class="win11-clip-item__text">' + escapeHtml(item.text) + '</p>' +
-            '<button type="button" class="win11-clip-paste-btn" data-win11-paste-idx="' + idx + '">Plak in actief veld</button>' +
+            '<button type="button" class="win11-clip-paste-btn" data-clip-act="paste" data-win11-paste-idx="' + idx + '">Plak in actief veld</button>' +
             '</li>'
           );
         })
@@ -8643,6 +9773,17 @@
       const open = Boolean(isOpen);
       const wasOpen = Boolean(winClipFlyoutEl && !winClipFlyoutEl.hidden);
       if (open) {
+        if (
+          typeof document !== 'undefined' &&
+          document.activeElement &&
+          simulatorHost &&
+          simulatorHost.contains(document.activeElement)
+        ) {
+          const activeEd = resolveSimEditableTarget(document.activeElement);
+          if (activeEd) {
+            lastFocusedSimEditable = activeEd;
+          }
+        }
         setWinStartOpen(false);
         setWinSnapOpen(false);
         setWinTrayOpen(false);
@@ -8673,6 +9814,7 @@
         setWinSnapOpen(false);
         setWinClipboardOpen(false);
         syncClipboardCounts();
+        syncWinTrayDom();
       }
       if (winTrayFlyoutEl) {
         winTrayFlyoutEl.hidden = !open;
@@ -8681,9 +9823,11 @@
         winTrayBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       }
       if (open && !wasOpen && winTrayFlyoutEl) {
-        const closeBtn = winTrayFlyoutEl.querySelector('[data-win11-action="close-tray"]');
-        if (closeBtn && typeof closeBtn.focus === 'function') {
-          closeBtn.focus();
+        const firstQuick =
+          winTrayFlyoutEl.querySelector('[data-win11-tray-act]') ||
+          winTrayFlyoutEl.querySelector('[data-win11-action="close-tray"]');
+        if (firstQuick && typeof firstQuick.focus === 'function') {
+          firstQuick.focus();
         }
       } else if (!open && wasOpen && opts.restoreFocus && winTrayBtn && typeof winTrayBtn.focus === 'function') {
         winTrayBtn.focus();
@@ -8699,6 +9843,7 @@
 
     renderWinClipboardFlyout();
     syncClipboardCounts();
+    syncWinTrayDom();
 
     const unsubscribeClipboard = WorkplaceClipboard.subscribe(function (action, entry) {
       if (shellDestroyed) {
@@ -8712,42 +9857,96 @@
       }
     });
 
+    if (winClipCaptureBtn) {
+      winClipCaptureBtn.addEventListener('click', function () {
+        let captured = '';
+        if (
+          lastFocusedSimEditable &&
+          lastFocusedSimEditable.isConnected !== false &&
+          (!simulatorHost || simulatorHost.contains(lastFocusedSimEditable)) &&
+          isClipboardPasteTarget(lastFocusedSimEditable) &&
+          (lastFocusedSimEditable.tagName === 'INPUT' || lastFocusedSimEditable.tagName === 'TEXTAREA') &&
+          typeof lastFocusedSimEditable.selectionStart === 'number' &&
+          typeof lastFocusedSimEditable.selectionEnd === 'number' &&
+          lastFocusedSimEditable.selectionEnd > lastFocusedSimEditable.selectionStart
+        ) {
+          captured = safeString(lastFocusedSimEditable.value).slice(
+            lastFocusedSimEditable.selectionStart,
+            lastFocusedSimEditable.selectionEnd
+          );
+        }
+        if (!captured && typeof window !== 'undefined' && typeof window.getSelection === 'function' && simulatorHost) {
+          try {
+            const sel = window.getSelection();
+            if (
+              sel &&
+              ((sel.anchorNode && simulatorHost.contains(sel.anchorNode)) ||
+                (sel.focusNode && simulatorHost.contains(sel.focusNode)))
+            ) {
+              captured = safeString(sel.toString());
+            }
+          } catch (_err) {}
+        }
+        if (!captured) {
+          const activeTarget = resolveClipboardPasteTarget(simulatorHost, lastFocusedSimEditable);
+          if (activeTarget) {
+            const tag = typeof activeTarget.tagName === 'string' ? activeTarget.tagName.toUpperCase() : '';
+            captured =
+              tag === 'INPUT' || tag === 'TEXTAREA'
+                ? safeString(activeTarget.value)
+                : safeString(activeTarget.textContent);
+          }
+        }
+        if (!captured.trim() && simulatorHost) {
+          const selectedCellBtn = simulatorHost.querySelector('.excel-cell.is-selected');
+          if (selectedCellBtn) {
+            captured = safeString(selectedCellBtn.textContent);
+          }
+        }
+        const cleanCaptured = captured.trim();
+        if (cleanCaptured) {
+          const appMeta = WIN11_APP_META[currentWinEngineKey];
+          WorkplaceClipboard.copy(cleanCaptured, appMeta ? appMeta.short : 'Microsoft 365');
+        } else {
+          showWinToast(
+            'Geen tekst gevonden om te kopiëren',
+            'Selecteer eerst tekst of klik in een ingevuld veld in de simulator.'
+          );
+        }
+      });
+    }
+
     if (winClipListEl) {
       winClipListEl.addEventListener('click', function (event) {
         const btn =
           event && event.target && typeof event.target.closest === 'function'
-            ? event.target.closest('[data-win11-paste-idx]')
+            ? event.target.closest('[data-clip-act="paste"], [data-win11-paste-idx]')
             : null;
         if (!btn) {
           return;
         }
-        const idx = Number(btn.getAttribute('data-win11-paste-idx'));
+        const idxAttr = btn.getAttribute('data-win11-paste-idx');
+        const idx = idxAttr !== null && idxAttr !== '' ? Number(idxAttr) : 0;
         const displayItems = getClipboardDisplayItems();
         const chosen = Number.isInteger(idx) && displayItems[idx] ? displayItems[idx] : null;
         if (!chosen) {
           return;
         }
-        let targetField =
-          lastFocusedSimEditable &&
-          lastFocusedSimEditable.isConnected !== false &&
-          (!simulatorHost || simulatorHost.contains(lastFocusedSimEditable)) &&
-          isClipboardPasteTarget(lastFocusedSimEditable)
-            ? lastFocusedSimEditable
-            : null;
-        if (!targetField && simulatorHost) {
-          const candidates = simulatorHost.querySelectorAll(
-            'textarea, input, [contenteditable="true"]'
-          );
-          for (let i = 0; i < candidates.length; i += 1) {
-            if (isClipboardPasteTarget(candidates[i])) {
-              targetField = candidates[i];
-              break;
-            }
-          }
-        }
-        const pasted = WorkplaceClipboard.pasteText(targetField, chosen.text);
+        const targetField = resolveClipboardPasteTarget(simulatorHost, lastFocusedSimEditable);
+        const isExcelFormulaBar = Boolean(targetField && getElAttr(targetField, 'data-xinput') === 'formula');
+        const pasted = WorkplaceClipboard.pasteText(targetField, chosen.text, {
+          replace: isExcelFormulaBar,
+        });
         if (pasted) {
-          lastFocusedSimEditable = targetField;
+          if (isExcelFormulaBar && simulatorHost) {
+            const commitBtn = simulatorHost.querySelector('[data-xact="commit-formula"]');
+            if (commitBtn && typeof commitBtn.click === 'function') {
+              commitBtn.click();
+            }
+            lastFocusedSimEditable = simulatorHost.querySelector('[data-xinput="formula"]');
+          } else {
+            lastFocusedSimEditable = targetField;
+          }
           setWinClipboardOpen(false);
           showWinToast('Geplakt vanuit Windows-klembord', 'Tekst ingevoegd in het actieve invoerveld.');
         } else {
@@ -8755,6 +9954,31 @@
             'Geen actief invoerveld',
             'Klik eerst in een tekstveld, cel of document in de simulator om te plakken.'
           );
+        }
+      });
+    }
+
+    if (winTrayFlyoutEl) {
+      winTrayFlyoutEl.addEventListener('click', function (event) {
+        const trayBtn =
+          event && event.target && typeof event.target.closest === 'function'
+            ? event.target.closest('[data-win11-tray-act]')
+            : null;
+        if (!trayBtn) {
+          return;
+        }
+        const act = trayBtn.getAttribute('data-win11-tray-act');
+        if (act === 'toggle-sound') {
+          toggleShellAudio();
+        } else if (act === 'toggle-large-text') {
+          updateReadingPrefs({ largeText: !readingPrefs.largeText });
+        } else if (act === 'toggle-dyslexia') {
+          updateReadingPrefs({ dyslexia: !readingPrefs.dyslexia });
+        } else if (act === 'toggle-wide-window') {
+          setSidebarCollapsed(!sidebarCollapsed, false);
+          syncSnapPopoverState();
+        } else if (act === 'open-clipboard') {
+          setWinClipboardOpen(true);
         }
       });
     }
@@ -8846,9 +10070,33 @@
       restoreWinWindow();
       const ctx = isPlainObject(contextDetail) ? contextDetail : {};
       const customFileName = safeString(ctx.fileName || ctx.name || '').trim();
-      if (targetEngine === currentWinEngineKey && !customFileName) {
+      const hasExplicitPreset = Boolean(safeString(ctx.preset).trim());
+      const targetPreset = hasExplicitPreset
+        ? normalizeSandboxPreset(targetEngine, ctx.preset)
+        : (activePresetByEngine[targetEngine] || getDefaultSandboxPreset(targetEngine));
+
+      if (targetEngine === currentWinEngineKey && !customFileName && targetPreset === currentSandboxPreset) {
         return Promise.resolve(true);
       }
+
+      // Snapshot active simulator state into sandboxStateCache before switching apps/presets
+      if (activeController && typeof activeController.getState === 'function') {
+        try {
+          const prevKey = currentWinEngineKey + ':' + currentSandboxPreset;
+          const rawSnap = cloneSerializableState(activeController.getState());
+          const curM = state.missions[0];
+          if (rawSnap) {
+            sandboxStateCache[prevKey] = {
+              engineState: rawSnap,
+              stickyChecklist:
+                curM && isPlainObject(curM.checklist) ? Object.assign({}, curM.checklist) : null,
+              completed: Boolean(curM && curM.completed),
+              summary: safeString(curM && curM.summary),
+            };
+          }
+        } catch (_err) {}
+      }
+
       sandboxSwitching = true;
       return ensureEngineLoaded(targetEngine, root, curriculum).then(function (loaded) {
         sandboxSwitching = false;
@@ -8859,15 +10107,54 @@
           showWinToast('Simulator kon niet worden geladen', 'Controleer de lokale bestanden voor "' + targetEngine + '".');
           return false;
         }
-        const nextLesson = buildSandboxLesson(targetEngine, ctx);
+        const buildOpts = Object.assign({}, ctx, { preset: targetPreset });
+        const nextLesson = buildSandboxLesson(targetEngine, buildOpts);
         if (!nextLesson) {
           return false;
         }
+        currentSandboxPreset = nextLesson.sandboxPreset || targetPreset;
+        activePresetByEngine[targetEngine] = currentSandboxPreset;
+        const targetCacheKey = targetEngine + ':' + currentSandboxPreset;
+        if (customFileName) {
+          delete sandboxStateCache[targetCacheKey];
+        }
+
         mergedLesson = nextLesson;
         const nextState = createShellState(mergedLesson, { modes });
         state.lessonId = nextState.lessonId;
         state.activeIndex = 0;
         state.missions = nextState.missions;
+
+        const cached = !customFileName ? sandboxStateCache[targetCacheKey] : null;
+        if (cached && isPlainObject(cached.engineState) && state.missions[0]) {
+          const clonedEngineState = cloneSerializableState(cached.engineState);
+          state.missions[0].engineState = clonedEngineState;
+          if (isPlainObject(state.missions[0].raw)) {
+            state.missions[0].raw.initialState = cloneSerializableState(cached.engineState);
+            state.missions[0].raw.config = mergeSandboxStateIntoConfig(
+              targetEngine,
+              state.missions[0].raw.config,
+              clonedEngineState
+            );
+          }
+          if (isPlainObject(cached.stickyChecklist)) {
+            const sticky = {};
+            const skKeys = Object.keys(cached.stickyChecklist);
+            for (let sk = 0; sk < skKeys.length; sk += 1) {
+              if (cached.stickyChecklist[skKeys[sk]] === true) {
+                sticky[skKeys[sk]] = true;
+                if (Object.prototype.hasOwnProperty.call(state.missions[0].checklist, skKeys[sk])) {
+                  state.missions[0].checklist[skKeys[sk]] = true;
+                }
+              }
+            }
+            state.missions[0].stickyChecklist = sticky;
+          }
+          if (cached.completed) {
+            state.missions[0].completed = true;
+            state.missions[0].summary = safeString(cached.summary);
+          }
+        }
 
         appEl.setAttribute('data-lesson-id', mergedLesson.id);
         appEl.setAttribute('data-onderdeel', mergedLesson.onderdeel);
@@ -8903,7 +10190,7 @@
           mergedLesson.onderdeelLabel + ' geopend',
           customFileName
             ? 'Bestand "' + customFileName + '" geopend in de vrije oefenwerkplaats.'
-            : 'Vrije oefenwerkplaats gewisseld — Windows-klembord blijft beschikbaar.'
+            : 'Vrije oefenwerkplaats gewisseld — je werk en het Windows-klembord blijven bewaard.'
         );
         return true;
       });
@@ -8911,6 +10198,17 @@
 
     if (sandboxSwitcherEl) {
       sandboxSwitcherEl.addEventListener('click', function (event) {
+        const presetPill =
+          event && event.target && typeof event.target.closest === 'function'
+            ? event.target.closest('[data-sandbox-preset]')
+            : null;
+        if (presetPill) {
+          const chosenPreset = presetPill.getAttribute('data-sandbox-preset');
+          if (chosenPreset) {
+            switchSandboxApp(currentWinEngineKey, { preset: chosenPreset });
+          }
+          return;
+        }
         const pill =
           event && event.target && typeof event.target.closest === 'function'
             ? event.target.closest('[data-sandbox-switch]')
@@ -8923,6 +10221,26 @@
           switchSandboxApp(targetEngine);
         }
       });
+    }
+
+    function findLessonMissionIndexForEngine(targetEngine) {
+      if (!targetEngine || !Array.isArray(state.missions)) {
+        return -1;
+      }
+      let firstIncomplete = -1;
+      let firstAny = -1;
+      for (let i = 0; i < state.missions.length; i += 1) {
+        const cand = state.missions[i];
+        if (cand && cand.engine === targetEngine) {
+          if (firstAny === -1) {
+            firstAny = i;
+          }
+          if (!cand.completed && firstIncomplete === -1) {
+            firstIncomplete = i;
+          }
+        }
+      }
+      return firstIncomplete !== -1 ? firstIncomplete : firstAny;
     }
 
     function onOpenAppEvent(event) {
@@ -8943,17 +10261,11 @@
         switchSandboxApp(targetEngine, { fileName });
         return;
       }
-      let matchIdx = -1;
-      for (let i = 0; i < state.missions.length; i += 1) {
-        if (state.missions[i] && state.missions[i].engine === targetEngine) {
-          matchIdx = i;
-          break;
-        }
-      }
+      const matchIdx = findLessonMissionIndexForEngine(targetEngine);
       const targetMeta = WIN11_APP_META[targetEngine];
       const targetLabel = targetMeta ? targetMeta.short : targetEngine;
       if (matchIdx !== -1) {
-        ensureEngineLoaded(targetEngine, root, curriculum).then(function () {
+        const openMatchedMission = function () {
           if (shellDestroyed) {
             return;
           }
@@ -8970,7 +10282,12 @@
               ': ' +
               state.missions[matchIdx].title
           );
-        });
+        };
+        if (getEngine(targetEngine)) {
+          openMatchedMission();
+        } else {
+          ensureEngineLoaded(targetEngine, root, curriculum).then(openMatchedMission);
+        }
       } else {
         const activeMeta = WIN11_APP_META[currentWinEngineKey];
         const activeLabel = activeMeta ? activeMeta.short : currentWinEngineKey;
@@ -9022,19 +10339,78 @@
         }
         if (clickedApp === currentWinEngineKey) {
           restoreWinWindow();
-        } else {
-          const activeMeta = WIN11_APP_META[currentWinEngineKey];
-          restoreWinWindow();
-          setFeedback(
-            'Voor deze opdracht werk je in ' + (activeMeta ? activeMeta.short : currentWinEngineKey) + '. Het openstaande werkvenster staat voor je klaar!',
-            'info'
-          );
+          return;
         }
+        const matchIdx = !isSandbox ? findLessonMissionIndexForEngine(clickedApp) : -1;
+        if (matchIdx !== -1) {
+          const targetMeta = WIN11_APP_META[clickedApp];
+          const targetLabel = targetMeta ? targetMeta.short : clickedApp;
+          const switchToLessonApp = function () {
+            if (shellDestroyed) {
+              return;
+            }
+            restoreWinWindow();
+            mountMission(matchIdx);
+            showWinToast(
+              targetLabel + ' geopend',
+              'Opdracht ' + (matchIdx + 1) + ': ' + state.missions[matchIdx].title
+            );
+          };
+          if (getEngine(clickedApp)) {
+            switchToLessonApp();
+          } else {
+            ensureEngineLoaded(clickedApp, root, curriculum).then(switchToLessonApp);
+          }
+          return;
+        }
+        const activeMeta = WIN11_APP_META[currentWinEngineKey];
+        restoreWinWindow();
+        setFeedback(
+          'Voor deze opdracht werk je in ' + (activeMeta ? activeMeta.short : currentWinEngineKey) + '. Het openstaande werkvenster staat voor je klaar!',
+          'info'
+        );
       });
     }
 
-    // Document-level ?, Escape cascade, Win11 overlay outside-click, fullscreen & window listeners (cleaned up on destroy)
+    // Document-level ?, Alt+V, Alt+Z, Escape cascade, Win11 overlay outside-click, fullscreen & window listeners
     function onDocKeydown(event) {
+      const lowerKey = safeString(event && event.key).toLowerCase();
+      if (
+        !event.defaultPrevented &&
+        event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        lowerKey === 'v'
+      ) {
+        event.preventDefault();
+        if (winClipFlyoutEl && winClipFlyoutEl.hidden) {
+          setWinClipboardOpen(true);
+        } else {
+          const restoreSimTarget =
+            lastFocusedSimEditable &&
+            lastFocusedSimEditable.isConnected !== false &&
+            (!simulatorHost || simulatorHost.contains(lastFocusedSimEditable))
+              ? lastFocusedSimEditable
+              : null;
+          setWinClipboardOpen(false, { restoreFocus: !restoreSimTarget });
+          if (restoreSimTarget && typeof restoreSimTarget.focus === 'function') {
+            restoreSimTarget.focus();
+          }
+        }
+        return;
+      }
+      if (
+        !event.defaultPrevented &&
+        event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        lowerKey === 'z'
+      ) {
+        event.preventDefault();
+        setSidebarCollapsed(!sidebarCollapsed, true);
+        syncSnapPopoverState();
+        return;
+      }
       if (
         !event.defaultPrevented &&
         event.key === '?' &&
@@ -9279,7 +10655,8 @@
     if (!modes.isEmbed && !modes.isLocked && idInfo.source === 'none') {
       const sandboxEngine = resolveSandboxQueryEngine();
       if (sandboxEngine) {
-        const sandboxLesson = buildSandboxLesson(sandboxEngine);
+        const sandboxPreset = resolveSandboxQueryPreset(sandboxEngine);
+        const sandboxLesson = buildSandboxLesson(sandboxEngine, { preset: sandboxPreset });
         if (sandboxLesson) {
           if (getEngine(sandboxEngine)) {
             return Promise.resolve(mount(appEl, sandboxLesson, { modes, root, isSandbox: true }));
@@ -9414,6 +10791,8 @@
     SimUI,
     WorkplaceClipboard,
     SANDBOX_APPS,
+    SANDBOX_PRESETS,
+    M365_UI_CUES,
     registerEngine,
     getEngine,
     registerLessons,
@@ -9446,10 +10825,17 @@
     parseWerkopdracht,
     buildProgressiveHints,
     buildMissionTakeaway,
+    buildWorkplaceNormStatus,
     getCertificateModeInfo,
     buildDebriefScorecard,
     buildWorkplaceNormComparison,
+    getSandboxPresetsForEngine,
     buildSandboxLesson,
+    isClipboardPasteTarget,
+    isExcludedClipboardChromeInput,
+    resolveClipboardPasteTarget,
+    cloneSerializableState,
+    mergeSandboxStateIntoConfig,
     isSpeechSupported,
     buildSpeechText,
     createSpeechHelper,
@@ -9476,6 +10862,7 @@
   ns.SimUI = SimUI;
   ns.WorkplaceClipboard = WorkplaceClipboard;
   ns.SANDBOX_APPS = SANDBOX_APPS;
+  ns.SANDBOX_PRESETS = SANDBOX_PRESETS;
   ns.buildSandboxLesson = buildSandboxLesson;
   ns.buildWorkplaceNormComparison = buildWorkplaceNormComparison;
   ns.registerEngine = registerEngine;
@@ -9504,6 +10891,8 @@
       SimUI,
       WorkplaceClipboard,
       SANDBOX_APPS,
+      SANDBOX_PRESETS,
+      M365_UI_CUES,
       ENGINES,
       LESSONS,
       registerEngine,
@@ -9541,10 +10930,17 @@
       parseWerkopdracht,
       buildProgressiveHints,
       buildMissionTakeaway,
+      buildWorkplaceNormStatus,
       getCertificateModeInfo,
       buildDebriefScorecard,
       buildWorkplaceNormComparison,
+      getSandboxPresetsForEngine,
       buildSandboxLesson,
+      isClipboardPasteTarget,
+      isExcludedClipboardChromeInput,
+      resolveClipboardPasteTarget,
+      cloneSerializableState,
+      mergeSandboxStateIntoConfig,
       isSpeechSupported,
       buildSpeechText,
       createSpeechHelper,

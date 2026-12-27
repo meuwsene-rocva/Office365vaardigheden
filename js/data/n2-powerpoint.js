@@ -297,11 +297,15 @@
     "spiekbriefje": [
       {
         "titel": "Contrast & leesbaarheid",
-        "tekst": "Kies bij Ontwerpen een thema met hoog contrast (zoals ROCvA Huisstijl of Hoog Contrast)."
+        "tekst": "Kies bij Ontwerpen een thema met hoog contrast (zoals ROCvA Huisstijl of Hoog Contrast) en zet dianummers aan."
       },
       {
         "titel": "Alt-tekst bij afbeelding",
         "tekst": "Elke foto krijgt een korte beschrijving zodat iedereen de dia kan begrijpen."
+      },
+      {
+        "titel": "Voettekst via het Diamodel",
+        "tekst": "Stel op tabblad Ontwerpen één keer een vaste voettekst in zodat organisatie en onderwerp automatisch op elke dia terugkomen."
       }
     ],
     "docenttips": "Wijs op de valkuil “uitrekken aan de zijkant van een foto”; laat zien dat schalen altijd vanuit een hoekpunt gebeurt om vervormde gezichten te voorkomen.",
@@ -581,7 +585,7 @@
         "title": "Opdracht 1: Compacte overzichtstabel op de dia plaatsen",
         "engine": "powerpoint",
         "briefing": "Voor de kwartaalbespreking van Facilitair Beheer Campus wil je voorjaar en zomer overzichtelijk naast elkaar tonen. Voeg via \"Invoegen\" een Tabel toe op dia 1 en zet de dia-indeling via Start op \"Vergelijking\".",
-        "hint": "Invoegen → Illustraties & Media ▾ → + Tabel; Start → Indeling: Vergelijking.",
+        "hint": "Invoegen → Tabel (of Illustraties & Media ▾ → Gegevenstabel); Start → Indeling: Vergelijking.",
         "checklist": [
           {
             "id": "c1",
@@ -684,7 +688,7 @@
         "title": "Opdracht 3: Visualisatie met grafiek toevoegen en groeperen",
         "engine": "powerpoint",
         "briefing": "Voor het maandoverleg van Facilitair Beheer Campus voeg je op Invoegen een Grafiek toe bij het tekstblok en klik je op \"Objecten groeperen\" zodat tekst en grafiek samen één net blok vormen.",
-        "hint": "Klik eerst op \"+ Grafiek\" en daarna op \"Objecten groeperen\".",
+        "hint": "Kies Invoegen → Illustraties & Media ▾ → Grafiek en klik daarna op \"Objecten groeperen\".",
         "checklist": [
           {
             "id": "c1",
@@ -786,6 +790,10 @@
       {
         "titel": "Sprekersnotities",
         "tekst": "Zet je spreektekst in het notitievak onder de dia, niet voluit op de dia zelf."
+      },
+      {
+        "titel": "Presentatorweergave & PDF-export",
+        "tekst": "Oefen je spreekregie op tabblad Diavoorstelling met Presentatorweergave en deel de definitieve versie als PDF."
       }
     ],
     "docenttips": "Tip voor onzekere sprekers: sprekersnotities mogen korte steekwoorden zijn, geen hele zinnen — zo blijf je oogcontact houden met het publiek.",
@@ -1067,7 +1075,7 @@
       {
         "fase": "Korte Uitleg & Werkplekcontext",
         "minuten": 15,
-        "beschrijving": "De docent zet de kwaliteitseisen van de Praktijkproef nog één keer naast elkaar en herhaalt dat een score van ≥ 80% het officiële PDF-certificaat vrijspeelt."
+        "beschrijving": "De docent zet de kwaliteitseisen van de Praktijkproef nog één keer naast elkaar en herhaalt dat een score van ≥ 80% het A4 PDF-oefencertificaat vrijspeelt."
       },
       {
         "fase": "Praktische HTML-Game Opdrachten",
@@ -1167,7 +1175,7 @@
         "title": "Praktijkproef 2: Tabel, afbeelding met alt-tekst en uitlijning",
         "engine": "powerpoint",
         "briefing": "Voeg op Invoegen een Tabel toe, voorzie de werkplekfoto op dia 2 van alt-tekst (≥10 tekens) en klik op \"Netjes uitlijnen\".",
-        "hint": "Zet eerst een tabel op dia 1 (Invoegen → Illustraties & Media ▾ → + Tabel), selecteer de afbeelding op dia 2 voor alt-tekst en lijn objecten uit.",
+        "hint": "Zet eerst een tabel op dia 1 (Invoegen → Tabel of Illustraties & Media ▾ → Gegevenstabel), selecteer de afbeelding op dia 2 voor alt-tekst en lijn objecten uit.",
         "checklist": [
           {
             "id": "c1",

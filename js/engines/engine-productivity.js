@@ -358,9 +358,13 @@
       }
       case 'onenoteTag': {
         const wanted = String(rule.tag || '').trim();
-        if (!wanted) return false;
         const allPages = [];
         state.onenote.sections.forEach(function (s) { s.pages.forEach(function (p) { allPages.push(p); }); });
+        if (!wanted) {
+          return allPages.some(function (p) {
+            return Array.isArray(p.tags) && p.tags.length > 0;
+          });
+        }
         return allPages.some(function (p) {
           return Array.isArray(p.tags) && p.tags.indexOf(wanted) !== -1;
         });
@@ -635,7 +639,7 @@
           '<span class="prod-suitebar__tenant" title="ROC van Amsterdam">' + getRocvaMark(16) + '<span>ROCvA</span></span>' +
           '<span class="prod-suitebar__doc" data-prod-docname="true" title="' + escapeHtml(docName()) + '">' + escapeHtml(docName()) + '</span>' +
           '<label class="prod-search">' + ico('search', 16, 'prod-search__ico') +
-            '<input type="search" class="prod-suitebar__search" data-prinput="suite-search" value="' + escapeHtml(ui.searchQuery) + '" placeholder="' + searchPh + '" aria-label="' + searchPh + '" title="' + searchPh + (state.activeTool === 'onenote' ? ' (Ctrl+E)' : '') + '">' +
+            '<input type="search" class="prod-suitebar__search" data-prinput="suite-search" value="' + escapeHtml(ui.searchQuery) + '" placeholder="' + searchPh + '" aria-label="' + searchPh + '" title="' + searchPh + ' (Ctrl+E)">' +
           '</label>' +
           '<span class="prod-avatar" title="Student (jij)" aria-label="Aangemeld als student">ST</span>' +
         '</div>'
@@ -1484,6 +1488,15 @@
             }
             return;
           }
+          if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey && !ev.altKey && String(ev.key || '').toLowerCase() === 'e') {
+            ev.preventDefault();
+            const searchEl = containerEl.querySelector('[data-prinput="suite-search"]');
+            if (searchEl && typeof searchEl.focus === 'function') {
+              searchEl.focus();
+              if (typeof searchEl.select === 'function' && searchEl.value) searchEl.select();
+            }
+            return;
+          }
           if (state.activeTool === 'onenote' && (ev.ctrlKey || ev.metaKey)) {
             const k = String(ev.key || '').toLowerCase();
             if (!ev.shiftKey && k === 'z') {
@@ -1515,13 +1528,6 @@
               pushOnHistory();
               sync('Tag "' + tagVal + '" (Ctrl+' + k + ') bijgewerkt op pagina "' + pg.title + '".');
               focusOneNoteAfterHistory();
-            } else if (!ev.shiftKey && k === 'e') {
-              ev.preventDefault();
-              const searchEl = containerEl.querySelector('[data-prinput="suite-search"]');
-              if (searchEl && typeof searchEl.focus === 'function') {
-                searchEl.focus();
-                if (typeof searchEl.select === 'function' && searchEl.value) searchEl.select();
-              }
             }
           }
         });

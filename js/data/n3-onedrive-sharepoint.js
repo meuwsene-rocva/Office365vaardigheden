@@ -590,16 +590,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Versiegeschiedenis",
-        "tekst": "In OneDrive en SharePoint hoef je geen kopieën als \"v1, v2, v3_def\" te maken: gebruik de ingebouwde versiegeschiedenis!"
+        "titel": "Versiegeschiedenis & Status",
+        "tekst": "Selecteer een overschreven document, klik op \"Versies\" om versie 1.0 te herstellen en werk bij \"Metadata\" direct de status bij naar Definitief."
       },
       {
-        "titel": "Versiegeschiedenis herstellen",
-        "tekst": "Selecteer het overschreven bestand, open Versiegeschiedenis en herstel versie 1.0 zodat goedgekeurde tekst direct terugkomt zonder opnieuw te typen."
+        "titel": "Co-creatie in SharePoint",
+        "tekst": "Verplaats gezamenlijke draaiboeken naar SharePoint en deel binnen de organisatie met \"Kan bewerken\" in plaats van kopieën als \"v3_def.docx\" rond te mailen."
       },
       {
-        "titel": "Co-creatie zonder kopieën",
-        "tekst": "Werk gezamenlijk in één SharePoint-bestand in plaats van \"v2_def_ECHT.docx\" rond te mailen; zo blijft de versiehistorie altijd betrouwbaar."
+        "titel": "Prullenbak & versieherstel combineren",
+        "tekst": "Is een teamdocument per ongeluk gewist? Haal het eerst terug uit de Prullenbak en herstel daarna in SharePoint de juiste goedgekeurde versie."
       }
     ],
     "docenttips": "Laat zien dat het herstellen van een eerdere versie geen geschiedenis wist — de overschreven versie blijft als voorlaatste nummer zichtbaar.",
@@ -813,15 +813,15 @@
     "spiekbriefje": [
       {
         "titel": "Synchronisatieconflict oplossen",
-        "tekst": "Bij een sync-conflict voeg je beide versies samen in OneDrive in plaats van blindelings te overschrijven."
+        "tekst": "Los een sync-conflict eerst op via \"Versies samenvoegen & oplossen\" en controleer daarna bij \"Versies\" of de goedgekeurde versie actief staat."
       },
       {
-        "titel": "Sync-conflict oplossen",
-        "tekst": "Zie je een synchronisatieconflict in OneDrive? Open de conflictmelding, vergelijk beide versies en bewaar de juiste versie zodat er geen werk verloren gaat."
+        "titel": "Duurzaam archiveren",
+        "tekst": "Zet afgeronde jaarbestanden bij \"Metadata\" op Gearchiveerd en verplaats ze naar een aparte archiefmap zodat actieve werkmappen schoon blijven."
       },
       {
-        "titel": "Prullenbak & opslag opschonen",
-        "tekst": "Verwijderde teamdocumenten herstel je via de Prullenbak; ruim tegelijk verouderde duplicaten op voor een snelle en duurzame cloudopslag."
+        "titel": "Gastrechten & opslagbeleid",
+        "tekst": "Trek onder \"Externe gasten & Beleid\" verlopen gastaccounts in en leg een vaste databeheerprocedure vast tegen opslagvervuiling."
       }
     ],
     "docenttips": "Koppel het thema “opslag opschonen” expliciet aan MBO Raad 4.4 (milieu): onnodige dubbele gigabytes in de cloud verbruiken continu stroom en koeling.",
@@ -1081,7 +1081,7 @@
       {
         "fase": "Korte Uitleg & Werkplekcontext",
         "minuten": 15,
-        "beschrijving": "De docent herhaalt de vier toetspunten van de Praktijkproef en wijst op de slaagnorm van ≥ 80% waarmee het officiële PDF-certificaat beschikbaar wordt."
+        "beschrijving": "De docent herhaalt de vier toetspunten van de Praktijkproef en wijst op de slaagnorm van ≥ 80% waarmee het A4 PDF-oefencertificaat beschikbaar wordt."
       },
       {
         "fase": "Praktische HTML-Game Opdrachten",

@@ -4196,6 +4196,95 @@ body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
   color: #ffffff;
 }
 
+.win11-clip-capture-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1.5px solid #0369a1;
+  background: #f0f9ff;
+  color: #0369a1;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.win11-clip-capture-btn:hover {
+  background: #0369a1;
+  color: #ffffff;
+}
+
+.win11-clip-capture-btn:focus-visible,
+.win11-tray-toggle:focus-visible,
+.sandbox-switch-pill:focus-visible {
+  outline: 2.5px solid var(--roc-focus, #0369a1);
+  outline-offset: 2px;
+}
+
+.win11-tray-quickgrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.win11-tray-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+.win11-tray-toggle:hover {
+  background: #f1f5f9;
+  border-color: #64748b;
+}
+
+.win11-tray-toggle[aria-pressed="true"] {
+  background: #0369a1;
+  border-color: #0369a1;
+  color: #ffffff;
+}
+
+.win11-tray-toggle--full {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.win11-tray-toggle__label {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.win11-tray-toggle__state {
+  font-size: 11px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.win11-tray-toggle[aria-pressed="true"] .win11-tray-toggle__state {
+  color: #e0f2fe;
+}
+
 .win11-tray-tiles {
   display: flex;
   flex-direction: column;
@@ -4391,6 +4480,74 @@ body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.sandbox-preset-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--roc-border);
+}
+
+.sandbox-sidebar-switcher__title--sub {
+  color: var(--roc-ink-muted, #475569);
+}
+
+.sandbox-preset-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sandbox-preset-pill {
+  flex: 1 1 auto;
+  justify-content: center;
+  text-align: center;
+}
+
+.mission-norm-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--roc-success-border);
+  background-color: var(--roc-success-bg);
+  color: var(--roc-success-text);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.mission-norm-live[hidden] {
+  display: none;
+}
+
+.mission-norm-live[data-norm-status="warn"] {
+  border-color: var(--roc-warning-border);
+  background-color: var(--roc-warning-bg);
+  color: var(--roc-warning-text);
+}
+
+.mission-norm-live[data-norm-status="recover"] {
+  border-color: var(--roc-danger-border);
+  background-color: var(--roc-danger-bg);
+  color: var(--roc-danger-text);
+}
+
+.mission-error-log__spotlight-btn {
+  border-color: var(--roc-info-border);
+  background-color: var(--roc-info-bg);
+  color: var(--roc-info);
+  font-weight: 800;
+}
+
+.mission-error-log__spotlight-btn:hover {
+  background-color: var(--roc-info);
+  border-color: var(--roc-info);
+  color: #ffffff;
 }
 
 /* Debrief Visual Comparison: Jouw resultaat <-> Werkpleknorm */
@@ -4594,6 +4751,7 @@ body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
   html[data-reading-large="true"] .debrief-error-list,
   html[data-reading-large="true"] .debrief-norm-list,
   html[data-reading-large="true"] .debrief-norm-kpis,
+  html[data-reading-large="true"] .mission-norm-live,
   html[data-reading-large="true"] .focus-progress-bar__next {
     font-size: 0.96rem;
     line-height: 1.55;

@@ -348,12 +348,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Reageren in thread",
-        "tekst": "Klik altijd op \"Beantwoorden\" onder een bericht in plaats van een nieuw gesprek te openen."
+        "titel": "Reageren in gesprekslijn (thread)",
+        "tekst": "Klik altijd op \"Beantwoorden\" onder een bericht in dezelfde gesprekslijn (thread) in plaats van een los nieuw gesprek te openen."
       },
       {
         "titel": "@vermeldingen",
         "tekst": "Gebruik @naam alleen als die collega echt actie moet ondernemen."
+      },
+      {
+        "titel": "Overdracht in het juiste kanaal",
+        "tekst": "Plaats een dienstoverdracht niet in #Algemeen, maar in het bijbehorende project- of BPV-kanaal met een gerichte @vermelding."
       }
     ],
     "docenttips": "Laat de bekende “No Hello”-regel kort terugkomen: groet én stel je vraag direct in één helder bericht.",
@@ -366,16 +370,16 @@
         "id": "n2-teams-w2-m1",
         "title": "Opdracht 1: Netjes antwoorden binnen een bestaande gespreksthread",
         "engine": "teams",
-        "briefing": "Je begeleider vraagt wie morgen de ochtendlevering ontvangt. Antwoord direct in de bestaande thread met een beleefd bericht (≥12 tekens) waarin het woord \"morgen\" staat.",
-        "hint": "Reageer in de bestaande thread met een volledige zin, bijv. \"Ik vang morgen om 08:30 uur de levering op.\"",
+        "briefing": "Je begeleider vraagt wie morgen de ochtendlevering ontvangt. Antwoord direct in de bestaande gesprekslijn (thread) met een beleefd bericht (≥12 tekens) waarin het woord \"morgen\" staat.",
+        "hint": "Reageer in de bestaande gesprekslijn (thread) met een volledige zin, bijv. \"Ik vang morgen om 08:30 uur de levering op.\"",
         "checklist": [
           {
             "id": "c1",
-            "label": "Antwoord (≥12 tekens) geplaatst in de bestaande thread"
+            "label": "Antwoord (≥12 tekens) geplaatst in de bestaande gesprekslijn (thread)"
           },
           {
             "id": "c2",
-            "label": "Concreet gereageerd met \"morgen\" in het threadantwoord"
+            "label": "Concreet gereageerd met \"morgen\" in dezelfde gesprekslijn (thread)"
           }
         ],
         "config": {
@@ -438,12 +442,12 @@
         "id": "n2-teams-w2-m2",
         "title": "Opdracht 2: Gericht een collega @vermelden in een threadantwoord",
         "engine": "teams",
-        "briefing": "Reageer in de bestaande thread en gebruik een gerichte @vermelding (bijv. \"@Teamleider\") zodat je begeleider direct een melding ontvangt.",
-        "hint": "Zet \"@\" voor de naam in je antwoord in de thread (of klik op de @-knop naast het antwoordveld).",
+        "briefing": "Reageer in de bestaande gesprekslijn (thread) en gebruik een gerichte @vermelding (bijv. \"@Teamleider\") zodat je begeleider direct een melding ontvangt.",
+        "hint": "Zet \"@\" voor de naam in je antwoord in de gesprekslijn (thread) (of klik op de @-knop naast het antwoordveld).",
         "checklist": [
           {
             "id": "c1",
-            "label": "Antwoord (≥10 tekens) geplaatst in de bestaande thread"
+            "label": "Antwoord (≥10 tekens) geplaatst in de bestaande gesprekslijn (thread)"
           },
           {
             "id": "c2",
@@ -631,16 +635,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Tabblad Bestanden",
-        "tekst": "Bewerk teambestanden direct in Teams via het tabblad Bestanden zodat iedereen altijd in dezelfde actuele versie werkt."
-      },
-      {
         "titel": "Samenwerken op tabblad Bestanden",
-        "tekst": "Open het tabblad Bestanden boven in een kanaal om direct in hetzelfde document te werken zonder losse e-mailbijlagen rond te sturen."
+        "tekst": "Open het tabblad Bestanden boven in een kanaal om direct via \"Samen bewerken\" in één actueel teamdocument te werken."
       },
       {
         "titel": "Belangrijk bestand vastpinnen",
-        "tekst": "Klik op een veelgebruikt bestand en kies \"Vastmaken als tabblad\" zodat elke collega het tijdens een dienst meteen bovenaan ziet staan."
+        "tekst": "Klik op een veelgebruikt bestand (of app zoals Planner) en kies \"Vastpinnen als tabblad\" zodat het hele team het direct bovenaan ziet."
+      },
+      {
+        "titel": "Update terugkoppelen in gesprekslijn (thread)",
+        "tekst": "Laat na het bijwerken van een teambestand even via \"Beantwoorden\" in de bestaande gesprekslijn (thread) weten dat de nieuwe versie klaarstaat."
       }
     ],
     "docenttips": "Benadruk dat “Downloaden en opnieuw mailen” in Teams bijna altijd een stap terug is; werken in het tabblad Bestanden houdt één waarheid in stand.",
@@ -803,8 +807,8 @@
         "id": "n2-teams-w3-m3",
         "title": "Opdracht 3: Collega’s in de thread melden dat het bestand klaar staat",
         "engine": "teams",
-        "briefing": "Bewerk eerst \"Taaklijst_Ochtenddienst.docx\" op \"Bestanden\" en laat daarna in het tabblad \"Berichten\" via een antwoord in de bestaande thread weten dat het bestand is bijgewerkt.",
-        "hint": "Bestanden → Samen bewerken bij Taaklijst_Ochtenddienst.docx; Berichten → Beantwoorden in de bestaande thread.",
+        "briefing": "Bewerk eerst \"Taaklijst_Ochtenddienst.docx\" op \"Bestanden\" en laat daarna in het tabblad \"Berichten\" via een antwoord in de bestaande gesprekslijn (thread) weten dat het bestand is bijgewerkt.",
+        "hint": "Bestanden → Samen bewerken bij Taaklijst_Ochtenddienst.docx; Berichten → Beantwoorden in de bestaande gesprekslijn (thread).",
         "checklist": [
           {
             "id": "c1",
@@ -812,7 +816,7 @@
           },
           {
             "id": "c2",
-            "label": "Update geplaatst in de bestaande thread"
+            "label": "Update geplaatst in de bestaande gesprekslijn (thread)"
           }
         ],
         "config": {
@@ -1228,12 +1232,12 @@
         "id": "n2-teams-w5-m1",
         "title": "Praktijkproef 1: Kanaal kiezen en reageren met @vermelding",
         "engine": "teams",
-        "briefing": "Reageer in de bestaande thread met een beleefde statusupdate en een @vermelding (≥12 tekens), en maak een nieuw kanaal \"Dienstoverdracht\" aan.",
-        "hint": "Beantwoord de bestaande thread met @naam en maak links een nieuw kanaal \"Dienstoverdracht\" aan.",
+        "briefing": "Reageer in de bestaande gesprekslijn (thread) met een beleefde statusupdate en een @vermelding (≥12 tekens), en maak een nieuw kanaal \"Dienstoverdracht\" aan.",
+        "hint": "Beantwoord de bestaande gesprekslijn (thread) met @naam en maak links een nieuw kanaal \"Dienstoverdracht\" aan.",
         "checklist": [
           {
             "id": "c1",
-            "label": "Threadantwoord met @vermelding geplaatst"
+            "label": "Antwoord met @vermelding in de gesprekslijn (thread) geplaatst"
           },
           {
             "id": "c2",

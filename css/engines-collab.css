@@ -3459,8 +3459,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.55);
   font-size: 11px;
   font-weight: 800;
   color: #ffffff;
@@ -3477,7 +3477,7 @@
 
 .prod-avatar--empty {
   background: #e5e7eb;
-  color: #6b7280;
+  color: #475569;
 }
 
 .prod-apptabs {
@@ -3700,7 +3700,7 @@
 
 .prod-on-page__meta {
   font-size: 11px;
-  color: #6b7280;
+  color: #475569;
 }
 
 .prod-on-add {
@@ -4278,6 +4278,7 @@
 
 .sec-appbar--copilot {
   background: linear-gradient(90deg, #464feb 0%, #7c3aed 55%, #0369a1 100%);
+  background-color: #5b3fd9;
 }
 
 .sec-appbar__app {
@@ -4365,8 +4366,9 @@
 .sec-ol-ext-tag {
   padding: 2px 6px;
   border-radius: 4px;
-  background: #f59e0b;
-  color: #ffffff;
+  background: #fef08a;
+  border: 1px solid #eab308;
+  color: #713f12;
   font-weight: 800;
   font-size: 11px;
 }
@@ -5251,7 +5253,8 @@ input.prod-suitebar__search {
   gap: 5px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.55);
   color: #ffffff;
   font-size: 11.5px;
   font-weight: 700;
@@ -6438,7 +6441,7 @@ input.prod-suitebar__search {
   padding-top: 6px;
   border-top: 1px solid #e5e7eb;
   font-size: 11.5px;
-  color: #0d8a52;
+  color: #047857;
   font-weight: 600;
 }
 

@@ -332,7 +332,7 @@
         "title": "Opdracht 1: Ziekmelding of afspraak mailen aan je stagebegeleider",
         "engine": "outlook",
         "briefing": "Stuur via \"+ Nieuwe e-mail\" een nette zakelijke e-mail naar \"begeleider@bakkernoord.nl\". Zet \"Stage\" in het onderwerp (bijv. \"Stage rooster\") en schrijf een beleefd bericht van minimaal 25 tekens.",
-        "hint": "Open het tabblad \"+ Nieuwe e-mail\", vul Aan, Onderwerp (met \"Stage\") en Bericht in en klik op Verzenden.",
+        "hint": "Klik op de knop \"+ Nieuwe e-mail\" (het opstelvenster staat al klaar), vul Aan, Onderwerp (met \"Stage\") en Bericht in en klik op Verzenden.",
         "checklist": [
           {
             "id": "c1",
@@ -474,7 +474,7 @@
         "title": "Opdracht 3: Nepmail (phishing) herkennen en melden",
         "engine": "outlook",
         "briefing": "In je Postvak IN staat een verdacht bericht met een neplink en een gevaarlijk programmabestand (.exe) als bijlage. Klik NIET op de bijlage, maar open de afzendergegevens (headers) om het adres te controleren en meld het nepbericht met \"Phishing melden\".",
-        "hint": "Selecteer het verdachte bericht in Postvak IN, bekijk de afzendergegevens (headers) en klik op \"Phishing melden\".",
+        "hint": "Selecteer het verdachte bericht in Postvak IN, klik op \"Headers inspecteren\" om de afzendergegevens (headers) te bekijken en klik daarna op \"Phishing melden\".",
         "checklist": [
           {
             "id": "c1",
@@ -796,7 +796,7 @@
       {
         "fase": "Praktische HTML-Game Opdrachten",
         "minuten": 50,
-        "beschrijving": "In de Teams-simulator plaatsen studenten een melding in het juiste werkplaatskanaal, beantwoorden zij een collega in de thread en oefenen zij de juiste vergaderknoppen in een online startoverleg."
+        "beschrijving": "In de Teams-simulator beantwoorden studenten hun docent netjes in de bestaande gesprekslijn (thread) met @vermelding, oefenen zij microfoon dempen en hand opsteken in een online les, en bewerken zij samen een groepsbestand op tabblad Bestanden inclusief het plannen van een korte SLB-afspraak."
       },
       {
         "fase": "BPV-Reflectie & Bespreking",
@@ -811,12 +811,16 @@
     ],
     "spiekbriefje": [
       {
-        "titel": "Antwoorden in thread",
-        "tekst": "Gebruik \"Beantwoorden\" onder een bericht in plaats van een los nieuw gesprek te starten."
+        "titel": "Antwoorden in gesprekslijn (thread)",
+        "tekst": "Gebruik \"Beantwoorden\" onder een bericht (en @naam voor een gerichte melding) in plaats van een los nieuw gesprek te starten."
       },
       {
         "titel": "Vergaderetiquette",
         "tekst": "Demp je microfoon als je niet spreekt en steek je hand op als je een vraag hebt."
+      },
+      {
+        "titel": "Samenwerken in Bestanden",
+        "tekst": "Open op het tabblad \"Bestanden\" een klasdocument via \"Samen bewerken\" en plan een kort overleg in via \"Vergadering\"."
       }
     ],
     "docenttips": "Oefen het begrip “Beantwoorden in een thread” één keer live met de hele klas; dit is de meest voorkomende beginnersfout op zowel school als stage.",
@@ -1068,7 +1072,7 @@
       {
         "fase": "Korte Uitleg & Werkplekcontext",
         "minuten": 15,
-        "beschrijving": "De docent licht de spelregels van de Praktijkproef toe: geen hardgecodeerde uitkomsten in Excel, duidelijke leesbare dia in PowerPoint, en de slaagnorm van ≥ 80% voor het officiële certificaat."
+        "beschrijving": "De docent licht de spelregels van de Praktijkproef toe: geen hardgecodeerde uitkomsten in Excel, duidelijke leesbare dia in PowerPoint, en de slaagnorm van ≥ 80% voor het A4 PDF-oefencertificaat."
       },
       {
         "fase": "Praktische HTML-Game Opdrachten",
