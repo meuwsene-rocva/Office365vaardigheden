@@ -154,14 +154,15 @@
               "nameIncludes": "vertrouwelijk",
               "area": "sharepoint"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Gescheiden SharePoint-bibliotheken voor Intern & Vertrouwelijk opzetten): zo bouwen jij en je collega’s op een vaste mappenstructuur waarin elk bestand direct vindbaar is."
         }
       },
       {
         "id": "n4-onedrive-sharepoint-w1-m2",
         "title": "Opdracht 2: Vertrouwelijk dossier classificeren en afschermen",
         "engine": "onedrive",
-        "briefing": "Zet de status van het personeelsdossier op \"Vertrouwelijk\" en beperk de deelrechten tot \"Specifieke personen\" met alleen leesrechten en vervaldatum.",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf moet de cloudopslag rond “Vertrouwelijk dossier classificeren en afschermen” overzichtelijk, actueel en veilig beheerd blijven voor het team. Zet de status van het personeelsdossier op \"Vertrouwelijk\" en beperk de deelrechten tot \"Specifieke personen\" met alleen leesrechten en vervaldatum.",
         "hint": "Selecteer het klantbestand → klik op \"Metadata\" (Status: Vertrouwelijk) en daarna op \"Delen\" (Specifieke personen, Alleen weergeven + vervaldatum).",
         "checklist": [
           {
@@ -209,14 +210,15 @@
               "role": "view",
               "requireExpiry": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Vertrouwelijk dossier classificeren en afschermen): zo filtert het hele team op actuele documentstatus zonder per ongeluk een oud concept te versturen."
         }
       },
       {
         "id": "n4-onedrive-sharepoint-w1-m3",
         "title": "Opdracht 3: Organisatiebreed databeheerprotocol vastleggen",
         "engine": "onedrive",
-        "briefing": "Controleer op \"Externe gasten & Beleid\" de oude gasttoegang (trek de twee verlopen gastaccounts in) en leg daarna de centrale databeheerprocedure vast zodat alle teamleden dezelfde structuur en bewaarregels volgen.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf moet de cloudopslag rond “Organisatiebreed databeheerprotocol vastleggen” overzichtelijk, actueel en veilig beheerd blijven voor het team. Controleer op \"Externe gasten & Beleid\" de oude gasttoegang (trek de twee verlopen gastaccounts in) en leg daarna de centrale databeheerprocedure vast zodat alle teamleden dezelfde structuur en bewaarregels volgen.",
         "hint": "Klik eerst bij beide verlopen gastaccounts op \"Gasttoegang intrekken\" en druk daarna op \"Databeheerprocedure vastleggen\".",
         "checklist": [
           {
@@ -284,7 +286,8 @@
             "c2": {
               "type": "policySaved"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Organisatiebreed databeheerprotocol vastleggen): daarmee sluit je overbodige externe gasttoegang en blijft bedrijfsinformatie onder controle."
         }
       }
     ]
@@ -439,14 +442,15 @@
               "type": "metadataColumnAdded",
               "nameIncludes": "bewaar"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Metadatakolommen Klant en Bewaartermijn toevoegen): daarmee voeg je gestructureerde eigenschappen toe waarmee grote SharePoint-bibliotheken direct doorzoekbaar worden."
         }
       },
       {
         "id": "n4-onedrive-sharepoint-w2-m2",
         "title": "Opdracht 2: Aangepaste weergave filteren op Definitieve documenten",
         "engine": "onedrive",
-        "briefing": "Zet de status van het beleidsplan op \"Definitief\" en bouw een gefilterde teamweergave op \"Definitief\".",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf moet de cloudopslag rond “Aangepaste weergave filteren op Definitieve documenten” overzichtelijk, actueel en veilig beheerd blijven voor het team. Zet de status van het beleidsplan op \"Definitief\" en bouw een gefilterde teamweergave op \"Definitief\".",
         "hint": "Selecteer het document → klik op \"Metadata\" in de werkbalk → Status: Definitief → Metadata opslaan; filter daarna bovenaan op \"Definitief\".",
         "checklist": [
           {
@@ -489,14 +493,15 @@
               "type": "viewFiltered",
               "valueIncludes": "definitief"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Aangepaste weergave filteren op Definitieve documenten): zo filtert het hele team op actuele documentstatus zonder per ongeluk een oud concept te versturen."
         }
       },
       {
         "id": "n4-onedrive-sharepoint-w2-m3",
         "title": "Opdracht 3: Metadatakolom Project toevoegen en documentnaam standaardiseren",
         "engine": "onedrive",
-        "briefing": "Voeg metadatakolom \"Project\" toe en wijzig de naam van \"losse_notitie_oud.docx\" naar een naam zonder spaties met \"2026\" en zonder \"oud\".",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf moet de cloudopslag rond “Metadatakolom Project toevoegen en documentnaam standaardiseren” overzichtelijk, actueel en veilig beheerd blijven voor het team. Voeg metadatakolom \"Project\" toe en wijzig de naam van \"losse_notitie_oud.docx\" naar een naam zonder spaties met \"2026\" en zonder \"oud\".",
         "hint": "Voeg kolom \"Project\" toe en gebruik \"Naam wijzigen (F2)\" om het bestand bijv. \"Projectnotitie_2026.docx\" te noemen.",
         "checklist": [
           {
@@ -536,7 +541,8 @@
               "excludes": "oud",
               "noSpaces": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Metadatakolom Project toevoegen en documentnaam standaardiseren): daarmee voeg je gestructureerde eigenschappen toe waarmee grote SharePoint-bibliotheken direct doorzoekbaar worden."
         }
       }
     ]
@@ -683,7 +689,8 @@
             "c2": {
               "type": "policySaved"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Kwartaalaudit uitvoeren op meerdere externe gastaccounts): daarmee sluit je overbodige externe gasttoegang en blijft bedrijfsinformatie onder controle."
         }
       },
       {
@@ -777,7 +784,8 @@
               "fileId": "f2",
               "requireExpiry": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Anonieme link op gevoelig contract direct omzetten naar Least Privilege): daarmee voorkom je een AVG-datalek door bestanden alleen met de juiste doelgroep en rechten te delen."
         }
       },
       {
@@ -852,7 +860,8 @@
             "c2": {
               "type": "policySaved"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Organisatiebreed anti-oversharing beleid vastleggen): daarmee sluit je overbodige externe gasttoegang en blijft bedrijfsinformatie onder controle."
         }
       }
     ]
@@ -930,7 +939,7 @@
         "id": "n4-onedrive-sharepoint-w4-m1",
         "title": "Opdracht 1: Bewaartermijn-kolom toevoegen en oud dossier archiveren",
         "engine": "onedrive",
-        "briefing": "Voeg op SharePoint-bibliotheek de kolom \"Bewaartermijn\" toe, zet de status van het 2024-rapport op \"Gearchiveerd\" en filter de weergave op \"Gearchiveerd\".",
+        "briefing": "Binnen jouw afdeling op het leerbedrijf moet de cloudopslag rond “Bewaartermijn-kolom toevoegen en oud dossier archiveren” overzichtelijk, actueel en veilig beheerd blijven voor het team. Voeg op SharePoint-bibliotheek de kolom \"Bewaartermijn\" toe, zet de status van het 2024-rapport op \"Gearchiveerd\" en filter de weergave op \"Gearchiveerd\".",
         "hint": "Voeg kolom \"Bewaartermijn\" toe → klik op \"Metadata\" (Status: Gearchiveerd opslaan) → typ \"Gearchiveerd\" bij Weergavefilter.",
         "checklist": [
           {
@@ -981,7 +990,8 @@
               "type": "viewFiltered",
               "valueIncludes": "gearchiveerd"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Bewaartermijn-kolom toevoegen en oud dossier archiveren): daarmee voeg je gestructureerde eigenschappen toe waarmee grote SharePoint-bibliotheken direct doorzoekbaar worden."
         }
       },
       {
@@ -1030,14 +1040,15 @@
               "fileId": "f1",
               "version": "1.0"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Herstelpunt uitvoeren via Prullenbak en Versiegeschiedenis): daarmee red je per ongeluk verwijderde werkdocumenten op tijd uit de Prullenbak."
         }
       },
       {
         "id": "n4-onedrive-sharepoint-w4-m3",
         "title": "Opdracht 3: Sync-conflict verhelpen en duurzaam databeleid vaststellen",
         "engine": "onedrive",
-        "briefing": "Los het synchronisatieconflict op \"Bewaartermijnen_Register_2026.xlsx\" op en leg op \"Externe gasten & Beleid\" de duurzame databeheerprocedure vast.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf moet de cloudopslag rond “Sync-conflict verhelpen en duurzaam databeleid vaststellen” overzichtelijk, actueel en veilig beheerd blijven voor het team. Los het synchronisatieconflict op \"Bewaartermijnen_Register_2026.xlsx\" op en leg op \"Externe gasten & Beleid\" de duurzame databeheerprocedure vast.",
         "hint": "Los het conflict op in de gele balk bovenaan, ga daarna naar \"Externe gasten & Beleid\" en klik op \"Databeheerprocedure vastleggen\".",
         "checklist": [
           {
@@ -1120,7 +1131,8 @@
             "c2": {
               "type": "policySaved"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Sync-conflict verhelpen en duurzaam databeleid vaststellen): daarmee los je synchronisatieconflicten veilig op zonder dat werk van jou of een collega verloren gaat."
         }
       }
     ]
@@ -1199,7 +1211,7 @@
         "id": "n4-onedrive-sharepoint-w5-m1",
         "title": "Praktijkproef 1: SharePoint-metadata en gefilterde auditweergave bouwen",
         "engine": "onedrive",
-        "briefing": "Voeg op SharePoint-bibliotheek de metadatakolom \"Classificatie\" toe, zet de status van het document op \"Vertrouwelijk\" en filter de weergave op \"Vertrouwelijk\".",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf moet de cloudopslag rond “Praktijkproef 1: SharePoint-metadata en gefilterde auditweergave bouwen” overzichtelijk, actueel en veilig beheerd blijven voor het team. Voeg op SharePoint-bibliotheek de metadatakolom \"Classificatie\" toe, zet de status van het document op \"Vertrouwelijk\" en filter de weergave op \"Vertrouwelijk\".",
         "hint": "Kolom \"Classificatie\" toevoegen, het bestand op Vertrouwelijk zetten en filteren op Vertrouwelijk.",
         "checklist": [
           {
@@ -1258,7 +1270,7 @@
         "id": "n4-onedrive-sharepoint-w5-m2",
         "title": "Praktijkproef 2: AVG-lek op klantbestand dichten en versie herstellen",
         "engine": "onedrive",
-        "briefing": "Zet de deelrechten van het PII-klantbestand van openbaar naar \"Specifieke personen\" + \"Alleen weergeven\" + vervaldatum, en herstel versie 1.0 van het document.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf moet de cloudopslag rond “Praktijkproef 2: AVG-lek op klantbestand dichten en versie herstellen” overzichtelijk, actueel en veilig beheerd blijven voor het team. Zet de deelrechten van het PII-klantbestand van openbaar naar \"Specifieke personen\" + \"Alleen weergeven\" + vervaldatum, en herstel versie 1.0 van het document.",
         "hint": "Pas eerst de deelrechten van het klantbestand aan en herstel daarna versie 1.0 op het document.",
         "checklist": [
           {

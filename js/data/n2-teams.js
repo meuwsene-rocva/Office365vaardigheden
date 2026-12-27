@@ -149,7 +149,8 @@
               "requireMention": true,
               "minLength": 8
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Havenlogistiek Westpoort (Het juiste projectkanaal kiezen voor een werkupdate): daarmee ontvangt het team een helder, scanbaar bericht op de juiste plek zonder ruis in andere kanalen."
         }
       },
       {
@@ -220,7 +221,8 @@
               "channelNameIncludes": "planning",
               "minLength": 10
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Havenlogistiek Westpoort (Nieuw werkkanaal aanmaken voor de planning): zo blijven berichten en bestanden per project of vertrouwelijk onderwerp netjes gescheiden."
         }
       },
       {
@@ -292,7 +294,8 @@
               "requireMention": true,
               "minLength": 8
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Havenlogistiek Westpoort (Duidelijke aankondiging plaatsen voor het team): daarmee ontvangt het team een helder, scanbaar bericht op de juiste plek zonder ruis in andere kanalen."
         }
       }
     ]
@@ -435,7 +438,8 @@
               "includes": "morgen",
               "minLength": 5
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Netjes antwoorden binnen een bestaande gespreksthread): zo blijft alle afstemming netjes gebundeld onder hetzelfde gesprek in plaats van losse dubbele berichten."
         }
       },
       {
@@ -507,7 +511,8 @@
               "requireMention": true,
               "minLength": 5
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Gericht een collega @vermelden in een threadantwoord): zo blijft alle afstemming netjes gebundeld onder hetzelfde gesprek in plaats van losse dubbele berichten."
         }
       },
       {
@@ -579,7 +584,8 @@
               "requireMention": true,
               "minLength": 8
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Duidelijke overdrachtsupdate plaatsen in projectkanaal): daarmee ontvangt het team een helder, scanbaar bericht op de juiste plek zonder ruis in andere kanalen."
         }
       }
     ]
@@ -728,7 +734,8 @@
               "type": "tabPinned",
               "tabIncludes": "planner"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Gezamenlijk planningsbestand direct in Teams bewerken): daarmee werkt het team samen in één centrale versie binnen het kanaal in plaats van losse bijlagen."
         }
       },
       {
@@ -800,7 +807,8 @@
               "fileId": "tf1",
               "edited": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Belangrijk werkbestand vastpinnen als kanaaltabblad): daarmee werkt het team samen in één centrale versie binnen het kanaal in plaats van losse bijlagen."
         }
       },
       {
@@ -872,7 +880,8 @@
               "threadId": "th1",
               "minLength": 8
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Collega’s in de thread melden dat het bestand klaar staat): daarmee werkt het team samen in één centrale versie binnen het kanaal in plaats van losse bijlagen."
         }
       }
     ]
@@ -1014,7 +1023,8 @@
               "micMuted": true,
               "handRaised": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Deelnemen aan online overleg met nette vergaderetiquette): zo verloopt de online vergadering professioneel, veilig en zonder ongewenst schermdelen van privégegevens."
         }
       },
       {
@@ -1084,7 +1094,8 @@
               "type": "meetingState",
               "shareMode": "window"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (AVG-veilig een app-venster delen in plaats van bureaublad): zo verloopt de online vergadering professioneel, veilig en zonder ongewenst schermdelen van privégegevens."
         }
       },
       {
@@ -1154,7 +1165,8 @@
               "type": "meetingState",
               "scheduledIncludes": "stage"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Afspraak voor stage-overleg inplannen in Teams): zo verloopt de online vergadering professioneel, veilig en zonder ongewenst schermdelen van privégegevens."
         }
       }
     ]

@@ -128,7 +128,8 @@
               "prop": "bold",
               "value": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Sportwinkel IJ-Plein (Afdelingsmededeling IJ-Plein opmaken met Titel en Vet): zo herkennen collega’s en schermlezers direct de opbouw van het document en blijft de huisstijl consistent."
         }
       },
       {
@@ -179,7 +180,8 @@
               "blockId": "b3",
               "text": "teamleider"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Sportwinkel IJ-Plein (Lopende tekst uitvullen en sluittekst corrigeren): daarmee valt kerninformatie direct op zonder schreeuwerige opmaak of rommelige uitlijning."
         }
       },
       {
@@ -232,7 +234,8 @@
               "minReplacements": 2,
               "docTextIncludes": "IJ-Plein"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Sportwinkel IJ-Plein (Typfouten vervangen met Zoeken en vervangen): daarmee zijn verouderde of onjuiste gegevens volledig uit het document verwijderd."
         }
       }
     ]
@@ -353,7 +356,8 @@
               "blockId": "b3",
               "style": "heading2"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Hotel Westpoort (Openings- en sluitingskoppen aanbrengen voor Hotel Westpoort): zo herkennen collega’s en schermlezers direct de opbouw van het document en blijft de huisstijl consistent."
         }
       },
       {
@@ -408,7 +412,8 @@
               "count": 3,
               "listType": "numbered"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Hotel Westpoort (Stappenplan omzetten naar genummerde lijst): daarmee valt kerninformatie direct op zonder schreeuwerige opmaak of rommelige uitlijning."
         }
       },
       {
@@ -456,7 +461,8 @@
               "type": "layout",
               "margins": "narrow"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Hotel Westpoort (Controledocument voorzien van opsomming en smalle marges): zo worden actiepunten en opsommingen direct scanbaar voor drukbezette collega’s."
         }
       }
     ]
@@ -583,7 +589,8 @@
               "minRows": 3,
               "minCols": 3
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Kinderopvang De Kade (Dienstrooster-tabel invoegen voor Kinderopvang De Kade): daarmee blijven cijfers en werkafspraken strak uitgelijnd in een professionele tabel."
         }
       },
       {
@@ -656,7 +663,8 @@
               "minRows": 3,
               "minCols": 3
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Kinderopvang De Kade (Contactgegevens invullen in de roostertabel): daarmee blijven cijfers en werkafspraken strak uitgelijnd in een professionele tabel."
         }
       },
       {
@@ -721,7 +729,8 @@
               "type": "headerFooter",
               "footerIncludes": "de kade"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Kinderopvang De Kade (Overzicht op liggend papier zetten met voettekst): zo sluit de pagina-indeling netjes aan op print- en rapportage-eisen zonder afgeknipte tekst of tabellen."
         }
       }
     ]
@@ -848,7 +857,8 @@
               "minLength": 0,
               "wrap": "square"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Bouwbedrijf Noordzee (Veiligheidsfoto invoegen met tekstterugloop Vierkant): zo voldoet het document aan digitale toegankelijkheid (WCAG) voor collega’s en klanten met een schermlezer."
         }
       },
       {
@@ -897,7 +907,8 @@
               "footerIncludes": "veiligheid",
               "pageNumbers": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Bouwbedrijf Noordzee (Koptekst, voettekst en paginanummers instellen): daarmee blijven paginanummers en documentgegevens ook bij losse geprinte pagina’s altijd herkenbaar."
         }
       },
       {
@@ -950,7 +961,8 @@
               "type": "formsProtection",
               "exportedPdf": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Bouwbedrijf Noordzee (Pagina-einde toevoegen en digitaal als PDF exporteren): zo sluit de pagina-indeling netjes aan op print- en rapportage-eisen zonder afgeknipte tekst of tabellen."
         }
       }
     ]

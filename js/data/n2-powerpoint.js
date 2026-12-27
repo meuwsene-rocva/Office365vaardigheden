@@ -139,7 +139,8 @@
               "slideIndex": 1,
               "layout": "two-column"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Presentatiestructuur met 3 dia’s opzetten): daarmee ziet het publiek in één oogopslag waar elke dia over gaat."
         }
       },
       {
@@ -191,7 +192,8 @@
               "type": "sectionExists",
               "name": "afsluiting"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Diavolgorde verbeteren en sectie benoemen): daarmee sluit de diavolgorde logisch aan op de verhaallijn van je presentatie."
         }
       },
       {
@@ -239,7 +241,8 @@
               "slideIndex": 0,
               "minLength": 12
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Reserve-dia verbergen voor het publiek): zo houd je achtergrondinformatie paraat zonder je hoofdpresentatie te vertragen."
         }
       }
     ]
@@ -387,7 +390,8 @@
               "type": "masterConfig",
               "showSlideNumbers": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Wijkteam West (Contrast verbeteren met Hoog Contrast thema): zo staan logo, voettekst en dianummers automatisch identiek op elke dia zonder handmatig schuiven."
         }
       },
       {
@@ -428,7 +432,8 @@
               "objectType": "image",
               "minLength": 10
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Wijkteam West (Werkplekfoto invoegen en beschrijven met alt-tekst): daarmee ondersteunen visuele elementen zoals tabellen, grafieken of SmartArt je kernboodschap."
         }
       },
       {
@@ -504,7 +509,8 @@
               "type": "masterConfig",
               "footerIncludes": "westpoort"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Wijkteam West (Voettekst via het Diamodel toevoegen aan alle dia’s): zo staan logo, voettekst en dianummers automatisch identiek op elke dia zonder handmatig schuiven."
         }
       }
     ]
@@ -625,7 +631,8 @@
               "slideIndex": 0,
               "layout": "comparison"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Facilitair Beheer Campus (Compacte overzichtstabel op de dia plaatsen): daarmee ondersteunen visuele elementen zoals tabellen, grafieken of SmartArt je kernboodschap."
         }
       },
       {
@@ -680,7 +687,8 @@
               "type": "objectsGrouped",
               "minCount": 2
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Facilitair Beheer Campus (Objecten netjes uitlijnen op de dia): zo ogen alle elementen op de dia strak uitgelijnd in plaats van rommelig geplaatst."
         }
       },
       {
@@ -727,7 +735,8 @@
               "type": "objectsGrouped",
               "minCount": 2
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Facilitair Beheer Campus (Visualisatie met grafiek toevoegen en groeperen): daarmee ondersteunen visuele elementen zoals tabellen, grafieken of SmartArt je kernboodschap."
         }
       }
     ]
@@ -879,7 +888,8 @@
               "allSlides": true,
               "transition": "fade"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Bakkerij De Molen (Rustige overgang Vervagen op alle dia’s instellen): daarmee verloopt de overgang tussen dia’s rustig en verzorgd zonder het publiek af te leiden."
         }
       },
       {
@@ -958,7 +968,8 @@
               "type": "presenterOrExport",
               "presenterView": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Bakkerij De Molen (Sprekersnotities schrijven voor je presentatie): daarmee spreek je vrij en voorbereid vanuit je sprekersnotities zonder de dia vol te schrijven."
         }
       },
       {
@@ -1037,7 +1048,8 @@
               "type": "presenterOrExport",
               "exportedFormat": "pdf"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Bakkerij De Molen (Presentatie oefenen in Presentatorweergave en exporteren): zo ga je voorbereid het podium op of deel je een nette hand-out zonder opmaakverschuivingen."
         }
       }
     ]

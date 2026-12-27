@@ -76,7 +76,7 @@
         "id": "n3-veilig-ai-w1-m1",
         "title": "Opdracht 1: Volledige AVG-anonimisering van klantcase vóór overleg",
         "engine": "security-ai",
-        "briefing": "Anonimiseer op \"AVG & Redactie\" alle directe persoonsgegevens uit de klantrapportage (laat de zakelijke afdelingscontext leesbaar staan) en bevestig met \"Redactie controleren\".",
+        "briefing": "Tijdens je stage op het leerbedrijf brengt “volledige AVG-anonimisering van klantcase vóór overleg” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Anonimiseer op \"AVG & Redactie\" alle directe persoonsgegevens uit de klantrapportage (laat de zakelijke afdelingscontext leesbaar staan) en bevestig met \"Redactie controleren\".",
         "hint": "Klik op de drie gevoelige fragmenten en druk daarna op \"Redactie controleren\".",
         "checklist": [
           {
@@ -137,14 +137,15 @@
                 "redacted": false
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Volledige AVG-anonimisering van klantcase vóór overleg): zo voorkom je een AVG-datalek doordat geen enkel direct persoonsgegeven onbedoeld wordt gedeeld."
         }
       },
       {
         "id": "n3-veilig-ai-w1-m2",
         "title": "Opdracht 2: Datalek-escalatie en AVG-veilige prompt combineren",
         "engine": "security-ai",
-        "briefing": "Meld het datalek bij de Functionaris Gegevensbescherming (FG) op AVG & Redactie en voer daarna op Copilot AI een geanonimiseerde prompt uit (met Doel, Context en AVG-check).",
+        "briefing": "In de vervolgstap van het praktijkdossier op je stageplek brengt “datalek-escalatie en AVG-veilige prompt combineren” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Meld het datalek bij de Functionaris Gegevensbescherming (FG) op AVG & Redactie en voer daarna op Copilot AI een geanonimiseerde prompt uit (met Doel, Context en AVG-check).",
         "hint": "AVG & Redactie → Datalek melden; Copilot AI → Doel + Context + AVG-check + Uitvoeren.",
         "checklist": [
           {
@@ -233,14 +234,15 @@
                 "explanation": "Onjuist: wachtwoordbeveiliging is een goede maatregel, maar persoonsgegevens in Excel blijven altijd onder de AVG vallen."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Datalek-escalatie en AVG-veilige prompt combineren): zo voldoet de organisatie tijdig aan het 72-uurs AVG-meldprotocol bij een mogelijk datalek."
         }
       },
       {
         "id": "n3-veilig-ai-w1-m3",
         "title": "Opdracht 3: Personeelsdossier opschonen vóór extern advies",
         "engine": "security-ai",
-        "briefing": "Verwijder alle herleidbare werknemersgegevens (naam, IBAN, e-mail) uit deze HR-casus zodat een externe adviseur veilig kan meedenken, en rond af met \"Redactie controleren\".",
+        "briefing": "Voor de definitieve afronding op je stageplek brengt “personeelsdossier opschonen vóór extern advies” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Verwijder alle herleidbare werknemersgegevens (naam, IBAN, e-mail) uit deze HR-casus zodat een externe adviseur veilig kan meedenken, en rond af met \"Redactie controleren\".",
         "hint": "Anonimiseer de drie HR-persoonsgegevens en klik op \"Redactie controleren\".",
         "checklist": [
           {
@@ -301,7 +303,8 @@
             "c2": {
               "type": "avgVerified"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Personeelsdossier opschonen vóór extern advies): zo voorkom je een AVG-datalek doordat geen enkel direct persoonsgegeven onbedoeld wordt gedeeld."
         }
       }
     ]
@@ -434,7 +437,8 @@
                 "explanation": "Onjuist: ook voor overheidsmateriaal en open data (vaak CC0 of CC-BY) controleer je altijd de vermelde licentievoorwaarden."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Creative Commons CC-BY correct toepassen met AI-label): zo voorkom je auteursrechtschending en boetes bij het hergebruiken van online teksten of beelden."
         }
       },
       {
@@ -495,7 +499,8 @@
                 "explanation": "Onjuist: parafraseren met AI neemt de bronvermeldingsplicht niet weg en voorkomt plagiaat alleen als je de bron netjes citeert."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Auteursrechtelijk beschermd materiaal herkennen): zo voorkom je auteursrechtschending en boetes bij het hergebruiken van online teksten of beelden."
         }
       },
       {
@@ -563,7 +568,8 @@
                 "explanation": "Onjuist: bij CC0 heeft de maker afstand gedaan van auteursrecht, zodat iedereen — student, mkb én grootbedrijf — het vrij mag gebruiken."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Bewust en duurzaam omgaan met AI en bronvermelding): zo voorkom je auteursrechtschending en boetes bij het hergebruiken van online teksten of beelden."
         }
       }
     ]
@@ -642,7 +648,7 @@
         "id": "n3-veilig-ai-w3-m1",
         "title": "Opdracht 1: Complete 4-delige Copilot-prompt bouwen voor Word",
         "engine": "security-ai",
-        "briefing": "Vul in de Copilot Prompt-bouwer alle vier de velden in (Doel, Context, Bron én Verwachting), bevestig de AVG-check en voer de prompt uit.",
+        "briefing": "Tijdens je stage op het leerbedrijf brengt “complete 4-delige Copilot-prompt bouwen voor Word” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Vul in de Copilot Prompt-bouwer alle vier de velden in (Doel, Context, Bron én Verwachting), bevestig de AVG-check en voer de prompt uit.",
         "hint": "Vul alle 4 de tekstvakken in (zonder persoonsgegevens!), vink AVG-check aan en klik Uitvoeren.",
         "checklist": [
           {
@@ -699,14 +705,15 @@
                 "explanation": "Onjuist: een AI-assistent is een hulpmiddel; jij als auteur blijft altijd eindverantwoordelijk voor inhoud, juistheid en privacy."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Complete 4-delige Copilot-prompt bouwen voor Word): zo lekken er geen klantnamen, BSN’s of vertrouwelijke gegevens naar een AI-prompt."
         }
       },
       {
         "id": "n3-veilig-ai-w3-m2",
         "title": "Opdracht 2: Copilot-prompt voor Excel-formulehulp opstellen en labelen",
         "engine": "security-ai",
-        "briefing": "Bouw een prompt met Doel, Context en Verwachting om een Excel-uitleg voor collega’s te schrijven, check AVG, voer uit en zet het AI-label aan.",
+        "briefing": "In de vervolgstap van het praktijkdossier op je stageplek brengt “copilot-prompt voor Excel-formulehulp opstellen en labelen” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Bouw een prompt met Doel, Context en Verwachting om een Excel-uitleg voor collega’s te schrijven, check AVG, voer uit en zet het AI-label aan.",
         "hint": "Vul Doel, Context, Verwachting in, klik AVG-check → Uitvoeren → AI-label toevoegen.",
         "checklist": [
           {
@@ -762,14 +769,15 @@
                 "explanation": "Onjuist: $-tekens zetten de celverwijzing vast bij het doorvoeren (AutoFill), terwijl de formule wel degelijk dynamisch blijft herberekenen."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Copilot-prompt voor Excel-formulehulp opstellen en labelen): daarmee levert Copilot direct een bruikbaar, zakelijk concept op zonder vage antwoorden."
         }
       },
       {
         "id": "n3-veilig-ai-w3-m3",
         "title": "Opdracht 3: Zakelijke Outlook-conceptmail prompten zonder datalek",
         "engine": "security-ai",
-        "briefing": "Formuleer een volledige 4-delige prompt (Doel+Context+Bron+Verwachting) voor een klantvriendelijke herinneringsmail zonder klantnamen of BSN’s, en schakel duurzaam AI-gebruik in.",
+        "briefing": "Voor de definitieve afronding op je stageplek brengt “zakelijke Outlook-conceptmail prompten zonder datalek” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Formuleer een volledige 4-delige prompt (Doel+Context+Bron+Verwachting) voor een klantvriendelijke herinneringsmail zonder klantnamen of BSN’s, en schakel duurzaam AI-gebruik in.",
         "hint": "Vermijd woorden als BSN of privé-e-mail in de prompt; vul alle 4 de velden in + AVG-check + duurzaamheid.",
         "checklist": [
           {
@@ -826,7 +834,8 @@
                 "explanation": "Onjuist: BCC verbergt alleen ontvangeradressen; klantgegevens van derden in de e-mailtekst blijven een ernstig AVG-datalek."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Zakelijke Outlook-conceptmail prompten zonder datalek): daarmee levert Copilot direct een bruikbaar, zakelijk concept op zonder vage antwoorden."
         }
       }
     ]
@@ -958,7 +967,8 @@
                 "explanation": "Onjuist: de AVG noemt geen vaste 30-dagentermijn; bewaartermijnen hangen af van het verwerkingsdoel en wettelijke archiefplichten (zoals 7 jaar voor fiscale stukken)."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Hallucinaties opsporen in een AI-beleidssamenvatting): zo voorkom je dat verzonnen AI-feiten ongemerkt in een officieel verslag of klantbericht belanden."
         }
       },
       {
@@ -1018,14 +1028,15 @@
             "c2": {
               "type": "copilotLabeled"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Verzonnen wetsartikelen in AI-klantadvies vangen): zo voorkom je dat verzonnen AI-feiten ongemerkt in een officieel verslag of klantbericht belanden."
         }
       },
       {
         "id": "n3-veilig-ai-w4-m3",
         "title": "Opdracht 3: Factcheck afronden met licentie- en bronkeuze",
         "engine": "security-ai",
-        "briefing": "Markeer de onjuiste beweringen in de AI-output, voeg het AI-label toe en kies \"Creative Commons (CC-BY met bronvermelding)\" voor de bijbehorende bronnen.",
+        "briefing": "Voor de definitieve afronding op je stageplek brengt “factcheck afronden met licentie- en bronkeuze” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Markeer de onjuiste beweringen in de AI-output, voeg het AI-label toe en kies \"Creative Commons (CC-BY met bronvermelding)\" voor de bijbehorende bronnen.",
         "hint": "Markeer de hallucinaties, klik AI-label en selecteer CC-BY.",
         "checklist": [
           {
@@ -1086,7 +1097,8 @@
                 "explanation": "Onjuist: ook bij samenvattingen van eigen documenten kan AI uitzonderingen weglaten of bedragen verkeerd koppelen — controleer de kernfeiten altijd zelf."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Factcheck afronden met licentie- en bronkeuze): zo voorkom je dat verzonnen AI-feiten ongemerkt in een officieel verslag of klantbericht belanden."
         }
       }
     ]
@@ -1167,7 +1179,7 @@
         "id": "n3-veilig-ai-w5-m1",
         "title": "Praktijkproef 1: Klantcase anonimiseren en phishing onderscheppen",
         "engine": "security-ai",
-        "briefing": "Anonimiseer alle persoonsgegevens op \"AVG & Redactie\" en meld op \"Phishing & Fraude\" alle echte rode vlaggen bij ICT-beveiliging.",
+        "briefing": "Voor de eindoplevering bij ICT-beveiliging brengt “praktijkproef 1: Klantcase anonimiseren en phishing onderscheppen” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Anonimiseer alle persoonsgegevens op \"AVG & Redactie\" en meld op \"Phishing & Fraude\" alle echte rode vlaggen bij ICT-beveiliging.",
         "hint": "Werk eerst AVG & Redactie af en schakel daarna naar Phishing & Fraude.",
         "checklist": [
           {
@@ -1268,7 +1280,7 @@
         "id": "n3-veilig-ai-w5-m2",
         "title": "Praktijkproef 2: Complete 4-delige Copilot-prompt veilig uitvoeren",
         "engine": "security-ai",
-        "briefing": "Bouw op \"Copilot AI & Licenties\" een volledige prompt (Doel + Context + Bron + Verwachting), bevestig de AVG-check en voer de prompt uit.",
+        "briefing": "Voor de eindoplevering op je stageplek brengt “praktijkproef 2: Complete 4-delige Copilot-prompt veilig uitvoeren” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Bouw op \"Copilot AI & Licenties\" een volledige prompt (Doel + Context + Bron + Verwachting), bevestig de AVG-check en voer de prompt uit.",
         "hint": "Vul alle 4 de promptvelden zonder persoonsgegevens, klik AVG-check en Uitvoeren.",
         "checklist": [
           {
@@ -1333,7 +1345,7 @@
         "id": "n3-veilig-ai-w5-m3",
         "title": "Praktijkproef 3: Hallucinaties vangen, labelen en licentie kiezen",
         "engine": "security-ai",
-        "briefing": "Markeer alle hallucinaties in de AI-output, voeg het AI-label toe en kies \"Creative Commons (CC-BY met bronvermelding)\".",
+        "briefing": "Voor de eindoplevering op je stageplek brengt “praktijkproef 3: Hallucinaties vangen, labelen en licentie kiezen” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Markeer alle hallucinaties in de AI-output, voeg het AI-label toe en kies \"Creative Commons (CC-BY met bronvermelding)\".",
         "hint": "Markeer de 2 onjuiste uitspraken, klik AI-label en kies CC-BY.",
         "checklist": [
           {

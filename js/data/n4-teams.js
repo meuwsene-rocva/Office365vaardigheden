@@ -76,7 +76,7 @@
         "id": "n4-teams-w1-m1",
         "title": "Opdracht 1: Privékanaal voor vertrouwelijke HR-cases inrichten",
         "engine": "teams",
-        "briefing": "Maak links een Privékanaal aan (vink \"Privékanaal (beperkte toegang)\" aan!) met \"HR\" in de naam en plaats daarna direct in dat nieuwe HR-kanaal een korte welkomstpost (≥10 tekens) over de geheimhouding.",
+        "briefing": "Binnen jouw afdeling op het leerbedrijf rekent het projectteam op duidelijke digitale samenwerking rond “Privékanaal voor vertrouwelijke HR-cases inrichten” in Microsoft Teams. Maak links een Privékanaal aan (vink \"Privékanaal (beperkte toegang)\" aan!) met \"HR\" in de naam en plaats daarna direct in dat nieuwe HR-kanaal een korte welkomstpost (≥10 tekens) over de geheimhouding.",
         "hint": "Vink eerst Privékanaal aan, maak een kanaal met \"HR\" aan, open dat nieuwe HR-kanaal en plaats daarin een eerste bericht.",
         "checklist": [
           {
@@ -140,14 +140,15 @@
               "channelNameIncludes": "hr",
               "minLength": 10
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Privékanaal voor vertrouwelijke HR-cases inrichten): zo blijven berichten en bestanden per project of vertrouwelijk onderwerp netjes gescheiden."
         }
       },
       {
         "id": "n4-teams-w1-m2",
         "title": "Opdracht 2: Rolrechten en gastmachtigingen beperken in Teambeheer",
         "engine": "teams",
-        "briefing": "Open \"Teambeheer\", beperk de rol- en gastmachtigingen zodat alleen teameigenaren kanalen aanmaken en leg het governance-beleid vast.",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf rekent het projectteam op duidelijke digitale samenwerking rond “Rolrechten en gastmachtigingen beperken in Teambeheer” in Microsoft Teams. Open \"Teambeheer\", beperk de rol- en gastmachtigingen zodat alleen teameigenaren kanalen aanmaken en leg het governance-beleid vast.",
         "hint": "Open tabblad Teambeheer en klik op beide governance-knoppen: eerst rol- en gastmachtigingen beperken en daarna het teamcharter opslaan.",
         "checklist": [
           {
@@ -210,14 +211,15 @@
               "type": "governance",
               "policySaved": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Rolrechten en gastmachtigingen beperken in Teambeheer): daarmee houd je gasttoegang, kanaalrechten en teambeheer veilig en overzichtelijk volgens bedrijfsbeleid."
         }
       },
       {
         "id": "n4-teams-w1-m3",
         "title": "Opdracht 3: Governance-aankondiging met @vermelding plaatsen",
         "engine": "teams",
-        "briefing": "Plaats een Aankondiging (≥15 tekens) met @Team waarin je de nieuwe kanaalstructuur en geheimhouding toelicht.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf rekent het projectteam op duidelijke digitale samenwerking rond “Governance-aankondiging met @vermelding plaatsen” in Microsoft Teams. Plaats een Aankondiging (≥15 tekens) met @Team waarin je de nieuwe kanaalstructuur en geheimhouding toelicht.",
         "hint": "Berichttype: Aankondiging (met banner), tekst met @Team.",
         "checklist": [
           {
@@ -282,7 +284,8 @@
               "requireMention": true,
               "minLength": 8
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Governance-aankondiging met @vermelding plaatsen): daarmee ontvangt het team een helder, scanbaar bericht op de juiste plek zonder ruis in andere kanalen."
         }
       }
     ]
@@ -439,14 +442,15 @@
               "type": "tabPinned",
               "tabIncludes": "forms"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Planner, Forms en OneNote koppelen als projecttabs): zo vindt elk teamlid het belangrijkste bestand of bord met één klik bovenaan het kanaal terug."
         }
       },
       {
         "id": "n4-teams-w2-m2",
         "title": "Opdracht 2: Kernbestand voor co-creatie vastpinnen en bewerken",
         "engine": "teams",
-        "briefing": "Open het centrale projectdocument \"Programmaplan_AmstelAdvies_Q3.docx\" via \"Samen bewerken\" en pin het vast als tabblad zodat niemand ooit in een lokale kopie werkt.",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf rekent het projectteam op duidelijke digitale samenwerking rond “Kernbestand voor co-creatie vastpinnen en bewerken” in Microsoft Teams. Open het centrale projectdocument \"Programmaplan_AmstelAdvies_Q3.docx\" via \"Samen bewerken\" en pin het vast als tabblad zodat niemand ooit in een lokale kopie werkt.",
         "hint": "Klik bij Programmaplan_AmstelAdvies_Q3.docx op \"Samen bewerken\" en \"Vastpinnen als tabblad\".",
         "checklist": [
           {
@@ -518,14 +522,15 @@
               "fileId": "tf1",
               "pinnedAsTab": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Kernbestand voor co-creatie vastpinnen en bewerken): daarmee werkt het team samen in één centrale versie binnen het kanaal in plaats van losse bijlagen."
         }
       },
       {
         "id": "n4-teams-w2-m3",
         "title": "Opdracht 3: Co-creatie-afstemming in thread met @vermelding",
         "engine": "teams",
-        "briefing": "Stem de taakverdeling voor het vastgepinde document af in de bestaande thread met een gerichte @vermelding (≥15 tekens).",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf rekent het projectteam op duidelijke digitale samenwerking rond “Co-creatie-afstemming in thread met @vermelding” in Microsoft Teams. Stem de taakverdeling voor het vastgepinde document af in de bestaande thread met een gerichte @vermelding (≥15 tekens).",
         "hint": "Beantwoord direct in de bestaande thread op tabblad Berichten.",
         "checklist": [
           {
@@ -590,7 +595,8 @@
               "requireMention": true,
               "minLength": 5
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Co-creatie-afstemming in thread met @vermelding): zo blijft alle afstemming netjes gebundeld onder hetzelfde gesprek in plaats van losse dubbele berichten."
         }
       }
     ]
@@ -733,14 +739,15 @@
               "type": "meetingState",
               "breakoutRoomsCreated": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Workshop openen met Lobby en Breakout rooms): zo verloopt de online vergadering professioneel, veilig en zonder ongewenst schermdelen van privégegevens."
         }
       },
       {
         "id": "n4-teams-w3-m2",
         "title": "Opdracht 2: Strikte schermdeel-hygiëne en AVG-opnameregie",
         "engine": "teams",
-        "briefing": "Neem deel aan de plenaire presentatie, deel daarna via \"Delen → Venster\" uitsluitend het app-venster (nooit volledig bureaublad), vraag expliciet toestemming voor opname en start daarna de opname.",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf rekent het projectteam op duidelijke digitale samenwerking rond “Strikte schermdeel-hygiëne en AVG-opnameregie” in Microsoft Teams. Neem deel aan de plenaire presentatie, deel daarna via \"Delen → Venster\" uitsluitend het app-venster (nooit volledig bureaublad), vraag expliciet toestemming voor opname en start daarna de opname.",
         "hint": "Klik op \"Deelnemen aan vergadering\" → Delen → Venster → Toestemming opname vragen → Opname starten.",
         "checklist": [
           {
@@ -811,14 +818,15 @@
               "type": "meetingState",
               "recordingWithConsent": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Strikte schermdeel-hygiëne en AVG-opnameregie): zo verloopt de online vergadering professioneel, veilig en zonder ongewenst schermdelen van privégegevens."
         }
       },
       {
         "id": "n4-teams-w3-m3",
         "title": "Opdracht 3: Conferentiesessie inplannen voor vervolgworkshop",
         "engine": "teams",
-        "briefing": "Activeer op tabblad Vergadering eerst de Lobby voor een veilige ontvangst van externe deelnemers en plan onderaan de vervolgsessie met \"Workshop\" in de titel in.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf rekent het projectteam op duidelijke digitale samenwerking rond “Conferentiesessie inplannen voor vervolgworkshop” in Microsoft Teams. Activeer op tabblad Vergadering eerst de Lobby voor een veilige ontvangst van externe deelnemers en plan onderaan de vervolgsessie met \"Workshop\" in de titel in.",
         "hint": "Zet de Lobby aan en vul daarna een vergadertitel met \"Workshop\" in → Vergadering plannen.",
         "checklist": [
           {
@@ -881,7 +889,8 @@
               "type": "meetingState",
               "scheduledIncludes": "workshop"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Conferentiesessie inplannen voor vervolgworkshop): zo verloopt de online vergadering professioneel, veilig en zonder ongewenst schermdelen van privégegevens."
         }
       }
     ]
@@ -959,7 +968,7 @@
         "id": "n4-teams-w4-m1",
         "title": "Opdracht 1: Teamcharter en rolrechten voor digitale identiteit vastleggen",
         "engine": "teams",
-        "briefing": "Open \"Teambeheer\", stel de rol- en gastmachtigingen strak in en leg het teamcharter voor reactietijden, naamgeving en opname-ethiek vast.",
+        "briefing": "Binnen jouw afdeling op het leerbedrijf rekent het projectteam op duidelijke digitale samenwerking rond “Teamcharter en rolrechten voor digitale identiteit vastleggen” in Microsoft Teams. Open \"Teambeheer\", stel de rol- en gastmachtigingen strak in en leg het teamcharter voor reactietijden, naamgeving en opname-ethiek vast.",
         "hint": "Klik op beide governance-knoppen op tabblad Teambeheer.",
         "checklist": [
           {
@@ -1022,14 +1031,15 @@
               "type": "governance",
               "policySaved": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Teamcharter en rolrechten voor digitale identiteit vastleggen): daarmee houd je gasttoegang, kanaalrechten en teambeheer veilig en overzichtelijk volgens bedrijfsbeleid."
         }
       },
       {
         "id": "n4-teams-w4-m2",
         "title": "Opdracht 2: Stagiair coachen in een feedbackthread met @vermelding",
         "engine": "teams",
-        "briefing": "Geef de nieuwe stagiair in de bestaande thread opbouwende feedback over professioneel reageren in Teams met een @vermelding (≥20 tekens).",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf rekent het projectteam op duidelijke digitale samenwerking rond “Stagiair coachen in een feedbackthread met @vermelding” in Microsoft Teams. Geef de nieuwe stagiair in de bestaande thread opbouwende feedback over professioneel reageren in Teams met een @vermelding (≥20 tekens).",
         "hint": "Reageer positief en concreet in de bestaande thread op tabblad Berichten.",
         "checklist": [
           {
@@ -1094,14 +1104,15 @@
               "requireMention": true,
               "minLength": 5
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Stagiair coachen in een feedbackthread met @vermelding): zo blijft alle afstemming netjes gebundeld onder hetzelfde gesprek in plaats van losse dubbele berichten."
         }
       },
       {
         "id": "n4-teams-w4-m3",
         "title": "Opdracht 3: Onboarding-kanaal aanmaken voor nieuwe teamleden",
         "engine": "teams",
-        "briefing": "Maak een nieuw kanaal \"Onboarding_Team\" aan en plaats daarin een welkomst-aankondiging (≥15 tekens).",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf rekent het projectteam op duidelijke digitale samenwerking rond “Onboarding-kanaal aanmaken voor nieuwe teamleden” in Microsoft Teams. Maak een nieuw kanaal \"Onboarding_Team\" aan en plaats daarin een welkomst-aankondiging (≥15 tekens).",
         "hint": "Maak linksonder het kanaal \"Onboarding_Team\" aan, open dat nieuwe kanaal en plaats daarin een Aankondiging (met banner).",
         "checklist": [
           {
@@ -1165,7 +1176,8 @@
               "postType": "announcement",
               "minLength": 15
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Onboarding-kanaal aanmaken voor nieuwe teamleden): zo blijven berichten en bestanden per project of vertrouwelijk onderwerp netjes gescheiden."
         }
       }
     ]
@@ -1244,7 +1256,7 @@
         "id": "n4-teams-w5-m1",
         "title": "Praktijkproef 1: Privékanaal en governance-rechten configureren",
         "engine": "teams",
-        "briefing": "Maak een Privékanaal \"Directie_Vertrouwelijk\" aan en stel op \"Teambeheer\" zowel de rolrechten als het teamcharter in.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf rekent het projectteam op duidelijke digitale samenwerking rond “Praktijkproef 1: Privékanaal en governance-rechten configureren” in Microsoft Teams. Maak een Privékanaal \"Directie_Vertrouwelijk\" aan en stel op \"Teambeheer\" zowel de rolrechten als het teamcharter in.",
         "hint": "Vink Privékanaal aan bij \"+ Kanaal toevoegen\" en voltooi beide knoppen op Teambeheer.",
         "checklist": [
           {

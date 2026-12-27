@@ -147,7 +147,8 @@
               "footerIncludes": "westpoort",
               "showSlideNumbers": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Huisstijl centraal instellen in het Diamodel): zo staan logo, voettekst en dianummers automatisch identiek op elke dia zonder handmatig schuiven."
         }
       },
       {
@@ -208,14 +209,15 @@
               "type": "sectionExists",
               "name": "advies"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Havenkwartier Logistics (Presentatie indelen in duidelijke secties): zo heeft de presentatie een logische opbouw met genoeg ruimte zonder overvolle dia’s."
         }
       },
       {
         "id": "n3-powerpoint-w1-m3",
         "title": "Opdracht 3: Vergelijkingsindeling en sprekersnotities per sectie",
         "engine": "powerpoint",
-        "briefing": "Voor de leverancierskeuze van Havenkwartier zet je dia 2 op indeling \"Vergelijking\" zodat beide offertes naast elkaar staan, en noteer je in de sprekersnotities (≥20 tekens) de kernboodschap voor de spreker.",
+        "briefing": "Voor de definitieve afronding bij Havenkwartier bereid je een presentatie voor waarin “Vergelijkingsindeling en sprekersnotities per sectie” helder en overtuigend moet overkomen op het publiek. Voor de leverancierskeuze van Havenkwartier zet je dia 2 op indeling \"Vergelijking\" zodat beide offertes naast elkaar staan, en noteer je in de sprekersnotities (≥20 tekens) de kernboodschap voor de spreker.",
         "hint": "Selecteer dia 2, kies Indeling: Vergelijking en sla je sprekersnotities op.",
         "checklist": [
           {
@@ -287,7 +289,8 @@
               "type": "slideNotesMinLength",
               "minLength": 20
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Havenkwartier (Vergelijkingsindeling en sprekersnotities per sectie): zo blijven tekst en beeld netjes in balans volgens de presentatiestandaard."
         }
       }
     ]
@@ -401,14 +404,15 @@
               "objectType": "smartart",
               "minLength": 10
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Werkproces visualiseren met SmartArt): daarmee ondersteunen visuele elementen zoals tabellen, grafieken of SmartArt je kernboodschap."
         }
       },
       {
         "id": "n3-powerpoint-w2-m2",
         "title": "Opdracht 2: Gegevenstabel en grafiek integreren op een resultatendia",
         "engine": "powerpoint",
-        "briefing": "Voor de kwartaalbespreking van verkoopteam Westpoort combineer je op dia 1 zowel een compacte \"Tabel\" als een \"Grafiek\" via \"Invoegen\" en lijn je beide visuele elementen strak uit.",
+        "briefing": "In de vervolgstap van het praktijkdossier op je stageplek bereid je een presentatie voor waarin “Gegevenstabel en grafiek integreren op een resultatendia” helder en overtuigend moet overkomen op het publiek. Voor de kwartaalbespreking van verkoopteam Westpoort combineer je op dia 1 zowel een compacte \"Tabel\" als een \"Grafiek\" via \"Invoegen\" en lijn je beide visuele elementen strak uit.",
         "hint": "Voeg via Invoegen een Tabel en via Illustraties & Media ▾ → Grafiek toe en klik op \"Netjes uitlijnen\".",
         "checklist": [
           {
@@ -449,7 +453,8 @@
               "type": "objectsAligned",
               "minCount": 2
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Gegevenstabel en grafiek integreren op een resultatendia): daarmee ondersteunen visuele elementen zoals tabellen, grafieken of SmartArt je kernboodschap."
         }
       },
       {
@@ -525,7 +530,8 @@
               "type": "presenterOrExport",
               "exportedFormat": "handout"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Hand-outmodel voorbereiden voor vergaderdeelnemers): zo staan logo, voettekst en dianummers automatisch identiek op elke dia zonder handmatig schuiven."
         }
       }
     ]
@@ -650,7 +656,8 @@
               "type": "objectsGrouped",
               "minCount": 2
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Dia-objecten uitlijnen en groeperen tot één blok): zo ogen alle elementen op de dia strak uitgelijnd in plaats van rommelig geplaatst."
         }
       },
       {
@@ -727,7 +734,8 @@
               "type": "presenterOrExport",
               "accessibilityChecked": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Toegankelijkheidscontrole laten slagen met volledige alt-tekst): zo blijft de presentatie toegankelijk bij delen of omzetten naar een schermlezer-vriendelijke PDF."
         }
       },
       {
@@ -803,7 +811,8 @@
               "type": "objectTypeExists",
               "objectType": "smartart"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Ontwerpen het (Donker zakelijk thema en gestructureerde tekstblokken): zo staan logo, voettekst en dianummers automatisch identiek op elke dia zonder handmatig schuiven."
         }
       }
     ]
@@ -884,7 +893,7 @@
         "id": "n3-powerpoint-w4-m1",
         "title": "Opdracht 1: Morph-overgang en gerichte animatie Verschijnen instellen",
         "engine": "powerpoint",
-        "briefing": "Stel op tabblad \"Overgangen\" de overgang \"Morph\" in op alle dia’s en koppel op tabblad \"Animaties\" de animatie \"Verschijnen\" aan het geselecteerde object op dia 1.",
+        "briefing": "Tijdens je stage op het leerbedrijf bereid je een presentatie voor waarin “Morph-overgang en gerichte animatie Verschijnen instellen” helder en overtuigend moet overkomen op het publiek. Stel op tabblad \"Overgangen\" de overgang \"Morph\" in op alle dia’s en koppel op tabblad \"Animaties\" de animatie \"Verschijnen\" aan het geselecteerde object op dia 1.",
         "hint": "Ga naar Overgangen → Morph → Overal toepassen, en kies daarna op Animaties voor \"Verschijnen\".",
         "checklist": [
           {
@@ -960,7 +969,8 @@
               "type": "animationApplied",
               "animation": "appear"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Morph-overgang en gerichte animatie Verschijnen instellen): daarmee verloopt de overgang tussen dia’s rustig en verzorgd zonder het publiek af te leiden."
         }
       },
       {
@@ -1038,7 +1048,8 @@
               "type": "presenterOrExport",
               "presenterView": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Presentatorweergave testen met sprekersnotities): daarmee spreek je vrij en voorbereid vanuit je sprekersnotities zonder de dia vol te schrijven."
         }
       },
       {
@@ -1123,7 +1134,8 @@
               "type": "presenterOrExport",
               "exportedFormat": "pdf"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Retail West (Presentatie controleren en als PDF delen): zo blijft de presentatie toegankelijk bij delen of omzetten naar een schermlezer-vriendelijke PDF."
         }
       }
     ]
@@ -1363,7 +1375,7 @@
         "id": "n3-powerpoint-w5-m3",
         "title": "Praktijkproef MO-310 (3): Overgang, alt-tekst, controle en PDF-export",
         "engine": "powerpoint",
-        "briefing": "Zet overgang \"Vervagen\" op alle dia’s, voorzie de afbeelding op dia 2 van alt-tekst (≥10 tekens), draai \"Toegankelijkheid controleren\" en exporteer als PDF.",
+        "briefing": "Voor de eindoplevering op je stageplek bereid je een presentatie voor waarin “Praktijkproef MO-310 (3): Overgang, alt-tekst, controle en PDF-export” helder en overtuigend moet overkomen op het publiek. Zet overgang \"Vervagen\" op alle dia’s, voorzie de afbeelding op dia 2 van alt-tekst (≥10 tekens), draai \"Toegankelijkheid controleren\" en exporteer als PDF.",
         "hint": "Overgangen → Vervagen → Overal toepassen; vul alt-tekst (≥10 tekens) op dia 2 in vóór Toegankelijkheid controleren; exporteer daarna als PDF.",
         "checklist": [
           {

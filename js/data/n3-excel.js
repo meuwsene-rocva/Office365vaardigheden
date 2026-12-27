@@ -78,7 +78,7 @@
         "id": "n3-excel-w1-m1",
         "title": "Opdracht 1: Gegevensbereik omzetten naar Excel-tabel met totaalrij (MO-210)",
         "engine": "excel",
-        "briefing": "Zet de orderlijst op tabblad Start om met \"Tabel ▾ → Tabelstijl Groen (Medium)\", blokkeer de bovenste koprij via \"Beeld → Titels blokkeren\" en bereken in cel B6 het totaal van alle orderbedragen (B2:B5) met de functie SOM.",
+        "briefing": "Tijdens je stage op het leerbedrijf moet het werkblad rond “Gegevensbereik omzetten naar Excel-tabel met totaalrij” betrouwbaar en direct herbruikbaar zijn voor collega’s. Zet de orderlijst op tabblad Start om met \"Tabel ▾ → Tabelstijl Groen (Medium)\", blokkeer de bovenste koprij via \"Beeld → Titels blokkeren\" en bereken in cel B6 het totaal van alle orderbedragen (B2:B5) met de functie SOM.",
         "hint": "Gebruik Start → Tabel ▾ → Tabelstijl Groen (Medium) (of Ctrl+T), Beeld → Titels blokkeren → Bovenste rij blokkeren, en tel daarna het bedragbereik in B6 op met =SOM(begin:eind).",
         "checklist": [
           {
@@ -176,7 +176,8 @@
               ],
               "expectedValue": 1500
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Gegevensbereik omzetten naar Excel-tabel met totaalrij): zo groeien totalen, filters en opmaak automatisch mee zodra een collega nieuwe rijen toevoegt."
         }
       },
       {
@@ -265,14 +266,15 @@
               ],
               "expectedValue": 1
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (AANTALARG en AANTAL.LEEG inzetten voor datakwaliteit): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       },
       {
         "id": "n3-excel-w1-m3",
         "title": "Opdracht 3: Tabel filteren op openstaande posten en tabblad hernoemen",
         "engine": "excel",
-        "briefing": "Filter de tabel op \"Open\" via Gegevens en hernoem het werkblad via het bladtabblad onderaan (of Controleren) naar \"Debiteuren_Q1\".",
+        "briefing": "Voor de definitieve afronding op je stageplek moet het werkblad rond “Tabel filteren op openstaande posten en tabblad hernoemen” betrouwbaar en direct herbruikbaar zijn voor collega’s. Filter de tabel op \"Open\" via Gegevens en hernoem het werkblad via het bladtabblad onderaan (of Controleren) naar \"Debiteuren_Q1\".",
         "hint": "Typ \"Open\" bij Filter toepassen en hernoem het blad naar Debiteuren_Q1.",
         "checklist": [
           {
@@ -340,7 +342,8 @@
               "type": "sheetRenamed",
               "includes": "debiteuren"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Tabel filteren op openstaande posten en tabblad hernoemen): daarmee focus je direct op de relevante posten zonder onderliggende gegevens te verwijderen."
         }
       }
     ]
@@ -505,7 +508,8 @@
               ],
               "expectedValue": 42
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Groothandel Vers & Co (BTW berekenen met absolute verwijzing $D$1 en Vulgreep): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       },
       {
@@ -599,7 +603,8 @@
               ],
               "expectedValue": "Voldoende"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Groothandel Vers & Co (Automatische beoordeling met de functie ALS): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       },
       {
@@ -686,7 +691,8 @@
               ],
               "expectedValue": 14.68
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Groothandel Vers & Co (Voorraadstatus bepalen met ALS en afronden met AFRONDEN): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       }
     ]
@@ -864,14 +870,15 @@
               ],
               "expectedValue": 850
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Regio-orders tellen en optellen met AANTAL.ALS en SOM.ALS): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       },
       {
         "id": "n3-excel-w3-m2",
         "title": "Opdracht 2: Artikelprijs opzoeken met VERT.ZOEKEN (exacte match)",
         "engine": "excel",
-        "briefing": "Zoek in cel E2 automatisch de prijs (3e kolom) op van artikelcode \"P02\" uit de prijstabel A2:C4 met de functie VERT.ZOEKEN (of VLOOKUP) en een exacte overeenkomst.",
+        "briefing": "In de vervolgstap van het praktijkdossier op je stageplek moet het werkblad rond “Artikelprijs opzoeken met VERT.ZOEKEN (exacte match)” betrouwbaar en direct herbruikbaar zijn voor collega’s. Zoek in cel E2 automatisch de prijs (3e kolom) op van artikelcode \"P02\" uit de prijstabel A2:C4 met de functie VERT.ZOEKEN (of VLOOKUP) en een exacte overeenkomst.",
         "hint": "Gebruik =VERT.ZOEKEN(zoekwaarde; tabelmatrix; kolomindex; 0) waarbij de prijs in kolom 3 staat en 0 (of ONWAAR) exact zoekt.",
         "checklist": [
           {
@@ -959,7 +966,8 @@
               ],
               "expectedValue": 320
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Artikelprijs opzoeken met VERT.ZOEKEN (exacte match)): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       },
       {
@@ -1030,7 +1038,8 @@
               ],
               "expectedValue": "Log-2026"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Tekstfuncties LINKS en TEKST.SAMENV gebruiken voor klantcodes): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       }
     ]
@@ -1111,7 +1120,7 @@
         "id": "n3-excel-w4-m1",
         "title": "Opdracht 1: Voorwaardelijke opmaak toepassen op KPI-scores",
         "engine": "excel",
-        "briefing": "Activeer op tabblad Start via \"Opmaak ▾ → Markeringsregels\" de voorwaardelijke opmaak op het KPI-overzicht (groen bij ≥7,0) en bereken in cel B6 de gemiddelde score van alle vier afdelingen (B2:B5) met de functie GEMIDDELDE.",
+        "briefing": "Tijdens je stage op het leerbedrijf moet het werkblad rond “Voorwaardelijke opmaak toepassen op KPI-scores” betrouwbaar en direct herbruikbaar zijn voor collega’s. Activeer op tabblad Start via \"Opmaak ▾ → Markeringsregels\" de voorwaardelijke opmaak op het KPI-overzicht (groen bij ≥7,0) en bereken in cel B6 de gemiddelde score van alle vier afdelingen (B2:B5) met de functie GEMIDDELDE.",
         "hint": "Klik op Start op \"Opmaak ▾ → Markeringsregels\" en bereken in B6 het gemiddelde met =GEMIDDELDE(begin:eind).",
         "checklist": [
           {
@@ -1182,14 +1191,15 @@
               ],
               "expectedValue": 7.5
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Voorwaardelijke opmaak toepassen op KPI-scores): daarmee springen uitschieters en knelpunten direct in het oog tijdens het werkoverleg."
         }
       },
       {
         "id": "n3-excel-w4-m2",
         "title": "Opdracht 2: Toegankelijke lijngrafiek met titel en alt-tekst",
         "engine": "excel",
-        "briefing": "Voeg op tabblad Invoegen een \"Lijngrafiek\" in voor de kwartaalontwikkeling, geef deze een titel met \"Kwartaal\" en vul een alt-tekst van minimaal 12 tekens in.",
+        "briefing": "In de vervolgstap van het praktijkdossier op je stageplek moet het werkblad rond “Toegankelijke lijngrafiek met titel en alt-tekst” betrouwbaar en direct herbruikbaar zijn voor collega’s. Voeg op tabblad Invoegen een \"Lijngrafiek\" in voor de kwartaalontwikkeling, geef deze een titel met \"Kwartaal\" en vul een alt-tekst van minimaal 12 tekens in.",
         "hint": "Invoegen → Lijngrafiek; vul daarna beide invoervelden onder de grafiek in.",
         "checklist": [
           {
@@ -1245,14 +1255,15 @@
               "type": "chart",
               "altTextMinLength": 12
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Toegankelijke lijngrafiek met titel en alt-tekst): zo maakt één oogopslag op de grafiek de cijferontwikkeling direct begrijpelijk voor team en management."
         }
       },
       {
         "id": "n3-excel-w4-m3",
         "title": "Opdracht 3: GEMIDDELDE.ALS berekenen per afdeling",
         "engine": "excel",
-        "briefing": "Bereken in cel C6 de gemiddelde orderwaarde (kolom C) voor tickets van afdeling \"Service\" (kolom B) met de functie GEMIDDELDE.ALS (of AVERAGEIF).",
+        "briefing": "Voor de definitieve afronding op je stageplek moet het werkblad rond “GEMIDDELDE.ALS berekenen per afdeling” betrouwbaar en direct herbruikbaar zijn voor collega’s. Bereken in cel C6 de gemiddelde orderwaarde (kolom C) voor tickets van afdeling \"Service\" (kolom B) met de functie GEMIDDELDE.ALS (of AVERAGEIF).",
         "hint": "Gebruik de structuur =GEMIDDELDE.ALS(criteriabereik; criterium; gemiddelde_bereik) met kolom B als voorwaarde en kolom C als bedragen.",
         "checklist": [
           {
@@ -1342,7 +1353,8 @@
               ],
               "expectedValue": 250
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (GEMIDDELDE.ALS berekenen per afdeling): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       }
     ]

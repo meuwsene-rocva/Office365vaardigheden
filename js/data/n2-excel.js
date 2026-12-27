@@ -131,7 +131,8 @@
               "type": "sheetRenamed",
               "includes": "voorraad"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Kantine Westpoort (Werkblad Voorraad inrichten en bedragen invoeren): zo staan de invoergegevens direct op de juiste plek als betrouwbare basis voor vervolgberekeningen."
         }
       },
       {
@@ -201,7 +202,8 @@
               "cell": "C2",
               "format": "percent"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Groothandel Vers & Co (Valuta- en procentnotatie toepassen op kasstaat): daarmee zijn bedragen en percentages direct eenduidig leesbaar zonder verwarring tussen aantallen en euro’s."
         }
       },
       {
@@ -266,7 +268,8 @@
             "c2": {
               "type": "tableFormatted"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Groothandel Vers & Co (Koprij blokkeren en opmaken als tabel): zo blijven kolomkoppen altijd zichtbaar tijdens het scrollen door lange lijsten."
         }
       }
     ]
@@ -432,7 +435,8 @@
               ],
               "expectedValue": 250
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Webshop FietsPunt (Weekomzet optellen met =SOM en gemiddelde berekenen): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       },
       {
@@ -521,7 +525,8 @@
               ],
               "expectedValue": 420
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Webshop FietsPunt (Laagste en hoogste verkoopdag bepalen met MIN en MAX): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       },
       {
@@ -610,7 +615,8 @@
               ],
               "expectedValue": 24
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Webshop FietsPunt (Aantal ingevulde diensten tellen met AANTAL): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       }
     ]
@@ -796,7 +802,8 @@
               ],
               "expectedValue": 60
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Techniekservice IJ (Regelbedragen uitrekenen en doorvoeren met de vulgreep): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       },
       {
@@ -882,7 +889,8 @@
               "type": "cellNoError",
               "cell": "C2"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Techniekservice IJ (Foutmeldingen #NAAM? en #DEEL/0! opsporen en herstellen): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       },
       {
@@ -967,7 +975,8 @@
               ],
               "expectedValue": 45
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Techniekservice IJ (Nettoprijs met vaste korting berekenen over alle rijen): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       }
     ]
@@ -1123,7 +1132,8 @@
               "col": "B",
               "dir": "desc"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Magazijn Havenwest (Verkooplijst sorteren van hoog naar laag): zo blijven kolomkoppen altijd zichtbaar tijdens het scrollen door lange lijsten."
         }
       },
       {
@@ -1184,7 +1194,8 @@
               "type": "filtered",
               "value": "bakkerij"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Magazijn Havenwest (Filteren op specifieke categorie in verkoopoverzicht): zo groeien totalen, filters en opmaak automatisch mee zodra een collega nieuwe rijen toevoegt."
         }
       },
       {
@@ -1247,7 +1258,8 @@
               "chartType": "bar",
               "titleIncludes": "omzet"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Magazijn Havenwest (Eerste kolomgrafiek bouwen met duidelijke titel): zo maakt één oogopslag op de grafiek de cijferontwikkeling direct begrijpelijk voor team en management."
         }
       }
     ]

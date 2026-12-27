@@ -101,7 +101,8 @@
             "c2": {
               "type": "mfaEnabled"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Sterke wachtwoordzin maken en 2FA inschakelen): daarmee bescherm je je school- en stageaccount tegen wachtwoordkraken en hergebruik van gelekte wachtwoorden."
         }
       },
       {
@@ -133,7 +134,8 @@
               "type": "pushFatigueBlocked",
               "requireReport": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Onverwachte MFA-melding om 23:14 veilig weigeren): daarmee stop je aanvallers die via herhaalde MFA-meldingen ongezien toegang proberen te krijgen."
         }
       },
       {
@@ -173,7 +175,8 @@
           "mfa": {
             "authenticatorEnabled": false,
             "pushPromptVisible": true
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Account volledig beveiligen (wachtwoord + 2FA + melding)): daarmee bescherm je je school- en stageaccount tegen wachtwoordkraken en hergebruik van gelekte wachtwoorden."
         }
       }
     ]
@@ -305,7 +308,8 @@
                 "marked": false
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor ICT-beveiliging (Rode vlaggen herkennen in een nepmail op de werkvloer): daarmee prik je door tijdsdruk en vervalste domeinen heen en bescherm je het bedrijfsnetwerk."
         }
       },
       {
@@ -365,7 +369,8 @@
               "type": "phishingFlagsFound",
               "anySafeAction": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Smishing (nep-SMS van \"pakketdienst\") ontmaskeren): daarmee prik je door tijdsdruk en vervalste domeinen heen en bescherm je het bedrijfsnetwerk."
         }
       },
       {
@@ -425,7 +430,8 @@
               "type": "phishingFlagsFound",
               "requiredAction": "report_ict"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor ICT-beveiliging (Valse QR-code (Quishing) bij de receptie controleren): daarmee prik je door tijdsdruk en vervalste domeinen heen en bescherm je het bedrijfsnetwerk."
         }
       }
     ]
@@ -565,7 +571,8 @@
                 "redacted": false
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Persoonsgegevens anonimiseren in een klantrapportage): zo voorkom je een AVG-datalek doordat geen enkel direct persoonsgegeven onbedoeld wordt gedeeld."
         }
       },
       {
@@ -633,7 +640,8 @@
                 "redacted": false
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Functionaris Gegevensbescherming (Mogelijk datalek direct melden volgens protocol): zo voorkom je een AVG-datalek doordat geen enkel direct persoonsgegeven onbedoeld wordt gedeeld."
         }
       },
       {
@@ -701,7 +709,8 @@
             "c2": {
               "type": "avgVerified"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Medische en adresgegevens uit stageverslag verwijderen): zo voorkom je een AVG-datalek doordat geen enkel direct persoonsgegeven onbedoeld wordt gedeeld."
         }
       }
     ]
@@ -834,7 +843,8 @@
                 "explanation": "Onjuist: werkbestanden bewaar je veilig in OneDrive of SharePoint met 2FA; losse USB-sticks vergroten juist de kans op verlies en datalekken."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Doel (Eerste AVG-veilige Copilot-prompt schrijven): zo lekken er geen klantnamen, BSN’s of vertrouwelijke gegevens naar een AI-prompt."
         }
       },
       {
@@ -894,7 +904,8 @@
                 "explanation": "Onjuist: phishing komt op elk moment van de dag binnen en wordt tegenwoordig vaak in foutloos Nederlands geschreven."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Foute AI-beweringen (hallucinaties) herkennen): zo voorkom je dat verzonnen AI-feiten ongemerkt in een officieel verslag of klantbericht belanden."
         }
       },
       {
@@ -955,7 +966,8 @@
                 "explanation": "Onjuist: de Auteurswet beschermt ook digitale foto’s, teksten, video’s en infographics op internet."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Juiste licentiekeuze maken bij afbeeldingen van internet): zo voorkom je auteursrechtschending en boetes bij het hergebruiken van online teksten of beelden."
         }
       }
     ]

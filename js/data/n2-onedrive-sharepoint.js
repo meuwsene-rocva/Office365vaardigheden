@@ -154,7 +154,8 @@
               "nameIncludes": "school",
               "area": "onedrive"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Administratiekantoor Amstel (Logische mappenstructuur aanleggen in OneDrive): zo bouwen jij en je collega’s op een vaste mappenstructuur waarin elk bestand direct vindbaar is."
         }
       },
       {
@@ -205,7 +206,8 @@
               "fileId": "f1",
               "folderNameIncludes": "archief"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Administratiekantoor Amstel (Archiefmap aanmaken en oud document verplaatsen): zo bouwen jij en je collega’s op een vaste mappenstructuur waarin elk bestand direct vindbaar is."
         }
       },
       {
@@ -278,7 +280,8 @@
               "fileId": "f2",
               "folderId": "fl-be"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Administratiekantoor Amstel (Losse stagebestanden sorteren in de juiste hoofdmappen): zo staan werkbestanden op de afgesproken team- of archieflocatie in plaats van verspreid in losse mappen."
         }
       }
     ]
@@ -396,7 +399,8 @@
               "includes": "2026",
               "excludes": "oud"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Slordige bestandsnaam omzetten naar standaardnaam zonder spaties): daarmee verdwijnen onduidelijke namen zoals “Document1” en herkent iedereen direct versie en onderwerp."
         }
       },
       {
@@ -454,7 +458,8 @@
               "fileId": "f1",
               "folderId": "fl-f"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Factuur hernoemen met klantnaam en naar map Facturen verplaatsen): daarmee verdwijnen onduidelijke namen zoals “Document1” en herkent iedereen direct versie en onderwerp."
         }
       },
       {
@@ -501,7 +506,8 @@
               "fileId": "f1",
               "folderId": "sp-team"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Versienummer netjes bijwerken en ordenen): daarmee verdwijnen onduidelijke namen zoals “Document1” en herkent iedereen direct versie en onderwerp."
         }
       }
     ]
@@ -664,7 +670,8 @@
               "fileId": "f2",
               "role": "view"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Openbare link met persoonsgegevens direct dichtzetten): daarmee voorkom je een AVG-datalek door bestanden alleen met de juiste doelgroep en rechten te delen."
         }
       },
       {
@@ -709,7 +716,8 @@
               "fileId": "f1",
               "role": "edit"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Projectplan veilig delen binnen de organisatie om samen te werken): daarmee voorkom je een AVG-datalek door bestanden alleen met de juiste doelgroep en rechten te delen."
         }
       },
       {
@@ -755,7 +763,8 @@
               "fileId": "f1",
               "requireExpiry": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Tijdelijke deellink met vervaldatum instellen): daarmee voorkom je een AVG-datalek door bestanden alleen met de juiste doelgroep en rechten te delen."
         }
       }
     ]
@@ -880,7 +889,8 @@
               "type": "fileRestored",
               "fileId": "f2"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Per ongeluk verwijderd bestand herstellen uit de Prullenbak): daarmee red je per ongeluk verwijderde werkdocumenten op tijd uit de Prullenbak."
         }
       },
       {
@@ -926,7 +936,8 @@
               "scope": "org",
               "role": "edit"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Teambestand verplaatsen naar de gedeelde SharePoint-bibliotheek): zo staan werkbestanden op de afgesproken team- of archieflocatie in plaats van verspreid in losse mappen."
         }
       },
       {
@@ -1019,7 +1030,8 @@
               "excludes": "oud",
               "noSpaces": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Vorige versie 1.0 terughalen na foutieve bewerking): zo herstel je foutieve wijzigingen binnen enkele seconden zonder verloren werk opnieuw te maken."
         }
       }
     ]

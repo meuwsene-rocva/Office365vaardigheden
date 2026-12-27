@@ -133,7 +133,8 @@
               "subjectIncludes": "kennismaking",
               "requireSignature": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Amstel Advies (Zakelijke e-mailhandtekening aanmaken en meesturen): zo straalt elke uitgaande e-mail automatisch professionaliteit uit met vaste contactgegevens."
         }
       },
       {
@@ -189,7 +190,8 @@
               "subjectIncludes": "afspraak",
               "bodyMinLength": 30
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Amstel Advies (Beleefde afspraakbevestiging schrijven naar klant): zo komt je e-mail professioneel, foutloos en AVG-veilig (met juiste CC/BCC) bij de ontvangers aan."
         }
       },
       {
@@ -239,7 +241,8 @@
               "emailId": "m1",
               "folder": "Archief"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Amstel Advies (Inkomende klantvraag direct beantwoorden): daarmee ontvangen precies de juiste betrokkenen snel een zakelijk en volledig antwoord."
         }
       }
     ]
@@ -366,7 +369,8 @@
               "requireBcc": true,
               "subjectIncludes": "uitnodiging"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Autoservice West (AVG-veilige groepsmail versturen via BCC): zo komt je e-mail professioneel, foutloos en AVG-veilig (met juiste CC/BCC) bij de ontvangers aan."
         }
       },
       {
@@ -426,7 +430,8 @@
               "requireAttachment": true,
               "requireSignature": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Autoservice West (Offerte-PDF als bijlage meesturen met handtekening): zo komt je e-mail professioneel, foutloos en AVG-veilig (met juiste CC/BCC) bij de ontvangers aan."
         }
       },
       {
@@ -488,7 +493,8 @@
               "type": "phishingReported",
               "emailId": "m1"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Autoservice West (Gevaarlijke .exe-bijlage herkennen en melden): zo verifieer je het echte afzenderdomein achter een vermomde weergavenaam voordat je actie onderneemt."
         }
       }
     ]
@@ -600,7 +606,8 @@
               "emailId": "m1",
               "folder": "Klanten"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Nieuwe map Klanten aanmaken en e-mail verplaatsen): zo archiveer je e-mails gestructureerd per project of afdeling voor snelle opvolging."
         }
       },
       {
@@ -641,7 +648,8 @@
               "emailId": "m1",
               "category": "Belangrijk"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Opvolgvlag en kleurcategorie plaatsen op belangrijk bericht): zo vergeet je belangrijke vervolgacties niet en blijft je opvolglijst actueel."
         }
       },
       {
@@ -682,7 +690,8 @@
               "type": "emailCategorized",
               "emailId": "m1"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Projectteam tegelijk op de hoogte houden met Allen beantwoorden): daarmee ontvangen precies de juiste betrokkenen snel een zakelijk en volledig antwoord."
         }
       }
     ]
@@ -830,7 +839,8 @@
               "notTime": "09:00",
               "requireTeamsLink": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Stagegesprek zonder conflict inplannen in Agenda): zo staat het overleg conflictloos met de juiste tijd, locatie of Teams-link in de agenda."
         }
       },
       {
@@ -905,7 +915,8 @@
               "notTime": "09:00",
               "requireRoom": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Vergaderruimte reserveren in de agenda): zo staat het overleg conflictloos met de juiste tijd, locatie of Teams-link in de agenda."
         }
       },
       {
@@ -967,7 +978,8 @@
               "type": "phishingReported",
               "emailId": "m2"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Phishingmail ontmaskeren via Headers en rapporteren): zo verifieer je het echte afzenderdomein achter een vermomde weergavenaam voordat je actie onderneemt."
         }
       }
     ]

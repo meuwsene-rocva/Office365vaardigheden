@@ -75,7 +75,7 @@
         "id": "n3-onenote-forms-planner-w1-m1",
         "title": "Opdracht 1: Teamnotulen-sectie aanmaken en vergaderdetails koppelen",
         "engine": "productivity",
-        "briefing": "Maak in OneNote een sectie \"Teamnotulen\" aan, open een pagina en klik op \"Vergaderdetails koppelen\" en \"Tag: Taak\".",
+        "briefing": "Op de werkplek bij ICT-servicedesk Westpoort helpt een gestructureerde werkwijze rond “Teamnotulen-sectie aanmaken en vergaderdetails koppelen” om afspraken, feedback en acties scherp te houden. Maak in OneNote een sectie \"Teamnotulen\" aan, open een pagina en klik op \"Vergaderdetails koppelen\" en \"Tag: Taak\".",
         "hint": "Maak eerst de sectie Teamnotulen aan en klik daarna op Vergaderdetails koppelen + Tag: Taak.",
         "checklist": [
           {
@@ -117,14 +117,15 @@
               "tag": "Taak",
               "meetingLinked": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor ICT-servicedesk Westpoort (Teamnotulen-sectie aanmaken en vergaderdetails koppelen): zo orden je notities overzichtelijk per project of stageweek zonder losse papieren aantekeningen."
         }
       },
       {
         "id": "n3-onenote-forms-planner-w1-m2",
         "title": "Opdracht 2: Besluitenlijst uitschrijven met Belangrijk-tag",
         "engine": "productivity",
-        "briefing": "Maak een pagina \"Besluiten_Q3\", noteer minimaal 50 tekens aan concrete vergaderbesluiten en markeer met \"Tag: Belangrijk\".",
+        "briefing": "In de vervolgstap van het praktijkdossier bij ICT-servicedesk Westpoort helpt een gestructureerde werkwijze rond “Besluitenlijst uitschrijven met Belangrijk-tag” om afspraken, feedback en acties scherp te houden. Maak een pagina \"Besluiten_Q3\", noteer minimaal 50 tekens aan concrete vergaderbesluiten en markeer met \"Tag: Belangrijk\".",
         "hint": "Nieuwe pagina \"Besluiten_Q3\" → tekst ≥50 tekens → Tag: Belangrijk.",
         "checklist": [
           {
@@ -167,14 +168,15 @@
               "titleIncludes": "besluiten",
               "tag": "Belangrijk"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor ICT-servicedesk Westpoort (Besluitenlijst uitschrijven met Belangrijk-tag): daarmee blijven vergadernotities en actiepunten gestructureerd en doorzoekbaar voor het hele team."
         }
       },
       {
         "id": "n3-onenote-forms-planner-w1-m3",
         "title": "Opdracht 3: Actiepunten uit OneNote doorzetten naar Planner",
         "engine": "productivity",
-        "briefing": "Zet eerst \"Tag: Taak\" op je OneNote-pagina en maak daarna op tabblad \"Microsoft Planner\" een nieuwe taak aan (totaal ≥2 kaarten) met eigenaar en einddatum.",
+        "briefing": "Voor de definitieve afronding bij ICT-servicedesk Westpoort helpt een gestructureerde werkwijze rond “Actiepunten uit OneNote doorzetten naar Planner” om afspraken, feedback en acties scherp te houden. Zet eerst \"Tag: Taak\" op je OneNote-pagina en maak daarna op tabblad \"Microsoft Planner\" een nieuwe taak aan (totaal ≥2 kaarten) met eigenaar en einddatum.",
         "hint": "Begin in OneNote (Tag: Taak) en schakel daarna naar het tabblad Microsoft Planner.",
         "checklist": [
           {
@@ -255,7 +257,8 @@
               "requireAssignee": true,
               "requireDueDate": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor ICT-servicedesk Westpoort (Actiepunten uit OneNote doorzetten naar Planner): daarmee blijven vergadernotities en actiepunten gestructureerd en doorzoekbaar voor het hele team."
         }
       }
     ]
@@ -380,14 +383,15 @@
               "minCount": 2,
               "requireAllRequired": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Intern formulier opdelen in 2 secties met verplichte vragen): daarmee verzamel je gerichte, gestructureerde antwoorden die direct bruikbaar zijn voor verbeteracties."
         }
       },
       {
         "id": "n3-onenote-forms-planner-w2-m2",
         "title": "Opdracht 2: Invoervalidatie en AVG-organisatiedeling configureren",
         "engine": "productivity",
-        "briefing": "Zet op vraag 1 \"Validatie (1–10)\" aan, beperk delen tot \"Alleen binnen organisatie delen\" en test je formulier door \"Voorbeeld\" te openen, een geldig getal in te vullen en op \"Verzenden\" te klikken.",
+        "briefing": "In de vervolgstap van het praktijkdossier op je stageplek helpt een gestructureerde werkwijze rond “Invoervalidatie en AVG-organisatiedeling configureren” om afspraken, feedback en acties scherp te houden. Zet op vraag 1 \"Validatie (1–10)\" aan, beperk delen tot \"Alleen binnen organisatie delen\" en test je formulier door \"Voorbeeld\" te openen, een geldig getal in te vullen en op \"Verzenden\" te klikken.",
         "hint": "Klik bij vraag 1 op \"⋯ Validatie / Vertakking\" voor Validatie (1–10), open bovenaan \"Verzamelen van antwoorden\" voor \"Alleen personen in mijn organisatie\", open daarna \"Voorbeeld\", vul een geldig testantwoord in (1–10) en klik op \"Verzenden\".",
         "checklist": [
           {
@@ -437,14 +441,15 @@
               "scope": "org",
               "previewSubmitted": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Invoervalidatie en AVG-organisatiedeling configureren): daarmee verzamel je gerichte, gestructureerde antwoorden die direct bruikbaar zijn voor verbeteracties."
         }
       },
       {
         "id": "n3-onenote-forms-planner-w2-m3",
         "title": "Opdracht 3: Antwoorden direct koppelen aan Planner-takenbord",
         "engine": "productivity",
-        "briefing": "Voeg een vervolgvraag toe (≥2 vragen) en activeer \"Resultaten koppelen aan Planner\" zodat inkomende meldingen direct als taak zichtbaar zijn.",
+        "briefing": "Voor de definitieve afronding op je stageplek helpt een gestructureerde werkwijze rond “Antwoorden direct koppelen aan Planner-takenbord” om afspraken, feedback en acties scherp te houden. Voeg een vervolgvraag toe (≥2 vragen) en activeer \"Resultaten koppelen aan Planner\" zodat inkomende meldingen direct als taak zichtbaar zijn.",
         "hint": "Voeg een vraag toe via \"+ Nieuwe toevoegen\" en open bovenaan \"Verzamelen van antwoorden\" (of tab Antwoorden) voor \"Resultaten koppelen aan Planner\".",
         "checklist": [
           {
@@ -484,7 +489,8 @@
               "type": "formsShare",
               "linkedToPlanner": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Antwoorden direct koppelen aan Planner-takenbord): daarmee verzamel je gerichte, gestructureerde antwoorden die direct bruikbaar zijn voor verbeteracties."
         }
       }
     ]
@@ -649,7 +655,8 @@
               "type": "plannerBucket",
               "nameIncludes": "oplevering"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Projectbuckets aanmaken voor Voorbereiding en Oplevering): zo breng je heldere procesfases aan op het teambord zodat iedereen direct de werkstroom ziet."
         }
       },
       {
@@ -747,14 +754,15 @@
               "bucketId": "doing",
               "requireAllChecklistDone": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Taak inrichten met eigenaar, deadline en afgevinkte checklist): daarmee ligt elke taak vast met duidelijke eigenaar, checklist en einddatum."
         }
       },
       {
         "id": "n3-onenote-forms-planner-w3-m3",
         "title": "Opdracht 3: Uitbreiden van de sprint met 2 nieuwe projecttaken",
         "engine": "productivity",
-        "briefing": "Voeg 2 nieuwe taken toe aan het evenementenbord (minimaal 3 taken totaal) en wijs aan een projecttaak direct een eigenaar en einddatum toe.",
+        "briefing": "Voor de definitieve afronding op je stageplek helpt een gestructureerde werkwijze rond “Uitbreiden van de sprint met 2 nieuwe projecttaken” om afspraken, feedback en acties scherp te houden. Voeg 2 nieuwe taken toe aan het evenementenbord (minimaal 3 taken totaal) en wijs aan een projecttaak direct een eigenaar en einddatum toe.",
         "hint": "Klik twee keer op \"+ Taak toevoegen\" en vul daarna bij de nieuwe taak een eigenaar en einddatum in.",
         "checklist": [
           {
@@ -816,7 +824,8 @@
               "requireAssignee": true,
               "requireDueDate": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Uitbreiden van de sprint met 2 nieuwe projecttaken): daarmee ligt elke taak vast met duidelijke eigenaar, checklist en einddatum."
         }
       }
     ]
@@ -964,7 +973,8 @@
               "requireAssignee": true,
               "requireDueDate": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Verlopen knelpunt-taak direct oppakken en herplannen): daarmee voorkom je dat verlopen taken ongemerkt blijven liggen en houd je de teamplanning realistisch."
         }
       },
       {
@@ -1041,14 +1051,15 @@
               "cardId": "k1",
               "bucketId": "done"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Knelpunt volledig afronden met checklistcontrole): daarmee ligt elke taak vast met duidelijke eigenaar, checklist en einddatum."
         }
       },
       {
         "id": "n3-onenote-forms-planner-w4-m3",
         "title": "Opdracht 3: Leerpunten uit knelpuntanalyse vastleggen in OneNote",
         "engine": "productivity",
-        "briefing": "Schakel naar OneNote, maak een pagina \"Knelpuntanalyse\" aan met minimaal 35 tekens verbetervoorstel en markeer met \"Tag: Belangrijk\".",
+        "briefing": "Voor de definitieve afronding op je stageplek helpt een gestructureerde werkwijze rond “Leerpunten uit knelpuntanalyse vastleggen in OneNote” om afspraken, feedback en acties scherp te houden. Schakel naar OneNote, maak een pagina \"Knelpuntanalyse\" aan met minimaal 35 tekens verbetervoorstel en markeer met \"Tag: Belangrijk\".",
         "hint": "OneNote → + Pagina \"Knelpuntanalyse\" → tekst schrijven → Tag: Belangrijk.",
         "checklist": [
           {
@@ -1091,7 +1102,8 @@
               "titleIncludes": "knelpunt",
               "tag": "Belangrijk"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Leerpunten uit knelpuntanalyse vastleggen in OneNote): daarmee blijven vergadernotities en actiepunten gestructureerd en doorzoekbaar voor het hele team."
         }
       }
     ]
@@ -1170,7 +1182,7 @@
         "id": "n3-onenote-forms-planner-w5-m1",
         "title": "Praktijkproef 1: Projectnotulen met vergaderdetails en tag in OneNote",
         "engine": "productivity",
-        "briefing": "Maak in OneNote een sectie \"Klantproject\" aan, koppel vergaderdetails en markeer de pagina met \"Tag: Taak\".",
+        "briefing": "Voor de eindoplevering op je stageplek helpt een gestructureerde werkwijze rond “Praktijkproef 1: Projectnotulen met vergaderdetails en tag in OneNote” om afspraken, feedback en acties scherp te houden. Maak in OneNote een sectie \"Klantproject\" aan, koppel vergaderdetails en markeer de pagina met \"Tag: Taak\".",
         "hint": "OneNote → + Sectie \"Klantproject\" → Vergaderdetails koppelen + Tag: Taak.",
         "checklist": [
           {
@@ -1220,7 +1232,7 @@
         "id": "n3-onenote-forms-planner-w5-m2",
         "title": "Praktijkproef 2: Klantintake-formulier met secties, validatie & koppeling",
         "engine": "productivity",
-        "briefing": "Bouw in Microsoft Forms een formulier met ≥2 secties, ≥2 verplichte vragen, getalvalidatie (1–10), deelbereik organisatie én koppeling aan Planner.",
+        "briefing": "Voor de eindoplevering op je stageplek helpt een gestructureerde werkwijze rond “Praktijkproef 2: Klantintake-formulier met secties, validatie & koppeling” om afspraken, feedback en acties scherp te houden. Bouw in Microsoft Forms een formulier met ≥2 secties, ≥2 verplichte vragen, getalvalidatie (1–10), deelbereik organisatie én koppeling aan Planner.",
         "hint": "Gebruik + Nieuwe toevoegen (+ Sectie / + Vraag), Verplicht, \"⋯ Validatie / Vertakking\" → Validatie (1–10), en bovenaan Verzamelen van antwoorden (Alleen personen in mijn organisatie + Resultaten koppelen aan Planner).",
         "checklist": [
           {

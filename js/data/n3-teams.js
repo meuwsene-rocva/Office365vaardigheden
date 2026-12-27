@@ -75,7 +75,7 @@
         "id": "n3-teams-w1-m1",
         "title": "Opdracht 1: Projectkanaal inrichten en aankondiging met @vermelding plaatsen",
         "engine": "teams",
-        "briefing": "Maak een nieuw kanaal \"Project_Klantbezoek\" aan en plaats daarin een \"Aankondiging (met banner)\" met een @vermelding (≥15 tekens).",
+        "briefing": "Tijdens je stage op het leerbedrijf rekent het projectteam op duidelijke digitale samenwerking rond “Projectkanaal inrichten en aankondiging met @vermelding plaatsen” in Microsoft Teams. Maak een nieuw kanaal \"Project_Klantbezoek\" aan en plaats daarin een \"Aankondiging (met banner)\" met een @vermelding (≥15 tekens).",
         "hint": "Maak linksonder het kanaal \"Project_Klantbezoek\" aan, selecteer dat nieuwe kanaal en kies onderaan Berichttype: Aankondiging + bericht met @Team.",
         "checklist": [
           {
@@ -140,14 +140,15 @@
               "requireMention": true,
               "minLength": 15
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Projectkanaal inrichten en aankondiging met @vermelding plaatsen): zo blijven berichten en bestanden per project of vertrouwelijk onderwerp netjes gescheiden."
         }
       },
       {
         "id": "n3-teams-w1-m2",
         "title": "Opdracht 2: Feedbackthread overzichtelijk houden met gerichte reactie",
         "engine": "teams",
-        "briefing": "Reageer op de projectupdate in de bestaande thread met een concrete actie en @vermelding voor de verantwoordelijke collega.",
+        "briefing": "In de vervolgstap van het praktijkdossier op je stageplek rekent het projectteam op duidelijke digitale samenwerking rond “Feedbackthread overzichtelijk houden met gerichte reactie” in Microsoft Teams. Reageer op de projectupdate in de bestaande thread met een concrete actie en @vermelding voor de verantwoordelijke collega.",
         "hint": "Typ je reactie met @naam direct in de bestaande thread en klik Beantwoorden.",
         "checklist": [
           {
@@ -212,14 +213,15 @@
               "requireMention": true,
               "minLength": 5
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Feedbackthread overzichtelijk houden met gerichte reactie): zo blijft alle afstemming netjes gebundeld onder hetzelfde gesprek in plaats van losse dubbele berichten."
         }
       },
       {
         "id": "n3-teams-w1-m3",
         "title": "Opdracht 3: Teamafspraken vastleggen in Teambeheer",
         "engine": "teams",
-        "briefing": "Ga naar het tabblad \"Teambeheer\", stel de rol- en gastmachtigingen netjes in en leg daarna de teamafspraken & nettiquette voor kanaalgebruik vast.",
+        "briefing": "Voor de definitieve afronding op je stageplek rekent het projectteam op duidelijke digitale samenwerking rond “Teamafspraken vastleggen in Teambeheer” in Microsoft Teams. Ga naar het tabblad \"Teambeheer\", stel de rol- en gastmachtigingen netjes in en leg daarna de teamafspraken & nettiquette voor kanaalgebruik vast.",
         "hint": "Klik op Teambeheer op beide knoppen: rolrechten configureren én teamafspraken vastleggen.",
         "checklist": [
           {
@@ -282,7 +284,8 @@
               "type": "governance",
               "policySaved": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Teamafspraken vastleggen in Teambeheer): daarmee houd je gasttoegang, kanaalrechten en teambeheer veilig en overzichtelijk volgens bedrijfsbeleid."
         }
       }
     ]
@@ -360,7 +363,7 @@
         "id": "n3-teams-w2-m1",
         "title": "Opdracht 1: Projectplanning samen bewerken en vastpinnen als tabblad",
         "engine": "teams",
-        "briefing": "Bewerk op \"Bestanden\" het centrale draaiboek \"Draaiboek_Klantproject_Q3.docx\" samen in Teams en pin het vast als tabblad in het kanaal zodat niemand meer hoeft te zoeken.",
+        "briefing": "Tijdens je stage op het leerbedrijf rekent het projectteam op duidelijke digitale samenwerking rond “Projectplanning samen bewerken en vastpinnen als tabblad” in Microsoft Teams. Bewerk op \"Bestanden\" het centrale draaiboek \"Draaiboek_Klantproject_Q3.docx\" samen in Teams en pin het vast als tabblad in het kanaal zodat niemand meer hoeft te zoeken.",
         "hint": "Klik bij Draaiboek_Klantproject_Q3.docx op \"Samen bewerken\" en \"Vastpinnen als tabblad\".",
         "checklist": [
           {
@@ -432,7 +435,8 @@
               "fileId": "tf1",
               "pinnedAsTab": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Projectplanning samen bewerken en vastpinnen als tabblad): daarmee werkt het team samen in één centrale versie binnen het kanaal in plaats van losse bijlagen."
         }
       },
       {
@@ -502,14 +506,15 @@
               "type": "tabPinned",
               "tabIncludes": "onenote"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Planner en OneNote als kanaal-tabs integreren): zo vindt elk teamlid het belangrijkste bestand of bord met één klik bovenaan het kanaal terug."
         }
       },
       {
         "id": "n3-teams-w2-m3",
         "title": "Opdracht 3: Team informeren via aankondiging over de nieuwe tabs",
         "engine": "teams",
-        "briefing": "Koppel tabblad \"Forms\" bij Bestanden en plaats daarna op Berichten een aankondiging (≥12 tekens) zodat het team de nieuwe tab weet te vinden.",
+        "briefing": "Voor de definitieve afronding bij Bestanden rekent het projectteam op duidelijke digitale samenwerking rond “Team informeren via aankondiging over de nieuwe tabs” in Microsoft Teams. Koppel tabblad \"Forms\" bij Bestanden en plaats daarna op Berichten een aankondiging (≥12 tekens) zodat het team de nieuwe tab weet te vinden.",
         "hint": "Voeg eerst tabblad Forms toe en plaats daarna een Aankondiging.",
         "checklist": [
           {
@@ -573,7 +578,8 @@
               "postType": "announcement",
               "minLength": 12
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Bestanden (Team informeren via aankondiging over de nieuwe tabs): zo vindt elk teamlid het belangrijkste bestand of bord met één klik bovenaan het kanaal terug."
         }
       }
     ]
@@ -715,7 +721,8 @@
               "type": "meetingState",
               "recordingWithConsent": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Lobby activeren en AVG-conforme opname starten): zo verloopt de online vergadering professioneel, veilig en zonder ongewenst schermdelen van privégegevens."
         }
       },
       {
@@ -785,14 +792,15 @@
               "type": "meetingState",
               "scheduledIncludes": "klantoverleg"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Klantvergadering inplannen en voorbereiden): zo verloopt de online vergadering professioneel, veilig en zonder ongewenst schermdelen van privégegevens."
         }
       },
       {
         "id": "n3-teams-w3-m3",
         "title": "Opdracht 3: Breakout rooms voorbereiden voor groepssessie",
         "engine": "teams",
-        "briefing": "Neem deel aan de online workshop, activeer de Lobby en maak \"Breakout rooms\" aan voor de deelgroepen.",
+        "briefing": "Voor de definitieve afronding op je stageplek rekent het projectteam op duidelijke digitale samenwerking rond “Breakout rooms voorbereiden voor groepssessie” in Microsoft Teams. Neem deel aan de online workshop, activeer de Lobby en maak \"Breakout rooms\" aan voor de deelgroepen.",
         "hint": "Vergadering → Deelnemen + Lobby + Ruimten (Breakout rooms).",
         "checklist": [
           {
@@ -856,7 +864,8 @@
               "type": "meetingState",
               "breakoutRoomsCreated": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Breakout rooms voorbereiden voor groepssessie): zo verloopt de online vergadering professioneel, veilig en zonder ongewenst schermdelen van privégegevens."
         }
       }
     ]
@@ -935,7 +944,7 @@
         "id": "n3-teams-w4-m1",
         "title": "Opdracht 1: Schermdeel-hygiëne toepassen tijdens klantdemo",
         "engine": "teams",
-        "briefing": "Neem deel aan de demo-vergadering, demp je microfoon wanneer een collega spreekt en kies via \"Delen → Venster\" voor alleen het app-venster (AVG-veilig) in plaats van het volledige bureaublad.",
+        "briefing": "Tijdens je stage op het leerbedrijf rekent het projectteam op duidelijke digitale samenwerking rond “Schermdeel-hygiëne toepassen tijdens klantdemo” in Microsoft Teams. Neem deel aan de demo-vergadering, demp je microfoon wanneer een collega spreekt en kies via \"Delen → Venster\" voor alleen het app-venster (AVG-veilig) in plaats van het volledige bureaublad.",
         "hint": "Volledig bureaublad delen geeft een privacy-waarschuwing; klik op \"Delen\" en kies \"Venster\".",
         "checklist": [
           {
@@ -1006,14 +1015,15 @@
               "type": "meetingState",
               "shareMode": "window"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Schermdeel-hygiëne toepassen tijdens klantdemo): zo verloopt de online vergadering professioneel, veilig en zonder ongewenst schermdelen van privégegevens."
         }
       },
       {
         "id": "n3-teams-w4-m2",
         "title": "Opdracht 2: Status- en nettiquette-afspraken borgen in Teambeheer",
         "engine": "teams",
-        "briefing": "Ga naar \"Teambeheer\", beperk de rol- en gastmachtigingen voor een overzichtelijk team en leg de teamafspraken voor bereikbaarheid, meldingen en schermdeel-hygiëne vast.",
+        "briefing": "In de vervolgstap van het praktijkdossier op je stageplek rekent het projectteam op duidelijke digitale samenwerking rond “Status- en nettiquette-afspraken borgen in Teambeheer” in Microsoft Teams. Ga naar \"Teambeheer\", beperk de rol- en gastmachtigingen voor een overzichtelijk team en leg de teamafspraken voor bereikbaarheid, meldingen en schermdeel-hygiëne vast.",
         "hint": "Configureer eerst de rolrechten en sla daarna de teamafspraken op in Teambeheer.",
         "checklist": [
           {
@@ -1076,14 +1086,15 @@
               "type": "governance",
               "policySaved": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Status- en nettiquette-afspraken borgen in Teambeheer): daarmee houd je gasttoegang, kanaalrechten en teambeheer veilig en overzichtelijk volgens bedrijfsbeleid."
         }
       },
       {
         "id": "n3-teams-w4-m3",
         "title": "Opdracht 3: Collega’s waarschuwen via aankondiging over privacy bij demo’s",
         "engine": "teams",
-        "briefing": "Plaats op tabblad Berichten een Aankondiging (≥15 tekens) met @Team over veilig venster delen tijdens klantgesprekken.",
+        "briefing": "Voor de definitieve afronding op je stageplek rekent het projectteam op duidelijke digitale samenwerking rond “Collega’s waarschuwen via aankondiging over privacy bij demo’s” in Microsoft Teams. Plaats op tabblad Berichten een Aankondiging (≥15 tekens) met @Team over veilig venster delen tijdens klantgesprekken.",
         "hint": "Berichttype: Aankondiging (met banner), tekst met @Team.",
         "checklist": [
           {
@@ -1148,7 +1159,8 @@
               "requireMention": true,
               "minLength": 8
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Collega’s waarschuwen via aankondiging over privacy bij demo’s): daarmee ontvangt het team een helder, scanbaar bericht op de juiste plek zonder ruis in andere kanalen."
         }
       }
     ]
@@ -1226,7 +1238,7 @@
         "id": "n3-teams-w5-m1",
         "title": "Praktijkproef 1: Projectkanaal aanmaken met aankondiging & @vermelding",
         "engine": "teams",
-        "briefing": "Maak het projectkanaal \"Klantcase_2026\" aan en plaats daar een Aankondiging met @vermelding (≥12 tekens).",
+        "briefing": "Voor de eindoplevering op je stageplek rekent het projectteam op duidelijke digitale samenwerking rond “Praktijkproef 1: Projectkanaal aanmaken met aankondiging & @vermelding” in Microsoft Teams. Maak het projectkanaal \"Klantcase_2026\" aan en plaats daar een Aankondiging met @vermelding (≥12 tekens).",
         "hint": "Maak linksonder het kanaal \"Klantcase_2026\" aan, selecteer dat nieuwe kanaal en plaats daar een Aankondiging met @naam.",
         "checklist": [
           {
@@ -1299,7 +1311,7 @@
         "id": "n3-teams-w5-m2",
         "title": "Praktijkproef 2: Projectbestand pinnen en Planner-tab koppelen",
         "engine": "teams",
-        "briefing": "Bewerk het projectbestand \"Klantcase_Draaiboek_2026.docx\" samen in Teams, pin het vast als tabblad en koppel daarnaast de app \"Planner\" als tabblad.",
+        "briefing": "Voor de eindoplevering op je stageplek rekent het projectteam op duidelijke digitale samenwerking rond “Praktijkproef 2: Projectbestand pinnen en Planner-tab koppelen” in Microsoft Teams. Bewerk het projectbestand \"Klantcase_Draaiboek_2026.docx\" samen in Teams, pin het vast als tabblad en koppel daarnaast de app \"Planner\" als tabblad.",
         "hint": "Bestanden → Samen bewerken + Vastpinnen + nieuw tabblad \"Planner\".",
         "checklist": [
           {
@@ -1372,7 +1384,7 @@
         "id": "n3-teams-w5-m3",
         "title": "Praktijkproef 3: Klantoverleg leiden met lobby, AVG-opname en venster delen",
         "engine": "teams",
-        "briefing": "Open Vergadering: schakel Lobby in, neem deel, vraag toestemming en start de opname, en deel veilig alleen het app-venster.",
+        "briefing": "Voor de Praktijkproef leid je een online klantoverleg waarin externe deelnemers niet ongezien mogen binnenvallen en geen privéscherm zichtbaar mag worden. Open Vergadering, schakel Lobby in, neem deel, vraag toestemming en start de opname, en deel veilig alleen het app-venster.",
         "hint": "Zorg dat je eerst toestemming vraagt vóór \"Opname starten\" en kies \"Delen → Venster\".",
         "checklist": [
           {

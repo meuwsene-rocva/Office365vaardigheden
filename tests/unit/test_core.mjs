@@ -4227,3 +4227,266 @@ describe('Round 10 (R10-5): Curriculum Optimization, Sandbox Presets, Live Werkp
     }
   });
 });
+
+// =============================================================================
+// Round 11 (Fase 2): 375/375 Werkplekterugkoppeling, BPV-Sandboxtransfer & MBO-Sectordomeinen
+// =============================================================================
+describe('Round 11 (Fase 2): Workplace Summaries, BPV Sandbox Transfer & MBO Sector Profiles', () => {
+  it('verifies 375/375 unique workplace completionSummary values and 240/240 N3/N4 two-sentence Situatie + Doel briefings', () => {
+    const dataDir = path.join(ROOT_DIR, 'js', 'data');
+    const dataFiles = fs.readdirSync(dataDir).filter((f) => f.endsWith('.js')).sort();
+    assert.equal(dataFiles.length, 25, 'js/data/ must keep exact 25 module files');
+
+    let totalMissions = 0;
+    let totalChecks = 0;
+    let n3n4Missions = 0;
+    const seenSummaries = new Set();
+
+    for (const file of dataFiles) {
+      const lessons = require(path.join(dataDir, file));
+      for (const lesson of lessons) {
+        for (const m of lesson.missions) {
+          totalMissions += 1;
+          totalChecks += Object.keys((m.config && m.config.checks) || {}).length;
+          const summary = m.config && typeof m.config.completionSummary === 'string'
+            ? m.config.completionSummary.trim()
+            : '';
+          const minLen = lesson.level >= 2 && lesson.week <= 4 ? 60 : 40;
+          assert.ok(
+            summary.length >= minLen,
+            `${m.id} must have a rich workplace config.completionSummary (>= ${minLen} chars), got ${summary.length}`
+          );
+          assert.equal(
+            seenSummaries.has(summary),
+            false,
+            `${m.id} must have a unique mission-specific completionSummary`
+          );
+          seenSummaries.add(summary);
+
+          if (lesson.level === 3 || lesson.level === 4) {
+            n3n4Missions += 1;
+            const parsed = GameCore.parseWerkopdracht(m, lesson);
+            assert.ok(
+              parsed.situatie && parsed.situatie.length >= 20,
+              `${m.id} (N${lesson.level}) must parse a rich Situatie opener`
+            );
+            assert.notEqual(
+              parsed.situatie.trim(),
+              String(lesson.subtitle || '').trim(),
+              `${m.id} (N${lesson.level}) Situatie must come from its own two-sentence briefing, not subtitle fallback`
+            );
+            assert.ok(
+              parsed.doel && parsed.doel.length >= 20,
+              `${m.id} (N${lesson.level}) must retain a concrete Doel sentence`
+            );
+          }
+        }
+      }
+    }
+
+    assert.equal(totalMissions, 375, 'Must verify all 375 missions');
+    assert.equal(seenSummaries.size, 375, 'All 375 missions must have unique completionSummary entries');
+    assert.equal(n3n4Missions, 240, 'Must verify all 240 N3/N4 missions');
+    assert.equal(totalChecks, 814, 'All 814 deterministic validation rules must remain intact');
+  });
+
+  it('verifies all 8 Sandbox BPV-Stageproduct presets start at 0/3 across all 5 sectors and solve cleanly to 3/3 in their real engines', () => {
+    const SectorProfiles = require(path.join(ROOT_DIR, 'js', 'sector-profiles.js'));
+    require(path.join(ROOT_DIR, 'js', 'engines', 'excel-formula.js'));
+    const engines = {
+      word: require(path.join(ROOT_DIR, 'js', 'engines', 'engine-word.js')),
+      excel: require(path.join(ROOT_DIR, 'js', 'engines', 'engine-excel.js')),
+      powerpoint: require(path.join(ROOT_DIR, 'js', 'engines', 'engine-powerpoint.js')),
+      outlook: require(path.join(ROOT_DIR, 'js', 'engines', 'engine-outlook.js')),
+      onedrive: require(path.join(ROOT_DIR, 'js', 'engines', 'engine-onedrive.js')),
+      teams: require(path.join(ROOT_DIR, 'js', 'engines', 'engine-teams.js')),
+      productivity: require(path.join(ROOT_DIR, 'js', 'engines', 'engine-productivity.js')),
+      'security-ai': require(path.join(ROOT_DIR, 'js', 'engines', 'engine-security-ai.js')),
+    };
+
+    const solvers = {
+      word(st) {
+        st.blocks[0].style = 'heading1';
+        st.tables.push({ id: 't1', headers: ['Taak', 'Uren'], rows: [['Overleg', '4'], ['Verslag', '4']] });
+        st.pageNumbers = true;
+      },
+      excel(st) {
+        st.cells.B7 = { raw: '=SOM(B2:B6)', format: 'general' };
+        st.cells.B8 = { raw: '=GEMIDDELDE(B2:B6)', format: 'general' };
+        st.cells.C2.format = 'currency';
+      },
+      powerpoint(st) {
+        st.slides[0].title = 'BPV Eindpresentatie Westpoort';
+        st.slides[0].notes = 'Welkom bij mijn BPV eindpresentatie voor mijn praktijkopleider.';
+        st.slides[1].objects.find((o) => o.type === 'image').altText = 'Foto van mijn stagewerkplek op de afdeling';
+      },
+      outlook(st) {
+        st.signature = 'Met vriendelijke groet, Student Westpoort';
+        st.sentMessages.push({
+          to: 'f.elidrissi@rocva-stage.nl',
+          bcc: '',
+          subject: 'Bevestiging BPV-eindgesprek',
+          body: 'Akkoord!',
+          useSignature: true,
+        });
+        st.events.push({
+          id: 'ev2',
+          title: 'BPV Eindgesprek',
+          date: '2026-06-22',
+          time: '14:00',
+          room: '',
+          attendees: 'f.elidrissi@rocva-stage.nl',
+          teamsLink: true,
+          recurring: false,
+        });
+      },
+      onedrive(st) {
+        st.folders.push({ id: 'f-bewijs', name: '03_Bewijsstukken', area: 'onedrive', parentId: 'root' });
+        st.files[0].name = 'BPV_Stageverslag_definitief.docx';
+        st.files[0].share.scope = 'org';
+      },
+      teams(st) {
+        st.threads.push({
+          id: 'th2',
+          channelId: 'bpv',
+          author: 'Student',
+          type: 'post',
+          text: '@Praktijkopleider Mijn BPV-update staat klaar.',
+          replies: [],
+        });
+        st.files[0].edited = true;
+        st.meeting.joined = true;
+        st.meeting.micMuted = true;
+      },
+      productivity(st) {
+        st.onenote.sections[0].pages[0].tags.push('Taak');
+        st.forms.questions.push({ id: 'q2', text: 'Wat is een leerpunt?', qType: 'text', required: true });
+        st.planner.cards[0].bucketId = 'done';
+      },
+      'security-ai'(st) {
+        st.avg.spans.forEach((s) => {
+          if (s.isPii) {
+            s.redacted = true;
+          }
+        });
+        st.avg.verified = true;
+        st.copilot.aiLabelAdded = true;
+      },
+    };
+
+    const sectorIds = SectorProfiles.SECTOR_PROFILES.map((p) => p.id);
+    assert.deepEqual(sectorIds, ['algemeen', 'techniek-logistiek', 'zorg-welzijn', 'economie-retail', 'ict-creatief']);
+
+    for (const eng of Object.keys(engines)) {
+      const presets = GameCore.getSandboxPresetsForEngine(eng);
+      assert.ok(
+        presets.some((p) => p.id === 'bpv' && p.label.includes('BPV')),
+        `${eng} must expose a bpv preset in getSandboxPresetsForEngine`
+      );
+      const bpvCard = GameCore.getSandboxBpvCard(eng, 'zorg-welzijn');
+      assert.ok(bpvCard && bpvCard.title && bpvCard.deliverable, `${eng} must provide a BPV transfer card`);
+      assert.equal(bpvCard.prompts.length, 3, `${eng} BPV card must provide 3 stagegesprek prompts`);
+
+      for (const sec of sectorIds) {
+        const lesson = GameCore.buildSandboxLesson(eng, { preset: 'bpv', sector: sec });
+        assert.equal(lesson.sandboxPreset, 'bpv');
+        const m = lesson.missions[0];
+        const st = engines[eng].createInitialState(m.config);
+        const ev0 = engines[eng].evaluateMission(st, m.config);
+        const sm0 = ev0.statusMap || ev0;
+        assert.equal(Object.keys(sm0).length, 3, `${eng} (${sec}) BPV preset must define 3 checks`);
+        assert.equal(
+          Object.values(sm0).filter(Boolean).length,
+          0,
+          `${eng} (${sec}) BPV preset must start with 0/3 checks passed`
+        );
+      }
+
+      const solveLesson = GameCore.buildSandboxLesson(eng, { preset: 'bpv', sector: 'techniek-logistiek' });
+      const solveMission = solveLesson.missions[0];
+      const solveState = engines[eng].createInitialState(solveMission.config);
+      solvers[eng](solveState);
+      const ev1 = engines[eng].evaluateMission(solveState, solveMission.config);
+      const sm1 = ev1.statusMap || ev1;
+      assert.equal(
+        Object.values(sm1).every(Boolean),
+        true,
+        `${eng} BPV preset must solve cleanly to 3/3`
+      );
+    }
+  });
+
+  it('verifies SectorProfiles API, SafeStorage round-trip/reset, byte-identical algemeen embed URLs, and HTML/CSS guardrails', () => {
+    const SectorProfiles = require(path.join(ROOT_DIR, 'js', 'sector-profiles.js'));
+    assert.equal(SectorProfiles.normalizeSectorId('unknown'), 'algemeen');
+    assert.equal(SectorProfiles.normalizeSectorId('ZORG-WELZIJN'), 'zorg-welzijn');
+    assert.equal(SectorProfiles.getSectorContextForEngine('algemeen', 'word'), null);
+
+    const allEngines = ['word', 'excel', 'powerpoint', 'outlook', 'onedrive', 'teams', 'productivity', 'security-ai'];
+    for (const sec of ['techniek-logistiek', 'zorg-welzijn', 'economie-retail', 'ict-creatief']) {
+      for (const eng of allEngines) {
+        const ctx = SectorProfiles.getSectorContextForEngine(sec, eng);
+        assert.ok(ctx && ctx.company && ctx.docExample && ctx.qualityFocus && ctx.bpvQuestion, `${sec}/${eng} must provide full context`);
+      }
+    }
+
+    assert.equal(
+      SectorProfiles.applySectorToUrl('les.html?sandbox=word', 'algemeen'),
+      'les.html?sandbox=word',
+      'algemeen must leave URLs byte-identical'
+    );
+    assert.equal(
+      SectorProfiles.applySectorToUrl('les.html?sandbox=word', 'zorg-welzijn'),
+      'les.html?sandbox=word&sector=zorg-welzijn'
+    );
+    assert.equal(
+      SectorProfiles.applySectorToUrl('javascript:alert(1)', 'zorg-welzijn'),
+      '',
+      'applySectorToUrl must block javascript: URLs'
+    );
+
+    const store = createStorage(createMockBackend());
+    assert.equal(SectorProfiles.getActiveSector(store, ''), 'algemeen');
+    SectorProfiles.saveActiveSector(store, 'economie-retail');
+    assert.equal(SectorProfiles.getActiveSector(store, ''), 'economie-retail');
+    assert.equal(SectorProfiles.getActiveSector(store, '?sector=ict-creatief'), 'ict-creatief');
+    store.resetAll();
+    assert.equal(SectorProfiles.getActiveSector(store, ''), 'algemeen', 'resetAll must clear saved sector_profile');
+
+    const sampleLesson = CURRICULUM.getLesson('n2-excel-w1');
+    const baseDefault = PortalApp.buildLessonEmbedUrl(sampleLesson, '', 'standalone', false);
+    const algDefault = PortalApp.buildLessonEmbedUrl(sampleLesson, '', 'standalone', false, 'algemeen');
+    assert.equal(algDefault, baseDefault, 'Default algemeen embed URL must be 100% byte-identical');
+    assert.equal(algDefault.includes('sector='), false);
+    const zorgPlayer = PortalApp.buildLessonEmbedUrl(sampleLesson, '', 'player', false, 'zorg-welzijn');
+    assert.equal(zorgPlayer, 'les.html?id=n2-excel-w1&embed=true&lock=1&sector=zorg-welzijn');
+
+    // HTML & CSS structural invariants
+    for (const page of ['index.html', 'docent.html', 'embed.html', 'les.html']) {
+      const html = fs.readFileSync(path.join(ROOT_DIR, page), 'utf8');
+      const secPos = html.indexOf('src="js/sector-profiles.js"');
+      assert.ok(secPos !== -1, `${page} must load js/sector-profiles.js`);
+      const nextScript = page === 'les.html' ? 'src="js/game-core.js"' : 'src="js/portal.js"';
+      assert.ok(secPos < html.indexOf(nextScript), `${page} must load js/sector-profiles.js before ${nextScript}`);
+    }
+
+    const embedHtml = fs.readFileSync(path.join(ROOT_DIR, 'embed.html'), 'utf8');
+    const embedSelects = (embedHtml.match(/<select\b/gi) || []).length;
+    assert.equal(embedSelects, 4, 'embed.html must preserve exact 4 <select> controls');
+    assert.ok(embedHtml.indexOf('src="js/qr-svg.js"') < embedHtml.indexOf('src="js/portal.js"'));
+
+    const docentHtml = fs.readFileSync(path.join(ROOT_DIR, 'docent.html'), 'utf8');
+    const beforeLesplannen = docentHtml.slice(0, docentHtml.indexOf('id="lesplannen-overzicht"'));
+    assert.equal((beforeLesplannen.match(/<select\b/gi) || []).length, 0, 'docent.html must keep 0 <select> elements before #lesplannen-overzicht');
+
+    const gameCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'game-ui.css'), 'utf8');
+    const portalCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'portal.css'), 'utf8');
+    for (const [name, css] of [['game-ui.css', gameCss], ['portal.css', portalCss]]) {
+      assert.equal(/url\s*\(/i.test(css), false, `${name} must contain zero url() calls`);
+      assert.equal(/@import\b/i.test(css), false, `${name} must contain zero @import rules`);
+    }
+    assert.ok(gameCss.includes('#app[data-sandbox-bpv-print="true"] [data-panel="sandbox-bpv-print"]'));
+    assert.ok(portalCss.includes('.sector-pill[aria-pressed="true"]'));
+    assert.ok(portalCss.includes('.sandbox-bpv-chip'));
+  });
+});

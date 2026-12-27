@@ -4700,6 +4700,161 @@ body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
   word-spacing: normal;
 }
 
+/* --------------------------------------------------------------------------
+   11b. MBO Sector Context Card & Sandbox BPV Transfer Card (Fase 2)
+   -------------------------------------------------------------------------- */
+.sector-context-card {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid #CBD5E1;
+  border-left: 4px solid var(--sector-accent, #1B1918);
+  border-radius: 10px;
+  background-color: #F8FAFC;
+  color: #1B1918;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sector-context-card[hidden],
+.sandbox-bpv-card[hidden] {
+  display: none !important;
+}
+
+.sector-context-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sector-context-card__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background-color: var(--sector-accent, #1B1918);
+  color: #FFFFFF;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.sector-context-card__company {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.sector-context-card__doc,
+.sector-context-card__focus {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  color: #1B1918;
+}
+
+.sector-context-card__focus {
+  color: #334155;
+}
+
+.sandbox-bpv-card {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid #CBD5E1;
+  border-left: 4px solid #ED1A3B;
+  border-radius: 12px;
+  background-color: #FFFFFF;
+  color: #1B1918;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sandbox-bpv-card__head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sandbox-bpv-card__badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background-color: #FEE2E2;
+  color: #991B1B;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.sandbox-bpv-card__title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #1B1918;
+}
+
+.sandbox-bpv-card__deliverable {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.48;
+  color: #1B1918;
+}
+
+.sandbox-bpv-card__prompts {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #334155;
+}
+
+.sandbox-bpv-card__label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1B1918;
+}
+
+.sandbox-bpv-card__note {
+  width: 100%;
+  min-height: 76px;
+  padding: 8px 10px;
+  border: 1px solid #94A3B8;
+  border-radius: 8px;
+  background-color: #FFFFFF;
+  color: #1B1918;
+  font: inherit;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.sandbox-bpv-card__note:focus-visible {
+  outline: 3px solid #005A9E;
+  outline-offset: 2px;
+}
+
+.sandbox-bpv-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sandbox-bpv-card__actions .shell-btn {
+  min-height: 44px;
+}
+
+.sandbox-bpv-print {
+  display: none;
+}
+
 /* Screen-Only Leescomfort Rules (100% isolated from A4 print PDFs & simulators) */
 @media screen {
   html[data-reading-large="true"] .shell-sidebar,
@@ -4715,13 +4870,16 @@ body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
   html[data-reading-large="true"] .leescomfort-panel,
   html[data-reading-large="true"] .reset-confirm-bar,
   html[data-reading-large="true"] .draft-restored-bar,
-  html[data-reading-large="true"] .sandbox-sidebar-switcher {
+  html[data-reading-large="true"] .sandbox-sidebar-switcher,
+  html[data-reading-large="true"] .sector-context-card,
+  html[data-reading-large="true"] .sandbox-bpv-card {
     font-size: 1.08rem;
   }
 
   html[data-reading-large="true"] .mission-briefing__title,
   html[data-reading-large="true"] .leescomfort-panel__title,
-  html[data-reading-large="true"] .shell-tour-card__title {
+  html[data-reading-large="true"] .shell-tour-card__title,
+  html[data-reading-large="true"] .sandbox-bpv-card__title {
     font-size: 1.2rem;
   }
 
@@ -4739,6 +4897,10 @@ body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
 
   html[data-reading-large="true"] .mission-briefing__situatie-text,
   html[data-reading-large="true"] .mission-briefing__goal-text,
+  html[data-reading-large="true"] .sector-context-card__doc,
+  html[data-reading-large="true"] .sector-context-card__focus,
+  html[data-reading-large="true"] .sandbox-bpv-card__deliverable,
+  html[data-reading-large="true"] .sandbox-bpv-card__prompts,
   html[data-reading-large="true"] .hint-ladder__text,
   html[data-reading-large="true"] .mission-takeaway__result,
   html[data-reading-large="true"] .mission-takeaway__goal,
@@ -4770,7 +4932,9 @@ body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
   html[data-reading-dyslexia="true"] .leescomfort-panel,
   html[data-reading-dyslexia="true"] .reset-confirm-bar,
   html[data-reading-dyslexia="true"] .draft-restored-bar,
-  html[data-reading-dyslexia="true"] .sandbox-sidebar-switcher {
+  html[data-reading-dyslexia="true"] .sandbox-sidebar-switcher,
+  html[data-reading-dyslexia="true"] .sector-context-card,
+  html[data-reading-dyslexia="true"] .sandbox-bpv-card {
     font-family: 'Verdana', 'Trebuchet MS', 'Segoe UI', Arial, sans-serif;
     letter-spacing: 0.035em;
     word-spacing: 0.12em;
@@ -4788,7 +4952,9 @@ body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
   html[data-reading-dyslexia="true"] .focus-progress-bar,
   html[data-reading-dyslexia="true"] .shell-tour-card,
   html[data-reading-dyslexia="true"] .leescomfort-panel,
-  html[data-reading-dyslexia="true"] .sandbox-sidebar-switcher {
+  html[data-reading-dyslexia="true"] .sandbox-sidebar-switcher,
+  html[data-reading-dyslexia="true"] .sector-context-card,
+  html[data-reading-dyslexia="true"] .sandbox-bpv-card {
     background-color: #FAF8F4;
     color: #1B1918;
   }
@@ -4803,7 +4969,7 @@ body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
 }
 
 /* --------------------------------------------------------------------------
-   12. Print Styles (@media print — A4 Portrait Certificate, Open Lesplan & Locked Notice)
+   12. Print Styles (@media print — A4 Portrait Certificate, Open Lesplan, Sandbox BPV Card & Locked Notice)
    -------------------------------------------------------------------------- */
 @media print {
   @page {
@@ -4834,6 +5000,8 @@ body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
   [data-panel="focus-progress"],
   [data-panel="draft-restored"],
   [data-panel="reset-confirm"],
+  [data-panel="sandbox-bpv-card"],
+  .sandbox-bpv-print,
   .shell-fallback,
   .shell-loading,
   .certificate-card__form,
@@ -4843,6 +5011,109 @@ body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
   [data-panel="certificate"][data-unlocked="false"],
   .no-print {
     display: none !important;
+  }
+
+  #app[data-sandbox-bpv-print="true"] [data-panel="lesplan"],
+  #app[data-sandbox-bpv-print="true"] [data-panel="certificate"],
+  #app[data-sandbox-bpv-print="true"] .print-locked-notice {
+    display: none !important;
+  }
+
+  #app[data-sandbox-bpv-print="true"] [data-panel="sandbox-bpv-print"] {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .sandbox-bpv-print__card {
+    padding: 12mm 12mm !important;
+    border: 1.5pt solid #1B1918 !important;
+    border-top: 6pt solid #ED1A3B !important;
+    background-color: #FFFFFF !important;
+    color: #1B1918 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .sandbox-bpv-print__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8mm;
+    margin-bottom: 5mm;
+    padding-bottom: 3mm;
+    border-bottom: 1pt solid #CBD5E1;
+  }
+
+  .sandbox-bpv-print__head .rocva-logo {
+    width: 210px;
+    height: auto;
+  }
+
+  .sandbox-bpv-print__date {
+    font-size: 9pt;
+    font-weight: 700;
+    color: #475569;
+  }
+
+  .sandbox-bpv-print__title {
+    margin: 0 0 2.5mm;
+    font-size: 15pt;
+    color: #1B1918;
+  }
+
+  .sandbox-bpv-print__meta {
+    margin: 0 0 4.5mm;
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: #334155;
+  }
+
+  .sandbox-bpv-print__deliverable {
+    margin: 0 0 5mm;
+    padding: 3.5mm 4mm;
+    background-color: #F8FAFC;
+    border-left: 3pt solid #ED1A3B;
+    font-size: 10pt;
+    line-height: 1.48;
+  }
+
+  .sandbox-bpv-print__sub {
+    margin: 4mm 0 2mm;
+    font-size: 10.5pt;
+    color: #1B1918;
+  }
+
+  .sandbox-bpv-print__list {
+    margin: 0 0 5mm;
+    padding-left: 5.5mm;
+    font-size: 9.5pt;
+    line-height: 1.5;
+  }
+
+  .sandbox-bpv-print__list li {
+    margin-bottom: 2mm;
+  }
+
+  .sandbox-bpv-print__note {
+    margin: 0 0 6mm;
+    min-height: 28mm;
+    padding: 3.5mm 4mm;
+    border: 1pt solid #94A3B8;
+    background-color: #FFFFFF;
+    font-size: 9.5pt;
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+
+  .sandbox-bpv-print__foot {
+    margin: 0;
+    padding-top: 3mm;
+    border-top: 0.75pt solid #CBD5E1;
+    font-size: 8pt;
+    color: #475569;
   }
 
   [data-panel="certificate"][data-unlocked="true"] {

@@ -118,7 +118,8 @@
               "count": 2,
               "style": "heading1"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Wijkteam Gezond West (Stijlset Zakelijk toepassen en koppen uniformeren): zo sluit de pagina-indeling netjes aan op print- en rapportage-eisen zonder afgeknipte tekst of tabellen."
         }
       },
       {
@@ -166,7 +167,8 @@
               "blockId": "b3",
               "style": "heading2"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Wijkteam Gezond West (Opmaak kopiëren gebruiken op subkoppen): zo kopieer je opmaak consistent over alinea’s zonder handmatige stijlverschillen."
         }
       },
       {
@@ -219,7 +221,8 @@
               "minReplacements": 2,
               "docTextIncludes": "Wijkteam Gezond West"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Wijkteam Gezond West (Afdelingsnaam batchgewijs bijwerken via Zoeken en vervangen): daarmee zijn verouderde of onjuiste gegevens volledig uit het document verwijderd."
         }
       }
     ]
@@ -344,7 +347,8 @@
               "type": "layout",
               "columns": 2
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Vakbladartikel indelen in 2 kolommen met sectie-einde): zo sluit de pagina-indeling netjes aan op print- en rapportage-eisen zonder afgeknipte tekst of tabellen."
         }
       },
       {
@@ -393,14 +397,15 @@
               "type": "layout",
               "hasSectionBreak": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Liggende bijlagesectie met smalle marges configureren): zo sluit de pagina-indeling netjes aan op print- en rapportage-eisen zonder afgeknipte tekst of tabellen."
         }
       },
       {
         "id": "n3-word-w2-m3",
         "title": "Opdracht 3: Dynamische kop- en voettekst met paginanummers toevoegen",
         "engine": "word",
-        "briefing": "Zet via Invoegen \"Portfolio 2026\" in de koptekst, \"MBO College Westpoort\" in de voettekst en activeer paginanummering.",
+        "briefing": "Voor de definitieve afronding op je stageplek ligt een conceptdocument klaar dat voor “Dynamische kop- en voettekst met paginanummers toevoegen” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Zet via Invoegen \"Portfolio 2026\" in de koptekst, \"MBO College Westpoort\" in de voettekst en activeer paginanummering.",
         "hint": "Tabblad Invoegen → Koptekst opslaan, Voettekst opslaan en Paginanummer aanzetten.",
         "checklist": [
           {
@@ -442,7 +447,8 @@
               "footerIncludes": "westpoort",
               "pageNumbers": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Dynamische kop- en voettekst met paginanummers toevoegen): daarmee blijven paginanummers en documentgegevens ook bij losse geprinte pagina’s altijd herkenbaar."
         }
       }
     ]
@@ -563,14 +569,15 @@
               "type": "references",
               "hasToc": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Kopstijlen instellen en automatische inhoudsopgave genereren): daarmee krijgt het rapport een heldere koppenstructuur voor snelle navigatie en automatische inhoudsopgave."
         }
       },
       {
         "id": "n3-word-w3-m2",
         "title": "Opdracht 2: Voetnoten en bronvermelding toevoegen bij cijfers",
         "engine": "word",
-        "briefing": "Voeg op tabblad \"Verwijzingen\" een verklarende voetnoot toe bij de cijfers en voeg één APA-bronvermelding (bijv. \"CBS, 2026\") toe.",
+        "briefing": "In de vervolgstap van het praktijkdossier op je stageplek ligt een conceptdocument klaar dat voor “Voetnoten en bronvermelding toevoegen bij cijfers” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Voeg op tabblad \"Verwijzingen\" een verklarende voetnoot toe bij de cijfers en voeg één APA-bronvermelding (bijv. \"CBS, 2026\") toe.",
         "hint": "Open Verwijzingen, typ een voetnoot en klik op \"Voetnoot invoegen\"; typ daarna een bron en klik op \"Citaat (APA)\".",
         "checklist": [
           {
@@ -616,14 +623,15 @@
               "type": "references",
               "minCitations": 1
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Voetnoten en bronvermelding toevoegen bij cijfers): daarmee werken inhoudsopgave, voetnoten en bronvermelding automatisch mee bij elke documentwijziging."
         }
       },
       {
         "id": "n3-word-w3-m3",
         "title": "Opdracht 3: Toegankelijke datatabel uitbreiden met samenvatting",
         "engine": "word",
-        "briefing": "Voeg via Invoegen een nieuwe rij toe aan de KPI-tabel, vul daarin het trefwoord \"Totaal\" in en sla het rapport op in de stijlset \"Modern\".",
+        "briefing": "Voor de definitieve afronding op je stageplek ligt een conceptdocument klaar dat voor “Toegankelijke datatabel uitbreiden met samenvatting” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Voeg via Invoegen een nieuwe rij toe aan de KPI-tabel, vul daarin het trefwoord \"Totaal\" in en sla het rapport op in de stijlset \"Modern\".",
         "hint": "Klik bij Invoegen op \"Tabel ▾ → + Rij toevoegen\", typ \"Totaal\" in een cel en kies bij Ontwerpen de stijlset \"Modern\".",
         "checklist": [
           {
@@ -688,7 +696,8 @@
               "type": "layout",
               "styleSet": "modern"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Toegankelijke datatabel uitbreiden met samenvatting): daarmee blijven cijfers en werkafspraken strak uitgelijnd in een professionele tabel."
         }
       }
     ]
@@ -826,14 +835,15 @@
                 "rev2": "rejected"
               }
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Track Changes inschakelen en collega-revisies afhandelen): daarmee blijven revisies en feedback aantoonbaar vastgelegd zonder dat definitieve tekst ongezien verandert."
         }
       },
       {
         "id": "n3-word-w4-m2",
         "title": "Opdracht 2: Feedbackopmerking plaatsen en bestaande opmerking oplossen",
         "engine": "word",
-        "briefing": "Los de bestaande opmerking van je collega op en voeg een nieuwe opmerking toe bij alinea 1 via tabblad Controleren.",
+        "briefing": "In de vervolgstap van het praktijkdossier op je stageplek ligt een conceptdocument klaar dat voor “Feedbackopmerking plaatsen en bestaande opmerking oplossen” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Los de bestaande opmerking van je collega op en voeg een nieuwe opmerking toe bij alinea 1 via tabblad Controleren.",
         "hint": "Klik op \"Oplossen\" bij de bestaande opmerking, typ daarna een nieuwe opmerking op Controleren en klik op \"Nieuwe opmerking\".",
         "checklist": [
           {
@@ -883,7 +893,8 @@
               "type": "review",
               "minResolvedComments": 1
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Feedbackopmerking plaatsen en bestaande opmerking oplossen): daarmee blijven revisies en feedback aantoonbaar vastgelegd zonder dat definitieve tekst ongezien verandert."
         }
       },
       {
@@ -961,7 +972,8 @@
               "type": "formsProtection",
               "exportedPdf": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (AVG-Documentcontrole & alt-tekst oplossen vóór PDF-export): zo voorkom je dat verborgen auteurgegevens of oude opmerkingen onbedoeld extern worden meegestuurd."
         }
       }
     ]
@@ -1043,7 +1055,7 @@
         "id": "n3-word-w5-m1",
         "title": "Praktijkproef MO-110 (1): Adviesrapport met stijlset, koppen en inhoudsopgave",
         "engine": "word",
-        "briefing": "Maak het directie-adviesrapport voor vestiging Westpoort verzendklaar in de stijlset \"ROCvA Huisstijl\", structureer beide hoofdstuktitels (alinea 1 en 2) als \"Kop 1\" en voeg een automatische inhoudsopgave toe zodat de directie direct per hoofdstuk kan navigeren.",
+        "briefing": "Voor de eindoplevering op je stageplek ligt een conceptdocument klaar dat voor “Praktijkproef MO-110 (1): Adviesrapport met stijlset, koppen en inhoudsopgave” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Maak het directie-adviesrapport voor vestiging Westpoort verzendklaar in de stijlset \"ROCvA Huisstijl\", structureer beide hoofdstuktitels (alinea 1 en 2) als \"Kop 1\" en voeg een automatische inhoudsopgave toe zodat de directie direct per hoofdstuk kan navigeren.",
         "hint": "Ontwerpen → ROCvA Huisstijl, Start → Kop 1 op alinea 1 en 2, Verwijzingen → Automatische inhoudsopgave.",
         "checklist": [
           {
@@ -1105,7 +1117,7 @@
         "id": "n3-word-w5-m2",
         "title": "Praktijkproef MO-110 (2): Sectie-einde, 2 kolommen en voetnoot",
         "engine": "word",
-        "briefing": "Voeg op Indeling een sectie-einde toe, zet de tekst in 2 kolommen en plaats op Verwijzingen minimaal één onderbouwende voetnoot.",
+        "briefing": "Voor de eindoplevering op je stageplek ligt een conceptdocument klaar dat voor “Praktijkproef MO-110 (2): Sectie-einde, 2 kolommen en voetnoot” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Voeg op Indeling een sectie-einde toe, zet de tekst in 2 kolommen en plaats op Verwijzingen minimaal één onderbouwende voetnoot.",
         "hint": "Gebruik tabblad Indeling (Sectie-einde + 2 Kolommen) en tabblad Verwijzingen (Voetnoot invoegen).",
         "checklist": [
           {

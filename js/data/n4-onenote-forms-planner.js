@@ -124,14 +124,15 @@
               "minCount": 1,
               "requireBranching": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Dynamisch intakeformulier met vertakkingslogica bouwen): daarmee verzamel je gerichte, gestructureerde antwoorden die direct bruikbaar zijn voor verbeteracties."
         }
       },
       {
         "id": "n4-onenote-forms-planner-w1-m2",
         "title": "Opdracht 2: Branching-paden testen en AVG-deling beperken",
         "engine": "productivity",
-        "briefing": "Stel getalvalidatie (1–10) in op vraag 1, zet het formulier op \"Alleen binnen organisatie delen\" en test de vertakking door \"Voorbeeld\" te openen, een testantwoord (1–10) in te vullen en op \"Verzenden\" te klikken.",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf helpt een gestructureerde werkwijze rond “Branching-paden testen en AVG-deling beperken” om afspraken, feedback en acties scherp te houden. Stel getalvalidatie (1–10) in op vraag 1, zet het formulier op \"Alleen binnen organisatie delen\" en test de vertakking door \"Voorbeeld\" te openen, een testantwoord (1–10) in te vullen en op \"Verzenden\" te klikken.",
         "hint": "Klik op vraag 1 op \"⋯ Validatie / Vertakking\" voor Validatie (1–10), open bovenaan \"Verzamelen van antwoorden\" voor \"Alleen personen in mijn organisatie\", open daarna \"Voorbeeld\", vul een geldig testantwoord in en klik op \"Verzenden\".",
         "checklist": [
           {
@@ -186,14 +187,15 @@
               "scope": "org",
               "previewSubmitted": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Branching-paden testen en AVG-deling beperken): daarmee verzamel je gerichte, gestructureerde antwoorden die direct bruikbaar zijn voor verbeteracties."
         }
       },
       {
         "id": "n4-onenote-forms-planner-w1-m3",
         "title": "Opdracht 3: Vertakte meldingen doorzetten naar Planner-keten",
         "engine": "productivity",
-        "briefing": "Activeer zowel vertakkingslogica als \"Resultaten koppelen aan Planner\" zodat spoedmeldingen direct een taak triggeren.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf helpt een gestructureerde werkwijze rond “Vertakte meldingen doorzetten naar Planner-keten” om afspraken, feedback en acties scherp te houden. Activeer zowel vertakkingslogica als \"Resultaten koppelen aan Planner\" zodat spoedmeldingen direct een taak triggeren.",
         "hint": "Klik op een vraag op \"⋯ Validatie / Vertakking\" voor Vertakking instellen en open bovenaan \"Verzamelen van antwoorden\" (of tab Antwoorden) voor \"Resultaten koppelen aan Planner\".",
         "checklist": [
           {
@@ -246,7 +248,8 @@
               "type": "formsShare",
               "linkedToPlanner": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Vertakte meldingen doorzetten naar Planner-keten): daarmee verzamel je gerichte, gestructureerde antwoorden die direct bruikbaar zijn voor verbeteracties."
         }
       }
     ]
@@ -325,7 +328,7 @@
         "id": "n4-onenote-forms-planner-w2-m1",
         "title": "Opdracht 1: SLA-bucket inrichten en inkomende melding prioriteren",
         "engine": "productivity",
-        "briefing": "Maak in Planner een bucket \"SLA_Prio1\" aan, wijs de binnengekomen melding \"Storing kassasysteem filiaal West\" toe aan een eigenaar met deadline en verplaats deze naar de nieuwe SLA-bucket.",
+        "briefing": "Binnen jouw afdeling op het leerbedrijf helpt een gestructureerde werkwijze rond “SLA-bucket inrichten en inkomende melding prioriteren” om afspraken, feedback en acties scherp te houden. Maak in Planner een bucket \"SLA_Prio1\" aan, wijs de binnengekomen melding \"Storing kassasysteem filiaal West\" toe aan een eigenaar met deadline en verplaats deze naar de nieuwe SLA-bucket.",
         "hint": "+ Bucket \"SLA_Prio1\", selecteer \"Storing kassasysteem filiaal West\", kies bucket SLA_Prio1 + eigenaar + datum → Taak opslaan.",
         "checklist": [
           {
@@ -415,14 +418,15 @@
               "requireAssignee": true,
               "requireDueDate": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (SLA-bucket inrichten en inkomende melding prioriteren): zo breng je heldere procesfases aan op het teambord zodat iedereen direct de werkstroom ziet."
         }
       },
       {
         "id": "n4-onenote-forms-planner-w2-m2",
         "title": "Opdracht 2: Forms-koppeling en testinzending valideren",
         "engine": "productivity",
-        "briefing": "Schakel naar Microsoft Forms, koppel de resultaten van het SLA-intakeformulier aan Planner en test de stroom door \"Voorbeeld\" te openen, een testantwoord in te vullen en op \"Verzenden\" te klikken.",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf helpt een gestructureerde werkwijze rond “Forms-koppeling en testinzending valideren” om afspraken, feedback en acties scherp te houden. Schakel naar Microsoft Forms, koppel de resultaten van het SLA-intakeformulier aan Planner en test de stroom door \"Voorbeeld\" te openen, een testantwoord in te vullen en op \"Verzenden\" te klikken.",
         "hint": "Open in Microsoft Forms \"Verzamelen van antwoorden\" voor \"Resultaten koppelen aan Planner\"; open daarna \"Voorbeeld\", vul een testantwoord in en klik op \"Verzenden\".",
         "checklist": [
           {
@@ -474,7 +478,8 @@
               "type": "formsShare",
               "previewSubmitted": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Forms-koppeling en testinzending valideren): zo deel je het formulier alleen met de juiste doelgroep en voorkom je dat interne gegevens publiek lekken."
         }
       },
       {
@@ -552,7 +557,8 @@
               "requireDueDate": true,
               "requireAllChecklistDone": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Verlopen SLA-melding wegwerken zonder achterstand): daarmee voorkom je dat verlopen taken ongemerkt blijven liggen en houd je de teamplanning realistisch."
         }
       }
     ]
@@ -672,14 +678,15 @@
               "type": "onenoteSection",
               "nameIncludes": "overdracht"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Amstel Advies (Afdelingswiki opzetten met secties Werkinstructies & Overdracht): zo orden je notities overzichtelijk per project of stageweek zonder losse papieren aantekeningen."
         }
       },
       {
         "id": "n4-onenote-forms-planner-w3-m2",
         "title": "Opdracht 2: Standaard overdrachtsprotocol schrijven met zoektags",
         "engine": "productivity",
-        "briefing": "Maak een pagina \"Protocol_Overdracht\", schrijf een heldere overdrachtsprocedure (≥50 tekens) en voeg zowel \"Tag: Belangrijk\" als \"Vergaderdetails koppelen\" toe.",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf helpt een gestructureerde werkwijze rond “Standaard overdrachtsprotocol schrijven met zoektags” om afspraken, feedback en acties scherp te houden. Maak een pagina \"Protocol_Overdracht\", schrijf een heldere overdrachtsprocedure (≥50 tekens) en voeg zowel \"Tag: Belangrijk\" als \"Vergaderdetails koppelen\" toe.",
         "hint": "Nieuwe pagina → tekst ≥50 tekens → Tag: Belangrijk + Vergaderdetails koppelen.",
         "checklist": [
           {
@@ -723,14 +730,15 @@
               "tag": "Belangrijk",
               "meetingLinked": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Standaard overdrachtsprotocol schrijven met zoektags): daarmee blijven vergadernotities en actiepunten gestructureerd en doorzoekbaar voor het hele team."
         }
       },
       {
         "id": "n4-onenote-forms-planner-w3-m3",
         "title": "Opdracht 3: Onderhoudsactie voor kennisbank inplannen",
         "engine": "productivity",
-        "briefing": "Tag je kennisbankpagina met \"Tag: Taak\" en zet op tabblad Microsoft Planner een controle-taak klaar met eigenaar en einddatum.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf helpt een gestructureerde werkwijze rond “Onderhoudsactie voor kennisbank inplannen” om afspraken, feedback en acties scherp te houden. Tag je kennisbankpagina met \"Tag: Taak\" en zet op tabblad Microsoft Planner een controle-taak klaar met eigenaar en einddatum.",
         "hint": "OneNote (Tag: Taak) + Microsoft Planner (+ Taak toevoegen met eigenaar en einddatum).",
         "checklist": [
           {
@@ -811,7 +819,8 @@
               "requireAssignee": true,
               "requireDueDate": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Onderhoudsactie voor kennisbank inplannen): daarmee blijven vergadernotities en actiepunten gestructureerd en doorzoekbaar voor het hele team."
         }
       }
     ]
@@ -945,7 +954,8 @@
               "type": "formsShare",
               "linkedToPlanner": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Kapotte formuliervertakking en validatie repareren): daarmee verzamel je gerichte, gestructureerde antwoorden die direct bruikbaar zijn voor verbeteracties."
         }
       },
       {
@@ -1022,14 +1032,15 @@
               "requireAssignee": true,
               "requireDueDate": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Achterstallige taken op Planner-bord herverdelen): daarmee voorkom je dat verlopen taken ongemerkt blijven liggen en houd je de teamplanning realistisch."
         }
       },
       {
         "id": "n4-onenote-forms-planner-w4-m3",
         "title": "Opdracht 3: Geoptimaliseerd ketenproces borgen in OneNote",
         "engine": "productivity",
-        "briefing": "Documenteer het verbeterde proces op een nieuwe OneNote-pagina \"Procesverbetering\" (≥45 tekens) met \"Tag: Belangrijk\".",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf helpt een gestructureerde werkwijze rond “Geoptimaliseerd ketenproces borgen in OneNote” om afspraken, feedback en acties scherp te houden. Documenteer het verbeterde proces op een nieuwe OneNote-pagina \"Procesverbetering\" (≥45 tekens) met \"Tag: Belangrijk\".",
         "hint": "OneNote → + Pagina \"Procesverbetering\" → ≥45 tekens tekst → Tag: Belangrijk.",
         "checklist": [
           {
@@ -1072,7 +1083,8 @@
               "titleIncludes": "proces",
               "tag": "Belangrijk"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Geoptimaliseerd ketenproces borgen in OneNote): daarmee blijven vergadernotities en actiepunten gestructureerd en doorzoekbaar voor het hele team."
         }
       }
     ]
@@ -1151,7 +1163,7 @@
         "id": "n4-onenote-forms-planner-w5-m1",
         "title": "Praktijkproef 1: Vertakt Forms-formulier met Planner-koppeling opleveren",
         "engine": "productivity",
-        "briefing": "Configureer in Microsoft Forms ≥2 secties, ≥2 verplichte vragen, validatie (1–10), vertakkingslogica, organisatiedeling, koppeling aan Planner én een succesvolle testinzending via Voorbeeld → Verzenden.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf helpt een gestructureerde werkwijze rond “Praktijkproef 1: Vertakt Forms-formulier met Planner-koppeling opleveren” om afspraken, feedback en acties scherp te houden. Configureer in Microsoft Forms ≥2 secties, ≥2 verplichte vragen, validatie (1–10), vertakkingslogica, organisatiedeling, koppeling aan Planner én een succesvolle testinzending via Voorbeeld → Verzenden.",
         "hint": "Richt secties, verplichte vragen, validatie (1–10) en vertakking in, kies Alleen binnen organisatie + Planner-koppeling en open daarna Voorbeeld om geldige testantwoorden in te vullen en op Verzenden te klikken.",
         "checklist": [
           {
@@ -1205,7 +1217,7 @@
         "id": "n4-onenote-forms-planner-w5-m2",
         "title": "Praktijkproef 2: Gebalanceerd Planner-bord zonder achterstand",
         "engine": "productivity",
-        "briefing": "Werk op Microsoft Planner de verlopen taak volledig weg (eigenaar + datum + subtaken afgevinkt + naar Afgerond) en maak een bucket \"Evaluatie\" aan.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf helpt een gestructureerde werkwijze rond “Praktijkproef 2: Gebalanceerd Planner-bord zonder achterstand” om afspraken, feedback en acties scherp te houden. Werk op Microsoft Planner de verlopen taak volledig weg (eigenaar + datum + subtaken afgevinkt + naar Afgerond) en maak een bucket \"Evaluatie\" aan.",
         "hint": "Klik rechts op \"+ Bucket toevoegen\" voor \"Evaluatie\" en handel de taakkaart volledig af naar Afgerond.",
         "checklist": [
           {
@@ -1292,7 +1304,7 @@
         "id": "n4-onenote-forms-planner-w5-m3",
         "title": "Praktijkproef 3: Overdraagbare OneNote-kennisbank finaliseren",
         "engine": "productivity",
-        "briefing": "Maak in OneNote een sectie \"Kennisbank_Eind\" aan, voeg een overdrachtspagina (≥45 tekens) toe met \"Tag: Belangrijk\" en koppel vergaderdetails.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf helpt een gestructureerde werkwijze rond “Praktijkproef 3: Overdraagbare OneNote-kennisbank finaliseren” om afspraken, feedback en acties scherp te houden. Maak in OneNote een sectie \"Kennisbank_Eind\" aan, voeg een overdrachtspagina (≥45 tekens) toe met \"Tag: Belangrijk\" en koppel vergaderdetails.",
         "hint": "OneNote → + Sectie \"Kennisbank_Eind\" → tekst ≥45 tekens → Tag: Belangrijk + Vergaderdetails koppelen.",
         "checklist": [
           {

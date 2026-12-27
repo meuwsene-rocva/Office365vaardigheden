@@ -76,7 +76,7 @@
         "id": "n3-outlook-w1-m1",
         "title": "Opdracht 1: Automatische inboxregel bouwen voor factuurmail (MO-400)",
         "engine": "outlook",
-        "briefing": "Maak eerst links een map \"Facturen\" aan en stel daarna op tabblad \"Regels\" een regel in die berichten met \"factuur\" automatisch naar \"Facturen\" verplaatst.",
+        "briefing": "Tijdens je stage op het leerbedrijf vraagt de dagelijkse communicatie rond “Automatische inboxregel bouwen voor factuurmail” om een professionele en veilige afhandeling in Outlook. Maak eerst links een map \"Facturen\" aan en stel daarna op tabblad \"Regels\" een regel in die berichten met \"factuur\" automatisch naar \"Facturen\" verplaatst.",
         "hint": "Eerst \"+ Map maken\" met naam \"Facturen\", dan op tabblad Regels trefwoord \"factuur\" → doelmap \"Facturen\".",
         "checklist": [
           {
@@ -110,14 +110,15 @@
               "contains": "factuur",
               "targetFolder": "Facturen"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Automatische inboxregel bouwen voor factuurmail): zo archiveer je e-mails gestructureerd per project of afdeling voor snelle opvolging."
         }
       },
       {
         "id": "n3-outlook-w1-m2",
         "title": "Opdracht 2: Berichten categoriseren en opvolgvlag instellen",
         "engine": "outlook",
-        "briefing": "Open Postvak IN, geef het klantcontract de categorie \"Belangrijk\" en plaats een \"Opvolgvlag\" zodat het direct in je takenlijst terugkomt.",
+        "briefing": "In de vervolgstap van het praktijkdossier op je stageplek vraagt de dagelijkse communicatie rond “Berichten categoriseren en opvolgvlag instellen” om een professionele en veilige afhandeling in Outlook. Open Postvak IN, geef het klantcontract de categorie \"Belangrijk\" en plaats een \"Opvolgvlag\" zodat het direct in je takenlijst terugkomt.",
         "hint": "Selecteer het bericht en klik op \"Categorie: Belangrijk\" en \"Opvolgvlag\".",
         "checklist": [
           {
@@ -151,7 +152,8 @@
               "type": "emailFlagged",
               "emailId": "m1"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Berichten categoriseren en opvolgvlag instellen): daarmee herken je met kleurlabels direct welke berichten prioriteit of een projectstatus hebben."
         }
       },
       {
@@ -213,7 +215,8 @@
               "emailId": "m1",
               "folder": "Stage"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Automatische archiveringsregel voor stage-updates): daarmee sorteert Outlook terugkerende meldingen automatisch en houd je je Postvak IN rustig."
         }
       }
     ]
@@ -292,7 +295,7 @@
         "id": "n3-outlook-w2-m1",
         "title": "Opdracht 1: Terugkerende hybride teamvergadering plannen (MO-400)",
         "engine": "outlook",
-        "briefing": "Plan op tabblad Agenda een wekelijks terugkerend \"Projectoverleg\" op een vrij tijdstip (niet 09:00), met fysieke ruimte (bijv. Vergaderruimte IJ) én Teams-link.",
+        "briefing": "Tijdens je stage op het leerbedrijf vraagt de dagelijkse communicatie rond “Terugkerende hybride teamvergadering plannen” om een professionele en veilige afhandeling in Outlook. Plan op tabblad Agenda een wekelijks terugkerend \"Projectoverleg\" op een vrij tijdstip (niet 09:00), met fysieke ruimte (bijv. Vergaderruimte IJ) én Teams-link.",
         "hint": "Zet titel \"Projectoverleg\", tijd 13:30, kies vergaderruimte, vink zowel Teams-vergadering als Wekelijks herhalen aan.",
         "checklist": [
           {
@@ -364,7 +367,8 @@
               "requireRoom": true,
               "requireTeamsLink": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Terugkerende hybride teamvergadering plannen): zo staat het overleg conflictloos met de juiste tijd, locatie of Teams-link in de agenda."
         }
       },
       {
@@ -438,14 +442,15 @@
               "titleIncludes": "klantgesprek",
               "notTime": "09:00"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Agendamachtigingen AVG-bewust delen): daarmee zien collega’s wanneer je beschikbaar bent zonder dat privédetails openbaar worden."
         }
       },
       {
         "id": "n3-outlook-w2-m3",
         "title": "Opdracht 3: Bevestigingsmail met vergaderagenda versturen",
         "engine": "outlook",
-        "briefing": "Verstuur via \"+ Nieuwe e-mail\" de vergaderagenda naar \"projectteam@westpoort.nl\" met onderwerp \"Agenda projectoverleg\" en bijlage \"Agenda_Projectoverleg.pdf\" zodat elke deelnemer zich kan voorbereiden.",
+        "briefing": "Voor de definitieve afronding op je stageplek vraagt de dagelijkse communicatie rond “Bevestigingsmail met vergaderagenda versturen” om een professionele en veilige afhandeling in Outlook. Verstuur via \"+ Nieuwe e-mail\" de vergaderagenda naar \"projectteam@westpoort.nl\" met onderwerp \"Agenda projectoverleg\" en bijlage \"Agenda_Projectoverleg.pdf\" zodat elke deelnemer zich kan voorbereiden.",
         "hint": "Vergeet de bijlage \"Agenda_Projectoverleg.pdf\" niet toe te voegen voordat je verzendt.",
         "checklist": [
           {
@@ -495,7 +500,8 @@
               "subjectIncludes": "agenda",
               "requireAttachment": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Bevestigingsmail met vergaderagenda versturen): zo komt je e-mail professioneel, foutloos en AVG-veilig (met juiste CC/BCC) bij de ontvangers aan."
         }
       }
     ]
@@ -574,7 +580,7 @@
         "id": "n3-outlook-w3-m1",
         "title": "Opdracht 1: Contactgroep aanmaken voor het afdelingsteam",
         "engine": "outlook",
-        "briefing": "Open \"Personen\". Maak eerst een nieuwe contactgroep aan voor het afdelingsteam (bijv. \"Afdeling Administratie\") en leg daarna direct een opvolgtaak aan voor de weekacties.",
+        "briefing": "Op je stageafdeling moet het hele team snel met één groepsadres bereikbaar zijn zonder collega’s te vergeten. Open \"Personen\", maak eerst een nieuwe contactgroep aan voor het afdelingsteam (bijv. \"Afdeling Administratie\") en leg daarna direct een opvolgtaak aan voor de weekacties.",
         "hint": "Gebruik onder \"Personen\" zowel \"Contactgroep maken\" als \"Taak toevoegen\".",
         "checklist": [
           {
@@ -620,7 +626,8 @@
               "type": "taskCreated",
               "minCount": 1
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Contactgroep aanmaken voor het afdelingsteam): daarmee mail je vaste project- of afdelingsteams sneller en zonder collega’s per ongeluk te vergeten."
         }
       },
       {
@@ -692,14 +699,15 @@
               "type": "taskCreated",
               "minCount": 2
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Opvolgtaken aanmaken vanuit inkomende verzoeken): zo vergeet je belangrijke vervolgacties niet en blijft je opvolglijst actueel."
         }
       },
       {
         "id": "n3-outlook-w3-m3",
         "title": "Opdracht 3: Zakelijke statusupdate met handtekening verzenden",
         "engine": "outlook",
-        "briefing": "Stel een zakelijke handtekening (≥12 tekens) in en stuur een statusupdate met onderwerp \"Voortgang\" naar \"manager@westpoort.nl\" over de afgeronde teamacties.",
+        "briefing": "Voor de definitieve afronding op je stageplek vraagt de dagelijkse communicatie rond “Zakelijke statusupdate met handtekening verzenden” om een professionele en veilige afhandeling in Outlook. Stel een zakelijke handtekening (≥12 tekens) in en stuur een statusupdate met onderwerp \"Voortgang\" naar \"manager@westpoort.nl\" over de afgeronde teamacties.",
         "hint": "Tabblad \"+ Nieuwe e-mail\" → handtekening invullen & invoegen → verzenden.",
         "checklist": [
           {
@@ -747,7 +755,8 @@
               "subjectIncludes": "voortgang",
               "requireSignature": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Zakelijke statusupdate met handtekening verzenden): zo straalt elke uitgaande e-mail automatisch professionaliteit uit met vaste contactgegevens."
         }
       }
     ]
@@ -889,7 +898,8 @@
               "type": "phishingReported",
               "emailId": "m2"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor ICT-beveiliging (Verdachte bijlage inspecteren, escaleren en phishing melden): zo verifieer je het echte afzenderdomein achter een vermomde weergavenaam voordat je actie onderneemt."
         }
       },
       {
@@ -948,7 +958,8 @@
               "bodyMinLength": 35,
               "requireSignature": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Zakelijke escalatiemail schrijven naar leverancier): zo komt je e-mail professioneel, foutloos en AVG-veilig (met juiste CC/BCC) bij de ontvangers aan."
         }
       },
       {
@@ -1024,7 +1035,8 @@
               "notTime": "09:00",
               "requireTeamsLink": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Spoedoverleg met teamleider plannen over leveringsprobleem): zo staat het overleg conflictloos met de juiste tijd, locatie of Teams-link in de agenda."
         }
       }
     ]
@@ -1104,7 +1116,7 @@
         "id": "n3-outlook-w5-m1",
         "title": "Praktijkproef MO-400 (1): Inboxregel bouwen en phishing elimineren",
         "engine": "outlook",
-        "briefing": "Stel een postvakregel in die \"stage\" automatisch naar map \"Stage\" verplaatst en rapporteer de phishingmail in Postvak IN.",
+        "briefing": "Voor de eindoplevering op je stageplek vraagt de dagelijkse communicatie rond “Praktijkproef MO-400 (1): Inboxregel bouwen en phishing elimineren” om een professionele en veilige afhandeling in Outlook. Stel een postvakregel in die \"stage\" automatisch naar map \"Stage\" verplaatst en rapporteer de phishingmail in Postvak IN.",
         "hint": "Regels → \"stage\" naar Stage; Postvak → verdachte bericht → Phishing melden.",
         "checklist": [
           {
@@ -1169,7 +1181,7 @@
         "id": "n3-outlook-w5-m2",
         "title": "Praktijkproef MO-400 (2): Terugkerend overleg + contactgroep & taak",
         "engine": "outlook",
-        "briefing": "Plan een wekelijks terugkerend \"Afdelingsoverleg\" met ruimte en Teams-link in de Agenda en maak onder Personen een contactgroep én een opvolgtaak aan.",
+        "briefing": "Voor de eindoplevering op je stageplek vraagt de dagelijkse communicatie rond “Praktijkproef MO-400 (2): Terugkerend overleg + contactgroep & taak” om een professionele en veilige afhandeling in Outlook. Plan een wekelijks terugkerend \"Afdelingsoverleg\" met ruimte en Teams-link in de Agenda en maak onder Personen een contactgroep én een opvolgtaak aan.",
         "hint": "Agenda (terugkerend + ruimte + Teams) en Personen (Contactgroep maken + Taak toevoegen).",
         "checklist": [
           {

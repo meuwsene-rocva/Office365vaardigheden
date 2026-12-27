@@ -3788,6 +3788,151 @@ body.is-digibord-open {
   border-color: var(--sbx-accent);
 }
 
+/* Fase 2: MBO-Sectordomein (Westpoort-profiel) Pill Bar & BPV-Stageproducten Strip */
+.sector-bar {
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--roc-surface);
+  border: 1px solid var(--roc-border);
+  border-left: 4px solid var(--roc-anthracite);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.sector-bar--compact {
+  margin-bottom: 0;
+  background-color: var(--roc-surface-subtle);
+}
+
+.sector-bar--embed {
+  margin-bottom: 0;
+  padding: var(--space-3);
+  border-left-width: 3px;
+  background-color: var(--roc-surface-subtle);
+}
+
+.sector-bar__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.sector-bar__label {
+  font-size: var(--text-sm);
+  font-weight: 800;
+  color: var(--roc-anthracite);
+}
+
+.sector-bar__tagline {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--roc-slate);
+  line-height: 1.45;
+}
+
+.sector-bar__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.sector-pill {
+  --sector-accent: #1B1918;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--roc-border-strong);
+  background-color: var(--roc-surface);
+  color: var(--roc-anthracite);
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.sector-pill:hover {
+  border-color: var(--sector-accent);
+  background-color: var(--roc-surface-subtle);
+}
+
+.sector-pill[aria-pressed="true"] {
+  background-color: var(--sector-accent);
+  border-color: var(--sector-accent);
+  color: #FFFFFF;
+}
+
+.sector-pill:focus-visible,
+.sandbox-bpv-chip:focus-visible {
+  outline: 3px solid #005A9E;
+  outline-offset: 2px;
+}
+
+.sandbox-bpv-strip {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--roc-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.sandbox-bpv-strip__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sandbox-bpv-strip__title {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--roc-anthracite);
+}
+
+.sandbox-bpv-strip__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.sandbox-bpv-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--roc-border-strong);
+  background-color: var(--roc-surface-subtle);
+  color: var(--roc-anthracite);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-decoration: none;
+  line-height: 1.25;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  transition: background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.sandbox-bpv-chip:hover {
+  border-color: var(--roc-red);
+  background-color: #FEF2F2;
+  color: #991B1B;
+}
+
 /* Round 10: Portal Module Smart CTA, Docent Clock Coupling, Bottlenecks, Implementatieplan & Embed Module Pack */
 .module-card__footer {
   margin-top: auto;
@@ -4280,7 +4425,9 @@ body.is-digibord-open {
   html[data-reading-large="true"] body[data-page] .site-main .impl-plan-card,
   html[data-reading-large="true"] body[data-page] .site-main .embed-module-pack,
   html[data-reading-large="true"] body[data-page] .site-main .sandbox-panel,
-  html[data-reading-large="true"] body[data-page] .site-main .sandbox-app-card {
+  html[data-reading-large="true"] body[data-page] .site-main .sandbox-app-card,
+  html[data-reading-large="true"] body[data-page] .site-main .sector-bar,
+  html[data-reading-large="true"] body[data-page] .site-main .sandbox-bpv-strip {
     min-width: 0;
     overflow-wrap: break-word;
   }
@@ -4306,6 +4453,8 @@ body.is-digibord-open {
   html[data-reading-dyslexia="true"] body[data-page] .site-main .btn,
   html[data-reading-dyslexia="true"] body[data-page] .site-main .portal-app-pill,
   html[data-reading-dyslexia="true"] body[data-page] .site-main .portal-filter-pill,
+  html[data-reading-dyslexia="true"] body[data-page] .site-main .sector-pill,
+  html[data-reading-dyslexia="true"] body[data-page] .site-main .sandbox-bpv-chip,
   html[data-reading-dyslexia="true"] body[data-page] .site-main .docent-clock__phase-pill {
     white-space: normal;
     overflow-wrap: break-word;
@@ -4326,7 +4475,8 @@ body.is-digibord-open {
   html[data-reading-dyslexia="true"] body[data-page] .impl-plan-card,
   html[data-reading-dyslexia="true"] body[data-page] .embed-module-pack,
   html[data-reading-dyslexia="true"] body[data-page] .sandbox-panel,
-  html[data-reading-dyslexia="true"] body[data-page] .sandbox-app-card {
+  html[data-reading-dyslexia="true"] body[data-page] .sandbox-app-card,
+  html[data-reading-dyslexia="true"] body[data-page] .sector-bar {
     background-color: #FAF8F4;
   }
 }
@@ -4351,6 +4501,8 @@ body.is-digibord-open {
   .module-card__footer,
   .sandbox-section,
   .sandbox-panel,
+  .sector-bar,
+  .sandbox-bpv-strip,
   .site-header,
   .site-nav,
   .site-footer,

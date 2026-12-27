@@ -126,14 +126,15 @@
               "type": "formsProtection",
               "savedAsTemplate": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Amstel Advies (Huisstijlsjabloon Amstel Advies opbouwen (.dotx)): zo sluit de pagina-indeling netjes aan op print- en rapportage-eisen zonder afgeknipte tekst of tabellen."
         }
       },
       {
         "id": "n4-word-w1-m2",
         "title": "Opdracht 2: Standaard koppenstructuur en formuliervelden in sjabloon",
         "engine": "word",
-        "briefing": "Voeg via Invoegen minimaal 2 formuliervelden (inhoudsbesturingselementen) toe aan het sjabloon en stel 2 standaard Kop 1-secties in zodat rapporten direct uniform starten.",
+        "briefing": "In de vervolgstap van het praktijkdossier bij Amstel Advies ligt een conceptdocument klaar dat voor “Standaard koppenstructuur en formuliervelden in sjabloon” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Voeg via Invoegen minimaal 2 formuliervelden (inhoudsbesturingselementen) toe aan het sjabloon en stel 2 standaard Kop 1-secties in zodat rapporten direct uniform starten.",
         "hint": "Klik twee keer op \"Formulierveld\" (Invoegen) en zet alinea 1 en 2 op Kop 1 (Start).",
         "checklist": [
           {
@@ -180,14 +181,15 @@
               "count": 2,
               "style": "heading1"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Amstel Advies (Standaard koppenstructuur en formuliervelden in sjabloon): daarmee lever je een professioneel, onwijzigbaar eindbestand of veilig invulformulier op voor het leerbedrijf."
         }
       },
       {
         "id": "n4-word-w1-m3",
         "title": "Opdracht 3: Sjabloon beveiligen tegen ongewenste opmaakwijzigingen",
         "engine": "word",
-        "briefing": "Activeer op Controleren \"Bewerken beperken\" en sla de eindversie op met \"Sjabloon\" in de bestandsnaam als .dotx.",
+        "briefing": "Voor de definitieve afronding bij Amstel Advies ligt een conceptdocument klaar dat voor “Sjabloon beveiligen tegen ongewenste opmaakwijzigingen” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Activeer op Controleren \"Bewerken beperken\" en sla de eindversie op met \"Sjabloon\" in de bestandsnaam als .dotx.",
         "hint": "Controleren → Bewerken beperken, daarna Bestand → Opslaan als sjabloon (.dotx).",
         "checklist": [
           {
@@ -229,7 +231,8 @@
               "savedAsTemplate": true,
               "fileNameIncludes": "sjabloon"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Amstel Advies (Sjabloon beveiligen tegen ongewenste opmaakwijzigingen): daarmee lever je een professioneel, onwijzigbaar eindbestand of veilig invulformulier op voor het leerbedrijf."
         }
       }
     ]
@@ -355,14 +358,15 @@
               "type": "blockTextExcludes",
               "text": "OLD-"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Inconsistente referentiecodes opschonen met jokertekens): zo voorkom je dat oude bedrijfsnamen of spelfouten per ongeluk in een verzonden klantdocument achterblijven."
         }
       },
       {
         "id": "n4-word-w2-m2",
         "title": "Opdracht 2: Jaartalpatronen opschonen met wildcard *",
         "engine": "word",
-        "briefing": "Vervang alle concept-tags (\"[CONCEPT-A]\", \"[CONCEPT-FINAL]\") via jokertekens met zoekpatroon \"[CONCEPT-*]\" door \"[DEFINITIEF]\".",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf ligt een conceptdocument klaar dat voor “Jaartalpatronen opschonen met wildcard *” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Vervang alle concept-tags (\"[CONCEPT-A]\", \"[CONCEPT-FINAL]\") via jokertekens met zoekpatroon \"[CONCEPT-*]\" door \"[DEFINITIEF]\".",
         "hint": "Vink Jokertekens aan, zoek op \"[CONCEPT-*]\" en vervang door \"[DEFINITIEF]\".",
         "checklist": [
           {
@@ -409,14 +413,15 @@
               "type": "blockTextExcludes",
               "text": "CONCEPT-"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Jaartalpatronen opschonen met wildcard *): zo voorkom je dat oude bedrijfsnamen of spelfouten per ongeluk in een verzonden klantdocument achterblijven."
         }
       },
       {
         "id": "n4-word-w2-m3",
         "title": "Opdracht 3: Opgeschoond dossier uniformeren met Opmaak kopiëren",
         "engine": "word",
-        "briefing": "Neem de opmaak van artikelkop 1 (alinea 1) met \"Opmaak kopiëren\" over op artikelkop 2 (alinea 3) en sla de sectie-indeling op met een sectie-einde.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf ligt een conceptdocument klaar dat voor “Opgeschoond dossier uniformeren met Opmaak kopiëren” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Neem de opmaak van artikelkop 1 (alinea 1) met \"Opmaak kopiëren\" over op artikelkop 2 (alinea 3) en sla de sectie-indeling op met een sectie-einde.",
         "hint": "Selecteer alinea 1 → Opmaak kopiëren → klik alinea 3. Voeg daarna op Indeling een Sectie-einde in.",
         "checklist": [
           {
@@ -465,7 +470,8 @@
               "type": "layout",
               "hasSectionBreak": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Opgeschoond dossier uniformeren met Opmaak kopiëren): zo kopieer je opmaak consistent over alinea’s zonder handmatige stijlverschillen."
         }
       }
     ]
@@ -545,7 +551,7 @@
         "id": "n4-word-w3-m1",
         "title": "Opdracht 1: Genummerd figuurbijschrift en alt-tekst bij onderzoeksfiguur",
         "engine": "word",
-        "briefing": "Voorzie de onderzoeksafbeelding van een genummerd bijschrift met \"Figuur 1\" en een volledige alt-tekst (≥12 tekens), en voeg op Verwijzingen een verklarende voetnoot toe.",
+        "briefing": "Binnen jouw afdeling op het leerbedrijf ligt een conceptdocument klaar dat voor “Genummerd figuurbijschrift en alt-tekst bij onderzoeksfiguur” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Voorzie de onderzoeksafbeelding van een genummerd bijschrift met \"Figuur 1\" en een volledige alt-tekst (≥12 tekens), en voeg op Verwijzingen een verklarende voetnoot toe.",
         "hint": "Bewerk bijschrift en alt-tekst bij de afbeelding en voeg daarna via Verwijzingen een voetnoot toe.",
         "checklist": [
           {
@@ -595,14 +601,15 @@
               "type": "references",
               "minFootnotes": 1
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Genummerd figuurbijschrift en alt-tekst bij onderzoeksfiguur): zo voldoet het document aan digitale toegankelijkheid (WCAG) voor collega’s en klanten met een schermlezer."
         }
       },
       {
         "id": "n4-word-w3-m2",
         "title": "Opdracht 2: APA-citaten invoegen en literatuurlijst genereren",
         "engine": "word",
-        "briefing": "Voeg op tabblad Verwijzingen minimaal 2 APA-bronnen in (bijv. \"MBO Raad, 2026\" en \"CBS, 2025\") en genereer daarna de automatische Bibliografie.",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf ligt een conceptdocument klaar dat voor “APA-citaten invoegen en literatuurlijst genereren” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Voeg op tabblad Verwijzingen minimaal 2 APA-bronnen in (bijv. \"MBO Raad, 2026\" en \"CBS, 2025\") en genereer daarna de automatische Bibliografie.",
         "hint": "Voeg twee keer een bron in met \"Citaat (APA)\" en klik daarna op \"Bibliografie\".",
         "checklist": [
           {
@@ -643,14 +650,15 @@
               "type": "references",
               "hasBibliography": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (APA-citaten invoegen en literatuurlijst genereren): daarmee werken inhoudsopgave, voetnoten en bronvermelding automatisch mee bij elke documentwijziging."
         }
       },
       {
         "id": "n4-word-w3-m3",
         "title": "Opdracht 3: Volledige navigatiestructuur met inhoudsopgave",
         "engine": "word",
-        "briefing": "Maak alinea 1 en 2 koppen (Kop 1 en Kop 2), voeg de automatische inhoudsopgave in en voorzie het rapport van paginanummering via Invoegen.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf ligt een conceptdocument klaar dat voor “Volledige navigatiestructuur met inhoudsopgave” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Maak alinea 1 en 2 koppen (Kop 1 en Kop 2), voeg de automatische inhoudsopgave in en voorzie het rapport van paginanummering via Invoegen.",
         "hint": "Zet alinea 1 op Kop 1, alinea 2 op Kop 2, voeg bij Verwijzingen de Inhoudsopgave in en zet bij Invoegen Paginanummer aan.",
         "checklist": [
           {
@@ -713,7 +721,8 @@
               "type": "headerFooter",
               "pageNumbers": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Volledige navigatiestructuur met inhoudsopgave): daarmee krijgt het rapport een heldere koppenstructuur voor snelle navigatie en automatische inhoudsopgave."
         }
       }
     ]
@@ -834,7 +843,8 @@
               "type": "formsProtection",
               "restrictEditing": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Vergrendeld intakeformulier met formuliervelden bouwen): daarmee lever je een professioneel, onwijzigbaar eindbestand of veilig invulformulier op voor het leerbedrijf."
         }
       },
       {
@@ -890,14 +900,15 @@
               "type": "mailMerge",
               "merged": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Gepersonaliseerde brieven genereren met Afdruk samenvoegen): zo voorkom je handmatig knip- en plakwerk en het risico op verwisselde klantnamen bij groepsbrieven."
         }
       },
       {
         "id": "n4-word-w4-m3",
         "title": "Opdracht 3: AVG-audit uitvoeren op de verzendlijstbrief en exporteren als PDF",
         "engine": "word",
-        "briefing": "Controleer de brief op verborgen persoonsgegevens in de Documentcontrole, verwijder de gevonden PII en exporteer het definitieve exemplaar als PDF.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf ligt een conceptdocument klaar dat voor “AVG-audit uitvoeren op de verzendlijstbrief en exporteren als PDF” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Controleer de brief op verborgen persoonsgegevens in de Documentcontrole, verwijder de gevonden PII en exporteer het definitieve exemplaar als PDF.",
         "hint": "Verwijder eerst het AVG-punt in de Documentcontrole onderaan en klik daarna op \"Exporteren als PDF\".",
         "checklist": [
           {
@@ -946,7 +957,8 @@
               "type": "formsProtection",
               "exportedPdf": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (AVG-audit uitvoeren op de verzendlijstbrief en exporteren als PDF): zo voorkom je dat verborgen auteurgegevens of oude opmerkingen onbedoeld extern worden meegestuurd."
         }
       }
     ]
@@ -1027,7 +1039,7 @@
         "id": "n4-word-w5-m1",
         "title": "Praktijkproef MO-111 (1): Wildcard-opschoning en APA-bronvermelding",
         "engine": "word",
-        "briefing": "Schoon in het contractpakket de oude sjablooncodes \"TMP-??\" via jokertekens op naar \"DEFINITIEF\", voeg op Verwijzingen een APA-bron toe en genereer de Bibliografie.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf ligt een conceptdocument klaar dat voor “Praktijkproef MO-111 (1): Wildcard-opschoning en APA-bronvermelding” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Schoon in het contractpakket de oude sjablooncodes \"TMP-??\" via jokertekens op naar \"DEFINITIEF\", voeg op Verwijzingen een APA-bron toe en genereer de Bibliografie.",
         "hint": "Start → Jokertekens aan → zoek \"TMP-??\" vervang door \"DEFINITIEF\"; daarna Verwijzingen → APA-citaat + Bibliografie.",
         "checklist": [
           {
@@ -1086,7 +1098,7 @@
         "id": "n4-word-w5-m2",
         "title": "Praktijkproef MO-111 (2): Formuliervelden, beveiliging en .dotx-sjabloon",
         "engine": "word",
-        "briefing": "Plaats 2 formuliervelden via Invoegen, activeer \"Bewerken beperken\" via Controleren en sla het pakket via Bestand op als .dotx-sjabloon.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf ligt een conceptdocument klaar dat voor “Praktijkproef MO-111 (2): Formuliervelden, beveiliging en .dotx-sjabloon” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Plaats 2 formuliervelden via Invoegen, activeer \"Bewerken beperken\" via Controleren en sla het pakket via Bestand op als .dotx-sjabloon.",
         "hint": "Invoegen → 2× Formulierveld, Controleren → Bewerken beperken, Bestand → Opslaan als sjabloon (.dotx).",
         "checklist": [
           {
@@ -1136,7 +1148,7 @@
         "id": "n4-word-w5-m3",
         "title": "Praktijkproef MO-111 (3): Mail Merge voltooien en AVG-schone PDF leveren",
         "engine": "word",
-        "briefing": "Voeg «Voornaam» en «Bedrijf» in, voer Afdruk samenvoegen uit, verwijder het verborgen AVG-issue in de Documentcontrole en exporteer als PDF.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf ligt een conceptdocument klaar dat voor “Praktijkproef MO-111 (3): Mail Merge voltooien en AVG-schone PDF leveren” aan zakelijke opmaak- en kwaliteitseisen moet voldoen. Voeg «Voornaam» en «Bedrijf» in, voer Afdruk samenvoegen uit, verwijder het verborgen AVG-issue in de Documentcontrole en exporteer als PDF.",
         "hint": "Ga naar tabblad Verzendlijsten om «Voornaam» en «Bedrijf» in te voegen en Afdruk samenvoegen uit te voeren. Los daarna het AVG-punt op in de Documentcontrole onderaan en exporteer als PDF via tabblad Bestand.",
         "checklist": [
           {

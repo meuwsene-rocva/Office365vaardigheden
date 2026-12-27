@@ -148,7 +148,8 @@
               "type": "masterConfig",
               "handoutHeaderIncludes": "klantdossier"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Marketingstudio West (Bedrijfssjabloon Marketingstudio West in Diamodel ontwerpen): zo staan logo, voettekst en dianummers automatisch identiek op elke dia zonder handmatig schuiven."
         }
       },
       {
@@ -218,14 +219,15 @@
               "type": "sectionExists",
               "name": "strategie"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Marketingstudio West (Maatwerkindelingen en secties klaarzetten voor adviseurs): zo heeft de presentatie een logische opbouw met genoeg ruimte zonder overvolle dia’s."
         }
       },
       {
         "id": "n4-powerpoint-w1-m3",
         "title": "Opdracht 3: Hand-outmodel exporteren voor klantbespreking",
         "engine": "powerpoint",
-        "briefing": "Exporteer het maatwerksjabloon van Marketingstudio West via \"Diavoorstelling\" als \"Hand-out (3 dia’s/pagina)\" en test de Presentatorweergave voor de klantbespreking.",
+        "briefing": "Voor de definitieve afronding bij Marketingstudio West bereid je een presentatie voor waarin “Hand-outmodel exporteren voor klantbespreking” helder en overtuigend moet overkomen op het publiek. Exporteer het maatwerksjabloon van Marketingstudio West via \"Diavoorstelling\" als \"Hand-out (3 dia’s/pagina)\" en test de Presentatorweergave voor de klantbespreking.",
         "hint": "Diavoorstelling → Presentatorweergave + Hand-out.",
         "checklist": [
           {
@@ -297,7 +299,8 @@
               "type": "presenterOrExport",
               "exportedFormat": "handout"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Marketingstudio West (Hand-outmodel exporteren voor klantbespreking): zo ga je voorbereid het podium op of deel je een nette hand-out zonder opmaakverschuivingen."
         }
       }
     ]
@@ -448,14 +451,15 @@
               "type": "zoomOrHyperlink",
               "requireZoom": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Adviesbureau Amstel (Overzichtszoom-menu bouwen op de startdia): daarmee houd je grote presentaties overzichtelijk opgedeeld in herkenbare hoofdstukken."
         }
       },
       {
         "id": "n4-powerpoint-w2-m2",
         "title": "Opdracht 2: Verdiepingsdia verbergen maar via Zoom bereikbaar houden",
         "engine": "powerpoint",
-        "briefing": "Voeg een derde dia toe voor technische bijlages in het adviesdossier, verberg die derde dia via \"Dia verbergen\" en schakel Overzichtszoom in zodat de adviseur er alleen op verzoek naartoe springt.",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf bereid je een presentatie voor waarin “Verdiepingsdia verbergen maar via Zoom bereikbaar houden” helder en overtuigend moet overkomen op het publiek. Voeg een derde dia toe voor technische bijlages in het adviesdossier, verberg die derde dia via \"Dia verbergen\" en schakel Overzichtszoom in zodat de adviseur er alleen op verzoek naartoe springt.",
         "hint": "Start → + Nieuwe dia; Diavoorstelling → Dia verbergen; Invoegen → Zoom / Koppeling → Overzichtszoom.",
         "checklist": [
           {
@@ -512,14 +516,15 @@
               "type": "zoomOrHyperlink",
               "requireZoom": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Verdiepingsdia verbergen maar via Zoom bereikbaar houden): zo houd je achtergrondinformatie paraat zonder je hoofdpresentatie te vertragen."
         }
       },
       {
         "id": "n4-powerpoint-w2-m3",
         "title": "Opdracht 3: Interactieve navigatie versterken met Morph-overgang",
         "engine": "powerpoint",
-        "briefing": "Stel de vloeiende overgang \"Morph\" in op alle dia’s van het directiedossier en plaats sprekersnotities (≥20 tekens) waarin je aangeeft welke Zoom-route je bij vragen kiest.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf bereid je een presentatie voor waarin “Interactieve navigatie versterken met Morph-overgang” helder en overtuigend moet overkomen op het publiek. Stel de vloeiende overgang \"Morph\" in op alle dia’s van het directiedossier en plaats sprekersnotities (≥20 tekens) waarin je aangeeft welke Zoom-route je bij vragen kiest.",
         "hint": "Overgangen → Morph → Overal toepassen; daarna sprekersnotities opslaan.",
         "checklist": [
           {
@@ -595,7 +600,8 @@
               "type": "slideNotesMinLength",
               "minLength": 20
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Interactieve navigatie versterken met Morph-overgang): daarmee verloopt de overgang tussen dia’s rustig en verzorgd zonder het publiek af te leiden."
         }
       }
     ]
@@ -674,7 +680,7 @@
         "id": "n4-powerpoint-w3-m1",
         "title": "Opdracht 1: Procesanimatie timen met Bewegingspad",
         "engine": "powerpoint",
-        "briefing": "Voeg op Invoegen een SmartArt-procesblok toe en koppel daar op tabblad \"Animaties\" via \"Animatie toevoegen ▾ → Bewegingspad\" een bewegingspad aan.",
+        "briefing": "Binnen jouw afdeling op het leerbedrijf bereid je een presentatie voor waarin “Procesanimatie timen met Bewegingspad” helder en overtuigend moet overkomen op het publiek. Voeg op Invoegen een SmartArt-procesblok toe en koppel daar op tabblad \"Animaties\" via \"Animatie toevoegen ▾ → Bewegingspad\" een bewegingspad aan.",
         "hint": "Voeg via Invoegen → SmartArt (of Illustraties & Media ▾ → SmartArt-procesdiagram) toe en kies op tabblad Animaties voor \"Animatie toevoegen ▾ → Bewegingspad\".",
         "checklist": [
           {
@@ -746,14 +752,15 @@
               "type": "animationApplied",
               "animation": "motion-path"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Procesanimatie timen met Bewegingspad): daarmee ondersteunen visuele elementen zoals tabellen, grafieken of SmartArt je kernboodschap."
         }
       },
       {
         "id": "n4-powerpoint-w3-m2",
         "title": "Opdracht 2: Samengesteld object uitlijnen, groeperen en animeren",
         "engine": "powerpoint",
-        "briefing": "Voor het kwartaaldashboard van Amstel Logistiek voeg je een Grafiek toe naast het bestaande tekstblok op dia 1, lijn je beide objecten uit, groepeer je ze tot één geheel en pas je een animatie toe.",
+        "briefing": "In de vervolgstap van het praktijkdossier bij Amstel Logistiek bereid je een presentatie voor waarin “Samengesteld object uitlijnen, groeperen en animeren” helder en overtuigend moet overkomen op het publiek. Voor het kwartaaldashboard van Amstel Logistiek voeg je een Grafiek toe naast het bestaande tekstblok op dia 1, lijn je beide objecten uit, groepeer je ze tot één geheel en pas je een animatie toe.",
         "hint": "Invoegen → Illustraties & Media ▾ → Grafiek → Netjes uitlijnen → Objecten groeperen; koppel daarna een animatie op tabblad Animaties.",
         "checklist": [
           {
@@ -829,7 +836,8 @@
             "c2": {
               "type": "animationApplied"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Amstel Logistiek (Samengesteld object uitlijnen, groeperen en animeren): daarmee ondersteunen visuele elementen zoals tabellen, grafieken of SmartArt je kernboodschap."
         }
       },
       {
@@ -908,7 +916,8 @@
               "type": "presenterOrExport",
               "presenterView": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Amstel Logistiek (Animatievolgorde controleren in Presentatorweergave): daarmee spreek je vrij en voorbereid vanuit je sprekersnotities zonder de dia vol te schrijven."
         }
       }
     ]
@@ -1065,7 +1074,8 @@
               "type": "presenterOrExport",
               "accessibilityChecked": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Volledige toegankelijkheidsaudit uitvoeren en oplossen): zo staan logo, voettekst en dianummers automatisch identiek op elke dia zonder handmatig schuiven."
         }
       },
       {
@@ -1129,7 +1139,8 @@
               "type": "minSlides",
               "count": 3
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Aangepaste diavoorstelling en vertrouwelijke dia verbergen): zo houd je achtergrondinformatie paraat zonder je hoofdpresentatie te vertragen."
         }
       },
       {
@@ -1209,7 +1220,8 @@
               "presenterView": true,
               "exportedFormat": "pdf"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Beveiligde eindversie exporteren als PDF): zo staan logo, voettekst en dianummers automatisch identiek op elke dia zonder handmatig schuiven."
         }
       }
     ]
@@ -1387,7 +1399,7 @@
         "id": "n4-powerpoint-w5-m2",
         "title": "Praktijkproef MO-310 Gevorderd (2): Zoom-navigatie & Bewegingspad",
         "engine": "powerpoint",
-        "briefing": "Activeer via \"Zoom / Koppeling → Overzichtszoom / Dia-hyperlink\" op Invoegen de niet-lineaire navigatie, pas overgang \"Morph\" toe op alle dia’s en koppel \"Animatie toevoegen ▾ → Bewegingspad\" aan het hoofdobject.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf bereid je een presentatie voor waarin “Praktijkproef MO-310 Gevorderd (2): Zoom-navigatie & Bewegingspad” helder en overtuigend moet overkomen op het publiek. Activeer via \"Zoom / Koppeling → Overzichtszoom / Dia-hyperlink\" op Invoegen de niet-lineaire navigatie, pas overgang \"Morph\" toe op alle dia’s en koppel \"Animatie toevoegen ▾ → Bewegingspad\" aan het hoofdobject.",
         "hint": "Invoegen → Zoom / Koppeling → Overzichtszoom / Dia-hyperlink; Overgangen → Morph → Overal toepassen; Animaties → Animatie toevoegen ▾ → Bewegingspad.",
         "checklist": [
           {
@@ -1496,7 +1508,7 @@
         "id": "n4-powerpoint-w5-m3",
         "title": "Praktijkproef MO-310 Gevorderd (3): Alt-tekst, WCAG-audit & PDF",
         "engine": "powerpoint",
-        "briefing": "Voorzie de afbeelding op dia 2 van volledige alt-tekst (≥12 tekens), rond \"Toegankelijkheid controleren\" foutloos af, test Presentatorweergave en exporteer als PDF.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf bereid je een presentatie voor waarin “Praktijkproef MO-310 Gevorderd (3): Alt-tekst, WCAG-audit & PDF” helder en overtuigend moet overkomen op het publiek. Voorzie de afbeelding op dia 2 van volledige alt-tekst (≥12 tekens), rond \"Toegankelijkheid controleren\" foutloos af, test Presentatorweergave en exporteer als PDF.",
         "hint": "Vul eerst een volledige alt-tekst (≥12 tekens) op dia 2 in voordat je op Diavoorstelling de controle uitvoert.",
         "checklist": [
           {

@@ -116,7 +116,8 @@
               "type": "onenotePage",
               "titleIncludes": "week 2"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Installatiebedrijf Noordzee (Nieuwe sectie Stageverslagen aanmaken in OneNote): zo orden je notities overzichtelijk per project of stageweek zonder losse papieren aantekeningen."
         }
       },
       {
@@ -164,7 +165,8 @@
               "type": "onenotePage",
               "tag": "Belangrijk"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Installatiebedrijf Noordzee (Inwerknotities uitschrijven en opslaan): daarmee blijven vergadernotities en actiepunten gestructureerd en doorzoekbaar voor het hele team."
         }
       },
       {
@@ -213,7 +215,8 @@
               "titleIncludes": "noodnummers",
               "contentMinLength": 25
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Installatiebedrijf Noordzee (Aparte sectie Veiligheid aanmaken met korte instructiepagina): zo orden je notities overzichtelijk per project of stageweek zonder losse papieren aantekeningen."
         }
       }
     ]
@@ -332,7 +335,8 @@
               "type": "onenotePage",
               "tag": "Taak"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Actiepunten markeren met OneNote-tag Taak): daarmee blijven vergadernotities en actiepunten gestructureerd en doorzoekbaar voor het hele team."
         }
       },
       {
@@ -380,7 +384,8 @@
               "type": "onenotePage",
               "meetingLinked": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Belangrijke deadline markeren en vergaderdetails koppelen): daarmee blijven vergadernotities en actiepunten gestructureerd en doorzoekbaar voor het hele team."
         }
       },
       {
@@ -430,7 +435,8 @@
               "titleIncludes": "evaluatie",
               "tag": "Belangrijk"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Overzichtspagina Evaluatie aanmaken met beide tags): daarmee blijven vergadernotities en actiepunten gestructureerd en doorzoekbaar voor het hele team."
         }
       }
     ]
@@ -549,7 +555,8 @@
               "minCount": 1,
               "requireAnyRequired": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Sportcentrum Sloterdijk. Voeg (Feedbackformulier uitbreiden en vragen verplicht maken): daarmee verzamel je gerichte, gestructureerde antwoorden die direct bruikbaar zijn voor verbeteracties."
         }
       },
       {
@@ -609,7 +616,8 @@
               "type": "formsShare",
               "previewSubmitted": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Sportcentrum Sloterdijk (Intern formulier veilig delen en testen via Voorbeeld): zo deel je het formulier alleen met de juiste doelgroep en voorkom je dat interne gegevens publiek lekken."
         }
       },
       {
@@ -657,7 +665,8 @@
               "minCount": 1,
               "requireValidation": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Sportcentrum Sloterdijk (Aanmeldformulier met 3 vragen en validatie opleveren): daarmee verzamel je gerichte, gestructureerde antwoorden die direct bruikbaar zijn voor verbeteracties."
         }
       }
     ]
@@ -825,7 +834,8 @@
               "cardId": "k1",
               "bucketId": "doing"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Taakkaart toewijzen en verplaatsen naar Bezig): daarmee ligt elke taak vast met duidelijke eigenaar, checklist en einddatum."
         }
       },
       {
@@ -920,7 +930,8 @@
               "cardId": "k1",
               "bucketId": "done"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Subtaken afvinken en taak afronden): daarmee ligt elke taak vast met duidelijke eigenaar, checklist en einddatum."
         }
       },
       {
@@ -988,7 +999,8 @@
               "type": "plannerCard",
               "minCards": 2
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Nieuwe bucket en extra projecttaak aanmaken): zo breng je heldere procesfases aan op het teambord zodat iedereen direct de werkstroom ziet."
         }
       }
     ]

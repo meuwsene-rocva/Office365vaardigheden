@@ -208,6 +208,27 @@
     return (global.O365 && global.O365.Icons) || null;
   }
 
+  function getSectorProfiles() {
+    return (global.O365 && global.O365.SectorProfiles) || null;
+  }
+
+  function normalizePortalSector(rawSector) {
+    const sp = getSectorProfiles();
+    if (sp && typeof sp.normalizeSectorId === 'function') {
+      return sp.normalizeSectorId(rawSector);
+    }
+    const cleaned = safeString(rawSector).trim().toLowerCase();
+    if (
+      cleaned === 'techniek-logistiek' ||
+      cleaned === 'zorg-welzijn' ||
+      cleaned === 'economie-retail' ||
+      cleaned === 'ict-creatief'
+    ) {
+      return cleaned;
+    }
+    return 'algemeen';
+  }
+
   function getOnderdelenForLevel(level, curriculum) {
     const lvl = normalizeLevelNumber(level);
     if (lvl === null) {
@@ -227,7 +248,7 @@
     });
   }
 
-  function buildLessonEmbedUrl(lessonOrOptions, baseUrlArg, modeArg, examModeArg) {
+  function buildLessonEmbedUrl(lessonOrOptions, baseUrlArg, modeArg, examModeArg, sectorArg) {
     if (!lessonOrOptions || typeof lessonOrOptions !== 'object') {
       return '';
     }
@@ -256,16 +277,18 @@
     const isPlayer = chosenMode === 'player' || chosenMode === 'universal';
     const isExamMode = Boolean(examModeArg !== undefined ? examModeArg : lessonOrOptions.examMode);
     const examSuffix = isExamMode ? '&mode=independent' : '';
+    const chosenSector = normalizePortalSector(sectorArg !== undefined ? sectorArg : lessonOrOptions.sector);
+    const sectorSuffix = chosenSector !== 'algemeen' ? '&sector=' + encodeURIComponent(chosenSector) : '';
 
     if (isPlayer) {
       const lessonId = 'n' + lvl + '-' + slug + '-w' + wk;
-      return base + 'les.html?id=' + lessonId + '&embed=true&lock=1' + examSuffix;
+      return base + 'les.html?id=' + lessonId + '&embed=true&lock=1' + examSuffix + sectorSuffix;
     }
 
     if (lvl === 1) {
-      return base + 'lessen/niveau-1/week-' + wk + '.html?embed=true' + examSuffix;
+      return base + 'lessen/niveau-1/week-' + wk + '.html?embed=true' + examSuffix + sectorSuffix;
     }
-    return base + 'lessen/niveau-' + lvl + '/' + slug + '/week-' + wk + '.html?embed=true' + examSuffix;
+    return base + 'lessen/niveau-' + lvl + '/' + slug + '/week-' + wk + '.html?embed=true' + examSuffix + sectorSuffix;
   }
 
   function clampEmbedHeight(rawHeight) {
@@ -295,6 +318,7 @@
       return '';
     }
     const lessonObj = options.lesson && typeof options.lesson === 'object' ? options.lesson : options;
+    const chosenSector = normalizePortalSector(options.sector !== undefined ? options.sector : lessonObj.sector);
     const src = buildLessonEmbedUrl(
       {
         level: lessonObj.level,
@@ -303,10 +327,12 @@
         baseUrl: options.baseUrl,
         mode: options.mode,
         examMode: Boolean(options.examMode),
+        sector: chosenSector,
       },
       options.baseUrl,
       options.mode,
-      Boolean(options.examMode)
+      Boolean(options.examMode),
+      chosenSector
     );
     if (!src) {
       return '';
@@ -335,7 +361,7 @@
     );
   }
 
-  function buildDirectLessonUrl(lessonOrOptions, baseUrlArg, modeArg, examModeArg) {
+  function buildDirectLessonUrl(lessonOrOptions, baseUrlArg, modeArg, examModeArg, sectorArg) {
     if (!lessonOrOptions || typeof lessonOrOptions !== 'object') {
       return '';
     }
@@ -364,17 +390,26 @@
     const chosenMode = safeString(modeArg !== undefined ? modeArg : lessonOrOptions.mode).trim().toLowerCase();
     const isPlayer = chosenMode === 'player' || chosenMode === 'universal';
     const isExamMode = Boolean(examModeArg !== undefined ? examModeArg : lessonOrOptions.examMode);
+    const chosenSector = normalizePortalSector(sectorArg !== undefined ? sectorArg : lessonOrOptions.sector);
 
     if (isPlayer) {
       const lessonId = 'n' + lvl + '-' + slug + '-w' + wk;
-      return absBase + 'les.html?id=' + lessonId + '&lock=1' + (isExamMode ? '&mode=independent' : '');
+      const sectorSuffix = chosenSector !== 'algemeen' ? '&sector=' + encodeURIComponent(chosenSector) : '';
+      return absBase + 'les.html?id=' + lessonId + '&lock=1' + (isExamMode ? '&mode=independent' : '') + sectorSuffix;
     }
 
-    const examQuery = isExamMode ? '?mode=independent' : '';
-    if (lvl === 1) {
-      return absBase + 'lessen/niveau-1/week-' + wk + '.html' + examQuery;
+    const queryParts = [];
+    if (isExamMode) {
+      queryParts.push('mode=independent');
     }
-    return absBase + 'lessen/niveau-' + lvl + '/' + slug + '/week-' + wk + '.html' + examQuery;
+    if (chosenSector !== 'algemeen') {
+      queryParts.push('sector=' + encodeURIComponent(chosenSector));
+    }
+    const tailQuery = queryParts.length > 0 ? '?' + queryParts.join('&') : '';
+    if (lvl === 1) {
+      return absBase + 'lessen/niveau-1/week-' + wk + '.html' + tailQuery;
+    }
+    return absBase + 'lessen/niveau-' + lvl + '/' + slug + '/week-' + wk + '.html' + tailQuery;
   }
 
   function buildCanvasAssignmentHtml(options) {
@@ -388,6 +423,7 @@
       height: options.height,
       mode: options.mode,
       examMode: Boolean(options.examMode),
+      sector: options.sector,
       title: options.title,
     });
     if (!snippet) {
@@ -436,6 +472,7 @@
     const baseUrl = opts.baseUrl !== undefined ? opts.baseUrl : DEFAULT_BASE_URL;
     const mode = opts.mode || 'standalone';
     const examMode = Boolean(opts.examMode);
+    const sector = normalizePortalSector(opts.sector);
     const first = list[0];
     const header =
       'Microsoft 365 (Office 365) — MBO Niveau ' +
@@ -447,8 +484,8 @@
     for (let i = 0; i < list.length; i += 1) {
       const les = list[i];
       const wkLabel = les.isExam ? 'Week 5 (Praktijkproef)' : 'Week ' + les.week;
-      const embedUrl = buildLessonEmbedUrl(les, baseUrl, mode, examMode);
-      const directUrl = buildDirectLessonUrl(les, baseUrl, mode, examMode);
+      const embedUrl = buildLessonEmbedUrl(les, baseUrl, mode, examMode, sector);
+      const directUrl = buildDirectLessonUrl(les, baseUrl, mode, examMode, sector);
       lines.push(
         wkLabel + ' — ' + safeString(les.title) + '\n' +
         '  Canvas embed-URL: ' + embedUrl + '\n' +
@@ -3163,6 +3200,103 @@
     }
   }
 
+  function initSectorBar(doc, options) {
+    if (!doc) {
+      return null;
+    }
+    const bar = doc.querySelector('[data-sector-bar]');
+    if (!bar) {
+      return null;
+    }
+    const opts = options && typeof options === 'object' ? options : {};
+    const storage = opts.storage || getStorage();
+    const persist = opts.persist !== false;
+    const sp = getSectorProfiles();
+    const buttons = Array.from(bar.querySelectorAll('[data-sector-pick]'));
+    const taglineEl = bar.querySelector('[data-role="sector-tagline"]');
+
+    let activeSector = 'algemeen';
+    if (typeof opts.initialSector === 'string' && opts.initialSector.trim()) {
+      activeSector = normalizePortalSector(opts.initialSector);
+    } else if (persist && sp && typeof sp.getActiveSector === 'function') {
+      activeSector = sp.getActiveSector(storage);
+    } else if (sp && typeof sp.parseSectorFromSearch === 'function') {
+      const fromUrl = sp.parseSectorFromSearch();
+      if (fromUrl) {
+        activeSector = fromUrl;
+      }
+    }
+
+    function syncSandboxLinks(sectorId) {
+      const links = doc.querySelectorAll('[data-sandbox-app], [data-sandbox-bpv-app]');
+      for (let i = 0; i < links.length; i += 1) {
+        const a = links[i];
+        let baseHref = a.getAttribute('data-base-href');
+        if (!baseHref) {
+          baseHref = a.getAttribute('href') || '';
+          a.setAttribute('data-base-href', baseHref);
+        }
+        if (!baseHref) {
+          continue;
+        }
+        if (sectorId === 'algemeen') {
+          a.setAttribute('href', baseHref);
+        } else if (sp && typeof sp.applySectorToUrl === 'function') {
+          a.setAttribute('href', sp.applySectorToUrl(baseHref, sectorId));
+        } else {
+          const sep = baseHref.indexOf('?') >= 0 ? '&' : '?';
+          a.setAttribute('href', baseHref + sep + 'sector=' + encodeURIComponent(sectorId));
+        }
+      }
+    }
+
+    function applySector(rawId, notify) {
+      const next = normalizePortalSector(rawId);
+      activeSector = next;
+      if (persist && sp && typeof sp.saveActiveSector === 'function') {
+        sp.saveActiveSector(storage, next);
+      }
+      for (let i = 0; i < buttons.length; i += 1) {
+        const btn = buttons[i];
+        const btnId = normalizePortalSector(btn.getAttribute('data-sector-pick'));
+        btn.setAttribute('aria-pressed', btnId === next ? 'true' : 'false');
+      }
+      if (taglineEl) {
+        const prof = sp && typeof sp.getSectorProfile === 'function' ? sp.getSectorProfile(next) : null;
+        if (opts.embedMode && next === 'algemeen') {
+          taglineEl.textContent = 'Standaard Westpoort-casussen — geen extra URL-parameter.';
+        } else if (prof && prof.tagline) {
+          taglineEl.textContent = prof.tagline;
+        }
+      }
+      if (opts.syncSandboxLinks !== false) {
+        syncSandboxLinks(next);
+      }
+      if (notify && typeof opts.onChange === 'function') {
+        opts.onChange(next);
+      }
+      return next;
+    }
+
+    for (let i = 0; i < buttons.length; i += 1) {
+      buttons[i].addEventListener('click', function (ev) {
+        const picked = ev.currentTarget.getAttribute('data-sector-pick');
+        applySector(picked, true);
+      });
+    }
+
+    applySector(activeSector, false);
+
+    return {
+      getSector: function () {
+        return activeSector;
+      },
+      setSector: function (nextId) {
+        return applySector(nextId, true);
+      },
+    };
+  }
+
   // ===========================================================================
   // Page Controller 1: index.html (Keuzeportaal & A4 Voortgangspaspoort)
   // ===========================================================================
@@ -3177,6 +3311,7 @@
 
     hydrateStaticIcons(doc);
     const readingCtrl = initReadingComfort(doc, storage);
+    const sectorCtrl = initSectorBar(doc, { storage, persist: true, syncSandboxLinks: true });
 
     const panelsHost = doc.getElementById('level-panels');
     const passportBody = doc.getElementById('passport-table-body');
@@ -4022,6 +4157,9 @@
         if (readingCtrl && typeof readingCtrl.sync === 'function') {
           readingCtrl.sync();
         }
+        if (sectorCtrl && typeof sectorCtrl.setSector === 'function') {
+          sectorCtrl.setSector('algemeen');
+        }
         if (studentInput) {
           studentInput.value = '';
         }
@@ -4215,7 +4353,7 @@
       });
     }
 
-    return { activateLevel, refreshProgress };
+    return { activateLevel, refreshProgress, sectorCtrl };
   }
 
   // ===========================================================================
@@ -4231,6 +4369,7 @@
 
     hydrateStaticIcons(doc);
     initReadingComfort(doc, getStorage());
+    initSectorBar(doc, { storage: getStorage(), persist: true, syncSandboxLinks: true });
 
     const diffTableBody = doc.getElementById('docent-levels-body');
     const filterForm = doc.getElementById('docent-filter-form');
@@ -4746,6 +4885,7 @@
     const modeSelect = doc.getElementById('embed-mode');
     const examModeInput = doc.getElementById('embed-exam-mode');
     const examNoteEl = doc.querySelector('[data-role="embed-exam-note"]');
+    const sectorNoteEl = doc.querySelector('[data-role="embed-sector-note"]');
     const codeOutput = doc.querySelector('[data-output="embed-code"]');
     const copyBtn = doc.querySelector('[data-action="copy-embed"]');
     const copyCanvasTemplateBtn = doc.querySelector('[data-action="copy-canvas-template"]');
@@ -4769,6 +4909,7 @@
     let livePreviewOpen = false;
     let currentQrSvg = '';
     let currentQrLessonId = 'n1-basis-w1';
+    let selectedSector = 'algemeen';
 
     if (baseUrlInput) {
       const loc = typeof global.location !== 'undefined' ? global.location : null;
@@ -4894,7 +5035,7 @@
         '</div>';
     }
 
-    function syncLiveIframe(lesson, height, examMode) {
+    function syncLiveIframe(lesson, height, examMode, sector) {
       if (!liveFrameWrap) {
         return;
       }
@@ -4905,10 +5046,12 @@
       }
       const previewHeight = Math.min(height, 640);
       const examSuffix = examMode ? '&mode=independent' : '';
+      const normSec = normalizePortalSector(sector);
+      const sectorSuffix = normSec !== 'algemeen' ? '&sector=' + encodeURIComponent(normSec) : '';
       liveFrameWrap.hidden = false;
       liveFrameWrap.innerHTML =
         '<iframe class="embed-live-frame" src="' +
-        escapeAttr('les.html?id=' + lesson.id + '&embed=true&lock=1' + examSuffix) +
+        escapeAttr('les.html?id=' + lesson.id + '&embed=true&lock=1' + examSuffix + sectorSuffix) +
         '" title="' +
         escapeAttr('Live voorbeeld: ' + lesson.title) +
         '" style="height: ' + previewHeight + 'px;"></iframe>';
@@ -4920,8 +5063,8 @@
       }
     }
 
-    function updateDirectShare(lesson, baseUrl, mode, examMode) {
-      const directUrl = buildDirectLessonUrl(lesson, baseUrl, mode, examMode);
+    function updateDirectShare(lesson, baseUrl, mode, examMode, sector) {
+      const directUrl = buildDirectLessonUrl(lesson, baseUrl, mode, examMode, sector);
       currentQrLessonId = lesson.id;
       if (directUrlInput) {
         directUrlInput.value = directUrl;
@@ -4962,7 +5105,7 @@
       }
     }
 
-    function updateModulePack(lesson, baseUrl, mode, examMode) {
+    function updateModulePack(lesson, baseUrl, mode, examMode, sector) {
       const modLessons = curr.getLessonsByModule(lesson.level, lesson.onderdeel);
       if (modulePackLabelEl) {
         modulePackLabelEl.textContent =
@@ -4976,7 +5119,7 @@
               ? 'embed-module-pack__item embed-module-pack__item--active'
               : 'embed-module-pack__item';
             const wkText = mLesson.isExam ? 'Week 5 (Praktijkproef)' : 'Week ' + mLesson.week;
-            const url = buildLessonEmbedUrl(mLesson, baseUrl, mode, examMode);
+            const url = buildLessonEmbedUrl(mLesson, baseUrl, mode, examMode, sector);
             return (
               '<li class="' + cls + '">' +
               '<span class="embed-module-pack__item-title">' +
@@ -5001,6 +5144,7 @@
       const baseUrl = baseUrlInput ? baseUrlInput.value : DEFAULT_BASE_URL;
       const mode = modeSelect ? modeSelect.value : 'standalone';
       const examMode = Boolean(examModeInput && examModeInput.checked);
+      const sector = normalizePortalSector(selectedSector);
 
       if (examNoteEl) {
         if (lesson.isExam) {
@@ -5014,26 +5158,40 @@
         }
       }
 
-      const embedUrl = buildLessonEmbedUrl(lesson, baseUrl, mode, examMode);
+      if (sectorNoteEl) {
+        if (sector !== 'algemeen') {
+          sectorNoteEl.hidden = false;
+          sectorNoteEl.textContent = mode === 'player'
+            ? 'Sectordomein actief (&sector=' + sector + ') in de Universele speler (les.html).'
+            : 'Sectordomein actief (&sector=' + sector + '). Tip: kies bij punt 5 voor Universele speler (les.html) om het sectordomein ook direct in het Canvas-iframe te tonen.';
+        } else {
+          sectorNoteEl.hidden = true;
+          sectorNoteEl.textContent = '';
+        }
+      }
+
+      const embedUrl = buildLessonEmbedUrl(lesson, baseUrl, mode, examMode, sector);
       const snippet = buildEmbedSnippet({
         lesson,
         baseUrl,
         height,
         mode,
         examMode,
+        sector,
       });
 
       if (codeOutput) {
         codeOutput.value = snippet;
       }
       if (openPlayerLink) {
+        const sectorSuffix = sector !== 'algemeen' ? '&sector=' + encodeURIComponent(sector) : '';
         openPlayerLink.href =
-          'les.html?id=' + encodeURIComponent(lesson.id) + '&embed=true&lock=1' + (examMode ? '&mode=independent' : '');
+          'les.html?id=' + encodeURIComponent(lesson.id) + '&embed=true&lock=1' + (examMode ? '&mode=independent' : '') + sectorSuffix;
       }
       renderZero404Preview(lesson, embedUrl, height);
-      syncLiveIframe(lesson, height, examMode);
-      updateDirectShare(lesson, baseUrl, mode, examMode);
-      updateModulePack(lesson, baseUrl, mode, examMode);
+      syncLiveIframe(lesson, height, examMode, sector);
+      updateDirectShare(lesson, baseUrl, mode, examMode, sector);
+      updateModulePack(lesson, baseUrl, mode, examMode, sector);
       return snippet;
     }
 
@@ -5157,6 +5315,7 @@
         height,
         mode,
         examMode,
+        sector: selectedSector,
       });
       copyTextViaTempArea(
         htmlText,
@@ -5179,6 +5338,7 @@
         baseUrl,
         mode,
         examMode,
+        sector: selectedSector,
       });
       copyTextViaTempArea(
         linksText,
@@ -5400,6 +5560,24 @@
       });
     }
 
+    const sp = getSectorProfiles();
+    const initialEmbedSector =
+      sp && typeof sp.parseSectorFromSearch === 'function' ? (sp.parseSectorFromSearch() || 'algemeen') : 'algemeen';
+    selectedSector = normalizePortalSector(initialEmbedSector);
+    initSectorBar(doc, {
+      persist: false,
+      embedMode: true,
+      syncSandboxLinks: false,
+      initialSector: selectedSector,
+      onChange: function (nextSector) {
+        selectedSector = normalizePortalSector(nextSector);
+        setCopyStatus('');
+        setDirectCopyStatus('');
+        setModulePackStatus('');
+        updateOutput();
+      },
+    });
+
     updateOutput();
 
     return {
@@ -5452,6 +5630,7 @@
     lessonMatchesAppFilter,
     normalizeReadingPrefs,
     applyReadingPrefsToDocument,
+    initSectorBar,
     createLessonClockState,
     formatClockTime,
     getClockTotalRemaining,

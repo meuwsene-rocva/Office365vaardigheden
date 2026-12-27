@@ -118,15 +118,20 @@ Dit implementatieplan biedt vakgroepen ICT-/digitale vaardigheden, studieloopbaa
 
 Bovenop de afgeronde Fase 1-optimalisaties uit Ronde 10 legt deze roadmap vast hoe de lessenserie duurzaam, actueel en herbruikbaar blijft voor MBO College Westpoort en andere mbo-instellingen die het open-sourcepakket (MIT / CC BY 4.0) adopteren.
 
-### 4A. Fase 2 — Didactische Verdieping, BPV-Sandboxtransfer & Sectordomeinen (Korte tot Middellange Termijn)
+### 4A. Fase 2 — Didactische Verdieping, BPV-Sandboxtransfer & Sectordomeinen (**Afgerond & Live**)
 
-1. **Werkplekspecifieke terugkoppeling op alle oefenweken (Week 1 t/m 4):**
-   - Waar alle Week-5 Praktijkproeven al een rijke `completionSummary` hebben, worden ook de oefenmissies in Week 1 t/m 4 voorzien van een beroepsgerichte samenvattingszin die uitlegt welk kwaliteitsrisico op het leerbedrijf zojuist is voorkomen.
-   - Tegelijk worden kort geformuleerde éénzins-opdrachten op Niveau 3 en 4 uitgebouwd naar dezelfde tweezins `Situatie + Doel`-structuur als op Niveau 1 en 2, zodat `parseWerkopdracht` overal een rijke contextkaart toont.
+Alle drie de pijlers van Fase 2 zijn volledig gerealiseerd bovenop de Fase 1-basis, met behoud van exact `814` deterministische validatieregels, `25` modulepakketten in `js/data/` en 100% Canvas LMS & offline (`file://`) compatibiliteit:
+
+1. **Werkplekspecifieke terugkoppeling op alle oefenweken (Week 1 t/m 4) & tweezins `Situatie + Doel` op N3/N4:**
+   - Alle `288` oefenmissies in Week 1 t/m 4 zijn voorzien van een unieke, beroepsgerichte `config.completionSummary` (`375/375` opdrachten = 100% dekking) die direct uitlegt welk kwaliteits-, privacy- of beveiligingsrisico op het leerbedrijf zojuist is voorkomen.
+   - Alle `132` voormalige éénzins-opdrachten op Niveau 3 en 4 zijn uitgebouwd naar de tweezins `Situatie + Doel`-structuur (`240/240` N3/N4-missies), zodat `parseWerkopdracht` overal een rijke werkplekcontextkaart toont zonder `lesson.subtitle` te herhalen.
 2. **BPV-Transferopdrachten in de Vrije Oefenwerkplaats (`?sandbox=`):**
-   - Toevoegen van optionele BPV-praktijkkaarten waarmee studenten na Week 4 in de Vrije Oefenwerkplaats een eigen stageproduct voorbereiden (zoals een eigen BPV-urenoverzicht in Excel, een stageverslagsjabloon met inhoudsopgave in Word, of een BPV-eindpresentatie in PowerPoint) en hun reflectie meenemen naar het stagegesprek.
-3. **Modulaire MBO-Sectordomeinskins (Westpoort-profielen):**
-   - Omdat alle `814` validatieregels losgekoppeld zijn van sectornamen in de tekstuele context, kunnen in `js/data/` optionele sectorprofielen worden aangeboden voor *Techniek & Logistiek*, *Zorg & Welzijn*, *Economie, Retail & Administratie* en *ICT & Creatieve Industrie* met exact dezelfde toetsnormering en MOS-/DigComp-dekking.
+   - Alle `8` simulatoren in de Vrije Oefenwerkplaats bieden het vaste sjabloon **`BPV-Stageproduct`** (`?sandbox=<app>&preset=bpv`) met `3` direct oplosbare BPV-stappen (zoals een eigen BPV-stageverslag in Word, BPV-urenoverzicht in Excel, BPV-eindpresentatie in PowerPoint, eindgesprek in Outlook, stagedossier in OneDrive, voortgangsupdate in Teams, logboek/feedback/actiebord in OneNote/Forms/Planner en AVG-/AI-check in Veilig & AI).
+   - De zijbalk toont bij het BPV-sjabloon een interactieve **BPV-Transferkaart voor het stagegesprek** met lokale voorbereidingsnotitie, **`Kopieer voor stagegesprek`** (via het gedeelde Windows 11-klembord) en **`Print BPV-kaart (A4)`** (compacte 1-pagina A4-kaart, los van het lescertificaat), plus directe snelkoppelingen onder *Vrije Oefenwerkplaats* op `index.html`, `docent.html` en het terugblikpaneel (uitsluitend in portaalmodus).
+3. **Modulaire MBO-Sectordomeinskins (Westpoort-profielen — `js/sector-profiles.js`):**
+   - De losse offline module `js/sector-profiles.js` biedt vijf Westpoort-sectordomeinen: **Algemeen MBO (Standaard)**, **Techniek & Logistiek**, **Zorg & Welzijn**, **Economie, Retail & Administratie** en **ICT & Creatieve Industrie**.
+   - Met behoud van exact dezelfde `814` validatieregels en MOS-/DigComp 3.0-dekking toont een gekozen sectordomein herkenbare leerbedrijven, documentvoorbeelden en kwaliteitsfocus in de lesbriefing, een sectorspecifieke BPV-reflectievraag in het terugblikpaneel, een beknopte sectorvermelding op het 1-pagina A4-oefencertificaat en aangepaste startteksten in de Vrije Oefenwerkplaats.
+   - Op `index.html`, `docent.html` en optioneel op `embed.html` kiezen studenten of docenten hun profiel via toegankelijke keuzeknoppen (`.no-print`, nul extra `<select>`-velden); bij de standaardkeuze *Algemeen MBO* blijven alle URL's en de standaard Canvas LMS `<iframe>`-code 100% byte-identiek.
 
 ### 4B. Fase 3 — Adaptieve Plaatsing, Parallelle Toetsbank A/B & Open-Source Governance (Lange Termijn)
 

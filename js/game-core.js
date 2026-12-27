@@ -2269,39 +2269,158 @@
     word: Object.freeze([
       Object.freeze({ id: 'casus', label: 'Beroepscasus' }),
       Object.freeze({ id: 'blanco', label: 'Schoon startblad' }),
+      Object.freeze({ id: 'bpv', label: 'BPV-Stageproduct' }),
     ]),
     excel: Object.freeze([
       Object.freeze({ id: 'casus', label: 'Beroepscasus' }),
       Object.freeze({ id: 'blanco', label: 'Schoon startblad' }),
+      Object.freeze({ id: 'bpv', label: 'BPV-Stageproduct' }),
     ]),
     powerpoint: Object.freeze([
       Object.freeze({ id: 'casus', label: 'Beroepscasus' }),
       Object.freeze({ id: 'blanco', label: 'Schoon startblad' }),
+      Object.freeze({ id: 'bpv', label: 'BPV-Stageproduct' }),
     ]),
     outlook: Object.freeze([
       Object.freeze({ id: 'casus', label: 'Beroepscasus' }),
       Object.freeze({ id: 'blanco', label: 'Schoon startblad' }),
+      Object.freeze({ id: 'bpv', label: 'BPV-Stageproduct' }),
     ]),
     onedrive: Object.freeze([
       Object.freeze({ id: 'casus', label: 'Beroepscasus' }),
       Object.freeze({ id: 'blanco', label: 'Schoon startblad' }),
+      Object.freeze({ id: 'bpv', label: 'BPV-Stageproduct' }),
     ]),
     teams: Object.freeze([
       Object.freeze({ id: 'casus', label: 'Beroepscasus' }),
       Object.freeze({ id: 'blanco', label: 'Schoon startblad' }),
+      Object.freeze({ id: 'bpv', label: 'BPV-Stageproduct' }),
     ]),
     productivity: Object.freeze([
       Object.freeze({ id: 'onenote', label: 'OneNote · Stagenotities' }),
       Object.freeze({ id: 'forms', label: 'Forms · Enquête' }),
       Object.freeze({ id: 'planner', label: 'Planner · Takenbord' }),
+      Object.freeze({ id: 'bpv', label: 'BPV-Stageproduct' }),
     ]),
     'security-ai': Object.freeze([
       Object.freeze({ id: 'mfa', label: 'Wachtwoord & MFA' }),
       Object.freeze({ id: 'avg', label: 'AVG & Redactie' }),
       Object.freeze({ id: 'phishing', label: 'Phishing-analyse' }),
       Object.freeze({ id: 'copilot', label: 'Copilot AI' }),
+      Object.freeze({ id: 'bpv', label: 'BPV-Stageproduct' }),
     ]),
   });
+
+  const SANDBOX_BPV_CARDS = Object.freeze({
+    word: Object.freeze({
+      title: 'BPV-Transferkaart: Stageverslagsjabloon (Word)',
+      deliverable: 'Professioneel BPV-stageverslag met Kop 1/Kop 2-structuur, overzichtstabel en voettekst met paginanummers.',
+      prompts: Object.freeze([
+        'Welke verplichte onderdelen of huisstijlregels gelden voor verslagen op mijn leerbedrijf?',
+        'Hoe zorg ik dat mijn stageverslag na export als PDF ook toegankelijk blijft (kopstijlen + alt-tekst)?',
+      ]),
+    }),
+    excel: Object.freeze({
+      title: 'BPV-Transferkaart: Eigen BPV-Urenoverzicht (Excel)',
+      deliverable: 'Dynamisch BPV-urenoverzicht met SOM-, GEMIDDELDE-formules en nette valuta-/getalnotatie.',
+      prompts: Object.freeze([
+        'Hoe registreer ik gewerkte stage-uren en verlofuren foutloos bij mijn leerbedrijf?',
+        'Welke berekening uit dit werkblad kan ik direct inzetten op mijn eigen stageafdeling?',
+      ]),
+    }),
+    powerpoint: Object.freeze({
+      title: 'BPV-Transferkaart: BPV-Eindpresentatie (PowerPoint)',
+      deliverable: 'Beknopte BPV-eindpresentatie met heldere titels, sprekersnotities en toegankelijke alt-tekst.',
+      prompts: Object.freeze([
+        'Welke 3 praktijkresultaten uit mijn stageperiode wil ik tijdens het eindgesprek laten zien?',
+        'Welke informatie hoort kort op de dia en welke uitleg bewaar ik in mijn sprekersnotities?',
+      ]),
+    }),
+    outlook: Object.freeze({
+      title: 'BPV-Transferkaart: Stagecommunicatie & Eindgesprek (Outlook)',
+      deliverable: 'Zakelijke bevestigingsmail met vaste handtekening en een ingepland BPV-eindgesprek met Teams-link.',
+      prompts: Object.freeze([
+        'Welke afspraken gelden op mijn stageplek voor reactietijd, CC/BCC en afwezigheidsmeldingen?',
+        'Hoe bereid ik een agenda-uitnodiging voor mijn praktijkopleider en BPV-docent compleet voor?',
+      ]),
+    }),
+    onedrive: Object.freeze({
+      title: 'BPV-Transferkaart: Gestructureerd BPV-Stagedossier (OneDrive)',
+      deliverable: 'Overzichtelijke mappenstructuur met heldere bestandsnamen en AVG-veilige organisatierechten.',
+      prompts: Object.freeze([
+        'Waar en onder welke bestandsnaam sla ik mijn BPV-bewijsstukken op zonder dat versies door elkaar lopen?',
+        'Welke deelrechten gebruik ik als ik mijn stageverslag met mijn praktijkopleider deel?',
+      ]),
+    }),
+    teams: Object.freeze({
+      title: 'BPV-Transferkaart: BPV-Voortgangsupdate & Overleg (Teams)',
+      deliverable: 'Korte voortgangsupdate met @vermelding in het projectkanaal, gedeeld document en nette vergaderstart.',
+      prompts: Object.freeze([
+        'Hoe stem ik wekelijks mijn voortgang en hulpvragen professioneel af met mijn begeleider?',
+        'Waar let ik op voordat ik mijn scherm deel tijdens een online BPV-gesprek?',
+      ]),
+    }),
+    productivity: Object.freeze({
+      title: 'BPV-Transferkaart: Stagelogboek, Feedback & Acties (OneNote/Forms/Planner)',
+      deliverable: 'OneNote-logboek met actie-tag, korte feedbackvraag in Forms en bijgewerkte BPV-taak in Planner.',
+      prompts: Object.freeze([
+        'Hoe houd ik wekelijks mijn leermomenten en feedback gestructureerd bij voor mijn BPV-portfolio?',
+        'Welke taak uit mijn stageplan zet ik deze week concreet op “Afgerond”?',
+      ]),
+    }),
+    'security-ai': Object.freeze({
+      title: 'BPV-Transferkaart: AVG & Verantwoord AI-Gebruik op Stage',
+      deliverable: 'Geanonimiseerd stagefragment volgens AVG-check én verantwoord gelabelde Copilot-ondersteuning.',
+      prompts: Object.freeze([
+        'Welke klant- of bedrijfsgegevens moet ik altijd anonimiseren voordat ik een praktijkvoorbeeld in mijn verslag opneem?',
+        'Welke afspraken gelden bij mijn leerbedrijf over AI-gebruik en bronvermelding?',
+      ]),
+    }),
+  });
+
+  function resolveActiveSectorId(storage, explicitSector) {
+    const sp = global.O365 && global.O365.SectorProfiles;
+    if (!sp || typeof sp.normalizeSectorId !== 'function') {
+      return 'algemeen';
+    }
+    if (typeof explicitSector === 'string' && explicitSector.trim()) {
+      return sp.normalizeSectorId(explicitSector);
+    }
+    if (typeof sp.getActiveSector === 'function') {
+      return sp.getActiveSector(storage);
+    }
+    return 'algemeen';
+  }
+
+  function resolveActiveSectorContext(engineKey, storage, explicitSector) {
+    const sp = global.O365 && global.O365.SectorProfiles;
+    if (!sp || typeof sp.getSectorContextForEngine !== 'function') {
+      return null;
+    }
+    const id = resolveActiveSectorId(storage, explicitSector);
+    return sp.getSectorContextForEngine(id, engineKey);
+  }
+
+  function getSandboxBpvCard(engineKey, explicitSector, storage) {
+    const key = normalizeSandboxEngine(engineKey);
+    if (!key || !Object.prototype.hasOwnProperty.call(SANDBOX_BPV_CARDS, key)) {
+      return null;
+    }
+    const base = SANDBOX_BPV_CARDS[key];
+    const sectorCtx = resolveActiveSectorContext(key, storage, explicitSector);
+    const prompts = base.prompts.slice();
+    if (sectorCtx && sectorCtx.bpvQuestion) {
+      prompts.push(sectorCtx.shortLabel + ': ' + sectorCtx.bpvQuestion);
+    }
+    return {
+      engine: key,
+      title: base.title,
+      deliverable: base.deliverable,
+      sectorLabel: sectorCtx ? sectorCtx.sectorLabel : '',
+      sectorCompany: sectorCtx ? sectorCtx.company : '',
+      prompts,
+    };
+  }
 
   const VALID_SANDBOX_ENGINES = new Set(
     SANDBOX_APPS.map(function (app) {
@@ -2438,6 +2557,429 @@
     return '';
   }
 
+  function buildSandboxBpvMission(key, customFile, sectorCtx) {
+    const company = (sectorCtx && sectorCtx.company) || 'je leerbedrijf (MBO College Westpoort)';
+    const sectorNote = sectorCtx ? ' (' + sectorCtx.shortLabel + ' · ' + sectorCtx.company + ')' : '';
+
+    if (key === 'word') {
+      return {
+        id: 'sandbox-word-bpv-m1',
+        title: 'BPV-Stageverslagsjabloon — Microsoft Word',
+        engine: 'word',
+        briefing:
+          'Bereid een professioneel BPV-stageverslag voor' + sectorNote + '. Gebruik vaste Kop 1/Kop 2-stijlen voor een automatische inhoudsopgave, voeg een overzichtstabel in en plaats paginanummers in de voettekst.',
+        hint: 'Zet de eerste alinea op Kop 1 via Start → Stijlen, voeg een tabel in via Invoegen → Tabel en schakel paginanummers in via Invoegen → Paginanummer.',
+        checklist: [
+          { id: 'sb-wbpv1', label: 'BPV-stap 1: Maak de hoofdtitel op met Kop 1 voor de inhoudsopgave' },
+          { id: 'sb-wbpv2', label: 'BPV-stap 2: Voeg een overzichtstabel in voor je stagetaken en uren' },
+          { id: 'sb-wbpv3', label: 'BPV-stap 3: Voeg paginanummers toe voor nette BPV-export als PDF' },
+        ],
+        config: {
+          docTitle: customFile || (sectorCtx && sectorCtx.sandboxDocTitle) || 'BPV_Stageverslag_Westpoort.docx',
+          headerText: 'ROC van Amsterdam | MBO College Westpoort',
+          footerText: 'BPV-Stageverslag',
+          pageNumbers: false,
+          blocks: [
+            { id: 'b1', text: 'BPV-Stageverslag — ' + company, style: 'normal', align: 'left' },
+            { id: 'b2', text: '1. Profiel van mijn leerbedrijf en werkplek', style: 'heading2', align: 'left' },
+            { id: 'b3', text: (sectorCtx && sectorCtx.sandboxLead) || 'Beschrijf hier je belangrijkste taken, werkprocessen en kwaliteitsafspraken op je leerbedrijf.', style: 'normal', align: 'left' },
+            { id: 'b4', text: '2. Overzicht leerdoelen en BPV-bewijsstukken', style: 'heading2', align: 'left' },
+            { id: 'b5', text: 'Vul onderstaande tabel aan met je uitgevoerde opdrachten en bespreek de uitkomst met je praktijkopleider.', style: 'normal', align: 'left' },
+          ],
+          tables: [],
+          images: [
+            { id: 'img1', label: 'Werkplekfoto stagebedrijf', altText: '', wrap: 'inline', caption: 'Figuur 1: Praktijkwerkplek tijdens BPV' },
+          ],
+          comments: [
+            { id: 'cm1', author: 'BPV-docent', text: 'Gebruik Kop 1/Kop 2, een duidelijke tabel en paginanummers voordat je het verslag als PDF inlevert.', resolved: false },
+          ],
+          checks: {
+            'sb-wbpv1': { type: 'blockStyle', blockId: 'b1', style: 'heading1' },
+            'sb-wbpv2': { type: 'tableExists', minRows: 2, minCols: 2 },
+            'sb-wbpv3': { type: 'headerFooter', pageNumbers: true },
+          },
+        },
+      };
+    }
+
+    if (key === 'excel') {
+      return {
+        id: 'sandbox-excel-bpv-m1',
+        title: 'BPV-Urenoverzicht — Microsoft Excel',
+        engine: 'excel',
+        briefing:
+          'Richt je eigen BPV-urenoverzicht in' + sectorNote + '. Bereken het weektotaal van je stage-uren in B7 met =SOM(B2:B6), het daggemiddelde in B8 met =GEMIDDELDE(B2:B6) en maak de stagevergoeding in C2 op als € Valuta.',
+        hint: 'Klik op cel B7 en typ =SOM(B2:B6), typ in B8 =GEMIDDELDE(B2:B6), selecteer daarna C2 en klik op € Valuta op tabblad Start.',
+        checklist: [
+          { id: 'sb-xbpv1', label: 'BPV-stap 1: Bereken je totale stage-uren in cel B7 met =SOM(B2:B6)' },
+          { id: 'sb-xbpv2', label: 'BPV-stap 2: Bereken je gemiddelde uren per dag in B8 met =GEMIDDELDE(B2:B6)' },
+          { id: 'sb-xbpv3', label: 'BPV-stap 3: Maak de stagevergoeding in cel C2 op als € Valuta' },
+        ],
+        config: {
+          sheetName: 'BPV_Urenoverzicht',
+          rows: 8,
+          cols: 4,
+          selectedCell: 'B7',
+          cells: {
+            A1: { raw: 'Stagedag', header: true },
+            B1: { raw: 'Gewerkte uren', header: true },
+            C1: { raw: 'Vergoeding / week', header: true },
+            D1: { raw: 'Werkzaamheden', header: true },
+            A2: { raw: 'Maandag' },
+            B2: { raw: 8 },
+            C2: { raw: 75, format: 'general' },
+            D2: { raw: 'Werkoverleg & dagplanning' },
+            A3: { raw: 'Dinsdag' },
+            B3: { raw: 8 },
+            D3: { raw: 'Praktijkopdracht afdeling' },
+            A4: { raw: 'Woensdag' },
+            B4: { raw: 7.5 },
+            D4: { raw: 'Klant- of teamverwerking' },
+            A5: { raw: 'Donderdag' },
+            B5: { raw: 8 },
+            D5: { raw: 'Kwaliteitscontrole & verslag' },
+            A6: { raw: 'Vrijdag' },
+            B6: { raw: 6.5 },
+            D6: { raw: 'Evaluatie met praktijkopleider' },
+            A7: { raw: 'Totaal uren', header: true },
+            B7: { raw: '' },
+            A8: { raw: 'Gemiddeld / dag', header: true },
+            B8: { raw: '' },
+          },
+          checks: {
+            'sb-xbpv1': { type: 'cellFormula', cell: 'B7', requiredFunctions: ['SUM'] },
+            'sb-xbpv2': { type: 'cellFormula', cell: 'B8', requiredFunctions: ['AVERAGE'] },
+            'sb-xbpv3': { type: 'cellFormat', cell: 'C2', format: 'currency' },
+          },
+        },
+      };
+    }
+
+    if (key === 'powerpoint') {
+      return {
+        id: 'sandbox-powerpoint-bpv-m1',
+        title: 'BPV-Eindpresentatie — Microsoft PowerPoint',
+        engine: 'powerpoint',
+        briefing:
+          'Stel een korte BPV-eindpresentatie samen voor je stagebeoordeling' + sectorNote + '. Geef dia 1 een duidelijke titel met "BPV", schrijf toegankelijke alt-tekst bij de stage-afbeelding op dia 2 en vul sprekersnotities aan voor je presentatie.',
+        hint: 'Pas de titel van dia 1 aan zodat "BPV" erin staat, vul sprekersnotities onder dia 1 in (≥ 15 tekens) en voeg op dia 2 alt-tekst toe aan het beeldobject.',
+        checklist: [
+          { id: 'sb-pbpv1', label: 'BPV-stap 1: Geef dia 1 een duidelijke titel met "BPV" erin' },
+          { id: 'sb-pbpv2', label: 'BPV-stap 2: Vul sprekersnotities (≥ 15 tekens) in voor je stagegesprek' },
+          { id: 'sb-pbpv3', label: 'BPV-stap 3: Voorzie de afbeelding op dia 2 van een alt-tekst (≥ 10 tekens)' },
+        ],
+        config: {
+          theme: 'rocva',
+          slides: [
+            {
+              id: 's1',
+              title: (sectorCtx && sectorCtx.sandboxDeckTitle) || 'Eindpresentatie Stage — ' + company,
+              layout: 'title',
+              section: 'Introductie',
+              transition: 'fade',
+              notes: '',
+              objects: [
+                { id: 'o1', type: 'text', label: 'Ondertitel', content: 'Mijn leerresultaten, kerntaken en reflectie tijdens de stageperiode.', altText: '' },
+              ],
+            },
+            {
+              id: 's2',
+              title: 'Belangrijkste praktijkresultaten',
+              layout: 'two-column',
+              section: 'Resultaten',
+              transition: 'none',
+              notes: 'Licht twee concrete verbeterpunten of werkproducten toe.',
+              objects: [
+                { id: 'o2', type: 'text', label: 'Kernpunten', content: '• Zelfstandig uitvoeren van dagtaken\n• Foutloos werken volgens werkpleknorm', altText: '' },
+                { id: 'o3', type: 'image', label: 'Stagefoto werkplek', content: 'Foto van mijn stage-afdeling', altText: '' },
+              ],
+            },
+            {
+              id: 's3',
+              title: 'Terugblik & vervolgdoelen',
+              layout: 'content',
+              section: 'Reflectie',
+              transition: 'none',
+              notes: 'Bespreek wat goed ging en waar je volgend blok verder op wilt oefenen.',
+              objects: [
+                { id: 'o4', type: 'text', label: 'Reflectie', content: 'Sterke punten en aandachtspunten voor mijn vervolgopleiding.', altText: '' },
+              ],
+            },
+          ],
+          checks: {
+            'sb-pbpv1': { type: 'slideTitleIncludes', slideIndex: 0, text: 'bpv' },
+            'sb-pbpv2': { type: 'slideNotesMinLength', slideIndex: 0, minLength: 15 },
+            'sb-pbpv3': { type: 'objectAltText', objectType: 'image', minLength: 10 },
+          },
+        },
+      };
+    }
+
+    if (key === 'outlook') {
+      return {
+        id: 'sandbox-outlook-bpv-m1',
+        title: 'BPV-Stagecommunicatie & Eindgesprek — Microsoft Outlook',
+        engine: 'outlook',
+        briefing:
+          'Bereid de communicatie rond je BPV-eindgesprek voor' + sectorNote + '. Stel een professionele handtekening in, stuur een zakelijke bevestigingsmail met "BPV" in het onderwerp en plan het eindgesprek met een Teams-link in de agenda.',
+        hint: 'Stel je handtekening in via Beeld / Handtekening, verstuur een bericht via + Nieuwe e-mail met "BPV" in het onderwerp, en plan op tabblad Agenda een afspraak met Teams-link.',
+        checklist: [
+          { id: 'sb-obpv1', label: 'BPV-stap 1: Stel je zakelijke BPV-handtekening in' },
+          { id: 'sb-obpv2', label: 'BPV-stap 2: Verstuur een bevestigingsmail met "BPV" in het onderwerp' },
+          { id: 'sb-obpv3', label: 'BPV-stap 3: Plan het BPV-eindgesprek in de agenda met Teams-link' },
+        ],
+        config: {
+          initialView: 'mail',
+          signature: '',
+          emails: [
+            {
+              id: 'm1',
+              folder: 'inbox',
+              from: 'f.elidrissi@rocva-stage.nl',
+              returnPath: 'f.elidrissi@rocva-stage.nl',
+              subject: 'Datumvoorstel BPV-eindgesprek — ' + company,
+              body: 'Beste student,\n\n' + ((sectorCtx && sectorCtx.sandboxMailContext) || 'Kun je per e-mail bevestigen welk moment schikt voor jouw BPV-eindgesprek en een agenda-uitnodiging met Teams-link sturen?') + '\n\nMet vriendelijke groet,\nFatima El Idrissi\nPraktijkopleider',
+              read: false,
+              flagged: true,
+            },
+          ],
+          events: [
+            {
+              id: 'ev1',
+              title: 'Wekelijks teamoverleg',
+              date: '2026-06-18',
+              time: '09:00',
+              room: 'Vergaderruimte 2',
+              attendees: 'f.elidrissi@rocva-stage.nl',
+              teamsLink: false,
+              recurring: false,
+              isExisting: true,
+            },
+          ],
+          checks: {
+            'sb-obpv1': { type: 'signatureConfigured' },
+            'sb-obpv2': { type: 'sentMail', subjectIncludes: 'bpv' },
+            'sb-obpv3': { type: 'eventScheduled', requireTeamsLink: true },
+          },
+        },
+      };
+    }
+
+    if (key === 'onedrive') {
+      return {
+        id: 'sandbox-onedrive-bpv-m1',
+        title: 'BPV-Stagedossier — OneDrive & SharePoint',
+        engine: 'onedrive',
+        briefing:
+          'Richt je eigen BPV-stagedossier overzichtelijk en AVG-veilig in' + sectorNote + '. Maak een map met "Bewijs" aan, hernoem het conceptverslag netjes zonder "concept" en deel het veilig binnen de organisatie.',
+        hint: 'Klik op + Nieuw voor een map "03_Bewijsstukken", selecteer het conceptbestand om met F2 te hernoemen en stel bij Delen "Alleen personen binnen organisatie" in.',
+        checklist: [
+          { id: 'sb-odbpv1', label: 'BPV-stap 1: Maak een map met "Bewijs" in de naam voor je BPV-bewijsstukken' },
+          { id: 'sb-odbpv2', label: 'BPV-stap 2: Hernoem het stageverslag zodat "concept" verdwijnt' },
+          { id: 'sb-odbpv3', label: 'BPV-stap 3: Deel het stageverslag veilig binnen de organisatie (geen "Iedereen")' },
+        ],
+        config: {
+          initialArea: 'onedrive',
+          folders: [
+            { id: 'root', name: 'Mijn bestanden', area: 'onedrive', parentId: null },
+            { id: 'od-contract', name: '01_Stagecontract', area: 'onedrive', parentId: 'root' },
+            { id: 'od-weken', name: '02_Weekverslagen', area: 'onedrive', parentId: 'root' },
+            { id: 'sp-team', name: 'SharePoint — BPV-Portfolio Westpoort', area: 'sharepoint', parentId: null },
+          ],
+          files: [
+            {
+              id: 'f1',
+              name: 'BPV_Stageverslag_concept.docx',
+              folderId: 'root',
+              deleted: false,
+              containsPii: false,
+              share: { scope: 'private', role: 'view', expiry: '' },
+              version: '1.0',
+              versions: ['1.0 (Eerste BPV-concept)'],
+              metadata: { afdeling: 'BPV', status: 'Concept' },
+            },
+          ],
+          checks: {
+            'sb-odbpv1': { type: 'folderExists', nameIncludes: 'bewijs' },
+            'sb-odbpv2': { type: 'fileRenamed', fileId: 'f1', excludes: 'concept' },
+            'sb-odbpv3': { type: 'fileShared', fileId: 'f1', forbidAnyone: true, scope: 'org' },
+          },
+        },
+      };
+    }
+
+    if (key === 'teams') {
+      return {
+        id: 'sandbox-teams-bpv-m1',
+        title: 'BPV-Voortgangsupdate & Overleg — Microsoft Teams',
+        engine: 'teams',
+        briefing:
+          'Stem je stagevoortgang af met je praktijkopleider en BPV-docent' + sectorNote + '. Plaats een update met @vermelding in het BPV-kanaal, bewerk het gedeelde voortgangsbestand op Bestanden en bereid het online voortgangsgesprek gedempt voor.',
+        hint: 'Schrijf een update met @Praktijkopleider in #BPV-Voortgang, bewerk het bestand op tabblad Bestanden (Samen bewerken) en neem met gedempte microfoon deel aan de vergadering.',
+        checklist: [
+          { id: 'sb-tbpv1', label: 'BPV-stap 1: Plaats een voortgangsupdate met @vermelding in #BPV-Voortgang' },
+          { id: 'sb-tbpv2', label: 'BPV-stap 2: Bewerk het gedeelde BPV-voortgangsdocument via Bestanden' },
+          { id: 'sb-tbpv3', label: 'BPV-stap 3: Neem met gedempte microfoon deel aan het online BPV-gesprek' },
+        ],
+        config: {
+          initialChannelId: 'bpv',
+          initialSection: 'posts',
+          channels: [
+            { id: 'algemeen', name: 'Algemeen', isPrivate: false, tabs: ['Berichten', 'Bestanden'] },
+            { id: 'bpv', name: 'BPV-Voortgang', isPrivate: true, tabs: ['Berichten', 'Bestanden'] },
+          ],
+          threads: [
+            {
+              id: 'th1',
+              channelId: 'bpv',
+              author: 'Fatima El Idrissi (Praktijkopleider)',
+              type: 'announcement',
+              text: 'Wekelijkse BPV-check (' + company + '): deel hier kort je afgeronde taken en eventuele vragen vóór ons voortgangsgesprek.',
+              replies: [],
+            },
+          ],
+          files: [
+            { id: 'tf1', channelId: 'bpv', name: 'BPV_Voortgangsformulier_2026.docx', edited: false, pinnedAsTab: false },
+          ],
+          checks: {
+            'sb-tbpv1': { type: 'postCreated', channelId: 'bpv', requireMention: true },
+            'sb-tbpv2': { type: 'fileAction', fileId: 'tf1', edited: true },
+            'sb-tbpv3': { type: 'meetingState', joined: true, micMuted: true },
+          },
+        },
+      };
+    }
+
+    if (key === 'productivity') {
+      return {
+        id: 'sandbox-productivity-bpv-m1',
+        title: 'BPV-Logboek, Feedback & Actiebord — OneNote, Forms & Planner',
+        engine: 'productivity',
+        briefing:
+          'Combineer OneNote, Forms en Planner voor jouw eigen BPV-dossier' + sectorNote + '. Voeg een Taak-tag toe aan je OneNote-stagelogboek, controleer je feedbackformulier in Forms en verplaats een afgeronde BPV-mijlpaal op het Planner-bord.',
+        hint: 'Zet op OneNote een Taak-tag op je logboekpagina, wissel naar Forms voor een extra feedbackvraag en schuif op Planner een BPV-taak naar Voltooid.',
+        checklist: [
+          { id: 'sb-prbpv1', label: 'BPV-stap 1: Markeer een actiepunt met een Taak-tag in je OneNote-stagelogboek' },
+          { id: 'sb-prbpv2', label: 'BPV-stap 2: Zorg in Microsoft Forms voor minimaal 2 stage-feedbackvragen' },
+          { id: 'sb-prbpv3', label: 'BPV-stap 3: Verplaats een BPV-taak op het Planner-bord naar Voltooid' },
+        ],
+        config: {
+          initialTool: 'onenote',
+          onenote: {
+            sections: [
+              {
+                id: 'sec1',
+                name: 'BPV Stagelogboek',
+                pages: [
+                  {
+                    id: 'p1',
+                    title: 'Stageweek 4 — ' + company,
+                    content: 'Geleerd: zelfstandig voorbereiden van werkdocumenten.\nActie: feedback vragen aan praktijkopleider voor eindgesprek.',
+                    tags: [],
+                    meetingLinked: false,
+                  },
+                ],
+              },
+            ],
+          },
+          forms: {
+            title: 'BPV Tussentijdse Feedback — ' + company,
+            shareScope: 'org',
+            anonymous: false,
+            questions: [
+              { id: 'q1', text: 'Welke beroepsvaardigheid laat de stagiair al sterk zien?', qType: 'text', required: true, validation: '', branchTo: '' },
+            ],
+          },
+          planner: {
+            buckets: [
+              { id: 'todo', name: 'Nog doen' },
+              { id: 'doing', name: 'In uitvoering' },
+              { id: 'done', name: 'Voltooid' },
+            ],
+            cards: [
+              {
+                id: 'c1',
+                title: 'BPV-urenoverzicht week 1–4 controleren',
+                bucketId: 'doing',
+                assignee: 'Student',
+                dueDate: '2026-06-20',
+                priority: 'medium',
+                labels: ['Stage'],
+                checklist: [{ id: 'ck1', text: 'Uren opgeteld', done: true }],
+                overdue: false,
+              },
+              {
+                id: 'c2',
+                title: 'Stagegesprek inplannen met praktijkopleider',
+                bucketId: 'todo',
+                assignee: 'Student',
+                dueDate: '2026-06-25',
+                priority: 'important',
+                labels: ['Overleg'],
+                checklist: [],
+                overdue: false,
+              },
+            ],
+          },
+          checks: {
+            'sb-prbpv1': { type: 'onenoteTag' },
+            'sb-prbpv2': { type: 'formsQuestions', minCount: 2 },
+            'sb-prbpv3': { type: 'plannerCard', bucketId: 'done' },
+          },
+        },
+      };
+    }
+
+    return {
+      id: 'sandbox-security-ai-bpv-m1',
+      title: 'BPV-AVG & Verantwoord AI-Gebruik — Veilig Werken & Copilot AI',
+      engine: 'security-ai',
+      briefing:
+        'Controleer een stagefragment vóór je het opneemt in je BPV-verslag' + sectorNote + '. Anonimiseer alle directe persoonsgegevens volgens de AVG, verifieer de redactie en voorzie AI-hulp in het Copilot-tabblad van een transparant AI-label.',
+      hint: 'Klik op tabblad AVG & Redactie op alle persoonsgegevens en kies "Redactie controleren". Schakel daarna via Werkbank ▾ naar Copilot AI en klik op "AI-label toevoegen".',
+      checklist: [
+        { id: 'sb-sabpv1', label: 'BPV-stap 1: Anonimiseer alle persoonsgegevens in het BPV-stagefragment (AVG)' },
+        { id: 'sb-sabpv2', label: 'BPV-stap 2: Klik op "Redactie controleren" om het fragment AVG-veilig vrij te geven' },
+        { id: 'sb-sabpv3', label: 'BPV-stap 3: Voeg op het Copilot-tabblad een transparant AI-label toe aan het concept' },
+      ],
+      config: {
+        initialMode: 'avg',
+        avg: {
+          spans: [
+            { id: 'sp1', text: 'BPV-praktijkvoorbeeld (' + company + '):', isPii: false, redacted: false },
+            { id: 'sp2', text: 'Klant mevrouw De Vries (06-44556677)', isPii: true, redacted: false },
+            { id: 'sp3', text: 'heeft een terugbelverzoek ingediend met', isPii: false, redacted: false },
+            { id: 'sp4', text: 'BSN 987654321', isPii: true, redacted: false },
+            { id: 'sp5', text: 'en e-mail m.devries@prive-adres.nl', isPii: true, redacted: false },
+            { id: 'sp6', text: 'over de afhandeling van de afspraak.', isPii: false, redacted: false },
+          ],
+        },
+        checks: {
+          'sb-sabpv1': { type: 'avgAllRedacted' },
+          'sb-sabpv2': { type: 'avgVerified' },
+          'sb-sabpv3': { type: 'copilotLabeled' },
+        },
+      },
+    };
+  }
+
+  function applySectorToSandboxMission(key, mission, sectorCtx, customFile) {
+    if (!mission || !sectorCtx || customFile) {
+      return;
+    }
+    const cfg = mission.config;
+    if (!cfg || typeof cfg !== 'object') {
+      return;
+    }
+    if (key === 'word' && sectorCtx.sandboxDocTitle) {
+      cfg.docTitle = sectorCtx.sandboxDocTitle;
+    } else if (key === 'powerpoint' && sectorCtx.sandboxDeckTitle && Array.isArray(cfg.slides) && cfg.slides[0]) {
+      if (mission.id.indexOf('-bpv-') < 0) {
+        cfg.slides[0].title = sectorCtx.sandboxDeckTitle;
+      }
+    }
+  }
+
   function buildSandboxLesson(engineKey, contextDetail) {
     const key = normalizeSandboxEngine(engineKey);
     if (!key) {
@@ -2453,6 +2995,7 @@
     const ctx = isPlainObject(contextDetail) ? contextDetail : {};
     const customFile = safeString(ctx.fileName || ctx.name || '').trim().slice(0, 80);
     const presetId = normalizeSandboxPreset(key, ctx.preset);
+    const sectorCtx = resolveActiveSectorContext(key, null, ctx.sector);
 
     const lesopbouw = [
       {
@@ -3298,11 +3841,27 @@
       }
     }
 
+    if (presetId === 'bpv') {
+      mission = buildSandboxBpvMission(key, customFile, sectorCtx);
+    } else {
+      applySectorToSandboxMission(key, mission, sectorCtx, customFile);
+    }
+
+    const sandboxBpvCard = presetId === 'bpv' ? getSandboxBpvCard(key, ctx.sector, null) : null;
+    const baseBpvReflectie = [
+      'Welke functie uit ' + appMeta.label + ' gebruik je het vaakst op school of tijdens je stage (BPV)?',
+      'Hoe helpt het gedeelde Windows-klembord je om sneller en foutloos tussen twee apps te werken?',
+    ];
+    if (sectorCtx && sectorCtx.bpvQuestion) {
+      baseBpvReflectie.push(sectorCtx.bpvQuestion);
+    }
+
     return {
       id: 'sandbox-' + key,
       isSandbox: true,
       sandboxPreset: presetId,
       sandboxPresets: getSandboxPresetsForEngine(key),
+      sandboxBpvCard,
       isExam: false,
       level: 2,
       week: 1,
@@ -3312,8 +3871,11 @@
       engines: [key],
       accentColor: appMeta.accentColor,
       durationMinutes: REQUIRED_LESSON_MINUTES,
-      title: 'Vrije Oefenwerkplaats — ' + appMeta.label,
-      subtitle: appMeta.subtitle,
+      title: (presetId === 'bpv' ? 'BPV-Stageproduct — ' : 'Vrije Oefenwerkplaats — ') + appMeta.label,
+      subtitle:
+        presetId === 'bpv' && sandboxBpvCard
+          ? sandboxBpvCard.deliverable
+          : (sectorCtx ? sectorCtx.shortLabel + ' (' + sectorCtx.company + ') — ' + appMeta.subtitle : appMeta.subtitle),
       mosRefs: appMeta.mosRefs.slice(),
       digCompRefs: appMeta.digCompRefs.slice(),
       leerdoelen: [
@@ -3325,10 +3887,7 @@
       spiekbriefje,
       docenttips:
         'Gebruik deze Vrije Oefenwerkplaats op het digibord om functies live voor te doen en laat studenten via de Windows 11-taakbalk tussen Word, Excel, PowerPoint, Outlook, OneDrive, Teams, OneNote/Forms/Planner en Copilot AI schakelen.',
-      bpvReflectie: [
-        'Welke functie uit ' + appMeta.label + ' gebruik je het vaakst op school of tijdens je stage (BPV)?',
-        'Hoe helpt het gedeelde Windows-klembord je om sneller en foutloos tussen twee apps te werken?',
-      ],
+      bpvReflectie: baseBpvReflectie,
       missions: [mission],
     };
   }
@@ -6350,12 +6909,17 @@
     let winToastTimer = null;
     let sandboxSwitching = false;
     const sandboxStateCache = Object.create(null);
+    const sandboxBpvNotes = Object.create(null);
     const activePresetByEngine = Object.create(null);
+    const activeSectorId = resolveActiveSectorId(storage, options && options.sector);
     const initialSandboxEng = normalizeSandboxEngine(
       safeString(mergedLesson && (mergedLesson.primaryEngine || mergedLesson.onderdeel))
     ) || 'word';
     let currentSandboxPreset =
-      safeString(mergedLesson && mergedLesson.sandboxPreset).trim() ||
+      safeString(
+        (isPlainObject(lessonInput) && lessonInput.sandboxPreset) ||
+        (mergedLesson && mergedLesson.sandboxPreset)
+      ).trim() ||
       getDefaultSandboxPreset(initialSandboxEng);
     activePresetByEngine[initialSandboxEng] = currentSandboxPreset;
 
@@ -6626,6 +7190,7 @@
       '<span class="mission-briefing__norm-pill" data-role="mission-norm-badge" hidden></span>' +
       '</div>' +
       '</div>' +
+      '<div class="sector-context-card" data-role="sector-context-card" hidden></div>' +
       '<div class="mission-norm-live" data-role="mission-norm-pill" data-norm-status="ok" aria-live="polite"' + gradedMetricHiddenAttr + '>' + escapeHtml(initialNormText) + '</div>' +
       '<button type="button" class="shell-btn mission-briefing__speech-btn no-print" data-action="toggle-speech" data-speech-scope="briefing" aria-pressed="false"' + speechHiddenAttr + '>' +
       getSpeakerIconHtml(16) + ' <span data-role="speech-btn-label">Lees opdracht voor</span></button>' +
@@ -6645,6 +7210,22 @@
       '</div>' +
       '<ul class="checklist-list" data-role="checklist"></ul>' +
       '</div>' +
+      (isSandbox
+        ? '<section class="sandbox-bpv-card no-print" data-panel="sandbox-bpv-card" aria-label="BPV-transferkaart voor stagegesprek" hidden>' +
+          '<div class="sandbox-bpv-card__head">' +
+          '<span class="sandbox-bpv-card__badge">BPV-Transfer · Na Week 4</span>' +
+          '<h3 class="sandbox-bpv-card__title" data-role="sandbox-bpv-title">BPV-Stageproduct</h3>' +
+          '</div>' +
+          '<p class="sandbox-bpv-card__deliverable" data-role="sandbox-bpv-deliverable"></p>' +
+          '<ul class="sandbox-bpv-card__prompts" data-role="sandbox-bpv-prompts"></ul>' +
+          '<label class="sandbox-bpv-card__label" for="o365-sandbox-bpv-note">Jouw voorbereiding voor het stagegesprek (lokaal, geen beoordeling)</label>' +
+          '<textarea id="o365-sandbox-bpv-note" class="sandbox-bpv-card__note" data-input="sandbox-bpv-note" rows="3" maxlength="500" placeholder="Noteer hier wat je op jouw leerbedrijf wilt bespreken of aanpassen..."></textarea>' +
+          '<div class="sandbox-bpv-card__actions">' +
+          '<button type="button" class="shell-btn shell-btn--secondary" data-action="sandbox-bpv-copy">Kopieer voor stagegesprek</button>' +
+          '<button type="button" class="shell-btn shell-btn--primary" data-action="sandbox-bpv-print">' + getUiIconHtml('printer', 16) + ' Print BPV-kaart (A4)</button>' +
+          '</div>' +
+          '</section>'
+        : '') +
       '<div class="mission-hint" data-role="inline-hint-wrap">' +
       '<button type="button" class="mission-hint__toggle" data-action="toggle-inline-hint" aria-expanded="false" aria-controls="o365-inline-hint-body">' +
       '<span class="mission-hint__toggle-label" data-role="inline-hint-label">💡 Hint voor deze opdracht</span>' +
@@ -6950,7 +7531,20 @@
       '<p class="print-locked-notice__meta">' + escapeHtml('MBO Niveau ' + mergedLesson.level + ' · ' + mergedLesson.onderdeelLabel + ' (Week ' + mergedLesson.week + ') — ' + mergedLesson.title) + '</p>' +
       '<p class="print-locked-notice__text">Rond alle praktijkopdrachten van deze les af met een eindscore van minimaal ' + PASS_THRESHOLD + '% om het oefencertificaat / voortgangsbewijs vrij te geven en als A4 PDF op te slaan.</p>' +
       '<p class="print-locked-notice__tip"><strong>Tip voor docenten:</strong> Wil je het 90-minuten lesplan printen? Klik eerst op <em>Lesplan (90 min)</em> in de bovenbalk en druk daarna opnieuw op Printen.</p>' +
-      '</section>';
+      '</section>' +
+      (isSandbox
+        ? '<section class="sandbox-bpv-print" data-panel="sandbox-bpv-print" aria-hidden="true"></section>'
+        : '');
+
+    const sectorContextCardEl = appEl.querySelector('[data-role="sector-context-card"]');
+    const sandboxBpvCardEl = appEl.querySelector('[data-panel="sandbox-bpv-card"]');
+    const sandboxBpvTitleEl = appEl.querySelector('[data-role="sandbox-bpv-title"]');
+    const sandboxBpvDeliverableEl = appEl.querySelector('[data-role="sandbox-bpv-deliverable"]');
+    const sandboxBpvPromptsEl = appEl.querySelector('[data-role="sandbox-bpv-prompts"]');
+    const sandboxBpvNoteEl = appEl.querySelector('[data-input="sandbox-bpv-note"]');
+    const sandboxBpvCopyBtn = appEl.querySelector('[data-action="sandbox-bpv-copy"]');
+    const sandboxBpvPrintBtn = appEl.querySelector('[data-action="sandbox-bpv-print"]');
+    const sandboxBpvPrintPanel = appEl.querySelector('[data-panel="sandbox-bpv-print"]');
 
     const scoreEl = appEl.querySelector('[data-metric="score"]');
     const scoreWrapEl = appEl.querySelector('[data-role="score-wrap"]');
@@ -7169,13 +7763,26 @@
           notes.push(cleanNote);
         }
       }
+      const sp = global.O365 && global.O365.SectorProfiles;
+      const sectorProfile =
+        activeSectorId && activeSectorId !== 'algemeen' && sp && typeof sp.getSectorProfile === 'function'
+          ? sp.getSectorProfile(activeSectorId)
+          : null;
+      const sectorPrefix = sectorProfile ? 'Sectordomein: ' + sectorProfile.shortLabel + ' · ' : '';
+
       if (mastered === 0 && practice === 0 && notes.length === 0) {
-        certBpvSummaryEl.hidden = true;
+        if (sectorProfile) {
+          certBpvSummaryEl.textContent = 'Sectordomein: ' + sectorProfile.label + '.';
+          certBpvSummaryEl.hidden = false;
+        } else {
+          certBpvSummaryEl.hidden = true;
+        }
         return;
       }
       let baseText = '';
       if (mastered > 0 || practice > 0) {
         baseText =
+          sectorPrefix +
           'BPV-zelfcheck ingevuld: ' +
           mastered +
           ' van ' +
@@ -7183,7 +7790,7 @@
           ' beheerst' +
           (practice > 0 ? ' · ' + practice + ' nog oefenen op stage' : ' · klaar voor stage/werkplek');
       } else {
-        baseText = 'BPV-zelfcheck ingevuld';
+        baseText = sectorPrefix + 'BPV-zelfcheck ingevuld';
       }
       if (notes.length > 0) {
         const focusPrefix = ' · Stagefocus: ';
@@ -8068,7 +8675,23 @@
         }
       }
 
-      const bpvQuestions = Array.isArray(mergedLesson.bpvReflectie) ? mergedLesson.bpvReflectie : [];
+      const baseBpvQuestions = Array.isArray(mergedLesson.bpvReflectie) ? mergedLesson.bpvReflectie.slice() : [];
+      const activeMForDebrief = state.missions[state.activeIndex] || state.missions[0];
+      const activeEngForDebrief =
+        normalizeSandboxEngine(safeString(activeMForDebrief && activeMForDebrief.engine)) ||
+        normalizeSandboxEngine(safeString(mergedLesson.primaryEngine)) ||
+        normalizeSandboxEngine(safeString(mergedLesson.onderdeel)) ||
+        'word';
+      const debriefSectorCtx = resolveActiveSectorContext(activeEngForDebrief, storage, activeSectorId);
+      const bpvQuestions = baseBpvQuestions.slice();
+      if (
+        debriefSectorCtx &&
+        debriefSectorCtx.bpvQuestion &&
+        bpvQuestions.indexOf(debriefSectorCtx.bpvQuestion) < 0
+      ) {
+        bpvQuestions.push(debriefSectorCtx.shortLabel + ': ' + debriefSectorCtx.bpvQuestion);
+      }
+
       if (debriefBpvWrapEl && debriefBpvListEl) {
         if (bpvQuestions.length === 0) {
           debriefBpvWrapEl.hidden = true;
@@ -8098,21 +8721,25 @@
       }
 
       if (!modes.isLocked && !modes.isEmbed && !isSandbox && debriefActionsEl) {
-        const activeM = state.missions[state.activeIndex] || state.missions[0];
-        const activeEngine =
-          normalizeSandboxEngine(safeString(activeM && activeM.engine)) ||
-          normalizeSandboxEngine(safeString(mergedLesson.primaryEngine)) ||
-          normalizeSandboxEngine(safeString(mergedLesson.onderdeel)) ||
-          'word';
-        const appMeta = WIN11_APP_META[activeEngine] || { short: 'Microsoft 365' };
+        const appMeta = WIN11_APP_META[activeEngForDebrief] || { short: 'Microsoft 365' };
+        const sectorQuerySuffix = activeSectorId && activeSectorId !== 'algemeen'
+          ? '&sector=' + encodeURIComponent(activeSectorId)
+          : '';
         const sandboxBtnHtml =
           '<a class="shell-btn shell-btn--secondary no-print" href="' +
-          escapeHtml(root + 'les.html?sandbox=' + activeEngine) +
+          escapeHtml(root + 'les.html?sandbox=' + activeEngForDebrief + sectorQuerySuffix) +
           '" data-portal-only="true" data-action="debrief-open-sandbox">' +
           'Oefen vrij verder in ' +
           escapeHtml(appMeta.short) +
           '</a>';
-        debriefActionsEl.innerHTML = sandboxBtnHtml + nextWeekLinkHtml;
+        const bpvSandboxBtnHtml =
+          '<a class="shell-btn shell-btn--secondary no-print" href="' +
+          escapeHtml(root + 'les.html?sandbox=' + activeEngForDebrief + '&preset=bpv' + sectorQuerySuffix) +
+          '" data-portal-only="true" data-action="debrief-open-bpv-sandbox">' +
+          'Bereid BPV-stageproduct voor in ' +
+          escapeHtml(appMeta.short) +
+          '</a>';
+        debriefActionsEl.innerHTML = sandboxBtnHtml + bpvSandboxBtnHtml + nextWeekLinkHtml;
       }
 
       updateCertBpvSummary();
@@ -8554,6 +9181,56 @@
       updateWinClock();
     }
 
+    function syncSectorAndSandboxBpvUi(engineKey) {
+      const normEng = normalizeSandboxEngine(engineKey) || 'word';
+      const sectorCtx = resolveActiveSectorContext(normEng, storage, activeSectorId);
+      if (sectorContextCardEl) {
+        if (!sectorCtx) {
+          sectorContextCardEl.hidden = true;
+          sectorContextCardEl.innerHTML = '';
+        } else {
+          sectorContextCardEl.hidden = false;
+          sectorContextCardEl.style.setProperty('--sector-accent', sectorCtx.accentColor || '#1B1918');
+          sectorContextCardEl.innerHTML =
+            '<div class="sector-context-card__head">' +
+            '<span class="sector-context-card__badge">Sectordomein · ' + escapeHtml(sectorCtx.shortLabel) + '</span>' +
+            '<span class="sector-context-card__company">' + escapeHtml(sectorCtx.company) + '</span>' +
+            '</div>' +
+            '<p class="sector-context-card__doc"><strong>Beroepscontext (' + escapeHtml(sectorCtx.role) + '):</strong> ' + escapeHtml(sectorCtx.docExample) + '</p>' +
+            '<p class="sector-context-card__focus">' + escapeHtml(sectorCtx.qualityFocus) + '</p>';
+        }
+      }
+
+      if (isSandbox && sandboxBpvCardEl) {
+        if (currentSandboxPreset !== 'bpv') {
+          sandboxBpvCardEl.hidden = true;
+        } else {
+          const card = getSandboxBpvCard(normEng, activeSectorId, storage);
+          if (!card) {
+            sandboxBpvCardEl.hidden = true;
+          } else {
+            sandboxBpvCardEl.hidden = false;
+            if (sandboxBpvTitleEl) {
+              sandboxBpvTitleEl.textContent = card.title;
+            }
+            if (sandboxBpvDeliverableEl) {
+              sandboxBpvDeliverableEl.textContent = card.deliverable;
+            }
+            if (sandboxBpvPromptsEl) {
+              sandboxBpvPromptsEl.innerHTML = card.prompts
+                .map(function (pr) {
+                  return '<li>' + escapeHtml(pr) + '</li>';
+                })
+                .join('');
+            }
+            if (sandboxBpvNoteEl) {
+              sandboxBpvNoteEl.value = safeString(sandboxBpvNotes[normEng]);
+            }
+          }
+        }
+      }
+    }
+
     function mountMission(index) {
       if (shellDestroyed || !state.missions[index]) {
         return;
@@ -8575,6 +9252,7 @@
         topbarAppIcon.innerHTML = getAppIconHtml(engineKey, 24);
       }
       syncWin11Desktop(engineKey, m.raw);
+      syncSectorAndSandboxBpvUi(engineKey);
 
       if (missionTitleEl) {
         missionTitleEl.textContent = m.title;
@@ -9359,7 +10037,7 @@
       closeResetConfirm(false);
       if (isSandbox) {
         delete sandboxStateCache[currentWinEngineKey + ':' + currentSandboxPreset];
-        const freshSandbox = buildSandboxLesson(currentWinEngineKey, { preset: currentSandboxPreset });
+        const freshSandbox = buildSandboxLesson(currentWinEngineKey, { preset: currentSandboxPreset, sector: activeSectorId });
         if (freshSandbox) {
           mergedLesson = freshSandbox;
           const freshState = createShellState(mergedLesson, { modes });
@@ -9390,7 +10068,7 @@
         for (let ck = 0; ck < cachedKeys.length; ck += 1) {
           delete sandboxStateCache[cachedKeys[ck]];
         }
-        const freshSandbox = buildSandboxLesson(currentWinEngineKey, { preset: currentSandboxPreset });
+        const freshSandbox = buildSandboxLesson(currentWinEngineKey, { preset: currentSandboxPreset, sector: activeSectorId });
         if (freshSandbox) {
           mergedLesson = freshSandbox;
           const freshState = createShellState(mergedLesson, { modes });
@@ -10107,7 +10785,7 @@
           showWinToast('Simulator kon niet worden geladen', 'Controleer de lokale bestanden voor "' + targetEngine + '".');
           return false;
         }
-        const buildOpts = Object.assign({}, ctx, { preset: targetPreset });
+        const buildOpts = Object.assign({}, ctx, { preset: targetPreset, sector: activeSectorId });
         const nextLesson = buildSandboxLesson(targetEngine, buildOpts);
         if (!nextLesson) {
           return false;
@@ -10219,6 +10897,84 @@
         const targetEngine = pill.getAttribute('data-sandbox-switch');
         if (targetEngine) {
           switchSandboxApp(targetEngine);
+        }
+      });
+    }
+
+    if (isSandbox && sandboxBpvNoteEl) {
+      sandboxBpvNoteEl.addEventListener('input', function () {
+        const eng = normalizeSandboxEngine(currentWinEngineKey) || 'word';
+        sandboxBpvNotes[eng] = safeString(sandboxBpvNoteEl.value).slice(0, 500);
+      });
+    }
+
+    if (isSandbox && sandboxBpvCopyBtn) {
+      sandboxBpvCopyBtn.addEventListener('click', function () {
+        const eng = normalizeSandboxEngine(currentWinEngineKey) || 'word';
+        const card = getSandboxBpvCard(eng, activeSectorId, storage);
+        const noteText = safeString(sandboxBpvNotes[eng] || (sandboxBpvNoteEl && sandboxBpvNoteEl.value)).trim();
+        const lines = [
+          card ? card.title : 'BPV-Voorbereidingskaart',
+          card && card.sectorLabel ? 'Sectordomein: ' + card.sectorLabel + ' (' + card.sectorCompany + ')' : '',
+          card ? 'Stageproduct: ' + card.deliverable : '',
+          noteText ? 'Eigen stagenotitie: ' + noteText : 'Eigen stagenotitie: (nog aan te vullen tijdens stagegesprek)',
+        ].filter(Boolean);
+        const summary = lines.join(' — ');
+        WorkplaceClipboard.copy(summary, 'BPV-Transferkaart');
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            navigator.clipboard.writeText(lines.join('\n')).catch(function () {});
+          } catch (_err) {}
+        }
+        showWinToast('BPV-voorbereiding gekopieerd', 'Je BPV-samenvatting staat op het Windows-klembord (Alt+V) voor je stagegesprek.');
+      });
+    }
+
+    if (isSandbox && sandboxBpvPrintBtn && sandboxBpvPrintPanel) {
+      sandboxBpvPrintBtn.addEventListener('click', function () {
+        const eng = normalizeSandboxEngine(currentWinEngineKey) || 'word';
+        const card = getSandboxBpvCard(eng, activeSectorId, storage);
+        const noteText = safeString(sandboxBpvNotes[eng] || (sandboxBpvNoteEl && sandboxBpvNoteEl.value)).trim();
+        const activeM = state.missions[0];
+        const progress = activeM ? getChecklistProgress(activeM) : { completed: 0, total: 0 };
+        const studentName = storage && typeof storage.getStudentName === 'function' ? storage.getStudentName() : '';
+        sandboxBpvPrintPanel.innerHTML =
+          '<div class="sandbox-bpv-print__card">' +
+          '<div class="sandbox-bpv-print__head">' +
+          '<div>' + getRocvaLogoHtml({ variant: 'light', compact: false }) + '</div>' +
+          '<span class="sandbox-bpv-print__date">' + escapeHtml(formatDutchDate()) + '</span>' +
+          '</div>' +
+          '<h1 class="sandbox-bpv-print__title">' + escapeHtml(card ? card.title : 'BPV-Voorbereidingskaart') + '</h1>' +
+          '<p class="sandbox-bpv-print__meta">' +
+          escapeHtml(
+            (studentName ? 'Student: ' + studentName + ' · ' : '') +
+            (card && card.sectorLabel ? 'Sectordomein: ' + card.sectorLabel + ' · ' : '') +
+            'Oefenstappen voorbereid: ' + progress.completed + ' / ' + progress.total
+          ) +
+          '</p>' +
+          '<p class="sandbox-bpv-print__deliverable"><strong>Beoogd stageproduct:</strong> ' + escapeHtml(card ? card.deliverable : '') + '</p>' +
+          '<h2 class="sandbox-bpv-print__sub">Gespreksvragen voor praktijkopleider / BPV-docent</h2>' +
+          '<ul class="sandbox-bpv-print__list">' +
+          (card ? card.prompts.map(function (pr) { return '<li>' + escapeHtml(pr) + '</li>'; }).join('') : '') +
+          '</ul>' +
+          '<h2 class="sandbox-bpv-print__sub">Eigen voorbereidingsnotitie</h2>' +
+          '<p class="sandbox-bpv-print__note">' +
+          escapeHtml(noteText || 'Ruimte voor eigen aantekeningen tijdens het BPV-stagegesprek.') +
+          '</p>' +
+          '<p class="sandbox-bpv-print__foot">ROC van Amsterdam | Flevoland · MBO College Westpoort — Vrije Oefenwerkplaats (BPV-transferkaart, geen officieel MOS-certificaat).</p>' +
+          '</div>';
+        appEl.setAttribute('data-sandbox-bpv-print', 'true');
+        if (typeof window !== 'undefined' && typeof window.print === 'function') {
+          try {
+            window.print();
+          } catch (_err) {}
+        }
+        if (typeof setTimeout === 'function') {
+          setTimeout(function () {
+            appEl.removeAttribute('data-sandbox-bpv-print');
+          }, 400);
+        } else {
+          appEl.removeAttribute('data-sandbox-bpv-print');
         }
       });
     }
@@ -10656,10 +11412,11 @@
       const sandboxEngine = resolveSandboxQueryEngine();
       if (sandboxEngine) {
         const sandboxPreset = resolveSandboxQueryPreset(sandboxEngine);
-        const sandboxLesson = buildSandboxLesson(sandboxEngine, { preset: sandboxPreset });
+        const sandboxSector = resolveActiveSectorId(bootStorage);
+        const sandboxLesson = buildSandboxLesson(sandboxEngine, { preset: sandboxPreset, sector: sandboxSector });
         if (sandboxLesson) {
           if (getEngine(sandboxEngine)) {
-            return Promise.resolve(mount(appEl, sandboxLesson, { modes, root, isSandbox: true }));
+            return Promise.resolve(mount(appEl, sandboxLesson, { modes, root, isSandbox: true, sector: sandboxSector }));
           }
           appEl.setAttribute('data-lesson-id', sandboxLesson.id);
           appEl.setAttribute('data-level', String(sandboxLesson.level));
@@ -10676,7 +11433,7 @@
               renderPackUnavailableFallback(appEl, sandboxLesson, modes, root);
               return null;
             }
-            return mount(appEl, sandboxLesson, { modes, root, isSandbox: true });
+            return mount(appEl, sandboxLesson, { modes, root, isSandbox: true, sector: sandboxSector });
           });
         }
       }
@@ -10792,6 +11549,9 @@
     WorkplaceClipboard,
     SANDBOX_APPS,
     SANDBOX_PRESETS,
+    SANDBOX_BPV_CARDS,
+    getSandboxBpvCard,
+    resolveActiveSectorContext,
     M365_UI_CUES,
     registerEngine,
     getEngine,
@@ -10892,6 +11652,9 @@
       WorkplaceClipboard,
       SANDBOX_APPS,
       SANDBOX_PRESETS,
+      SANDBOX_BPV_CARDS,
+      getSandboxBpvCard,
+      resolveActiveSectorContext,
       M365_UI_CUES,
       ENGINES,
       LESSONS,

@@ -527,3 +527,22 @@ Every single Round 10 Survey finding across all 125 lessons, 8 simulators, Vrije
 | R10-6 | Whole-Project 5-Agent Verification Wave & Forensic Audit | ESLint 0/0, all Node unit tests, full `253/253` Playwright E2E, live 4-viewport visual/WCAG/focus/PDF audit, 2 Reviewers + 2 Challengers + 1 Whole-Project Forensic Auditor | R10-5 | DONE (ESLint 0/0, `188/188` unit PASS, `253/253` Playwright E2E PASS, 4-vp visual/ARIA/WCAG/PDF 100% PASS, 0 guardrail violations) |
 | R10-7 | Git Commit, Push to `origin main` & Live GitHub Pages Verification | Clean commit, push to `origin main`, verify GitHub Pages deploy & live HTTPS SHA-256 parity (`git` and `gh` separate calls) | R10-6 | DONE (committed, pushed to `origin main`, and verified live on GitHub Pages) |
 
+---
+
+## Round 11 (Fase 2): Werkplekterugkoppeling (`375/375`), BPV-Sandboxtransfer & Modulaire MBO-Sectordomeinen (2026-12-27)
+
+Implemented all three pillars of **Fase 2** from `OPTIMALISATIEPLAN.md` (Section 4A) while preserving exact `814` validation rules, exact `25` data packs in `js/data/`, untouched `js/storage.js` / `lessen/**/*.html` / `tests/e2e/*`, byte-identical default Canvas LMS embed output, and all A4 print-PDF page budgets:
+
+1. **Pillar 1 — `375/375` Workplace `completionSummary` & `240/240` N3/N4 Two-Sentence `Situatie + Doel` (`js/data/n{2,3,4}-*.js`):**
+   - Enriched all `288` Week 1–4 missions across the 24 N2–N4 packs with unique, engine-scoped Dutch workplace `config.completionSummary` text explaining which workplace risk was prevented (`375/375` unique summaries).
+   - Expanded all `132` single-sentence N3/N4 briefings to two-sentence `Situatie + Doel` structure (`240/240` N3/N4 missions yield dedicated `situatie !== lesson.subtitle` + `doel` via `parseWerkopdracht`).
+2. **Pillar 2 — BPV-Transferopdrachten in Vrije Oefenwerkplaats (`js/game-core.js`, `css/game-ui.css`, `index.html`, `docent.html`):**
+   - Added `bpv` (`BPV-Stageproduct`) preset to all `8` Sandbox engines with `3` engine-verified solvable BPV steps (`0/3` initial, `3/3` solvable across all `5` sectors).
+   - Added interactive `[data-panel="sandbox-bpv-card"]` in Sandbox sidebar with local stagenotitie, **`Kopieer voor stagegesprek`** (`WorkplaceClipboard`), and 1-page A4 **`Print BPV-kaart (A4)`** (`#app[data-sandbox-bpv-print="true"] [data-panel="sandbox-bpv-print"]`).
+   - Added `.no-print` BPV-Stageproducten quick-launch chips (`[data-sandbox-bpv-app]`) inside `#vrije-oefenwerkplaats` (`index.html`), `#docent-oefenwerkplaats` (`docent.html`), and portal-only Debrief CTA.
+3. **Pillar 3 — Modulaire MBO-Sectordomeinskins (`js/sector-profiles.js`, `les.html`, `index.html`, `docent.html`, `embed.html`, `js/portal.js`, `css/portal.css`):**
+   - Created offline UMD module `js/sector-profiles.js` (`window.O365.SectorProfiles`, stored via existing `SafeStorage` key `'sector_profile'`) with 5 Westpoort profiles: `algemeen` (default), `techniek-logistiek`, `zorg-welzijn`, `economie-retail`, `ict-creatief`.
+   - Added `.no-print` accessible 5-button pill bar (`[data-sector-bar]`, zero `<select>` elements!) on `index.html`, `docent.html`, and optional on `embed.html` (default `algemeen` produces 100% byte-identical Canvas embed snippets; non-default appends `&sector=<slug>`).
+   - Wired `[data-role="sector-context-card"]` in lesson briefings, sector BPV question in Debrief, concise sector label on A4 Certificate BPV line, and sector-adapted Sandbox starter copy.
+
+

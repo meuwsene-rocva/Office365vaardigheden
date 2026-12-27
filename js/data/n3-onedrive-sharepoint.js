@@ -153,14 +153,15 @@
               "nameIncludes": "project",
               "area": "sharepoint"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Evenementenbureau Spaarndam (SharePoint-projectmappen inrichten voor het team): zo bouwen jij en je collega’s op een vaste mappenstructuur waarin elk bestand direct vindbaar is."
         }
       },
       {
         "id": "n3-onedrive-sharepoint-w1-m2",
         "title": "Opdracht 2: Status-metadata bijwerken en weergave filteren",
         "engine": "onedrive",
-        "briefing": "Zet op tabblad SharePoint-bibliotheek de metadata-status van het beleidsstuk op \"Definitief\" en filter daarna de bibliotheekweergave op \"Definitief\".",
+        "briefing": "In de vervolgstap van het praktijkdossier bij Evenementenbureau Spaarndam moet de cloudopslag rond “Status-metadata bijwerken en weergave filteren” overzichtelijk, actueel en veilig beheerd blijven voor het team. Zet op tabblad SharePoint-bibliotheek de metadata-status van het beleidsstuk op \"Definitief\" en filter daarna de bibliotheekweergave op \"Definitief\".",
         "hint": "Selecteer het document, klik op \"Metadata\" in de werkbalk → Status: Definitief → Metadata opslaan; typ daarna \"Definitief\" bij Weergavefilter.",
         "checklist": [
           {
@@ -203,14 +204,15 @@
               "type": "viewFiltered",
               "valueIncludes": "definitief"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Evenementenbureau Spaarndam (Status-metadata bijwerken en weergave filteren): zo filtert het hele team op actuele documentstatus zonder per ongeluk een oud concept te versturen."
         }
       },
       {
         "id": "n3-onedrive-sharepoint-w1-m3",
         "title": "Opdracht 3: Losse documenten overzetten naar team-SharePoint",
         "engine": "onedrive",
-        "briefing": "Verplaats het teamrooster vanuit persoonlijke OneDrive naar SharePoint — Teamdocumenten en werk de bestandsnaam bij zodat \"2026\" zonder spaties erin staat.",
+        "briefing": "Voor de definitieve afronding bij Evenementenbureau Spaarndam moet de cloudopslag rond “Losse documenten overzetten naar team-SharePoint” overzichtelijk, actueel en veilig beheerd blijven voor het team. Verplaats het teamrooster vanuit persoonlijke OneDrive naar SharePoint — Teamdocumenten en werk de bestandsnaam bij zodat \"2026\" zonder spaties erin staat.",
         "hint": "Selecteer het bestand, kies \"Naam wijzigen (F2)\" voor een naam met \"2026\" zonder spaties en klik daarna op \"Verplaatsen\" naar SharePoint — Teamdocumenten.",
         "checklist": [
           {
@@ -249,7 +251,8 @@
               "fileId": "f1",
               "folderId": "sp-team"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Evenementenbureau Spaarndam (Losse documenten overzetten naar team-SharePoint): daarmee verdwijnen onduidelijke namen zoals “Document1” en herkent iedereen direct versie en onderwerp."
         }
       }
     ]
@@ -413,7 +416,8 @@
               "fileId": "f2",
               "requireExpiry": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Oversharing op klantlijst dichten met vervaldatum): daarmee voorkom je een AVG-datalek door bestanden alleen met de juiste doelgroep en rechten te delen."
         }
       },
       {
@@ -488,14 +492,15 @@
             "c2": {
               "type": "policySaved"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Verlopen externe gasttoegang intrekken): daarmee sluit je overbodige externe gasttoegang en blijft bedrijfsinformatie onder controle."
         }
       },
       {
         "id": "n3-onedrive-sharepoint-w2-m3",
         "title": "Opdracht 3: Intern werkdocument met bewerkrechten delen binnen organisatie",
         "engine": "onedrive",
-        "briefing": "Stel op het projectvoorstel het deelbereik in op \"Alleen personen binnen organisatie\" met \"Kan bewerken\" en een vervaldatum.",
+        "briefing": "Voor de definitieve afronding op je stageplek moet de cloudopslag rond “Intern werkdocument met bewerkrechten delen binnen organisatie” overzichtelijk, actueel en veilig beheerd blijven voor het team. Stel op het projectvoorstel het deelbereik in op \"Alleen personen binnen organisatie\" met \"Kan bewerken\" en een vervaldatum.",
         "hint": "Selecteer het document → klik op \"Delen\" → kies Alleen organisatie + Kan bewerken + vervaldatum → Deelrechten opslaan.",
         "checklist": [
           {
@@ -534,7 +539,8 @@
               "fileId": "f1",
               "requireExpiry": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Intern werkdocument met bewerkrechten delen binnen organisatie): daarmee voorkom je een AVG-datalek door bestanden alleen met de juiste doelgroep en rechten te delen."
         }
       }
     ]
@@ -661,14 +667,15 @@
               "field": "status",
               "valueIncludes": "definitief"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Overschreven offerte herstellen via Versiegeschiedenis): zo herstel je foutieve wijzigingen binnen enkele seconden zonder verloren werk opnieuw te maken."
         }
       },
       {
         "id": "n3-onedrive-sharepoint-w3-m2",
         "title": "Opdracht 2: Bestand klaarmaken voor gelijktijdig co-editing in SharePoint",
         "engine": "onedrive",
-        "briefing": "Verplaats het draaiboek naar \"SharePoint — Teamdocumenten\" en deel het met \"Alleen personen binnen organisatie\" met \"Kan bewerken\".",
+        "briefing": "In de vervolgstap van het praktijkdossier op je stageplek moet de cloudopslag rond “Bestand klaarmaken voor gelijktijdig co-editing in SharePoint” overzichtelijk, actueel en veilig beheerd blijven voor het team. Verplaats het draaiboek naar \"SharePoint — Teamdocumenten\" en deel het met \"Alleen personen binnen organisatie\" met \"Kan bewerken\".",
         "hint": "Verplaats het bestand via \"Verplaatsen\" naar SharePoint en klik daarna op \"Delen\" voor organisatie + Kan bewerken.",
         "checklist": [
           {
@@ -707,7 +714,8 @@
               "scope": "org",
               "role": "edit"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Bestand klaarmaken voor gelijktijdig co-editing in SharePoint): zo staan werkbestanden op de afgesproken team- of archieflocatie in plaats van verspreid in losse mappen."
         }
       },
       {
@@ -756,7 +764,8 @@
               "fileId": "f1",
               "version": "1.0"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Per ongeluk verwijderde bijlage terughalen uit de Prullenbak): daarmee red je per ongeluk verwijderde werkdocumenten op tijd uit de Prullenbak."
         }
       }
     ]
@@ -918,14 +927,15 @@
               "fileId": "f1",
               "version": "1.0"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Bouwadvies Noord (OneDrive-synchronisatieconflict veilig oplossen): daarmee los je synchronisatieconflicten veilig op zonder dat werk van jou of een collega verloren gaat."
         }
       },
       {
         "id": "n3-onedrive-sharepoint-w4-m2",
         "title": "Opdracht 2: Oude dubbele kopieën archiveren en opschonen",
         "engine": "onedrive",
-        "briefing": "Zet de status van het oude jaaroverzicht op \"Gearchiveerd\" en maak een archiefmap \"Archief_2025\" aan waarin je het bestand plaatst.",
+        "briefing": "In de vervolgstap van het praktijkdossier bij Bouwadvies Noord moet de cloudopslag rond “Oude dubbele kopieën archiveren en opschonen” overzichtelijk, actueel en veilig beheerd blijven voor het team. Zet de status van het oude jaaroverzicht op \"Gearchiveerd\" en maak een archiefmap \"Archief_2025\" aan waarin je het bestand plaatst.",
         "hint": "Klik op \"Metadata\" → Status: Gearchiveerd opslaan, maak de map \"Archief_2025\" aan en gebruik \"Verplaatsen\" om het bestand erin te zetten.",
         "checklist": [
           {
@@ -969,14 +979,15 @@
               "fileId": "f1",
               "folderNameIncludes": "archief"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Bouwadvies Noord (Oude dubbele kopieën archiveren en opschonen): zo filtert het hele team op actuele documentstatus zonder per ongeluk een oud concept te versturen."
         }
       },
       {
         "id": "n3-onedrive-sharepoint-w4-m3",
         "title": "Opdracht 3: Duurzaam cloudopslagbeleid vastleggen",
         "engine": "onedrive",
-        "briefing": "Open \"Externe gasten & Beleid\" van Bouwadvies Noord, trek de twee overbodige externe gastaccounts in en leg de duurzame databeheerprocedure vast.",
+        "briefing": "Voor de definitieve afronding bij Bouwadvies Noord moet de cloudopslag rond “Duurzaam cloudopslagbeleid vastleggen” overzichtelijk, actueel en veilig beheerd blijven voor het team. Open \"Externe gasten & Beleid\" van Bouwadvies Noord, trek de twee overbodige externe gastaccounts in en leg de duurzame databeheerprocedure vast.",
         "hint": "Klik op tabblad Externe gasten & Beleid bij beide oude accounts op \"Gasttoegang intrekken\" en druk daarna op \"Databeheerprocedure vastleggen\".",
         "checklist": [
           {
@@ -1044,7 +1055,8 @@
             "c2": {
               "type": "policySaved"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Bouwadvies Noord (Duurzaam cloudopslagbeleid vastleggen): daarmee sluit je overbodige externe gasttoegang en blijft bedrijfsinformatie onder controle."
         }
       }
     ]
@@ -1123,7 +1135,7 @@
         "id": "n3-onedrive-sharepoint-w5-m1",
         "title": "Praktijkproef 1: SharePoint-projectmap opzetten en versie 1.0 herstellen",
         "engine": "onedrive",
-        "briefing": "Maak in SharePoint-bibliotheek een map \"Teamproject_N3\" aan, verplaats het bestand naar die map en herstel versie 1.0.",
+        "briefing": "Voor de eindoplevering op je stageplek moet de cloudopslag rond “Praktijkproef 1: SharePoint-projectmap opzetten en versie 1.0 herstellen” overzichtelijk, actueel en veilig beheerd blijven voor het team. Maak in SharePoint-bibliotheek een map \"Teamproject_N3\" aan, verplaats het bestand naar die map en herstel versie 1.0.",
         "hint": "Open SharePoint-bibliotheek → \"+ Nieuw ▾ → Map\" → sleep het bestand naar de map (of klik \"Verplaatsen\") → klik op \"Versies\" in de werkbalk → Versie 1.0 herstellen.",
         "checklist": [
           {
@@ -1175,7 +1187,7 @@
         "id": "n3-onedrive-sharepoint-w5-m2",
         "title": "Praktijkproef 2: Rechten aanscherpen en sync-conflict oplossen",
         "engine": "onedrive",
-        "briefing": "Los het synchronisatieconflict op en zet de deelrechten van het klantbestand op \"Specifieke personen\", \"Alleen weergeven\" mét vervaldatum.",
+        "briefing": "Voor de eindoplevering op je stageplek moet de cloudopslag rond “Praktijkproef 2: Rechten aanscherpen en sync-conflict oplossen” overzichtelijk, actueel en veilig beheerd blijven voor het team. Los het synchronisatieconflict op en zet de deelrechten van het klantbestand op \"Specifieke personen\", \"Alleen weergeven\" mét vervaldatum.",
         "hint": "Klik eerst op de gele conflictbalk en pas daarna de deelrechten van het klantbestand aan.",
         "checklist": [
           {

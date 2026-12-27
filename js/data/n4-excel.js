@@ -153,7 +153,8 @@
               ],
               "expectedValue": "Geen"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Groothandel Vers & Co (Bonusregeling bouwen met geneste ALS en EN): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       },
       {
@@ -262,7 +263,8 @@
               ],
               "expectedValue": 2
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Groothandel Vers & Co (Multi-criteria analyse met SOM.ALS.VOORWAARDEN & AANTAL.ALS.VOORWAARDEN): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       },
       {
@@ -337,7 +339,8 @@
               ],
               "expectedValue": "Standaard"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor Groothandel Vers & Co (Kortingstoets met geneste ALS en OF): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       }
     ]
@@ -511,14 +514,15 @@
               ],
               "expectedValue": "Onbekend"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Klantprijs opzoeken met X.ZOEKEN (incl. fouttekst)): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       },
       {
         "id": "n4-excel-w2-m2",
         "title": "Opdracht 2: Klassieke tweezijdige opzoekformule met INDEX en VERGELIJKEN",
         "engine": "excel",
-        "briefing": "Zoek in cel E2 de afdelingsnaam uit kolom A (A2:A4) op die hoort bij kostencode \"K-30\" in kolom C (C2:C4) door de functies INDEX en VERGELIJKEN (of MATCH) te nesten met exacte overeenkomst (0).",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf moet het werkblad rond “Klassieke tweezijdige opzoekformule met INDEX en VERGELIJKEN” betrouwbaar en direct herbruikbaar zijn voor collega’s. Zoek in cel E2 de afdelingsnaam uit kolom A (A2:A4) op die hoort bij kostencode \"K-30\" in kolom C (C2:C4) door de functies INDEX en VERGELIJKEN (of MATCH) te nesten met exacte overeenkomst (0).",
         "hint": "VERT.ZOEKEN kan niet naar links zoeken, maar =INDEX(resultaatbereik; VERGELIJKEN(zoekwaarde; zoekbereik; 0)) wel!",
         "checklist": [
           {
@@ -608,7 +612,8 @@
               ],
               "expectedValue": "Inkoop"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Klassieke tweezijdige opzoekformule met INDEX en VERGELIJKEN): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       },
       {
@@ -723,7 +728,8 @@
               ],
               "expectedValue": "Noord, West"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Dynamisch overzicht met FILTER en UNIEK): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       }
     ]
@@ -803,7 +809,7 @@
         "id": "n4-excel-w3-m1",
         "title": "Opdracht 1: Gegevensvalidatie instellen op een invoerformulier",
         "engine": "excel",
-        "briefing": "Activeer op tabblad Gegevens \"Gegevensvalidatie\" zodat ongeldige uren (buiten het bereik 1–100) worden geblokkeerd, en voer daarna een geldig aantal (36) in cel B2 in.",
+        "briefing": "Binnen jouw afdeling op het leerbedrijf moet het werkblad rond “Gegevensvalidatie instellen op een invoerformulier” betrouwbaar en direct herbruikbaar zijn voor collega’s. Activeer op tabblad Gegevens \"Gegevensvalidatie\" zodat ongeldige uren (buiten het bereik 1–100) worden geblokkeerd, en voer daarna een geldig aantal (36) in cel B2 in.",
         "hint": "Zet eerst \"Gegevensvalidatie\" aan op tabblad Gegevens en typ daarna 36 in cel B2.",
         "checklist": [
           {
@@ -855,7 +861,8 @@
               "cell": "B2",
               "expectedValue": 36
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Gegevensvalidatie instellen op een invoerformulier): zo blokkeer je foutieve of onmogelijke invoer aan de poort voordat een overzicht vervuild raakt."
         }
       },
       {
@@ -931,14 +938,15 @@
               "cell": "B5",
               "expectedValue": 200
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Break-evenpunt oplossen met Doelzoeken (What-If)): daarmee bereken je exact het benodigde streefgetal zonder tijdrovend handmatig gokken."
         }
       },
       {
         "id": "n4-excel-w3-m3",
         "title": "Opdracht 3: Maandlast berekenen met financiële functie BET (PMT)",
         "engine": "excel",
-        "briefing": "Bereken in cel B5 de afgeronde maandelijkse betaling (2 decimalen) voor de bedrijfsinvestering op basis van maandrente (B2), aantal termijnen (B3) en leenbedrag (B4) met de financiële functie BET (of PMT), eventueel genest in AFRONDEN.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf moet het werkblad rond “Maandlast berekenen met financiële functie BET (PMT)” betrouwbaar en direct herbruikbaar zijn voor collega’s. Bereken in cel B5 de afgeronde maandelijkse betaling (2 decimalen) voor de bedrijfsinvestering op basis van maandrente (B2), aantal termijnen (B3) en leenbedrag (B4) met de financiële functie BET (of PMT), eventueel genest in AFRONDEN.",
         "hint": "Gebruik =BET(rente; aantal_termijnen; huidige_waarde) (of =AFRONDEN(BET(...); 2) / Engels PMT). Excel geeft een uitgaande betaling negatief terug (rond -531,85).",
         "checklist": [
           {
@@ -1009,7 +1017,8 @@
               "expectedValue": -531.85,
               "tolerance": 0.5
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Maandlast berekenen met financiële functie BET (PMT)): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       }
     ]
@@ -1090,7 +1099,7 @@
         "id": "n4-excel-w4-m1",
         "title": "Opdracht 1: Draaitabel bouwen en interactief filteren met Slicer",
         "engine": "excel",
-        "briefing": "Bouw op tabblad Invoegen via \"Draaitabel ▾ → Draaitabel — SOM\" een draaitabel over de regionale afdelingscijfers (Regio, Afdeling, Omzet, Aantal) en klik daarna op de Slicer-knop \"West\" om direct in te zoomen op regio West.",
+        "briefing": "Binnen jouw afdeling op het leerbedrijf moet het werkblad rond “Draaitabel bouwen en interactief filteren met Slicer” betrouwbaar en direct herbruikbaar zijn voor collega’s. Bouw op tabblad Invoegen via \"Draaitabel ▾ → Draaitabel — SOM\" een draaitabel over de regionale afdelingscijfers (Regio, Afdeling, Omzet, Aantal) en klik daarna op de Slicer-knop \"West\" om direct in te zoomen op regio West.",
         "hint": "Invoegen → Draaitabel ▾ → Draaitabel — SOM, bekijk eventueel de Draaitabelvelden en klik op Slicer \"West\".",
         "checklist": [
           {
@@ -1213,7 +1222,8 @@
               "type": "pivot",
               "slicerValue": "west"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Draaitabel bouwen en interactief filteren met Slicer): daarmee vat je grote datasets foutloos samen zonder handmatig overtypen of dubbeltellingen."
         }
       },
       {
@@ -1288,14 +1298,15 @@
             "c2": {
               "type": "sheetProtected"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Formule-audit en werkbladbeveiliging inschakelen): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       },
       {
         "id": "n4-excel-w4-m3",
         "title": "Opdracht 3: Tekst samenvoegen met scheidingsteken via TEKST.COMBINEREN",
         "engine": "excel",
-        "briefing": "Combineer in cel D2 de drie afdelingsnamen uit A2:A4 tot één leesbare reeks gescheiden door een komma-spatie (\", \") met de functie TEKST.COMBINEREN (of TEXTJOIN), waarbij lege cellen worden overgeslagen.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf moet het werkblad rond “Tekst samenvoegen met scheidingsteken via TEKST.COMBINEREN” betrouwbaar en direct herbruikbaar zijn voor collega’s. Combineer in cel D2 de drie afdelingsnamen uit A2:A4 tot één leesbare reeks gescheiden door een komma-spatie (\", \") met de functie TEKST.COMBINEREN (of TEXTJOIN), waarbij lege cellen worden overgeslagen.",
         "hint": "Gebruik het patroon =TEKST.COMBINEREN(scheidingsteken; leeg_negeren; bereik) met \", \" en WAAR (of Engels TEXTJOIN met TRUE).",
         "checklist": [
           {
@@ -1350,7 +1361,8 @@
               ],
               "expectedValue": "Inkoop, Verkoop, HR"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Tekst samenvoegen met scheidingsteken via TEKST.COMBINEREN): daarmee rekent het werkblad automatisch mee bij prijs- of aantalswijzigingen en voorkom je kostbare rekenfouten."
         }
       }
     ]
@@ -1529,7 +1541,7 @@
         "id": "n4-excel-w5-m2",
         "title": "Praktijkproef MO-211 (2): Gegevensvalidatie en Doelzoeken uitvoeren",
         "engine": "excel",
-        "briefing": "Beveilig het prognosemodel tegen ongeldige getalinvoer (geldig bereik 1–100) met gegevensvalidatie en reken vervolgens automatisch terug welke online omzet in cel B2 nodig is om in totaalcel B5 exact de doelomzet van 250 te behalen.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf moet het werkblad rond “Praktijkproef MO-211 (2): Gegevensvalidatie en Doelzoeken uitvoeren” betrouwbaar en direct herbruikbaar zijn voor collega’s. Beveilig het prognosemodel tegen ongeldige getalinvoer (geldig bereik 1–100) met gegevensvalidatie en reken vervolgens automatisch terug welke online omzet in cel B2 nodig is om in totaalcel B5 exact de doelomzet van 250 te behalen.",
         "hint": "Beide functies staan op tabblad Gegevens: zet Gegevensvalidatie aan en voer Wat-als-analyse ▾ → Doelzoeken uit zodat cel B5 naar 250 rekent via cel B2.",
         "checklist": [
           {
@@ -1605,7 +1617,7 @@
         "id": "n4-excel-w5-m3",
         "title": "Praktijkproef MO-211 (3): Draaitabel met Slicer en werkbladbeveiliging",
         "engine": "excel",
-        "briefing": "Vat de regionale winst- en ordercijfers voor het directieoverleg samen in een draaitabel met SOM-aggregatie, filter het overzicht met een Slicer op regio \"Noord\" en beveilig het werkblad daarna tegen onbedoelde wijzigingen.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf moet het werkblad rond “Praktijkproef MO-211 (3): Draaitabel met Slicer en werkbladbeveiliging” betrouwbaar en direct herbruikbaar zijn voor collega’s. Vat de regionale winst- en ordercijfers voor het directieoverleg samen in een draaitabel met SOM-aggregatie, filter het overzicht met een Slicer op regio \"Noord\" en beveilig het werkblad daarna tegen onbedoelde wijzigingen.",
         "hint": "Invoegen → Draaitabel ▾ → Draaitabel — SOM → Slicer \"Noord\"; daarna Controleren → Blad beveiligen.",
         "checklist": [
           {

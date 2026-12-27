@@ -208,6 +208,21 @@
                 </label>
                 <p class="embed-exam-note" data-role="embed-exam-note" role="note" hidden></p>
               </div>
+
+              <div class="field-group no-print">
+                <span class="form-label">7. MBO-Sectordomein (optioneel, standaard Algemeen MBO)</span>
+                <div class="sector-bar sector-bar--embed" data-sector-bar="embed" role="region" aria-label="Optioneel MBO-sectordomein voor Canvas embed">
+                  <div class="sector-bar__pills" role="group" aria-label="MBO-sectordomein kiezen">
+                    <button type="button" class="sector-pill" data-sector-pick="algemeen" style="--sector-accent: #1B1918;" aria-pressed="true">Algemeen MBO</button>
+                    <button type="button" class="sector-pill" data-sector-pick="techniek-logistiek" style="--sector-accent: #B45309;" aria-pressed="false">Techniek &amp; Logistiek</button>
+                    <button type="button" class="sector-pill" data-sector-pick="zorg-welzijn" style="--sector-accent: #0F766E;" aria-pressed="false">Zorg &amp; Welzijn</button>
+                    <button type="button" class="sector-pill" data-sector-pick="economie-retail" style="--sector-accent: #1D4ED8;" aria-pressed="false">Economie &amp; Retail</button>
+                    <button type="button" class="sector-pill" data-sector-pick="ict-creatief" style="--sector-accent: #6D28D9;" aria-pressed="false">ICT &amp; Creatief</button>
+                  </div>
+                  <p class="sector-bar__tagline" data-role="sector-tagline">Standaard Westpoort-casussen — geen extra URL-parameter.</p>
+                </div>
+                <p class="embed-exam-note" data-role="embed-sector-note" role="note" hidden></p>
+              </div>
             </form>
 
             <div class="embed-output-card">
@@ -349,6 +364,7 @@
   <script src="js/storage.js"></script>
   <script src="assets/rocva-icons.js"></script>
   <script src="js/curriculum-index.js"></script>
+  <script src="js/sector-profiles.js"></script>
   <script src="js/qr-svg.js"></script>
   <script src="js/portal.js"></script>
 </body>

@@ -246,6 +246,19 @@
               </p>
             </div>
           </div>
+          <div class="sector-bar sector-bar--compact no-print" data-sector-bar="docent" role="region" aria-label="Kies MBO-sectordomein voor digibord en oefenwerkplaats">
+            <div class="sector-bar__head">
+              <span class="sector-bar__label">Sectordomein (Westpoort):</span>
+              <span class="sector-bar__tagline" data-role="sector-tagline">De standaard Westpoort-beroepscasussen over alle MBO-sectoren.</span>
+            </div>
+            <div class="sector-bar__pills" role="group" aria-label="MBO-sectordomein kiezen">
+              <button type="button" class="sector-pill" data-sector-pick="algemeen" style="--sector-accent: #1B1918;" aria-pressed="true">Algemeen MBO</button>
+              <button type="button" class="sector-pill" data-sector-pick="techniek-logistiek" style="--sector-accent: #B45309;" aria-pressed="false">Techniek &amp; Logistiek</button>
+              <button type="button" class="sector-pill" data-sector-pick="zorg-welzijn" style="--sector-accent: #0F766E;" aria-pressed="false">Zorg &amp; Welzijn</button>
+              <button type="button" class="sector-pill" data-sector-pick="economie-retail" style="--sector-accent: #1D4ED8;" aria-pressed="false">Economie &amp; Retail</button>
+              <button type="button" class="sector-pill" data-sector-pick="ict-creatief" style="--sector-accent: #6D28D9;" aria-pressed="false">ICT &amp; Creatief</button>
+            </div>
+          </div>
           <div class="sandbox-app-grid">
             <a class="sandbox-app-card" data-sandbox-app="word" href="les.html?sandbox=word">
               <span class="sandbox-app-card__icon" data-sandbox-icon="word" aria-hidden="true"></span>
@@ -311,6 +324,22 @@
               </span>
               <span class="sandbox-app-card__cta" aria-hidden="true">Demo →</span>
             </a>
+          </div>
+          <div class="sandbox-bpv-strip no-print" aria-label="BPV-Stageproducten voor na Week 4">
+            <div class="sandbox-bpv-strip__head">
+              <span class="badge badge--red">BPV-Transfer · Na Week 4</span>
+              <span class="sandbox-bpv-strip__title">BPV-Stageproducten met printbare A4-voorbereidingskaart:</span>
+            </div>
+            <div class="sandbox-bpv-strip__chips">
+              <a class="sandbox-bpv-chip" data-sandbox-bpv-app="word" href="les.html?sandbox=word&amp;preset=bpv">Word · Stageverslag</a>
+              <a class="sandbox-bpv-chip" data-sandbox-bpv-app="excel" href="les.html?sandbox=excel&amp;preset=bpv">Excel · Urenoverzicht</a>
+              <a class="sandbox-bpv-chip" data-sandbox-bpv-app="powerpoint" href="les.html?sandbox=powerpoint&amp;preset=bpv">PowerPoint · Eindpresentatie</a>
+              <a class="sandbox-bpv-chip" data-sandbox-bpv-app="outlook" href="les.html?sandbox=outlook&amp;preset=bpv">Outlook · Eindgesprek</a>
+              <a class="sandbox-bpv-chip" data-sandbox-bpv-app="onedrive" href="les.html?sandbox=onedrive&amp;preset=bpv">OneDrive · Stagedossier</a>
+              <a class="sandbox-bpv-chip" data-sandbox-bpv-app="teams" href="les.html?sandbox=teams&amp;preset=bpv">Teams · Voortgangsupdate</a>
+              <a class="sandbox-bpv-chip" data-sandbox-bpv-app="productivity" href="les.html?sandbox=productivity&amp;preset=bpv">OneNote/Forms/Planner · Logboek</a>
+              <a class="sandbox-bpv-chip" data-sandbox-bpv-app="security-ai" href="les.html?sandbox=security-ai&amp;preset=bpv">Veilig &amp; AI · AVG-check</a>
+            </div>
           </div>
         </div>
 
@@ -713,6 +742,7 @@
   <script src="js/storage.js"></script>
   <script src="assets/rocva-icons.js"></script>
   <script src="js/curriculum-index.js"></script>
+  <script src="js/sector-profiles.js"></script>
   <script src="js/portal.js"></script>
 </body>
 </html>

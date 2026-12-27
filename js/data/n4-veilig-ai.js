@@ -110,14 +110,15 @@
           "mfa": {
             "authenticatorEnabled": false,
             "pushPromptVisible": true
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (MFA-bombing aanval stoppen en account hardenen): daarmee stop je aanvallers die via herhaalde MFA-meldingen ongezien toegang proberen te krijgen."
         }
       },
       {
         "id": "n4-veilig-ai-w1-m2",
         "title": "Opdracht 2: Gerichte Whaling / CEO-fraude forensisch ontmaskeren",
         "engine": "security-ai",
-        "briefing": "Analyseer op \"Phishing & Fraude\" het urgente betaalverzoek, markeer alle echte aanvalssignalen en kies voor verificatie via een apart bekend telefoonnummer (\"Terugbellen via bekend officieel nummer\").",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf brengt “gerichte Whaling / CEO-fraude forensisch ontmaskeren” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Analyseer op \"Phishing & Fraude\" het urgente betaalverzoek, markeer alle echte aanvalssignalen en kies voor verificatie via een apart bekend telefoonnummer (\"Terugbellen via bekend officieel nummer\").",
         "hint": "Markeer de 3 rode vlaggen en kies \"Terugbellen via bekend officieel nummer\".",
         "checklist": [
           {
@@ -170,14 +171,15 @@
                 "marked": false
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Gerichte Whaling / CEO-fraude forensisch ontmaskeren): daarmee prik je door tijdsdruk en vervalste domeinen heen en bescherm je het bedrijfsnetwerk."
         }
       },
       {
         "id": "n4-veilig-ai-w1-m3",
         "title": "Opdracht 3: Beveiligingsadvies opstellen met veilige Copilot-ondersteuning",
         "engine": "security-ai",
-        "briefing": "Gebruik op \"Copilot AI & Licenties\" een 4-delige prompt om een korte teamwaarschuwing over MFA-bombing op te stellen, voeg het AI-label toe en verifieer op fouten.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf brengt “beveiligingsadvies opstellen met veilige Copilot-ondersteuning” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Gebruik op \"Copilot AI & Licenties\" een 4-delige prompt om een korte teamwaarschuwing over MFA-bombing op te stellen, voeg het AI-label toe en verifieer op fouten.",
         "hint": "Vul alle 4 de promptvelden + AVG-check + Uitvoeren + AI-label.",
         "checklist": [
           {
@@ -234,7 +236,8 @@
                 "explanation": "Onjuist: SPF beschermt alleen je eigen domein; aanvallers kunnen nog steeds een nieuw lookalike-domein registreren met eigen SPF-records — terugbellen blijft cruciaal."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Beveiligingsadvies opstellen met veilige Copilot-ondersteuning): daarmee levert Copilot direct een bruikbaar, zakelijk concept op zonder vage antwoorden."
         }
       }
     ]
@@ -374,7 +377,8 @@
                 "redacted": false
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Gecombineerde M365-export volledig AVG-anonimiseren): zo voorkom je een AVG-datalek doordat geen enkel direct persoonsgegeven onbedoeld wordt gedeeld."
         }
       },
       {
@@ -442,14 +446,15 @@
                 "redacted": false
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Formele datalekmelding uitvoeren binnen 72-uursprotocol): zo voorkom je een AVG-datalek doordat geen enkel direct persoonsgegeven onbedoeld wordt gedeeld."
         }
       },
       {
         "id": "n4-veilig-ai-w2-m3",
         "title": "Opdracht 3: Dataminimalisatie toetsen bij AI-verwerking",
         "engine": "security-ai",
-        "briefing": "Schakel naar \"Copilot AI & Licenties\", bouw een volledig geanonimiseerde 4-delige prompt (AVG-check verplicht!) voor een risico-overzicht en markeer de foute AVG-bewering in de AI-output.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf brengt “dataminimalisatie toetsen bij AI-verwerking” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Schakel naar \"Copilot AI & Licenties\", bouw een volledig geanonimiseerde 4-delige prompt (AVG-check verplicht!) voor een risico-overzicht en markeer de foute AVG-bewering in de AI-output.",
         "hint": "4 velden + AVG-check + Uitvoeren + beide hallucinaties in de AI-output markeren.",
         "checklist": [
           {
@@ -506,7 +511,8 @@
                 "explanation": "Onjuist: de 72-uurstermijn start direct zodra de organisatie kennisneemt van een mogelijk datalek; de FG kan eerst een voorlopige melding doen en die later aanvullen."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Dataminimalisatie toetsen bij AI-verwerking): daarmee levert Copilot direct een bruikbaar, zakelijk concept op zonder vage antwoorden."
         }
       }
     ]
@@ -585,7 +591,7 @@
         "id": "n4-veilig-ai-w3-m1",
         "title": "Opdracht 1: Geavanceerde 4-delige prompt voor managementrapportage ontwerpen",
         "engine": "security-ai",
-        "briefing": "Ontwerp op \"Copilot AI & Licenties\" een complete 4-delige prompt (Doel + Context + Bron + Verwachting) met strikte dataminimalisatie (AVG-check) en voer deze uit.",
+        "briefing": "Binnen jouw afdeling op het leerbedrijf brengt “geavanceerde 4-delige prompt voor managementrapportage ontwerpen” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Ontwerp op \"Copilot AI & Licenties\" een complete 4-delige prompt (Doel + Context + Bron + Verwachting) met strikte dataminimalisatie (AVG-check) en voer deze uit.",
         "hint": "Vul alle 4 de bouwstenen specifiek in, vink AVG-check aan en klik Uitvoeren.",
         "checklist": [
           {
@@ -642,7 +648,8 @@
                 "explanation": "Onjuist: Copilot Web is bedoeld voor openbare webinformatie zonder interne SharePoint-grounding; interne klantbestanden horen daar niet thuis en persoonsgegevens moeten altijd eerst geanonimiseerd worden."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Geavanceerde 4-delige prompt voor managementrapportage ontwerpen): zo lekken er geen klantnamen, BSN’s of vertrouwelijke gegevens naar een AI-prompt."
         }
       },
       {
@@ -713,7 +720,8 @@
                 "explanation": "Onjuist: Copilot kan ook verouderde versies of verkeerd geïnterpreteerde tabellen uit SharePoint citeren; menselijke eindredactie blijft noodzakelijk."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Kwaliteitskader en transparante AI-labeling borgen): daarmee levert Copilot direct een bruikbaar, zakelijk concept op zonder vage antwoorden."
         }
       },
       {
@@ -777,7 +785,8 @@
                 "explanation": "Onjuist: cloudopslag draait op fysieke servers die continu elektriciteit, koeling en vervangingshardware vereisen."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Duurzaam en spaarzaam promptbeleid toepassen): daarmee levert Copilot direct een bruikbaar, zakelijk concept op zonder vage antwoorden."
         }
       }
     ]
@@ -910,7 +919,8 @@
             "c2": {
               "type": "copilotLabeled"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Systematische hallucinatie-audit op AI-onderzoeksrapport): zo voorkom je dat verzonnen AI-feiten ongemerkt in een officieel verslag of klantbericht belanden."
         }
       },
       {
@@ -971,14 +981,15 @@
                 "explanation": "Onjuist: in Nederland ontstaat auteursrecht automatisch bij creatie (tot 70 jaar na overlijden van de maker), ook zonder ©-teken."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Juridisch auteursrecht- en licentieadvies vaststellen): zo voorkom je auteursrechtschending en boetes bij het hergebruiken van online teksten of beelden."
         }
       },
       {
         "id": "n4-veilig-ai-w4-m3",
         "title": "Opdracht 3: Advies duurzaam digitaal en AI-beleid vastleggen",
         "engine": "security-ai",
-        "briefing": "Activeer het duurzame AI- en databeleid (MBO Raad 4.4 C) en leg de juiste open bronlicentie (CC-BY) vast voor eigen kennisdeling.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf brengt “advies duurzaam digitaal en AI-beleid vastleggen” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Activeer het duurzame AI- en databeleid (MBO Raad 4.4 C) en leg de juiste open bronlicentie (CC-BY) vast voor eigen kennisdeling.",
         "hint": "Kies CC-BY en klik op \"Duurzaam AI- & databeleid toepassen\".",
         "checklist": [
           {
@@ -1032,7 +1043,8 @@
                 "explanation": "Onjuist: Creative Commons-licenties (zoals CC-BY 4.0) zijn internationaal én in Nederland volledig rechtsgeldig onder de Auteurswet."
               }
             ]
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Advies duurzaam digitaal en AI-beleid vastleggen): daarmee beperk je onnodige data- en energiebelasting door bewust met cloudopslag en AI om te gaan."
         }
       }
     ]
@@ -1112,7 +1124,7 @@
         "id": "n4-veilig-ai-w5-m1",
         "title": "Praktijkproef 1: MFA-bombing & Whaling-aanval stoppen",
         "engine": "security-ai",
-        "briefing": "Stop op \"Wachtwoord & MFA\" de MFA-aanval (weigeren + ICT melden + sterk wachtwoord ≥80 + 2FA) en ontmasker op \"Phishing & Fraude\" het CEO-verzoek.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf brengt “praktijkproef 1: MFA-bombing & Whaling-aanval stoppen” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Stop op \"Wachtwoord & MFA\" de MFA-aanval (weigeren + ICT melden + sterk wachtwoord ≥80 + 2FA) en ontmasker op \"Phishing & Fraude\" het CEO-verzoek.",
         "hint": "Rond zowel tabblad Wachtwoord & MFA als tabblad Phishing & Fraude volledig af.",
         "checklist": [
           {
@@ -1193,7 +1205,7 @@
         "id": "n4-veilig-ai-w5-m2",
         "title": "Praktijkproef 2: AVG-datalek dichten en melden bij de FG",
         "engine": "security-ai",
-        "briefing": "Anonimiseer alle persoonsgegevens op \"AVG & Redactie\" en meld het datalek direct volgens protocol bij de Functionaris Gegevensbescherming.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf brengt “praktijkproef 2: AVG-datalek dichten en melden bij de FG” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Anonimiseer alle persoonsgegevens op \"AVG & Redactie\" en meld het datalek direct volgens protocol bij de Functionaris Gegevensbescherming.",
         "hint": "Klik alle PII-fragmenten dicht en klik op \"Datalek-procedure melden bij Functionaris Gegevensbescherming (FG)\".",
         "checklist": [
           {
@@ -1262,7 +1274,7 @@
         "id": "n4-veilig-ai-w5-m3",
         "title": "Praktijkproef 3: Copilot-audit, hallucinaties, licentie & duurzaam beleid",
         "engine": "security-ai",
-        "briefing": "Voer op \"Copilot AI & Licenties\" een 4-delige AVG-veilige prompt uit, vang alle hallucinaties, zet het AI-label aan, kies CC-BY en activeer duurzaam AI-beleid.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf brengt “praktijkproef 3: Copilot-audit, hallucinaties, licentie & duurzaam beleid” directe aandachtspunten mee voor privacy, betrouwbaarheid en veilig digitaal werken. Voer op \"Copilot AI & Licenties\" een 4-delige AVG-veilige prompt uit, vang alle hallucinaties, zet het AI-label aan, kies CC-BY en activeer duurzaam AI-beleid.",
         "hint": "Doorloop alle controles op tabblad Copilot AI & Licenties.",
         "checklist": [
           {

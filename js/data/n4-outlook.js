@@ -76,7 +76,7 @@
         "id": "n4-outlook-w1-m1",
         "title": "Opdracht 1: Gedeelde teamagenda inrichten voor HR-servicedesk West",
         "engine": "outlook",
-        "briefing": "Stel op tabblad Agenda de machtiging in op \"Bewerker (gedeeld)\" voor het HR-team en plan een wekelijks terugkerend \"HR-overdracht\" overleg met vergaderruimte en Teams-link.",
+        "briefing": "Op de werkplek bij HR-servicedesk West vraagt de dagelijkse communicatie rond “Gedeelde teamagenda inrichten voor HR-servicedesk West” om een professionele en veilige afhandeling in Outlook. Stel op tabblad Agenda de machtiging in op \"Bewerker (gedeeld)\" voor het HR-team en plan een wekelijks terugkerend \"HR-overdracht\" overleg met vergaderruimte en Teams-link.",
         "hint": "Tabblad Agenda → Bewerker (gedeeld) + wekelijkse vergadering \"HR-overdracht\" met ruimte en Teams-link.",
         "checklist": [
           {
@@ -145,14 +145,15 @@
               "requireTeamsLink": true,
               "requireRecurring": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor HR-servicedesk West (Gedeelde teamagenda inrichten voor HR-servicedesk West): daarmee zien collega’s wanneer je beschikbaar bent zonder dat privédetails openbaar worden."
         }
       },
       {
         "id": "n4-outlook-w1-m2",
         "title": "Opdracht 2: Overdrachtsstructuur met mappen en kleurcategorieën opzetten",
         "engine": "outlook",
-        "briefing": "Maak links een afdelingsmap \"In_Behandeling\" aan, geef de HR-aanvraag de categorie \"Belangrijk\" en verplaats deze naar \"In_Behandeling\".",
+        "briefing": "In de vervolgstap van het praktijkdossier bij HR-servicedesk West vraagt de dagelijkse communicatie rond “Overdrachtsstructuur met mappen en kleurcategorieën opzetten” om een professionele en veilige afhandeling in Outlook. Maak links een afdelingsmap \"In_Behandeling\" aan, geef de HR-aanvraag de categorie \"Belangrijk\" en verplaats deze naar \"In_Behandeling\".",
         "hint": "Maak de map linksonder aan, klik op Categorie: Belangrijk en verplaats het bericht met \"Verplaatsen naar map\" (of sleep het).",
         "checklist": [
           {
@@ -203,14 +204,15 @@
               "emailId": "m1",
               "folder": "In_Behandeling"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor HR-servicedesk West (Overdrachtsstructuur met mappen en kleurcategorieën opzetten): zo archiveer je e-mails gestructureerd per project of afdeling voor snelle opvolging."
         }
       },
       {
         "id": "n4-outlook-w1-m3",
         "title": "Opdracht 3: Contactgroep HR-servicedesk en overdrachtstaken vastleggen",
         "engine": "outlook",
-        "briefing": "Maak onder \"Personen\" een contactgroep voor de HR-servicedesk aan en leg 2 overdrachtstaken vast voor de vrijdagdienst.",
+        "briefing": "Voor de definitieve afronding bij HR-servicedesk West vraagt de dagelijkse communicatie rond “Contactgroep HR-servicedesk en overdrachtstaken vastleggen” om een professionele en veilige afhandeling in Outlook. Maak onder \"Personen\" een contactgroep voor de HR-servicedesk aan en leg 2 overdrachtstaken vast voor de vrijdagdienst.",
         "hint": "Personen → Contactgroep maken + 2× Taak toevoegen.",
         "checklist": [
           {
@@ -256,7 +258,8 @@
               "type": "taskCreated",
               "minCount": 2
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor HR-servicedesk West (Contactgroep HR-servicedesk en overdrachtstaken vastleggen): daarmee mail je vaste project- of afdelingsteams sneller en zonder collega’s per ongeluk te vergeten."
         }
       }
     ]
@@ -397,14 +400,15 @@
               "emailId": "m1",
               "folder": "Klachten_Prio1"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Routeringsmappen en automatische klachtenregel bouwen): zo archiveer je e-mails gestructureerd per project of afdeling voor snelle opvolging."
         }
       },
       {
         "id": "n4-outlook-w2-m2",
         "title": "Opdracht 2: Tweede routeringsregel voor facturatie instellen",
         "engine": "outlook",
-        "briefing": "Om financiële post direct te scheiden van algemene klantvragen maak je een map \"Crediteuren\" aan en voeg je een regel toe die berichten met \"factuur\" direct naar \"Crediteuren\" stuurt.",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf vraagt de dagelijkse communicatie rond “Tweede routeringsregel voor facturatie instellen” om een professionele en veilige afhandeling in Outlook. Om financiële post direct te scheiden van algemene klantvragen maak je een map \"Crediteuren\" aan en voeg je een regel toe die berichten met \"factuur\" direct naar \"Crediteuren\" stuurt.",
         "hint": "Map Crediteuren aanmaken + regel voor \"factuur\" op tabblad Regels.",
         "checklist": [
           {
@@ -449,14 +453,15 @@
               "contains": "factuur",
               "targetFolder": "Crediteuren"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Tweede routeringsregel voor facturatie instellen): zo archiveer je e-mails gestructureerd per project of afdeling voor snelle opvolging."
         }
       },
       {
         "id": "n4-outlook-w2-m3",
         "title": "Opdracht 3: Klantticket opvolgen met vlag, categorie en taak",
         "engine": "outlook",
-        "briefing": "Open Postvak IN, zet een opvolgvlag en categorie \"Belangrijk\" op het SLA-verzoek van de keyaccount en maak onder Personen een bijbehorende SLA-opvolgtaak aan.",
+        "briefing": "Voor de definitieve afronding op de afdeling binnen je leerbedrijf vraagt de dagelijkse communicatie rond “Klantticket opvolgen met vlag, categorie en taak” om een professionele en veilige afhandeling in Outlook. Open Postvak IN, zet een opvolgvlag en categorie \"Belangrijk\" op het SLA-verzoek van de keyaccount en maak onder Personen een bijbehorende SLA-opvolgtaak aan.",
         "hint": "Postvak → bericht → Opvolgvlag + Categorie; daarna Personen → Taak toevoegen.",
         "checklist": [
           {
@@ -508,7 +513,8 @@
               "type": "taskCreated",
               "minCount": 1
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Klantticket opvolgen met vlag, categorie en taak): zo vergeet je belangrijke vervolgacties niet en blijft je opvolglijst actueel."
         }
       }
     ]
@@ -638,7 +644,8 @@
               "subjectIncludes": "uitnodiging",
               "requireSignature": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Externe bulkcommunicatie AVG-compliant via BCC versturen): zo komt je e-mail professioneel, foutloos en AVG-veilig (met juiste CC/BCC) bij de ontvangers aan."
         }
       },
       {
@@ -689,7 +696,8 @@
               "type": "emailFlagged",
               "emailId": "m1"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Foutieve Reply-All-keten stoppen met enkelvoudig Beantwoorden): daarmee ontvangen precies de juiste betrokkenen snel een zakelijk en volledig antwoord."
         }
       },
       {
@@ -781,7 +789,8 @@
               "type": "sharedCalendar",
               "level": "busy"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor ICT-beveiliging (Datalek-risico escaleren en agendaprivacy aanscherpen): daarmee schakel je direct de juiste beveiligingsroute in om schade door fraude of een datalek te beperken."
         }
       }
     ]
@@ -922,14 +931,15 @@
               "type": "phishingReported",
               "emailId": "m1"
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd voor ICT-beveiliging (CEO-fraude via e-mailheaders ontmaskeren en escaleren): zo verifieer je het echte afzenderdomein achter een vermomde weergavenaam voordat je actie onderneemt."
         }
       },
       {
         "id": "n4-outlook-w4-m2",
         "title": "Opdracht 2: Waarschuwingsmail naar financiële administratie sturen",
         "engine": "outlook",
-        "briefing": "Stuur via \"+ Nieuwe e-mail\" een korte waarschuwing naar \"administratie@westpoort.nl\" met onderwerp \"Waarschuwing CEO-fraude\" (≥30 tekens) en je handtekening.",
+        "briefing": "In de vervolgstap van het praktijkdossier op de afdeling binnen je leerbedrijf vraagt de dagelijkse communicatie rond “Waarschuwingsmail naar financiële administratie sturen” om een professionele en veilige afhandeling in Outlook. Stuur via \"+ Nieuwe e-mail\" een korte waarschuwing naar \"administratie@westpoort.nl\" met onderwerp \"Waarschuwing CEO-fraude\" (≥30 tekens) en je handtekening.",
         "hint": "Gebruik \"+ Nieuwe e-mail\", vul Aan, Onderwerp, duidelijke waarschuwing en voeg je handtekening in.",
         "checklist": [
           {
@@ -981,7 +991,8 @@
               "bodyMinLength": 30,
               "requireSignature": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Waarschuwingsmail naar financiële administratie sturen): zo komt je e-mail professioneel, foutloos en AVG-veilig (met juiste CC/BCC) bij de ontvangers aan."
         }
       },
       {
@@ -1058,7 +1069,8 @@
               "requireRoom": true,
               "requireTeamsLink": true
             }
-          }
+          },
+          "completionSummary": "Goed uitgevoerd (Incident-evaluatie inplannen met ICT-servicedesk): zo staat het overleg conflictloos met de juiste tijd, locatie of Teams-link in de agenda."
         }
       }
     ]
@@ -1138,7 +1150,7 @@
         "id": "n4-outlook-w5-m1",
         "title": "Praktijkproef MO-400 Gevorderd (1): CEO-fraude ontmaskeren & escaleren",
         "engine": "outlook",
-        "briefing": "Inspecteer de headers van het gespoofde directiebericht, escaleer naar ICT-beveiliging en meld het bericht als phishing.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf vraagt de dagelijkse communicatie rond “Praktijkproef MO-400 Gevorderd (1): CEO-fraude ontmaskeren & escaleren” om een professionele en veilige afhandeling in Outlook. Inspecteer de headers van het gespoofde directiebericht, escaleer naar ICT-beveiliging en meld het bericht als phishing.",
         "hint": "Postvak → verdachte bericht → Headers inspecteren → Melden bij ICT-beveiliging → Phishing melden.",
         "checklist": [
           {
@@ -1199,7 +1211,7 @@
         "id": "n4-outlook-w5-m2",
         "title": "Praktijkproef MO-400 Gevorderd (2): Routeringsregel & gedeelde teamagenda",
         "engine": "outlook",
-        "briefing": "Maak een postvakregel die \"stage\" automatisch naar map \"Stage\" routeert en stel op Agenda de teammachtiging in op \"Bewerker (gedeeld)\" met een terugkerend \"Servicedesk-overleg\".",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf vraagt de dagelijkse communicatie rond “Praktijkproef MO-400 Gevorderd (2): Routeringsregel & gedeelde teamagenda” om een professionele en veilige afhandeling in Outlook. Maak een postvakregel die \"stage\" automatisch naar map \"Stage\" routeert en stel op Agenda de teammachtiging in op \"Bewerker (gedeeld)\" met een terugkerend \"Servicedesk-overleg\".",
         "hint": "Regels → \"stage\" naar Stage; Agenda → Bewerker (gedeeld) + terugkerend overleg.",
         "checklist": [
           {
@@ -1294,7 +1306,7 @@
         "id": "n4-outlook-w5-m3",
         "title": "Praktijkproef MO-400 Gevorderd (3): AVG-veilige communicatie via BCC",
         "engine": "outlook",
-        "briefing": "Stuur via \"+ Nieuwe e-mail\" een externe update met onderwerp \"Serviceprotocol\", gebruik BCC voor alle externe ontvangers, voeg de bijlage \"Serviceprotocol_2026.pdf\" toe en sluit af met een zakelijke handtekening.",
+        "briefing": "Voor de eindoplevering op de afdeling binnen je leerbedrijf vraagt de dagelijkse communicatie rond “Praktijkproef MO-400 Gevorderd (3): AVG-veilige communicatie via BCC” om een professionele en veilige afhandeling in Outlook. Stuur via \"+ Nieuwe e-mail\" een externe update met onderwerp \"Serviceprotocol\", gebruik BCC voor alle externe ontvangers, voeg de bijlage \"Serviceprotocol_2026.pdf\" toe en sluit af met een zakelijke handtekening.",
         "hint": "Vul BCC en Onderwerp in, voeg bijlage \"Serviceprotocol_2026.pdf\" en Handtekening toe en klik op Verzenden.",
         "checklist": [
           {
