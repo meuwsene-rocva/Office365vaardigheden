@@ -212,6 +212,22 @@
     return (global.O365 && global.O365.SectorProfiles) || null;
   }
 
+  function getExamVariants() {
+    return (global.O365 && global.O365.ExamVariants) || null;
+  }
+
+  function getInstapscan() {
+    return (global.O365 && global.O365.Instapscan) || null;
+  }
+
+  function normalizePortalVariant(rawVariant) {
+    const ev = getExamVariants();
+    if (ev && typeof ev.normalizeVariant === 'function') {
+      return ev.normalizeVariant(rawVariant);
+    }
+    return safeString(rawVariant).trim().toUpperCase() === 'B' ? 'B' : 'A';
+  }
+
   function normalizePortalSector(rawSector) {
     const sp = getSectorProfiles();
     if (sp && typeof sp.normalizeSectorId === 'function') {
@@ -248,7 +264,7 @@
     });
   }
 
-  function buildLessonEmbedUrl(lessonOrOptions, baseUrlArg, modeArg, examModeArg, sectorArg) {
+  function buildLessonEmbedUrl(lessonOrOptions, baseUrlArg, modeArg, examModeArg, sectorArg, variantArg) {
     if (!lessonOrOptions || typeof lessonOrOptions !== 'object') {
       return '';
     }
@@ -279,16 +295,20 @@
     const examSuffix = isExamMode ? '&mode=independent' : '';
     const chosenSector = normalizePortalSector(sectorArg !== undefined ? sectorArg : lessonOrOptions.sector);
     const sectorSuffix = chosenSector !== 'algemeen' ? '&sector=' + encodeURIComponent(chosenSector) : '';
+    const chosenVariant = wk === 5
+      ? normalizePortalVariant(variantArg !== undefined ? variantArg : lessonOrOptions.variant)
+      : 'A';
+    const variantSuffix = chosenVariant === 'B' ? '&variant=B' : '';
 
     if (isPlayer) {
       const lessonId = 'n' + lvl + '-' + slug + '-w' + wk;
-      return base + 'les.html?id=' + lessonId + '&embed=true&lock=1' + examSuffix + sectorSuffix;
+      return base + 'les.html?id=' + lessonId + '&embed=true&lock=1' + examSuffix + sectorSuffix + variantSuffix;
     }
 
     if (lvl === 1) {
-      return base + 'lessen/niveau-1/week-' + wk + '.html?embed=true' + examSuffix + sectorSuffix;
+      return base + 'lessen/niveau-1/week-' + wk + '.html?embed=true' + examSuffix + sectorSuffix + variantSuffix;
     }
-    return base + 'lessen/niveau-' + lvl + '/' + slug + '/week-' + wk + '.html?embed=true' + examSuffix + sectorSuffix;
+    return base + 'lessen/niveau-' + lvl + '/' + slug + '/week-' + wk + '.html?embed=true' + examSuffix + sectorSuffix + variantSuffix;
   }
 
   function clampEmbedHeight(rawHeight) {
@@ -319,6 +339,7 @@
     }
     const lessonObj = options.lesson && typeof options.lesson === 'object' ? options.lesson : options;
     const chosenSector = normalizePortalSector(options.sector !== undefined ? options.sector : lessonObj.sector);
+    const chosenVariant = normalizePortalVariant(options.variant !== undefined ? options.variant : lessonObj.variant);
     const src = buildLessonEmbedUrl(
       {
         level: lessonObj.level,
@@ -328,11 +349,13 @@
         mode: options.mode,
         examMode: Boolean(options.examMode),
         sector: chosenSector,
+        variant: chosenVariant,
       },
       options.baseUrl,
       options.mode,
       Boolean(options.examMode),
-      chosenSector
+      chosenSector,
+      chosenVariant
     );
     if (!src) {
       return '';
@@ -361,7 +384,7 @@
     );
   }
 
-  function buildDirectLessonUrl(lessonOrOptions, baseUrlArg, modeArg, examModeArg, sectorArg) {
+  function buildDirectLessonUrl(lessonOrOptions, baseUrlArg, modeArg, examModeArg, sectorArg, variantArg) {
     if (!lessonOrOptions || typeof lessonOrOptions !== 'object') {
       return '';
     }
@@ -391,11 +414,15 @@
     const isPlayer = chosenMode === 'player' || chosenMode === 'universal';
     const isExamMode = Boolean(examModeArg !== undefined ? examModeArg : lessonOrOptions.examMode);
     const chosenSector = normalizePortalSector(sectorArg !== undefined ? sectorArg : lessonOrOptions.sector);
+    const chosenVariant = wk === 5
+      ? normalizePortalVariant(variantArg !== undefined ? variantArg : lessonOrOptions.variant)
+      : 'A';
 
     if (isPlayer) {
       const lessonId = 'n' + lvl + '-' + slug + '-w' + wk;
       const sectorSuffix = chosenSector !== 'algemeen' ? '&sector=' + encodeURIComponent(chosenSector) : '';
-      return absBase + 'les.html?id=' + lessonId + '&lock=1' + (isExamMode ? '&mode=independent' : '') + sectorSuffix;
+      const variantSuffix = chosenVariant === 'B' ? '&variant=B' : '';
+      return absBase + 'les.html?id=' + lessonId + '&lock=1' + (isExamMode ? '&mode=independent' : '') + sectorSuffix + variantSuffix;
     }
 
     const queryParts = [];
@@ -404,6 +431,9 @@
     }
     if (chosenSector !== 'algemeen') {
       queryParts.push('sector=' + encodeURIComponent(chosenSector));
+    }
+    if (chosenVariant === 'B') {
+      queryParts.push('variant=B');
     }
     const tailQuery = queryParts.length > 0 ? '?' + queryParts.join('&') : '';
     if (lvl === 1) {
@@ -424,6 +454,7 @@
       mode: options.mode,
       examMode: Boolean(options.examMode),
       sector: options.sector,
+      variant: options.variant,
       title: options.title,
     });
     if (!snippet) {
@@ -435,8 +466,9 @@
     const titleText = safeString(lessonObj.title).trim() || ('Praktijkles Week ' + wk);
     const subtitleText = safeString(lessonObj.subtitle).trim();
     const isExam = Boolean(lessonObj.isExam) || wk === 5;
+    const chosenVariant = isExam ? normalizePortalVariant(options.variant) : 'A';
     const weekHeading = isExam
-      ? 'MBO Niveau ' + lvl + ' · ' + ondLabel + ' · Week 5 (Praktijkproef · 90 min)'
+      ? 'MBO Niveau ' + lvl + ' · ' + ondLabel + ' · Week 5 (Praktijkproef' + (chosenVariant === 'B' ? ' · Variant B' : '') + ' · 90 min)'
       : 'MBO Niveau ' + lvl + ' · ' + ondLabel + ' · Week ' + wk + ' (Praktijkles · 90 min)';
 
     const rawGoals = Array.isArray(lessonObj.leerdoelen) ? lessonObj.leerdoelen.slice(0, 3) : [];
@@ -473,6 +505,7 @@
     const mode = opts.mode || 'standalone';
     const examMode = Boolean(opts.examMode);
     const sector = normalizePortalSector(opts.sector);
+    const variant = normalizePortalVariant(opts.variant);
     const first = list[0];
     const header =
       'Microsoft 365 (Office 365) — MBO Niveau ' +
@@ -484,8 +517,9 @@
     for (let i = 0; i < list.length; i += 1) {
       const les = list[i];
       const wkLabel = les.isExam ? 'Week 5 (Praktijkproef)' : 'Week ' + les.week;
-      const embedUrl = buildLessonEmbedUrl(les, baseUrl, mode, examMode, sector);
-      const directUrl = buildDirectLessonUrl(les, baseUrl, mode, examMode, sector);
+      const effVariant = les.isExam ? variant : 'A';
+      const embedUrl = buildLessonEmbedUrl(les, baseUrl, mode, examMode, sector, effVariant);
+      const directUrl = buildDirectLessonUrl(les, baseUrl, mode, examMode, sector, effVariant);
       lines.push(
         wkLabel + ' — ' + safeString(les.title) + '\n' +
         '  Canvas embed-URL: ' + embedUrl + '\n' +
@@ -3297,6 +3331,410 @@
     };
   }
 
+  function initInstapscan(doc, options) {
+    if (!doc) {
+      return null;
+    }
+    const rootEl = doc.querySelector('[data-role="instapscan-root"]');
+    const api = getInstapscan();
+    if (!rootEl || !api) {
+      return null;
+    }
+    const opts = options && typeof options === 'object' ? options : {};
+    const storage = opts.storage || getStorage();
+    const curr = opts.curriculum || getCurriculum();
+    const icons = getIcons();
+    const badgeEl = doc.querySelector('[data-role="instapscan-badge"]');
+    const summarySubEl = doc.querySelector('[data-role="instapscan-summary-sub"]');
+    const printPanel = doc.querySelector('[data-panel="instapscan-print"]');
+    const tasks = api.SCAN_TASKS;
+
+    const saved = api.loadScanState(storage);
+    let answers = saved && saved.answers && typeof saved.answers === 'object'
+      ? JSON.parse(JSON.stringify(saved.answers))
+      : {};
+    let activeIdx = 0;
+    let showReport = Boolean(saved && saved.completed === true);
+    let checkedSet = {};
+    let copyStatusMsg = '';
+
+    function persistState(completedFlag) {
+      api.saveScanState(storage, {
+        version: 1,
+        completed: Boolean(completedFlag),
+        answers,
+        timestamp: Date.now(),
+      });
+    }
+
+    function updateSummaryHeader() {
+      const rep = api.computeScanReport(answers, curr);
+      if (badgeEl) {
+        if (showReport || rep.completedCount === tasks.length) {
+          badgeEl.textContent = 'Advies Niveau ' + rep.overallLevel + ' · ' + rep.totalScore + '/' + rep.maxScore;
+        } else if (rep.completedCount > 0) {
+          badgeEl.textContent = rep.completedCount + '/' + tasks.length + ' taken bezig';
+        } else {
+          badgeEl.textContent = 'Start scan · 8 taken';
+        }
+      }
+      if (summarySubEl) {
+        summarySubEl.textContent =
+          showReport || rep.completedCount === tasks.length
+            ? 'Afgerond (' + rep.percentage + '%) — ' + rep.overallLabel + ' · Klik om je startadvies & keuzedeeloverzicht te bekijken.'
+            : '8 korte praktijktaken (±2 min) → persoonlijk startadvies N1–N4 + Keuzedelen Digitale Vaardigheden Basis & Gevorderd';
+      }
+    }
+
+    function getStepValue(taskId, stepKey) {
+      const entry = answers[taskId];
+      if (!entry || typeof entry !== 'object') {
+        return stepKey === 'step2' && api.getTaskById(taskId) && api.getTaskById(taskId).step2.kind === 'pii-scrub'
+          ? []
+          : '';
+      }
+      return entry[stepKey] !== undefined ? entry[stepKey] : '';
+    }
+
+    function setStepValue(taskId, stepKey, val) {
+      if (!answers[taskId] || typeof answers[taskId] !== 'object') {
+        answers[taskId] = {};
+      }
+      answers[taskId][stepKey] = val;
+      persistState(showReport);
+    }
+
+    function renderStepHtml(task, stepKey, stepSpec) {
+      const curVal = getStepValue(task.id, stepKey);
+      if (stepSpec.kind === 'formula-input' || stepSpec.kind === 'filename-input') {
+        const inputId = 'o365-scan-' + task.id + '-' + stepKey;
+        return (
+          '<div class="instapscan-step">' +
+          '<label class="instapscan-step__prompt" for="' + escapeAttr(inputId) + '">' + escapeHtml(stepSpec.prompt) + '</label>' +
+          '<input id="' + escapeAttr(inputId) + '" type="text" class="form-control instapscan-input" autocomplete="off" spellcheck="false" ' +
+          'data-scan-input="' + escapeAttr(stepKey) + '" placeholder="' + escapeAttr(stepSpec.placeholder || '') + '" value="' + escapeAttr(safeString(curVal)) + '">' +
+          '</div>'
+        );
+      }
+      if (stepSpec.kind === 'pii-scrub') {
+        const picked = Array.isArray(curVal) ? curVal : [];
+        return (
+          '<div class="instapscan-step">' +
+          '<p class="instapscan-step__prompt">' + escapeHtml(stepSpec.prompt) + '</p>' +
+          '<div class="instapscan-pii-grid" role="group" aria-label="Selecteer te anonimiseren gegevens">' +
+          stepSpec.tokens.map(function (tok) {
+            const isSel = picked.indexOf(tok.id) !== -1;
+            return (
+              '<button type="button" class="instapscan-pii-btn" data-scan-pii="' + escapeAttr(tok.id) + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
+              escapeHtml(tok.label) +
+              '</button>'
+            );
+          }).join('') +
+          '</div></div>'
+        );
+      }
+      return (
+        '<div class="instapscan-step">' +
+        '<p class="instapscan-step__prompt">' + escapeHtml(stepSpec.prompt) + '</p>' +
+        '<div class="instapscan-choices" role="group" aria-label="' + escapeAttr(stepSpec.prompt) + '">' +
+        stepSpec.options.map(function (opt) {
+          const isSel = safeString(curVal) === opt.id;
+          return (
+            '<button type="button" class="instapscan-choice" data-scan-choice="' + escapeAttr(stepKey) + '" data-scan-val="' + escapeAttr(opt.id) + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
+            escapeHtml(opt.label) +
+            '</button>'
+          );
+        }).join('') +
+        '</div></div>'
+      );
+    }
+
+    function renderReportHtml(rep) {
+      const sp = getSectorProfiles();
+      const activeSec = sp && typeof sp.getActiveSector === 'function' ? sp.getActiveSector(storage) : 'algemeen';
+      const secSuffix = activeSec && activeSec !== 'algemeen' ? '&sector=' + encodeURIComponent(activeSec) : '';
+
+      const kdCardsHtml = [rep.keuzedelen.basis, rep.keuzedelen.gevorderd].map(function (kd) {
+        return (
+          '<div class="instapscan-kd-card">' +
+          '<div class="instapscan-kd-card__head">' +
+          '<h4 class="instapscan-kd-card__title">' + escapeHtml(kd.title) + '</h4>' +
+          '<span class="badge badge--info">' + kd.readinessPct + '% gereed</span>' +
+          '</div>' +
+          '<p class="instapscan-kd-card__meta">' + escapeHtml(kd.mboRaadRange) + '</p>' +
+          '<div class="instapscan-bar" aria-hidden="true"><div class="instapscan-bar__fill" style="width: ' + kd.readinessPct + '%;"></div></div>' +
+          '<p class="instapscan-kd-card__status"><strong>' + escapeHtml(kd.status) + '</strong></p>' +
+          '<p class="instapscan-kd-card__advice">' + escapeHtml(kd.advice) + '</p>' +
+          '</div>'
+        );
+      }).join('');
+
+      const appCardsHtml = rep.perApp.map(function (item) {
+        const badgeCls = item.score === 2 ? 'badge--success' : (item.score === 1 ? 'badge--info' : 'badge--warning');
+        const launchHref = 'les.html?id=' + encodeURIComponent(item.recommendedLessonId) + secSuffix;
+        return (
+          '<article class="instapscan-app-card">' +
+          '<div class="instapscan-app-card__head">' +
+          '<strong>' + escapeHtml(item.appLabel) + '</strong>' +
+          '<span class="badge ' + badgeCls + '">' + item.score + '/2</span>' +
+          '</div>' +
+          '<p class="instapscan-app-card__status">' + escapeHtml(item.statusLabel) + '</p>' +
+          '<p class="instapscan-app-card__meta">' + escapeHtml(item.digCompRef + ' · ' + item.mosRef) + '</p>' +
+          '<a class="btn btn--sm btn--secondary instapscan-app-card__cta" data-scan-launch="' + escapeAttr(item.recommendedLessonId) + '" href="' + escapeAttr(launchHref) + '">' + escapeHtml(item.actionLabel) + '</a>' +
+          '</article>'
+        );
+      }).join('');
+
+      return (
+        '<div class="instapscan-report" data-role="instapscan-report">' +
+        '<div class="instapscan-report__hero">' +
+        '<div>' +
+        '<span class="badge badge--red">Persoonlijk Startadvies · ' + rep.totalScore + ' / ' + rep.maxScore + ' (' + rep.percentage + '%)</span>' +
+        '<h3 class="instapscan-report__title">' + escapeHtml(rep.overallLabel) + '</h3>' +
+        '<p class="instapscan-report__summary">' + escapeHtml(rep.overallSummary) + '</p>' +
+        '</div>' +
+        '<div class="instapscan-report__hero-actions">' +
+        '<button type="button" class="btn btn--primary" data-scan-apply-level="' + rep.overallLevel + '">Open Niveau ' + rep.overallLevel + ' in portaal</button>' +
+        '<button type="button" class="btn btn--secondary" data-scan-action="copy-report">Kopieer SLB/BPV-advies</button>' +
+        '<button type="button" class="btn btn--secondary" data-scan-action="print-report">Print Instapadvies (A4)</button>' +
+        '<button type="button" class="btn btn--ghost-danger" data-scan-action="reset-scan">Opnieuw scannen</button>' +
+        '</div>' +
+        '</div>' +
+        (copyStatusMsg ? '<p class="instapscan-status" role="status" aria-live="polite">' + escapeHtml(copyStatusMsg) + '</p>' : '') +
+        '<h4 class="instapscan-section-title">Koppeling MBO-Keuzedelen (MBO Raad 3.1 / DigComp 3.0)</h4>' +
+        '<div class="instapscan-kd-grid">' + kdCardsHtml + '</div>' +
+        '<h4 class="instapscan-section-title">Startadvies per Microsoft 365-onderdeel</h4>' +
+        '<div class="instapscan-app-grid">' + appCardsHtml + '</div>' +
+        '<div class="instapscan-footer-actions">' +
+        '<button type="button" class="btn btn--sm btn--secondary" data-scan-action="back-to-tasks">Bekijk of wijzig mijn antwoorden</button>' +
+        '</div>' +
+        '</div>'
+      );
+    }
+
+    function renderTaskViewHtml() {
+      const task = tasks[activeIdx] || tasks[0];
+      const rep = api.computeScanReport(answers, curr);
+      const ev = checkedSet[task.id] ? api.evaluateScanTask(task.id, answers[task.id]) : null;
+      const pct = Math.round(((activeIdx + 1) / tasks.length) * 100);
+
+      const navPillsHtml = tasks.map(function (t, idx) {
+        const sub = answers[t.id];
+        const done = Boolean(sub && (sub.step1 || (Array.isArray(sub.step2) ? sub.step2.length : sub.step2)));
+        return (
+          '<button type="button" class="instapscan-nav-pill' + (done ? ' is-done' : '') + '" data-scan-jump="' + idx + '" aria-current="' + (idx === activeIdx ? 'step' : 'false') + '">' +
+          (idx + 1) + '. ' + escapeHtml(t.appLabel.replace('Microsoft ', '').split(' ')[0]) +
+          '</button>'
+        );
+      }).join('');
+
+      const feedbackHtml = ev
+        ? '<div class="instapscan-feedback" role="status" aria-live="polite">' +
+          '<p><strong>Basisstap:</strong> ' + (ev.step1Ok ? '✓ ' : '✗ ') + escapeHtml(ev.feedback1) + '</p>' +
+          '<p><strong>Verdieping:</strong> ' + (ev.step2Ok ? '✓ ' : '✗ ') + escapeHtml(ev.feedback2) + '</p>' +
+          '</div>'
+        : '';
+
+      return (
+        '<div class="instapscan-workbench" data-role="instapscan-workbench">' +
+        '<div class="instapscan-progress-head">' +
+        '<span class="instapscan-progress-label">Praktijktaak ' + (activeIdx + 1) + ' van ' + tasks.length + ' · ±' + task.estimatedMinutes + ' min (' + escapeHtml(task.appLabel) + ')</span>' +
+        '<span class="instapscan-progress-meta">' + escapeHtml(task.digCompRef + ' · ' + task.mosRef) + '</span>' +
+        '</div>' +
+        '<div class="instapscan-bar" aria-hidden="true"><div class="instapscan-bar__fill" style="width: ' + pct + '%;"></div></div>' +
+        '<div class="instapscan-nav-pills" role="group" aria-label="Spring naar praktijktaak">' + navPillsHtml + '</div>' +
+        '<div class="instapscan-task-card">' +
+        '<h3 class="instapscan-task-card__title">' + escapeHtml(task.title) + '</h3>' +
+        '<p class="instapscan-task-card__scenario">' + escapeHtml(task.scenario) + '</p>' +
+        '<div class="instapscan-artifact">' +
+        '<span class="instapscan-artifact__label">' + escapeHtml(task.artifactLabel) + '</span>' +
+        '<ul class="instapscan-artifact__lines">' +
+        task.artifactLines.map(function (ln) { return '<li>' + escapeHtml(ln) + '</li>'; }).join('') +
+        '</ul></div>' +
+        renderStepHtml(task, 'step1', task.step1) +
+        renderStepHtml(task, 'step2', task.step2) +
+        feedbackHtml +
+        '<div class="instapscan-task-actions">' +
+        (activeIdx > 0 ? '<button type="button" class="btn btn--secondary" data-scan-action="prev">← Vorige</button>' : '') +
+        '<button type="button" class="btn btn--secondary" data-scan-action="check-step">Controleer stap</button>' +
+        (activeIdx < tasks.length - 1
+          ? '<button type="button" class="btn btn--primary" data-scan-action="next">Volgende taak →</button>'
+          : '<button type="button" class="btn btn--primary" data-scan-action="finish">Toon startadvies &amp; keuzedelen →</button>') +
+        (rep.completedCount > 0 ? '<button type="button" class="btn btn--sm btn--secondary" data-scan-action="finish">Direct naar advies (' + rep.completedCount + '/8)</button>' : '') +
+        '</div></div></div>'
+      );
+    }
+
+    function render() {
+      updateSummaryHeader();
+      if (showReport) {
+        const rep = api.computeScanReport(answers, curr);
+        rootEl.innerHTML = renderReportHtml(rep);
+      } else {
+        rootEl.innerHTML = renderTaskViewHtml();
+      }
+    }
+
+    function printInstapadvies() {
+      if (!printPanel) {
+        return;
+      }
+      const rep = api.computeScanReport(answers, curr);
+      const studentName = storage && typeof storage.getStudentName === 'function' ? storage.getStudentName() : '';
+      const logoHtml = icons && typeof icons.rocvaLogo === 'function' ? icons.rocvaLogo({ variant: 'light', compact: false }) : 'ROC van Amsterdam | Flevoland · MBO College Westpoort';
+      printPanel.innerHTML =
+        '<div class="instapscan-print__card">' +
+        '<div class="instapscan-print__head"><div>' + logoHtml + '</div><span class="instapscan-print__date">' + escapeHtml(formatDutchDate()) + '</span></div>' +
+        '<h1 class="instapscan-print__title">Instapscan Advies &amp; MBO-Keuzedeeloverzicht — Microsoft 365 (Office 365)</h1>' +
+        '<p class="instapscan-print__meta">' +
+        escapeHtml((studentName ? 'Student: ' + studentName + ' · ' : '') + 'Score: ' + rep.totalScore + '/' + rep.maxScore + ' (' + rep.percentage + '%) · Advies: ' + rep.overallLabel) +
+        '</p>' +
+        '<p class="instapscan-print__summary">' + escapeHtml(rep.overallSummary) + '</p>' +
+        '<div class="instapscan-print__kd-grid">' +
+        '<div class="instapscan-print__kd"><strong>' + escapeHtml(rep.keuzedelen.basis.title) + ' (' + rep.keuzedelen.basis.readinessPct + '%)</strong><p>' + escapeHtml(rep.keuzedelen.basis.status + ' — ' + rep.keuzedelen.basis.advice) + '</p></div>' +
+        '<div class="instapscan-print__kd"><strong>' + escapeHtml(rep.keuzedelen.gevorderd.title) + ' (' + rep.keuzedelen.gevorderd.readinessPct + '%)</strong><p>' + escapeHtml(rep.keuzedelen.gevorderd.status + ' — ' + rep.keuzedelen.gevorderd.advice) + '</p></div>' +
+        '</div>' +
+        '<table class="instapscan-print__table"><thead><tr><th>Onderdeel</th><th>Score</th><th>Startadvies</th><th>Aanbevolen les</th></tr></thead><tbody>' +
+        rep.perApp.map(function (a) {
+          return '<tr><td>' + escapeHtml(a.appLabel) + '</td><td>' + a.score + '/2</td><td>' + escapeHtml(a.statusLabel) + '</td><td>' + escapeHtml(a.recommendedLessonId) + '</td></tr>';
+        }).join('') +
+        '</tbody></table>' +
+        '<p class="instapscan-print__foot">ROC van Amsterdam | Flevoland · MBO College Westpoort — Adaptieve 15-Minuten Instapscan (intern SLB-/BPV-startadvies, geen officieel MOS-certificaat).</p>' +
+        '</div>';
+
+      doc.body.setAttribute('data-instapscan-print', 'true');
+      if (typeof window !== 'undefined' && typeof window.print === 'function') {
+        try {
+          window.print();
+        } catch (_err) {}
+      }
+      if (typeof setTimeout === 'function') {
+        setTimeout(function () {
+          doc.body.removeAttribute('data-instapscan-print');
+        }, 400);
+      } else {
+        doc.body.removeAttribute('data-instapscan-print');
+      }
+    }
+
+    rootEl.addEventListener('click', function (ev) {
+      const target = ev.target && typeof ev.target.closest === 'function' ? ev.target : null;
+      if (!target) {
+        return;
+      }
+      const task = tasks[activeIdx] || tasks[0];
+
+      const choiceBtn = target.closest('[data-scan-choice]');
+      if (choiceBtn) {
+        const stepKey = choiceBtn.getAttribute('data-scan-choice');
+        const val = choiceBtn.getAttribute('data-scan-val');
+        setStepValue(task.id, stepKey, val);
+        render();
+        return;
+      }
+
+      const piiBtn = target.closest('[data-scan-pii]');
+      if (piiBtn) {
+        const tokId = piiBtn.getAttribute('data-scan-pii');
+        const cur = Array.isArray(getStepValue(task.id, 'step2')) ? getStepValue(task.id, 'step2').slice() : [];
+        const pos = cur.indexOf(tokId);
+        if (pos >= 0) {
+          cur.splice(pos, 1);
+        } else {
+          cur.push(tokId);
+        }
+        setStepValue(task.id, 'step2', cur);
+        render();
+        return;
+      }
+
+      const jumpBtn = target.closest('[data-scan-jump]');
+      if (jumpBtn) {
+        activeIdx = Math.max(0, Math.min(tasks.length - 1, Number(jumpBtn.getAttribute('data-scan-jump')) || 0));
+        render();
+        return;
+      }
+
+      const applyLvlBtn = target.closest('[data-scan-apply-level]');
+      if (applyLvlBtn && typeof opts.onSelectLevel === 'function') {
+        opts.onSelectLevel(Number(applyLvlBtn.getAttribute('data-scan-apply-level')) || 2);
+        return;
+      }
+
+      const actionBtn = target.closest('[data-scan-action]');
+      if (!actionBtn) {
+        return;
+      }
+      const act = actionBtn.getAttribute('data-scan-action');
+      if (act === 'check-step') {
+        checkedSet[task.id] = true;
+        render();
+      } else if (act === 'prev' && activeIdx > 0) {
+        activeIdx -= 1;
+        render();
+      } else if (act === 'next' && activeIdx < tasks.length - 1) {
+        activeIdx += 1;
+        render();
+      } else if (act === 'finish') {
+        showReport = true;
+        copyStatusMsg = '';
+        persistState(true);
+        render();
+      } else if (act === 'back-to-tasks') {
+        showReport = false;
+        render();
+      } else if (act === 'reset-scan') {
+        answers = {};
+        checkedSet = {};
+        activeIdx = 0;
+        showReport = false;
+        copyStatusMsg = '';
+        api.clearScanState(storage);
+        render();
+      } else if (act === 'copy-report') {
+        const rep = api.computeScanReport(answers, curr);
+        if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          try {
+            navigator.clipboard.writeText(rep.slbSummaryText).catch(function () {});
+          } catch (_err) {}
+        }
+        copyStatusMsg = 'SLB/BPV-instapadvies gekopieerd naar het klembord!';
+        render();
+      } else if (act === 'print-report') {
+        printInstapadvies();
+      }
+    });
+
+    rootEl.addEventListener('input', function (ev) {
+      const target = ev.target;
+      if (!target || typeof target.getAttribute !== 'function') {
+        return;
+      }
+      const stepKey = target.getAttribute('data-scan-input');
+      if (!stepKey) {
+        return;
+      }
+      const task = tasks[activeIdx] || tasks[0];
+      setStepValue(task.id, stepKey, target.value);
+      updateSummaryHeader();
+    });
+
+    render();
+
+    return {
+      reset: function () {
+        answers = {};
+        checkedSet = {};
+        activeIdx = 0;
+        showReport = false;
+        copyStatusMsg = '';
+        api.clearScanState(storage);
+        render();
+      },
+      render,
+    };
+  }
+
   // ===========================================================================
   // Page Controller 1: index.html (Keuzeportaal & A4 Voortgangspaspoort)
   // ===========================================================================
@@ -3311,7 +3749,17 @@
 
     hydrateStaticIcons(doc);
     const readingCtrl = initReadingComfort(doc, storage);
-    const sectorCtrl = initSectorBar(doc, { storage, persist: true, syncSandboxLinks: true });
+    let instapscanCtrl = null;
+    const sectorCtrl = initSectorBar(doc, {
+      storage,
+      persist: true,
+      syncSandboxLinks: true,
+      onChange: function () {
+        if (instapscanCtrl && typeof instapscanCtrl.render === 'function') {
+          instapscanCtrl.render();
+        }
+      },
+    });
 
     const panelsHost = doc.getElementById('level-panels');
     const passportBody = doc.getElementById('passport-table-body');
@@ -4160,6 +4608,9 @@
         if (sectorCtrl && typeof sectorCtrl.setSector === 'function') {
           sectorCtrl.setSector('algemeen');
         }
+        if (instapscanCtrl && typeof instapscanCtrl.reset === 'function') {
+          instapscanCtrl.reset();
+        }
         if (studentInput) {
           studentInput.value = '';
         }
@@ -4340,6 +4791,17 @@
     activateLevel(initialLevel, false);
     refreshProgress();
 
+    instapscanCtrl = initInstapscan(doc, {
+      storage,
+      curriculum: curr,
+      onSelectLevel: function (lvl) {
+        activateLevel(lvl, true);
+        if (panelsHost && typeof panelsHost.scrollIntoView === 'function') {
+          panelsHost.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      },
+    });
+
     if (typeof window !== 'undefined') {
       window.addEventListener('storage', function () {
         if (storage && typeof storage.getStudentName === 'function') {
@@ -4353,7 +4815,7 @@
       });
     }
 
-    return { activateLevel, refreshProgress, sectorCtrl };
+    return { activateLevel, refreshProgress, sectorCtrl, instapscanCtrl };
   }
 
   // ===========================================================================
@@ -4538,6 +5000,9 @@
             '<div class="docent-lesson-card__actions">' +
             '<a class="btn btn--sm btn--primary" href="' + escapeAttr(lesson.playerUrl) + '">Open les &amp; game</a>' +
             '<a class="btn btn--sm btn--secondary no-print" href="' + escapeAttr(examLaunchUrl) + '">Start als Praktijkproef</a>' +
+            (lesson.isExam
+              ? '<a class="btn btn--sm btn--secondary no-print" data-variant-b-link="' + escapeAttr(lesson.id) + '" href="' + escapeAttr(lesson.playerUrl + '&variant=B') + '">Open Variant B (Herkansing)</a>'
+              : '') +
             '<button type="button" class="btn btn--sm btn--secondary no-print" data-couple-clock="' + escapeAttr(lesson.id) + '" aria-pressed="' + (isCoupled ? 'true' : 'false') + '">' + (isCoupled ? 'Koppel aan lesklok ✓' : 'Koppel aan lesklok') + '</button>' +
             '<a class="btn btn--sm btn--secondary no-print" href="embed.html?lesson=' + escapeAttr(lesson.id) + '">Canvas embed-code</a>' +
             '</div></div>' +
@@ -4886,6 +5351,9 @@
     const examModeInput = doc.getElementById('embed-exam-mode');
     const examNoteEl = doc.querySelector('[data-role="embed-exam-note"]');
     const sectorNoteEl = doc.querySelector('[data-role="embed-sector-note"]');
+    const variantWrapEl = doc.querySelector('[data-panel="embed-variant-wrap"]');
+    const variantNoteEl = doc.querySelector('[data-role="embed-variant-note"]');
+    const variantButtons = Array.from(doc.querySelectorAll('[data-variant-pick]'));
     const codeOutput = doc.querySelector('[data-output="embed-code"]');
     const copyBtn = doc.querySelector('[data-action="copy-embed"]');
     const copyCanvasTemplateBtn = doc.querySelector('[data-action="copy-canvas-template"]');
@@ -4910,6 +5378,7 @@
     let currentQrSvg = '';
     let currentQrLessonId = 'n1-basis-w1';
     let selectedSector = 'algemeen';
+    let selectedVariant = 'A';
 
     if (baseUrlInput) {
       const loc = typeof global.location !== 'undefined' ? global.location : null;
@@ -5035,7 +5504,7 @@
         '</div>';
     }
 
-    function syncLiveIframe(lesson, height, examMode, sector) {
+    function syncLiveIframe(lesson, height, examMode, sector, variant) {
       if (!liveFrameWrap) {
         return;
       }
@@ -5048,10 +5517,11 @@
       const examSuffix = examMode ? '&mode=independent' : '';
       const normSec = normalizePortalSector(sector);
       const sectorSuffix = normSec !== 'algemeen' ? '&sector=' + encodeURIComponent(normSec) : '';
+      const variantSuffix = lesson.isExam && normalizePortalVariant(variant) === 'B' ? '&variant=B' : '';
       liveFrameWrap.hidden = false;
       liveFrameWrap.innerHTML =
         '<iframe class="embed-live-frame" src="' +
-        escapeAttr('les.html?id=' + lesson.id + '&embed=true&lock=1' + examSuffix + sectorSuffix) +
+        escapeAttr('les.html?id=' + lesson.id + '&embed=true&lock=1' + examSuffix + sectorSuffix + variantSuffix) +
         '" title="' +
         escapeAttr('Live voorbeeld: ' + lesson.title) +
         '" style="height: ' + previewHeight + 'px;"></iframe>';
@@ -5063,8 +5533,8 @@
       }
     }
 
-    function updateDirectShare(lesson, baseUrl, mode, examMode, sector) {
-      const directUrl = buildDirectLessonUrl(lesson, baseUrl, mode, examMode, sector);
+    function updateDirectShare(lesson, baseUrl, mode, examMode, sector, variant) {
+      const directUrl = buildDirectLessonUrl(lesson, baseUrl, mode, examMode, sector, variant);
       currentQrLessonId = lesson.id;
       if (directUrlInput) {
         directUrlInput.value = directUrl;
@@ -5105,7 +5575,7 @@
       }
     }
 
-    function updateModulePack(lesson, baseUrl, mode, examMode, sector) {
+    function updateModulePack(lesson, baseUrl, mode, examMode, sector, variant) {
       const modLessons = curr.getLessonsByModule(lesson.level, lesson.onderdeel);
       if (modulePackLabelEl) {
         modulePackLabelEl.textContent =
@@ -5119,7 +5589,7 @@
               ? 'embed-module-pack__item embed-module-pack__item--active'
               : 'embed-module-pack__item';
             const wkText = mLesson.isExam ? 'Week 5 (Praktijkproef)' : 'Week ' + mLesson.week;
-            const url = buildLessonEmbedUrl(mLesson, baseUrl, mode, examMode, sector);
+            const url = buildLessonEmbedUrl(mLesson, baseUrl, mode, examMode, sector, mLesson.isExam ? variant : 'A');
             return (
               '<li class="' + cls + '">' +
               '<span class="embed-module-pack__item-title">' +
@@ -5135,6 +5605,14 @@
       }
     }
 
+    function syncVariantButtonsUi() {
+      for (let i = 0; i < variantButtons.length; i += 1) {
+        const vb = variantButtons[i];
+        const vCode = normalizePortalVariant(vb.getAttribute('data-variant-pick'));
+        vb.setAttribute('aria-pressed', vCode === selectedVariant ? 'true' : 'false');
+      }
+    }
+
     function updateOutput() {
       const lesson = getSelectedLesson();
       if (!lesson) {
@@ -5145,6 +5623,12 @@
       const mode = modeSelect ? modeSelect.value : 'standalone';
       const examMode = Boolean(examModeInput && examModeInput.checked);
       const sector = normalizePortalSector(selectedSector);
+      const effVariant = lesson.isExam ? normalizePortalVariant(selectedVariant) : 'A';
+
+      if (variantWrapEl) {
+        variantWrapEl.hidden = !lesson.isExam;
+      }
+      syncVariantButtonsUi();
 
       if (examNoteEl) {
         if (lesson.isExam) {
@@ -5170,7 +5654,19 @@
         }
       }
 
-      const embedUrl = buildLessonEmbedUrl(lesson, baseUrl, mode, examMode, sector);
+      if (variantNoteEl) {
+        if (lesson.isExam && effVariant === 'B') {
+          variantNoteEl.hidden = false;
+          variantNoteEl.textContent = mode === 'player'
+            ? 'Variant B (Herkansing · nieuwe dataset) actief (&variant=B) in de Universele speler (les.html).'
+            : 'Variant B actief (&variant=B). Tip: kies bij punt 5 voor Universele speler (les.html) zodat de nieuwe herkansing-dataset direct in Canvas laadt.';
+        } else {
+          variantNoteEl.hidden = true;
+          variantNoteEl.textContent = '';
+        }
+      }
+
+      const embedUrl = buildLessonEmbedUrl(lesson, baseUrl, mode, examMode, sector, effVariant);
       const snippet = buildEmbedSnippet({
         lesson,
         baseUrl,
@@ -5178,6 +5674,7 @@
         mode,
         examMode,
         sector,
+        variant: effVariant,
       });
 
       if (codeOutput) {
@@ -5185,13 +5682,14 @@
       }
       if (openPlayerLink) {
         const sectorSuffix = sector !== 'algemeen' ? '&sector=' + encodeURIComponent(sector) : '';
+        const variantSuffix = effVariant === 'B' ? '&variant=B' : '';
         openPlayerLink.href =
-          'les.html?id=' + encodeURIComponent(lesson.id) + '&embed=true&lock=1' + (examMode ? '&mode=independent' : '') + sectorSuffix;
+          'les.html?id=' + encodeURIComponent(lesson.id) + '&embed=true&lock=1' + (examMode ? '&mode=independent' : '') + sectorSuffix + variantSuffix;
       }
       renderZero404Preview(lesson, embedUrl, height);
-      syncLiveIframe(lesson, height, examMode, sector);
-      updateDirectShare(lesson, baseUrl, mode, examMode, sector);
-      updateModulePack(lesson, baseUrl, mode, examMode, sector);
+      syncLiveIframe(lesson, height, examMode, sector, effVariant);
+      updateDirectShare(lesson, baseUrl, mode, examMode, sector, effVariant);
+      updateModulePack(lesson, baseUrl, mode, examMode, sector, effVariant);
       return snippet;
     }
 
@@ -5316,6 +5814,7 @@
         mode,
         examMode,
         sector: selectedSector,
+        variant: lesson.isExam ? selectedVariant : 'A',
       });
       copyTextViaTempArea(
         htmlText,
@@ -5339,6 +5838,7 @@
         mode,
         examMode,
         sector: selectedSector,
+        variant: selectedVariant,
       });
       copyTextViaTempArea(
         linksText,
@@ -5447,6 +5947,9 @@
           initOnderdeel = found.onderdeel;
           initWeek = found.week;
         }
+        if (params.get('variant')) {
+          selectedVariant = normalizePortalVariant(params.get('variant'));
+        }
       } catch (_err) {}
     }
 
@@ -5528,6 +6031,15 @@
     }
     if (examModeInput) {
       examModeInput.addEventListener('change', function () {
+        setCopyStatus('');
+        setDirectCopyStatus('');
+        setModulePackStatus('');
+        updateOutput();
+      });
+    }
+    for (let vi = 0; vi < variantButtons.length; vi += 1) {
+      variantButtons[vi].addEventListener('click', function (ev) {
+        selectedVariant = normalizePortalVariant(ev.currentTarget.getAttribute('data-variant-pick'));
         setCopyStatus('');
         setDirectCopyStatus('');
         setModulePackStatus('');
@@ -5631,6 +6143,7 @@
     normalizeReadingPrefs,
     applyReadingPrefsToDocument,
     initSectorBar,
+    initInstapscan,
     createLessonClockState,
     formatClockTime,
     getClockTotalRemaining,

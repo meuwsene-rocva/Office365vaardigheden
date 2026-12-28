@@ -6881,6 +6881,25 @@
         (isPlainObject(lessonInput) && lessonInput.isSandbox === true) ||
         (mergedLesson && mergedLesson.isSandbox === true))
     );
+    const examVariantsApi = global.O365 && global.O365.ExamVariants ? global.O365.ExamVariants : null;
+    const requestedVariant =
+      opts.variant ||
+      (examVariantsApi && typeof examVariantsApi.parseVariantFromSearch === 'function'
+        ? examVariantsApi.parseVariantFromSearch()
+        : 'A');
+    let activeExamVariant = 'A';
+    if (
+      !isSandbox &&
+      mergedLesson &&
+      mergedLesson.isExam &&
+      examVariantsApi &&
+      typeof examVariantsApi.applyVariantToLesson === 'function' &&
+      examVariantsApi.normalizeVariant(requestedVariant) === 'B' &&
+      examVariantsApi.hasVariantB(mergedLesson.id)
+    ) {
+      mergedLesson = examVariantsApi.applyVariantToLesson(mergedLesson, 'B');
+      activeExamVariant = 'B';
+    }
     const state = createShellState(mergedLesson, { modes });
     const audio = createAudioHelper(storage);
     const speech = createSpeechHelper(typeof window !== 'undefined' ? window : null);
@@ -6953,6 +6972,7 @@
     appEl.setAttribute('data-shell-status', 'ready');
     appEl.style.setProperty('--sim-accent', (mergedLesson && mergedLesson.accentColor) || getAppColorSafe(mergedLesson && mergedLesson.onderdeel));
     applyModesToDom(appEl, modes);
+    appEl.setAttribute('data-exam-variant', activeExamVariant);
 
     if (typeof document !== 'undefined' && mergedLesson.title) {
       document.title = mergedLesson.title + ' — Microsoft 365 (Office 365) | ROC van Amsterdam';
@@ -6982,10 +7002,14 @@
       ? 'Vrije Oefenwerkplaats · ' + safeString(mergedLesson.onderdeelLabel)
       : 'Niveau ' + safeString(mergedLesson.level) + ' · ' + safeString(mergedLesson.onderdeelLabel);
 
+    const variantBadgeHtml =
+      activeExamVariant === 'B'
+        ? '<span class="shell-badge shell-badge--variant" data-role="exam-variant-badge">Variant B · Herkansing</span>'
+        : '';
     const examBadge = isSandbox
       ? '<span class="shell-badge" data-role="topbar-week-badge">Digibord &amp; Vrij oefenen</span>'
       : mergedLesson.isExam
-        ? '<span class="shell-badge shell-badge--red" data-role="topbar-week-badge">Week 5 · Praktijkproef</span>'
+        ? '<span class="shell-badge shell-badge--red" data-role="topbar-week-badge">Week 5 · Praktijkproef</span>' + variantBadgeHtml
         : '<span class="shell-badge" data-role="topbar-week-badge">Week ' + escapeHtml(mergedLesson.week) + '</span>';
 
     const tabsHtml = state.missions
@@ -7461,6 +7485,19 @@
       '<div class="retry-banner__actions">' +
       '<button type="button" class="shell-btn shell-btn--primary" data-action="retry-worst-mission" hidden>' + getUiIconHtml('reset', 18) + ' <span data-role="retry-worst-label">Direct verbeteren</span></button>' +
       '<button type="button" class="shell-btn" data-action="retry-lesson">' + getUiIconHtml('reset', 18) + ' Hele les opnieuw proberen</button>' +
+      (!modes.isLocked && !modes.isEmbed && !isSandbox && mergedLesson.isExam && examVariantsApi && examVariantsApi.hasVariantB(mergedLesson.id)
+        ? '<a class="shell-btn shell-btn--secondary no-print" data-portal-only="true" data-action="retry-variant-switch" href="' +
+          escapeHtml(
+            root +
+            'les.html?id=' +
+            encodeURIComponent(mergedLesson.id) +
+            (activeExamVariant === 'B' ? '' : '&variant=B') +
+            (activeSectorId && activeSectorId !== 'algemeen' ? '&sector=' + encodeURIComponent(activeSectorId) : '')
+          ) +
+          '">' +
+          (activeExamVariant === 'B' ? 'Herkans met Variant A (Standaard)' : 'Herkans met Variant B (nieuwe dataset)') +
+          '</a>'
+        : '') +
       '</div>' +
       '</section>' +
 
@@ -7508,7 +7545,7 @@
       '<p class="certificate-card__student-print">Uitgereikt aan: <strong class="certificate-card__student-name" data-role="cert-name-display"></strong></p>' +
       '<dl class="certificate-card__meta">' +
       '<div><dt>Les</dt><dd data-role="cert-lesson-title">' + escapeHtml(mergedLesson.title) + '</dd></div>' +
-      '<div><dt>Niveau &amp; Onderdeel</dt><dd data-role="cert-track">' + escapeHtml('MBO Niveau ' + mergedLesson.level + ' · ' + mergedLesson.onderdeelLabel + ' (Week ' + mergedLesson.week + ')') + '</dd></div>' +
+      '<div><dt>Niveau &amp; Onderdeel</dt><dd data-role="cert-track">' + escapeHtml('MBO Niveau ' + mergedLesson.level + ' · ' + mergedLesson.onderdeelLabel + ' (Week ' + mergedLesson.week + (activeExamVariant === 'B' ? ' · Variant B' : '') + ')') + '</dd></div>' +
       '<div><dt>Eindscore</dt><dd data-role="cert-score">0%</dd></div>' +
       '<div><dt>Datum</dt><dd data-role="cert-date">' + escapeHtml(formatDutchDate()) + '</dd></div>' +
       '</dl>' +
@@ -8739,7 +8776,21 @@
           'Bereid BPV-stageproduct voor in ' +
           escapeHtml(appMeta.short) +
           '</a>';
-        debriefActionsEl.innerHTML = sandboxBtnHtml + bpvSandboxBtnHtml + nextWeekLinkHtml;
+        const variantSwitchBtnHtml =
+          mergedLesson.isExam && examVariantsApi && examVariantsApi.hasVariantB(mergedLesson.id)
+            ? '<a class="shell-btn shell-btn--secondary no-print" href="' +
+              escapeHtml(
+                root +
+                'les.html?id=' +
+                encodeURIComponent(mergedLesson.id) +
+                (activeExamVariant === 'B' ? '' : '&variant=B') +
+                sectorQuerySuffix
+              ) +
+              '" data-portal-only="true" data-action="debrief-switch-variant">' +
+              (activeExamVariant === 'B' ? 'Oefen Variant A (Standaard)' : 'Oefen herkansing Variant B') +
+              '</a>'
+            : '';
+        debriefActionsEl.innerHTML = sandboxBtnHtml + bpvSandboxBtnHtml + variantSwitchBtnHtml + nextWeekLinkHtml;
       }
 
       updateCertBpvSummary();

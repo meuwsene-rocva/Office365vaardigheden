@@ -545,4 +545,18 @@ Implemented all three pillars of **Fase 2** from `OPTIMALISATIEPLAN.md` (Section
    - Added `.no-print` accessible 5-button pill bar (`[data-sector-bar]`, zero `<select>` elements!) on `index.html`, `docent.html`, and optional on `embed.html` (default `algemeen` produces 100% byte-identical Canvas embed snippets; non-default appends `&sector=<slug>`).
    - Wired `[data-role="sector-context-card"]` in lesson briefings, sector BPV question in Debrief, concise sector label on A4 Certificate BPV line, and sector-adapted Sandbox starter copy.
 
+---
 
+## Round 12 (Fase 3): Adaptieve 15-Minuten Instapscan, Parallelle Praktijkproef Variant B (`25/25`) & Open-Source Governance (2026-12-28)
+
+Implemented all three pillars of **Fase 3** from `OPTIMALISATIEPLAN.md` (Section 4B) while preserving exact `814` validation rules, exact `25` data packs in `js/data/`, untouched `js/storage.js` / `lessen/**/*.html` / `tests/e2e/*` / `eslint.config.mjs`, byte-identical default Variant A Canvas LMS embeds, and all A4 print-PDF page budgets:
+
+1. **Pillar 1 — Adaptieve 15-Minuten Instapscan & MBO-Keuzedeelkoppeling (`js/instapscan.js`, `index.html`, `js/portal.js`, `css/portal.css`):**
+   - Created pure offline UMD module `js/instapscan.js` (`window.O365.Instapscan`, persisted via existing `SafeStorage` key `'instapscan_v1'`) with `8` practical ~2-min micro-tasks across all 8 Microsoft 365 apps (including real NL/EN Excel formula evaluation `=SOM(B2:B4)`/`=SUM(B2:B4)`, clean filename validation, and interactive AVG PII token scrubbing), personalized N1–N4 placement per app, and readiness mapping for *Keuzedeel Digitale Vaardigheden Basis* & *Keuzedeel Digitale Vaardigheden Gevorderd*.
+   - Added collapsible `.instapscan-panel.no-print` (`#instapscan`) and isolated 1-page A4 print layout (`body[data-instapscan-print="true"] [data-panel="instapscan-print"]`) on `index.html`, keeping the 1-page A4 Voortgangspaspoort unaffected.
+2. **Pillar 2 — Parallelle Praktijkproef Variant B voor alle `25` Week-5 Praktijkproeven (`js/exam-variants.js`, `js/game-core.js`, `css/game-ui.css`, `les.html`, `docent.html`, `embed.html`, `js/portal.js`):**
+   - Created pure offline UMD module `js/exam-variants.js` (`window.O365.ExamVariants`) delivering fresh Variant B datasets (`?variant=B`) for all `25/25` Week-5 exams (`75` missions total, including mathematically verified fresh Excel tables/targets across all `11/11` Excel Week-5 missions) with `0%` initial pass and exact identical MOS & MBO Raad 3.1 check keys & rule types.
+   - Kept Variant A (default) 100% byte-identical; added topbar `.shell-badge--variant` (`Variant B · Herkansing`), `Week 5 · Variant B` on 1-page A4 Certificate, portal-only retry/debrief Variant B CTAs, `.no-print` `Open Variant B (Herkansing)` links on Week-5 cards in `docent.html`, and `.no-print` Variant A/B pill buttons on `embed.html` (exact `4` `<select>` controls preserved).
+3. **Pillar 3 — Halfjaarlijkse Open-Source Pariteits- & Kwaliteitscyclus + ROC Fork-Handleiding (`ONDERHOUDSGIDS.md`, `scripts/parity-check.mjs`, `docent.html`, `OPTIMALISATIEPLAN.md`, `README.md`):**
+   - Authored Dutch `ONDERHOUDSGIDS.md` covering semester M365 Education UI / MOS / DigComp 3.0 / MBO Raad 3.1 checks and step-by-step ROC fork & branding adoption preserving `LICENSE` (MIT + CC BY 4.0), Microsoft independence, non-MOS certificate notices, and zero EU emblem rules.
+   - Created zero-dependency Node CLI `scripts/parity-check.mjs` verifying all `10` core curriculum, Variant B, Instapscan, Sector Profile, HTML contract, offline, and license invariants.

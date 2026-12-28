@@ -133,22 +133,24 @@ Alle drie de pijlers van Fase 2 zijn volledig gerealiseerd bovenop de Fase 1-bas
    - Met behoud van exact dezelfde `814` validatieregels en MOS-/DigComp 3.0-dekking toont een gekozen sectordomein herkenbare leerbedrijven, documentvoorbeelden en kwaliteitsfocus in de lesbriefing, een sectorspecifieke BPV-reflectievraag in het terugblikpaneel, een beknopte sectorvermelding op het 1-pagina A4-oefencertificaat en aangepaste startteksten in de Vrije Oefenwerkplaats.
    - Op `index.html`, `docent.html` en optioneel op `embed.html` kiezen studenten of docenten hun profiel via toegankelijke keuzeknoppen (`.no-print`, nul extra `<select>`-velden); bij de standaardkeuze *Algemeen MBO* blijven alle URL's en de standaard Canvas LMS `<iframe>`-code 100% byte-identiek.
 
-### 4B. Fase 3 — Adaptieve Plaatsing, Parallelle Toetsbank A/B & Open-Source Governance (Lange Termijn)
+### 4B. Fase 3 — Adaptieve Plaatsing, Parallelle Toetsbank A/B & Open-Source Governance (**Afgerond & Live**)
 
-1. **Adaptieve 15-Minuten Instapscan & Keuzedeelkoppeling:**
-   - Ontwikkeling van een compacte diagnostische instapscan op `index.html` (8 korte praktijktaken van circa 2 minuten over de 8 Microsoft 365-onderdelen) die studenten een persoonlijk startadvies geeft (bijvoorbeeld *Start op Niveau 2 bij Excel, versnel naar Niveau 3 bij Teams*) en een overzicht genereert voor de MBO-keuzedelen *Digitale Vaardigheden Basis* en *Digitale Vaardigheden Gevorderd*.
-2. **Parallelle Praktijkproef-Varianten (`Variant A` / `Variant B`) voor Herkansingen:**
-   - Toevoegen van een tweede gelijkwaardige dataset (`?variant=B`) aan alle `25` Week-5 Praktijkproeven (nieuwe getallen, afzenders, bestandsnamen en tekstinhoud bij identieke MOS- en MBO Raad 3.1-validatieregels). Zo toetst een herkansing daadwerkelijk het handelingsvermogen en niet het onthouden van eerdere antwoorden.
-3. **Halfjaarlijkse Open-Source Pariteits- & Kwaliteitscyclus:**
-   - Aan het begin van elk semester voert het beheerteam een vaste pariteitscontrole uit tegen:
-     - Wijzigingen in de Nederlandstalige **Microsoft 365 Education**-interface (waaronder Nieuwe Outlook, Nieuwe Teams, SharePoint en Microsoft 365 Copilot);
-     - Eventuele errata of bijwerkingen van **DigComp 3.0 (JRC)** en het **MBO Raad Servicedocument Digitale vaardigheden 3.1**;
-     - De meertalige / fork-handleiding zodat collega-ROC's hun eigen instellingsnaam en logo schoon kunnen koppelen met behoud van de verplichte CC BY 4.0- en MIT-bronvermeldingen (`LICENSE`).
+Alle drie de pijlers van Fase 3 zijn volledig gebouwd, geautomatiseerd getest en live gezet, met volledig behoud van exact `814` validatieregels, `25` modulebestanden in `js/data/`, byte-identieke standaard Canvas LMS-embedcodes (`Variant A`) en `100%` offline (`file://`) werking:
+
+1. **Adaptieve 15-Minuten Instapscan & MBO-Keuzedeelkoppeling (`js/instapscan.js`, `index.html`, `js/portal.js`, `css/portal.css`):**
+   - Inklapbare diagnostische werkbank (`#instapscan`, `.no-print`) op `index.html` met **8 korte praktijktaken van circa 2 minuten** over alle 8 Microsoft 365-onderdelen (inclusief echte NL/EN Excel-formule-invoer `=SOM(B2:B4)`/`=SUM(B2:B4)`, bestandsnaamhygiëne-invoer en interactieve AVG-persoonsgegevens-anonimisering).
+   - Berekent lokaal (opgeslagen via `SafeStorage`-sleutel `instapscan_v1`) een persoonlijk **N1–N4 startadvies per onderdeel** met directe startknop, een **MBO-keuzedeeloverzicht** (*Keuzedeel Digitale Vaardigheden Basis* en *Keuzedeel Digitale Vaardigheden Gevorderd*), een kopieerbare SLB-/BPV-samenvatting en een geïsoleerde **1-pagina A4 printbare Instapscan-advieskaart** (`body[data-instapscan-print="true"]`, los van het 1-pagina A4 Voortgangspaspoort).
+2. **Parallelle Praktijkproef-Varianten (`Variant A` / `Variant B`) voor alle 25 Week-5 Praktijkproeven (`js/exam-variants.js`, `js/game-core.js`, `les.html`, `docent.html`, `embed.html`):**
+   - De losse offline module `js/exam-variants.js` voorziet alle **25 Week-5 Praktijkproeven** (`75` opdrachten, inclusief alle `11` wiskundig geverifieerde Excel-toetsen) van een volwaardige tweede gelijkwaardige dataset (`?variant=B`) met nieuwe bedrijven, getallen, afzenders, bestandsnamen en praktijksituaties bij **exact identieke** MOS- en MBO Raad 3.1-validatieregels.
+   - Standaard blijft **Variant A** 100% byte-identiek in lesdata, URL's en Canvas LMS-embedcodes. Bij `?variant=B` toont de lesschil de badge **`Variant B · Herkansing`**, vermeldt het 1-pagina A4-oefencertificaat **`Week 5 · Variant B`**, biedt het portaal directe herkansingsswitches in de herkansingsbalk en terugblik, hebben Week-5 kaarten op `docent.html` een directe knop **`Open Variant B (Herkansing)`** en biedt `embed.html` een toegankelijke Variant A/B-keuzepil (nul extra `<select>`-velden).
+3. **Halfjaarlijkse Open-Source Pariteits- & Kwaliteitscyclus + ROC Fork-Handleiding (`ONDERHOUDSGIDS.md`, `scripts/parity-check.mjs`, `docent.html`):**
+   - [`ONDERHOUDSGIDS.md`](ONDERHOUDSGIDS.md) legt de vaste halfjaarlijkse pariteitscontrole vast tegen de Nederlandstalige **Microsoft 365 Education**-interface (incl. Nieuwe Outlook, Nieuwe Teams, SharePoint en Microsoft 365 Copilot), **MOS**, **DigComp 3.0 (JRC)** en **MBO Raad Servicedocument 3.1**, plus een concrete **ROC Fork- & Adoptiehandleiding** voor andere mbo-instellingen met strikte naleving van [`LICENSE`](LICENSE) (MIT + CC BY 4.0, merk-/huisstijlvervanging en geen EU-embleem).
+   - De zero-dependency CLI [`scripts/parity-check.mjs`](scripts/parity-check.mjs) (`node scripts/parity-check.mjs`) controleert automatisch alle curriculum-, Variant-B-, Instapscan-, sectordomein-, offline- en licentie-invariants vóór iedere release.
 
 ### 4C. Vaste Kwaliteits- & Regressieborging bij Elke Release
 
-Elke wijziging in Fase 2 en Fase 3 doorloopt verplicht dezelfde geautomatiseerde kwaliteitsstraat die in Ronde 10 actief is:
+Elke release en halfjaarlijkse update doorloopt verplicht dezelfde vierstaps geautomatiseerde kwaliteitsstraat:
 
-1. **Zero-dependency architectuur:** Nul externe URL's, nul CDN's, nul `fetch()`-aanroepen, volledige werking via zowel HTTPS (GitHub Pages en Canvas LMS `<iframe>`) als lokaal bestandssysteem (`file://`).
-2. **Statische code- en inhoudscontrole:** `eslint js/ assets/ tests/unit/` met `0` fouten en `0` waarschuwingen, plus volledige dekking van alle Node unit- en inhoudsintegriteitstests (`node --test tests/unit/*.mjs`).
+1. **Zero-dependency architectuur & Pariteitscontrole:** `node scripts/parity-check.mjs` verifieert nul externe URL's, nul CDN's, nul `fetch()`-aanroepen, volledige `file://`- en Canvas LMS `<iframe>`-compatibiliteit, alle `125` lessen / `375` opdrachten / `814` regels, `25` Variant-B toetsen, `8` Instapscan-taken en `LICENSE`-naleving.
+2. **Statische code- en inhoudscontrole:** `npx eslint js/ assets/ tests/unit/` met `0` fouten en `0` waarschuwingen, plus volledige dekking van alle Node unit- en inhoudsintegriteitstests (`node --test tests/unit/*.mjs`).
 3. **End-to-End Playwright Chromium-verificatie:** Volledige browsercontrole over `desktop (1280×900)`, `canvas (1024×760)`, `tablet (768×1024)` en `mobile (375×812)` op `0 px` horizontale overflow, WCAG 2.1 AA kleurcontrast (`≥ 4.5:1`), aanraakdoelen (`≥ 44×44 px`), strikte Canvas-embedisolatie en vaste A4 print-PDF-paginabudgetten.

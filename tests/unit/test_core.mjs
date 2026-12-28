@@ -4490,3 +4490,308 @@ describe('Round 11 (Fase 2): Workplace Summaries, BPV Sandbox Transfer & MBO Sec
     assert.ok(portalCss.includes('.sandbox-bpv-chip'));
   });
 });
+
+// =============================================================================
+// 13. Round 12 (Fase 3): Adaptieve Instapscan, Variant B (25/25) & Governance
+// =============================================================================
+describe('Round 12 (Fase 3): Adaptieve 15-Minuten Instapscan, Parallelle Praktijkproef Variant B (25/25) & Governance', () => {
+  it('verifies Instapscan 8 micro-tasks, NL/EN Excel formula, filename hygiene, AVG PII scrub, N1-N4 placement, Keuzedelen & SafeStorage reset', () => {
+    const Instapscan = require(path.join(ROOT_DIR, 'js', 'instapscan.js'));
+    assert.equal(Instapscan.SCAN_TASKS.length, 8, 'Instapscan must define 8 micro-tasks across all 8 apps');
+
+    const slugs = Instapscan.SCAN_TASKS.map((t) => t.slug);
+    assert.deepEqual(slugs, [
+      'word',
+      'excel',
+      'powerpoint',
+      'outlook',
+      'onedrive-sharepoint',
+      'teams',
+      'onenote-forms-planner',
+      'veilig-ai',
+    ]);
+
+    // Real NL/EN Excel formula evaluator (anti-hardcoding)
+    assert.equal(Instapscan.evaluateExcelSumFormula('=SOM(B2:B4)'), true);
+    assert.equal(Instapscan.evaluateExcelSumFormula('=SUM(B2:B4)'), true);
+    assert.equal(Instapscan.evaluateExcelSumFormula('=som( $b$2 : $b$4 )'), true);
+    assert.equal(Instapscan.evaluateExcelSumFormula('=SOM(B2;B3;B4)'), true);
+    assert.equal(Instapscan.evaluateExcelSumFormula('=450'), false);
+    assert.equal(Instapscan.evaluateExcelSumFormula('450'), false);
+    assert.equal(Instapscan.evaluateExcelSumFormula('=SOM(A1:A3)'), false);
+
+    // Clean OneDrive filename hygiene evaluator
+    assert.equal(Instapscan.evaluateCleanFilename('2026_Stageverslag_v2.docx'), true);
+    assert.equal(Instapscan.evaluateCleanFilename('Stageverslag_2026-def.pdf'), true);
+    assert.equal(Instapscan.evaluateCleanFilename('stage verslag oud.docx'), false);
+    assert.equal(Instapscan.evaluateCleanFilename('Stageverslag_oud_2026.docx'), false);
+    assert.equal(Instapscan.evaluateCleanFilename('stage 2026.docx'), false);
+    assert.equal(Instapscan.evaluateCleanFilename('a.txt'), false);
+
+    // Interactive AVG PII scrub evaluator
+    const secTask = Instapscan.getTaskById('scan-security-ai');
+    assert.ok(secTask && secTask.step2 && Array.isArray(secTask.step2.tokens));
+    assert.equal(Instapscan.evaluatePiiScrub(['naam', 'bsn', 'tel'], secTask.step2.tokens), true);
+    assert.equal(Instapscan.evaluatePiiScrub(['naam', 'bsn'], secTask.step2.tokens), false);
+    assert.equal(Instapscan.evaluatePiiScrub(['naam', 'bsn', 'tel', 'onderwerp'], secTask.step2.tokens), false);
+
+    // Full scoring & Keuzedeel mapping: 0/16 starter vs 16/16 advanced
+    const emptyReport = Instapscan.computeScanReport({});
+    assert.equal(emptyReport.totalScore, 0);
+    assert.equal(emptyReport.maxScore, 16);
+    assert.equal(emptyReport.overallLevel, 1);
+    assert.equal(emptyReport.keuzedelen.basis.readinessPct, 0);
+    assert.equal(emptyReport.keuzedelen.gevorderd.readinessPct, 0);
+
+    const perfectAnswers = {};
+    for (const task of Instapscan.SCAN_TASKS) {
+      let s1 = task.step1.expected || '';
+      let s2 = task.step2.expected || '';
+      if (task.step1.kind === 'formula-input') {
+        s1 = '=SOM(B2:B4)';
+      } else if (task.step1.kind === 'filename-input') {
+        s1 = '2026_Stageverslag_v2.docx';
+      }
+      if (task.step2.kind === 'pii-scrub') {
+        s2 = task.step2.tokens.filter((tok) => tok.isPii).map((tok) => tok.id);
+      }
+      perfectAnswers[task.id] = { step1: s1, step2: s2 };
+    }
+    const fullReport = Instapscan.computeScanReport(perfectAnswers);
+    assert.equal(fullReport.totalScore, 16);
+    assert.equal(fullReport.maxScore, 16);
+    assert.equal(fullReport.overallLevel, 4);
+    assert.equal(fullReport.keuzedelen.basis.readinessPct, 100);
+    assert.equal(fullReport.keuzedelen.gevorderd.readinessPct, 100);
+    assert.equal(fullReport.perApp.length, 8);
+    assert.ok(fullReport.perApp.every((row) => row.recommendedLevel === 4 && row.recommendedLessonId));
+
+    // SafeStorage round-trip & resetAll cleanup (zero edits to js/storage.js)
+    const store = createStorage(createMockBackend());
+    assert.equal(Instapscan.loadScanState(store), null);
+    Instapscan.saveScanState(store, { version: 1, completed: true, answers: perfectAnswers });
+    const loaded = Instapscan.loadScanState(store);
+    assert.ok(loaded && loaded.completed === true && loaded.answers['scan-excel'].step1 === '=SOM(B2:B4)');
+    store.resetAll();
+    assert.equal(Instapscan.loadScanState(store), null, 'resetAll must clear saved instapscan_v1 state');
+  });
+
+  it('verifies all 25/25 Week-5 ExamVariants (75 Variant-B missions) start at 0% in real engines, match Variant-A check keys/types, and all 11/11 Excel Variant-B missions solve to 100%', () => {
+    const ExamVariants = require(path.join(ROOT_DIR, 'js', 'exam-variants.js'));
+    require(path.join(ROOT_DIR, 'js', 'engines', 'excel-formula.js'));
+    const engines = {
+      word: require(path.join(ROOT_DIR, 'js', 'engines', 'engine-word.js')),
+      excel: require(path.join(ROOT_DIR, 'js', 'engines', 'engine-excel.js')),
+      powerpoint: require(path.join(ROOT_DIR, 'js', 'engines', 'engine-powerpoint.js')),
+      outlook: require(path.join(ROOT_DIR, 'js', 'engines', 'engine-outlook.js')),
+      onedrive: require(path.join(ROOT_DIR, 'js', 'engines', 'engine-onedrive.js')),
+      teams: require(path.join(ROOT_DIR, 'js', 'engines', 'engine-teams.js')),
+      productivity: require(path.join(ROOT_DIR, 'js', 'engines', 'engine-productivity.js')),
+      'security-ai': require(path.join(ROOT_DIR, 'js', 'engines', 'engine-security-ai.js')),
+    };
+
+    const dataDir = path.join(ROOT_DIR, 'js', 'data');
+    const dataFiles = fs.readdirSync(dataDir).filter((f) => f.endsWith('.js')).sort();
+    const byId = Object.create(null);
+    for (const f of dataFiles) {
+      const list = require(path.join(dataDir, f));
+      for (const les of list) {
+        byId[les.id] = les;
+      }
+    }
+
+    const week5Ids = Object.keys(byId).filter((id) => byId[id].isExam || byId[id].week === 5).sort();
+    assert.equal(week5Ids.length, 25, 'Expected exactly 25 Week-5 Praktijkproef lessons');
+
+    const excelSolvers = {
+      'n1-basis-w5-m1'(st) {
+        st.cells.B5 = { raw: '=SOM(B2:B4)', format: 'currency' };
+      },
+      'n1-basis-w5-m2'(st) {
+        st.cells.B6 = { raw: '=GEMIDDELDE(B2:B4)', format: 'general' };
+        st.chart = { type: 'bar', title: 'Overzicht', altText: 'Staafdiagram' };
+      },
+      'n2-excel-w5-m1'(st) {
+        st.cells.D2 = { raw: '=B2*C2', format: 'general' };
+        st.cells.D3 = { raw: '=B3*C3', format: 'general' };
+        st.cells.D4 = { raw: '=B4*C4', format: 'general' };
+        st.cells.D5 = { raw: '=SOM(D2:D4)', format: 'currency' };
+      },
+      'n2-excel-w5-m2'(st) {
+        st.cells.B6 = { raw: '=GEMIDDELDE(B2:B5)', format: 'general' };
+        st.cells.B7 = { raw: '=MAX(B2:B5)', format: 'general' };
+      },
+      'n2-excel-w5-m3'(st) {
+        st.sortState = { col: 'B', dir: 'desc' };
+        st.chart = { type: 'bar', title: 'Verkoopoverzicht regio', altText: 'Verkoop per vestiging' };
+        st.sheetName = 'Eindoverzicht';
+      },
+      'n3-excel-w5-m1'(st) {
+        st.cells.C2 = { raw: '=B2*$E$1', format: 'general' };
+        st.cells.C3 = { raw: '=B3*$E$1', format: 'general' };
+        st.cells.C4 = { raw: '=B4*$E$1', format: 'general' };
+        st.cells.D2 = { raw: '=ALS(B2>=800;"Target";"Onder")', format: 'general' };
+        st.cells.D4 = { raw: '=ALS(B4>=800;"Target";"Onder")', format: 'general' };
+      },
+      'n3-excel-w5-m2'(st) {
+        st.cells.C6 = { raw: '=SOM.ALS(B2:B4;"West";C2:C4)', format: 'general' };
+        st.cells.E2 = { raw: '=VERT.ZOEKEN("K12";A2:C4;3;ONWAAR)', format: 'general' };
+      },
+      'n3-excel-w5-m3'(st) {
+        st.tableFormatted = true;
+        st.conditionalFormat = true;
+        st.chart = { type: 'bar', title: 'Kwartaalomzet per vestiging', altText: 'Staafdiagram van kwartaalomzet per vestiging' };
+      },
+      'n4-excel-w5-m1'(st) {
+        st.cells.D2 = { raw: '=X.ZOEKEN("R-02";A2:A4;B2:B4)', format: 'general' };
+        st.cells.E2 = { raw: '=ALS(EN(B3>=30;C3>=10);"Promoten";"Behouden")', format: 'general' };
+      },
+      'n4-excel-w5-m2'(st) {
+        st.cells.B2 = { raw: 95, format: 'general' };
+        st.dataValidation = { cell: 'B2', type: 'number', min: 1, max: 100 };
+        st.goalSeek = { solved: true, targetCell: 'B5', targetValue: 290 };
+      },
+      'n4-excel-w5-m3'(st) {
+        st.pivot = { agg: 'SUM', slicerValue: 'Oost' };
+        st.sheetProtected = true;
+      },
+    };
+
+    let variantBMissionCount = 0;
+    let excelSolvedCount = 0;
+
+    for (const id of week5Ids) {
+      const lessonA = byId[id];
+      assert.equal(ExamVariants.hasVariantB(id), true, `Missing Variant B for ${id}`);
+      const lessonB = ExamVariants.applyVariantToLesson(lessonA, 'B');
+      assert.equal(lessonB.examVariant, 'B');
+      assert.equal(lessonB.missions.length, lessonA.missions.length);
+
+      for (let i = 0; i < lessonA.missions.length; i += 1) {
+        const mA = lessonA.missions[i];
+        const mB = lessonB.missions[i];
+        variantBMissionCount += 1;
+
+        const keysA = Object.keys((mA.config && mA.config.checks) || {}).sort();
+        const keysB = Object.keys((mB.config && mB.config.checks) || {}).sort();
+        assert.deepEqual(keysB, keysA, `Variant B check IDs must match Variant A in ${mA.id}`);
+        for (const k of keysA) {
+          assert.equal(mB.config.checks[k].type, mA.config.checks[k].type, `Variant B check type must match in ${mA.id}.${k}`);
+        }
+        assert.notEqual(
+          JSON.stringify(mA.config) + mA.briefing,
+          JSON.stringify(mB.config) + mB.briefing,
+          `Variant B must differ from Variant A in ${mA.id}`
+        );
+
+        const eng = engines[mB.engine];
+        assert.ok(eng, `Missing engine ${mB.engine}`);
+        const st0 = eng.createInitialState(mB.config);
+        const ev0 = eng.evaluateMission(st0, mB.config);
+        const sm0 = ev0.statusMap || ev0;
+        const initialPassed = Object.values(sm0).filter(Boolean).length;
+        assert.equal(initialPassed, 0, `Variant B mission ${mB.id} must start at 0% (got ${initialPassed})`);
+
+        if (mB.engine === 'excel') {
+          const solver = excelSolvers[mB.id];
+          assert.ok(solver, `Missing Excel Variant B solver for ${mB.id}`);
+          solver(st0);
+          const ev1 = eng.evaluateMission(st0, mB.config);
+          const sm1 = ev1.statusMap || ev1;
+          assert.equal(
+            Object.values(sm1).every(Boolean),
+            true,
+            `Excel Variant B mission ${mB.id} must solve to 100% (got ${JSON.stringify(sm1)})`
+          );
+          excelSolvedCount += 1;
+        }
+      }
+    }
+
+    assert.equal(variantBMissionCount, 75, 'Expected 75 Variant-B Week-5 missions');
+    assert.equal(excelSolvedCount, 11, 'Expected all 11 Excel Variant-B Week-5 missions solved cleanly');
+
+    // Verify Excel Variant B checklist labels & hints match Variant B values (never stale Variant A numbers)
+    const vbN1 = ExamVariants.applyVariantToLesson(byId['n1-basis-w5'], 'B');
+    assert.ok(vbN1.missions[0].checklist.find((c) => c.id === 'c1').label.includes('84'));
+    assert.ok(vbN1.missions[1].checklist.find((c) => c.id === 'c1').label.includes('28'));
+    const vbN3 = ExamVariants.applyVariantToLesson(byId['n3-excel-w5'], 'B');
+    assert.ok(vbN3.missions[0].checklist.find((c) => c.id === 'c1').label.includes('90'));
+    assert.ok(vbN3.missions[1].checklist.find((c) => c.id === 'c1').label.includes('2200'));
+    assert.ok(vbN3.missions[1].checklist.find((c) => c.id === 'c2').label.includes('1050'));
+    const vbN4 = ExamVariants.applyVariantToLesson(byId['n4-excel-w5'], 'B');
+    assert.ok(vbN4.missions[0].checklist.find((c) => c.id === 'c1').label.includes('42'));
+    assert.ok(vbN4.missions[1].checklist.find((c) => c.id === 'c2').label.includes('290'));
+    assert.ok(vbN4.missions[1].hint.includes('290'));
+    assert.ok(vbN4.missions[2].checklist.find((c) => c.id === 'c1').label.includes('Oost'));
+    assert.ok(vbN4.missions[2].hint.includes('Oost'));
+
+    // URL & Embed byte-identity guarantees
+    assert.equal(ExamVariants.normalizeVariant('b'), 'B');
+    assert.equal(ExamVariants.normalizeVariant('anything'), 'A');
+    assert.equal(ExamVariants.parseVariantFromSearch('?id=n2-excel-w5&variant=B'), 'B');
+    assert.equal(ExamVariants.applyVariantToUrl('les.html?id=n2-excel-w5', 'A'), 'les.html?id=n2-excel-w5');
+    assert.equal(ExamVariants.applyVariantToUrl('les.html?id=n2-excel-w5', 'B'), 'les.html?id=n2-excel-w5&variant=B');
+    assert.equal(ExamVariants.applyVariantToUrl('javascript:alert(1)', 'B'), '');
+
+    const w5Lesson = CURRICULUM.getLesson('n3-excel-w5');
+    const w1Lesson = CURRICULUM.getLesson('n3-excel-w1');
+    const baseEmbed = PortalApp.buildLessonEmbedUrl(w5Lesson, '', 'standalone', false, 'algemeen');
+    const varAEmbed = PortalApp.buildLessonEmbedUrl(w5Lesson, '', 'standalone', false, 'algemeen', 'A');
+    assert.equal(varAEmbed, baseEmbed, 'Variant A embed URL must be 100% byte-identical');
+    assert.equal(varAEmbed.includes('variant='), false);
+    const varBPlayer = PortalApp.buildLessonEmbedUrl(w5Lesson, '', 'player', true, 'algemeen', 'B');
+    assert.equal(varBPlayer, 'les.html?id=n3-excel-w5&embed=true&lock=1&mode=independent&variant=B');
+    const w1WithB = PortalApp.buildLessonEmbedUrl(w1Lesson, '', 'player', false, 'algemeen', 'B');
+    assert.equal(w1WithB.includes('variant='), false, 'Week 1-4 URLs must never include variant=B');
+  });
+
+  it('verifies Fase 3 HTML/CSS/Governance contracts and executes scripts/parity-check.mjs cleanly', () => {
+    const { execFileSync } = require('node:child_process');
+    const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
+    const docentHtml = fs.readFileSync(path.join(ROOT_DIR, 'docent.html'), 'utf8');
+    const embedHtml = fs.readFileSync(path.join(ROOT_DIR, 'embed.html'), 'utf8');
+    const lesHtml = fs.readFileSync(path.join(ROOT_DIR, 'les.html'), 'utf8');
+    const portalCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'portal.css'), 'utf8');
+    const gameCss = fs.readFileSync(path.join(ROOT_DIR, 'css', 'game-ui.css'), 'utf8');
+
+    assert.ok(indexHtml.indexOf('src="js/instapscan.js"') !== -1 && indexHtml.indexOf('src="js/instapscan.js"') < indexHtml.indexOf('src="js/portal.js"'));
+    for (const [name, html, target] of [
+      ['index.html', indexHtml, 'src="js/portal.js"'],
+      ['docent.html', docentHtml, 'src="js/portal.js"'],
+      ['embed.html', embedHtml, 'src="js/portal.js"'],
+      ['les.html', lesHtml, 'src="js/game-core.js"'],
+    ]) {
+      const pos = html.indexOf('src="js/exam-variants.js"');
+      assert.ok(pos !== -1 && pos < html.indexOf(target), `${name} must load js/exam-variants.js before ${target}`);
+    }
+
+    assert.equal((embedHtml.match(/<select\b/gi) || []).length, 4, 'embed.html must preserve exact 4 <select> controls');
+    assert.ok(embedHtml.includes('data-variant-pick="B"'), 'embed.html must expose accessible Variant B pill');
+    const beforeLesplannen = docentHtml.slice(0, docentHtml.indexOf('id="lesplannen-overzicht"'));
+    assert.equal((beforeLesplannen.match(/<select\b/gi) || []).length, 0);
+
+    assert.ok(portalCss.includes('body[data-instapscan-print="true"] [data-panel="instapscan-print"]'));
+    assert.ok(gameCss.includes('.shell-badge--variant'));
+    assert.equal(/url\s*\(/i.test(portalCss) || /@import\b/i.test(portalCss), false);
+    assert.equal(/url\s*\(/i.test(gameCss) || /@import\b/i.test(gameCss), false);
+
+    // Governance docs hygiene (zero bare NVT codes or placeholders)
+    const nvtRe = new RegExp('\\b(?:' + ['2.3', '2.5', '3.4', '4.3'].map((s) => s.replace('.', '\\.')).join('|') + ')\\b');
+    const phRe = /\b(?:TODO|TBD|FIXME|XXX)\b/;
+    for (const docName of ['ONDERHOUDSGIDS.md', 'OPTIMALISATIEPLAN.md', 'README.md']) {
+      const txt = fs.readFileSync(path.join(ROOT_DIR, docName), 'utf8');
+      assert.equal(nvtRe.test(txt), false, `${docName} must not contain bare NVT codes`);
+      assert.equal(phRe.test(txt), false, `${docName} must not contain placeholder markers`);
+    }
+
+    // Run zero-dependency scripts/parity-check.mjs --json
+    const stdout = execFileSync(process.execPath, [path.join(ROOT_DIR, 'scripts', 'parity-check.mjs'), '--json'], {
+      cwd: ROOT_DIR,
+      encoding: 'utf8',
+    });
+    const report = JSON.parse(stdout);
+    assert.equal(report.failed, 0, `parity-check.mjs reported failures: ${stdout}`);
+    assert.ok(report.passed >= 10 && report.passed === report.total);
+  });
+});

@@ -110,19 +110,20 @@ Open het centrale keuzeportaal op:
 
 | Pagina | Functie |
 |---|---|
-| `index.html` | Centraal keuzeportaal voor MBO Niveau 1–4, **Westpoort-sectordomein**, applicatie- & statusfilters, conceptopslag (*Concept · Hervat*), Vrije Oefenwerkplaats + **BPV-Stageproducten**, JSON-back-up en printbaar 1-pagina A4 **Voortgangspaspoort** |
-| `docent.html` | **Docentenhandleiding** met alle 125 lesplannen van 90 min, **90-min Digibord-lesklok** (met 1-klik leskoppeling), Vrije Oefenwerkplaats + BPV-Stageproducten & sectordomein, MOS/DigComp 3.0-matrix, **Offline Klasoverzicht + Knelpuntendiagnose + Excel-CSV-export** en **Didactisch Implementatieplan** |
-| `embed.html` | **Canvas LMS Embed-generator**: 1-klik kopieerbare `<iframe>`-code (met optioneel sectordomein), kant-en-klare **Canvas-opdrachttekst (HTML)**, **5-Weken Modulepakket**, live voorbeeld én **directe deellink + 100% lokaal gegenereerde inline SVG QR-code** |
-| `les.html?id=<lessonId>` | Universele les- en gamespeler (ondersteunt `&embed=true`, `&embed=1`, `&lock=1`, `&mode=independent`, `&sector=<slug>` én `les.html?sandbox=<app>&preset=bpv`) |
+| `index.html` | Centraal keuzeportaal voor MBO Niveau 1–4, **Adaptieve 15-Minuten Instapscan & MBO-Keuzedeelkoppeling** (incl. 1-pagina A4 SLB-advieskaart), **Westpoort-sectordomein**, applicatie- & statusfilters, conceptopslag (*Concept · Hervat*), Vrije Oefenwerkplaats + **BPV-Stageproducten**, JSON-back-up en printbaar 1-pagina A4 **Voortgangspaspoort** |
+| `docent.html` | **Docentenhandleiding** met alle 125 lesplannen van 90 min, directe **`Variant B (Herkansing)`**-startknoppen op alle 25 Week-5 kaarten, **90-min Digibord-lesklok** (met 1-klik leskoppeling), Vrije Oefenwerkplaats + BPV-Stageproducten & sectordomein, MOS/DigComp 3.0-matrix, **Offline Klasoverzicht + Knelpuntendiagnose + Excel-CSV-export** en **Didactisch Implementatieplan & Pariteitscyclus** |
+| `embed.html` | **Canvas LMS Embed-generator**: 1-klik kopieerbare `<iframe>`-code (met optioneel sectordomein & Week-5 **Variant A/B** herkansingskeuze), kant-en-klare **Canvas-opdrachttekst (HTML)**, **5-Weken Modulepakket**, live voorbeeld én **directe deellink + 100% lokaal gegenereerde inline SVG QR-code** |
+| `les.html?id=<lessonId>` | Universele les- en gamespeler (ondersteunt `&embed=true`, `&embed=1`, `&lock=1`, `&mode=independent`, `&sector=<slug>`, `&variant=B` voor alle 25 Week-5 herkansingen én `les.html?sandbox=<app>&preset=bpv`) |
 | `lessen/niveau-1/week-{1..5}.html` & `lessen/niveau-{2,3,4}/<onderdeel>/week-{1..5}.html` | **125 vergrendelde zelfstandige lesbestanden** zonder navigatielinks naar andere opdrachten |
-| [`OPTIMALISATIEPLAN.md`](OPTIMALISATIEPLAN.md) | **Kritische Evaluatie, Didactisch Implementatieplan & Meerfasen-Roadmap** (toetsing aan alle gebruikerswensen, afgeronde Fase 1 & Fase 2, MBO N1–N4 periode-uitrol & Fase 3 doorontwikkeling) |
+| [`OPTIMALISATIEPLAN.md`](OPTIMALISATIEPLAN.md) | **Kritische Evaluatie, Didactisch Implementatieplan & Meerfasen-Roadmap** (toetsing aan alle gebruikerswensen, afgeronde Fase 1, Fase 2 & Fase 3 en MBO N1–N4 periode-uitrol) |
+| [`ONDERHOUDSGIDS.md`](ONDERHOUDSGIDS.md) | **Halfjaarlijkse Open-Source Pariteitscyclus & ROC Fork-Handleiding** (M365 Education/MOS/DigComp 3.0-checklist en adoptiegids voor andere mbo-instellingen conform `LICENSE`) |
 
 ### 2. Insluiten in Canvas LMS (`<iframe>`) & PDF-oefencertificaat (≥ 80%)
-1. Open `embed.html`, selecteer het gewenste niveau, onderdeel en de week, en kopieer de gegenereerde `<iframe>`-code (of klik op *Kopieer met Canvas-opdrachttekst (HTML)*; verwijst naar `lessen/.../week-N.html?embed=true`).
+1. Open `embed.html`, selecteer het gewenste niveau, onderdeel en de week, en kopieer de gegenereerde `<iframe>`-code (of klik op *Kopieer met Canvas-opdrachttekst (HTML)*; standaard verwijst Variant A naar `lessen/.../week-N.html?embed=true`, en voor een Week-5 herkansing schakel je desgewenst naar **Variant B** via `les.html?...&variant=B`).
 2. Plak de code in de HTML-weergave van een Canvas-pagina of -opdracht.
 3. De lespagina herkent automatisch zowel `?embed=true` / `?embed=1` als `window.self !== window.top`, verbergt de portaalnavigatie en vergrendelt de student binnen die ene weekopdracht.
 4. `SafeStorage` (`js/storage.js`) vangt `SecurityError` in streng gesandboxte Canvas-iframes automatisch op met een veilige in-memory fallback.
-5. Zodra een student alle opdrachten afrondt met een score van **≥ 80%**, wordt het **Oefencertificaat / Voortgangsbewijs** (met naamveld en ROC van Amsterdam-huisstijl; intern onderwijsbewijs, geen officieel MOS-certificaat) vrijgegeven om via **Printen / Opslaan als PDF** in Canvas in te leveren.
+5. Zodra een student alle opdrachten afrondt met een score van **≥ 80%**, wordt het **Oefencertificaat / Voortgangsbewijs** (met naamveld, optioneel sectordomein/Variant B en ROC van Amsterdam-huisstijl; intern onderwijsbewijs, geen officieel MOS-certificaat) vrijgegeven om via **Printen / Opslaan als PDF** in Canvas in te leveren.
 
 ### 3. Direct offline gebruiken (`file://`)
 1. Download deze repository als ZIP (of kloon met `git clone`) en pak het archief uit.
@@ -134,27 +135,33 @@ Open het centrale keuzeportaal op:
 ## Projectstructuur & Huisstijl
 
 - **Huisstijl ROC van Amsterdam | Flevoland · MBO College Westpoort:** Primair rood `#ED1A3B`, antraciet `#1B1918`, achtergrond `#F4F5F7`, gecombineerd met herkenbare Microsoft 365 Fluent-accentkleuren per app (inline SVG, geen externe afbeeldingen).
-- **Evaluatie, Implementatiegids & Roadmap:** Zie [`OPTIMALISATIEPLAN.md`](OPTIMALISATIEPLAN.md) voor de volledige kritische evaluatie, het MBO N1–N4 implementatieplan (klaslokaal, Canvas LMS en BPV) en de meerfasen-doorontwikkelroadmap.
+- **Evaluatie, Implementatiegids & Onderhoud:** Zie [`OPTIMALISATIEPLAN.md`](OPTIMALISATIEPLAN.md) voor het MBO N1–N4 implementatieplan en [`ONDERHOUDSGIDS.md`](ONDERHOUDSGIDS.md) voor de halfjaarlijkse pariteitscyclus en ROC fork-handleiding.
 
 ```text
 Office365vaardigheden/
 ├── LICENSE                       # Gecombineerde open-sourcelicentie (MIT + CC BY 4.0 + uitsluitingen)
 ├── OPTIMALISATIEPLAN.md          # Kritische evaluatie, MBO-implementatieplan & Fase 1–3 roadmap
-├── index.html                    # Centraal Keuzeportaal (Niveau 1–4, Sandbox, Back-up + A4 Voortgangspaspoort)
-├── les.html                      # Universele 90-min les- en gamespeler + Vrije Oefenwerkplaats (?sandbox=...)
+├── ONDERHOUDSGIDS.md             # Halfjaarlijkse pariteitscyclus & ROC Fork-/adoptiehandleiding
+├── index.html                    # Centraal Keuzeportaal (Niveau 1–4, Instapscan, Sandbox, Back-up + A4 Paspoort)
+├── les.html                      # Universele 90-min les- en gamespeler (+ Variant B & Vrije Oefenwerkplaats)
 ├── docent.html                   # Docentenhandleiding (125 lesplannen, Digibord-klok, Matrix & Klasoverzicht)
-├── embed.html                    # 1-klik Canvas LMS <iframe>-generator + Canvas-HTML & lokale SVG QR-code
+├── embed.html                    # 1-klik Canvas LMS <iframe>-generator + Canvas-HTML, Variant A/B & SVG QR-code
 ├── css/                          # ROCvA design tokens, portaal, gameschil en simulatorstijlen
 ├── assets/                       # Inline SVG ROCvA-logo en Microsoft 365 app-iconen
 ├── js/
 │   ├── storage.js                # SafeStorage (localStorage, leescomfort, conceptopslag, back-up + fallback)
 │   ├── qr-svg.js                 # Pure vanilla JS ISO/IEC 18004 inline SVG QR-codegenerator (100% offline)
 │   ├── curriculum-index.js       # Metadata voor alle 4 niveaus, 25 modules en 125 lessen
+│   ├── sector-profiles.js        # 5 Westpoort MBO-sectordomeinen (Fase 2, 100% offline)
+│   ├── instapscan.js             # Adaptieve 15-minuten Instapscan & MBO-keuzedeelkoppeling (Fase 3)
+│   ├── exam-variants.js          # Parallelle Variant-B datasets voor alle 25 Week-5 Praktijkproeven (Fase 3)
 │   ├── game-core.js              # Gedeelde 90-min lesschil, Windows 11-werkplek, Sandbox, spraak & PDF-bewijs
 │   ├── portal.js                 # Controllers voor index.html, docent.html en embed.html
 │   ├── engines/                  # 8 interactieve Microsoft 365-simulatoren + NL/EN Excel-formule-engine
-│   └── data/                     # 25 lesdatapakketten (125 lessen, 375 praktijkopdrachten)
+│   └── data/                     # 25 lesdatapakketten (125 lessen, 375 praktijkopdrachten, 814 regels)
 ├── lessen/                       # 125 vergrendelde standalone HTML-lesbestanden (Canvas & file://)
+├── scripts/
+│   └── parity-check.mjs          # Zero-dependency halfjaarlijkse pariteits- & integriteitscontrole (Node CLI)
 └── tests/
     ├── unit/                     # Node unit- en inhoudsintegriteitstests (node --test)
     └── e2e/                      # Playwright Chromium end-to-end tests (Python 3)
@@ -168,7 +175,7 @@ Office365vaardigheden/
 Dit project is een **onafhankelijk, niet-commercieel onderwijsinitiatief** voor het mbo. Het is **niet** verbonden aan, gesponsord door, geautoriseerd door of onderschreven door Microsoft Corporation. *Microsoft*, *Microsoft 365*, *Office 365*, *Windows*, *Word*, *Excel*, *PowerPoint*, *Outlook*, *OneDrive*, *SharePoint*, *Microsoft Teams*, *OneNote*, *Microsoft Forms*, *Microsoft Planner*, *Microsoft Copilot* en *Microsoft Office Specialist (MOS)* zijn (geregistreerde) handelsmerken van Microsoft Corporation. Alle simulatoren zijn volledig eigen educatieve HTML/CSS/JS-nabootsingen en bevatten geen Microsoft-broncode.
 
 ### Oefencertificaat / Voortgangsbewijs (geen officieel MOS-certificaat)
-De printbare PDF-bewijzen in deze omgeving (*Voortgangspaspoort*, *Oefencertificaat Praktijkproef* en *Voortgangsbewijs*) zijn uitsluitend **interne oefen- en voortgangsbewijzen** voor gebruik binnen het onderwijs (zoals Canvas LMS en het BPV-dossier). Zij vormen **geen** officieel *Microsoft Office Specialist (MOS)*-certificaat en geen erkend examenbewijs.
+De printbare PDF-bewijzen in deze omgeving (*Voortgangspaspoort*, *Instapscan-advieskaart*, *BPV-transferkaart*, *Oefencertificaat Praktijkproef* en *Voortgangsbewijs*) zijn uitsluitend **interne oefen- en voortgangsbewijzen** voor gebruik binnen het onderwijs (zoals Canvas LMS en het BPV-dossier). Zij vormen **geen** officieel *Microsoft Office Specialist (MOS)*-certificaat en geen erkend examenbewijs.
 
 ### Bronvermelding DigComp 3.0 & MBO Raad 3.1
 - **DigComp 3.0:** Gebaseerd op *DigComp 3.0: The Digital Competence Framework for Citizens* (Europese Commissie, Joint Research Centre (JRC), 5e editie, 2025, incl. errata 27 januari 2026), gelicentieerd onder [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Conform de JRC-richtlijnen wordt op dit aangepaste lesmateriaal geen EU-embleem geplaatst.
@@ -176,13 +183,13 @@ De printbare PDF-bewijzen in deze omgeving (*Voortgangspaspoort*, *Oefencertific
 
 ### Privacy, AVG & gesimuleerde AI
 - **100% lokaal op het apparaat van de student:** Deze trainingsomgeving is volledig statisch, gebruikt geen cookies, trackers, analytics of externe servers, en verzendt geen persoonsgegevens over het netwerk.
-- **Lokale opslag (`localStorage`):** De door de student ingevulde naam en behaalde lesvoortgang worden uitsluitend lokaal in de browser opgeslagen (of tijdelijk in het werkgeheugen binnen streng gesandboxte Canvas-iframes) en zijn op elk moment te wissen via **Voortgang wissen**.
+- **Lokale opslag (`localStorage`):** De door de student ingevulde naam, instapscan-resultaten en behaalde lesvoortgang worden uitsluitend lokaal in de browser opgeslagen (of tijdelijk in het werkgeheugen binnen streng gesandboxte Canvas-iframes) en zijn op elk moment te wissen via **Voortgang wissen**.
 - **Fictieve casusdata & deterministische AI-simulatie:** Alle namen, e-mailadressen en documenten in de opdrachten zijn volledig fictief. De Copilot-opdrachten zijn vooraf gescripte educatieve simulaties zonder verbinding met een echt AI-model.
 
 ### Open-sourcelicentie (`LICENSE`)
 - **Broncode:** gelicentieerd onder de **MIT-licentie** (zie [`LICENSE`](LICENSE)).
 - **Lesmateriaal, opdrachten & documentatie:** gelicentieerd onder **Creative Commons Naamsvermelding 4.0 Internationaal (CC BY 4.0)** (zie [`LICENSE`](LICENSE)).
-- **Uitsluitingen:** Handelsmerken en productnamen van Microsoft Corporation én de naam, logo's en huisstijl van **ROC van Amsterdam | Flevoland · MBO College Westpoort** vallen buiten de open licentie. Andere scholen die deze repository forken of hergebruiken, dienen de ROCvA-logo's en -vermeldingen te vervangen door hun eigen instellingsgegevens (met behoud van bronvermelding).
+- **Uitsluitingen:** Handelsmerken en productnamen van Microsoft Corporation én de naam, logo's en huisstijl van **ROC van Amsterdam | Flevoland · MBO College Westpoort** vallen buiten de open licentie. Andere scholen die deze repository forken of hergebruiken, volgen de stappen in [`ONDERHOUDSGIDS.md`](ONDERHOUDSGIDS.md) om de ROCvA-logo's en -vermeldingen te vervangen door hun eigen instellingsgegevens (met behoud van bronvermelding).
 
 ---
 
@@ -191,13 +198,16 @@ De printbare PDF-bewijzen in deze omgeving (*Voortgangspaspoort*, *Oefencertific
 Voer de verificatie uit vanuit de hoofdmap van de repository:
 
 ```bash
-# 1. Unit- en curriculumintegriteitstests (Node v22+)
+# 1. Halfjaarlijkse pariteits- & integriteitscontrole (Node v22+, zero-dependency)
+node scripts/parity-check.mjs
+
+# 2. Unit- en curriculumintegriteitstests (Node v22+)
 node --test tests/unit/*.mjs
 
-# 2. JavaScript lintcontrole (ESLint v10 zero-dependency flat config)
-eslint js/ assets/ tests/unit/
+# 3. JavaScript lintcontrole (ESLint v10 zero-dependency flat config)
+npx eslint js/ assets/ tests/unit/
 
-# 3. End-to-end browsertests met Playwright Chromium (Python 3)
+# 4. End-to-end browsertests met Playwright Chromium (Python 3)
 /opt/pyenv/shims/python3 -m unittest discover -s tests/e2e
 # of, indien aanwezig:
 /opt/pyenv/shims/python3 tests/e2e/run_e2e.py

@@ -4701,8 +4701,14 @@ body:not(.is-embed):not(.is-locked) .shell-topbar__brand {
 }
 
 /* --------------------------------------------------------------------------
-   11b. MBO Sector Context Card & Sandbox BPV Transfer Card (Fase 2)
+   11b. MBO Sector Context Card, Exam Variant Badge & Sandbox BPV Transfer Card (Fase 2–3)
    -------------------------------------------------------------------------- */
+.shell-badge--variant {
+  background-color: #4C1D95;
+  border-color: #4C1D95;
+  color: #FFFFFF;
+}
+
 .sector-context-card {
   margin-top: 10px;
   padding: 10px 12px;
